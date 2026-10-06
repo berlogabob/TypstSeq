@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:tylog_core/maintenance.dart';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:tylog_core/graph.dart';
@@ -47,6 +49,7 @@ class WorkspaceController extends ChangeNotifier {
   List<FeedEvent> feedEvents = [];
   Map<String, dynamic> calendarSettings = {};
   Timer? _feedTimer;
+  Timer? _indexAuditTimer;
   Future<void>? _feedFlight;
   final Map<String, Future<String>> _eventCreates = {};
   final TaskScheduler taskScheduler;
@@ -239,6 +242,7 @@ class WorkspaceController extends ChangeNotifier {
   /// A scan asked for while one was already running. Coalesced rather than
   /// dropped — see [_scan].
   bool _rescanQueued = false;
+  bool _rescanForce = false;
 
   /// Completes when the running [_scan] (including its queued repeats) exits,
   /// so a coalesced caller can await real results instead of stale state.
@@ -519,6 +523,10 @@ class WorkspaceController extends ChangeNotifier {
       _setDirty(false);
       source = await opened.readText(today);
       if (_disposed || generation != _vaultGeneration) return;
+      _indexAuditTimer = Timer.periodic(
+        VaultMaintenance.fullScanInterval,
+        (_) => unawaited(refreshIndex(always: true, updateStatus: false)),
+      );
       status = 'Vault opened — indexing…';
       notifyListeners();
       if (inspector == null) {
@@ -1166,10 +1174,17 @@ class WorkspaceController extends ChangeNotifier {
     bool showProgress = false,
     bool updateStatus = true,
     void Function(int complete, int total)? onProgress,
+    Set<String>? changedPaths,
+    Map<String, int> callerStageMillis = const {},
   }) async {
     generation ??= _vaultGeneration;
     if (!_owns(opened, generation)) return;
+    for (final path in changedPaths ?? const <String>{}) {
+      opened.markLocallyWritten(path);
+    }
     if (_indexing) {
+      _rescanForce |=
+          changedPaths?.any((path) => !isIndexedNotePath(path)) ?? false;
       // Never drop the trigger. A sync that just downloaded files must get a
       // scan even if one was already running when it landed, or those bytes stay
       // unindexed until some unrelated edit happens to schedule another — a
@@ -1189,20 +1204,24 @@ class WorkspaceController extends ChangeNotifier {
     final done = Completer<void>();
     _activeScan = done.future;
     try {
-      // Repeats are never forced: a queued scan is there to pick up new bytes,
-      // not to re-compile the whole vault a second time.
+      // Queued scans list fully; shared-input changes also invalidate queries.
       var repeat = false;
+      var forceNext = force;
       do {
         _rescanQueued = false;
+        _rescanForce = false;
         await _scanOnce(
           opened,
           generation: generation,
-          force: force && !repeat,
+          force: forceNext,
+          callerStageMillis: callerStageMillis,
+          changedPaths: repeat ? null : changedPaths,
           showProgress: showProgress,
           updateStatus: updateStatus,
           onProgress: onProgress,
         );
         repeat = true;
+        forceNext = _rescanForce;
       } while (_rescanQueued && _owns(opened, generation));
     } finally {
       if (_vaultGeneration == generation) {
@@ -1220,6 +1239,8 @@ class WorkspaceController extends ChangeNotifier {
     required bool showProgress,
     required bool updateStatus,
     required void Function(int complete, int total)? onProgress,
+    Set<String>? changedPaths,
+    Map<String, int> callerStageMillis = const {},
   }) async {
     final revision = savedRevision;
     final worker = _worker;
@@ -1228,6 +1249,8 @@ class WorkspaceController extends ChangeNotifier {
         opened,
         generation: generation,
         revision: revision,
+        changedPaths: changedPaths,
+        callerStageMillis: callerStageMillis,
         force: force,
         showProgress: showProgress,
         updateStatus: updateStatus,
@@ -1239,11 +1262,15 @@ class WorkspaceController extends ChangeNotifier {
     // calls, so the pending set travels with the command and is cleared only
     // once the scan reports back covering it.
     final stale = opened.staleNotes;
+    Map<String, Object?>? indexedTrace;
+    final appStages = Map<String, int>.of(callerStageMillis);
+    final appWatch = Stopwatch()..start();
     await for (final event in worker.run(
       RebuildIndexCommand(
         force: force,
         stale: stale,
         hashStale: opened.pendingSyncWrites,
+        changedPaths: changedPaths,
       ),
     )) {
       // Vault closed (or swapped) under us — the events belong to nothing now.
@@ -1262,29 +1289,28 @@ class WorkspaceController extends ChangeNotifier {
           // search-index build — on SAF vaults that build reads many files and
           // must never gate the notes the UI needs (Journal, Library, Today).
           // _retainIndex builds linkResolver too; communities arrive below.
+          appWatch.reset();
           this.index = _retainIndex(index);
+          appStages['retain-index'] = appWatch.elapsedMilliseconds;
           indexedRevision = revision;
           opened.clearStaleNotes(stale);
           // Every pass records parsing cost, including a zero-reuse fallback.
           final reuseNow = event.donorReuse;
-          unawaited(
-            appendVaultTrace(opened, [
-              {
-                'timestamp': DateTime.now().toUtc().toIso8601String(),
-                'event': 'indexed',
-                'trigger': showProgress ? 'manual' : 'auto',
-                'notes': index.notes.length,
-                'parsedNotes': event.parsedNotes,
-                'durationMs': event.durationMs,
-                'tasks': index.tasks.length,
-                'reusedNotes': reuseNow?.notes ?? 0,
-                'reusedDevices': reuseNow?.devices ?? 0,
-                'skippedDonors': reuseNow?.skipped ?? 0,
-                if (event.donorPublishError != null)
-                  'errorMessage': event.donorPublishError,
-              },
-            ]).catchError((_) {}),
-          );
+          indexedTrace = {
+            'timestamp': DateTime.now().toUtc().toIso8601String(),
+            'event': 'indexed',
+            'trigger': showProgress ? 'manual' : 'auto',
+            'notes': index.notes.length,
+            'parsedNotes': event.parsedNotes,
+            'durationMs': event.durationMs,
+            'stageMillis': {...event.stageMillis, ...appStages},
+            'tasks': index.tasks.length,
+            'reusedNotes': reuseNow?.notes ?? 0,
+            'reusedDevices': reuseNow?.devices ?? 0,
+            'skippedDonors': reuseNow?.skipped ?? 0,
+            if (event.donorPublishError != null)
+              'errorMessage': event.donorPublishError,
+          };
 
           if (showProgress) {
             final reuse = event.donorReuse;
@@ -1322,8 +1348,14 @@ class WorkspaceController extends ChangeNotifier {
             notifyListeners();
           }
         case WorkDoneEvent():
+          if (indexedTrace != null) {
+            indexedTrace['stageMillis'] = {...event.stageMillis, ...appStages};
+          }
           break;
       }
+    }
+    if (indexedTrace != null) {
+      await appendVaultTrace(opened, [indexedTrace]).catchError((_) {});
     }
   }
 
@@ -1337,12 +1369,19 @@ class WorkspaceController extends ChangeNotifier {
     required bool showProgress,
     required bool updateStatus,
     void Function(int complete, int total)? onProgress,
+    Set<String>? changedPaths,
+    Map<String, int> callerStageMillis = const {},
   }) async {
+    final passWatch = Stopwatch()..start();
+    final appWatch = Stopwatch()..start();
+    final appStages = Map<String, int>.of(callerStageMillis);
+    Future<void> Function()? trace;
     try {
       final built = await opened.rebuildIndex(
         inspector: inspector,
         force: force,
         deviceId: deviceId,
+        changedPaths: changedPaths,
         isCancelled: () => _disposed || (showProgress && cancelRebuild),
         // Throttled here rather than in the callback so both paths tick at the
         // same rate — the worker path throttles worker-side, before the port.
@@ -1360,9 +1399,27 @@ class WorkspaceController extends ChangeNotifier {
                 notifyListeners();
               },
       );
+      trace = () => appendVaultTrace(opened, [
+        {
+          'timestamp': DateTime.now().toUtc().toIso8601String(),
+          'event': 'indexed',
+          'trigger': showProgress ? 'manual' : 'auto',
+          'notes': built.notes.length,
+          'parsedNotes': opened.maintenance.parsedNotes,
+          'reusedNotes': opened.maintenance.donorReuse.notes,
+          'durationMs': opened.maintenance.durationMs,
+          'stageMillis': {
+            ...opened.maintenance.stageMillis,
+            ...appStages,
+            'app-total': passWatch.elapsedMilliseconds,
+          },
+        },
+      ]).catchError((_) {});
       if (showProgress) {
         if (!_owns(opened, generation)) return;
+        appWatch.reset();
         index = _retainIndex(built);
+        appStages['retain-index'] = appWatch.elapsedMilliseconds;
         unawaited(refreshDerived());
         indexedRevision = revision;
         status = 'Indexed · ${built.notes.length} notes · building search…';
@@ -1375,7 +1432,9 @@ class WorkspaceController extends ChangeNotifier {
         );
         if (!_owns(opened, generation)) return;
         validation = _retainValidation(pkms.report);
+        appWatch.reset();
         searchIndex.replaceWith(pkms.search);
+        appStages['publish-search'] = appWatch.elapsedMilliseconds;
         searchReady = true;
         searchRevision++;
         status = 'Index rebuilt · ${pkms.report.summary()}';
@@ -1388,10 +1447,14 @@ class WorkspaceController extends ChangeNotifier {
         isCancelled: () => !_owns(opened, generation),
       );
       if (!_owns(opened, generation)) return;
+      appWatch.reset();
       index = _retainIndex(built);
+      appStages['retain-index'] = appWatch.elapsedMilliseconds;
       unawaited(refreshDerived());
       validation = _retainValidation(pkms.report);
+      appWatch.reset();
       searchIndex.replaceWith(pkms.search);
+      appStages['publish-search'] = appWatch.elapsedMilliseconds;
       searchReady = true;
       searchRevision++;
       indexedRevision = revision;
@@ -1407,6 +1470,10 @@ class WorkspaceController extends ChangeNotifier {
       if (_owns(opened, generation) && (showProgress || updateStatus)) {
         status = 'Index refresh failed: $error';
         notifyListeners();
+      }
+    } finally {
+      if (trace != null && _owns(opened, generation)) {
+        await trace();
       }
     }
   }
@@ -1759,6 +1826,7 @@ class WorkspaceController extends ChangeNotifier {
         remoteChanged: remoteChanged,
       );
       if (!_owns(opened, generation)) return false;
+      final dbWatch = Stopwatch()..start();
       if (revisionDatabase != null) {
         await revisionDatabase.transaction(() async {
           for (final file in await opened.storage.list(
@@ -1795,6 +1863,7 @@ class WorkspaceController extends ChangeNotifier {
           result.conflicts == 0) {
         await revisionPublisher.acknowledge(materializedRevisionIds);
       }
+      final indexCallerStages = {'db-revisions': dbWatch.elapsedMilliseconds};
       var concurrentConflict = false;
       if (syncedNote != null && syncedNote == note) {
         final diskExists = await opened.storage.exists(syncedNote);
@@ -1855,7 +1924,15 @@ class WorkspaceController extends ChangeNotifier {
           'resume',
           'background',
         }.contains(trigger)) {
-          unawaited(_scan(opened, generation: generation, updateStatus: false));
+          unawaited(
+            _scan(
+              opened,
+              generation: generation,
+              updateStatus: false,
+              changedPaths: concurrentConflict ? null : result.changedPaths,
+              callerStageMillis: indexCallerStages,
+            ),
+          );
         } else {
           syncStage = 'index-local-changes';
           rebuildProgress = 0;
@@ -1870,6 +1947,8 @@ class WorkspaceController extends ChangeNotifier {
             await _scan(
               opened,
               generation: generation,
+              changedPaths: concurrentConflict ? null : result.changedPaths,
+              callerStageMillis: indexCallerStages,
               updateStatus: false,
               onProgress: (complete, total) {
                 rebuildProgress = total == 0 ? 1 : complete / total;
@@ -2208,6 +2287,8 @@ class WorkspaceController extends ChangeNotifier {
     VaultIndex built, {
     bool Function()? isCancelled,
   }) async {
+    final timer = Stopwatch()..start();
+    final stages = opened.maintenance.stageMillis;
     final report = await validatePkmsStorage(
       opened.storage,
       built,
@@ -2216,14 +2297,18 @@ class WorkspaceController extends ChangeNotifier {
     // Surface unparseable task recurrence rules (rrule lives in the app layer,
     // not tylog_core) into the same Problems report the UI already shows.
     report.problems.addAll(validateTaskRecurrences(built.tasks));
+    stages['validate'] = timer.elapsedMilliseconds;
+    timer.reset();
     final cached = await PkmsSearchIndex.loadStorage(
       opened.storage,
       Vault.searchIndexPath,
     );
+    stages['load-search'] = timer.elapsedMilliseconds;
+    timer.reset();
     final search = await PkmsSearchIndex.buildStorage(
       opened.storage,
       built,
-      previous: cached,
+      previous: opened.maintenance.rebuildSearch ? null : cached,
       isCancelled: isCancelled,
     );
     // buildStorage returns the *same instance* when every note hit the
@@ -2232,12 +2317,16 @@ class WorkspaceController extends ChangeNotifier {
     // rewrote ~12 MB of gzip for a file byte-identical to the one already
     // there. vault_worker.dart has always had this guard; these two paths
     // did not.
+    stages['build-search'] = timer.elapsedMilliseconds;
+    timer.reset();
     if (!identical(search, cached)) {
       if (isCancelled?.call() ?? false) {
         return (report: report, search: search);
       }
       await search.saveStorage(opened.storage, Vault.searchIndexPath);
     }
+    stages['write-search'] = timer.elapsedMilliseconds;
+    opened.maintenance.rebuildSearch = false;
     return (report: report, search: search);
   }
 
@@ -2352,6 +2441,7 @@ class WorkspaceController extends ChangeNotifier {
   void _cancelTimers() {
     _autosave?.cancel();
     _cloudAutosave?.cancel();
+    _indexAuditTimer?.cancel();
     stopCloudPolling();
   }
 

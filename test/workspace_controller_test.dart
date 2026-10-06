@@ -35,6 +35,103 @@ Future<void> _waitUntil(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'ten-minute audit lists fully and indexed trace includes late stages',
+    () async {
+      final storage = _MemoryStorage();
+      final controller = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _FakeInspector(),
+        reconcileTasks: (_) async {},
+      );
+      late Timer auditTimer;
+      addTearDown(() {
+        if (auditTimer.isActive) controller.dispose();
+      });
+      late void Function(Timer) audit;
+      late Duration interval;
+      final zone = Zone.current.fork(
+        specification: ZoneSpecification(
+          createPeriodicTimer: (self, parent, zone, duration, callback) {
+            interval = duration;
+            audit = callback;
+            auditTimer = parent.createPeriodicTimer(
+              zone,
+              const Duration(days: 1),
+              callback,
+            );
+            return auditTimer;
+          },
+        ),
+      );
+      await zone.run(
+        () => controller.openVault(
+          const VaultEntry(id: 'audit', name: 'Audit', path: '/unused'),
+          storage: storage,
+        ),
+      );
+      await controller.refreshIndex(always: true);
+      expect(interval, const Duration(minutes: 10));
+      await storage.writeText('notes/external.typ', '= external');
+      audit(auditTimer);
+      await _waitUntil(
+        () => controller.index!.notesByPath.containsKey('notes/external.typ'),
+      );
+      await controller.refreshIndex(always: true);
+      final events = (await storage.readText(
+        '.tylog/sync_trace.jsonl',
+      )).trim().split('\n').map((line) => jsonDecode(line) as Map);
+      final profile =
+          events.lastWhere(
+                (event) => event['event'] == 'indexed',
+              )['stageMillis']
+              as Map;
+      expect(
+        profile.keys,
+        containsAll([
+          'list-stat',
+          'reuse-checks',
+          'build-search',
+          'write-search',
+        ]),
+      );
+      controller.dispose();
+      expect(auditTimer.isActive, isFalse);
+    },
+  );
+
+  test('search failure still traces the successfully written index', () async {
+    final storage = _FailingSearchStorage();
+    final controller = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      inspector: _FakeInspector(),
+      reconcileTasks: (_) async {},
+    );
+    addTearDown(controller.dispose);
+    await controller.openVault(
+      const VaultEntry(
+        id: 'failed-search',
+        name: 'Failed search',
+        path: '/unused',
+      ),
+      storage: storage,
+    );
+    await controller.refreshIndex(always: true);
+    final count = controller.index!.notes.length;
+    await storage.writeText('notes/late.typ', '= late');
+    storage.failSearch = true;
+    await controller.refreshIndex(always: true);
+    final events = (await storage.readText(
+      '.tylog/sync_trace.jsonl',
+    )).trim().split('\n').map((line) => jsonDecode(line) as Map);
+    final trace = events.lastWhere((event) => event['event'] == 'indexed');
+    expect(trace['notes'], count + 1);
+    expect(
+      (trace['stageMillis'] as Map).keys,
+      containsAll(['list-stat', 'write-index', 'build-search']),
+    );
+  });
+
+  test(
     'calendar bodies cache offline, refresh after six hours, and materialize once',
     () async {
       final storage = _MemoryStorage();
@@ -3260,6 +3357,18 @@ class _GatedWriteStorage extends _MemoryStorage {
       _gateWrite = false;
       gateReached.complete();
       await _release.future;
+    }
+    return super.writeBytes(path, bytes);
+  }
+}
+
+class _FailingSearchStorage extends _MemoryStorage {
+  bool failSearch = false;
+
+  @override
+  Future<void> writeBytes(String path, List<int> bytes) {
+    if (failSearch && path == Vault.searchIndexPath) {
+      throw StateError('search write failed');
     }
     return super.writeBytes(path, bytes);
   }

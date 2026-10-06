@@ -232,6 +232,7 @@ class Vault {
     bool force = false,
     String? deviceId,
     Set<String>? stale,
+    Set<String>? changedPaths,
     void Function(int complete, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
@@ -253,6 +254,7 @@ class Vault {
         deviceId: deviceId,
         stale: staleNow,
         hashStale: pendingSyncWrites,
+        changedPaths: changedPaths,
         onProgress: onProgress,
         isCancelled: isCancelled,
       );

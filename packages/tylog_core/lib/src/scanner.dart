@@ -425,6 +425,8 @@ NoteRef scanNote(
 Future<VaultIndex> scanVaultStorage(
   VaultStorage storage, {
   List<VaultStorageEntry>? entries,
+  Set<String>? scanPaths,
+  Map<String, int>? stageMillis,
   TypstInspector? inspector,
   VaultIndex? previous,
   VaultIndex? donor,
@@ -436,13 +438,35 @@ Future<VaultIndex> scanVaultStorage(
   void Function(int complete, int total)? onProgress,
   bool Function()? isCancelled,
 }) async {
+  final stageWatch = Stopwatch()..start();
+  final stageMicros = <String, int>{
+    'reuse-checks': 0,
+    'parse-notes': 0,
+    'support-files': 0,
+  };
+  void stage(String key) {
+    stageMicros[key] = (stageMicros[key] ?? 0) + stageWatch.elapsedMicroseconds;
+    stageWatch.reset();
+  }
+
+  if (previous?.version != kVaultIndexVersion ||
+      previous?.queryVersion != kVaultQueryVersion ||
+      force) {
+    scanPaths = null;
+  }
   final listing = entries ?? await storage.list(recursive: true);
+  stage('scanner-list');
   final recovered = await _recoverStrandedWrites(storage, listing);
+  stage('recover-writes');
+  final paths = scanPaths == null
+      ? null
+      : {...scanPaths, for (final entry in recovered) entry.path};
   final files = <VaultStorageEntry>[];
   for (final entity in [...listing, ...recovered]) {
     if (entity.isDirectory || !entity.path.endsWith('.typ')) continue;
     final relative = entity.path;
-    if (!_noteRoots.any(relative.startsWith)) {
+    if (!isIndexedNotePath(relative) ||
+        (paths != null && !paths.contains(relative))) {
       continue;
     }
     files.add(entity);
@@ -483,9 +507,25 @@ Future<VaultIndex> scanVaultStorage(
     (donorTasks[task.notePath] ??= <TaskRef>[]).add(task);
   }
 
-  final notes = <String, NoteRef>{};
-  final tasks = <TaskRef>[];
-  final problems = <PkmsProblem>[];
+  final notes = <String, NoteRef>{
+    if (paths != null)
+      for (final note in previous!.notes)
+        if (!paths.contains(note.path)) note.path: note,
+  };
+  final tasks = <TaskRef>[
+    if (paths != null)
+      ...previous!.tasks.where((task) => !paths.contains(task.notePath)),
+  ];
+  final problems = <PkmsProblem>[
+    if (paths != null)
+      ...previous!.problems.where(
+        (problem) =>
+            !paths.contains(problem.subject) &&
+            problem.code != 'broken-link' &&
+            problem.code != 'ambiguous-link',
+      ),
+  ];
+  stage('scan-prepare');
   for (var fileIndex = 0; fileIndex < files.length; fileIndex++) {
     if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
     // The cached branch below returns without awaiting anything, so a warm
@@ -592,6 +632,7 @@ Future<VaultIndex> scanVaultStorage(
         tasks.addAll(reusedTasks);
         if (donated) onDonorReused?.call(reusedTasks.length);
         onProgress?.call(fileIndex + 1, files.length);
+        stage('reuse-checks');
         continue;
       }
     } else if (matchesDisk && !reinspect) {
@@ -622,12 +663,14 @@ Future<VaultIndex> scanVaultStorage(
         problems.add(_fallbackProblem(relative));
       }
       onProgress?.call(fileIndex + 1, files.length);
+      stage('reuse-checks');
       continue;
     }
     // One read, not two. `readText` followed by `storage.hash` meant two full
     // SAF round trips per note; the bytes needed for both are the same bytes.
     // Byte-compatible with storage.hash: LocalVaultStorage and SafBridge both
     // emit lowercase-hex sha256, so cached hashes still match.
+    stage('reuse-checks');
     onParsed?.call();
     final bytes = await storage.readBytes(relative);
     final source = utf8.decode(bytes);
@@ -643,6 +686,7 @@ Future<VaultIndex> scanVaultStorage(
       if (activeInspector == null) {
         inspectionFiles = const <String, Uint8List>{};
       } else {
+        stage('parse-notes');
         final shared = await _inspectionFiles(storage, entries: entries);
         inspectionKeys = shared.keys.toSet();
         final inspector = activeInspector;
@@ -658,6 +702,7 @@ Future<VaultIndex> scanVaultStorage(
         } else {
           inspectionFiles = shared;
         }
+        stage('support-files');
       }
     }
     var inspectionAttempted = false;
@@ -804,9 +849,18 @@ Future<VaultIndex> scanVaultStorage(
     // _fallbackNote: every branch above has just parsed exactly these bytes.
     notes[relative] = notes[relative]!.copyWith(contentHash: contentHash);
     onProgress?.call(fileIndex + 1, files.length);
+    stage('parse-notes');
   }
-  return _buildVaultIndex(notes, problems: problems, tasks: tasks);
+  final index = _buildVaultIndex(notes, problems: problems, tasks: tasks);
+  stage('build-links');
+  for (final entry in stageMicros.entries) {
+    stageMillis?[entry.key] = entry.value ~/ 1000;
+  }
+  return index;
 }
+
+bool isIndexedNotePath(String path) =>
+    path.endsWith('.typ') && _noteRoots.any(path.startsWith);
 
 const _noteRoots = [
   'daily/',

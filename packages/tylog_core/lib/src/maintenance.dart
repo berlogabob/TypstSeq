@@ -49,11 +49,13 @@ class MaintenanceIndexed extends VaultMaintenanceEvent {
     this.donorPublishError,
     this.parsedNotes = 0,
     this.durationMs = 0,
+    this.stageMillis = const {},
   });
 
   final VaultIndex index;
   final int parsedNotes;
   final int durationMs;
+  final Map<String, int> stageMillis;
 
   /// What this scan took from other devices' donors.
   final DonorReuse donorReuse;
@@ -92,8 +94,13 @@ class VaultMaintenance {
     : publishDonor = publishDonor ?? !(Platform.isAndroid || Platform.isIOS);
 
   final bool publishDonor;
+  final stageMillis = <String, int>{};
+  Map<String, VaultStorageEntry>? _lastEntries;
+  int? _lastFullScanStartedAt;
+  static const fullScanInterval = Duration(minutes: 10);
   int parsedNotes = 0;
   int durationMs = 0;
+  bool rebuildSearch = false;
 
   final VaultStorage storage;
 
@@ -134,6 +141,7 @@ class VaultMaintenance {
   /// publishers accept donors up to 14 days old and share their own shard.
   Future<VaultIndex> buildIndex({
     List<VaultStorageEntry>? entries,
+    Set<String>? changedPaths,
     int? scanStartedAt,
     TypstInspector? inspector,
     bool force = false,
@@ -145,7 +153,54 @@ class VaultMaintenance {
   }) async {
     final scanStarted = scanStartedAt ?? DateTime.now().microsecondsSinceEpoch;
     final timer = Stopwatch()..start();
-    entries ??= await storage.list(recursive: true);
+    stageMillis
+      ..clear()
+      ..addAll({'encode-index': 0, 'write-index': 0});
+    final stageWatch = Stopwatch()..start();
+    void stage(String key) {
+      stageMillis[key] = stageWatch.elapsedMilliseconds;
+      stageWatch.reset();
+    }
+
+    final incremental =
+        entries == null &&
+        !force &&
+        changedPaths != null &&
+        _lastBuiltIndex?.version == kVaultIndexVersion &&
+        _lastBuiltIndex?.queryVersion == kVaultQueryVersion &&
+        _lastEntries != null &&
+        _lastFullScanStartedAt != null &&
+        scanStarted - _lastFullScanStartedAt! <
+            fullScanInterval.inMicroseconds &&
+        changedPaths.every(isIndexedNotePath) &&
+        stale.every(isIndexedNotePath);
+    final paths = {...?changedPaths, ...stale};
+    if (incremental) {
+      // Always discover persistent writes from other processes too.
+      final markers = await storage.list(path: indexDirtyPath);
+      for (final marker in markers) {
+        if (marker.isDirectory) continue;
+        final value = jsonDecode(await storage.readText(marker.path));
+        paths.add(value is String ? value : value['path'] as String);
+      }
+      final updated = Map<String, VaultStorageEntry>.of(_lastEntries!);
+      updated.removeWhere((path, _) => path.startsWith('$indexDirtyPath/'));
+      for (final path in paths) {
+        final entry = await storage.stat(path);
+        if (entry == null) {
+          updated.remove(path);
+        } else {
+          updated[path] = entry;
+        }
+      }
+      for (final marker in markers) {
+        updated[marker.path] = marker;
+      }
+      entries = updated.values.toList();
+    } else {
+      entries ??= await storage.list(recursive: true);
+    }
+    stage('list-stat');
     final dirtyMarkers = <String, String>{};
     final committedMarkers = <String>[];
     for (final entry in entries) {
@@ -161,11 +216,27 @@ class VaultMaintenance {
         }
       }
     }
-    final hashStaleNow = {...stale, ...?hashStale, ...dirtyMarkers.values};
+    stage('dirty-markers');
+    // Shared compile inputs can alter every note's metadata; donors describe
+    // the old inputs too, so neither local nor donated facts are reusable.
+    final sharedChanged = {
+      ...?changedPaths,
+      ...stale,
+      ...dirtyMarkers.values,
+    }.any((path) => !isIndexedNotePath(path));
+    final forceScan = force || sharedChanged;
+    final hashStaleNow = {
+      ...stale,
+      ...paths,
+      ...?hashStale,
+      ...dirtyMarkers.values,
+    };
     final knownHashes = await _syncedHashes(storage, entries, hashStaleNow);
+    stage('sync-receipts');
     final staleNow = {...stale, ...hashStaleNow};
     parsedNotes = 0;
     final previous = _lastBuiltIndex ?? await loadVaultIndex(storage);
+    stage('load-index');
     // Only *our own* last index says anything about what our donor holds; a
     // peer's donated index does not, so it must not suppress a republish.
     final ownPrevious = previous?.version == kVaultIndexVersion
@@ -177,49 +248,68 @@ class VaultMaintenance {
           ? IndexDonorStore.readableDonorAge
           : IndexDonorStore.freshDonorAge,
     );
+    stage('load-donor');
     var reusedNotes = 0;
     var reusedTasks = 0;
     final index = await scanVaultStorage(
       storage,
       entries: entries,
+      scanPaths: incremental ? {...paths, ...dirtyMarkers.values} : null,
+      stageMillis: stageMillis,
       inspector: inspector,
       previous: previous,
-      donor: publishDonor && force ? null : donor,
+      donor: sharedChanged || (publishDonor && force) ? null : donor,
       knownHashes: knownHashes,
       onParsed: () => parsedNotes++,
       onDonorReused: (tasks) {
         reusedNotes++;
         reusedTasks += tasks;
       },
-      force: force,
+      force: forceScan,
       stale: staleNow,
       onProgress: onProgress,
       isCancelled: isCancelled,
     );
+    stage('scan-total');
     // Skip the *encode*, not just the write: jsonEncode + gzip of the whole
     // index ran unconditionally just to compute a digest to compare against.
     // Comparing note content hashes answers the same question for the price of
     // one pass over a map already in memory. The existence check keeps an
     // externally-deleted `_index/` from being treated as already-written.
     final unchanged =
+        !sharedChanged &&
         sameIndexedContent(_lastBuiltIndex, index) &&
         await storage.exists(TylogVaultPaths.index);
+    stage('compare-index');
     if (!unchanged) {
       final encoded = encodeVaultIndexBytes(index);
       final digest = sha256.convert(encoded).toString();
+      stage('encode-index');
       if (digest != _lastIndexDigest ||
           !await storage.exists(TylogVaultPaths.index)) {
         await storage.writeBytes(TylogVaultPaths.index, encoded);
         _lastIndexDigest = digest;
       }
     }
+    stage('write-index');
     for (final marker in committedMarkers) {
       await storage.delete(marker);
     }
+    stage('clear-markers');
     _lastBuiltIndex = index;
-    if (publishDonor && deviceId != null && deviceId.isNotEmpty) {
-      await donors.publish(deviceId, index, previous: ownPrevious);
+    rebuildSearch |= sharedChanged;
+    _lastEntries = {for (final entry in entries) entry.path: entry};
+    if (!incremental) {
+      _lastFullScanStartedAt = scanStarted;
     }
+    if (publishDonor && deviceId != null && deviceId.isNotEmpty) {
+      await donors.publish(
+        deviceId,
+        index,
+        previous: sharedChanged ? null : ownPrevious,
+      );
+    }
+    stage('publish-donor');
     donors.lastReuse = DonorReuse(
       notes: reusedNotes,
       tasks: reusedTasks,
@@ -247,6 +337,7 @@ class VaultMaintenance {
     String? deviceId,
     Set<String> stale = const {},
     Set<String>? hashStale,
+    Set<String>? changedPaths,
     bool Function()? isCancelled,
     bool validate = true,
     bool buildSearch = true,
@@ -258,11 +349,8 @@ class VaultMaintenance {
       try {
         final scanStarted = DateTime.now().microsecondsSinceEpoch;
         final timer = Stopwatch()..start();
-        final entries = List<VaultStorageEntry>.unmodifiable(
-          await storage.list(recursive: true),
-        );
         final index = await buildIndex(
-          entries: entries,
+          changedPaths: changedPaths,
           scanStartedAt: scanStarted,
           inspector: inspector,
           force: force,
@@ -274,9 +362,11 @@ class VaultMaintenance {
           },
           isCancelled: isCancelled,
         );
+        final entries = _lastEntries!.values.toList();
         out.add(
           MaintenanceIndexed(
             index,
+            stageMillis: stageMillis,
             donorReuse: donorReuse,
             parsedNotes: parsedNotes,
             durationMs: timer.elapsedMilliseconds,
@@ -284,6 +374,12 @@ class VaultMaintenance {
           ),
         );
         if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
+
+        final stageWatch = Stopwatch()..start();
+        void stage(String key) {
+          stageMillis[key] = stageWatch.elapsedMilliseconds;
+          stageWatch.reset();
+        }
 
         if (validate) {
           final report = await validatePkmsStorage(
@@ -295,6 +391,7 @@ class VaultMaintenance {
           if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
           report.problems.addAll(extraProblems?.call(index) ?? const []);
           report.problems.addAll(donorProblems(index));
+          stage('validate');
           out.add(MaintenanceValidated(report));
         }
 
@@ -305,10 +402,11 @@ class VaultMaintenance {
                 storage,
                 TylogVaultPaths.searchIndex,
               );
+          stage('load-search');
           final search = await PkmsSearchIndex.buildStorage(
             storage,
             index,
-            previous: cached,
+            previous: rebuildSearch ? null : cached,
             isCancelled: isCancelled,
           );
           if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
@@ -317,12 +415,15 @@ class VaultMaintenance {
           // "nothing to write" test. Without it a no-op pass re-encoded ~43 MB
           // of JSON and rewrote ~12 MB of gzip for a file byte-identical to the
           // one already there.
+          stage('build-search');
           final written = !identical(search, cached);
           if (written) {
             await search.saveStorage(storage, TylogVaultPaths.searchIndex);
           }
           if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
+          stage('write-search');
           _lastSearch = search;
+          rebuildSearch = false;
           out.add(MaintenanceSearchBuilt(search, written: written));
         }
 
@@ -339,6 +440,7 @@ class VaultMaintenance {
           );
           if (isCancelled?.call() ?? false) throw const IndexBuildCancelled();
         }
+        stage('sweep');
       } catch (error, stack) {
         out.addError(error, stack);
       } finally {

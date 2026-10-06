@@ -41,6 +41,42 @@ void main() {
     );
   }
 
+  test('worker returns completed timings and accepts a sync delta', () async {
+    final seeded = await seed(3);
+    final worker = await VaultWorkerClient.spawn(entry: seeded.entry);
+    addTearDown(worker.dispose);
+    await worker.run(const RebuildIndexCommand(stale: {})).toList();
+    final vault = Vault(seeded.root);
+    await vault.storage.delete('notes/Note0.typ');
+    await vault.saveNote('notes/Note1.typ', '= changed');
+    final progress = <IndexProgressEvent>[];
+    final events = await worker
+        .run(
+          const RebuildIndexCommand(
+            stale: {},
+            changedPaths: {'notes/Note0.typ', 'notes/Note1.typ'},
+          ),
+        )
+        .toList();
+    progress.addAll(events.whereType<IndexProgressEvent>());
+    expect(progress.last.total, 1);
+    final index = events.whereType<IndexBuiltEvent>().single.index;
+    expect(index.notesByPath, isNot(contains('notes/Note0.typ')));
+    expect(index.notesByPath, contains('notes/Note2.typ'));
+    final timings = events.whereType<WorkDoneEvent>().single.stageMillis;
+    expect(
+      timings.keys,
+      containsAll([
+        'list-stat',
+        'reuse-checks',
+        'validate',
+        'build-search',
+        'write-search',
+        'communities',
+      ]),
+    );
+  });
+
   test('a rebuild round-trips through the worker isolate', () async {
     final vault = await seed(4);
     final worker = await VaultWorkerClient.spawn(entry: vault.entry);

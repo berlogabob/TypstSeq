@@ -829,6 +829,35 @@ void main() {
       );
     }
 
+    test(
+      'sync reports complete index deltas for downloads, deletes and uploads',
+      () async {
+        final s = await synced();
+        s.remote['notes/other.typ'] = _remoteText('changed remote');
+        s.remote.remove('notes/keeper.typ');
+        await s.vault.saveNote('notes/new.typ', 'new local');
+        final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+        expect(
+          result.changedPaths,
+          unorderedEquals([
+            'notes/other.typ',
+            'notes/keeper.typ',
+            'notes/new.typ',
+          ]),
+        );
+        await s.vault.saveNote('notes/new.typ', 'pushed local edit');
+        final push = await NextcloudSync(
+          _config(s.server),
+        ).sync(s.vault, pushOnly: true);
+        expect(push.changedPaths, {'notes/new.typ'});
+        await s.vault.storage.delete('notes/new.typ');
+        final deletion = await NextcloudSync(_config(s.server)).sync(s.vault);
+        expect(deletion.deletedRemote, 1);
+        expect(deletion.changedPaths, {'notes/new.typ'});
+        expect(deletion.requiresIndexRefresh, isTrue);
+      },
+    );
+
     test('unchanged vault costs one PROPFIND and no GETs', () async {
       final s = await synced();
       final result = await NextcloudSync(_config(s.server)).sync(s.vault);

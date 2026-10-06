@@ -71,10 +71,12 @@ class RebuildIndexCommand extends VaultWorkerCommand {
   const RebuildIndexCommand({
     required this.stale,
     this.hashStale,
+    this.changedPaths,
     this.force = false,
   });
 
   final bool force;
+  final Set<String>? changedPaths;
 
   /// The root isolate's pending [Vault.staleNotes] — the worker's own `Vault`
   /// never saw those saves.
@@ -137,11 +139,13 @@ class IndexBuiltEvent extends VaultWorkerEvent {
     this.donorPublishError,
     this.parsedNotes = 0,
     this.durationMs = 0,
+    this.stageMillis = const {},
   });
 
   final VaultIndex index;
   final int parsedNotes;
   final int durationMs;
+  final Map<String, int> stageMillis;
 
   /// What this scan took from other devices' donors, when it consulted them.
   /// Reported so "the laptop did the work" is observable instead of a silent
@@ -178,7 +182,9 @@ class SearchReadyEvent extends VaultWorkerEvent {
 }
 
 class WorkDoneEvent extends VaultWorkerEvent {
-  const WorkDoneEvent();
+  const WorkDoneEvent({this.stageMillis = const {}});
+
+  final Map<String, int> stageMillis;
 }
 
 class WorkFailedEvent extends VaultWorkerEvent {
@@ -275,6 +281,8 @@ class _VaultWorker {
     _busy = true;
     _cancelled = false;
     PkmsSearchIndex? pendingSearch;
+    final workerWatch = Stopwatch()..start();
+    final timings = <String, int>{};
     try {
       if (_searchRevision == 0 &&
           await _vault.storage.exists(Vault.searchIndexPath)) {
@@ -285,7 +293,10 @@ class _VaultWorker {
         _search = cached;
         _send(SearchReadyEvent(++_searchRevision));
       }
+      timings['worker-load-search'] = workerWatch.elapsedMilliseconds;
+      workerWatch.reset();
       _inspector ??= await _createInspector();
+      timings['create-inspector'] = workerWatch.elapsedMilliseconds;
       // One routine, shared with the background service and the CLI. What used
       // to be inlined here — the index write, the donor publish, the donor
       // problems, the search identity guard, the orphan sweep — is the same
@@ -297,6 +308,7 @@ class _VaultWorker {
         deviceId: _boot.deviceId,
         stale: command.stale,
         hashStale: command.hashStale,
+        changedPaths: command.changedPaths,
         isCancelled: () => _cancelled,
         extraProblems: (index) => [
           // Unparseable task recurrence rules — rrule lives in the app layer,
@@ -325,14 +337,17 @@ class _VaultWorker {
                 donorReuse: donorReuse,
                 parsedNotes: parsedNotes,
                 durationMs: durationMs,
+                stageMillis: Map.of(event.stageMillis),
                 donorPublishError: donorPublishError?.toString(),
               ),
             );
             // Derived state is an optimization; the UI degrades to null on
             // failure.
+            workerWatch.reset();
             try {
               _send(CommunitiesBuiltEvent(computeCommunities(index)));
             } catch (_) {}
+            timings['communities'] = workerWatch.elapsedMilliseconds;
           case MaintenanceValidated(:final report):
             _send(PkmsBuiltEvent(report));
           case MaintenanceSearchBuilt(:final search):
@@ -354,7 +369,11 @@ class _VaultWorker {
         _searchRevision++;
         _send(SearchReadyEvent(_searchRevision));
       }
-      _send(const WorkDoneEvent());
+      _send(
+        WorkDoneEvent(
+          stageMillis: {..._vault.maintenance.stageMillis, ...timings},
+        ),
+      );
     } on IndexBuildCancelled {
       _send(const WorkFailedEvent('cancelled', cancelled: true));
     } catch (error) {

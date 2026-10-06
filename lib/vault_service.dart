@@ -104,6 +104,7 @@ Future<void> _runOnce() async {
       // with nothing anywhere recording why.
       inspectorError = error;
     }
+    Map<String, Object?>? indexedTrace;
     try {
       // The same routine the worker and the CLI run. Validation is the one
       // step this context drops, and deliberately: nothing here renders
@@ -113,6 +114,7 @@ Future<void> _runOnce() async {
         inspector: inspector,
         deviceId: registry.deviceId,
         validate: false,
+        changedPaths: result.changedPaths,
         // Stop cooperatively before the platform stops us mid-write. The
         // scanner already honours this hook; the service was the one caller
         // that passed nothing, so a cold rebuild was guaranteed to be killed
@@ -126,29 +128,29 @@ Future<void> _runOnce() async {
           :final parsedNotes,
           :final durationMs,
         )) {
-          unawaited(
-            appendVaultTrace(vault, [
-              {
-                'timestamp': DateTime.now().toUtc().toIso8601String(),
-                'event': 'indexed',
-                'trigger': 'background',
-                'notes': index.notes.length,
-                'parsedNotes': parsedNotes,
-                'durationMs': durationMs,
-                'tasks': index.tasks.length,
-                'reusedNotes': donorReuse.notes,
-                'reusedDevices': donorReuse.devices,
-                'skippedDonors': donorReuse.skipped,
-                if (inspectorError != null)
-                  'errorMessage': 'Native Typst did not start: $inspectorError',
-                if (donorPublishError != null)
-                  'donorPublishError': '$donorPublishError',
-              },
-            ]).catchError((_) {}),
-          );
+          indexedTrace = {
+            'timestamp': DateTime.now().toUtc().toIso8601String(),
+            'event': 'indexed',
+            'trigger': 'background',
+            'notes': index.notes.length,
+            'parsedNotes': parsedNotes,
+            'durationMs': durationMs,
+            'tasks': index.tasks.length,
+            'reusedNotes': donorReuse.notes,
+            'reusedDevices': donorReuse.devices,
+            'skippedDonors': donorReuse.skipped,
+            if (inspectorError != null)
+              'errorMessage': 'Native Typst did not start: $inspectorError',
+            if (donorPublishError != null)
+              'donorPublishError': '$donorPublishError',
+          };
         }
       }
     } finally {
+      if (indexedTrace != null) {
+        indexedTrace['stageMillis'] = Map.of(vault.maintenance.stageMillis);
+        await appendVaultTrace(vault, [indexedTrace]).catchError((_) {});
+      }
       inspector?.dispose();
     }
   } finally {

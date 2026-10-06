@@ -413,6 +413,7 @@ class NextcloudSync {
     _RemoteArchiveSnapshot? archiveSnapshot;
     var pristineStarterPaths = const <String>[];
     final decisions = <SyncDecision>[];
+    final changedPaths = <String>{};
     // Per-stage wall time, accumulated through the hook every stage already
     // calls. Measured on a real device, a pass that transferred nothing still
     // took 30-57s and even the no-change shortcut cost 21-25s — with no way to
@@ -571,7 +572,10 @@ class NextcloudSync {
               );
               cursorsDirty = true;
               up++;
-              if (!isDeviceScopedVaultPath(path)) upContent++;
+              if (!isDeviceScopedVaultPath(path)) {
+                upContent++;
+                changedPaths.add(path);
+              }
             } on _RemoteChanged {
               pushRaced = true;
               continue; // Re-list and let the existing conflict path decide.
@@ -610,6 +614,7 @@ class NextcloudSync {
           return SyncResult(
             trigger: trigger,
             uploaded: up,
+            changedPaths: Set.unmodifiable(changedPaths),
             uploadedContent: upContent,
             downloaded: 0,
             skipped: 0,
@@ -941,6 +946,13 @@ class NextcloudSync {
                 }
               }
             }
+            if (!isDeviceScopedVaultPath(path) &&
+                (result.uploaded > 0 ||
+                    result.downloaded > 0 ||
+                    result.deletedLocal > 0 ||
+                    result.deletedRemote > 0)) {
+              changedPaths.add(path);
+            }
             up += result.uploaded;
             down += result.downloaded;
             if (!isDeviceScopedVaultPath(path)) {
@@ -1074,6 +1086,7 @@ class NextcloudSync {
         renamed: renamed,
         deletedLocal: deletedLocal,
         deletedRemote: deletedRemote,
+        changedPaths: renamed == 0 ? Set.unmodifiable(changedPaths) : null,
       );
     } catch (error) {
       vault.lastFullSyncScan = null;
@@ -1943,12 +1956,17 @@ class SyncResult {
     int? uploadedContent,
     int? downloadedContent,
     this.downloadedReadingState = false,
+    this.changedPaths,
     this.repaired = 0,
     this.renamed = 0,
     this.deletedLocal = 0,
     this.deletedRemote = 0,
   }) : uploadedContent = uploadedContent ?? uploaded,
        downloadedContent = downloadedContent ?? downloaded;
+
+  /// Complete set of content paths to re-examine, including deletions.
+  /// Null means the caller must do a full pass (e.g. rename detection).
+  final Set<String>? changedPaths;
 
   final String trigger;
   final int uploaded;
@@ -1985,7 +2003,8 @@ class SyncResult {
       uploadedContent > 0 ||
       downloadedContent > 0 ||
       renamed > 0 ||
-      deletedLocal > 0;
+      deletedLocal > 0 ||
+      (changedPaths?.isNotEmpty ?? false);
 
   @override
   String toString() =>
