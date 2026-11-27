@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'diagnostics/app_log.dart';
+import 'p2p/peer_entry.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -68,6 +69,7 @@ class VaultEntry {
     this.cloud,
     this.recent = const [],
     this.seenArticles,
+    this.peers = const [],
   });
 
   final String id;
@@ -79,6 +81,9 @@ class VaultEntry {
   final NextcloudConfig? cloud;
   final List<RecentNote> recent;
   final List<String>? seenArticles;
+
+  /// Devices paired with this vault for P2P sync.
+  final List<PeerEntry> peers;
 
   VaultStorage get storage => storageKind == 'android-tree'
       ? AndroidTreeVaultStorage(uri: treeUri!, name: name)
@@ -93,6 +98,7 @@ class VaultEntry {
     NextcloudConfig? cloud,
     List<RecentNote>? recent,
     List<String>? seenArticles,
+    List<PeerEntry>? peers,
   }) => VaultEntry(
     id: id,
     name: name ?? this.name,
@@ -103,6 +109,7 @@ class VaultEntry {
     cloud: cloud ?? this.cloud,
     recent: recent ?? this.recent,
     seenArticles: seenArticles ?? this.seenArticles,
+    peers: peers ?? this.peers,
   );
 
   Map<String, Object?> toJson() => {
@@ -115,6 +122,7 @@ class VaultEntry {
     if (cloud != null) 'nextcloud': cloud!.toJson(),
     if (recent.isNotEmpty) 'recent': recent.map((r) => r.toJson()).toList(),
     if (seenArticles != null) 'seenArticles': seenArticles,
+    if (peers.isNotEmpty) 'peers': peers.map((p) => p.toJson()).toList(),
   };
 
   factory VaultEntry.fromJson(Map<String, Object?> json) {
@@ -139,6 +147,9 @@ class VaultEntry {
               (json['nextcloud'] as Map).cast<String, Object?>(),
             )
           : null,
+      peers: json['peers'] is List
+          ? (json['peers'] as List).map(PeerEntry.fromJson).nonNulls.toList()
+          : const [],
       recent: json['recent'] is List
           ? (json['recent'] as List)
                 .map(
