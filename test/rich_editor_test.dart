@@ -3212,6 +3212,18 @@ void main() {
     expect(document.toSource(validate: false), source);
   });
 
+  test('a passage chip shows its page and quote, not its id', () {
+    const source =
+        '#tylog.passage(id: "baddeley2000-p4-a3f", page: 4, quote: "the episodic \\"buffer\\"", prefix: "", suffix: "", comment: none)';
+
+    final document = TyLogDocument.parse(source);
+    final parts = document.blocks.single.parts;
+
+    expect(parts.where((part) => part.isAtom), hasLength(1));
+    expect(parts.single.label, 'p. 4: “the episodic "buffer"”');
+    expect(document.toSource(validate: false), source);
+  });
+
   // Genuinely nested: `#link(...)[#link(...)[…]]`. One atom, not a truncated
   // one trailing a stray bracket.
   test('an atom label survives one level of nesting', () {

@@ -73,4 +73,23 @@ void main() {
     );
     expect(next.onPressed, isNull);
   });
+
+  test('reflow joins wrapped lines and keeps offsets', () {
+    const text =
+        'The Internet-of-Things (IoT) is frequently presented as an\n'
+        'effective tool to monitor our environment and subse-\n'
+        'quently reduce the footprint of human activities.\n'
+        'Short title\n'
+        '\n'
+        '1. First point that is long enough to wrap onto the\n'
+        'next line of the page.';
+    final flowed = reflowPageText(text);
+    expect(flowed.length, text.length);
+    expect(flowed, contains('presented as an effective tool'));
+    expect(flowed, contains('subse-​quently'));
+    expect(flowed, contains('activities.\nShort title'));
+    expect(flowed, contains('Short title\n\n1. First'));
+    expect(flowed, contains('wrap onto the next line'));
+  });
 }
+

@@ -3,6 +3,42 @@ import 'package:material_ui/material_ui.dart';
 import '../widgets/constants.dart';
 import 'pdf_extraction.dart';
 
+/// [text] with the PDF's wrapped lines joined into paragraphs, same length so
+/// a selection's offsets still point into [text]. A newline stays at a blank
+/// line, after a short line (a heading), before a list item, and between
+/// sentences; a word split by a hyphen joins with a zero-width space.
+String reflowPageText(String text) {
+  final lines = text.split('\n');
+  final lengths = [
+    for (final line in lines)
+      if (line.trim().isNotEmpty) line.trim().length,
+  ]..sort();
+  if (lengths.isEmpty) return text;
+  final typical = lengths[lengths.length ~/ 2];
+  final out = StringBuffer(lines.first);
+  for (var i = 1; i < lines.length; i++) {
+    final before = lines[i - 1].trimRight();
+    final after = lines[i].trimLeft();
+    final keep =
+        before.isEmpty ||
+        after.isEmpty ||
+        before.length < typical * 0.6 ||
+        RegExp(r'^([-•*▪◦–]|\d+[.)]|[a-z][.)])\s').hasMatch(after) ||
+        (RegExp(r'[.!?:]$').hasMatch(before) &&
+            RegExp(r'^[A-ZА-ЯЁ]').hasMatch(after));
+    out
+      ..write(
+        keep
+            ? '\n'
+            : before.endsWith('-') && RegExp(r'^[a-zа-яё]').hasMatch(after)
+            ? '\u200B'
+            : ' ',
+      )
+      ..write(lines[i]);
+  }
+  return out.toString();
+}
+
 class PdfTextView extends StatefulWidget {
   const PdfTextView({
     super.key,
@@ -40,7 +76,7 @@ class _PdfTextViewState extends State<PdfTextView> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: kSpace16),
             child: SelectableText(
-              widget.page.text,
+              reflowPageText(widget.page.text),
               style: Theme.of(context).textTheme.bodyMedium,
               onSelectionChanged: (value, _) =>
                   setState(() => _selection = value),

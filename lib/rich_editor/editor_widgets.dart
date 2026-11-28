@@ -2866,6 +2866,18 @@ String _atomLabel(String source) {
     // Only for links: a long label on any other atom is authored text.
     return source.startsWith('#link(') ? _shortenUrlLabel(label) : label;
   }
+  if (source.startsWith('#tylog.passage(')) {
+    // The first quoted string is the passage id; show what was marked.
+    final page = RegExp(r'\bpage:\s*(\d+)').firstMatch(source)?.group(1);
+    final quote = RegExp(
+      r'\bquote:\s*"((?:\\.|[^"\\])*)"',
+    ).firstMatch(source)?.group(1);
+    if (quote != null) {
+      var text = unescapeTypstString(quote).replaceAll(RegExp(r'\s+'), ' ');
+      if (text.length > 120) text = '${text.substring(0, 119)}…';
+      return '${page == null ? '' : 'p. $page: '}“$text”';
+    }
+  }
   final quoted = RegExp(r'"((?:\\.|[^"])*)"').firstMatch(source)?.group(1);
   if (quoted != null) {
     return unescapeMarkup(quoted.replaceAll(r'\"', '"'));
@@ -2889,6 +2901,7 @@ IconData _atomIcon(String source, {String? resolvedKind}) {
   if (source.startsWith('#tylog.tag(')) return Icons.tag;
   if (source.startsWith('#tylog.date-ref(')) return AppIcons.calendarDate;
   if (source.startsWith('#tylog.attachment(')) return Icons.attach_file;
+  if (source.startsWith('#tylog.passage(')) return Icons.format_quote;
   if (source.startsWith('#cite(') || source.startsWith('@')) {
     return Icons.format_quote;
   }
