@@ -1,0 +1,195 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/graph.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show KnowledgeStatus, NoteRef, VaultIndex;
+
+import 'graph.dart' show colorForSlot, clusterLabelOf;
+
+/// What colour means on a map. Append only: saved views store the names.
+enum AtlasLens { topic, kind, origin }
+
+/// Map ids stay as they were; only the labels changed (graph atlas plan).
+const atlasMaps = <String, String>{
+  'voronoi': 'Territory',
+  'conceptMap': 'Topics',
+  'allFiles': 'Network',
+  'local': 'Neighbourhood',
+  'timeline': 'Timeline',
+};
+
+const atlasLensLabels = <AtlasLens, String>{
+  AtlasLens.topic: 'Topic',
+  AtlasLens.kind: 'Kind',
+  AtlasLens.origin: 'Origin',
+};
+
+/// The graph screen's whole state: map, lens and filters. Owned by the shell
+/// so every map reads the same filters.
+@immutable
+class AtlasState {
+  const AtlasState({
+    this.map = 'local',
+    this.lens = AtlasLens.topic,
+    this.hiddenOrigins = const {},
+    this.hiddenKinds = const {},
+    this.hiddenEdges = const {},
+    this.showSuggestions = true,
+    this.unlinkedOnly = false,
+  });
+
+  final String map;
+  final AtlasLens lens;
+  final Set<NoteOrigin> hiddenOrigins;
+
+  /// Note kinds (`article`, `audio`, ...).
+  final Set<String> hiddenKinds;
+
+  /// Edge kinds are hidden when drawn, not removed: toggling one must not
+  /// move the nodes.
+  final Set<GraphEdgeKind> hiddenEdges;
+  final bool showSuggestions;
+  final bool unlinkedOnly;
+
+  /// Filters that change which notes are in the graph.
+  int get activeFilters =>
+      hiddenOrigins.length + hiddenKinds.length + (unlinkedOnly ? 1 : 0);
+
+  /// Part of the graph cache key: only what changes the built graph.
+  int get graphKey => Object.hash(
+    Object.hashAllUnordered(hiddenOrigins),
+    Object.hashAllUnordered(hiddenKinds),
+    showSuggestions,
+    unlinkedOnly,
+  );
+
+  AtlasState copyWith({
+    String? map,
+    AtlasLens? lens,
+    Set<NoteOrigin>? hiddenOrigins,
+    Set<String>? hiddenKinds,
+    Set<GraphEdgeKind>? hiddenEdges,
+    bool? showSuggestions,
+    bool? unlinkedOnly,
+  }) => AtlasState(
+    map: map ?? this.map,
+    lens: lens ?? this.lens,
+    hiddenOrigins: hiddenOrigins ?? this.hiddenOrigins,
+    hiddenKinds: hiddenKinds ?? this.hiddenKinds,
+    hiddenEdges: hiddenEdges ?? this.hiddenEdges,
+    showSuggestions: showSuggestions ?? this.showSuggestions,
+    unlinkedOnly: unlinkedOnly ?? this.unlinkedOnly,
+  );
+}
+
+Set<T> toggled<T>(Set<T> set, T value) =>
+    set.contains(value) ? ({...set}..remove(value)) : {...set, value};
+
+bool _keeps(AtlasState atlas, NoteRef note) =>
+    !atlas.hiddenKinds.contains(note.kind) &&
+    !atlas.hiddenOrigins.contains(originOf(note));
+
+/// The index without hidden origins and kinds, so every map (and Territory's
+/// cells) is built from the same notes. [keep] stays even when hidden: the
+/// focused note must not vanish from its own Neighbourhood. Returns [index]
+/// itself when nothing is hidden, so identity-keyed caches still hit.
+VaultIndex filterIndexForAtlas(
+  VaultIndex index,
+  AtlasState atlas, {
+  String? keep,
+}) {
+  if (atlas.hiddenOrigins.isEmpty && atlas.hiddenKinds.isEmpty) return index;
+  final notes = {
+    for (final entry in index.notesByPath.entries)
+      if (entry.key == keep || _keeps(atlas, entry.value))
+        entry.key: entry.value,
+  };
+  return VaultIndex(
+    version: index.version,
+    queryVersion: index.queryVersion,
+    notesByPath: notes,
+    backlinksByTarget: {
+      for (final entry in index.backlinksByTarget.entries)
+        if (notes.containsKey(entry.key))
+          entry.key: [
+            for (final from in entry.value)
+              if (notes.containsKey(from)) from,
+          ],
+    },
+    problems: index.problems,
+  );
+}
+
+/// Graph-level filters: suggestions and unlinked-only. Origin and kind are
+/// applied to the index before the graph is built ([filterIndexForAtlas]).
+NoteGraph applyAtlasFilter(NoteGraph graph, AtlasState atlas) {
+  var result = graph;
+  if (!atlas.showSuggestions &&
+      graph.edges.any((e) => e.status == KnowledgeStatus.proposed)) {
+    result = NoteGraph(
+      nodes: result.nodes,
+      edges: [
+        for (final edge in result.edges)
+          if (edge.status != KnowledgeStatus.proposed) edge,
+      ],
+    );
+  }
+  if (atlas.unlinkedOnly) {
+    result = restrictNoteGraph(
+      result,
+      computeGraphStats(result).orphanPaths.toSet(),
+    );
+  }
+  return result;
+}
+
+/// How many notes each kind and origin has in [index], for the filter sheet.
+({Map<String, int> kinds, Map<NoteOrigin, int> origins}) atlasCounts(
+  VaultIndex index,
+) {
+  final kinds = <String, int>{};
+  final origins = <NoteOrigin, int>{};
+  for (final note in index.notesByPath.values) {
+    kinds.update(note.kind, (n) => n + 1, ifAbsent: () => 1);
+    origins.update(originOf(note), (n) => n + 1, ifAbsent: () => 1);
+  }
+  return (kinds: kinds, origins: origins);
+}
+
+/// Fixed hue count for the Kind lens: a kind keeps its colour on every map
+/// and every device, whatever other kinds the vault has.
+const _kindHues = 12;
+
+int _kindSlot(String kind) =>
+    kind.codeUnits.fold(0, (h, c) => (h * 31 + c) & 0x7fffffff) % _kindHues;
+
+/// Node fill under [lens]; null means the map's neutral colour (hubs and days
+/// under Kind and Origin, notes outside every community under Topic).
+Color? lensColor(
+  GraphNode node,
+  AtlasLens lens,
+  ColorScheme scheme, {
+  CommunityMap? communities,
+}) {
+  switch (lens) {
+    case AtlasLens.topic:
+      final c = communities;
+      if (c == null || c.clusterOrder.isEmpty) return null;
+      final label = clusterLabelOf(node, c);
+      final slot = label == null ? -1 : c.clusterOrder.indexOf(label);
+      return slot < 0
+          ? null
+          : colorForSlot(slot, c.clusterOrder.length, scheme);
+    case AtlasLens.kind:
+      if (node.kind != GraphNodeKind.note || node.noteKind.isEmpty) return null;
+      return kindColor(node.noteKind, scheme);
+    case AtlasLens.origin:
+      if (node.kind != GraphNodeKind.note) return null;
+      return originColor(node.origin, scheme);
+  }
+}
+
+Color kindColor(String kind, ColorScheme scheme) =>
+    colorForSlot(_kindSlot(kind), _kindHues, scheme);
+
+Color originColor(NoteOrigin origin, ColorScheme scheme) =>
+    colorForSlot(origin.index, NoteOrigin.values.length, scheme);

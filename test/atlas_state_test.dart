@@ -1,0 +1,154 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/atlas.dart';
+import 'package:tylog/graph.dart';
+import 'package:tylog/models.dart';
+import 'package:tylog_core/graph.dart' show NoteOrigin;
+
+NoteRef _note(
+  String path,
+  String kind, {
+  List<String> links = const [],
+  Map<String, Object?> properties = const {},
+}) => NoteRef(
+  id: path,
+  path: path,
+  title: path,
+  kind: kind,
+  outgoingLinks: links,
+  properties: properties,
+);
+
+final _index = VaultIndex(
+  notesByPath: {
+    'day.typ': _note('day.typ', 'daily', links: ['voice.typ', 'lab.typ']),
+    'voice.typ': _note('voice.typ', 'audio'),
+    'lab.typ': _note('lab.typ', 'place', properties: {'source': 'openlabtwin'}),
+    'alone.typ': _note('alone.typ', 'note'),
+  },
+  backlinksByTarget: {
+    'voice.typ': ['day.typ'],
+    'lab.typ': ['day.typ'],
+  },
+);
+
+void main() {
+  test('nothing hidden returns the same index', () {
+    expect(
+      identical(filterIndexForAtlas(_index, const AtlasState()), _index),
+      isTrue,
+    );
+  });
+
+  test('hiding an origin drops its notes and their backlinks', () {
+    final filtered = filterIndexForAtlas(
+      _index,
+      const AtlasState(hiddenOrigins: {NoteOrigin.institutional}),
+    );
+    expect(filtered.notesByPath.keys, isNot(contains('lab.typ')));
+    expect(filtered.backlinksByTarget.keys, ['voice.typ']);
+    expect(buildNoteGraph(filtered).edges.map((e) => e.to), ['voice.typ']);
+  });
+
+  test('hiding a kind keeps the focused note', () {
+    final filtered = filterIndexForAtlas(
+      _index,
+      const AtlasState(hiddenKinds: {'audio'}),
+      keep: 'voice.typ',
+    );
+    expect(filtered.notesByPath.keys, contains('voice.typ'));
+    expect(
+      filterIndexForAtlas(
+        _index,
+        const AtlasState(hiddenKinds: {'audio'}),
+      ).notesByPath.keys,
+      isNot(contains('voice.typ')),
+    );
+  });
+
+  test('unlinked only keeps notes with no edges', () {
+    final graph = applyAtlasFilter(
+      buildNoteGraph(_index),
+      const AtlasState(unlinkedOnly: true),
+    );
+    expect(graph.nodes.map((n) => n.path), ['alone.typ']);
+    expect(graph.edges, isEmpty);
+  });
+
+  test('hiding suggestions drops proposed edges, keeps nodes', () {
+    const graph = NoteGraph(
+      nodes: [
+        GraphNode(path: 'a', title: 'a'),
+        GraphNode(path: 'b', title: 'b'),
+      ],
+      edges: [GraphEdge(from: 'a', to: 'b', status: KnowledgeStatus.proposed)],
+    );
+    final hidden = applyAtlasFilter(
+      graph,
+      const AtlasState(showSuggestions: false),
+    );
+    expect(hidden.nodes, hasLength(2));
+    expect(hidden.edges, isEmpty);
+    expect(
+      identical(applyAtlasFilter(graph, const AtlasState()), graph),
+      isTrue,
+    );
+  });
+
+  test('graph key ignores lens, map and edge kinds', () {
+    const base = AtlasState();
+    expect(
+      base
+          .copyWith(
+            lens: AtlasLens.origin,
+            map: 'allFiles',
+            hiddenEdges: {GraphEdgeKind.tag},
+          )
+          .graphKey,
+      base.graphKey,
+    );
+    expect(
+      base.copyWith(hiddenKinds: {'audio'}).graphKey,
+      isNot(base.graphKey),
+    );
+  });
+
+  test('lens colours: same kind same colour, hubs neutral', () {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    const audio = GraphNode(path: 'a', title: 'a', noteKind: 'audio');
+    const audio2 = GraphNode(path: 'b', title: 'b', noteKind: 'audio');
+    const hub = GraphNode(
+      path: 'concept:x',
+      title: 'x',
+      kind: GraphNodeKind.concept,
+    );
+    expect(
+      lensColor(audio, AtlasLens.kind, scheme),
+      lensColor(audio2, AtlasLens.kind, scheme),
+    );
+    expect(lensColor(hub, AtlasLens.kind, scheme), isNull);
+    expect(lensColor(hub, AtlasLens.origin, scheme), isNull);
+    expect(
+      lensColor(
+        const GraphNode(
+          path: 'l',
+          title: 'l',
+          origin: NoteOrigin.institutional,
+        ),
+        AtlasLens.origin,
+        scheme,
+      ),
+      originColor(NoteOrigin.institutional, scheme),
+    );
+  });
+
+  test('counts per kind and origin', () {
+    final counts = atlasCounts(_index);
+    expect(counts.kinds, {'daily': 1, 'audio': 1, 'place': 1, 'note': 1});
+    expect(counts.origins, {
+      NoteOrigin.typed: 2,
+      NoteOrigin.extracted: 1,
+      NoteOrigin.institutional: 1,
+    });
+  });
+}

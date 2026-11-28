@@ -1,6 +1,7 @@
 import 'models.dart';
 import 'scanner.dart' show normalizeTag;
 import 'knowledge.dart';
+import 'origin.dart';
 
 /// Append only: edges sort by `kind.index`.
 /// `added` joins a day to a note created then (Timeline); `cooccurs` joins two
@@ -29,6 +30,7 @@ class GraphNode {
     required this.title,
     this.kind = GraphNodeKind.note,
     this.noteKind = '',
+    this.origin = NoteOrigin.typed,
     this.problemCount = 0,
     this.count = 0,
   });
@@ -39,6 +41,9 @@ class GraphNode {
 
   /// The note's kind (`article`, `audio`, ...); empty for hubs and days.
   final String noteKind;
+
+  /// Where the note came from; [NoteOrigin.typed] for hubs and days.
+  final NoteOrigin origin;
   final int problemCount;
 
   /// For concept/work hubs: how many notes carry this tag/citekey (drives the
@@ -88,6 +93,7 @@ NoteGraph buildNoteGraph(VaultIndex index) {
         path: note.path,
         title: note.title,
         noteKind: note.kind,
+        origin: originOf(note),
         problemCount: problemCounts[note.path] ?? 0,
       ),
   ];
@@ -503,7 +509,12 @@ NoteGraph buildTimelineGraph(
       ),
     for (final note
         in usedNotes.values.toList()..sort((a, b) => a.path.compareTo(b.path)))
-      GraphNode(path: note.path, title: note.title, noteKind: note.kind),
+      GraphNode(
+        path: note.path,
+        title: note.title,
+        noteKind: note.kind,
+        origin: originOf(note),
+      ),
   ];
   edges.sort((a, b) {
     final byFrom = a.from.compareTo(b.from);

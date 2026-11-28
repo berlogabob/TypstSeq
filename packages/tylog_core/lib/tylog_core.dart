@@ -16,6 +16,7 @@ export 'src/clusters.dart';
 export 'src/cluster_snapshot.dart';
 export 'src/cluster_step.dart';
 export 'src/graph.dart';
+export 'src/origin.dart';
 export 'src/knowledge.dart';
 export 'src/index_donor.dart';
 export 'src/import_contacts.dart';
