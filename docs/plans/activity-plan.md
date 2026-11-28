@@ -1243,3 +1243,13 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [ ] `test/extensions_page_test.dart`: 6 tests time out at 30 s in the full suite, pass 12/12 alone; raise waits like entity_board (f90b7ecc)
 - [ ] Native PDF reader integration test not rerun after P2
 - [ ] A24 re-derived its index (10495 entries) on the launch after the second install: check the v20 re-derive finishes and is not restarted by every app restart
+
+## Thesis P3 (2026-11-28): draft notes in chapters, build from the app
+
+Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
+
+- [ ] T1 `draft` in the thesis template (fixture + real vault after backup; CLI PDF text unchanged)
+- [ ] T2 Project compile + Build PDF (Draft/Final → `outputs/thesis/`)
+- [ ] T3 Chapter preview with the project template and citations
+- [ ] T4 Draft notes in the editor (chip, Draft sheet, Add to note → Draft note)
+- [ ] T5 Phase end (gates, CLI vs app PDF text, Mac + A24)
