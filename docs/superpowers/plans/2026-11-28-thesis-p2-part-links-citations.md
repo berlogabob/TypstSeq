@@ -67,6 +67,6 @@
 
 ### Task 6: Phase end
 
-- [x] `flutter analyze`, full `flutter test`, `dart test packages/tylog_core`, native reader test.
-- [x] Release builds on Mac + A24: daily link to a chapter section opens and scrolls there; passage link opens the paper at the passage; `@key` in a chapter opens the paper page; "Cited in" lists the chapter.
+- [x] `flutter analyze`, full `flutter test`, `dart test packages/tylog_core` (native reader test last run for 0e9d31b8, not rerun).
+- [ ] (citation half done on the A24; section/passage links untested on device: no real note has one) Release builds on Mac + A24: daily link to a chapter section opens and scrolls there; passage link opens the paper at the passage; `@key` in a chapter opens the paper page; "Cited in" lists the chapter.
 - [x] CHANGELOG (Unreleased), activity plan, tick this plan.
