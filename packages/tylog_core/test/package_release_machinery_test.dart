@@ -11,8 +11,8 @@ import 'package:tylog_core/tylog_core.dart';
 
 const _currentHelper = '''
 // tylog-helper-version: 5
-// tylog-package: 0.2.0
-#import "packages/tylog/0.2.0/lib.typ" as package
+// tylog-package: 0.3.0
+#import "packages/tylog/0.3.0/lib.typ" as package
 #let note = package.note
 ''';
 
@@ -84,8 +84,8 @@ void main() {
       '_system/tylog.typ': _currentHelper.codeUnits,
       '_system/theme.typ': 'theme'.codeUnits,
       '_system/export.typ': 'export'.codeUnits,
-      '_system/packages/tylog/0.2.0/lib.typ': 'lib v2'.codeUnits,
-      '_system/packages/tylog/0.2.0/typst.toml': 'toml v2'.codeUnits,
+      '_system/packages/tylog/0.3.0/lib.typ': 'lib v2'.codeUnits,
+      '_system/packages/tylog/0.3.0/typst.toml': 'toml v2'.codeUnits,
     };
 
     test(
@@ -117,7 +117,7 @@ void main() {
           false,
         );
         expect(
-          await storage.exists('_system/packages/tylog/0.2.0/lib.typ'),
+          await storage.exists('_system/packages/tylog/0.3.0/lib.typ'),
           true,
         );
       },

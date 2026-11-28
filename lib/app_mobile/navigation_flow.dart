@@ -142,21 +142,23 @@ extension _NavigationFlow on _HomeScreenState {
           .replaceAll(r'\"', '"')
           .replaceAll(r'\\', r'\');
       final heading = refNoteHeading(source);
+      final passage = refNoteLabel(source);
       final resolution =
           workspace.linkResolver?.resolve(target) ?? _resolveLink(target);
       switch (resolution.status) {
         case LinkResolutionStatus.resolved:
-          await _openNote(resolution.path!, heading: heading);
+          await _openNote(resolution.path!, heading: heading, passage: passage);
         case LinkResolutionStatus.ambiguous:
           await _chooseLinkOwner(
             target,
             resolution.candidates,
             heading: heading,
+            passage: passage,
           );
         case LinkResolutionStatus.unresolved:
           final recent = workspace.recentNotePaths[target];
           if (recent != null) {
-            await _openNote(recent, heading: heading);
+            await _openNote(recent, heading: heading, passage: passage);
           } else {
             final label = RegExp(
               r'\)\[([^\[\]]+)\]$',
@@ -247,6 +249,7 @@ extension _NavigationFlow on _HomeScreenState {
     String target,
     List<String> candidates, {
     String? heading,
+    String? passage,
   }) async {
     final generation = ++_openGeneration;
     final choice = await showAppSheet<String>(
@@ -264,7 +267,12 @@ extension _NavigationFlow on _HomeScreenState {
       ),
     );
     if (choice != null) {
-      await _openNote(choice, heading: heading, generation: generation);
+      await _openNote(
+        choice,
+        heading: heading,
+        passage: passage,
+        generation: generation,
+      );
     }
   }
 
@@ -304,6 +312,7 @@ extension _NavigationFlow on _HomeScreenState {
   Future<bool> _openNote(
     String path, {
     String? heading,
+    String? passage,
     int? generation,
     bool rememberView = true,
     String? searchQuery,
@@ -369,6 +378,32 @@ extension _NavigationFlow on _HomeScreenState {
       _rememberView(today: true);
     }
     _loadSource(snapshot.source);
+    // A link to a section or passage reveals it the way a search hit does.
+    String? missing;
+    if (passage != null) {
+      final marked = parsePassages(
+        snapshot.source,
+      ).where((p) => p.id == passage).firstOrNull;
+      if (marked == null) {
+        missing = 'Passage not found';
+      } else {
+        searchQuery = passageChipLabel(marked.page, marked.quote);
+        searchOffset = null;
+      }
+    } else if (heading != null) {
+      final text = richController.text;
+      final exact = RegExp(
+        '^${RegExp.escape(heading)}\$',
+        multiLine: true,
+      ).firstMatch(text);
+      final offset = exact?.start ?? text.indexOf(heading);
+      if (offset < 0) {
+        missing = 'Heading "$heading" not found';
+      } else {
+        searchQuery = heading;
+        searchOffset = offset;
+      }
+    }
     _searchRevealQuery = searchQuery;
     _searchRevealOffset = searchOffset;
     if (searchQuery != null) _searchRevealGeneration++;
@@ -376,19 +411,7 @@ extension _NavigationFlow on _HomeScreenState {
       mode = 'normal';
       if (noteChanged) _editScreenshot = false;
     });
-    if (heading != null) {
-      final text = richController.text;
-      final exact = RegExp(
-        '^${RegExp.escape(heading)}\$',
-        multiLine: true,
-      ).firstMatch(text);
-      final offset = exact?.start ?? text.indexOf(heading);
-      if (offset >= 0) {
-        richController.selection = TextSelection.collapsed(offset: offset);
-      } else {
-        if (mounted) showSnack(context, 'Heading "$heading" not found');
-      }
-    }
+    if (missing != null && mounted) showSnack(context, missing);
     final entry = _activeRegistryEntry;
     if (entry != null) {
       // Adopt another device's position on the first local open of a note

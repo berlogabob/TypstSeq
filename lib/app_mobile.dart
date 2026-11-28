@@ -229,8 +229,14 @@ String stripAutoRelated(String source) {
   return tail.isEmpty ? before : '$before\n\n$tail';
 }
 
-String? refNoteHeading(String source) => RegExp(
-  r'heading\s*:\s*"((?:\\.|[^"])*)"',
+String? refNoteHeading(String source) => _refNoteField(source, 'heading');
+
+/// The passage id a `label:` link points at.
+String? refNoteLabel(String source) => _refNoteField(source, 'label');
+
+String? _refNoteField(String source, String name) => RegExp(
+  '(?:^|[(,\\s])$name'
+  r'\s*:\s*"((?:\\.|[^"\\])*)"',
 ).firstMatch(source)?.group(1)?.replaceAll(r'\"', '"').replaceAll(r'\\', r'\');
 
 /// The articles a "Relink vault" pass may rewrite.

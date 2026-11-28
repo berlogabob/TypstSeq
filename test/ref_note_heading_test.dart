@@ -11,4 +11,17 @@ void main() {
     );
     expect(refNoteHeading(r'#tylog.ref-note("target")[link]'), isNull);
   });
+
+  test('refNoteLabel extracts the passage label, not the heading', () {
+    expect(
+      refNoteLabel(
+        r'#tylog.ref-note("paper", heading: "H", label: "paper-p4-a3f")[x]',
+      ),
+      'paper-p4-a3f',
+    );
+    expect(
+      refNoteLabel(r'#tylog.ref-note("t", heading: "label: no")[x]'),
+      isNull,
+    );
+  });
 }

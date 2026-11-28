@@ -56,12 +56,13 @@
   #transform(body)
 ]
 
-#let ref-note(target, heading: none, body) = [
+#let ref-note(target, heading: none, label: none, body) = [
   #metadata((
     schema: 1,
     entity: "link",
     target: target,
     ..if heading != none { (heading: heading) },
+    ..if label != none { (label: label) },
     text: repr(body),
   )) <tylog-link>
   #body

@@ -1,6 +1,6 @@
 // tylog-helper-version: 5
-// tylog-package: 0.2.0
-#import "packages/tylog/0.2.0/lib.typ" as package
+// tylog-package: 0.3.0
+#import "packages/tylog/0.3.0/lib.typ" as package
 #import "theme.typ" as theme
 
 #let note = package.note.with(transform: theme.document)

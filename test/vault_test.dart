@@ -227,7 +227,7 @@ void main() {
     await vault.storage.writeText(Vault.helperPath, custom);
     const customTheme = '#let document(body) = body';
     await vault.storage.writeText(Vault.themePath, customTheme);
-    const packagePath = '_system/packages/tylog/0.2.0/lib.typ';
+    const packagePath = '_system/packages/tylog/0.3.0/lib.typ';
     await vault.storage.writeText(packagePath, 'broken');
 
     await vault.ensureCreated();

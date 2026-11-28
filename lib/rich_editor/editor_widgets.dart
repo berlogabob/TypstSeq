@@ -2853,6 +2853,13 @@ String _shortenUrlLabel(String label) {
   return tail.length > 32 ? '$host/${tail.substring(0, 31)}…' : '$host/$tail';
 }
 
+/// The chip text of a passage: what was marked, not its id.
+String passageChipLabel(int? page, String quote) {
+  var text = quote.replaceAll(RegExp(r'\s+'), ' ');
+  if (text.length > 120) text = '${text.substring(0, 119)}…';
+  return '${page == null ? '' : 'p. $page: '}“$text”';
+}
+
 String _atomLabel(String source) {
   // Same bracket grammar the atom scanner uses: `\]` and one level of nesting.
   // With a plain `[^\]]*` a title like `… \[2026 Edition\]` matched nothing at
@@ -2873,9 +2880,10 @@ String _atomLabel(String source) {
       r'\bquote:\s*"((?:\\.|[^"\\])*)"',
     ).firstMatch(source)?.group(1);
     if (quote != null) {
-      var text = unescapeTypstString(quote).replaceAll(RegExp(r'\s+'), ' ');
-      if (text.length > 120) text = '${text.substring(0, 119)}…';
-      return '${page == null ? '' : 'p. $page: '}“$text”';
+      return passageChipLabel(
+        page == null ? null : int.parse(page),
+        unescapeTypstString(quote),
+      );
     }
   }
   final quoted = RegExp(r'"((?:\\.|[^"])*)"').firstMatch(source)?.group(1);

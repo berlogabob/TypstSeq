@@ -77,6 +77,36 @@ void main() {
     expect(result.exitCode, 0, reason: result.stderr.toString());
   });
 
+  test('a link to a passage label compiles and records the label', () async {
+    try {
+      if ((await Process.run('typst', ['--version'])).exitCode != 0) return;
+    } on ProcessException {
+      return;
+    }
+    final root = await Directory.systemTemp.createTemp('passage_link_');
+    addTearDown(() => root.delete(recursive: true));
+    await Directory('${root.path}/_system').create();
+    await File(
+      '../../typst/tylog/lib.typ',
+    ).copy('${root.path}/_system/tylog.typ');
+    final page = File('${root.path}/note.typ');
+    await page.writeAsString(
+      '${base.replaceFirst('id: "paper"', 'id: "note"')}\n'
+      'See #tylog.ref-note("paper", label: "paper-p3-a1b")[Paper, p. 3]\n',
+    );
+    final result = await Process.run('typst', [
+      'query',
+      '--root',
+      root.path,
+      page.path,
+      '<tylog-link>',
+      '--field',
+      'value',
+    ]);
+    expect(result.exitCode, 0, reason: result.stderr.toString());
+    expect(result.stdout, contains('"label":"paper-p3-a1b"'));
+  });
+
   test('append is idempotent for page and quote', () {
     const passage = Passage(id: 'p1', page: 1, quote: 'same');
     final once = appendPassage(base, passage);
