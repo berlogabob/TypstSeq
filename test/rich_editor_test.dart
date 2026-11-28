@@ -1461,6 +1461,24 @@ void main() {
     expect(saved, isNot(contains('\\-')));
     expect(TyLogDocument.parse(saved).toSource(), saved);
     expect(await paste('note', '1. one\n2. two'), contains('+ one\n+ two'));
+    const plusBullets =
+        '+ First item\n'
+        '+ Second item\n'
+        '+ Third item\n'
+        '    - Indented item\n'
+        '    - Indented item\n'
+        '+ Fourth item';
+    const convertedBullets =
+        '- First item\n'
+        '- Second item\n'
+        '- Third item\n'
+        '    - Indented item\n'
+        '    - Indented item\n'
+        '- Fourth item';
+    final converted = await paste('note', plusBullets);
+    expect(converted, contains(convertedBullets));
+    expect(converted, isNot(contains('\\+')));
+    expect(converted, isNot(contains('+ First')));
     // Not only list items: pasted as text, as before.
     expect(await paste('note', 'intro\n- one'), contains('\\- one'));
   });

@@ -916,7 +916,7 @@ class TyLogEditingController extends TextEditingController {
     final lines = <String>[];
     for (final line in pasted.replaceAll('\r', '').trimRight().split('\n')) {
       final item = RegExp(
-        r'^([ \t]*)(?:[-*•]|(\d+)[.)])[ \t]+(\S.*)$',
+        r'^([ \t]*)(?:[-*+•]|(\d+)[.)])[ \t]+(\S.*)$',
       ).firstMatch(line);
       if (item == null) return null;
       lines.add(
