@@ -7,6 +7,7 @@ import 'package:flutter/semantics.dart';
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart' show KnowledgeStatus;
 
+import 'atlas.dart';
 import 'widgets/graph_label.dart';
 import 'widgets/banner.dart';
 import 'widgets/app_icons.dart';
@@ -111,9 +112,11 @@ class GraphView extends StatefulWidget {
     required this.graph,
     required this.currentPath,
     required this.onOpenPath,
-    this.isWholeVault = false,
-    this.onSwitchToFocused,
+    this.atlas = const AtlasState(),
+    this.onAtlasChanged,
+    this.totalNodes,
     this.communities,
+    this.clusterNames = const {},
     this.onExportSvg,
     this.onAcceptSuggestion,
     this.onRejectSuggestion,
@@ -124,17 +127,27 @@ class GraphView extends StatefulWidget {
   final NoteGraph graph;
   final String? currentPath;
   final ValueChanged<String> onOpenPath;
-  final bool isWholeVault;
-  final VoidCallback? onSwitchToFocused;
+
+  /// Map, lens and filters; the shell owns it and applies the node filters
+  /// before [graph] is built. Here: lens, hidden edge kinds, banner.
+  final AtlasState atlas;
+  final ValueChanged<AtlasState>? onAtlasChanged;
+
+  /// Nodes before the layout cap; more than `graph.nodes.length` when the cap
+  /// cut the graph.
+  final int? totalNodes;
   final Future<void> Function(NoteGraph graph)? onExportSvg;
   final Future<void> Function(String from, String to)? onAcceptSuggestion;
   final Future<void> Function(String from, String to)? onRejectSuggestion;
   final String? initialSelectedPath;
   final ValueChanged<String?>? onSelectionChanged;
 
-  /// Community assignment (from [computeCommunities]) used to seed/pull nodes
-  /// into per-cluster agglomerations and color them. Null ⇒ plain force layout.
+  /// Community assignment (from [computeCommunities]): node colours under the
+  /// Topic lens on every map; on Network also clustered layout and zones.
   final CommunityMap? communities;
+
+  /// Cluster label -> the user's name for it.
+  final Map<String, String> clusterNames;
 
   @override
   State<GraphView> createState() => _GraphViewState();
@@ -156,11 +169,15 @@ class _GraphViewState extends State<GraphView>
   // Animated zoom-to-cluster (tap a zone → it fills the view and expands).
   late final AnimationController _zoomCtl;
   Animation<Matrix4>? _zoomAnim;
-  final Set<GraphEdgeKind> _visibleKinds = GraphEdgeKind.values.toSet();
   bool _bannerDismissed = false;
-  bool _showSuggestions = true;
-  final Set<String> _hiddenSources = {};
-  Set<String>? _focusFilter;
+
+  Set<GraphEdgeKind> get _visibleKinds =>
+      GraphEdgeKind.values.toSet().difference(widget.atlas.hiddenEdges);
+
+  /// Zones and clustered layout belong to Network only: elsewhere the
+  /// nodes-to-zones flip on pinch read as "strange zooming".
+  CommunityMap? get _zoneCommunities =>
+      widget.atlas.map == 'allFiles' ? widget.communities : null;
 
   // Cached force-directed layout — recomputed only when the node set changes,
   // so a tap/chip toggle never re-simulates (and never jitters).
@@ -169,17 +186,8 @@ class _GraphViewState extends State<GraphView>
   bool _laying = false;
   int _layoutToken = 0;
 
-  bool get _isConceptGraph =>
-      widget.graph.nodes.isNotEmpty &&
-      widget.graph.nodes.every((n) => n.kind == GraphNodeKind.concept);
-
   /// Set by filter changes: relayout without jumping the camera.
   bool _keepView = false;
-
-  void _relayoutKeepingView() {
-    _invalidateLayout();
-    _keepView = true;
-  }
 
   void _invalidateLayout() {
     _keepView = false;
@@ -194,7 +202,7 @@ class _GraphViewState extends State<GraphView>
   /// Recomputes the collapsed-view aggregates for the current positions (null
   /// when there is no community assignment or it's a timeline graph).
   void _refreshClusters(NoteGraph graph) {
-    final communities = widget.communities;
+    final communities = _zoneCommunities;
     final positions = _positions;
     _clusters =
         (communities == null || positions == null || isTimelineGraph(graph))
@@ -218,7 +226,7 @@ class _GraphViewState extends State<GraphView>
       final pos = forceLayoutPositions(
         graph,
         canvas,
-        communities: widget.communities,
+        communities: _zoneCommunities,
       );
       _positions = pos;
       _positionsCanvas = boundsCanvas(pos);
@@ -239,12 +247,11 @@ class _GraphViewState extends State<GraphView>
       edges.add((a, b));
       weightList.add(e.weight.toDouble());
     }
-    final clusterId = widget.communities == null
+    final zones = _zoneCommunities;
+    final clusterId = zones == null
         ? null
-        : clusterIdsForNodes(graph.nodes, widget.communities!);
-    final edgeWeight = widget.communities == null
-        ? null
-        : Float64List.fromList(weightList);
+        : clusterIdsForNodes(graph.nodes, zones);
+    final edgeWeight = zones == null ? null : Float64List.fromList(weightList);
     final iters = iterationsFor(n);
     _laying = true;
     final token = _layoutToken;
@@ -292,7 +299,7 @@ class _GraphViewState extends State<GraphView>
   void _onTransform() {
     final scale = _transform.value.getMaxScaleOnAxis();
     final collapsed =
-        widget.communities != null &&
+        _zoneCommunities != null &&
         (_clusters?.length ?? 0) >= 2 &&
         scale < kLodZoomThreshold;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
@@ -313,7 +320,11 @@ class _GraphViewState extends State<GraphView>
           widget.graph.nodes.any((node) => node.path == _selectedPath)
           ? _selectedPath
           : widget.currentPath;
-      _focusFilter = null;
+      // Same map, filtered: keep the camera where the user left it.
+      final sameMap = oldWidget.atlas.map == widget.atlas.map;
+      _invalidateLayout();
+      _keepView = sameMap;
+    } else if (oldWidget.atlas.map != widget.atlas.map) {
       _invalidateLayout();
     }
   }
@@ -335,44 +346,16 @@ class _GraphViewState extends State<GraphView>
         hint: 'Link notes to each other and they appear here.',
       );
     }
-    final stats = computeGraphStats(widget.graph);
-    final sourceCounts = <String, int>{};
-    for (final node in widget.graph.nodes) {
-      if (node.noteKind.isEmpty) continue;
-      sourceCounts.update(
-        node.noteKind,
-        (count) => count + 1,
-        ifAbsent: () => 1,
-      );
-    }
-    final sources = sourceCounts.keys.toList()..sort();
-    final filteredGraph = _focusFilter == null && _hiddenSources.isEmpty
-        ? widget.graph
-        : restrictNoteGraph(widget.graph, {
-            for (final node in widget.graph.nodes)
-              if ((_focusFilter == null || _focusFilter!.contains(node.path)) &&
-                  (node.kind != GraphNodeKind.note ||
-                      !_hiddenSources.contains(node.noteKind)))
-                node.path,
-          });
-    final hasSuggestions = filteredGraph.edges.any(
-      (edge) => edge.status == KnowledgeStatus.proposed,
-    );
-    final displayGraph = !_showSuggestions && hasSuggestions
-        ? NoteGraph(
-            nodes: filteredGraph.nodes,
-            edges: filteredGraph.edges
-                .where((edge) => edge.status != KnowledgeStatus.proposed)
-                .toList(),
-          )
-        : filteredGraph;
+    final displayGraph = widget.graph;
     final selected = displayGraph.nodes
         .where((node) => node.path == _selectedPath)
         .firstOrNull;
     final scheme = Theme.of(context).colorScheme;
+    final shown = widget.graph.nodes.length;
+    final total = math.max(shown, widget.totalNodes ?? shown);
     final showHairballBanner =
-        widget.isWholeVault &&
-        widget.graph.nodes.length > _hairballThreshold &&
+        widget.atlas.map == 'allFiles' &&
+        total > _hairballThreshold &&
         !_bannerDismissed;
     return Column(
       children: [
@@ -389,43 +372,12 @@ class _GraphViewState extends State<GraphView>
               GraphLegend(
                 visibleKinds: _visibleKinds,
                 presentKinds: {for (final e in displayGraph.edges) e.kind},
-                onToggle: (kind) => setState(() {
-                  if (!_visibleKinds.remove(kind)) _visibleKinds.add(kind);
-                }),
-              ),
-              if (hasSuggestions)
-                FilterChip(
-                  label: const Text('Suggestions'),
-                  selected: _showSuggestions,
-                  onSelected: (selected) => setState(() {
-                    _showSuggestions = selected;
-                  }),
-                ),
-              if (stats.orphanPaths.isNotEmpty)
-                FilterChip(
-                  selected: _focusFilter != null,
-                  // "topics" when the graph is concepts (Concept map), else notes.
-                  label: Text(
-                    '${stats.orphanPaths.length} '
-                    '${_isConceptGraph ? 'isolated topics' : 'unlinked notes'}',
+                onToggle: (kind) => widget.onAtlasChanged?.call(
+                  widget.atlas.copyWith(
+                    hiddenEdges: toggled(widget.atlas.hiddenEdges, kind),
                   ),
-                  onSelected: (_) => setState(() {
-                    _focusFilter = _focusFilter == null
-                        ? stats.orphanPaths.toSet()
-                        : null;
-                    _relayoutKeepingView();
-                  }),
                 ),
-              if (_focusFilter != null)
-                FilterChip(
-                  selected: true,
-                  label: const Text('Filtered'),
-                  onSelected: null,
-                  onDeleted: () => setState(() {
-                    _focusFilter = null;
-                    _relayoutKeepingView();
-                  }),
-                ),
+              ),
               if (widget.onExportSvg != null)
                 IconButton(
                   tooltip: 'Export SVG',
@@ -435,29 +387,6 @@ class _GraphViewState extends State<GraphView>
             ],
           ),
         ),
-        if (sources.length > 1)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-            child: Wrap(
-              spacing: kSpace8,
-              children: [
-                for (final source in sources)
-                  FilterChip(
-                    label: Text(
-                      '${source[0].toUpperCase()}${source.substring(1)} '
-                      '(${sourceCounts[source]})',
-                    ),
-                    selected: !_hiddenSources.contains(source),
-                    onSelected: (_) => setState(() {
-                      if (!_hiddenSources.remove(source)) {
-                        _hiddenSources.add(source);
-                      }
-                      _relayoutKeepingView();
-                    }),
-                  ),
-              ],
-            ),
-          ),
         // The advisory banner and the selected-node bar float over the
         // canvas: appearing in the Column reflowed (and re-laid-out) the
         // whole graph on every node tap or dismiss.
@@ -474,14 +403,18 @@ class _GraphViewState extends State<GraphView>
                     backgroundColor: null,
                     elevation: 2,
                     content: Text(
-                      '${widget.graph.nodes.length} notes in view — this can '
-                      'get hard to read.',
+                      total > shown
+                          ? 'Showing the $shown best-linked of $total notes. '
+                                'Filters or Neighbourhood show the rest.'
+                          : '$shown notes in view — this can get hard to read.',
                     ),
                     actions: [
-                      if (widget.onSwitchToFocused != null)
+                      if (widget.onAtlasChanged != null)
                         TextButton(
-                          onPressed: widget.onSwitchToFocused,
-                          child: const Text('Focused view'),
+                          onPressed: () => widget.onAtlasChanged!(
+                            widget.atlas.copyWith(map: 'local'),
+                          ),
+                          child: const Text('Neighbourhood'),
                         ),
                       TextButton(
                         onPressed: () =>
@@ -613,7 +546,9 @@ class _GraphViewState extends State<GraphView>
                     visibleEdgeKinds: _visibleKinds,
                     onSelect: _setSelectedPath,
                     communities: widget.communities,
-                    clusters: _clusters,
+                    lens: widget.atlas.lens,
+                    clusterNames: widget.clusterNames,
+                    clusters: _zoneCommunities == null ? null : _clusters,
                     viewport: viewport,
                     transform: _transform,
                   ),
@@ -1341,6 +1276,8 @@ class GraphPainter extends CustomPainter {
       GraphEdgeKind.cooccurs,
     },
     this.communities,
+    this.lens = AtlasLens.topic,
+    this.clusterNames = const {},
     this.clusters,
   }) : super(repaint: transform);
 
@@ -1354,9 +1291,14 @@ class GraphPainter extends CustomPainter {
   final ValueChanged<String> onSelect;
   final Set<GraphEdgeKind> visibleEdgeKinds;
 
-  /// When set, nodes are tinted by their community so agglomerations read as
-  /// distinct color groups (null ⇒ the kind-based coloring).
+  /// Community assignment for the Topic lens and the zones.
   final CommunityMap? communities;
+
+  /// What node colour means.
+  final AtlasLens lens;
+
+  /// Cluster label -> the user's name, for zone labels.
+  final Map<String, String> clusterNames;
 
   /// Collapsed-view aggregates. When non-null and the view is zoomed out past
   /// [kLodZoomThreshold], each community draws as one zone glyph instead of its
@@ -1376,16 +1318,6 @@ class GraphPainter extends CustomPainter {
 
   Color _colorForSlot(int slot, int total) =>
       colorForSlot(slot, total, colorScheme);
-
-  Color? _clusterColor(GraphNode node) {
-    final c = communities;
-    if (c == null || c.clusterOrder.isEmpty) return null;
-    final label = clusterLabelOf(node, c);
-    if (label == null) return null;
-    final slot = c.clusterOrder.indexOf(label);
-    if (slot < 0) return null;
-    return _colorForSlot(slot, c.clusterOrder.length);
-  }
 
   /// Visible region in canvas coords, from the translate+scale view transform
   /// (no rotation), padded so nodes near the edge aren't popped.
@@ -1452,7 +1384,7 @@ class GraphPainter extends CustomPainter {
     for (final agg in aggs) {
       final tp = TextPainter(
         text: TextSpan(
-          text: prettyGraphLabel(agg.label),
+          text: clusterNames[agg.label] ?? prettyGraphLabel(agg.label),
           style: TextStyle(
             color: colorScheme.onSurface,
             fontSize: kZoneLabelPx / scale,
@@ -1575,7 +1507,7 @@ class GraphPainter extends CustomPainter {
       final isEntity = node.kind != GraphNodeKind.note;
       final radius = _radiusFor(node);
       final baseColor =
-          _clusterColor(node) ??
+          lensColor(node, lens, colorScheme, communities: communities) ??
           (isEntity
               ? colorScheme.tertiaryContainer
               : colorScheme.secondaryContainer);

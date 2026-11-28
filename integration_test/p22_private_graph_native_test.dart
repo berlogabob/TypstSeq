@@ -303,7 +303,7 @@ Future<int?> _switchToSettledGraph(
 bool _graphModeIsShown(WidgetTester tester, String mode) {
   final graph = tester.widget<GraphView>(find.byType(GraphView));
   return mode == 'allFiles'
-      ? graph.isWholeVault
+      ? graph.atlas.map == 'allFiles'
       : graph.graph.nodes.every((node) => node.kind == GraphNodeKind.concept);
 }
 

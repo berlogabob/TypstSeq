@@ -1,26 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/atlas.dart';
 import 'package:tylog/graph.dart';
 import 'package:tylog/models.dart';
 
 void main() {
-  testWidgets('source chips hide nodes and edges and compose with focus', (
+  testWidgets('legend hides an edge kind through the atlas, nodes stay', (
     tester,
   ) async {
+    var atlas = const AtlasState();
+    const graph = NoteGraph(
+      nodes: [
+        GraphNode(path: 'a', title: 'A'),
+        GraphNode(path: 'b', title: 'B'),
+        GraphNode(path: 'concept:x', title: 'x', kind: GraphNodeKind.concept),
+      ],
+      edges: [
+        GraphEdge(from: 'a', to: 'b'),
+        GraphEdge(from: 'a', to: 'concept:x', kind: GraphEdgeKind.tag),
+      ],
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: GraphView(
-            graph: const NoteGraph(
-              nodes: [
-                GraphNode(path: 'a', title: 'Article', noteKind: 'article'),
-                GraphNode(path: 'b', title: 'Audio', noteKind: 'audio'),
-                GraphNode(path: 'c', title: 'Orphan', noteKind: 'article'),
-              ],
-              edges: [GraphEdge(from: 'a', to: 'b')],
+          body: StatefulBuilder(
+            builder: (context, setState) => GraphView(
+              graph: graph,
+              currentPath: 'a',
+              onOpenPath: (_) {},
+              atlas: atlas,
+              onAtlasChanged: (next) => setState(() => atlas = next),
             ),
-            currentPath: 'a',
-            onOpenPath: (_) {},
           ),
         ),
       ),
@@ -36,36 +46,39 @@ void main() {
                 )
                 .painter!
             as GraphPainter;
-
-    final chips = tester
-        .widgetList<FilterChip>(find.byType(FilterChip))
-        .where((chip) => (chip.label as Text).data!.contains('('))
-        .toList();
-    expect(chips.map((chip) => (chip.label as Text).data), [
-      'Article (2)',
-      'Audio (1)',
-    ]);
-    expect(chips.every((chip) => chip.selected), isTrue);
+    final before = painter().positions;
+    await tester.tap(find.text('Same tag'));
+    await tester.pumpAndSettle();
+    expect(atlas.hiddenEdges, {GraphEdgeKind.tag});
+    expect(painter().visibleEdgeKinds, isNot(contains(GraphEdgeKind.tag)));
     expect(painter().graph.nodes, hasLength(3));
-    await tester.tap(find.text('Article (2)'));
-    await tester.pumpAndSettle();
-    expect(painter().graph.nodes.map((node) => node.path), ['b']);
-    expect(painter().graph.edges, isEmpty);
-    expect(find.text('Article'), findsNothing);
+    expect(identical(painter().positions, before), isTrue);
+  });
 
-    await tester.tap(find.text('Article (2)'));
+  testWidgets('banner tells the real count when the cap cut the graph', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GraphView(
+            graph: NoteGraph(
+              nodes: [
+                for (var i = 0; i < 200; i++)
+                  GraphNode(path: 'n$i', title: 'N$i'),
+              ],
+              edges: const [],
+            ),
+            totalNodes: 5000,
+            currentPath: null,
+            onOpenPath: (_) {},
+            atlas: const AtlasState(map: 'allFiles'),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(painter().graph.nodes, hasLength(3));
-    expect(painter().graph.edges, hasLength(1));
-    await tester.tap(find.text('1 unlinked notes'));
-    await tester.pumpAndSettle();
-    expect(painter().graph.nodes.map((node) => node.path), ['c']);
-    await tester.tap(find.text('Article (2)'));
-    await tester.pumpAndSettle();
-    expect(painter().graph.nodes, isEmpty);
-    await tester.tap(find.text('Article (2)'));
-    await tester.pumpAndSettle();
-    expect(painter().graph.nodes.map((node) => node.path), ['c']);
+    expect(find.textContaining('200 best-linked of 5000'), findsOneWidget);
   });
 
   testWidgets('dismissing the graph banner leaves canvas bounds unchanged', (
@@ -84,7 +97,7 @@ void main() {
             ),
             currentPath: null,
             onOpenPath: (_) {},
-            isWholeVault: true,
+            atlas: const AtlasState(map: 'allFiles'),
           ),
         ),
       ),

@@ -26,6 +26,7 @@ import 'package:tylog_core/enrich.dart';
 import 'package:tylog_core/tylog_core.dart'
     show
         Decision,
+        NoteOrigin,
         Ontology,
         loadOntology,
         acceptLoan,
@@ -141,6 +142,8 @@ import 'widgets/task_fields.dart' show setOneTaskField;
 import 'widgets/virtual_plain_editor.dart';
 import 'workspace_controller.dart';
 import 'widgets/banner.dart';
+import 'atlas.dart';
+import 'widgets/atlas_bar.dart';
 
 export 'widgets/app_version.dart';
 export 'widgets/date_format.dart';
@@ -164,6 +167,7 @@ part 'app_mobile/magic_flow.dart';
 part 'app_mobile/share_flow.dart';
 part 'app_mobile/navigation_flow.dart';
 part 'app_mobile/reading_flow.dart';
+part 'app_mobile/graph_flow.dart';
 
 String? _equipmentLoanSummary(VaultIndex index, String equipmentId) {
   final usage = equipmentUsage(index)[equipmentId];
@@ -367,8 +371,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// the Share as PDF item in the More menu.
   @visibleForTesting
   Future<void> sharePdfForTesting() => _sharePdf();
-  // Graph overview mode: 'local' (default), 'conceptMap', or 'allFiles'.
-  String _graphMode = 'local';
+  // Map, lens and filters of the graph pane (see graph_flow.dart).
+  AtlasState _atlas = const AtlasState();
+  (Object, VaultIndex)? _atlasIndexMemo;
+  (int, ({Map<String, int> kinds, Map<NoteOrigin, int> origins}))?
+  _atlasCountsMemo;
   String? _graphSelectedPath;
   // Concept/note path the local graph is rooted at when expanded from the map.
   String? _graphFocusPath;
@@ -379,18 +386,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           int revision,
           int pendingRevision,
           String mode,
+          int filter,
           String? focus,
           String? current,
         }),
-        NoteGraph
+        _AtlasGraph
       >{};
   int _graphCacheRevision = -1;
 
-  /// The graph for the current pane, built at most once per set of inputs.
-  ///
-  /// Keyed on [WorkspaceController.indexRevision] rather than the index object:
-  /// the controller retains the index in place, so its identity never changes
-  /// and an `identical` check would cache the first graph forever.
   /// The cached review-status enrich decision behind a proposed graph edge.
   EnrichDecision? _pendingEnrichDecision(String from, String to) {
     final view = _enrichDecisions;
@@ -402,53 +405,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     }
     return null;
-  }
-
-  NoteGraph _memoizedGraph(String? current) {
-    final graphFocus = _graphFocusPath ?? current;
-    final enrichView = _enrichDecisions;
-    final pending = enrichView != null && enrichView.$1 == graphFocus
-        ? [
-            for (final decision in enrichView.$2.decisions)
-              if (decision.status == EnrichStatus.review &&
-                  decision.target != null)
-                (enrichView.$1, decision.target!.path),
-          ]
-        : const <(String, String)>[];
-    final key = (
-      revision: workspace.indexRevision,
-      pendingRevision: Object.hashAll(pending),
-      mode: _graphMode,
-      focus: _graphFocusPath,
-      current: current,
-    );
-    if (_graphCacheRevision != workspace.indexRevision) {
-      _graphCache.clear();
-      _graphCacheRevision = workspace.indexRevision;
-    }
-    final cached = _graphCache[key];
-    if (cached != null) return cached;
-    // ponytail: wipe-when-full cap; local-graph keys grow per opened note.
-    if (_graphCache.length >= 8) _graphCache.clear();
-    final idx = index!;
-    // Overview = the 40 busiest topics; ~200 labelled hubs was unreadable.
-    NoteGraph overview() =>
-        boundGraphForLayout(buildConceptMap(idx), maxNodes: 40, maxEdges: 120);
-    final built = switch (_graphMode) {
-      'conceptMap' => overview(),
-      // The treemap renders straight from the index; no note graph needed.
-      'voronoi' => const NoteGraph(nodes: [], edges: []),
-      'allFiles' => buildNoteGraph(idx),
-      'timeline' => buildTimelineGraph(idx, {
-        for (final r in _mergedRecent()) r.path: isoDay(r.openedAt),
-      }),
-      // No note open yet: focused view would be empty, show the overview.
-      _ when (_graphFocusPath ?? current) == null => overview(),
-      _ => buildLocalNoteGraph(idx, graphFocus, pending: pending),
-    };
-    final bounded = boundGraphForLayout(built, currentPath: current);
-    _graphCache[key] = bounded;
-    return bounded;
   }
 
   int primaryDestination = 0;
@@ -2412,11 +2368,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       unawaited(workspace.refreshDerived());
     }
     final communities = workspace.communities;
-    // Only the graph pane consumes this, and `mode` defaults to 'normal', so
-    // building it unconditionally was pure waste on every other screen.
-    final graph = mode == 'graph' && index != null
-        ? _memoizedGraph(current)
-        : null;
     final desktopManaged =
         _localVaultDirectory != null &&
         isNextcloudManagedVault(_localVaultDirectory!);
@@ -2581,94 +2532,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onReadPath: _readPath,
         onDeleteArticle: _deleteArticle,
       ),
-      'graph' when _graphMode == 'voronoi' && index != null => VoronoiView(
-        index: index!,
-        communities: communities,
-        indexRevision: workspace.indexRevision,
-        clusterNames: workspace.clusterNames,
-        onRenameCluster: workspace.renameCluster,
-        initialSelectedPath: _graphSelectedPath,
-        onSelectionChanged: (path) => setState(() => _graphSelectedPath = path),
-        onOpenPath: (path) => unawaited(_openPath(path)),
-        onOpenNotes: (paths) {
-          final ids = paths.toSet();
-          final filtered = VaultIndex(
-            notesByPath: {
-              for (final entry in index!.notesByPath.entries)
-                if (ids.contains(entry.key)) entry.key: entry.value,
-            },
-            backlinksByTarget: const {},
-          );
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) => Scaffold(
-                appBar: AppBar(title: Text('${ids.length} notes')),
-                body: LibraryView(
-                  index: filtered,
-                  calendar: const [],
-                  dayMarks: (daily: <String>{}, refs: <String>{}),
-                  progressByPath: const {},
-                  onOpenPath: (path) {
-                    Navigator.of(context).pop();
-                    unawaited(_openPath(path));
-                  },
-                  onOpenDay: (day) => unawaited(_openDay(day)),
-                  onSetTaskStatus: _setTaskStatus,
-                  onSetTaskField: _setTaskField,
-                  onSetReadStatus: _setReadStatus,
-                  onSetRelevance: _setRelevance,
-                  onCreateNote: (kind) => unawaited(_newPage(kind: kind)),
-                  onCreateEntity: () => unawaited(_createEntity()),
-                  onImportMarkdownArticles: _importMarkdownArticles,
-                  onReadPath: _readPath,
-                  onDeleteArticle: _deleteArticle,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-      'graph' => GraphView(
-        graph: graph ?? const NoteGraph(nodes: [], edges: []),
-        onExportSvg: _shareGraphSvg,
-        currentPath: _graphFocusPath ?? current,
-        initialSelectedPath: _graphSelectedPath,
-        onSelectionChanged: (path) => setState(() => _graphSelectedPath = path),
-        onAcceptSuggestion: (from, to) async {
-          if (_pendingEnrichDecision(from, to) case final decision?) {
-            await _enrichOnce(
-              () => _acceptEnrich(from, decision.mention, decision.target!),
-            );
-          }
-        },
-        onRejectSuggestion: (from, to) async {
-          if (_pendingEnrichDecision(from, to) case final decision?) {
-            await _enrichOnce(
-              () => _rejectEnrich(from, decision.mention, decision.target!),
-            );
-          }
-        },
-        // Opening a concept/work hub expands it into a rooted local view rather
-        // than opening a file; opening a note opens the file as usual.
-        onOpenPath: (path) {
-          if (path.startsWith('concept:') || path.startsWith('cite:')) {
-            setState(() {
-              _graphMode = 'local';
-              _graphFocusPath = path;
-            });
-          } else {
-            unawaited(_openPath(path));
-          }
-        },
-        isWholeVault: _graphMode == 'allFiles',
-        onSwitchToFocused: () => setState(() {
-          _graphMode = 'local';
-          _graphFocusPath = null;
-        }),
-        // Zoom-out zones only for the whole-vault hairball; elsewhere the
-        // nodes-to-zones flip on pinch read as "strange zooming" in tests.
-        communities: _graphMode == 'allFiles' ? communities : null,
-      ),
+      'graph' => _graphPane(index, current),
       'preview' when !workspace.typstPackagesReady => const Center(
         child: LoadingIndicator(),
       ),
@@ -3681,29 +3545,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 tooltip: 'Choose journal date',
                 onPressed: () => unawaited(_showCalendarPicker()),
                 icon: const Icon(AppIcons.calendarDate),
-              ),
-            if (mode == 'graph')
-              PopupMenuButton<String>(
-                tooltip: 'Graph view',
-                icon: Icon(switch (_graphMode) {
-                  'conceptMap' => Icons.bubble_chart,
-                  'allFiles' => AppIcons.graph,
-                  'timeline' => Icons.timeline,
-                  'voronoi' => Icons.hive,
-                  _ => Icons.center_focus_strong,
-                }),
-                onSelected: (value) => setState(() {
-                  _graphMode = value;
-                  _graphFocusPath = null;
-                }),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'local', child: Text('Focused')),
-                  PopupMenuItem(value: 'conceptMap', child: Text('Overview')),
-                  PopupMenuDivider(),
-                  PopupMenuItem(value: 'allFiles', child: Text('All files')),
-                  PopupMenuItem(value: 'timeline', child: Text('Timeline')),
-                  PopupMenuItem(value: 'voronoi', child: Text('Voronoi')),
-                ],
               ),
             if (mode == 'normal' && _usePlainLongEditor && v != null)
               ListenableBuilder(

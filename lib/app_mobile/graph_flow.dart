@@ -1,0 +1,227 @@
+part of '../app_mobile.dart';
+
+/// A built map: the bounded graph, how many nodes it had before the bound,
+/// and what the atlas bar shows.
+typedef _AtlasGraph = ({
+  NoteGraph graph,
+  int total,
+  int unlinked,
+  bool suggestions,
+});
+
+/// The graph pane: one [AtlasState] for every map, the filtered index each map
+/// is built from, and the graph cache.
+extension _GraphFlow on _HomeScreenState {
+  void _setAtlas(AtlasState next) => _rebuild(() {
+    // A new map starts at its own root, not at a hub opened in the old one.
+    if (next.map != _atlas.map) _graphFocusPath = null;
+    _atlas = next;
+  });
+
+  /// The index without hidden origins and kinds, once per revision, filter
+  /// and focus. [keep] stays even when its kind is hidden.
+  VaultIndex _atlasIndex(VaultIndex index, String? keep) {
+    final key = (workspace.indexRevision, _atlas.graphKey, keep);
+    if (_atlasIndexMemo case (final k, final cached) when k == key) {
+      return cached;
+    }
+    final filtered = filterIndexForAtlas(index, _atlas, keep: keep);
+    _atlasIndexMemo = (key, filtered);
+    return filtered;
+  }
+
+  ({Map<String, int> kinds, Map<NoteOrigin, int> origins}) _atlasCountsOf(
+    VaultIndex index,
+  ) {
+    if (_atlasCountsMemo case (
+      final revision,
+      final counts,
+    ) when revision == workspace.indexRevision) {
+      return counts;
+    }
+    final counts = atlasCounts(index);
+    _atlasCountsMemo = (workspace.indexRevision, counts);
+    return counts;
+  }
+
+  /// The graph for the current pane, built at most once per set of inputs.
+  ///
+  /// Keyed on [WorkspaceController.indexRevision] rather than the index object:
+  /// the controller retains the index in place, so its identity never changes
+  /// and an `identical` check would cache the first graph forever.
+  _AtlasGraph _memoizedGraph(VaultIndex fullIndex, String? current) {
+    final graphFocus = _graphFocusPath ?? current;
+    final enrichView = _enrichDecisions;
+    final pending = enrichView != null && enrichView.$1 == graphFocus
+        ? [
+            for (final decision in enrichView.$2.decisions)
+              if (decision.status == EnrichStatus.review &&
+                  decision.target != null)
+                (enrichView.$1, decision.target!.path),
+          ]
+        : const <(String, String)>[];
+    final key = (
+      revision: workspace.indexRevision,
+      pendingRevision: Object.hashAll(pending),
+      mode: _atlas.map,
+      filter: _atlas.graphKey,
+      focus: _graphFocusPath,
+      current: current,
+    );
+    if (_graphCacheRevision != workspace.indexRevision) {
+      _graphCache.clear();
+      _graphCacheRevision = workspace.indexRevision;
+    }
+    final cached = _graphCache[key];
+    if (cached != null) return cached;
+    // shortcut: wipe-when-full cap; local-graph keys grow per opened note.
+    if (_graphCache.length >= 8) _graphCache.clear();
+    final idx = _atlasIndex(fullIndex, graphFocus);
+    // Overview = the 40 busiest topics; ~200 labelled hubs was unreadable.
+    NoteGraph overview() =>
+        boundGraphForLayout(buildConceptMap(idx), maxNodes: 40, maxEdges: 120);
+    final built = switch (_atlas.map) {
+      'conceptMap' => overview(),
+      // The treemap renders straight from the index; no note graph needed.
+      'voronoi' => const NoteGraph(nodes: [], edges: []),
+      'allFiles' => buildNoteGraph(idx),
+      'timeline' => buildTimelineGraph(idx, {
+        for (final r in _mergedRecent()) r.path: isoDay(r.openedAt),
+      }),
+      // No note open yet: focused view would be empty, show the overview.
+      _ when graphFocus == null => overview(),
+      _ => buildLocalNoteGraph(idx, graphFocus, pending: pending),
+    };
+    final filtered = applyAtlasFilter(built, _atlas);
+    final result = (
+      graph: boundGraphForLayout(filtered, currentPath: current),
+      total: filtered.nodes.length,
+      unlinked: computeGraphStats(built).orphanPaths.length,
+      suggestions: built.edges.any((e) => e.status == KnowledgeStatus.proposed),
+    );
+    _graphCache[key] = result;
+    return result;
+  }
+
+  Widget _graphPane(VaultIndex? index, String? current) {
+    final communities = workspace.communities;
+    final graph = index == null ? null : _memoizedGraph(index, current);
+    final counts = index == null
+        ? (kinds: const <String, int>{}, origins: const <NoteOrigin, int>{})
+        : _atlasCountsOf(index);
+    return Column(
+      children: [
+        AtlasBar(
+          atlas: _atlas,
+          onChanged: _setAtlas,
+          kinds: counts.kinds,
+          origins: counts.origins,
+          unlinked: graph?.unlinked ?? 0,
+          hasSuggestions: graph?.suggestions ?? false,
+        ),
+        Expanded(
+          child: _atlas.map == 'voronoi' && index != null
+              ? _territory(index, communities)
+              : GraphView(
+                  graph: graph?.graph ?? const NoteGraph(nodes: [], edges: []),
+                  totalNodes: graph?.total,
+                  atlas: _atlas,
+                  onAtlasChanged: _setAtlas,
+                  communities: communities,
+                  clusterNames: workspace.clusterNames,
+                  onExportSvg: _shareGraphSvg,
+                  currentPath: _graphFocusPath ?? current,
+                  initialSelectedPath: _graphSelectedPath,
+                  onSelectionChanged: (path) =>
+                      _rebuild(() => _graphSelectedPath = path),
+                  onAcceptSuggestion: (from, to) async {
+                    if (_pendingEnrichDecision(from, to) case final decision?) {
+                      await _enrichOnce(
+                        () => _acceptEnrich(
+                          from,
+                          decision.mention,
+                          decision.target!,
+                        ),
+                      );
+                    }
+                  },
+                  onRejectSuggestion: (from, to) async {
+                    if (_pendingEnrichDecision(from, to) case final decision?) {
+                      await _enrichOnce(
+                        () => _rejectEnrich(
+                          from,
+                          decision.mention,
+                          decision.target!,
+                        ),
+                      );
+                    }
+                  },
+                  // Opening a concept/work hub expands it into a rooted
+                  // Neighbourhood rather than opening a file.
+                  onOpenPath: (path) {
+                    if (path.startsWith('concept:') ||
+                        path.startsWith('cite:')) {
+                      _rebuild(() {
+                        _atlas = _atlas.copyWith(map: 'local');
+                        _graphFocusPath = path;
+                      });
+                    } else {
+                      unawaited(_openPath(path));
+                    }
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// Territory: cells from the filtered index, hues from the whole vault's
+  /// communities so a topic keeps its colour when filters change.
+  Widget _territory(VaultIndex index, CommunityMap? communities) => VoronoiView(
+    index: _atlasIndex(index, null),
+    communities: communities,
+    indexRevision: Object.hash(workspace.indexRevision, _atlas.graphKey),
+    clusterNames: workspace.clusterNames,
+    onRenameCluster: workspace.renameCluster,
+    initialSelectedPath: _graphSelectedPath,
+    onSelectionChanged: (path) => _rebuild(() => _graphSelectedPath = path),
+    onOpenPath: (path) => unawaited(_openPath(path)),
+    onOpenNotes: (paths) {
+      final ids = paths.toSet();
+      final filtered = VaultIndex(
+        notesByPath: {
+          for (final entry in index.notesByPath.entries)
+            if (ids.contains(entry.key)) entry.key: entry.value,
+        },
+        backlinksByTarget: const {},
+      );
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            appBar: AppBar(title: Text('${ids.length} notes')),
+            body: LibraryView(
+              index: filtered,
+              calendar: const [],
+              dayMarks: (daily: <String>{}, refs: <String>{}),
+              progressByPath: const {},
+              onOpenPath: (path) {
+                Navigator.of(context).pop();
+                unawaited(_openPath(path));
+              },
+              onOpenDay: (day) => unawaited(_openDay(day)),
+              onSetTaskStatus: _setTaskStatus,
+              onSetTaskField: _setTaskField,
+              onSetReadStatus: _setReadStatus,
+              onSetRelevance: _setRelevance,
+              onCreateNote: (kind) => unawaited(_newPage(kind: kind)),
+              onCreateEntity: () => unawaited(_createEntity()),
+              onImportMarkdownArticles: _importMarkdownArticles,
+              onReadPath: _readPath,
+              onDeleteArticle: _deleteArticle,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

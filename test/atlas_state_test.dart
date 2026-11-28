@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog/atlas.dart';
 import 'package:tylog/graph.dart';
 import 'package:tylog/models.dart';
+import 'package:tylog/widgets/atlas_bar.dart';
 import 'package:tylog_core/graph.dart' show NoteOrigin;
 
 NoteRef _note(
@@ -150,5 +151,49 @@ void main() {
       NoteOrigin.extracted: 1,
       NoteOrigin.institutional: 1,
     });
+  });
+
+  testWidgets('atlas bar switches map and filters by kind and origin', (
+    tester,
+  ) async {
+    var atlas = const AtlasState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => AtlasBar(
+              atlas: atlas,
+              onChanged: (next) => setState(() => atlas = next),
+              kinds: const {'article': 2, 'audio': 1},
+              origins: const {NoteOrigin.imported: 2, NoteOrigin.extracted: 1},
+              unlinked: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Graph view'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Territory').last);
+    await tester.pumpAndSettle();
+    expect(atlas.map, 'voronoi');
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Article (2)'), findsOneWidget);
+    expect(find.text('Extracted (1)'), findsOneWidget);
+    expect(find.text('Typed (0)'), findsNothing);
+    await tester.tap(find.text('Audio (1)'));
+    await tester.pumpAndSettle();
+    expect(atlas.hiddenKinds, {'audio'});
+    await tester.tap(find.text('Imported (2)'));
+    await tester.tap(find.text('Only unlinked notes (1)'));
+    await tester.pumpAndSettle();
+    expect(atlas.hiddenOrigins, {NoteOrigin.imported});
+    expect(atlas.unlinkedOnly, isTrue);
+    expect(atlas.activeFilters, 3);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(atlas.activeFilters, 0);
   });
 }
