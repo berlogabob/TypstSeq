@@ -238,14 +238,23 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     for (final annotation in annotations) {
       final passage = passageFromAnnotation(annotation, stem, Random());
       final key = '${passage.page}\u0000${passage.quote}';
-      if (!known.add(key)) continue;
       try {
-        if (await _savePassage(passage) != null) moved++;
+        // Once the passage is on the page, the page owns it: drop the device
+        // copy so a passage the user deletes later does not come back.
+        final onPage = known.contains(key);
+        if (onPage || await _savePassage(passage) != null) {
+          if (!onPage) {
+            known.add(key);
+            moved++;
+          }
+          await widget.database!.deleteAnnotation(annotation.id);
+        }
       } catch (_) {
         if (mounted) showSnack(context, 'Could not move a device highlight.');
       }
       if (!mounted) return;
     }
+    if (mounted) await _refreshAnnotations();
     if (moved > 0 && mounted) {
       showSnack(context, 'Moved $moved highlights to the paper page');
     }

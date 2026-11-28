@@ -214,6 +214,67 @@ void main() {
     expect(noted.single.id, saved.single.id);
   });
 
+  testWidgets('a device highlight moves to the page once', (tester) async {
+    final file = File(
+      '${(await getApplicationSupportDirectory()).path}/migrate-once.sqlite',
+    );
+    for (final suffix in ['', '-wal', '-shm']) {
+      final old = File('${file.path}$suffix');
+      if (await old.exists()) await old.delete();
+    }
+    final database = await openDatabaseWithFile(file);
+    addTearDown(database.close);
+    final saved = <Passage>[];
+    Widget reader({bool page = true}) => MaterialApp(
+      home: PdfReaderScreen(
+        bytes: _helloPdf(),
+        path: 'research/hello.pdf',
+        database: database,
+        passages: const [],
+        onSavePassage: page
+            ? (passage) async {
+                saved.add(passage);
+                return true;
+              }
+            : null,
+      ),
+    );
+    await tester.pumpWidget(reader(page: false));
+    await _pumpUntil(
+      tester,
+      () async =>
+          (await database.select(database.sourceVersions).get()).isNotEmpty,
+    );
+    final version =
+        (await database.select(database.sourceVersions).get()).single.id;
+    await database.saveAnnotation(
+      id: 'device-1',
+      sourceVersionId: version,
+      page: 0,
+      startOffset: 0,
+      endOffset: 5,
+      quote: 'Hello',
+      context: 'Hello',
+      createdAtMs: 0,
+      updatedAtMs: 0,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(reader());
+    await _pumpUntil(tester, () async => saved.isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(saved.single.quote, 'Hello');
+    // The user deletes the passage from the page; opening again must not
+    // bring it back.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(reader());
+    await _pumpUntil(
+      tester,
+      () async => find.text('Text').evaluate().isNotEmpty,
+    );
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(1));
+  });
+
   testWidgets('PDF reader renders vector-only PDFs without selectable text', (
     tester,
   ) async {

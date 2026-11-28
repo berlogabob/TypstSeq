@@ -465,6 +465,9 @@ class TyLogDatabase extends _$TyLogDatabase {
     );
   }
 
+  Future<void> deleteAnnotation(String id) =>
+      (delete(annotations)..where((row) => row.id.equals(id))).go();
+
   Future<List<AnnotationData>> annotationsFor(String sourceVersionId) async =>
       (select(annotations)
             ..where((row) => row.sourceVersionId.equals(sourceVersionId))
