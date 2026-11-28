@@ -178,6 +178,11 @@ extension _ShareFlow on _HomeScreenState {
       zoteroBibSource = bib;
       entries.addAll(parseBibtexBibliography(bib));
     }
+    final projects = await loadProjectBibliographies(v.storage);
+    workspace.projectBibSources = projects;
+    for (final bib in projects.values) {
+      entries.addAll(parseBibtexBibliography(bib, origin: 'project'));
+    }
     return entries;
   }
 

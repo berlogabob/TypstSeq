@@ -45,6 +45,7 @@ import 'ai/ai_settings.dart';
 import 'article_jobs.dart';
 import 'bibliography.dart';
 import 'thesis/paper_pages.dart';
+import 'thesis/project_bibliography.dart';
 import 'controlled_editor.dart';
 import 'project_file_guard.dart';
 import 'editor_autocomplete.dart' show MentionQueryCache;
@@ -229,6 +230,20 @@ String stripAutoRelated(String source) {
       .replaceFirst(RegExp(r'^[\r\n]+'), '')
       .trimRight();
   return tail.isEmpty ? before : '$before\n\n$tail';
+}
+
+/// [source] with a `#bibliography` of [paths] appended when it cites
+/// anything, so `@key` and `#cite(<key>)` resolve in a preview.
+String withBibliography(String source, List<String> paths) {
+  if (paths.isEmpty ||
+      !RegExp(r'(^|[\s\[(])@[A-Za-z0-9_.:-]+|#cite\(').hasMatch(source)) {
+    return source;
+  }
+  final files = paths.map((path) => '"$path"');
+  final directive = paths.length == 1
+      ? '#bibliography(${files.single})'
+      : '#bibliography((${files.join(', ')}))';
+  return '$source\n$directive\n';
 }
 
 String? refNoteHeading(String source) => _refNoteField(source, 'heading');
@@ -1395,26 +1410,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (zoteroBibSource.trim().isNotEmpty) {
       put(Vault.zoteroBibPath, zoteroBibSource);
     }
+    workspace.projectBibSources.forEach(put);
     return files;
   }
 
   /// Preview-only source: cited notes get a bibliography section appended so
   /// `@key` references resolve; the stored note is never modified.
   String _previewSource() {
-    final source = sourceController.text;
     final bib = bibliographySource.trim();
-    final hasYml = bib.isNotEmpty && bib != '{}';
-    final hasZotero = zoteroBibSource.trim().isNotEmpty;
-    if (!hasYml && !hasZotero) return source;
-    if (!RegExp(r'(^|[\s\[(])@[A-Za-z0-9_.:-]+').hasMatch(source)) {
-      return source;
-    }
-    final directive = hasYml && hasZotero
-        ? '#bibliography(("/${Vault.bibliographyPath}", "/${Vault.zoteroBibPath}"))'
-        : hasZotero
-        ? '#bibliography("/${Vault.zoteroBibPath}")'
-        : '#bibliography("/${Vault.bibliographyPath}")';
-    return '$source\n$directive\n';
+    return withBibliography(sourceController.text, [
+      if (bib.isNotEmpty && bib != '{}') '/${Vault.bibliographyPath}',
+      if (zoteroBibSource.trim().isNotEmpty) '/${Vault.zoteroBibPath}',
+      // shortcut: a key in both a project bib and zotero.bib is a Typst
+      // duplicate-key error; dedupe entries if both get used together.
+      for (final path in workspace.projectBibSources.keys) '/$path',
+    ]);
   }
 
   // Debounces the preview source by 400ms so a recompile isn't triggered on

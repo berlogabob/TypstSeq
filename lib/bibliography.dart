@@ -59,7 +59,10 @@ List<HayagrivaEntry> parseHayagrivaBibliography(String source) {
 /// first-author surname, and year are needed for the citation picker; Typst
 /// itself compiles the file natively. Malformed entries are skipped rather
 /// than thrown: a machine-generated snapshot must never brick the picker.
-List<HayagrivaEntry> parseBibtexBibliography(String source) {
+List<HayagrivaEntry> parseBibtexBibliography(
+  String source, {
+  String origin = 'zotero',
+}) {
   final entries = <HayagrivaEntry>[];
   var i = 0;
   while (true) {
@@ -106,7 +109,7 @@ List<HayagrivaEntry> parseBibtexBibliography(String source) {
         file: fields['file'] == null
             ? null
             : _stripBraces(fields['file']!).trim(),
-        source: 'zotero',
+        source: origin,
       ),
     );
   }

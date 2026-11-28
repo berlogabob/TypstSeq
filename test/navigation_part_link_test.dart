@@ -39,6 +39,15 @@ Future<dynamic> _mount(WidgetTester tester) async {
       ),
     );
     await storage.writeText(
+      '_system/settings/typst-projects.json',
+      '[{"root":"projects/thesis","main":"thesis/main.typ"}]',
+    );
+    await storage.writeText(
+      'projects/thesis/thesis/references.bib',
+      '@article{hitch2005,\n  title = {Working memory in children},\n'
+          '  author = {Hitch, Graham},\n  year = {2005}\n}\n',
+    );
+    await storage.writeText(
       'notes/baddeley.typ',
       _page(
         '20261128-120000-baddeley2000',
@@ -215,5 +224,37 @@ void main() {
     }
     expect(find.text('Cited in (1)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the citation picker lists the thesis bibliography', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(tester, home, '#tylog.ref-note("chapter")[chapter]');
+    await tester.tap(find.byType(TyLogRichEditor).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Citation'));
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Working memory in children'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('preview cites every bibliography file it is given', () {
+    expect(withBibliography('no citations', ['/a.bib']), 'no citations');
+    expect(withBibliography('see @k', []), 'see @k');
+    expect(
+      withBibliography('see @k', ['/projects/thesis/thesis/references.bib']),
+      'see @k\n#bibliography("/projects/thesis/thesis/references.bib")\n',
+    );
+    expect(
+      withBibliography('see #cite(<k>)', ['/a.yml', '/b.bib']),
+      'see #cite(<k>)\n#bibliography(("/a.yml", "/b.bib"))\n',
+    );
   });
 }

@@ -51,6 +51,7 @@ import 'vault_lock.dart';
 import 'vault_registry.dart';
 import 'vault_storage.dart';
 import 'vault_worker.dart';
+import 'thesis/project_bibliography.dart';
 import 'package:tylog_core/values.dart';
 
 part 'workspace_note_rename.dart';
@@ -416,6 +417,9 @@ class WorkspaceController extends ChangeNotifier {
   String bibliographySource = '';
   String zoteroBibSource = '';
 
+  /// Each Typst project's `references.bib`, by vault path.
+  Map<String, String> projectBibSources = const {};
+
   /// Reading recents/progress merged from every device's
   /// `_system/reading/<deviceId>.json` (newest openedAt wins per path).
   List<RecentNote> mergedReading = const [];
@@ -741,6 +745,7 @@ class WorkspaceController extends ChangeNotifier {
     typstPackagesReady = false;
     bibliographySource = '';
     zoteroBibSource = '';
+    projectBibSources = const {};
     mergedReading = const [];
     cloud = nextCloud;
     lastSync = null;
@@ -881,6 +886,8 @@ class WorkspaceController extends ChangeNotifier {
       zoteroBibSource = await opened.storage.exists(Vault.zoteroBibPath)
           ? await opened.storage.readText(Vault.zoteroBibPath)
           : '';
+      if (_disposed || generation != _vaultGeneration) return;
+      projectBibSources = await loadProjectBibliographies(opened.storage);
       if (_disposed || generation != _vaultGeneration) return;
       lastSync = null;
       syncConflicts = await loadSyncConflicts(opened);

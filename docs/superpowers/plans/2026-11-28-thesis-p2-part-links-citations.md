@@ -63,7 +63,7 @@
 
 **Files:** `lib/workspace_controller.dart`, `lib/app_mobile.dart` (`_typstFiles`, `_previewSource`), `lib/app_mobile/share_flow.dart` (`_chooseCitation`).
 
-- [ ] For each Typst project, `<dir of main>/references.bib` (if present) is loaded as `projectBibSource`, offered in the citation picker and registered for preview. Test: citation picker lists a thesis bib key.
+- [x] For each Typst project, `<dir of main>/references.bib` (if present) is loaded as `projectBibSource`, offered in the citation picker and registered for preview. Test: citation picker lists a thesis bib key.
 
 ### Task 6: Phase end
 
