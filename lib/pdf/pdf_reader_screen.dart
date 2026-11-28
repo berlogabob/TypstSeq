@@ -396,6 +396,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     showSnack(
       context,
       'Passage saved',
+      persist: false,
       action: SnackBarAction(
         label: 'Actions',
         onPressed: () => _passageActions(passage),

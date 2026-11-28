@@ -283,6 +283,32 @@ void main() {
     expect(undone, 1);
   });
 
+  testWidgets('showSnack with persist false leaves even with an action', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showSnack(
+              context,
+              'Passage saved',
+              persist: false,
+              action: SnackBarAction(label: 'Actions', onPressed: () {}),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passage saved'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Passage saved'), findsNothing);
+  });
+
   group('LibraryToolbar', () {
     Future<void> pump(
       WidgetTester tester, {

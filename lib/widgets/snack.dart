@@ -9,11 +9,18 @@ void showSnack(
   String message, {
   SnackBarAction? action,
   Duration? duration,
+  // Flutter keeps a snack with an action until dismissed; false lets it go.
+  bool? persist,
 }) {
   ScaffoldMessenger.of(context).showSnackBar(
     duration == null
-        ? SnackBar(content: Text(message), action: action)
-        : SnackBar(content: Text(message), action: action, duration: duration),
+        ? SnackBar(content: Text(message), action: action, persist: persist)
+        : SnackBar(
+            content: Text(message),
+            action: action,
+            duration: duration,
+            persist: persist,
+          ),
   );
 }
 
