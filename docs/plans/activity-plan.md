@@ -1241,7 +1241,7 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [ ] Linked references fall back to the flat, ungrouped list above 100 backlinks (`shortcut:` in `lib/widgets/linked_references.dart`); index link parts if a hub page needs grouping
 - [ ] Preview: a citekey present in both a project `references.bib` and `zotero.bib` is a Typst duplicate-key error (`shortcut:` in `_previewSource`); dedupe entries
 - [ ] `test/extensions_page_test.dart`: 6 tests time out at 30 s in the full suite, pass 12/12 alone; raise waits like entity_board (f90b7ecc)
-- [ ] Native PDF reader integration test not rerun after P2
+- [x] Native PDF reader integration test rerun after P2/P3: passes with the rich editor native test (9/9)
 - [ ] A24 re-derived its index (10495 entries) on the launch after the second install: check the v20 re-derive finishes and is not restarted by every app restart
 
 ## Thesis P3 (2026-11-28): draft notes in chapters, build from the app

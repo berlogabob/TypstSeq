@@ -210,6 +210,10 @@ MagicRequest _requestFor(MagicAction action) => switch (action) {
   ),
   MagicAction.report => const MagicRequest(action: MagicAction.report),
   MagicAction.articles => const MagicRequest(action: MagicAction.articles),
+  MagicAction.draft => const MagicRequest(
+    action: MagicAction.draft,
+    value: 'native draft',
+  ),
 };
 
 void _typeComposing(TyLogEditingController controller, String text) {
@@ -245,4 +249,5 @@ String _sourceMarker(MagicAction action) => switch (action) {
   MagicAction.equation => r'$x + 1$',
   MagicAction.report => '|тест-report|',
   MagicAction.articles => '|тест-articles|',
+  MagicAction.draft => '#draft[native draft]',
 };
