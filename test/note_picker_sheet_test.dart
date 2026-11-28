@@ -44,6 +44,37 @@ void main() {
     expect(find.text('Godot'), findsOneWidget, reason: 'alias must match');
   });
 
+  testWidgets('an exact title ranks first, then titles that start with it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: NotePickerSheet(
+            notes: [
+              _note('ragas', 'RAGAS: Automated Evaluation of RAG'),
+              _note('p-eval', 'Evaluation of mobile LLMs'),
+              _note('melting', 'MELTing Point: Mobile Evaluation'),
+              _note('chapters/05-evaluation', 'Evaluation'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'evaluation');
+    await tester.pump();
+    final titles = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title as Text).data)
+        .toList();
+    expect(titles, [
+      'Evaluation',
+      'Evaluation of mobile LLMs',
+      'RAGAS: Automated Evaluation of RAG',
+      'MELTing Point: Mobile Evaluation',
+    ]);
+  });
+
   testWidgets('create row survives filtering', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), 'zzz-no-match');
