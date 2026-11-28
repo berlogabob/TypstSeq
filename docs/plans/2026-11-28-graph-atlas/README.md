@@ -1,6 +1,6 @@
 # Graph atlas: redesign plan
 
-Status: planned, nothing built. Written 2026-11-28.
+Status: P1–P3 built on `feat/graph-atlas`. Written 2026-11-28.
 Audit: [docs/audits/2026-11-28-graph.md](../../audits/2026-11-28-graph.md).
 Thesis text: [docs/thesis/2026-11-28-graph-atlas.typ](../../thesis/2026-11-28-graph-atlas.typ).
 
@@ -173,4 +173,4 @@ flutter test test/rich_editor_test.dart test/widget_test.dart test/graph_test.da
 
 ## Start here next session
 
-P1. It has no dependencies and removes the visible bugs.
+P4: Structure map (`partOf` edges), Network ranked by notes, Timeline window.

@@ -45,29 +45,36 @@ class AtlasBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
       child: Row(
         children: [
-          PopupMenuButton<String>(
-            tooltip: 'Graph view',
-            initialValue: atlas.map,
-            onSelected: (map) => onChanged(atlas.copyWith(map: map)),
-            itemBuilder: (_) => [
-              for (final entry in atlasMaps.entries)
-                PopupMenuItem(value: entry.key, child: Text(entry.value)),
-            ],
-            child: _MenuLabel(atlasMaps[atlas.map] ?? atlas.map),
+          // Both menus shrink with an ellipsis: the bar must fit a 360 dp
+          // phone next to the filter button.
+          Flexible(
+            child: PopupMenuButton<String>(
+              tooltip: 'Graph view',
+              initialValue: atlas.map,
+              onSelected: (map) => onChanged(atlas.copyWith(map: map)),
+              itemBuilder: (_) => [
+                for (final entry in atlasMaps.entries)
+                  PopupMenuItem(value: entry.key, child: Text(entry.value)),
+              ],
+              child: _MenuLabel(atlasMaps[atlas.map] ?? atlas.map),
+            ),
           ),
           // Territory cells are coloured by topic; the lens does not apply.
-          PopupMenuButton<AtlasLens>(
-            tooltip: 'Colour by',
-            enabled: !territory,
-            initialValue: atlas.lens,
-            onSelected: (lens) => onChanged(atlas.copyWith(lens: lens)),
-            itemBuilder: (_) => [
-              for (final entry in atlasLensLabels.entries)
-                PopupMenuItem(value: entry.key, child: Text(entry.value)),
-            ],
-            child: _MenuLabel(
-              'Colour: ${atlasLensLabels[territory ? AtlasLens.topic : atlas.lens]}',
+          Flexible(
+            child: PopupMenuButton<AtlasLens>(
+              tooltip: 'Colour by',
               enabled: !territory,
+              initialValue: atlas.lens,
+              onSelected: (lens) => onChanged(atlas.copyWith(lens: lens)),
+              itemBuilder: (_) => [
+                for (final entry in atlasLensLabels.entries)
+                  PopupMenuItem(value: entry.key, child: Text(entry.value)),
+              ],
+              child: _MenuLabel(
+                atlasLensLabels[territory ? AtlasLens.topic : atlas.lens]!,
+                icon: Icons.palette_outlined,
+                enabled: !territory,
+              ),
             ),
           ),
           const Spacer(),
@@ -182,9 +189,10 @@ class AtlasBar extends StatelessWidget {
 }
 
 class _MenuLabel extends StatelessWidget {
-  const _MenuLabel(this.text, {this.enabled = true});
+  const _MenuLabel(this.text, {this.icon, this.enabled = true});
 
   final String text;
+  final IconData? icon;
   final bool enabled;
 
   @override
@@ -200,11 +208,19 @@ class _MenuLabel extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            text,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: color),
+          if (icon != null) ...[
+            Icon(icon, color: color),
+            const SizedBox(width: kSpace4),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(color: color),
+            ),
           ),
           Icon(Icons.arrow_drop_down, color: color),
         ],

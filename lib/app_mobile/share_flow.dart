@@ -102,8 +102,15 @@ extension _ShareFlow on _HomeScreenState {
     );
   }
 
-  Future<void> _shareGraphSvg(NoteGraph graph) async {
-    final positions = forceLayoutPositions(graph, const Size(1000, 1000));
+  /// Shares the graph as drawn: its layout, lens colours, edge colours and
+  /// dashes. Light colours, since an SVG lands on white paper.
+  Future<void> _shareGraphSvg(
+    NoteGraph graph,
+    Map<String, Offset> positions,
+  ) async {
+    final scheme = tyLogColorScheme(Brightness.light);
+    String hex(Color c) =>
+        '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     final svg = graphToSvg(
       nodes: [
         for (final node in graph.nodes)
@@ -113,11 +120,28 @@ extension _ShareFlow on _HomeScreenState {
               label: node.title,
               x: point.dx,
               y: point.dy,
+              radius: node.kind == GraphNodeKind.note ? 12 : 22,
+              fill: hex(
+                lensColor(
+                      node,
+                      _atlas.lens,
+                      scheme,
+                      communities: workspace.communities,
+                    ) ??
+                    scheme.secondaryContainer,
+              ),
             ),
       ],
       edges: [
         for (final edge in graph.edges)
-          SvgGraphEdge(from: edge.from, to: edge.to),
+          SvgGraphEdge(
+            from: edge.from,
+            to: edge.to,
+            stroke: hex(edgeColor(edge.kind, Brightness.light)),
+            dashed:
+                edge.kind == GraphEdgeKind.citation ||
+                edge.status == KnowledgeStatus.proposed,
+          ),
       ],
     );
     final box = context.findRenderObject() as RenderBox?;

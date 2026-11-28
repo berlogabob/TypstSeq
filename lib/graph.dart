@@ -39,6 +39,9 @@ export 'package:tylog_core/tylog_core.dart' show KnowledgeStatus;
 /// unreadable "hairball" (community consensus from PKM tools like Obsidian).
 const _hairballThreshold = 180;
 
+/// Connected nodes laid out on the UI thread; more go to an isolate.
+const _inlineLayoutNodes = 100;
+
 /// Keeps the interactive graph bounded before layout work runs. High-degree
 /// nodes win, with the current note always retained when present; path order
 /// makes ties deterministic across rebuilds.
@@ -136,7 +139,10 @@ class GraphView extends StatefulWidget {
   /// Nodes before the layout cap; more than `graph.nodes.length` when the cap
   /// cut the graph.
   final int? totalNodes;
-  final Future<void> Function(NoteGraph graph)? onExportSvg;
+
+  /// The drawn graph (hidden edge kinds removed) and its on-screen layout.
+  final Future<void> Function(NoteGraph graph, Map<String, Offset> positions)?
+  onExportSvg;
   final Future<void> Function(String from, String to)? onAcceptSuggestion;
   final Future<void> Function(String from, String to)? onRejectSuggestion;
   final String? initialSelectedPath;
@@ -189,12 +195,20 @@ class _GraphViewState extends State<GraphView>
   /// Set by filter changes: relayout without jumping the camera.
   bool _keepView = false;
 
-  void _invalidateLayout() {
-    _keepView = false;
-    _positions = null;
-    _positionsCanvas = null;
-    _clusters = null;
-    _lastCanvas = null;
+  /// [_positions] belong to the previous graph; a new layout is due.
+  bool _stale = false;
+
+  /// [keepOld]: the same map, filtered. Old positions stay drawn until the
+  /// new ones land; nodes they lack are simply not drawn meanwhile.
+  void _invalidateLayout({bool keepOld = false}) {
+    _keepView = keepOld;
+    _stale = keepOld;
+    if (!keepOld) {
+      _positions = null;
+      _positionsCanvas = null;
+      _clusters = null;
+      _lastCanvas = null;
+    }
     _laying = false;
     _layoutToken++;
   }
@@ -210,74 +224,39 @@ class _GraphViewState extends State<GraphView>
         : clusterAggregates(graph, positions, communities);
   }
 
-  /// Computes positions once per node-set: synchronously for small graphs
-  /// (instant, no spinner), in a background isolate for large ones (`All files`
-  /// ~1700+) so the UI thread never blocks.
+  /// Computes positions once per node-set: inline for small graphs, in an
+  /// isolate for large ones. While a filter relayout runs, the old positions
+  /// stay on screen ([_stale]) instead of a spinner.
   void _ensureLayout(NoteGraph graph, Size viewport) {
-    if (_positions != null || _laying) return;
+    if ((_positions != null && !_stale) || _laying) return;
     final canvas = graphCanvasSize(graph, widget.currentPath, viewport);
     if (isTimelineGraph(graph)) {
+      _stale = false;
       _positions = timelinePositions(graph, canvas);
       _positionsCanvas = canvas;
       return;
     }
-    final n = graph.nodes.length;
-    if (n <= 400) {
-      final pos = forceLayoutPositions(
-        graph,
-        canvas,
-        communities: _zoneCommunities,
-      );
+    final plan = planGraphLayout(graph, canvas, communities: _zoneCommunities);
+    void land(Map<String, Offset> pos) {
+      _stale = false;
       _positions = pos;
       _positionsCanvas = boundsCanvas(pos);
       _refreshClusters(graph);
+    }
+
+    // Inline is instant (no spinner); above this the simulation would drop
+    // frames, so it moves to an isolate.
+    if (plan.connectedCount <= _inlineLayoutNodes) {
+      land(plan.positions(runForceLayout(plan.request)));
       return;
     }
-    // Large graph: force-layout all nodes in an isolate. Build edge index pairs
-    // and parallel weights in lockstep, dropping edges whose endpoints are gone.
-    final nodeIndex = {
-      for (var i = 0; i < graph.nodes.length; i++) graph.nodes[i].path: i,
-    };
-    final edges = <(int, int)>[];
-    final weightList = <double>[];
-    for (final e in graph.edges) {
-      final a = nodeIndex[e.from];
-      final b = nodeIndex[e.to];
-      if (a == null || b == null) continue;
-      edges.add((a, b));
-      weightList.add(e.weight.toDouble());
-    }
-    final zones = _zoneCommunities;
-    final clusterId = zones == null
-        ? null
-        : clusterIdsForNodes(graph.nodes, zones);
-    final edgeWeight = zones == null ? null : Float64List.fromList(weightList);
-    final iters = iterationsFor(n);
     _laying = true;
     final token = _layoutToken;
-    final paths = [for (final node in graph.nodes) node.path];
-    compute(
-      runForceLayout,
-      LayoutRequest(
-        n,
-        edges,
-        canvas.width,
-        canvas.height,
-        iters,
-        clusterId: clusterId,
-        edgeWeight: edgeWeight,
-      ),
-    ).then((flat) {
+    compute(runForceLayout, plan.request).then((flat) {
       if (!mounted || token != _layoutToken) return;
-      final pos = normalizePositions({
-        for (var i = 0; i < n; i++)
-          paths[i]: Offset(flat[2 * i], flat[2 * i + 1]),
-      });
       setState(() {
         _laying = false;
-        _positions = pos;
-        _positionsCanvas = boundsCanvas(pos);
-        _refreshClusters(graph);
+        land(plan.positions(flat));
       });
     });
   }
@@ -320,10 +299,11 @@ class _GraphViewState extends State<GraphView>
           widget.graph.nodes.any((node) => node.path == _selectedPath)
           ? _selectedPath
           : widget.currentPath;
-      // Same map, filtered: keep the camera where the user left it.
-      final sameMap = oldWidget.atlas.map == widget.atlas.map;
-      _invalidateLayout();
-      _keepView = sameMap;
+      // Same map, filtered: keep the camera and the old picture until the
+      // new layout lands.
+      _invalidateLayout(
+        keepOld: oldWidget.atlas.map == widget.atlas.map && _positions != null,
+      );
     } else if (oldWidget.atlas.map != widget.atlas.map) {
       _invalidateLayout();
     }
@@ -382,7 +362,22 @@ class _GraphViewState extends State<GraphView>
                 IconButton(
                   tooltip: 'Export SVG',
                   icon: const Icon(Icons.ios_share),
-                  onPressed: () => widget.onExportSvg!(displayGraph),
+                  // Positions land during layout, after this row builds:
+                  // read them on tap.
+                  onPressed: () {
+                    final positions = _positions;
+                    if (positions == null) return;
+                    widget.onExportSvg!(
+                      NoteGraph(
+                        nodes: displayGraph.nodes,
+                        edges: [
+                          for (final e in displayGraph.edges)
+                            if (_visibleKinds.contains(e.kind)) e,
+                        ],
+                      ),
+                      positions,
+                    );
+                  },
                 ),
             ],
           ),
@@ -931,11 +926,44 @@ List<ClusterAgg> clusterAggregates(
   return out;
 }
 
-/// Force-directs only the *connected* nodes (edge-less "isolated" ones would
-/// otherwise be flung to the frame border), and lays the isolated nodes in a
-/// tidy grid strip at the bottom — so the view reads as a clustered core plus a
-/// labelled shelf of unrelated topics.
-Map<String, Offset> forceLayoutPositions(
+/// One force layout, the same whether it runs inline or in an isolate.
+/// Only the *connected* nodes are force-directed (edge-less ones would be
+/// flung to the frame border); isolated nodes go in a grid strip at the
+/// bottom, so the view reads as a clustered core plus a shelf of loners.
+class GraphLayoutPlan {
+  GraphLayoutPlan._(
+    this.request,
+    this._connected,
+    this._isolated,
+    this._cols,
+    this._mainH,
+  );
+
+  /// Isolate-sendable; run it with [runForceLayout].
+  final LayoutRequest request;
+  final List<String> _connected;
+  final List<String> _isolated;
+  final int _cols;
+  final double _mainH;
+
+  int get connectedCount => _connected.length;
+
+  /// Node positions from [runForceLayout]'s output.
+  Map<String, Offset> positions(Float64List flat) {
+    final pos = <String, Offset>{
+      for (var i = 0; i < _connected.length; i++)
+        _connected[i]: Offset(flat[2 * i], flat[2 * i + 1]),
+    };
+    for (var i = 0; i < _isolated.length; i++) {
+      final r = i ~/ _cols;
+      final c = i % _cols;
+      pos[_isolated[i]] = Offset(48 + c * 96, _mainH + 24 + r * 46);
+    }
+    return normalizePositions(pos);
+  }
+}
+
+GraphLayoutPlan planGraphLayout(
   NoteGraph graph,
   Size canvas, {
   CommunityMap? communities,
@@ -953,8 +981,8 @@ Map<String, Offset> forceLayoutPositions(
   ];
   final isolated = [
     for (final n in graph.nodes)
-      if ((degree[n.path] ?? 0) == 0) n,
-  ]..sort((a, b) => a.path.compareTo(b.path));
+      if ((degree[n.path] ?? 0) == 0) n.path,
+  ]..sort();
 
   final cols = math.max(1, (w / 96).floor());
   final gridRows = isolated.isEmpty ? 0 : (isolated.length / cols).ceil();
@@ -974,27 +1002,32 @@ Map<String, Offset> forceLayoutPositions(
     edges.add((a, b));
     weightList.add(e.weight.toDouble());
   }
-  final flat = forceDirectedFlat(
-    connected.length,
-    edges,
-    w,
+  return GraphLayoutPlan._(
+    LayoutRequest(
+      connected.length,
+      edges,
+      w,
+      mainH,
+      iterationsFor(connected.length),
+      clusterId: communities == null
+          ? null
+          : clusterIdsForNodes(connected, communities),
+      edgeWeight: communities == null ? null : Float64List.fromList(weightList),
+    ),
+    [for (final n in connected) n.path],
+    isolated,
+    cols,
     mainH,
-    iterationsFor(connected.length),
-    clusterId: communities == null
-        ? null
-        : clusterIdsForNodes(connected, communities),
-    edgeWeight: communities == null ? null : Float64List.fromList(weightList),
   );
-  final pos = <String, Offset>{
-    for (var i = 0; i < connected.length; i++)
-      connected[i].path: Offset(flat[2 * i], flat[2 * i + 1]),
-  };
-  for (var i = 0; i < isolated.length; i++) {
-    final r = i ~/ cols;
-    final c = i % cols;
-    pos[isolated[i].path] = Offset(48 + c * 96, mainH + 24 + r * 46);
-  }
-  return normalizePositions(pos);
+}
+
+Map<String, Offset> forceLayoutPositions(
+  NoteGraph graph,
+  Size canvas, {
+  CommunityMap? communities,
+}) {
+  final plan = planGraphLayout(graph, canvas, communities: communities);
+  return plan.positions(runForceLayout(plan.request));
 }
 
 /// Shifts positions so the top-left of the layout sits at a fixed pad — keeps

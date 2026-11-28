@@ -5,8 +5,16 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### New
+
+- Graph: one bar for every map. **Map** picks Territory (the old Voronoi), Topics (Overview), Network (All files), Neighbourhood (Focused) or Timeline. **Colour** shows topic, note kind or origin. **Filters** hide notes by origin (typed, extracted, institutional, imported) or kind, hide suggested links, or show only unlinked notes; the filters also apply to Territory. Edge kinds are still hidden from the legend.
+- Graph: Export SVG keeps the layout, node colours, edge colours and dashes you see.
+
 ### Fixed
 
+- Link review: a word inside Typst code (such as `#tylog` in an attachment line) is no longer offered as a link.
+- Graph, Network: when only part of the vault fits, the banner says how many notes are shown out of how many.
+- Graph: changing a filter keeps the current picture until the new layout is ready, instead of a spinner.
 - Graph, Voronoi map: the selected note is outlined at once, the bar names the note's cluster instead of its tag, a topic keeps the same colour as in All files, Uncategorized is grey, and a refresh of the notes no longer resets the zoom. If the map cannot be drawn it now says so and offers **Retry** instead of loading forever.
 - Graph: a tap picks the nearest node, so a note next to a large tag circle can be selected.
 - Graph: Focused with no note open shows the same 40 topics as Overview.

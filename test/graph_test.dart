@@ -81,6 +81,70 @@ void main() {
     expect(find.textContaining('200 best-linked of 5000'), findsOneWidget);
   });
 
+  testWidgets('a filtered relayout keeps the old picture, not a spinner', (
+    tester,
+  ) async {
+    NoteGraph chain(int n) => NoteGraph(
+      nodes: [for (var i = 0; i < n; i++) GraphNode(path: 'n$i', title: 'N$i')],
+      edges: [
+        for (var i = 1; i < n; i++) GraphEdge(from: 'n${i - 1}', to: 'n$i'),
+      ],
+    );
+    var graph = chain(150);
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return GraphView(
+                graph: graph,
+                currentPath: null,
+                onOpenPath: (_) {},
+                atlas: const AtlasState(map: 'allFiles'),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    // 150 connected nodes: the layout runs in an isolate.
+    expect(find.byWidgetPredicate(_isGraphPaint), findsNothing);
+    Future<void> settleIsolate() async {
+      for (var i = 0; i < 50; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+        if (find.byWidgetPredicate(_isGraphPaint).evaluate().isNotEmpty) {
+          return;
+        }
+      }
+    }
+
+    await settleIsolate();
+    Map<String, Offset> positions() =>
+        (tester
+                    .widget<CustomPaint>(find.byWidgetPredicate(_isGraphPaint))
+                    .painter!
+                as GraphPainter)
+            .positions;
+    final before = positions();
+
+    rebuild(() => graph = chain(140));
+    await tester.pump();
+    expect(identical(positions(), before), isTrue);
+
+    for (var i = 0; i < 50 && identical(positions(), before); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    expect(positions().keys, hasLength(140));
+  });
+
   testWidgets('dismissing the graph banner leaves canvas bounds unchanged', (
     tester,
   ) async {
@@ -882,6 +946,7 @@ void main() {
       edges: [],
     );
     NoteGraph? exported;
+    Map<String, Offset>? exportedPositions;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -889,14 +954,22 @@ void main() {
             graph: graph,
             currentPath: 'a.typ',
             onOpenPath: (_) {},
-            onExportSvg: (value) async => exported = value,
+            onExportSvg: (value, positions) async {
+              exported = value;
+              exportedPositions = positions;
+            },
           ),
         ),
       ),
     );
     await tester.pump();
     await tester.tap(find.byTooltip('Export SVG'));
-    expect(exported, same(graph));
+    expect(exported!.nodes, graph.nodes);
+    expect(exported!.edges, graph.edges);
+    expect(
+      exportedPositions!.keys,
+      containsAll(graph.nodes.map((n) => n.path)),
+    );
   });
 
   test('connectionReason explains links, backlinks and shared tags', () {
@@ -962,3 +1035,6 @@ void main() {
     );
   });
 }
+
+bool _isGraphPaint(Widget widget) =>
+    widget is CustomPaint && widget.painter is GraphPainter;

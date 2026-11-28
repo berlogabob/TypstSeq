@@ -196,4 +196,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(atlas.activeFilters, 0);
   });
+
+  testWidgets('atlas bar fits a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AtlasBar(
+            atlas: const AtlasState(
+              map: 'local',
+              lens: AtlasLens.origin,
+              hiddenKinds: {'audio'},
+            ),
+            onChanged: (_) {},
+            kinds: const {},
+            origins: const {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
