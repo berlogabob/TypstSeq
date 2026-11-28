@@ -240,7 +240,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       final key = '${passage.page}\u0000${passage.quote}';
       if (!known.add(key)) continue;
       try {
-        if (await _savePassage(passage)) moved++;
+        if (await _savePassage(passage) != null) moved++;
       } catch (_) {
         if (mounted) showSnack(context, 'Could not move a device highlight.');
       }
@@ -251,12 +251,20 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     }
   }
 
-  Future<bool> _savePassage(Passage passage) async {
+  /// The passage the page holds after saving: the existing one when these
+  /// words on this page are already marked (the page dedupes by page+quote),
+  /// otherwise [passage]; null when the save failed.
+  Future<Passage?> _savePassage(Passage passage) async {
     final savePassage = widget.onSavePassage;
-    if (savePassage == null) return false;
-    final saved = await savePassage(passage);
-    if (saved && mounted) setState(() => _passages = [..._passages, passage]);
-    return saved;
+    if (savePassage == null) return null;
+    for (final existing in _passages) {
+      if (existing.page == passage.page && existing.quote == passage.quote) {
+        return existing;
+      }
+    }
+    if (!await savePassage(passage)) return null;
+    if (mounted) setState(() => _passages = [..._passages, passage]);
+    return passage;
   }
 
   void _toggleTextView() {
@@ -301,10 +309,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       id: newPassageId(stem, pageIndex + 1, Random()),
     );
     try {
-      final saved = await _savePassage(passage);
+      final stored = await _savePassage(passage);
       if (!mounted) return;
-      if (saved) {
-        _showPassageSaved(passage);
+      if (stored != null) {
+        _showPassageSaved(stored);
       } else {
         showSnack(context, 'Could not save highlight. Please try again.');
       }
@@ -361,10 +369,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
               page: page + 1,
               id: newPassageId(stem, page + 1, Random()),
             );
-            if (!await _savePassage(passage)) {
-              throw StateError('Could not save passage');
-            }
-            _showPassageSaved(passage);
+            final stored = await _savePassage(passage);
+            if (stored == null) throw StateError('Could not save passage');
+            _showPassageSaved(stored);
           }
         } else {
           await widget.database!.transaction(() async {

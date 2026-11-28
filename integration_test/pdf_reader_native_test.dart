@@ -164,6 +164,56 @@ void main() {
     expect(saved.single.quote, contains('Hello'));
   });
 
+  testWidgets('saving the same words twice keeps one passage', (tester) async {
+    final database = await openDatabaseWithFile(
+      File(
+        '${(await getApplicationSupportDirectory()).path}/text-view-twice.sqlite',
+      ),
+    );
+    addTearDown(database.close);
+    final saved = <Passage>[];
+    final noted = <Passage>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PdfReaderScreen(
+          bytes: _helloPdf(),
+          path: 'research/hello.pdf',
+          database: database,
+          onSavePassage: (passage) async {
+            saved.add(passage);
+            return true;
+          },
+          onNewNoteFromPassage: noted.add,
+        ),
+      ),
+    );
+    await _pumpUntil(
+      tester,
+      () async => find.text('Text').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .selectAll(SelectionChangedCause.toolbar);
+      await tester.pump();
+      // The snack floats over the button, so press it directly.
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Save highlight'),
+          )
+          .onPressed!();
+      await tester.pumpAndSettle();
+    }
+    expect(saved, hasLength(1));
+    await tester.tap(find.text('Actions').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New note from passage'));
+    await tester.pumpAndSettle();
+    expect(noted.single.id, saved.single.id);
+  });
+
   testWidgets('PDF reader renders vector-only PDFs without selectable text', (
     tester,
   ) async {

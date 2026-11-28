@@ -1,5 +1,6 @@
 import 'package:tylog/controlled_editor.dart' show unescapeTypstString;
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/scanner.dart' show Passage;
 
 /// Paper pages whose file references point at [pdfPath].
 List<NoteRef> paperPagesForPdf(VaultIndex index, String pdfPath) {
@@ -30,4 +31,14 @@ String? tappedAttachmentPath(String source) {
   ).firstMatch(source.trim());
   if (match == null) return null;
   return unescapeTypstString(match[1]!).replaceFirst(RegExp(r'^/+'), '');
+}
+
+/// Title for a note started from [passage]: citekey, page and the first
+/// eight words of the quote.
+String passageNoteTitle(String citekey, Passage passage) {
+  final words = passage.quote.trim().split(RegExp(r'\s+'));
+  final quote = words.length > 8
+      ? '${words.take(8).join(' ')}…'
+      : words.join(' ');
+  return '$citekey p. ${passage.page} — $quote';
 }

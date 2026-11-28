@@ -462,8 +462,13 @@ extension _SettingsFlow on _HomeScreenState {
         final selectedPaper = paper;
         final paperSource = await v.storage.readText(selectedPaper.path);
         final passages = parsePassages(paperSource);
+        late final MaterialPageRoute<void> readerRoute;
         Future<void> createNoteFromPassage(Passage passage) async {
-          final title = 'Passage: ${selectedPaper.title} ${passage.id}';
+          final title = passageNoteTitle(
+            selectedPaper.properties['citekey'] as String? ??
+                selectedPaper.title,
+            passage,
+          );
           final notePath = await workspace.createPage(title);
           final ref =
               '#tylog.ref-note(${typstString(selectedPaper.id)})[${escapeMarkup(selectedPaper.title)}, p. ${passage.page}]';
@@ -472,36 +477,40 @@ extension _SettingsFlow on _HomeScreenState {
             notePath,
             (source) => '${source.trimRight()}\n\n$body\n',
           );
-          if (mounted) await _openPath(notePath);
+          if (!mounted) return;
+          // Close the reader so the new note is what the reader sees next.
+          if (readerRoute.isActive) {
+            Navigator.of(context).removeRoute(readerRoute);
+          }
+          await _openPath(notePath);
         }
 
         if (!mounted) return;
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (_) => PdfReaderScreen(
-              bytes: bytes,
-              path: path,
-              database: db,
-              passages: passages,
-              passageIdStem:
-                  selectedPaper.properties['citekey'] as String? ??
-                  selectedPaper.path
-                      .split('/')
-                      .last
-                      .replaceFirst(RegExp(r'\.typ$'), ''),
-              initialPassage: initialPassage,
-              onSavePassage: (passage) => workspace.mutateNote(
-                selectedPaper.path,
-                (source) => appendPassage(source, passage),
-              ),
-              onCommentPassage: (id, comment) => workspace.mutateNote(
-                selectedPaper.path,
-                (source) => setPassageComment(source, id, comment),
-              ),
-              onNewNoteFromPassage: (passage) => createNoteFromPassage(passage),
+        readerRoute = MaterialPageRoute(
+          builder: (_) => PdfReaderScreen(
+            bytes: bytes,
+            path: path,
+            database: db,
+            passages: passages,
+            passageIdStem:
+                selectedPaper.properties['citekey'] as String? ??
+                selectedPaper.path
+                    .split('/')
+                    .last
+                    .replaceFirst(RegExp(r'\.typ$'), ''),
+            initialPassage: initialPassage,
+            onSavePassage: (passage) => workspace.mutateNote(
+              selectedPaper.path,
+              (source) => appendPassage(source, passage),
             ),
+            onCommentPassage: (id, comment) => workspace.mutateNote(
+              selectedPaper.path,
+              (source) => setPassageComment(source, id, comment),
+            ),
+            onNewNoteFromPassage: (passage) => createNoteFromPassage(passage),
           ),
         );
+        await Navigator.of(context).push<void>(readerRoute);
       } else if (isAudioPath(path)) {
         await _openAudioAsset(path);
       } else {

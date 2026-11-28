@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/pdf/paper_link.dart';
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/scanner.dart' show Passage;
 
 void main() {
   const pdfPath = 'projects/thesis/articles/a.pdf';
@@ -113,5 +114,26 @@ void main() {
       isNull,
     );
     expect(tappedAttachmentPath('#tylog.ref-note("x")[X]'), isNull);
+  });
+
+  test('a note from a passage gets a short readable title', () {
+    const short = Passage(
+      id: 'x-p4-abc',
+      page: 4,
+      quote: 'the episodic\nbuffer',
+    );
+    expect(
+      passageNoteTitle('baddeley2000', short),
+      'baddeley2000 p. 4 — the episodic buffer',
+    );
+    const long = Passage(
+      id: 'x-p1-abc',
+      page: 1,
+      quote: 'one two three four five six seven eight nine ten',
+    );
+    expect(
+      passageNoteTitle('k', long),
+      'k p. 1 — one two three four five six seven eight…',
+    );
   });
 }
