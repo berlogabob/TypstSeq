@@ -227,6 +227,8 @@ IconData iconForKind(String? kind, {KindRegistry? registry}) {
         'project' => Icons.work_outline,
         'idea' => Icons.lightbulb_outline,
         'article' => Icons.article_outlined,
+        'paper' => Icons.picture_as_pdf_outlined,
+        'chapter' => Icons.menu_book_outlined,
         'screenshot' => AppIcons.screenshot,
         'daily' => AppIcons.daily,
         _ => Icons.description_outlined, // generic note reference
@@ -254,6 +256,9 @@ String labelForKind(String kind, {KindRegistry? registry}) {
     'place' => 'Place',
     'website' => 'Website',
     'event' => 'Event',
+    'paper' => 'Paper',
+    'chapter' => 'Chapter',
+    'typst-file' => 'Typst file',
     _ => 'Entity',
   };
 }

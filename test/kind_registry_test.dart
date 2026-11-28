@@ -27,6 +27,12 @@ void main() {
     expect(labelForKind('lab', registry: registry), 'Entity');
   });
 
+  test('thesis kinds have their own labels', () {
+    expect(labelForKind('paper', registry: const {}), 'Paper');
+    expect(labelForKind('chapter', registry: const {}), 'Chapter');
+    expect(labelForKind('typst-file', registry: const {}), 'Typst file');
+  });
+
   test('helpers use the active app registry', () {
     final previous = kindRegistry.value;
     addTearDown(() => kindRegistry.value = previous);
