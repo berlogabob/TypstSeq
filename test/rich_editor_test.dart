@@ -1481,6 +1481,23 @@ void main() {
   test('a Markdown table converts to a Typst table', () {
     expect(markdownTableSource(markdownTable), typstTable);
     expect(
+      markdownTableSource(
+        '| Sepal Length| Sepal Width| Petal Length| Petal Width|      Species |\n'
+        '\n'
+        '|-----------------:|----------------:|-----------------:|---------------:|:---------------|\n'
+        '\n'
+        '|                 5.1|                3.3|                  1.7|              0.5|        setosa |\n'
+        '\n'
+        '|                4.8|                3.0|                  1.4|              0.1|        setosa |',
+      ),
+      '#table(\n'
+      '  columns: 5,\n'
+      '  [*Sepal Length*], [*Sepal Width*], [*Petal Length*], [*Petal Width*], [*Species*],\n'
+      '  [5.1], [3.3], [1.7], [0.5], [setosa],\n'
+      '  [4.8], [3.0], [1.4], [0.1], [setosa],\n'
+      ')',
+    );
+    expect(
       markdownTableSource('a | b\n:--- | ---:\n1\n'),
       '#table(\n  columns: 2,\n  [*a*], [*b*],\n  [1], [],\n)',
     );

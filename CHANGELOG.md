@@ -12,6 +12,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- A Markdown table copied from a web page or chat app, with an empty line between rows, now pastes as a table. It stayed as raw `|` text.
 - Link review: a word inside Typst code (such as `#tylog` in an attachment line) is no longer offered as a link.
 - Graph, Network: when only part of the vault fits, the banner says how many notes are shown out of how many.
 - Graph: changing a filter keeps the current picture until the new layout is ready, instead of a spinner.

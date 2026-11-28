@@ -638,6 +638,7 @@ String? markdownTableSource(String text) {
       .trim()
       .split('\n')
       .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
       .toList();
   // Header and rule need a pipe; a body row may be a bare cell, as in GFM.
   if (lines.length < 2 || lines.take(2).any((line) => !line.contains('|'))) {
