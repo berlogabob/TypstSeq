@@ -6,7 +6,7 @@
     python3 tool/championship/extract_bench/bench.py --report
 
 Gold labels (note, surface, type, entity) are in DATA/gold-all-draft.jsonl. The journal text is private, so the
-frozen inputs and the results stay in DATA (~/Documents/tylog-gold/extract-bench), outside the repo.
+frozen inputs and the results stay in DATA (~/.tylog/gold/extract-bench), outside the repo.
 Each model gets the worker's own prompt and reply check (enrich_worker.build_messages / parse_reply):
 - found   = share of gold surfaces among the model's mentions (one contains the other, case and accents folded);
 - type    = share of the found ones with the gold type;
@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 import enrich_worker as enrich  # noqa: E402
 import transcribe_worker as worker  # noqa: E402
 
-DATA = Path(os.environ.get("EXTRACT_BENCH_DATA", Path.home() / "Documents/tylog-gold"))
+DATA = Path(os.environ.get("EXTRACT_BENCH_DATA", Path.home() / ".tylog/gold"))
 INPUTS, RESULTS = DATA / "extract-bench/inputs.jsonl", DATA / "extract-bench/results.jsonl"
 
 

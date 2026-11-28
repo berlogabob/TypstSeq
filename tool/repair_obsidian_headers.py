@@ -9,7 +9,7 @@ Walks VAULT recursively for ``*.typ`` files (skipping any path containing
 would change and a final line ``N files``.
 
 With ``--apply`` it first writes a backup tarball
-``~/Documents/tylog-backups/vault-typ-backup-obsidian-<YYYY-MM-DD>.tgz`` of
+``~/.tylog/backups/vault-typ-backup-obsidian-<YYYY-MM-DD>.tgz`` of
 only the files it will change (paths relative to VAULT), then rewrites them
 (UTF-8, everything else byte-identical).
 
@@ -211,8 +211,8 @@ def changed_files(vault: str, paths: list[str]) -> list[str]:
 
 def write_backup(changed: list[str], vault: str) -> str:
     """Tar *changed* files (relative to *vault*) into a dated .tgz."""
-    backup_dir = os.path.expanduser("~/Documents/tylog-backups")
-    os.makedirs(backup_dir, exist_ok=True)
+    backup_dir = os.path.expanduser("~/.tylog/backups")
+    os.makedirs(backup_dir, mode=0o700, exist_ok=True)  # journal text: owner only
     date = datetime.date.today().isoformat()
     tgz = os.path.join(backup_dir, f"vault-typ-backup-obsidian-{date}.tgz")
     with tarfile.open(tgz, "w:gz") as tar:

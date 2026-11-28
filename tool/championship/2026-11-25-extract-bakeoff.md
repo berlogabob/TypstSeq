@@ -3,7 +3,7 @@
 Which Studio model extracts mentions for the enrich worker.
 Run: `BENCH=tool/championship/extract_bench/bench.py tool/championship/lang_bench/run.sh <model> ...`; table:
 `python3 tool/championship/extract_bench/bench.py --report`. Inputs and raw rows hold journal text, so they stay outside the
-repo in `~/Documents/tylog-gold/extract-bench/`.
+repo in `~/.tylog/gold/extract-bench/`.
 
 100 notes with 106 gold labels (`gold-all-draft.jsonl`), the worker's own prompt and reply check, every model at
 65536 context, thinking off, one model at a time with the Mac jobs stopped.
