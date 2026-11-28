@@ -7,8 +7,10 @@ import 'package:tylog_core/scanner.dart';
 
 import '../database/tylog_database.dart';
 import 'annotation_reattach.dart';
+import 'annotation_migration.dart';
 import 'pdf_extraction.dart';
 import 'pdf_reader_store.dart';
+import 'pdf_text_view.dart';
 import '../widgets/banner.dart';
 import '../widgets/snack.dart';
 import '../widgets/constants.dart';
@@ -56,6 +58,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   bool _preparing = false;
   bool _saving = false;
   bool _hasSelection = false;
+  bool _showTextView = false;
   AnnotationData? _reassigningAnnotation;
   String? _status;
   var _viewerGeneration = 0;
@@ -101,7 +104,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             );
       if (!mounted) return;
       _extraction = extraction;
-      if (widget.database != null) await _refreshAnnotations();
+      if (widget.database != null) {
+        final annotations = await _refreshAnnotations();
+        await _migrateAnnotations(annotations);
+      }
       if (mounted) {
         setState(() {
           _status = extraction.status == PdfExtractionStatus.unsupported
@@ -203,7 +209,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     }
   }
 
-  Future<void> _refreshAnnotations() async {
+  Future<List<AnnotationData>> _refreshAnnotations() async {
     final db = widget.database!;
     final version = await (db.select(
       db.sourceVersions,
@@ -214,6 +220,74 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       annotations.addAll(await db.annotationsFor(item.id));
     }
     if (mounted) setState(() => _annotations = annotations);
+    return annotations;
+  }
+
+  Future<void> _migrateAnnotations(List<AnnotationData> annotations) async {
+    if (widget.onSavePassage == null || annotations.isEmpty) return;
+    final stem =
+        widget.passageIdStem ??
+        widget.path.split('/').last.replaceFirst(RegExp(r'\.[^.]*$'), '');
+    final known = <String>{
+      for (final passage in widget.passages)
+        '${passage.page}\u0000${passage.quote}',
+    };
+    var moved = 0;
+    for (final annotation in annotations) {
+      final passage = passageFromAnnotation(annotation, stem, Random());
+      final key = '${passage.page}\u0000${passage.quote}';
+      if (!known.add(key)) continue;
+      try {
+        if (await _savePassage(passage)) moved++;
+      } catch (_) {
+        if (mounted) showSnack(context, 'Could not move a device highlight.');
+      }
+      if (!mounted) return;
+    }
+    if (moved > 0 && mounted) {
+      showSnack(context, 'Moved $moved highlights to the paper page');
+    }
+  }
+
+  Future<bool> _savePassage(Passage passage) async {
+    final savePassage = widget.onSavePassage;
+    if (savePassage == null) return false;
+    final saved = await savePassage(passage);
+    if (saved && mounted) setState(() => _passages = [..._passages, passage]);
+    return saved;
+  }
+
+  Future<void> _saveTextSelection(({int start, int end}) range) async {
+    final extraction = _extraction;
+    final pageNumber = _controller.pageNumber;
+    final savePassage = widget.onSavePassage;
+    if (extraction == null || pageNumber == null || savePassage == null) return;
+    final pageIndex = pageNumber - 1;
+    if (pageIndex < 0 || pageIndex >= extraction.pages.length) return;
+    final stem =
+        widget.passageIdStem ??
+        widget.path.split('/').last.replaceFirst(RegExp(r'\.[^.]*$'), '');
+    final page = extraction.pages[pageIndex];
+    final passage = passageFromSelection(
+      pageText: page.text,
+      start: range.start,
+      end: range.end,
+      page: pageIndex + 1,
+      id: newPassageId(stem, pageIndex + 1, Random()),
+    );
+    try {
+      final saved = await _savePassage(passage);
+      if (!mounted) return;
+      if (saved) {
+        _showPassageSaved(passage);
+      } else {
+        showSnack(context, 'Could not save highlight. Please try again.');
+      }
+    } catch (_) {
+      if (mounted) {
+        showSnack(context, 'Could not save highlight. Please try again.');
+      }
+    }
   }
 
   Future<void> _saveSelection() async {
@@ -262,10 +336,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
               page: page + 1,
               id: newPassageId(stem, page + 1, Random()),
             );
-            if (!await savePassage(passage)) {
+            if (!await _savePassage(passage)) {
               throw StateError('Could not save passage');
             }
-            if (mounted) setState(() => _passages = [..._passages, passage]);
             _showPassageSaved(passage);
           }
         } else {
@@ -473,6 +546,11 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     appBar: AppBar(
       title: Text(widget.path.split('/').last),
       actions: [
+        if (_extraction?.pages.isNotEmpty ?? false)
+          TextButton(
+            onPressed: () => setState(() => _showTextView = !_showTextView),
+            child: Text(_showTextView ? 'PDF' : 'Text'),
+          ),
         IconButton(
           tooltip: 'Save highlight',
           icon: const Icon(Icons.bookmark_add_outlined),
@@ -624,7 +702,15 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             ],
           ),
         Expanded(
-          child: _passwordRequired
+          child: _showTextView && _extraction != null
+              ? PdfTextView(
+                  page:
+                      _extraction!.pages[((_controller.pageNumber ?? 1) - 1)
+                          .clamp(0, _extraction!.pages.length - 1)
+                          .toInt()],
+                  onSaveSelection: _saveTextSelection,
+                )
+              : _passwordRequired
               ? Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
