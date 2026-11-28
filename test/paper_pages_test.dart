@@ -31,6 +31,22 @@ void main() {
     );
   });
 
+  test('the bib file field wins over guessing, even with another year', () {
+    final named = HayagrivaEntry(
+      key: 'maistriaux2022iotcarbon',
+      type: 'inproceedings',
+      title: 'Carbon footprint of battery-powered IoT sensor nodes',
+      author: 'Maistriaux',
+      year: '2022',
+      file: '../articles/maistriaux-2023-carbon-footprint.pdf',
+    );
+    expect(
+      matchPdf(named, ['maistriaux-2023-carbon-footprint.pdf']),
+      'maistriaux-2023-carbon-footprint.pdf',
+    );
+    expect(matchPdf(named, ['other.pdf']), isNull);
+  });
+
   test('cleans BibTeX braces and common LaTeX accents', () {
     expect(cleanBibText(r"{GPS} in {\'e}vora"), 'GPS in évora');
   });

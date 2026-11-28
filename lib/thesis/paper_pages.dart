@@ -7,6 +7,10 @@ import 'package:tylog_core/values.dart' show typstString;
 /// because real file names truncate and abbreviate titles. Null when none or
 /// when the best candidates tie.
 String? matchPdf(HayagrivaEntry entry, List<String> pdfNames) {
+  final named = entry.file?.split('/').last;
+  if (named != null && named.isNotEmpty) {
+    return pdfNames.contains(named) ? named : null;
+  }
   final surname = _asciiFold((entry.author ?? '').toLowerCase()).trim();
   final year = entry.year?.trim() ?? '';
   final words = RegExp(r'[a-z]{4,}')

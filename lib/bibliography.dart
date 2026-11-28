@@ -9,6 +9,7 @@ class HayagrivaEntry {
     this.year,
     this.doi,
     this.authors,
+    this.file,
     this.source = 'yml',
   });
 
@@ -21,6 +22,9 @@ class HayagrivaEntry {
   final String? year;
   final String? doi;
   final String? authors;
+
+  /// The BibTeX `file` field (a path to the PDF), when present.
+  final String? file;
 
   /// 'yml' for `_system/bibliography.yml`, 'zotero' for `_system/zotero.bib`.
   final String source;
@@ -99,6 +103,9 @@ List<HayagrivaEntry> parseBibtexBibliography(String source) {
         authors: fields['author'] == null
             ? null
             : _stripBraces(fields['author']!).trim(),
+        file: fields['file'] == null
+            ? null
+            : _stripBraces(fields['file']!).trim(),
         source: 'zotero',
       ),
     );
