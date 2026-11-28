@@ -88,6 +88,33 @@
   #body
 ]
 
+#let passage-quote = quote
+
+#let passage(
+  id: none,
+  page: none,
+  quote: "",
+  prefix: "",
+  suffix: "",
+  comment: none,
+) = [
+  #metadata((
+    schema: 1,
+    entity: "passage",
+    id: id,
+    page: page,
+    quote: quote,
+    prefix: prefix,
+    suffix: suffix,
+    comment: comment,
+  )) <tylog-passage>
+  #block(width: 100%)[
+    p. #page
+    #passage-quote[ #quote ]
+    #if comment != none { linebreak(); comment }
+  ]
+]
+
 #let task(
   id: none,
   text: none,

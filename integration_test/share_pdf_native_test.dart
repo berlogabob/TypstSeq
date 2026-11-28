@@ -113,7 +113,7 @@ Report body that must end up in the PDF.
       '''#import "../shared/static.typ": static
 #let dynamic_path = "../shared/dynamic.typ"
 #import dynamic_path: dynamic
-#import "@preview/tylog:0.1.0": identity
+#import "@preview/tylog:0.2.0": identity
 #image("../assets/needed.png")
 #read("../data/value.txt")
 #cite(<smith>)
@@ -191,7 +191,7 @@ Report body that must end up in the PDF.
         '_system/export.typ',
         '_system/theme.typ',
         '_system/bibliography.yml',
-        '_system/packages/tylog/0.1.0/lib.typ',
+        '_system/packages/tylog/0.2.0/lib.typ',
         'notes/root.typ',
         'shared/static.typ',
         'shared/transitive.typ',

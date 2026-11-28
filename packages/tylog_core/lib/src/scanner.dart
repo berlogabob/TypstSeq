@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ part 'scanner/task_mutation.dart';
 part 'scanner/issues.dart';
 part 'scanner/header_repair.dart';
 part 'scanner/link_resolution.dart';
+part 'scanner/passages.dart';
 
 /// `outdated` is a managed helper stamped with an older package version:
 /// still ours (not `custom`), and due for replacement on repair, exactly
