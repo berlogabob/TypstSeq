@@ -1,16 +1,23 @@
 import 'package:tylog_core/tylog_core.dart'
-    show VaultStorage, kTypstProjectsPath, parseTypstProjects;
+    show TypstProject, VaultStorage, kTypstProjectsPath, parseTypstProjects;
+
+/// The vault's Typst projects; empty when there is no readable manifest.
+Future<List<TypstProject>> loadTypstProjects(VaultStorage storage) async {
+  try {
+    if (!await storage.exists(kTypstProjectsPath)) return const [];
+    return parseTypstProjects(await storage.readText(kTypstProjectsPath));
+  } catch (_) {
+    return const [];
+  }
+}
 
 /// Each Typst project's `references.bib` beside its main file, by vault path.
 Future<Map<String, String>> loadProjectBibliographies(
   VaultStorage storage,
 ) async {
   try {
-    if (!await storage.exists(kTypstProjectsPath)) return const {};
     final result = <String, String>{};
-    for (final project in parseTypstProjects(
-      await storage.readText(kTypstProjectsPath),
-    )) {
+    for (final project in await loadTypstProjects(storage)) {
       final main = '${project.root}/${project.main}';
       final path = '${main.substring(0, main.lastIndexOf('/'))}/references.bib';
       if (await storage.exists(path)) {

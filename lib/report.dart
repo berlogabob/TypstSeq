@@ -95,29 +95,60 @@ exportReportPdfStorage(
   String report, {
   String paper = 'a4',
 }) async {
+  final source = await storage.readText(report);
+  final compiled = await compilePdfLoadingRequested(
+    storage,
+    withPaper(source, paper),
+    inputs: {'tylog-paper': paper},
+  );
+  final output = '${report.substring(0, report.length - 4)}.pdf';
+  await storage.writeBytes(output, compiled.bytes);
+  return (
+    path: output,
+    bytes: compiled.bytes,
+    loadedPaths: compiled.loadedPaths,
+    loadedBytes: compiled.loadedBytes,
+    attempts: compiled.attempts,
+  );
+}
+
+/// Compiles [source] to PDF, loading only the files the compiler asks for:
+/// each requested path goes through [resolve] to a vault path in [storage]
+/// (default: the path itself, validated). [resolve] may throw to refuse one.
+Future<
+  ({
+    Uint8List bytes,
+    int pages,
+    List<String> loadedPaths,
+    int loadedBytes,
+    int attempts,
+  })
+>
+compilePdfLoadingRequested(
+  VaultStorage storage,
+  String source, {
+  Map<String, String>? inputs,
+  String Function(String requested)? resolve,
+}) async {
   final virtual = <String, Uint8List>{};
   final loadedPaths = <String>{};
   var loadedBytes = 0;
   var attempts = 0;
-  final source = await storage.readText(report);
   final compiler = await TypstCompiler.create();
   try {
     while (true) {
       attempts++;
       try {
         final document = await compiler.compile(
-          source: withPaper(source, paper),
+          source: source,
           files: virtual,
-          inputs: {'tylog-paper': paper},
+          inputs: inputs,
         );
         await compiler.takeRequestedFiles();
         try {
-          final output = '${report.substring(0, report.length - 4)}.pdf';
-          final bytes = await document.exportPdf();
-          await storage.writeBytes(output, bytes);
           return (
-            path: output,
-            bytes: bytes,
+            bytes: await document.exportPdf(),
+            pages: document.pageCount,
             loadedPaths: loadedPaths.toList()..sort(),
             loadedBytes: loadedBytes,
             attempts: attempts,
@@ -139,13 +170,14 @@ exportReportPdfStorage(
         }
         for (final path in missing) {
           try {
-            validateVaultPath(path);
-            if (!await storage.exists(path)) {
+            final vaultPath = resolve == null ? path : resolve(path);
+            validateVaultPath(vaultPath);
+            if (!await storage.exists(vaultPath)) {
               throw StateError('file does not exist');
             }
-            final bytes = await storage.readBytes(path);
+            final bytes = await storage.readBytes(vaultPath);
             virtual[path] = bytes;
-            loadedPaths.add(path);
+            loadedPaths.add(vaultPath);
             loadedBytes += bytes.length;
           } catch (cause) {
             throw ReportPreparationException(

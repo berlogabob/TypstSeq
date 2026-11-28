@@ -46,6 +46,8 @@ import 'article_jobs.dart';
 import 'bibliography.dart';
 import 'thesis/paper_pages.dart';
 import 'thesis/project_bibliography.dart';
+import 'thesis/project_build.dart';
+import 'thesis/project_preview.dart';
 import 'controlled_editor.dart';
 import 'project_file_guard.dart';
 import 'editor_autocomplete.dart' show MentionQueryCache;
@@ -1393,6 +1395,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Map<String, Uint8List> _typstFiles() {
+    final project = _projectPreview;
+    if (project != null && project.path == note) {
+      final live = Uint8List.fromList(utf8.encode(sourceController.text));
+      return {
+        ...typstPackageFiles,
+        ...project.files,
+        project.rel: live,
+        '/${project.rel}': live,
+      };
+    }
     final files = <String, Uint8List>{};
     // Typst resolves both root-relative and absolute forms; register each.
     void put(String path, String text) {
@@ -1417,6 +1429,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Preview-only source: cited notes get a bibliography section appended so
   /// `@key` references resolve; the stored note is never modified.
   String _previewSource() {
+    final project = _projectPreview;
+    if (project != null && project.path == note) {
+      final main = project.rel == project.mainRel
+          ? sourceController.text
+          : utf8.decode(project.files[project.mainRel] ?? const []);
+      return projectPreviewSource(main, project.rel);
+    }
     final bib = bibliographySource.trim();
     return withBibliography(sourceController.text, [
       if (bib.isNotEmpty && bib != '{}') '/${Vault.bibliographyPath}',
@@ -1467,6 +1486,33 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     richController.foldScope = note;
     richController.loadSource(source);
     _refreshNoteAssets(source);
+    unawaited(_refreshProjectPreview());
+  }
+
+  /// The open file's Typst project, when it sits in the project's main
+  /// directory: previews compile it through the project's main file.
+  ({String path, String rel, String mainRel, Map<String, Uint8List> files})?
+  _projectPreview;
+
+  Future<void> _refreshProjectPreview() async {
+    final path = note;
+    final v = vault;
+    _projectPreview = null;
+    if (path == null || v == null) return;
+    final project = typstProjectFor(path, await loadTypstProjects(v.storage));
+    if (project == null) return;
+    final dir = projectDir(project);
+    if (!path.startsWith('$dir/')) return;
+    final files = await loadProjectFiles(v.storage, project);
+    if (!mounted || note != path || vault != v) return;
+    setState(
+      () => _projectPreview = (
+        path: path,
+        rel: path.substring(dir.length + 1),
+        mainRel: '${project.root}/${project.main}'.substring(dir.length + 1),
+        files: files,
+      ),
+    );
   }
 
   void _acceptRichSource(String source) {

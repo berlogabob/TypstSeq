@@ -49,9 +49,9 @@
 **Interfaces:**
 - Produces: `String projectDir(TypstProject p)` (dir of `root/main`); `String? projectFilePath(String dir, String requested)` (null when it escapes `dir`); `Future<({String path, Uint8List bytes, int pages})> buildTypstProject(VaultStorage storage, TypstProject project, {required bool finalBuild})` writing `outputs/<name>/<name>-{draft,final}.pdf`.
 
-- [ ] Unit test `projectFilePath`: `template.typ`, `/chapters/a.typ` map under dir; `../x`, `/../../_system/a` return null.
-- [ ] Native test: fixture project in a temp vault builds draft and final; final has fewer pages; both files exist at the output paths.
-- [ ] Implement by extracting the requested-files loop from `exportReportPdfStorage` into a function that takes `resolve(String requested) -> String? vaultPath`.
+- [x] Unit test `projectFilePath`: `template.typ`, `/chapters/a.typ` map under dir; `../x`, `/../../_system/a` return null.
+- [x] Native test: fixture project in a temp vault builds draft and final; final has fewer pages; both files exist at the output paths.
+- [x] Implement by extracting the requested-files loop from `exportReportPdfStorage` into a function that takes `resolve(String requested) -> String? vaultPath`.
 - [ ] Page menu on a project file: **Build PDF** → Draft / Final → saves the note, builds, opens the PDF; a Typst error shows the message with **Explain error**.
 
 ### Task 3: Chapter preview with the project template
@@ -64,8 +64,8 @@
 **Interfaces:**
 - Produces: `String projectPreviewSource(String mainSource, String chapterRel)` — `main.typ` with every `#include "…"` line except `chapterRel` removed; appends `#include "chapterRel"` before the first `#bibliography` (or at the end) when `main.typ` does not include it; `main.typ`/non-chapter files return `mainSource` unchanged. `Future<Map<String, Uint8List>> loadProjectFiles(VaultStorage, TypstProject)` — every file under the project dir except `build/`, `.git/`, files over 4 MB; keys `rel` and `/rel`.
 
-- [ ] Unit tests for `projectPreviewSource`: keeps template import, `#show`, the chapter include and bibliography; drops other includes; appends a missing include; unchanged for `main.typ`.
-- [ ] Preview of a project file: source = `projectPreviewSource`, files = project files with the editor text overriding the chapter, inputs `final: false`. Widget test with injected files asserts the compiled source.
+- [x] Unit tests for `projectPreviewSource`: keeps template import, `#show`, the chapter include and bibliography; drops other includes; appends a missing include; unchanged for `main.typ`.
+- [x] Preview of a project file: source = `projectPreviewSource`, files = project files with the editor text overriding the chapter, inputs `final: false`. Widget test with injected files asserts the compiled source.
 
 ### Task 4: Draft notes in the editor
 

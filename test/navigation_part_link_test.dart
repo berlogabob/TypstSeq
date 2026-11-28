@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,9 @@ import 'package:tylog/rich_editor.dart';
 import 'package:tylog/scanner.dart';
 import 'package:tylog/vault.dart';
 import 'package:tylog_core/tylog_core.dart' show LocalVaultStorage;
+import 'package:typst_flutter/typst_flutter.dart' show TypstDocumentViewer;
+
+import 'fixtures/typst_project.dart';
 
 import 'support/temp_dir.dart';
 
@@ -42,6 +46,12 @@ Future<dynamic> _mount(WidgetTester tester) async {
       '_system/settings/typst-projects.json',
       '[{"root":"projects/thesis","main":"thesis/main.typ"}]',
     );
+    for (final entry in typstProjectFixture.entries) {
+      await storage.writeText(
+        'projects/thesis/thesis/${entry.key}',
+        entry.value,
+      );
+    }
     await storage.writeText(
       'projects/thesis/thesis/references.bib',
       '@article{hitch2005,\n  title = {Working memory in children},\n'
@@ -256,5 +266,38 @@ void main() {
       withBibliography('see #cite(<k>)', ['/a.yml', '/b.bib']),
       'see #cite(<k>)\n#bibliography(("/a.yml", "/b.bib"))\n',
     );
+  });
+
+  testWidgets('a chapter previews through the project main file', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(
+      tester,
+      home,
+      '#tylog.ref-note("projects/thesis/thesis/chapters/01-intro")[x]',
+    );
+    home.mode = 'preview';
+    home.workspace.notifyListeners();
+    TypstDocumentViewer viewer() =>
+        tester.widget<TypstDocumentViewer>(find.byType(TypstDocumentViewer));
+    await tester.pump();
+    // The project files load with real IO after the chapter opens.
+    for (var i = 0; i < 200 && !viewer().source.contains('#include'); i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(home.sourceController.text, contains('= Introduction'));
+    expect(viewer().source, contains('#include "chapters/01-intro.typ"'));
+    expect(viewer().source, isNot(contains('02-method')));
+    expect(
+      utf8.decode(viewer().files!['template.typ']!),
+      contains('#let draft('),
+    );
+    expect(
+      utf8.decode(viewer().files!['chapters/01-intro.typ']!),
+      home.sourceController.text,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 }
