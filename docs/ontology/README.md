@@ -64,7 +64,7 @@ Code: `packages/tylog_core/lib/src/slm_readiness.dart`. Each ledger decision is 
     dart run bin/tylog.dart slm-readiness --vault V
     dart run bin/tylog.dart export-domain --vault V --id core --class person --out DIR
 
-A class is suggested (`slmSuggestions`) at 200 decisions about 20 distinct entities with at least one rejection; both numbers are untuned constants. The user's answer is a Decision row (`source: slm`, `item: slm:<class>`). Real vault on 2026-11-23: person 16 decisions, place 5, project 3, organization 2; nothing is ready.
+A class is suggested (`slmSuggestions`) at 100 decisions about 20 distinct entities with at least one rejection; both numbers are untuned constants (decisions lowered from 200 on 2026-11-28: person had 22, and 200 would take about five months). Smart agriculture classes confirmed 1:1 with SAREF4AGRI on 2026-11-28. The user's answer is a Decision row (`source: slm`, `item: slm:<class>`). Real vault on 2026-11-23: person 16 decisions, place 5, project 3, organization 2; nothing is ready.
 
 Small-model arm, first run 2026-11-23 (`tool/gliner_baseline.py`; GLiNER `urchade/gliner_multi-v2.1`, zero-shot, the seven mention types as labels, Studio CPU). Reference is the LLM's own extraction, so this is agreement, not accuracy. 38 notes (24 screenshots, 14 daily), 329 LLM mentions:
 

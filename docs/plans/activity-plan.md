@@ -1144,7 +1144,7 @@ Plan: `~/.claude/plans/https-protege-stanford-edu-sup-foamy-finch-of-ed521f32-10
 - [x] (user) Verify gold drafts: 66 flagged rows reviewed 2026-11-28 (`gold-user-review.jsonl`); gold 181 -> 156 rows (24 not-a-mention dropped: nothing inside a link is a mention); 30 pages created (people, services, Logseq implicit pages EDP/FNAC/Дмитрий Маркин/Александр Исаев) plus Typst
 - [ ] (user) 39 gold rows still `check: true`: "no page" names and Вячеслав (two people), blocked by the search rethink; then judge `gliner/spans-to-judge.csv`
 - [ ] (user) Outlook people export -> `tylog import-contacts`
-- [ ] (user) Confirm agriculture classes; hand-over thresholds (200 decisions / 20 entities)
+- [x] (user) Agriculture classes kept 1:1 with SAREF4AGRI; hand-over limit 100 decisions / 20 entities (2026-11-28; person at 22/15)
 - [x] 22 duplicate pairs reviewed with the user 2026-11-28: e-mail personal/work merged (backup `~/.tylog/backups/vault-pre-merge-2026-11-28.tgz`); 11 kept apart; the rest moved to Wave 43
 - [ ] P4 rest: suggestion card in the app, fitting a model, per-class connection in `ai.json`, keep-only-if-it-matches guard
 - [ ] Competency questions 4-5 as tests; domain classes as mention types in the worker

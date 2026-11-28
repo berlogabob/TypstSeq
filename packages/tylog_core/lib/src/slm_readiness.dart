@@ -12,8 +12,9 @@ import 'models.dart';
 import 'ontology.dart';
 
 /// Calibration knobs, not measured values: the smallest ledger worth fitting
-/// or evaluating a small model on. Tune once a first class gets close.
-const kSlmMinDecisions = 200;
+/// or evaluating a small model on. 100 chosen by the user 2026-11-28 so the
+/// first class (person) can be ready within the thesis timeline.
+const kSlmMinDecisions = 100;
 const kSlmMinEntities = 20;
 
 const slmDecisionSource = 'slm';
