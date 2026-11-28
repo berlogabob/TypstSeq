@@ -1059,7 +1059,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
 - [ ] W36.15 (user) phone try; after a yes, merge `loans` + `storage` into `main` (deploys the office) — merged on the user's yes 2026-11-17 (openlabtwin ad8c6ad + 2cfaf47 PyYAML for seed_places; CI Test + Sync and deploy green, live on Pages); phone try on the real office pending (user)
 
 ### Phase 2: real data
-- [ ] W36.16 (user → Claude) confirm `docs/places.yaml`; `seed_places.py --apply`; `labels.py`
+- [ ] W36.16 (user → Claude) confirm `docs/places.yaml`; `seed_places.py --apply`; `labels.py` — places confirmed and applied live 2026-11-28 (zone LEJ: LAB, PHC, BOOTH, STORE; ARM1-4 in STORE, SOLDA-A/B in LAB; LAB moved into LEJ; openlabtwin commit local, not pushed). Left: shelves, Solda open shelves, boxes and labels after the user's reorganisation
 - [ ] W36.17 (user → Claude) `import_pairing.py --apply` (A3); console and box labels
 - [ ] W36.18 (user) labels on, count R15 + Vitrine; snapshot before/after; spreadsheet-vs-count difference into the doc
 
@@ -1143,7 +1143,7 @@ Plan: `~/.claude/plans/https-protege-stanford-edu-sup-foamy-finch-of-ed521f32-10
 - [ ] (user) Phone try of 0.25.0 on the A24
 - [x] (user) Verify gold drafts: 66 flagged rows reviewed 2026-11-28 (`gold-user-review.jsonl`); gold 181 -> 156 rows (24 not-a-mention dropped: nothing inside a link is a mention); 30 pages created (people, services, Logseq implicit pages EDP/FNAC/Дмитрий Маркин/Александр Исаев) plus Typst
 - [ ] (user) 39 gold rows still `check: true`: "no page" names and Вячеслав (two people), blocked by the search rethink; then judge `gliner/spans-to-judge.csv`
-- [ ] (user) Outlook people export -> `tylog import-contacts`
+- [x] (user) Outlook people export: Outlook contacts are empty (IADE people live in the directory); user chose skip 2026-11-28, people get pages as they appear
 - [x] (user) Agriculture classes kept 1:1 with SAREF4AGRI; hand-over limit 100 decisions / 20 entities (2026-11-28; person at 22/15)
 - [x] 22 duplicate pairs reviewed with the user 2026-11-28: e-mail personal/work merged (backup `~/.tylog/backups/vault-pre-merge-2026-11-28.tgz`); 11 kept apart; the rest moved to Wave 43
 - [ ] P4 rest: suggestion card in the app, fitting a model, per-class connection in `ai.json`, keep-only-if-it-matches guard
