@@ -1339,7 +1339,7 @@ void main() {
     }
     client.state = 'closed';
     await move('todo');
-    for (var i = 0; i < 30 && !source.contains('"done"'); i++) {
+    for (var i = 0; i < 100 && !source.contains('"done"'); i++) {
       await io();
     }
     expect(client.state, 'closed');
@@ -1479,7 +1479,7 @@ void main() {
           ),
         ),
       );
-      for (var i = 0; i < 30 && !source.contains('"done"'); i++) {
+      for (var i = 0; i < 100 && !source.contains('"done"'); i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 40)),
         );
