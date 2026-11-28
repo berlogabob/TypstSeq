@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
 import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -213,6 +215,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(noted.single.id, saved.single.id);
   });
+
+  testWidgets(
+    'a touch long-press on a word shows the copy menu, not a grey error box',
+    (tester) async {
+      final database = await openDatabaseWithFile(
+        File(
+          '${(await getApplicationSupportDirectory()).path}/long-press-menu.sqlite',
+        ),
+      );
+      addTearDown(database.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PdfReaderScreen(
+            bytes: _helloPdf(),
+            path: 'research/hello.pdf',
+            database: database,
+          ),
+        ),
+      );
+      final controller = tester
+          .widget<PdfViewer>(find.byType(PdfViewer))
+          .controller!;
+      await _pumpUntil(tester, () async => controller.isReady);
+      final page = controller.document.pages.first;
+      final text = await page.loadStructuredText();
+      final start = text.fullText.indexOf('Hello');
+      final word = PdfPageTextRange(
+        pageText: text,
+        start: start,
+        end: start + 'Hello'.length,
+      ).enumerateFragmentBoundingRects().first.bounds;
+      final inDocument = word.toRectInDocument(
+        page: page,
+        pageRect: controller.layout.pageLayouts.first,
+      );
+      final at = controller.documentToGlobal(inDocument.center)!;
+      // pdfrx loads page text lazily after paint; a press before that selects nothing.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final press = await tester.startGesture(
+        at,
+        kind: PointerDeviceKind.touch,
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await press.up();
+      await _pumpUntil(
+        tester,
+        () async => controller.textSelectionDelegate.hasSelectedText,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(ErrorWidget), findsNothing);
+      expect(find.text('Copy'), findsOneWidget);
+    },
+  );
 
   testWidgets('a device highlight moves to the page once', (tester) async {
     final file = File(

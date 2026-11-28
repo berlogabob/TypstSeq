@@ -276,6 +276,38 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     return passage;
   }
 
+  Widget? _buildContextMenu(
+    BuildContext context,
+    PdfViewerContextMenuBuilderParams params,
+  ) {
+    final selection = params.textSelectionDelegate;
+    final items = [
+      if (params.isTextSelectionEnabled &&
+          selection.isCopyAllowed &&
+          selection.hasSelectedText)
+        ContextMenuButtonItem(
+          onPressed: selection.copyTextSelection,
+          type: ContextMenuButtonType.copy,
+        ),
+      if (params.isTextSelectionEnabled && !selection.isSelectingAllText)
+        ContextMenuButtonItem(
+          onPressed: selection.selectAllText,
+          type: ContextMenuButtonType.selectAll,
+        ),
+    ];
+    if (items.isEmpty) return null;
+    return Align(
+      alignment: Alignment.topLeft,
+      child: AdaptiveTextSelectionToolbar.buttonItems(
+        anchors: TextSelectionToolbarAnchors(
+          primaryAnchor: params.anchorA,
+          secondaryAnchor: params.anchorB,
+        ),
+        buttonItems: items,
+      ),
+    );
+  }
+
   void _toggleTextView() {
     final pages = _extraction?.pages.length ?? 0;
     if (pages == 0) return;
@@ -781,6 +813,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                       params: PdfViewerParams(
                         onViewerReady: (doc, _) => _prepare(doc),
                         onDocumentLoadFinished: _handleDocumentLoadFinished,
+                        // pdfrx's own menu is flutter/material's toolbar; under
+                        // material_ui's MaterialApp it finds no localizations
+                        // and paints a grey error box over the whole viewer.
+                        buildContextMenu: _buildContextMenu,
                         textSelectionParams: PdfTextSelectionParams(
                           onTextSelectionChange: (selection) {
                             if (mounted) {
