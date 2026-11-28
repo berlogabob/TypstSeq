@@ -1235,4 +1235,6 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] Gates: analyze clean, core 726, app suite green except `extensions_page_test` load timeouts (12/12 alone)
 - [ ] `[[` autocomplete does not offer sections/passages yet (only Add to note → Note link)
 - [x] A24 release build (firstInstallTime unchanged): `@hart1988tlx` in Evaluation opens the paper page; the paper page lists **Cited in (1) Evaluation**
-- [ ] Device check of a section/passage link needs a real note with one (none in the vault yet)
+- [x] A24: daily 2026-11-28 links to Evaluation › Usability (optional, RQ1b) via Note link → section; tapping it opens the chapter scrolled there, grouped under that section in Linked references (excerpt bug with `)` in headings fixed, f584cb24)
+- [ ] Passage link on device: no paper page has a marked passage yet
+- [ ] Choose note: searching "Evaluation" ranks papers above the chapter titled Evaluation

@@ -18,6 +18,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- Linked references: a link to a section whose heading contains parentheses showed raw Typst source as its excerpt; it now shows the link text.
 - Tapping a PDF or file attachment opens it; only audio attachments did.
 - Reader: a long-press in a PDF shows Copy and Select all; on phones it greyed the whole page. Passages in a note show their page and quote instead of an id, and the Text view reads as paragraphs instead of the PDF's broken lines.
 - Reader: the Passage saved message leaves on its own instead of covering the page buttons; saving the same words twice keeps one passage; a note made from a passage opens on top with a short title.
