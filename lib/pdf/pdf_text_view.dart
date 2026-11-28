@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/constants.dart';
 import 'pdf_extraction.dart';
 
 class PdfTextView extends StatefulWidget {
@@ -27,7 +28,7 @@ class _PdfTextViewState extends State<PdfTextView> {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: kSpace16),
             child: SelectableText(
               widget.page.text,
               style: Theme.of(context).textTheme.bodyMedium,
@@ -37,7 +38,7 @@ class _PdfTextViewState extends State<PdfTextView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(kSpace8),
           child: OutlinedButton(
             onPressed: hasSelection
                 ? () {

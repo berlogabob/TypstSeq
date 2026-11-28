@@ -383,18 +383,25 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Passage saved'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.comment_outlined),
+              title: const Text('Comment'),
+              onTap: () => Navigator.pop(context, 'comment'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.note_add_outlined),
+              title: const Text('New note from passage'),
+              onTap: () => Navigator.pop(context, 'note'),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, 'comment'),
-            child: const Text('Comment'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'note'),
-            child: const Text('New note from passage'),
-          ),
-          TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const Text('Cancel'),
           ),
         ],
       ),
@@ -420,15 +427,14 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           autofocus: true,
           minLines: 1,
           maxLines: 4,
+          decoration: const InputDecoration(
+            helperText: 'Leave empty to remove the comment.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, ''),
-            child: const Text('Remove'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
