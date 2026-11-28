@@ -2874,6 +2874,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final references = backlinks.isEmpty || v == null
           ? null
           : LinkedReferences(
+              title: currentNote.kind == 'paper' ? 'Thoughts elsewhere' : null,
               imageResolver: _readAsset,
               backlinks: backlinks,
               index: index,
@@ -3007,17 +3008,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 // under the header, so the page text always stays visible
                 // (on the P30 it used to squeeze the editor to nothing).
                 : LayoutBuilder(
-                    builder: (context, constraints) => Column(
-                      children: [
-                        Expanded(child: content),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: constraints.maxHeight * 0.4,
-                          ),
-                          child: references,
+                    builder: (context, constraints) {
+                      final panel = ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight * 0.4,
                         ),
-                      ],
-                    ),
+                        child: references,
+                      );
+                      final page = Expanded(child: content);
+                      // Paper pages: thoughts elsewhere first, then the page.
+                      return Column(
+                        children: currentNote.kind == 'paper'
+                            ? [panel, page]
+                            : [page, panel],
+                      );
+                    },
                   ),
           ),
         ],

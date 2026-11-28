@@ -16,6 +16,7 @@ import 'constants.dart';
 class LinkedReferences extends StatefulWidget {
   const LinkedReferences({
     super.key,
+    this.title,
     this.day,
     this.imageResolver,
     required this.backlinks,
@@ -25,6 +26,7 @@ class LinkedReferences extends StatefulWidget {
     required this.onOpenPath,
   });
 
+  final String? title;
   final String? day;
   final Future<Uint8List?> Function(String)? imageResolver;
   final List<String> backlinks;
@@ -99,7 +101,7 @@ class _LinkedReferencesState extends State<LinkedReferences> {
                   const SizedBox(width: kSpace8),
                   Expanded(
                     child: Text(
-                      'Linked references (${widget.backlinks.length})',
+                      '${widget.title ?? 'Linked references'} (${widget.backlinks.length})',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
