@@ -1060,7 +1060,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
 
 ### Phase 2: real data
 - [ ] W36.16 (user → Claude) confirm `docs/places.yaml`; `seed_places.py --apply`; `labels.py` — places confirmed and applied live 2026-11-28 (zone LEJ: LAB, PHC, BOOTH, STORE; ARM1-4 in STORE, SOLDA-A/B in LAB; LAB moved into LEJ; openlabtwin commit local, not pushed). Left: shelves, Solda open shelves, boxes and labels after the user's reorganisation
-- [ ] W36.17 (user → Claude) `import_pairing.py --apply` (A3); console and box labels
+- [ ] W36.17 (user → Claude) `import_pairing.py --apply` (A3); console and box labels — pairing scan done by the user; import on hold 2026-11-28 (new PS4 issues, user to describe)
 - [ ] W36.18 (user) labels on, count R15 + Vitrine; snapshot before/after; spreadsheet-vs-count difference into the doc
 
 ### Phase 3: together with TyLog
