@@ -1141,7 +1141,8 @@ Plan: `~/.claude/plans/https-protege-stanford-edu-sup-foamy-finch-of-ed521f32-10
 - [x] Exact-name resolver rule (draft gold: 47 -> 73 correct links of 181)
 - [x] IADE places pack installed in the real vault; 33 duplicate pages merged; merge fixes
 - [ ] (user) Phone try of 0.25.0 on the A24
-- [ ] (user) Verify gold drafts in `~/.tylog/gold` (62 flagged rows); judge `gliner/spans-to-judge.csv`
+- [x] (user) Verify gold drafts: 66 flagged rows reviewed 2026-11-28 (`gold-user-review.jsonl`); gold 181 -> 156 rows (24 not-a-mention dropped: nothing inside a link is a mention); 30 pages created (people, services, Logseq implicit pages EDP/FNAC/Дмитрий Маркин/Александр Исаев) plus Typst
+- [ ] (user) 39 gold rows still `check: true`: "no page" names and Вячеслав (two people), blocked by the search rethink; then judge `gliner/spans-to-judge.csv`
 - [ ] (user) Outlook people export -> `tylog import-contacts`
 - [ ] (user) Confirm agriculture classes; hand-over thresholds (200 decisions / 20 entities)
 - [x] 22 duplicate pairs reviewed with the user 2026-11-28: e-mail personal/work merged (backup `~/.tylog/backups/vault-pre-merge-2026-11-28.tgz`); 11 kept apart; the rest moved to Wave 43
@@ -1197,4 +1198,6 @@ Plan: `docs/plans/2026-11-28-graph-atlas/README.md`. Audit: `docs/audits/2026-11
 - [ ] Duplicate check after the search fix: Алешандрэ vs Alexandre Pereira (user: "need to check"); Light vs Lighting
 - [ ] Obsidian import = IADE exam materials: each class becomes its own self-contained pack (extension), worked with as a pack, not as loose notes in `notes/`. Includes the duplicate pairs "📝 Five Principles / Introduction to LLM / Standard Practices" vs their "Source - 0N" pages, and the related-not-same pairs (Glossary, Lighting, Conditional Generation, UI System, ...)
 - [ ] Merge guards refused 4 pairs the user approved: geonode -> Geometry Nodes ("custom properties require a canonical survivor header"), Португалия -> Portugal (a reference in `daily/2024/12/2024-12-19.typ` the merge cannot rewrite), кайно -> kaino and Дьяков Андрей -> Дьяков Андрей Викторович (both pages have `import_source_name`). Teach the merge these cases, then merge
+- [ ] Logseq namespaces never became a hierarchy. 75 imported pages keep the raw file name as title (`blender___project___Malinki___13-main stage`), and links written as `ref-note("blender/project/Malinki/13-main stage")` resolve to nothing (e.g. `daily/2023/10/2023-10-11.typ`, `daily/2023/03/2023-03-27.typ`)); namespace paths also appear as plain text in tasks ("Сцена blender/project/Malinki", `daily/2023/09/2023-09-06.typ`). Needed: title = last segment, parent pages via part_of, old links repaired; never turn part of a link label into an entity link
+- [ ] 975 link targets resolve to nothing (985 refs; 519 from notes/, 436 from daily/), counted 2026-11-28 with id/alias/title/file-stem matching: 200 Logseq namespace paths, 67 `#Page N` anchors, 26 Obsidian relative `.md` paths, and ~680 plain names, many `md-…-2` ids (look like ids renamed by the duplicate-id fix while links kept the old id) plus Logseq implicit pages (`[[EDP]]`, `[[FNAC]]`, `[[Дмитрий Маркин]]` never had a file). Knowledge screen already offers bulk page creation for unresolved targets (`unresolvedLinkTargets`); repair the renamed ids and namespaces first
 
