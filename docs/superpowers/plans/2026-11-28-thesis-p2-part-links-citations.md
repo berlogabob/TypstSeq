@@ -31,18 +31,18 @@
 
 **Files:** `typst/tylog/lib.typ`, `typst/vault/tylog.typ` (re-export unchanged), `lib/app_mobile/navigation_flow.dart`, `lib/controlled_editor.dart` (`refNoteLabel`), tests `test/navigation_part_link_test.dart` (new), `packages/tylog_core/test/...` compile test.
 
-- [ ] `ref-note(target, heading: none, label: none, body)`; metadata carries `label` when set. Compile test: a page with `#tylog.ref-note("p", label: "p-p4-abc")[x]` compiles.
-- [ ] `refNoteLabel(String source) -> String?` beside `refNoteHeading`.
-- [ ] Opening a note with `label:` puts the caret on that `#tylog.passage(id: "<label>"` line; with `heading:` on the heading line; both scroll the editor so the line is visible. Missing label → snack "Passage not found".
-- [ ] Widget test: open a long page by a heading link and by a label link; the target line is on screen.
+- [x] `ref-note(target, heading: none, label: none, body)`; metadata carries `label` when set. Compile test: a page with `#tylog.ref-note("p", label: "p-p4-abc")[x]` compiles.
+- [x] `refNoteLabel(String source) -> String?` beside `refNoteHeading`.
+- [x] Opening a note with `label:` puts the caret on that `#tylog.passage(id: "<label>"` line; with `heading:` on the heading line; both scroll the editor so the line is visible. Missing label → snack "Passage not found".
+- [x] Widget test: open a long page by a heading link and by a label link; the target line is on screen.
 
 ### Task 2: Link picker offers sections and passages
 
 **Files:** `lib/app_mobile/magic_flow.dart`, `lib/controlled_editor.dart` (`MagicRequest.heading/label`, `applyMagicEdit`), new `lib/widgets/link_part_sheet.dart`, `packages/tylog_core` (`pageParts(String source)` → headings with level + passages).
 
-- [ ] `pageParts` returns headings (`=`…`======`, text, level) and passages (id, page, quote) in page order. Unit test on a chapter-like source and a paper page.
-- [ ] Note link: after choosing a page that has parts, a sheet offers "Whole page", each heading (indented by level), each passage (`p. N: “quote”`). Pages without parts insert at once, as today.
-- [ ] Inserted source: `#tylog.ref-note("id", heading: "H")[Title › H]` / `#tylog.ref-note("id", label: "pid")[Title, p. N]`; compile test.
+- [x] `pageParts` returns headings (`=`…`======`, text, level) and passages (id, page, quote) in page order. Unit test on a chapter-like source and a paper page.
+- [x] Note link: after choosing a page that has parts, a sheet offers "Whole page", each heading (indented by level), each passage (`p. N: “quote”`). Pages without parts insert at once, as today.
+- [x] Inserted source: `#tylog.ref-note("id", heading: "H")[Title › H]` / `#tylog.ref-note("id", label: "pid")[Title, p. N]`; compile test.
 
 ### Task 3: Backlinks per part
 

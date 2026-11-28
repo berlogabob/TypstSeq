@@ -107,6 +107,35 @@ void main() {
     expect(result.stdout, contains('"label":"paper-p3-a1b"'));
   });
 
+  test('page parts list headings and passages in page order', () {
+    final passage = passageSource(
+      const Passage(id: 'paper-p4-a3f', page: 4, quote: 'the buffer'),
+    );
+    final source =
+        '''$base
+$passage
+
+== Memory models <mem>
+
+```
+= not a heading
+```
+
+=== Working memory
+''';
+    final parts = pageParts(source);
+    expect(
+      parts.map((p) => p.passage?.id ?? '${p.level}:${p.heading}').toList(),
+      [
+        '1:Paper',
+        '1:Marked passages',
+        'paper-p4-a3f',
+        '2:Memory models',
+        '3:Working memory',
+      ],
+    );
+  });
+
   test('append is idempotent for page and quote', () {
     const passage = Passage(id: 'p1', page: 1, quote: 'same');
     final once = appendPassage(base, passage);

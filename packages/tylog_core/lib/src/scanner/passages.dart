@@ -52,6 +52,40 @@ List<Passage> parsePassages(String source) {
   return result;
 }
 
+/// A section heading or a marked passage that a link can point at.
+class PagePart {
+  const PagePart.heading(String this.heading, this.level) : passage = null;
+  const PagePart.passage(Passage this.passage) : heading = null, level = 0;
+
+  final String? heading;
+  final int level;
+  final Passage? passage;
+}
+
+/// Headings (outside raw blocks, label suffix dropped) and passages of
+/// [source], in page order.
+List<PagePart> pageParts(String source) {
+  final found = <(int, PagePart)>[];
+  var offset = 0;
+  var inRaw = false;
+  for (final line in source.split('\n')) {
+    if (line.trimLeft().startsWith('```')) inRaw = !inRaw;
+    final match = inRaw
+        ? null
+        : RegExp(r'^(=+)\s+(.*?)\s*(?:<[^<>]*>)?\s*$').firstMatch(line);
+    if (match != null && match[2]!.isNotEmpty) {
+      found.add((offset, PagePart.heading(match[2]!, match[1]!.length)));
+    }
+    offset += line.length + 1;
+  }
+  for (final passage in parsePassages(source)) {
+    final at = source.indexOf('id: ${_passageString(passage.id)}');
+    found.add((at, PagePart.passage(passage)));
+  }
+  found.sort((a, b) => a.$1.compareTo(b.$1));
+  return [for (final (_, part) in found) part];
+}
+
 /// Adds a passage at the end of the marked passages section.
 String appendPassage(String source, Passage p) {
   if (parsePassages(

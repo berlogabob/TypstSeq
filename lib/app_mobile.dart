@@ -131,6 +131,7 @@ import 'widgets/audio_sheets.dart';
 import 'widgets/settings_sheet.dart';
 import 'widgets/ds/app_search_field.dart';
 import 'widgets/ds/app_sheet.dart';
+import 'widgets/link_part_sheet.dart';
 import 'widgets/ds/app_section.dart';
 import 'widgets/ds/app_tile.dart';
 import 'widgets/nextcloud_connect_dialog.dart';

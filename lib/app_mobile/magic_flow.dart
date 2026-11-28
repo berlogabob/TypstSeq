@@ -435,11 +435,35 @@ extension _MagicFlow on _HomeScreenState {
         return;
       case MagicAction.noteLink:
         final target = await _chooseNote(create: true);
-        if (target != null) {
-          _applyMagic(
-            MagicRequest(action: action, id: target.id, value: target.title),
-          );
-        }
+        if (target == null) return;
+        final parts = pageParts(
+          await vault?.storage.readText(target.path).catchError((_) => '') ??
+              '',
+        );
+        final choice = parts.isEmpty || !mounted
+            ? (null,)
+            : await showAppSheet<(PagePart?,)>(
+                context,
+                isScrollControlled: true,
+                builder: (_) =>
+                    LinkPartSheet(title: target.title, parts: parts),
+              );
+        if (choice == null) return;
+        final part = choice.$1;
+        final passage = part?.passage;
+        _applyMagic(
+          MagicRequest(
+            action: action,
+            id: target.id,
+            value: part == null
+                ? target.title
+                : passage == null
+                ? '${target.title} › ${part.heading}'
+                : '${target.title}, p. ${passage.page}',
+            heading: part?.heading,
+            label: passage?.id,
+          ),
+        );
         return;
       case MagicAction.mention:
         final target = await _chooseEntity();

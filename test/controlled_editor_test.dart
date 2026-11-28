@@ -148,6 +148,37 @@ unrelated @someone else''';
     );
   });
 
+  test('a note link can point at a section or a passage', () {
+    final section = applyMagicEdit(
+      '',
+      const TextSelection.collapsed(offset: 0),
+      const MagicRequest(
+        action: MagicAction.noteLink,
+        id: 'chapter-2',
+        value: 'Chapter 2 › Memory "models"',
+        heading: 'Memory "models"',
+      ),
+    );
+    expect(
+      section.text,
+      r'#tylog.ref-note("chapter-2", heading: "Memory \"models\"")[Chapter 2 › Memory "models"]',
+    );
+    final passage = applyMagicEdit(
+      '',
+      const TextSelection.collapsed(offset: 0),
+      const MagicRequest(
+        action: MagicAction.noteLink,
+        id: 'baddeley2000',
+        value: 'Baddeley 2000, p. 4',
+        label: 'baddeley2000-p4-a3f',
+      ),
+    );
+    expect(
+      passage.text,
+      '#tylog.ref-note("baddeley2000", label: "baddeley2000-p4-a3f")[Baddeley 2000, p. 4]',
+    );
+  });
+
   test('Magic actions emit escaped valid TyLog Typst', () {
     final linked = applyMagicEdit(
       'Amazon',

@@ -443,6 +443,8 @@ class MagicRequest {
     this.rows = 2,
     this.columns = 2,
     this.replaceSelection = false,
+    this.heading,
+    this.label,
   });
 
   final MagicAction action;
@@ -459,6 +461,10 @@ class MagicRequest {
   /// popup swap trigger for reference in one atomic edit instead of a
   /// delete-then-insert pair with a revert window between them.
   final bool replaceSelection;
+
+  /// A note link to one section ([heading]) or marked passage ([label]).
+  final String? heading;
+  final String? label;
 }
 
 class SourceEdit {
@@ -488,7 +494,9 @@ SourceEdit applyMagicEdit(
   final value = request.value?.trim();
   final replacement = switch (request.action) {
     MagicAction.noteLink || MagicAction.project =>
-      '#tylog.ref-note(${typstString(request.id ?? value ?? selected)})[${escapeMarkup(selected.isEmpty ? value ?? '' : selected)}]',
+      '#tylog.ref-note(${typstString(request.id ?? value ?? selected)}'
+          '${request.heading == null ? '' : ', heading: ${typstString(request.heading!)}'}'
+          '${request.label == null ? '' : ', label: ${typstString(request.label!)}'})[${escapeMarkup(selected.isEmpty ? value ?? '' : selected)}]',
     // Same shape as noteLink: the old '@'-prefixed body was a second on-disk
     // spelling of the same reference that previews had to strip again.
     // Existing notes keep their '@Title' bodies; only new insertions change.

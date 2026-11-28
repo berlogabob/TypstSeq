@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/app_mobile.dart';
+import 'package:tylog/rich_editor.dart';
 import 'package:tylog/scanner.dart';
 import 'package:tylog/vault.dart';
 import 'package:tylog_core/tylog_core.dart' show LocalVaultStorage;
@@ -112,6 +113,33 @@ void main() {
     );
     expect(home.workspace.note, 'notes/paper.typ');
     expect(find.text('Passage not found'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Note link to a paper can point at one of its passages', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(tester, home, '#tylog.ref-note("chapter")[chapter]');
+    await tester.tap(find.byType(TyLogRichEditor).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Note link'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('paper').last);
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Whole page'), findsOneWidget);
+    await tester.tap(find.text('p. 4: “the episodic buffer”'));
+    await tester.pumpAndSettle();
+    expect(
+      home.sourceController.text,
+      contains('#tylog.ref-note("paper", label: "paper-p4-a3f")[paper, p. 4]'),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }
