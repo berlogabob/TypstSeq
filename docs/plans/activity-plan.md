@@ -1238,3 +1238,8 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] A24: daily 2026-11-28 links to Evaluation › Usability (optional, RQ1b) via Note link → section; tapping it opens the chapter scrolled there, grouped under that section in Linked references (excerpt bug with `)` in headings fixed, f584cb24)
 - [ ] Passage link on device: no paper page has a marked passage yet
 - [ ] Choose note: searching "Evaluation" ranks papers above the chapter titled Evaluation
+- [ ] Linked references fall back to the flat, ungrouped list above 100 backlinks (`shortcut:` in `lib/widgets/linked_references.dart`); index link parts if a hub page needs grouping
+- [ ] Preview: a citekey present in both a project `references.bib` and `zotero.bib` is a Typst duplicate-key error (`shortcut:` in `_previewSource`); dedupe entries
+- [ ] `test/extensions_page_test.dart`: 6 tests time out at 30 s in the full suite, pass 12/12 alone; raise waits like entity_board (f90b7ecc)
+- [ ] Native PDF reader integration test not rerun after P2
+- [ ] A24 re-derived its index (10495 entries) on the launch after the second install: check the v20 re-derive finishes and is not restarted by every app restart
