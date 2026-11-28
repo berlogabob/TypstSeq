@@ -43,4 +43,34 @@ void main() {
     await tester.tap(find.text('Save highlight'));
     expect(saved, (start: 0, end: page.text.length));
   });
+
+  testWidgets('page buttons turn pages and show where you are', (tester) async {
+    var moved = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PdfTextView(
+            page: page,
+            pageLabel: 'p. 2 of 3',
+            onPrevious: () => moved--,
+            onNext: () => moved++,
+            onSaveSelection: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('p. 2 of 3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next page'));
+    await tester.tap(find.byTooltip('Next page'));
+    await tester.tap(find.byTooltip('Previous page'));
+    expect(moved, 1);
+  });
+
+  testWidgets('page buttons are disabled at the ends', (tester) async {
+    await tester.pumpWidget(host((_) {}));
+    final next = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.chevron_right),
+    );
+    expect(next.onPressed, isNull);
+  });
 }

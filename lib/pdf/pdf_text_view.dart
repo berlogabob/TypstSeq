@@ -8,10 +8,20 @@ class PdfTextView extends StatefulWidget {
     super.key,
     required this.page,
     required this.onSaveSelection,
+    this.pageLabel,
+    this.onPrevious,
+    this.onNext,
   });
 
   final PdfTextPage page;
   final ValueChanged<({int start, int end})> onSaveSelection;
+
+  /// Where the reader is, e.g. "p. 2 of 8".
+  final String? pageLabel;
+
+  /// Null disables the button (first or last page).
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   @override
   State<PdfTextView> createState() => _PdfTextViewState();
@@ -39,17 +49,34 @@ class _PdfTextViewState extends State<PdfTextView> {
         ),
         Padding(
           padding: const EdgeInsets.all(kSpace8),
-          child: OutlinedButton(
-            onPressed: hasSelection
-                ? () {
-                    final selected = _selection!;
-                    widget.onSaveSelection((
-                      start: selected.start,
-                      end: selected.end,
-                    ));
-                  }
-                : null,
-            child: const Text('Save highlight'),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Previous page',
+                icon: const Icon(Icons.chevron_left),
+                onPressed: widget.onPrevious,
+              ),
+              if (widget.pageLabel case final label?) Text(label),
+              const Spacer(),
+              OutlinedButton(
+                onPressed: hasSelection
+                    ? () {
+                        final selected = _selection!;
+                        widget.onSaveSelection((
+                          start: selected.start,
+                          end: selected.end,
+                        ));
+                      }
+                    : null,
+                child: const Text('Save highlight'),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Next page',
+                icon: const Icon(Icons.chevron_right),
+                onPressed: widget.onNext,
+              ),
+            ],
           ),
         ),
       ],

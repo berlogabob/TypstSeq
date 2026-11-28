@@ -9,6 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:tylog/database/tylog_database.dart';
 import 'package:tylog/pdf/pdf_reader_screen.dart';
+import 'package:tylog_core/scanner.dart' show Passage;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -126,6 +127,41 @@ void main() {
     await tester.tap(find.text(annotations.single.quote));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
+  });
+
+  testWidgets('text view saves a passage on the page it shows', (tester) async {
+    final database = await openDatabaseWithFile(
+      File('${(await getApplicationSupportDirectory()).path}/text-view.sqlite'),
+    );
+    addTearDown(database.close);
+    final saved = <Passage>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PdfReaderScreen(
+          bytes: _helloPdf(),
+          path: 'research/hello.pdf',
+          database: database,
+          onSavePassage: (passage) async {
+            saved.add(passage);
+            return true;
+          },
+        ),
+      ),
+    );
+    await _pumpUntil(
+      tester,
+      () async => find.text('Text').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .selectAll(SelectionChangedCause.toolbar);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Save highlight'));
+    await _pumpUntil(tester, () async => saved.isNotEmpty);
+    expect(saved.single.page, 1);
+    expect(saved.single.quote, contains('Hello'));
   });
 
   testWidgets('PDF reader renders vector-only PDFs without selectable text', (

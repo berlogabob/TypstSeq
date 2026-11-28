@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -59,6 +60,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   bool _saving = false;
   bool _hasSelection = false;
   bool _showTextView = false;
+  int _textPage = 0;
   AnnotationData? _reassigningAnnotation;
   String? _status;
   var _viewerGeneration = 0;
@@ -257,12 +259,35 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     return saved;
   }
 
+  void _toggleTextView() {
+    final pages = _extraction?.pages.length ?? 0;
+    if (pages == 0) return;
+    setState(() {
+      if (!_showTextView) {
+        final current = _controller.isReady ? _controller.pageNumber ?? 1 : 1;
+        _textPage = (current - 1).clamp(0, pages - 1).toInt();
+      }
+      _showTextView = !_showTextView;
+    });
+  }
+
+  void _turnTextPage(int delta) {
+    final pages = _extraction?.pages.length ?? 0;
+    final next = _textPage + delta;
+    if (next < 0 || next >= pages) return;
+    setState(() => _textPage = next);
+    // Keep the PDF on the same page for when the reader switches back.
+    if (_controller.isReady) {
+      unawaited(_controller.goToPage(pageNumber: next + 1));
+    }
+  }
+
   Future<void> _saveTextSelection(({int start, int end}) range) async {
     final extraction = _extraction;
-    final pageNumber = _controller.pageNumber;
     final savePassage = widget.onSavePassage;
-    if (extraction == null || pageNumber == null || savePassage == null) return;
-    final pageIndex = pageNumber - 1;
+    if (extraction == null || savePassage == null) return;
+    // The PDF viewer may be offstage; the text view's own page is the truth.
+    final pageIndex = _textPage;
     if (pageIndex < 0 || pageIndex >= extraction.pages.length) return;
     final stem =
         widget.passageIdStem ??
@@ -554,7 +579,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       actions: [
         if (_extraction?.pages.isNotEmpty ?? false)
           TextButton(
-            onPressed: () => setState(() => _showTextView = !_showTextView),
+            onPressed: _toggleTextView,
             child: Text(_showTextView ? 'PDF' : 'Text'),
           ),
         IconButton(
@@ -708,53 +733,66 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             ],
           ),
         Expanded(
-          child: _showTextView && _extraction != null
-              ? PdfTextView(
-                  page:
-                      _extraction!.pages[((_controller.pageNumber ?? 1) - 1)
-                          .clamp(0, _extraction!.pages.length - 1)
-                          .toInt()],
-                  onSaveSelection: _saveTextSelection,
-                )
-              : _passwordRequired
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'This PDF is password-protected.',
-                        key: Key('pdf-password-required'),
+          // The viewer stays mounted under the text view so its controller,
+          // extraction and reading position survive the toggle.
+          child: IndexedStack(
+            index: _showTextView && _extraction != null ? 1 : 0,
+            children: [
+              _passwordRequired
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'This PDF is password-protected.',
+                            key: Key('pdf-password-required'),
+                          ),
+                          TextButton(
+                            onPressed: _tryPasswordAgain,
+                            child: const Text('Try again'),
+                          ),
+                        ],
                       ),
-                      TextButton(
-                        onPressed: _tryPasswordAgain,
-                        child: const Text('Try again'),
+                    )
+                  : PdfViewer.data(
+                      widget.bytes,
+                      key: ValueKey(_viewerGeneration),
+                      sourceName: '${widget.path}#$_viewerGeneration',
+                      passwordProvider: _passwordProvider,
+                      useProgressiveLoading: false,
+                      controller: _controller,
+                      params: PdfViewerParams(
+                        onViewerReady: (doc, _) => _prepare(doc),
+                        onDocumentLoadFinished: _handleDocumentLoadFinished,
+                        textSelectionParams: PdfTextSelectionParams(
+                          onTextSelectionChange: (selection) {
+                            if (mounted) {
+                              setState(
+                                () => _hasSelection =
+                                    selection.hasSelectedText &&
+                                    selection.isCopyAllowed,
+                              );
+                            }
+                          },
+                        ),
                       ),
-                    ],
-                  ),
-                )
-              : PdfViewer.data(
-                  widget.bytes,
-                  key: ValueKey(_viewerGeneration),
-                  sourceName: '${widget.path}#$_viewerGeneration',
-                  passwordProvider: _passwordProvider,
-                  useProgressiveLoading: false,
-                  controller: _controller,
-                  params: PdfViewerParams(
-                    onViewerReady: (doc, _) => _prepare(doc),
-                    onDocumentLoadFinished: _handleDocumentLoadFinished,
-                    textSelectionParams: PdfTextSelectionParams(
-                      onTextSelectionChange: (selection) {
-                        if (mounted) {
-                          setState(
-                            () => _hasSelection =
-                                selection.hasSelectedText &&
-                                selection.isCopyAllowed,
-                          );
-                        }
-                      },
                     ),
-                  ),
+              if (_extraction case final extraction?
+                  when extraction.pages.isNotEmpty)
+                PdfTextView(
+                  key: ValueKey(_textPage),
+                  page: extraction
+                      .pages[_textPage.clamp(0, extraction.pages.length - 1)],
+                  pageLabel:
+                      'p. ${_textPage + 1} of ${extraction.pages.length}',
+                  onPrevious: _textPage > 0 ? () => _turnTextPage(-1) : null,
+                  onNext: _textPage < extraction.pages.length - 1
+                      ? () => _turnTextPage(1)
+                      : null,
+                  onSaveSelection: _saveTextSelection,
                 ),
+            ],
+          ),
         ),
       ],
     ),
