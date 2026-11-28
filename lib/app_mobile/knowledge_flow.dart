@@ -209,6 +209,7 @@ extension _KnowledgeFlow on _HomeScreenState {
   /// Returns the refreshed problem list when the vault changed, or null when
   /// the fix only navigates (opening duplicate owners to merge by hand).
   Future<List<PkmsProblem>?> _fixProblems(List<PkmsProblem> toFix) async {
+    toFix = withoutProjectFiles(toFix, index);
     if (toFix.isEmpty) return null;
     switch (toFix.first.code) {
       case 'metadata-fallback':

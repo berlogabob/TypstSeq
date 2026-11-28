@@ -37,6 +37,12 @@ extension _MagicFlow on _HomeScreenState {
   }
 
   void _applyMagic(MagicRequest request) {
+    final current = _currentNoteRef();
+    if (current?.isProjectFile == true &&
+        !magicActionAllowedInProjectFile(request.action)) {
+      showSnack(context, kProjectFileLinkHint);
+      return;
+    }
     if (mode == 'normal') {
       richController.applyMagic(request);
       return;
@@ -363,6 +369,12 @@ extension _MagicFlow on _HomeScreenState {
   }
 
   Future<void> _runMagic(MagicAction action) async {
+    final current = _currentNoteRef();
+    if (current?.isProjectFile == true &&
+        !magicActionAllowedInProjectFile(action)) {
+      showSnack(context, kProjectFileLinkHint);
+      return;
+    }
     switch (action) {
       case MagicAction.bold:
       case MagicAction.italic:

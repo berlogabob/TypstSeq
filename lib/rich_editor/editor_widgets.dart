@@ -6,6 +6,7 @@ class TyLogRichEditor extends StatefulWidget {
     required this.controller,
     this.focusNode,
     required this.onInsert,
+    this.onApplyMagic,
     this.onMentionQuery,
     this.onCommandSelected,
     this.onCreateNote,
@@ -34,6 +35,7 @@ class TyLogRichEditor extends StatefulWidget {
   final TyLogEditingController controller;
   final FocusNode? focusNode;
   final Future<void> Function() onInsert;
+  final void Function(MagicRequest request)? onApplyMagic;
 
   /// Resolves candidates for the inline "@" mention popup. Kept decoupled
   /// from tylog_core's search index — the parent maps its own search
@@ -626,7 +628,7 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                 replaceSelection: true,
               ),
     };
-    widget.controller.applyMagic(request);
+    (widget.onApplyMagic ?? widget.controller.applyMagic)(request);
     focusNode.requestFocus();
     if (creation != null) {
       unawaited(

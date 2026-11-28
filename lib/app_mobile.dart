@@ -45,6 +45,7 @@ import 'ai/ai_settings.dart';
 import 'article_jobs.dart';
 import 'bibliography.dart';
 import 'controlled_editor.dart';
+import 'project_file_guard.dart';
 import 'editor_autocomplete.dart' show MentionQueryCache;
 import 'entity_kinds.dart';
 import 'enrich_ledger_retry.dart';
@@ -2693,6 +2694,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         revealOffset: _searchRevealOffset,
         revealGeneration: _searchRevealGeneration,
         onInsert: _showMagicMenu,
+        onApplyMagic: _applyMagic,
         onSelectMention: (item) async {
           final event = workspace.feedEvents
               .where((e) => e.id == item.id)
