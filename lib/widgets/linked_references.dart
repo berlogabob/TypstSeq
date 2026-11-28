@@ -29,6 +29,8 @@ class LinkedReferences extends StatefulWidget {
     required this.readSource,
     required this.onOpenPath,
     this.parts = const [],
+    this.citedIn = const [],
+    this.citeKey,
   });
 
   final String? title;
@@ -45,6 +47,10 @@ class LinkedReferences extends StatefulWidget {
   /// The page's sections and passages; when there are any, references are
   /// grouped by the part their link points at.
   final List<PagePart> parts;
+
+  /// Notes that cite this paper's [citeKey]; listed last, once each.
+  final List<String> citedIn;
+  final String? citeKey;
 
   @override
   State<LinkedReferences> createState() => _LinkedReferencesState();
@@ -107,13 +113,29 @@ class _LinkedReferencesState extends State<LinkedReferences> {
     for (final key in byKey.keys.toList()) {
       take(key, key.substring(2), Icons.link_off);
     }
+    final citeKey = widget.citeKey?.toLowerCase();
+    if (citeKey != null && widget.citedIn.isNotEmpty) {
+      groups.add((
+        title: 'Cited in',
+        icon: Icons.format_quote,
+        rows: [
+          for (final path in widget.citedIn.toSet())
+            (
+              path,
+              mentionParts(await _source(path), {citeKey}).firstOrNull?.text ??
+                  '',
+            ),
+        ],
+      ));
+    }
     return groups;
   }
 
   // shortcut: grouping reads every backlink's source, so a hub page with more
   // than 100 links keeps the lazy flat list; index link parts if that bites.
   bool get _grouped =>
-      widget.parts.isNotEmpty && widget.backlinks.length <= 100;
+      (widget.parts.isNotEmpty || widget.citedIn.isNotEmpty) &&
+      widget.backlinks.length <= 100;
 
   @override
   void didUpdateWidget(LinkedReferences old) {
@@ -128,7 +150,8 @@ class _LinkedReferencesState extends State<LinkedReferences> {
       _groups = null;
     }
     if (!identical(old.parts, widget.parts) ||
-        !listEquals(old.backlinks, widget.backlinks)) {
+        !listEquals(old.backlinks, widget.backlinks) ||
+        !listEquals(old.citedIn, widget.citedIn)) {
       _groups = null;
     }
   }
@@ -244,7 +267,7 @@ class _LinkedReferencesState extends State<LinkedReferences> {
               _Reference(
                 title: widget.index?.notesByPath[path]?.title ?? path,
                 kind: widget.index?.notesByPath[path]?.kind ?? 'note',
-                excerpts: SynchronousFuture([text]),
+                excerpts: SynchronousFuture([if (text.isNotEmpty) text]),
                 onOpen: () => widget.onOpenPath(path),
               ),
           ],

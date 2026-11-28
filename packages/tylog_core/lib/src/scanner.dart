@@ -1985,12 +1985,15 @@ List<String> _citations(String source) {
       masked.writeCharCode(source.codeUnitAt(i++));
     }
   }
-  return _sorted(
-    RegExp(r'@([A-Za-z0-9_:.+-]+)')
-        .allMatches(masked.toString())
-        .map((match) => match.group(1)!.replaceFirst(RegExp(r'[.,;:!?]+$'), ''))
-        .toSet(),
-  );
+  final text = masked.toString();
+  return _sorted({
+    for (final match in RegExp(r'@([A-Za-z0-9_:.+-]+)').allMatches(text))
+      match.group(1)!.replaceFirst(RegExp(r'[.,;:!?]+$'), ''),
+    // `#cite(<a>, <b>, supplement: ...)`: every label argument is a key.
+    for (final call in RegExp(r'#cite\(([^)]*)\)').allMatches(text))
+      for (final label in RegExp(r'<([^<>\s]+)>').allMatches(call.group(1)!))
+        label.group(1)!,
+  });
 }
 
 List<String> _targets(List<Object?> values, [String? key]) => _sorted(

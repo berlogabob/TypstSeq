@@ -55,9 +55,9 @@
 
 **Files:** `packages/tylog_core/lib/src/scanner.dart` (`_citations` also `#cite(<key>)`), `lib/app_mobile/navigation_flow.dart` (`_handleAtomSource`), paper page view (`lib/app_mobile.dart` near "Thoughts elsewhere").
 
-- [ ] `_citations` returns keys from `#cite(<key>)` and `#cite(<a>, <b>)`; scanner test. Bump `kVaultIndexVersion`.
-- [ ] Tapping `@key` or `#cite(<key>)` in read mode opens the note whose `properties.citekey == key`; none → "No paper page for key — create?" creates one with the bib title when known.
-- [ ] Paper pages show "Cited in" (notes whose `citations` contain the citekey, deduped, with chapter titles). Widget test.
+- [x] `_citations` returns keys from `#cite(<key>)` and `#cite(<a>, <b>)`; scanner test. Bump `kVaultIndexVersion`.
+- [x] Tapping `@key` or `#cite(<key>)` in read mode opens the note whose `properties.citekey == key`; none → "No paper page for key — create?" creates one with the bib title when known.
+- [x] Paper pages show "Cited in" (notes whose `citations` contain the citekey, deduped, with chapter titles). Widget test.
 
 ### Task 5: Project bibliography in picker and preview
 

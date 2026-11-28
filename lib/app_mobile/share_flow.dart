@@ -163,25 +163,29 @@ extension _ShareFlow on _HomeScreenState {
     );
   }
 
-  Future<String?> _chooseCitation() async {
+  /// Every bibliography entry the vault has, read fresh.
+  Future<List<HayagrivaEntry>> _bibEntries() async {
     final v = vault;
-    if (v == null) return null;
-    final hasYml = await v.storage.exists(Vault.bibliographyPath);
-    final hasZotero = await v.storage.exists(Vault.zoteroBibPath);
-    if (!hasYml && !hasZotero) {
-      _magicFeedback('No bibliography entries');
-      return null;
-    }
+    if (v == null) return const [];
     final entries = <HayagrivaEntry>[];
-    if (hasYml) {
+    if (await v.storage.exists(Vault.bibliographyPath)) {
       final bib = await v.storage.readText(Vault.bibliographyPath);
       bibliographySource = bib;
       entries.addAll(parseHayagrivaBibliography(bib));
     }
-    if (hasZotero) {
+    if (await v.storage.exists(Vault.zoteroBibPath)) {
       final bib = await v.storage.readText(Vault.zoteroBibPath);
       zoteroBibSource = bib;
       entries.addAll(parseBibtexBibliography(bib));
+    }
+    return entries;
+  }
+
+  Future<String?> _chooseCitation() async {
+    final entries = await _bibEntries();
+    if (entries.isEmpty) {
+      _magicFeedback('No bibliography entries');
+      return null;
     }
     if (!mounted) return null;
     return showAppSheet<String>(

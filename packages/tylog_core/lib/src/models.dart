@@ -558,7 +558,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 14: parent entities are derived from properties.part_of and legacy project.
 /// 18: Logseq-style `key:: value` lines at the top of a page add aliases,
 ///    part_of and properties (derive-only).
-const kVaultIndexVersion = 19;
+/// 20: `#cite(<key>)` labels count as citations (derive-only).
+const kVaultIndexVersion = 20;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.

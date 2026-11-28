@@ -117,6 +117,13 @@ extension _NavigationFlow on _HomeScreenState {
       );
       return;
     }
+    final citation =
+        RegExp(r'^@([A-Za-z0-9_:.+-]+)$').firstMatch(source)?.group(1) ??
+        RegExp(r'^#cite\(\s*<([^<>\s]+)>').firstMatch(source)?.group(1);
+    if (citation != null) {
+      await _openCitedPaper(citation.replaceFirst(RegExp(r'[.,;:!?]+$'), ''));
+      return;
+    }
     final link = RegExp(
       r'^#link\("(mailto:[^"]+|https?://[^"]+)"\)',
     ).firstMatch(source);
@@ -171,6 +178,52 @@ extension _NavigationFlow on _HomeScreenState {
     if (allowEdit && protectedId != null) {
       await _editProtectedBlock(protectedId);
     }
+  }
+
+  /// Opens the paper page for a citation key, or offers to create one.
+  Future<void> _openCitedPaper(String key) async {
+    final paper = (index?.notes ?? const <NoteRef>[])
+        .where(
+          (note) =>
+              note.properties['citekey'] == key ||
+              (note.kind == 'paper' && note.aliases.contains(key)),
+        )
+        .firstOrNull;
+    if (paper != null) {
+      await _openNote(paper.path);
+      return;
+    }
+    final entry = (await _bibEntries()).where((e) => e.key == key).firstOrNull;
+    if (!mounted) return;
+    final create = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('No paper page for $key'),
+        content: entry == null ? null : Text(cleanBibText(entry.title)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || create != true) return;
+    final bib = entry ?? HayagrivaEntry(key: key, type: 'article', title: key);
+    final path = await workspace.createPage(
+      cleanBibText(bib.title),
+      kind: 'paper',
+    );
+    await workspace.mutateNote(
+      path,
+      (source) => paperPageSource(bib, id: scanNote(path, source).id),
+    );
+    unawaited(workspace.refreshIndex(always: true));
+    await _openNote(path);
   }
 
   Future<void> _createFromLink(

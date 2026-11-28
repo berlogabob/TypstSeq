@@ -100,4 +100,34 @@ void main() {
     expect(find.byKey(const Key('linked-part')), findsNothing);
     expect(find.text('w Ch 2'), findsOneWidget);
   });
+
+  testWidgets('a paper page lists each citing note once under Cited in', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const chapter = 'projects/thesis/thesis/chapters/01.typ';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LinkedReferences(
+            title: 'Thoughts elsewhere',
+            backlinks: const [],
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            targets: const {'paper'},
+            parts: const [PagePart.heading('My thoughts', 1)],
+            citedIn: const [chapter],
+            citeKey: 'Baddeley2000',
+            readSource: (_) async =>
+                'As #cite(<Baddeley2000>) shows.\n\nAgain @Baddeley2000.',
+            onOpenPath: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Cited in (1)'), findsOneWidget);
+    expect(find.text(chapter), findsOneWidget);
+  });
 }

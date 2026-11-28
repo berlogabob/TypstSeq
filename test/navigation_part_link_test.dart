@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +32,22 @@ Future<dynamic> _mount(WidgetTester tester) async {
   await tester.runAsync(() async {
     await storage.writeText(
       'notes/chapter.typ',
-      _page('chapter', 'note', '$_padding\n\n= Memory models\n\nBody.'),
+      _page(
+        'chapter',
+        'note',
+        'As @baddeley2000 found.\n\n$_padding\n\n= Memory models\n\nBody.',
+      ),
+    );
+    await storage.writeText(
+      'notes/baddeley.typ',
+      _page(
+        '20261128-120000-baddeley2000',
+        'paper',
+        '= My thoughts',
+      ).replaceFirst(
+        '  tags: (),',
+        '  tags: (),\n  properties: ("citekey": "baddeley2000"),',
+      ),
     );
     await storage.writeText(
       'notes/paper.typ',
@@ -140,6 +156,64 @@ void main() {
       home.sourceController.text,
       contains('#tylog.ref-note("paper", label: "paper-p4-a3f")[paper, p. 4]'),
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('@key and #cite(<key>) open the paper page with that citekey', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(tester, home, '@baddeley2000');
+    expect(home.workspace.note, 'notes/baddeley.typ');
+    await _open(tester, home, '#tylog.ref-note("chapter")[c]');
+    await _open(tester, home, '#cite(<baddeley2000>, supplement: [p. 3])');
+    expect(home.workspace.note, 'notes/baddeley.typ');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a citation without a paper page offers to create one', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    var done = false;
+    unawaited(
+      (home.openReferenceForTesting('@hitch2005') as Future<void>).then(
+        (_) => done = true,
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 200 && !done; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await settle();
+    expect(find.text('No paper page for hitch2005'), findsOneWidget);
+    await tester.tap(find.text('Create'));
+    await settle();
+    expect(done, isTrue);
+    final path = home.workspace.note as String;
+    final source = await tester.runAsync(
+      () => home.workspace.vault.storage.readText(path) as Future<String>,
+    );
+    expect(source, contains('kind: "paper"'));
+    expect(source, contains('"citekey": "hitch2005"'));
+    expect(source, contains('= Marked passages'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a paper page shows the notes that cite it', (tester) async {
+    final home = await _mount(tester);
+    await _open(tester, home, '@baddeley2000');
+    expect(home.workspace.note, 'notes/baddeley.typ');
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Cited in (1)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

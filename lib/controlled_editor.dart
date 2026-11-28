@@ -221,8 +221,14 @@ bool _blockMentions(String blockSource, Set<String> targets) {
       matches.any((m) => targets.contains(m.group(1)!.trim().toLowerCase()));
   return hit(_refNoteTarget.allMatches(blockSource)) ||
       hit(_atMention.allMatches(blockSource)) ||
-      hit(_wikiTarget.allMatches(blockSource));
+      hit(_wikiTarget.allMatches(blockSource)) ||
+      _citeCall
+          .allMatches(blockSource)
+          .any((call) => hit(_citeLabel.allMatches(call.group(1)!)));
 }
+
+final _citeCall = RegExp(r'#cite\(([^)]*)\)');
+final _citeLabel = RegExp(r'<([^<>\s]+)>');
 
 ControlledBlock _block(String source, int start, int end) {
   final raw = source.substring(start, end);

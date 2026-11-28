@@ -44,6 +44,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'ai/ai_settings.dart';
 import 'article_jobs.dart';
 import 'bibliography.dart';
+import 'thesis/paper_pages.dart';
 import 'controlled_editor.dart';
 import 'project_file_guard.dart';
 import 'editor_autocomplete.dart' show MentionQueryCache;
@@ -378,6 +379,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int? _searchRevealOffset;
   String? _partsSource;
   List<PagePart> _parts = const [];
+  (Object?, String)? _citedInKey;
+  List<String> _citedIn = const [];
+
+  /// Notes citing [key], derived once per index.
+  List<String> _citingNotes(String key) {
+    final index = this.index;
+    if (_citedInKey?.$1 != index || _citedInKey?.$2 != key) {
+      _citedInKey = (index, key);
+      _citedIn = [
+        for (final note in index?.notes ?? const <NoteRef>[])
+          if (note.citations.contains(key)) note.path,
+      ];
+    }
+    return _citedIn;
+  }
 
   /// The open page's sections and passages, re-parsed only when it changes.
   List<PagePart> _pagePartsOf(String source) {
@@ -2894,11 +2910,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
     final dailyMore = <Widget>[];
     Widget documentContent = content;
+    final citeKey = currentNote?.kind == 'paper'
+        ? currentNote?.properties['citekey']
+        : null;
+    final citedIn = citeKey is String
+        ? _citingNotes(citeKey)
+        : const <String>[];
     if (mode == 'normal' &&
         currentNote != null &&
-        (isEntity || backlinks.isNotEmpty)) {
+        (isEntity || backlinks.isNotEmpty || citedIn.isNotEmpty)) {
       final v = vault;
-      final references = backlinks.isEmpty || v == null
+      final references = (backlinks.isEmpty && citedIn.isEmpty) || v == null
           ? null
           : LinkedReferences(
               title: currentNote.kind == 'paper' ? 'Thoughts elsewhere' : null,
@@ -2919,6 +2941,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
               onOpenPath: _openPath,
               parts: _pagePartsOf(sourceController.text),
+              citedIn: citedIn,
+              citeKey: citeKey is String ? citeKey : null,
             );
       if (currentDaily != null && references != null) {
         dailyMore.add(references);

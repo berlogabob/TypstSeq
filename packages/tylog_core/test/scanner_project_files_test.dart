@@ -8,7 +8,10 @@ const _config = '[{"root":"projects/thesis","main":"thesis/main.typ"}]';
 const _main =
     '#import "template.typ": thesis\n'
     '#include "chapters/01-introduction.typ"\n';
-const _chapter = '= Introduction\n\nAs shown by @baddeley2000.\n';
+const _chapter =
+    '= Introduction\n\nAs shown by @baddeley2000.\n\n'
+    'See also #cite(<hitch2005>) and #cite(<cowan2001>, <baddeley2000>, supplement: [p. 3]).\n'
+    '`#cite(<inraw>)` is code.\n';
 const _paper = '''#import "/_system/tylog.typ" as tylog
 #show: tylog.note.with(
   id: "20261128-120000-baddeley2000",
@@ -53,7 +56,7 @@ void main() {
     expect(chapter.title, 'Introduction');
     expect(chapter.kind, 'chapter');
     expect(chapter.isProjectFile, isTrue);
-    expect(chapter.citations, ['baddeley2000']);
+    expect(chapter.citations, ['baddeley2000', 'cowan2001', 'hitch2005']);
     expect(main.kind, 'typst-file');
     expect(
       index.problems.where(
