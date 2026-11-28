@@ -468,6 +468,7 @@ enum MagicAction {
   equation,
   report,
   articles,
+  draft,
 }
 
 String? deterministicTypstFix(String error, String source) {
@@ -551,6 +552,8 @@ SourceEdit applyMagicEdit(
     MagicAction.mention =>
       '#tylog.ref-note(${typstString(request.id ?? value ?? selected)})[${escapeMarkup(value ?? selected)}]',
     MagicAction.tag => '#tylog.tag(${typstString(value ?? selected)})',
+    // The body is the user's own Typst markup, checked for balanced brackets.
+    MagicAction.draft => '#draft[${value ?? escapeMarkup(selected)}]',
     MagicAction.task => taskSnippet(
       id: request.id ?? 'task',
       text: value ?? selected,

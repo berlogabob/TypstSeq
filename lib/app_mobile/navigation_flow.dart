@@ -82,6 +82,10 @@ extension _NavigationFlow on _HomeScreenState {
     String? protectedId,
   }) async {
     source = source.trim();
+    if (source.startsWith('#draft[') && allowEdit && protectedId != null) {
+      await _editDraftNote(protectedId);
+      return;
+    }
     if (source.startsWith('#tylog.passage')) {
       final passage = parsePassages(source).firstOrNull;
       final paper = _currentNoteRef();

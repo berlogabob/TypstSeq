@@ -11,6 +11,7 @@ bool magicActionAllowedInProjectFile(MagicAction action) => switch (action) {
   MagicAction.underline ||
   MagicAction.mono ||
   MagicAction.highlight ||
+  MagicAction.draft ||
   MagicAction.time => true,
   _ => false,
 };

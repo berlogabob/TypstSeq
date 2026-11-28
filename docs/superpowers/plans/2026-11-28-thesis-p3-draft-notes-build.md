@@ -73,9 +73,9 @@
 - Modify: `lib/rich_editor/editor_widgets.dart` (chip icon/label), `lib/app_mobile/navigation_flow.dart` (tap), `lib/controlled_editor.dart` + `lib/app_mobile/magic_flow.dart` (Add to note → Draft note in project files)
 - Test: `test/draft_note_test.dart`
 
-- [ ] `#draft[...]` chip shows `Icons.edit_note` and the body text.
-- [ ] Tap opens a **Draft note** sheet with the body; Save writes `#draft[<body>]`; a body whose brackets do not balance is refused with a message.
-- [ ] Add to note → **Draft note** (project files only) inserts `#draft[]` and, when the chapter lacks it, `#import "<relative template>": draft` after any existing imports; refused with a hint when the template has no `#let draft(`.
+- [x] `#draft[...]` chip shows `Icons.edit_note` and the body text.
+- [x] Tap opens a **Draft note** sheet with the body; Save writes `#draft[<body>]`; a body whose brackets do not balance is refused with a message.
+- [x] Add to note → **Draft note** (project files only) inserts `#draft[]` and, when the chapter lacks it, `#import "<relative template>": draft` after any existing imports; refused with a hint when the template has no `#let draft(`.
 
 ### Task 5: Phase end
 

@@ -426,32 +426,43 @@ extension _ShareFlow on _HomeScreenState {
                     ),
                     SliverGrid.count(
                       crossAxisCount: columns,
-                      children: group.value.map((action) {
-                        final display = kMagicActionDisplay[action]!;
-                        return InkWell(
-                          onTap: () => Navigator.pop(context, action),
-                          child: Semantics(
-                            button: true,
-                            label: display.$2,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                if (action == MagicAction.heading)
-                                  Text(
-                                    'H1',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleLarge,
-                                  )
-                                else
-                                  Icon(display.$1),
-                                const SizedBox(height: 6),
-                                Text(display.$2, textAlign: TextAlign.center),
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                      children: group.value
+                          // Draft notes need the project template's `draft`.
+                          .where(
+                            (action) =>
+                                action != MagicAction.draft ||
+                                _projectPreview?.path == note,
+                          )
+                          .map((action) {
+                            final display = kMagicActionDisplay[action]!;
+                            return InkWell(
+                              onTap: () => Navigator.pop(context, action),
+                              child: Semantics(
+                                button: true,
+                                label: display.$2,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (action == MagicAction.heading)
+                                      Text(
+                                        'H1',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleLarge,
+                                      )
+                                    else
+                                      Icon(display.$1),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      display.$2,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          })
+                          .toList(),
                     ),
                   ],
                 ],

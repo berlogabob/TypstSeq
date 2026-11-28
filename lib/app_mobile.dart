@@ -46,6 +46,7 @@ import 'article_jobs.dart';
 import 'bibliography.dart';
 import 'thesis/paper_pages.dart';
 import 'thesis/project_bibliography.dart';
+import 'thesis/draft_notes.dart';
 import 'thesis/project_build.dart';
 import 'thesis/project_preview.dart';
 import 'controlled_editor.dart';

@@ -368,6 +368,54 @@ extension _MagicFlow on _HomeScreenState {
     _updatePartOf(parent.id);
   }
 
+  /// Asks for a draft note and inserts `#draft[...]` at the caret; adds the
+  /// template's `draft` import to the file when it is missing.
+  Future<void> _insertDraftNote() async {
+    final project = _projectPreview;
+    final path = note;
+    if (project == null || project.path != path) {
+      showSnack(context, 'Draft notes work in project chapters');
+      return;
+    }
+    final template = draftTemplate(project.files);
+    if (template == null) {
+      showSnack(context, 'Add #let draft(body) to the project template first');
+      return;
+    }
+    final body = await _askText('Draft note', initialValue: _selectedText());
+    if (!mounted || note != path || body == null || body.isEmpty) return;
+    if (!draftBodyBalanced(body)) {
+      showSnack(context, 'Draft note brackets [ ] do not match');
+      return;
+    }
+    _applyMagic(MagicRequest(action: MagicAction.draft, value: body));
+    final source = _currentSource();
+    final imported = withDraftImport(
+      source,
+      draftImportPath(project.rel, template),
+    );
+    if (imported != source) {
+      _loadSource(imported);
+      _queueAutosave();
+    }
+  }
+
+  /// Edits a draft note's text in place.
+  Future<void> _editDraftNote(String protectedId) async {
+    final source = richController.protectedSource(protectedId).trim();
+    final body = source.substring('#draft['.length, source.length - 1);
+    final updated = await _askText('Draft note', initialValue: body);
+    if (!mounted || updated == null || updated == body) return;
+    if (!draftBodyBalanced(updated)) {
+      showSnack(context, 'Draft note brackets [ ] do not match');
+      return;
+    }
+    richController.replaceProtected(
+      protectedId,
+      updated.isEmpty ? '' : '#draft[$updated]',
+    );
+  }
+
   Future<void> _runMagic(MagicAction action) async {
     final current = _currentNoteRef();
     if (current?.isProjectFile == true &&
@@ -376,6 +424,9 @@ extension _MagicFlow on _HomeScreenState {
       return;
     }
     switch (action) {
+      case MagicAction.draft:
+        await _insertDraftNote();
+        return;
       case MagicAction.bold:
       case MagicAction.italic:
       case MagicAction.heading:

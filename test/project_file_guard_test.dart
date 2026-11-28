@@ -5,19 +5,26 @@ import 'package:tylog/controlled_editor.dart';
 import 'package:tylog/project_file_guard.dart';
 
 void main() {
-  test('only formatting and citation actions are allowed in project files', () {
-    expect(MagicAction.values.where(magicActionAllowedInProjectFile).toSet(), {
-      MagicAction.citation,
-      MagicAction.heading,
-      MagicAction.bold,
-      MagicAction.italic,
-      MagicAction.strike,
-      MagicAction.underline,
-      MagicAction.mono,
-      MagicAction.highlight,
-      MagicAction.time,
-    });
-  });
+  test(
+    'only formatting, citation and draft note actions are allowed in project files',
+    () {
+      expect(
+        MagicAction.values.where(magicActionAllowedInProjectFile).toSet(),
+        {
+          MagicAction.citation,
+          MagicAction.heading,
+          MagicAction.bold,
+          MagicAction.italic,
+          MagicAction.strike,
+          MagicAction.underline,
+          MagicAction.mono,
+          MagicAction.highlight,
+          MagicAction.time,
+          MagicAction.draft,
+        },
+      );
+    },
+  );
 
   test('withoutProjectFiles drops problems on project files', () {
     const projectProblem = PkmsProblem(

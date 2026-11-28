@@ -335,4 +335,60 @@ void main() {
     expect(find.text('Final'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a draft note shows as a chip; tapping it edits the text', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(
+      tester,
+      home,
+      '#tylog.ref-note("projects/thesis/thesis/chapters/01-intro")[x]',
+    );
+    final chip = find.descendant(
+      of: find.byType(TyLogRichEditor),
+      matching: find.byIcon(Icons.edit_note),
+    );
+    expect(chip, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    final field = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    expect(tester.widget<TextField>(field).controller!.text, '#lorem(900)');
+    await tester.enterText(field, 'ask about [Hitch]');
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(home.sourceController.text, contains('#draft[ask about [Hitch]]'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Add to note → Draft note inserts it and imports draft', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(
+      tester,
+      home,
+      '#tylog.ref-note("projects/thesis/thesis/chapters/02-method")[x]',
+    );
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.tap(find.byType(TyLogRichEditor).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Draft note'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'check the sample');
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    final source = home.sourceController.text as String;
+    expect(source, contains('#draft[check the sample]'));
+    expect(source, startsWith('#import "../template.typ": draft\n'));
+    await tester.pumpWidget(const SizedBox());
+  });
 }

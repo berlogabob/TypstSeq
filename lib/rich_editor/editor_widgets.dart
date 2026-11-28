@@ -2910,6 +2910,7 @@ IconData _atomIcon(String source, {String? resolvedKind}) {
   if (source.startsWith('#tylog.date-ref(')) return AppIcons.calendarDate;
   if (source.startsWith('#tylog.attachment(')) return Icons.attach_file;
   if (source.startsWith('#tylog.passage(')) return Icons.format_quote;
+  if (source.startsWith('#draft[')) return Icons.edit_note;
   if (source.startsWith('#cite(') || source.startsWith('@')) {
     return Icons.format_quote;
   }
