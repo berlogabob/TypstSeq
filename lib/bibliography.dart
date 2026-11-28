@@ -7,6 +7,8 @@ class HayagrivaEntry {
     required this.title,
     this.author,
     this.year,
+    this.doi,
+    this.authors,
     this.source = 'yml',
   });
 
@@ -17,6 +19,8 @@ class HayagrivaEntry {
   /// First author's surname, when known (Zotero snapshot entries).
   final String? author;
   final String? year;
+  final String? doi;
+  final String? authors;
 
   /// 'yml' for `_system/bibliography.yml`, 'zotero' for `_system/zotero.bib`.
   final String source;
@@ -91,6 +95,10 @@ List<HayagrivaEntry> parseBibtexBibliography(String source) {
         title: title,
         author: _firstAuthorSurname(fields['author']),
         year: year == null || year.isEmpty ? null : year,
+        doi: fields['doi'] == null ? null : _stripBraces(fields['doi']!).trim(),
+        authors: fields['author'] == null
+            ? null
+            : _stripBraces(fields['author']!).trim(),
         source: 'zotero',
       ),
     );

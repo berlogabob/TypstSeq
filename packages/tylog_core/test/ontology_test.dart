@@ -44,6 +44,17 @@ void main() {
   final ontology = Ontology(const [kCoreOntology, _techlab]);
   String? kindOf(String ref) => const {'Lab 1': 'lab', 'Ana': 'person'}[ref];
 
+  test('core ontology includes paper fields', () {
+    expect(kCoreOntology['classes'], contains('paper'));
+    expect(Ontology.core.classes['paper']?['label'], 'Paper');
+    expect(Ontology.core.fieldsFor('paper'), [
+      'citekey',
+      'doi',
+      'year',
+      'authors',
+    ]);
+  });
+
   test('a subclass inherits fields and is its ancestors', () {
     expect(ontology.fieldsFor('lab'), ['address', 'link', 'capacity']);
     expect(ontology.isA('lab', 'place'), isTrue);

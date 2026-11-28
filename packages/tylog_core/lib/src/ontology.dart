@@ -53,6 +53,11 @@ const kCoreOntology = <String, Object?>{
       'is_a': 'thing',
       'fields': ['link'],
     },
+    'paper': {
+      'is_a': 'thing',
+      'label': 'Paper',
+      'fields': ['citekey', 'doi', 'year', 'authors'],
+    },
     'project': {
       'is_a': 'thing',
       'fields': ['link'],

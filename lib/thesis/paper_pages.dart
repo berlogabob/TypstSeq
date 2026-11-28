@@ -1,0 +1,102 @@
+import 'package:tylog/bibliography.dart';
+import 'package:tylog_core/scanner.dart'
+    show NoteMetadataDraft, serializeNoteHeader;
+import 'package:tylog_core/values.dart' show typstString;
+
+/// The unique PDF named `<surname>-<year>-…`; title words only break ties,
+/// because real file names truncate and abbreviate titles. Null when none or
+/// when the best candidates tie.
+String? matchPdf(HayagrivaEntry entry, List<String> pdfNames) {
+  final surname = _asciiFold((entry.author ?? '').toLowerCase()).trim();
+  final year = entry.year?.trim() ?? '';
+  final words = RegExp(r'[a-z]{4,}')
+      .allMatches(_asciiFold(entry.title.toLowerCase()))
+      .map((match) => match.group(0)!)
+      .toSet();
+  final key = RegExp(r'^([a-z]+)(\d{4})').firstMatch(entry.key.toLowerCase());
+  // `de-clercq-2024-…` or `eu-cap-2023-…` against the key `declercq2024…`.
+  bool byKey(String folded) {
+    final file = RegExp(r'^(.+?)-(\d{4})-').firstMatch(folded);
+    if (key == null || file == null || file[2] != key[2]) return false;
+    final stem = file[1]!.replaceAll('-', '');
+    return stem == key[1] || stem.endsWith(key[1]!);
+  }
+
+  final candidates = [
+    for (final name in pdfNames)
+      if (_asciiFold(name.toLowerCase()) case final folded
+          when folded.startsWith('$surname-$year') || byKey(folded))
+        name,
+  ];
+  if (candidates.length <= 1) return candidates.singleOrNull;
+  int shared(String name) {
+    final folded = _asciiFold(name.toLowerCase());
+    return words.where(folded.contains).length;
+  }
+
+  final best = candidates.map(shared).reduce((a, b) => a > b ? a : b);
+  final top = candidates.where((name) => shared(name) == best).toList();
+  return top.length == 1 ? top.single : null;
+}
+
+String cleanBibText(String raw) => raw
+    .replaceAll(r"\'e", 'é')
+    .replaceAll(r'\`e', 'è')
+    .replaceAll(r'\^e', 'ê')
+    .replaceAll(r'\"o', 'ö')
+    .replaceAll(r'\~n', 'ñ')
+    .replaceAll(r'\c{c}', 'ç')
+    .replaceAll('{', '')
+    .replaceAll('}', '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+String paperPageSource(
+  HayagrivaEntry entry, {
+  required String id,
+  String? pdfVaultPath,
+}) {
+  final properties = <String, Object?>{
+    'citekey': entry.key,
+    if (entry.doi != null) 'doi': entry.doi,
+    if (entry.year != null) 'year': entry.year,
+    if (entry.authors != null) 'authors': entry.authors,
+  };
+  final header = serializeNoteHeader(
+    NoteMetadataDraft(
+      id: id,
+      title: cleanBibText(entry.title),
+      kind: 'paper',
+      aliases: [entry.key],
+      properties: properties,
+    ),
+  );
+  return '#import "/_system/tylog.typ" as tylog\n\n'
+      '$header\n\n'
+      '${pdfVaultPath == null ? '' : '#tylog.attachment(${typstString('/$pdfVaultPath')}, kind: "file")[PDF]\n\n'}'
+      '= My thoughts\n\n= Marked passages\n';
+}
+
+String _asciiFold(String value) => value
+    .replaceAll('á', 'a')
+    .replaceAll('à', 'a')
+    .replaceAll('â', 'a')
+    .replaceAll('ä', 'a')
+    .replaceAll('é', 'e')
+    .replaceAll('è', 'e')
+    .replaceAll('ê', 'e')
+    .replaceAll('ë', 'e')
+    .replaceAll('í', 'i')
+    .replaceAll('ì', 'i')
+    .replaceAll('î', 'i')
+    .replaceAll('ï', 'i')
+    .replaceAll('ó', 'o')
+    .replaceAll('ò', 'o')
+    .replaceAll('ô', 'o')
+    .replaceAll('ö', 'o')
+    .replaceAll('ú', 'u')
+    .replaceAll('ù', 'u')
+    .replaceAll('û', 'u')
+    .replaceAll('ü', 'u')
+    .replaceAll('ñ', 'n')
+    .replaceAll('ç', 'c');
