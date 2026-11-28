@@ -29,6 +29,7 @@ export 'src/scanner.dart';
 export 'src/search_index.dart';
 export 'src/slm_readiness.dart';
 export 'src/storage.dart';
+export 'src/typst_projects.dart';
 export 'src/tree_layout.dart';
 export 'src/validation.dart';
 export 'src/vault.dart';
