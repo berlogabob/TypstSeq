@@ -242,6 +242,7 @@ extension _EnrichFlow on _HomeScreenState {
     if (v == null || currentIndex == null) return;
     await _loadEnrichSkipped(v);
     if (!mounted || !identical(vault, v)) return;
+    unawaited(_refreshHealthFindings(v));
     final path = note;
     final isDay = path != null;
     if (!isDay) {
@@ -277,6 +278,48 @@ extension _EnrichFlow on _HomeScreenState {
       // Enrichment is advisory: never break opening a note.
       _enrichTrace('$path error $error');
     }
+  }
+
+  Future<void> _refreshHealthFindings(Vault v) async {
+    final at = _healthFindingsAt;
+    if (identical(_healthFindingsVault, v) &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(minutes: 10)) {
+      return;
+    }
+    _healthFindingsVault = v;
+    _healthFindingsAt = DateTime.now();
+    try {
+      final findings = await loadHealthFindings(v.storage);
+      if (!mounted || !identical(vault, v)) return;
+      _rebuild(() => _healthFindings = findings);
+    } catch (error) {
+      // Advisory, like enrichment: a broken report never blocks a note.
+      _enrichTrace('health report error $error');
+    }
+  }
+
+  Future<void> _fixDayFormat(
+    String path,
+    List<PageFormatFinding> findings,
+  ) async {
+    if (!await confirmFormatFixes(context, path, findings) || !mounted) return;
+    var applied = 0;
+    final saved = await workspace.mutateNote(path, (source) {
+      final (fixed, count) = applyPageFixes(source, findings);
+      applied = count;
+      return fixed;
+    });
+    if (!mounted) return;
+    showSnack(
+      context,
+      !saved
+          ? 'Could not fix $path'
+          : applied == findings.length
+          ? 'Fixed $applied'
+          : 'Fixed $applied; the rest changed since the check',
+    );
+    _rebuild(() {});
   }
 
   /// Rebuilt at most every 10 minutes or after a decision: ~30 ms on a Mac
@@ -1015,6 +1058,8 @@ extension _EnrichIncoming on _HomeScreenState {
     final views = <String, _EnrichView>{};
     final decidedClusters = <String>{};
     final decidedFills = <String>{};
+    // Pages whose format fixes were applied; hidden until the next report.
+    final fixedHealth = <String>{};
     Future<Map<String, _EnrichView>> load({
       bool next = false,
       String? refreshPath,
@@ -1216,7 +1261,13 @@ extension _EnrichIncoming on _HomeScreenState {
                       final views = snapshot.data?.$1;
                       final rows = snapshot.data?.$2 ?? <OcrReviewRow>[];
                       final audio = snapshot.data?.$3 ?? <AudioProposal>[];
-                      final health = snapshot.data?.$4 ?? <HealthFinding>[];
+                      final health = [
+                        for (final finding
+                            in snapshot.data?.$4 ?? <HealthFinding>[])
+                          if (finding.format == null ||
+                              !fixedHealth.contains(finding.path))
+                            finding,
+                      ];
                       final fills = (snapshot.data?.$6 ?? <FillDraft>[])
                           .where((d) => !decidedFills.contains(d.item))
                           .toList();
@@ -1405,28 +1456,98 @@ extension _EnrichIncoming on _HomeScreenState {
                             if (type == ReviewQueueType.health &&
                                 health.isNotEmpty) ...[
                               ListTile(title: Text(type.label)),
-                              for (final finding in health)
+                              for (final (path, findings) in _healthByPage(
+                                health,
+                              ))
                                 ListTile(
-                                  title: Text(finding.path),
-                                  subtitle: Text(finding.code),
-                                  trailing: Wrap(
+                                  title: Text(path),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      TextButton(
-                                        onPressed: () async {
-                                          Navigator.of(context).pop();
-                                          await _openNote(finding.path);
-                                        },
-                                        child: const Text('Open'),
+                                      Text(
+                                        findings
+                                            .map((finding) => finding.label)
+                                            .toSet()
+                                            .join('\n'),
                                       ),
-                                      TextButton(
-                                        onPressed: () async {
-                                          Navigator.of(context).pop();
-                                          if (await _openNote(finding.path) &&
-                                              mounted) {
-                                            _setEditorMode('source');
-                                          }
-                                        },
-                                        child: const Text('Open Source'),
+                                      Wrap(
+                                        spacing: kSpace8,
+                                        children: [
+                                          if (findings
+                                                  .where(
+                                                    (f) =>
+                                                        f.format?.fix != null,
+                                                  )
+                                                  .toList()
+                                              case final fixable
+                                              when fixable.isNotEmpty)
+                                            TextButton(
+                                              onPressed: () async {
+                                                final formats = [
+                                                  for (final f in fixable)
+                                                    f.format!,
+                                                ];
+                                                if (!await confirmFormatFixes(
+                                                      context,
+                                                      path,
+                                                      formats,
+                                                    ) ||
+                                                    !identical(vault, v)) {
+                                                  return;
+                                                }
+                                                var applied = 0;
+                                                final saved = await workspace
+                                                    .mutateNote(path, (source) {
+                                                      final (
+                                                        fixed,
+                                                        count,
+                                                      ) = applyPageFixes(
+                                                        source,
+                                                        formats,
+                                                      );
+                                                      applied = count;
+                                                      return fixed;
+                                                    });
+                                                if (!context.mounted) return;
+                                                showSnack(
+                                                  context,
+                                                  !saved
+                                                      ? 'Could not fix $path'
+                                                      : applied ==
+                                                            formats.length
+                                                      ? 'Fixed $applied'
+                                                      : 'Fixed $applied; the rest changed since the check',
+                                                );
+                                                setSheetState(() {
+                                                  if (saved) {
+                                                    fixedHealth.add(path);
+                                                  }
+                                                  future = loadQueue();
+                                                });
+                                              },
+                                              child: Text(
+                                                'Fix ${fixable.length}',
+                                              ),
+                                            ),
+                                          TextButton(
+                                            onPressed: () async {
+                                              Navigator.of(context).pop();
+                                              await _openNote(path);
+                                            },
+                                            child: const Text('Open'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () async {
+                                              Navigator.of(context).pop();
+                                              if (await _openNote(path) &&
+                                                  mounted) {
+                                                _setEditorMode('source');
+                                              }
+                                            },
+                                            child: const Text('Open Source'),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -1765,4 +1886,13 @@ extension _EnrichIncoming on _HomeScreenState {
       ),
     );
   }
+}
+
+/// Health findings grouped by page, in report order.
+List<(String, List<HealthFinding>)> _healthByPage(List<HealthFinding> health) {
+  final byPage = <String, List<HealthFinding>>{};
+  for (final finding in health) {
+    byPage.putIfAbsent(finding.path, () => []).add(finding);
+  }
+  return [for (final entry in byPage.entries) (entry.key, entry.value)];
 }

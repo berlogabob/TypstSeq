@@ -1,0 +1,459 @@
+/// Known formatting mistakes on a page, mostly Markdown or Logseq pasted or
+/// imported into Typst. Each finding names the exact lines it covers and,
+/// when a safe one exists, the replacement for them.
+library;
+
+import 'values.dart';
+
+class PageFormatFinding {
+  const PageFormatFinding({
+    required this.code,
+    required this.line,
+    required this.original,
+    required this.fix,
+    required this.message,
+  });
+
+  factory PageFormatFinding.fromJson(Map json) => PageFormatFinding(
+    code: json['code'] as String,
+    line: json['line'] as int,
+    original: json['original'] as String,
+    fix: json['fix'] as String?,
+    message: json['message'] as String,
+  );
+
+  final String code;
+
+  /// 1-based first line.
+  final int line;
+
+  /// The covered lines as they were when checked, joined by `\n`.
+  final String original;
+
+  /// Replacement for [original], or null when only a person can fix it.
+  final String? fix;
+  final String message;
+
+  Map<String, Object?> toJson() => {
+    'code': code,
+    'line': line,
+    'original': original,
+    'fix': fix,
+    'message': message,
+  };
+}
+
+/// [source] with [finding] applied, or null when its lines changed since the
+/// check (or it has no fix).
+String? applyPageFix(String source, PageFormatFinding finding) {
+  final fix = finding.fix;
+  if (fix == null) return null;
+  final lines = source.split('\n');
+  final count = finding.original.split('\n').length;
+  final start = finding.line - 1;
+  if (start < 0 || start + count > lines.length) return null;
+  if (lines.sublist(start, start + count).join('\n') != finding.original) {
+    return null;
+  }
+  return [...lines.take(start), fix, ...lines.skip(start + count)].join('\n');
+}
+
+/// [source] with every still-valid fix in [findings] applied bottom-up, and
+/// how many applied.
+(String, int) applyPageFixes(String source, List<PageFormatFinding> findings) {
+  var applied = 0;
+  for (final finding in [
+    ...findings,
+  ]..sort((a, b) => b.line.compareTo(a.line))) {
+    final fixed = applyPageFix(source, finding);
+    if (fixed == null) continue;
+    source = fixed;
+    applied++;
+  }
+  return (source, applied);
+}
+
+const _messages = {
+  'markdown-table': 'A Markdown table shows as | text; make it a table',
+  'markdown-task': 'A Logseq or Markdown task shows as text; make it a task',
+  'markdown-heading': 'A Markdown heading; Typst headings start with =',
+  'star-bullet': 'A * bullet starts bold text in Typst; make it a - bullet',
+  'plus-bullet': 'Imported + bullets show as a numbered list',
+  'markdown-inline': 'Markdown link, bold, break or [[link]] shows as raw text',
+  'glued-link': 'A link runs into the next item and breaks the page',
+  'dangling-link': 'A link to a missing page; a page with that name exists',
+};
+
+/// Findings for [source]. [stem] seeds new task ids. [linkResolves] says
+/// whether a link target exists; [suggestTarget] maps a name or dead target
+/// to the one page it should point at, or null.
+List<PageFormatFinding> pageFormatFindings(
+  String source, {
+  String stem = 'fix',
+  bool Function(String target)? linkResolves,
+  String? Function(String name)? suggestTarget,
+}) {
+  final raw = source.split('\n');
+  final masked = _maskCode(source).split('\n');
+  final imported = RegExp(
+    r'import_format"?\s*:\s*"(?:logseq|markdown|obsidian)"',
+  ).hasMatch(source);
+  final findings = <PageFormatFinding>[];
+  void add(String code, int start, int end, String? fix) => findings.add(
+    PageFormatFinding(
+      code: code,
+      line: start + 1,
+      original: raw.sublist(start, end).join('\n'),
+      fix: fix,
+      message: _messages[code]!,
+    ),
+  );
+
+  final usedIds = <String>{};
+  var i = 0;
+  while (i < raw.length) {
+    final m = masked[i];
+    final table = _tableEnd(masked, i);
+    if (table != null) {
+      add('markdown-table', i, table, _tableFix(raw, masked, i, table));
+      i = table;
+      continue;
+    }
+    if (imported && _plusBullet.hasMatch(m)) {
+      var end = i + 1;
+      while (end < raw.length && _plusBullet.hasMatch(masked[end])) {
+        end++;
+      }
+      add(
+        'plus-bullet',
+        i,
+        end,
+        [
+          for (var k = i; k < end; k++)
+            raw[k].replaceFirstMapped(
+              RegExp(r'^(\s*)\+'),
+              (match) => '${match[1]}-',
+            ),
+        ].join('\n'),
+      );
+      i = end;
+      continue;
+    }
+    final task = _task.firstMatch(m);
+    if (task != null) {
+      var id = '$stem-l${i + 1}';
+      for (var n = 2; source.contains('"$id"') || !usedIds.add(id); n++) {
+        id = '$stem-l${i + 1}-$n';
+      }
+      final status = switch (task[2] ?? task[3]) {
+        'x' || 'X' || 'DONE' => 'done',
+        'DOING' || 'NOW' => 'doing',
+        'CANCELED' || 'CANCELLED' => 'cancelled',
+        _ => 'todo',
+      };
+      final text = raw[i].substring(task.end - task[4]!.length).trim();
+      add(
+        'markdown-task',
+        i,
+        i + 1,
+        '${task[1]}- #tylog.task(id: ${typstString(id)}, '
+            'text: ${typstString(text)}, status: "$status")',
+      );
+      i++;
+      continue;
+    }
+    final heading = RegExp(r'^(#{1,6})\s+\S').firstMatch(m);
+    if (heading != null) {
+      add(
+        'markdown-heading',
+        i,
+        i + 1,
+        '${'=' * heading[1]!.length}${raw[i].substring(heading[1]!.length)}',
+      );
+      i++;
+      continue;
+    }
+    if (RegExp(r'^\s*\*\s+\S').hasMatch(m) && '*'.allMatches(m).length.isOdd) {
+      add(
+        'star-bullet',
+        i,
+        i + 1,
+        raw[i].replaceFirstMapped(
+          RegExp(r'^(\s*)\*'),
+          (match) => '${match[1]}-',
+        ),
+      );
+      i++;
+      continue;
+    }
+    final inline = _inlineFix(raw[i], m, linkResolves, suggestTarget);
+    if (inline != null) add(inline.$1, i, i + 1, inline.$2);
+    i++;
+  }
+  return findings;
+}
+
+final _plusBullet = RegExp(r'^\s*\+\s+\S');
+final _task = RegExp(
+  r'^(\s*)[-*+]\s+(?:\[([ xX])\]|(TODO|DOING|NOW|LATER|DONE|CANCELED|CANCELLED|WAITING))\s+(\S.*)$',
+);
+final _tableRow = RegExp(r'^(\s*(?:[-+*]\s+)?)\|.*\|\s*$');
+
+/// End (exclusive) of a pipe table starting at [start], or null. Blank lines
+/// between rows belong to the table, as pasted from web pages.
+int? _tableEnd(List<String> masked, int start) {
+  if (!_tableRow.hasMatch(masked[start])) return null;
+  var rows = 1;
+  var end = start + 1;
+  while (end < masked.length) {
+    if (masked[end].trim().isEmpty &&
+        end + 1 < masked.length &&
+        _tableRow.hasMatch(masked[end + 1]) &&
+        !_listMarker(masked[end + 1])) {
+      end += 2;
+    } else if (_tableRow.hasMatch(masked[end]) && !_listMarker(masked[end])) {
+      end++;
+    } else {
+      break;
+    }
+    rows++;
+  }
+  if (rows < 2) return null;
+  // A table needs the same pipe shape on its first two rows.
+  final rowLines = [
+    for (var k = start; k < end; k++)
+      if (masked[k].trim().isNotEmpty) masked[k],
+  ];
+  return _cellRanges(rowLines[0]).length > 1 ? end : null;
+}
+
+bool _listMarker(String line) => RegExp(r'^\s*[-+*]\s+\|').hasMatch(line);
+
+/// Character ranges of the cells of a masked table row.
+List<(int, int)> _cellRanges(String masked) {
+  final first = masked.indexOf('|');
+  final last = masked.lastIndexOf('|');
+  final pipes = [
+    for (var k = first; k <= last; k++)
+      if (masked[k] == '|') k,
+  ];
+  return [
+    for (var k = 0; k + 1 < pipes.length; k++) (pipes[k] + 1, pipes[k + 1]),
+  ];
+}
+
+String _tableFix(List<String> raw, List<String> masked, int start, int end) {
+  final rows = <List<String>>[];
+  for (var k = start; k < end; k++) {
+    if (masked[k].trim().isEmpty) continue;
+    rows.add([
+      for (final (from, to) in _cellRanges(masked[k]))
+        raw[k].substring(from, to).trim(),
+    ]);
+  }
+  final rule =
+      rows.length > 1 &&
+      rows[1].every((cell) => RegExp(r'^:?-+:?$').hasMatch(cell));
+  final body = [rows.first, ...rows.skip(rule ? 2 : 1)];
+  final columns = body.fold(0, (n, row) => row.length > n ? row.length : n);
+  final prefix = _tableRow.firstMatch(masked[start])![1]!;
+  final pad = ' ' * prefix.length;
+  String row(List<String> cells, bool bold) => [
+    for (var c = 0; c < columns; c++)
+      switch (c < cells.length ? cells[c] : '') {
+        '' => '[]',
+        final cell when bold => '[*$cell*]',
+        final cell => '[$cell]',
+      },
+  ].join(', ');
+  return [
+    '$prefix#table(',
+    '$pad  columns: $columns,',
+    '$pad  ${row(body.first, rule)},',
+    for (final cells in body.skip(1)) '$pad  ${row(cells, false)},',
+    '$pad)',
+  ].join('\n');
+}
+
+/// One line's inline edits as (code, fixed line), or null.
+(String, String)? _inlineFix(
+  String raw,
+  String masked,
+  bool Function(String)? linkResolves,
+  String? Function(String)? suggestTarget,
+) {
+  final edits = <(int, int, String, String)>[];
+  void edit(int start, int end, String text, String code) {
+    if (edits.any((e) => start < e.$2 && e.$1 < end)) return;
+    edits.add((start, end, text, code));
+  }
+
+  for (final match in RegExp(
+    r'(?<!!)\[([^\[\]\n]+)\]\((https?://[^()\s]+)\)',
+  ).allMatches(masked)) {
+    // Group positions follow from the pattern: `[` text `](` url `)`.
+    final textStart = match.start + 1;
+    final textEnd = textStart + match[1]!.length;
+    final text = raw.substring(textStart, textEnd);
+    final url = raw.substring(textEnd + 2, match.end - 1);
+    edit(
+      match.start,
+      match.end,
+      '#link(${typstString(url)})[$text]',
+      'markdown-inline',
+    );
+  }
+  for (final match in RegExp(r'\*\*([^*\n]+)\*\*').allMatches(masked)) {
+    edit(
+      match.start,
+      match.end,
+      '*${raw.substring(match.start + 2, match.end - 2)}*',
+      'markdown-inline',
+    );
+  }
+  for (final match in RegExp(
+    r'<br\s*/?>',
+    caseSensitive: false,
+  ).allMatches(masked)) {
+    edit(match.start, match.end, r'\ ', 'markdown-inline');
+  }
+  if (suggestTarget != null) {
+    for (final match in RegExp(r'\[\[([^\[\]\n]+)\]\]').allMatches(masked)) {
+      final name = raw.substring(match.start + 2, match.end - 2);
+      final id = suggestTarget(name);
+      if (id == null) continue;
+      edit(
+        match.start,
+        match.end,
+        '#tylog.ref-note(${typstString(id)})[$name]',
+        'markdown-inline',
+      );
+    }
+  }
+  for (final match in RegExp(
+    r'https?://[^\s#]+(?=#[A-Za-z_][\w.\-]*\()',
+  ).allMatches(raw)) {
+    if (masked[match.start] == ' ') continue;
+    edit(match.end, match.end, ' ', 'glued-link');
+  }
+  if (linkResolves != null && suggestTarget != null) {
+    for (final match in RegExp(
+      r'#tylog\.ref-note\(\s*"((?:\\.|[^"\\])*)"',
+    ).allMatches(raw)) {
+      final target = match[1]!.replaceAllMapped(RegExp(r'\\(.)'), (m) => m[1]!);
+      if (linkResolves(target)) continue;
+      final id = suggestTarget(target);
+      if (id == null || id == target) continue;
+      // The quoted target ends one character before the match does.
+      final quoteEnd = match.end;
+      final quoteStart = quoteEnd - match[1]!.length - 2;
+      edit(quoteStart, quoteEnd, typstString(id), 'dangling');
+    }
+  }
+  if (edits.isEmpty) return null;
+  edits.sort((a, b) => b.$1.compareTo(a.$1));
+  var fixed = raw;
+  for (final (start, end, text, _) in edits) {
+    fixed = fixed.replaceRange(start, end, text);
+  }
+  final codes = edits.map((e) => e.$4).toSet();
+  final code = codes.length > 1
+      ? 'markdown-inline'
+      : switch (codes.single) {
+          'dangling' => 'dangling-link',
+          final single => single,
+        };
+  return (code, fixed);
+}
+
+/// [source] with code (`#call(...)`, `#let ...` statements), strings inside
+/// code, raw text and escapes replaced by spaces; newlines are kept so lines
+/// still line up with the source.
+String _maskCode(String source) {
+  final out = StringBuffer();
+  final n = source.length;
+  void mask(int from, int to) {
+    for (var k = from; k < to && k < n; k++) {
+      out.write(source[k] == '\n' ? '\n' : ' ');
+    }
+  }
+
+  final ident = RegExp(r'[A-Za-z_]');
+  final identPart = RegExp(r'[\w.\-]');
+  var i = 0;
+  while (i < n) {
+    final c = source[i];
+    if (c == r'\' && i + 1 < n) {
+      mask(i, i + 2);
+      i += 2;
+    } else if (source.startsWith('```', i)) {
+      final close = source.indexOf('```', i + 3);
+      final end = close < 0 ? n : close + 3;
+      mask(i, end);
+      i = end;
+    } else if (c == '`') {
+      final close = source.indexOf('`', i + 1);
+      final newline = source.indexOf('\n', i + 1);
+      final end = close > 0 && (newline < 0 || close < newline)
+          ? close + 1
+          : i + 1;
+      mask(i, end);
+      i = end;
+    } else if (c == '#' && i + 1 < n && ident.hasMatch(source[i + 1])) {
+      var j = i + 1;
+      while (j < n && identPart.hasMatch(source[j])) {
+        j++;
+      }
+      final name = source.substring(i + 1, j).split('.').first;
+      if (j < n && source[j] == '(') {
+        j = _codeEnd(source, j, stopAtNewline: false);
+      } else if (const {
+        'show',
+        'let',
+        'set',
+        'import',
+        'include',
+        'if',
+        'for',
+        'while',
+      }.contains(name)) {
+        j = _codeEnd(source, j, stopAtNewline: true);
+      }
+      mask(i, j);
+      i = j;
+    } else {
+      out.write(c);
+      i++;
+    }
+  }
+  return out.toString();
+}
+
+/// End of code starting at [start]: the parenthesis group that opens there,
+/// or (with [stopAtNewline]) the rest of the line plus any group it opens.
+int _codeEnd(String source, int start, {required bool stopAtNewline}) {
+  var depth = 0;
+  var inString = false;
+  for (var k = start; k < source.length; k++) {
+    final c = source[k];
+    if (inString) {
+      if (c == r'\') {
+        k++;
+      } else if (c == '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (c == '"') {
+      inString = true;
+    } else if (c == '(') {
+      depth++;
+    } else if (c == ')') {
+      depth--;
+      if (!stopAtNewline && depth == 0) return k + 1;
+    } else if (c == '\n' && stopAtNewline && depth <= 0) {
+      return k;
+    }
+  }
+  return source.length;
+}

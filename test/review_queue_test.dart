@@ -52,6 +52,35 @@ void main() {
     expect(issues.single.code, 'missing-note-header');
   });
 
+  test('health format findings carry their fix and drop when stale', () async {
+    final dir = await Directory.systemTemp.createTemp('health-format');
+    addTearDown(() => deleteTempDir(dir));
+    final storage = LocalVaultStorage(dir);
+    await storage.writeText('daily/a.typ', 'x\n## Plan\n');
+    await storage.writeText('daily/b.typ', 'x\n## Changed since\n');
+    Map<String, Object?> finding(String path) => {
+      'path': path,
+      'code': 'markdown-heading',
+      'line': 2,
+      'original': '## Plan',
+      'fix': '== Plan',
+      'message': 'A Markdown heading; Typst headings start with =',
+    };
+    await storage.writeText(
+      '_system/health/2026-11-28.json',
+      jsonEncode({
+        'issues': [finding('daily/a.typ'), finding('daily/b.typ')],
+      }),
+    );
+    final issues = await loadHealthFindings(storage);
+    expect(issues.map((i) => i.path), ['daily/a.typ']);
+    expect(issues.single.format!.fix, '== Plan');
+    expect(
+      issues.single.label,
+      'A Markdown heading; Typst headings start with =',
+    );
+  });
+
   test('audio proposals load and decisions hide them', () async {
     final dir = await Directory.systemTemp.createTemp('audio-review');
     addTearDown(() => deleteTempDir(dir));

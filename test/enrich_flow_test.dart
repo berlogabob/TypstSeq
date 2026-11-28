@@ -42,9 +42,13 @@ Future<(dynamic, _MemoryStorage)> _mount(
   WidgetTester tester, {
   String dayPath = _dayPath,
   String shown = '',
+  String? health,
 }) async {
   final storage = _MemoryStorage();
   await storage.writeText('$enrichShownDir/dev1.jsonl', shown);
+  if (health != null) {
+    await storage.writeText('_system/health/2026-11-04.json', health);
+  }
   await storage.writeText(dayPath, _day);
   await storage.writeText(
     'notes/kz.typ',
@@ -431,6 +435,106 @@ void main() {
     await _openIncoming(tester);
     expect(find.text('No suggestions'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the day page offers its own formatting fixes', (tester) async {
+    final (home, storage) = await _mount(
+      tester,
+      health: jsonEncode({
+        'issues': [
+          {
+            'path': _dayPath,
+            'code': 'markdown-inline',
+            'line': 7,
+            'original': 'Катя приехала, обсудили IADE.',
+            'fix': 'Катя приехала, обсудили *IADE*.',
+            'message':
+                'Markdown link, bold, break or [[link]] shows as raw text',
+          },
+          {
+            'path': 'daily/2026/10/2026-10-21.typ',
+            'code': 'markdown-heading',
+            'line': 1,
+            'original': '## Other day',
+            'fix': '== Other day',
+            'message': 'A Markdown heading; Typst headings start with =',
+          },
+        ],
+      }),
+    );
+    Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
+    await _pump(tester);
+    final row = find.text('1 formatting fix');
+    expect(row, findsOneWidget);
+    await tester.tap(row);
+    await _pump(tester);
+    expect(find.text('Катя приехала, обсудили *IADE*.'), findsOneWidget);
+    await tester.tap(find.text('Fix all'));
+    await _pump(tester);
+    expect(
+      await storage.readText(_dayPath),
+      contains('Катя приехала, обсудили *IADE*.'),
+    );
+    expect(find.text('1 formatting fix'), findsNothing);
+    expect(home.workspace.note, _dayPath);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Incoming fixes a daily format finding after review', (
+    tester,
+  ) async {
+    final (_, storage) = await _mount(tester);
+    const path = 'daily/2026/10/2026-10-21.typ';
+    const header =
+        '#import "/_system/tylog.typ" as tylog\n\n'
+        '#show: tylog.note.with(id: "2026-10-21", title: "2026-10-21", kind: "daily")\n\n';
+    await storage.writeText(path, '$header## Plan\n- DONE call\n');
+    await storage.writeText(
+      '_system/health/2026-11-04.json',
+      jsonEncode({
+        'issues': [
+          {
+            'path': path,
+            'code': 'markdown-heading',
+            'line': 5,
+            'original': '## Plan',
+            'fix': '== Plan',
+            'message': 'A Markdown heading; Typst headings start with =',
+          },
+          {
+            'path': path,
+            'code': 'markdown-task',
+            'line': 6,
+            'original': '- DONE call',
+            'fix': '- #tylog.task(id: "x-l3", text: "call", status: "done")',
+            'message':
+                'A Logseq or Markdown task shows as text; make it a task',
+          },
+        ],
+      }),
+    );
+    Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
+    await _pump(tester);
+    await _openIncoming(tester);
+    final fix = find.text('Fix 2');
+    await _reveal(tester, fix);
+    await tester.ensureVisible(fix);
+    await tester.pump();
+    await tester.tap(fix);
+    await _pump(tester);
+    expect(find.text('== Plan'), findsOneWidget);
+    await tester.tap(find.text('Fix all'));
+    await _pump(tester);
+    expect(
+      await storage.readText(path),
+      '$header== Plan\n- #tylog.task(id: "x-l3", text: "call", status: "done")\n',
+    );
+    // ignore: avoid_print
+    print(
+      'DEBUG snack=${find.textContaining('Fixed').evaluate().length} could=${find.textContaining('Could not').evaluate().length}',
+    );
+    expect(find.text('Fix 2'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

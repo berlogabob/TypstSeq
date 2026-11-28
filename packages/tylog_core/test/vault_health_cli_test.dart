@@ -176,4 +176,63 @@ exit 0
       ),
     );
   });
+
+  test('reports daily formatting mistakes with a fix', () async {
+    final vault = await Directory.systemTemp.createTemp('tylog_health_fmt_');
+    addTearDown(() => vault.delete(recursive: true));
+    File('${vault.path}/.tylog/settings.json')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('{"version":5}');
+    final day = File('${vault.path}/daily/2026/11/2026-11-28.typ')
+      ..createSync(recursive: true);
+    const source =
+        '#show: tylog.note.with(id: "2026-11-28", title: "2026-11-28")\n'
+        '## Plan\n'
+        '- DONE call\n';
+    day.writeAsStringSync(source);
+    // Notes outside daily/ are not format-checked.
+    File('${vault.path}/notes/n.typ')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        '#show: tylog.note.with(id: "n", title: "N")\n## Heading\n',
+      );
+    final result = await Process.run(Platform.resolvedExecutable, [
+      'run',
+      'bin/tylog.dart',
+      'vault-health',
+      vault.path,
+    ]);
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    final report =
+        jsonDecode(
+              await Directory('${vault.path}/_system/health')
+                  .listSync()
+                  .whereType<File>()
+                  .singleWhere(
+                    (f) =>
+                        f.path.endsWith('.json') && !f.path.contains('cursor'),
+                  )
+                  .readAsString(),
+            )
+            as Map;
+    final issues = (report['issues'] as List).cast<Map>();
+    expect(
+      issues.where(
+        (i) => i['path'] == 'notes/n.typ' && i['code'] == 'markdown-heading',
+      ),
+      isEmpty,
+    );
+    final heading = issues.singleWhere((i) => i['code'] == 'markdown-heading');
+    expect(heading, {
+      'path': 'daily/2026/11/2026-11-28.typ',
+      'code': 'markdown-heading',
+      'line': 2,
+      'original': '## Plan',
+      'fix': '== Plan',
+      'message': 'A Markdown heading; Typst headings start with =',
+    });
+    final task = issues.singleWhere((i) => i['code'] == 'markdown-task');
+    expect(task['fix'], contains('id: "2026-11-28-l3"'));
+    expect(day.readAsStringSync(), source, reason: 'health never edits notes');
+  });
 }

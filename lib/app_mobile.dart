@@ -99,6 +99,8 @@ import 'widgets/unified_board.dart';
 import 'github/send_issue.dart';
 import 'widgets/kind_icon_picker.dart';
 import 'widgets/enrich_review.dart';
+import 'widgets/format_fix_dialog.dart';
+import 'package:tylog_core/page_format.dart';
 import 'widgets/linked_references.dart';
 import 'widgets/entity_timeline.dart';
 import 'widgets/entity_relationships.dart';
@@ -811,6 +813,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   (Vault, int, DateTime, EnrichMemory)? _enrichMemoryCache;
   (Object, _EnrichView)? _enrichMemo;
   (String, _EnrichView)? _enrichDecisions;
+
+  /// The latest health report, loaded at most every 10 minutes per vault.
+  List<HealthFinding> _healthFindings = const [];
+  Object? _healthFindingsVault;
+  DateTime? _healthFindingsAt;
   bool _enrichBusy = false;
   final _enrichShown = <(Vault, String, String, String)>{};
   EnrichSkipped _enrichSkipped = EnrichSkipped();
@@ -3053,6 +3060,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final enrichView = mode == 'normal' && enrichDay?.$1 == current
         ? enrichDay?.$2
         : null;
+    final formatFixes = mode == 'normal' && current != null
+        ? [
+            for (final finding in _healthFindings)
+              if (finding.path == current &&
+                  finding.format?.fix != null &&
+                  applyPageFix(workspace.source, finding.format!) != null)
+                finding.format!,
+          ]
+        : const <PageFormatFinding>[];
     final reviewCount = enrichView == null
         ? 0
         : enrichLineCards(
@@ -3214,6 +3230,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (formatFixes.isNotEmpty)
+                        ListTile(
+                          key: const ValueKey('format-fixes'),
+                          dense: true,
+                          minTileHeight: 48,
+                          title: Text(
+                            '${formatFixes.length} formatting ${formatFixes.length == 1 ? 'fix' : 'fixes'}',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _fixDayFormat(current!, formatFixes),
+                        ),
                       if (reviewCount > 0)
                         ListTile(
                           key: const ValueKey('review-lines'),

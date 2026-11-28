@@ -18,8 +18,13 @@ enum ReviewQueueType {
 const reviewQueueTypes = ReviewQueueType.values;
 
 class HealthFinding {
-  const HealthFinding(this.path, this.code);
+  const HealthFinding(this.path, this.code, {this.format});
   final String path, code;
+
+  /// A formatting mistake with the lines it covers and, maybe, its fix.
+  final PageFormatFinding? format;
+
+  String get label => format?.message ?? code;
 }
 
 Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
@@ -40,6 +45,7 @@ Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
   if (reports.isEmpty) return [];
   final report = jsonDecode(await storage.readText(reports.last)) as Map;
   final findings = <HealthFinding>[];
+  final sources = <String, String?>{};
   for (final issue in report['issues'] as List) {
     if (issue is! Map || issue['path'] is! String || issue['code'] is! String) {
       continue;
@@ -65,9 +71,37 @@ Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
         !path.endsWith('.typ')) {
       continue;
     }
-    findings.add(HealthFinding(path, issue['code'] as String));
+    final code = issue['code'] as String;
+    PageFormatFinding? format;
+    if (issue['line'] is int &&
+        issue['original'] is String &&
+        issue['message'] is String &&
+        (issue['fix'] == null || issue['fix'] is String)) {
+      format = PageFormatFinding.fromJson(issue);
+      // The report is up to a day old: drop what was fixed or edited since.
+      final source = sources[path] ??= await _readOrNull(storage, path);
+      if (source == null || !_stillThere(source, format)) continue;
+    }
+    findings.add(HealthFinding(path, code, format: format));
   }
   return findings;
+}
+
+Future<String?> _readOrNull(VaultStorage storage, String path) async {
+  try {
+    return await storage.readText(path);
+  } on Object {
+    return null;
+  }
+}
+
+bool _stillThere(String source, PageFormatFinding finding) {
+  final lines = source.split('\n');
+  final count = finding.original.split('\n').length;
+  final start = finding.line - 1;
+  return start >= 0 &&
+      start + count <= lines.length &&
+      lines.sublist(start, start + count).join('\n') == finding.original;
 }
 
 class OcrReviewRow {

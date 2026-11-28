@@ -181,9 +181,10 @@ Future<String> generateHealthReport(Directory root) async {
       VaultStorageKind.validVault) {
     throw StateError('TyLog vault marker is missing or invalid');
   }
-  final issues = <Map<String, String>>[];
+  final issues = <Map<String, Object?>>[];
   var scanned = 0;
   final noteFiles = <String, File>{};
+  final links = await _healthLinkResolver(root);
   // Match the indexer's note roots; managed Typst packages are not notes.
   for (final name in [
     'daily',
@@ -221,13 +222,27 @@ Future<String> generateHealthReport(Directory root) async {
       if (source.split('\n').any(_isAutoEntitiesMarkerLine)) {
         issues.add({'path': path, 'code': 'auto-entities'});
       }
+      if (path.startsWith('daily/')) {
+        for (final finding in pageFormatFindings(
+          source,
+          stem: path.split('/').last.replaceFirst(RegExp(r'\.typ$'), ''),
+          linkResolves: links?.resolves,
+          suggestTarget: links?.suggest,
+        )) {
+          issues.add({'path': path, ...finding.toJson()});
+        }
+      }
     }
   }
   final typstCompile = await _checkTypstBatch(root, noteFiles, issues);
-  issues.sort(
-    (a, b) =>
-        '${a['path']}/${a['code']}'.compareTo('${b['path']}/${b['code']}'),
-  );
+  issues.sort((a, b) {
+    final byName = '${a['path']}/${a['code']}'.compareTo(
+      '${b['path']}/${b['code']}',
+    );
+    return byName != 0
+        ? byName
+        : ((a['line'] as int?) ?? 0).compareTo((b['line'] as int?) ?? 0);
+  });
   final now = DateTime.now();
   final date =
       '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -243,6 +258,43 @@ Future<String> generateHealthReport(Directory root) async {
   return report.readAsString();
 }
 
+/// Link lookups for format fixes, from the cached index; null without one.
+Future<({bool Function(String) resolves, String? Function(String) suggest})?>
+_healthLinkResolver(Directory root) async {
+  final VaultIndex? index;
+  try {
+    index = await loadVaultIndex(LocalVaultStorage(root));
+  } on Object {
+    return null;
+  }
+  if (index == null) return null;
+  final targets = <String>{};
+  final byName = <String, Set<String>>{};
+  for (final note in index.notesByPath.values) {
+    targets
+      ..add(note.id)
+      ..add(note.path)
+      ..add(note.path.replaceFirst(RegExp(r'\.typ$'), ''));
+    for (final name in [note.title, ...note.aliases]) {
+      targets.add(name);
+      byName.putIfAbsent(name.toLowerCase(), () => {}).add(note.id);
+    }
+  }
+  String? suggest(String name) {
+    final named = byName[name.toLowerCase()];
+    if (named != null) return named.length == 1 ? named.single : null;
+    // The duplicate-id repair renamed ids to `<id>-2` while links kept `<id>`.
+    final renamed = RegExp('^${RegExp.escape(name)}-\\d+\$');
+    final ids = [
+      for (final note in index!.notesByPath.values)
+        if (renamed.hasMatch(note.id)) note.id,
+    ];
+    return ids.length == 1 ? ids.single : null;
+  }
+
+  return (resolves: targets.contains, suggest: suggest);
+}
+
 bool _isAutoEntitiesMarkerLine(String line) {
   final content = line.trimLeft();
   if (RegExp(r'^(?:[-+*]|\d+[.)])\s+').hasMatch(content)) return false;
@@ -254,7 +306,7 @@ const _healthTypstBatchSize = 20;
 Future<Map<String, Object>> _checkTypstBatch(
   Directory root,
   Map<String, File> noteFiles,
-  List<Map<String, String>> issues,
+  List<Map<String, Object?>> issues,
 ) async {
   final paths = noteFiles.keys.toList()..sort();
   if (paths.isEmpty) {
