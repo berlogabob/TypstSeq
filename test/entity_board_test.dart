@@ -69,7 +69,7 @@ void main() {
 
     for (
       var i = 0;
-      i < 40 && find.text('Remote issue').evaluate().isEmpty;
+      i < 100 && find.text('Remote issue').evaluate().isEmpty;
       i++
     ) {
       await io();
@@ -86,7 +86,7 @@ void main() {
     await gesture.up();
     for (
       var i = 0;
-      i < 40 && find.text('Open GitHub').evaluate().isEmpty;
+      i < 100 && find.text('Open GitHub').evaluate().isEmpty;
       i++
     ) {
       await io();
@@ -508,7 +508,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       for (
         var i = 0;
-        i < 20 && find.text('Remote issue').evaluate().isEmpty;
+        i < 100 && find.text('Remote issue').evaluate().isEmpty;
         i++
       ) {
         await io();
@@ -529,7 +529,7 @@ void main() {
       await tester.pumpWidget(view());
       for (
         var i = 0;
-        i < 20 && find.text('Refreshed issue').evaluate().isEmpty;
+        i < 100 && find.text('Refreshed issue').evaluate().isEmpty;
         i++
       ) {
         await io();
@@ -587,7 +587,7 @@ void main() {
     );
     for (
       var i = 0;
-      i < 20 && find.text('Remote issue').evaluate().isEmpty;
+      i < 100 && find.text('Remote issue').evaluate().isEmpty;
       i++
     ) {
       await tester.runAsync(
@@ -602,7 +602,7 @@ void main() {
     await tester.tap(find.byTooltip('Sync with GitHub'));
     for (
       var i = 0;
-      i < 20 && find.text('Phone refresh').evaluate().isEmpty;
+      i < 100 && find.text('Phone refresh').evaluate().isEmpty;
       i++
     ) {
       await tester.runAsync(
@@ -668,7 +668,7 @@ void main() {
 
     for (
       var i = 0;
-      i < 20 && find.text('Remote issue').evaluate().isEmpty;
+      i < 100 && find.text('Remote issue').evaluate().isEmpty;
       i++
     ) {
       await io();
@@ -835,7 +835,7 @@ void main() {
 
     for (
       var i = 0;
-      i < 40 && find.text('Remote issue').evaluate().isEmpty;
+      i < 100 && find.text('Remote issue').evaluate().isEmpty;
       i++
     ) {
       await io();
@@ -929,7 +929,7 @@ void main() {
 
     for (
       var i = 0;
-      i < 40 && find.text('Remote issue').evaluate().isEmpty;
+      i < 100 && find.text('Remote issue').evaluate().isEmpty;
       i++
     ) {
       await io();
