@@ -5,6 +5,9 @@ bool isSyncableVaultPath(String path) =>
         .any(
           (name) =>
               const [
+                '.git',
+                '.rag',
+                'build',
                 '.DS_Store',
                 'Thumbs.db',
                 'desktop.ini',
