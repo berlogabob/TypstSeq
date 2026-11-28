@@ -1249,7 +1249,7 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
 
 - [x] T1 `draft` in the thesis template: fixture `test/fixtures/typst_project/`; appended to the real `template.typ` (backup `~/.tylog/backups/2026-11-28-before-p3-draft/`, thesis repo change left uncommitted for the user); CLI PDF text identical in draft and final builds
-- [ ] T2 Project compile + Build PDF (Draft/Final → `outputs/thesis/`)
+- [x] T2 Project compile + More → Build PDF (Draft/Final → `outputs/thesis/thesis-{draft,final}.pdf`, opens the PDF; Typst errors open Explain)
 - [x] (rebuilt from source 2026-11-28 23:37, arm64+x86_64; native project + share_pdf tests pass; Mac app reinstall pending at phase end) macOS native Typst library is stale: `.typst_flutter_prebuilt/macos/libtypst_flutter.a` (2026-11-05 01:28) predates the last bridge change (frb_generated.dart, 2026-11-05 16:09), so every local Mac build fails `RustLib.init` with a content-hash mismatch (native tests, and Typst preview/export in the locally built `/Applications/TyLog.app` installed 2026-11-28). Rebuilding from source (both arches, nice, 6 jobs); then reinstall the Mac app and rerun `share_pdf_native_test`
 - [x] T3 Chapter preview: a project file previews through `main.typ` with only its own `#include`, compiled against the project directory's files and the live editor text
 - [ ] T4 Draft notes in the editor (chip, Draft sheet, Add to note → Draft note)

@@ -52,7 +52,7 @@
 - [x] Unit test `projectFilePath`: `template.typ`, `/chapters/a.typ` map under dir; `../x`, `/../../_system/a` return null.
 - [x] Native test: fixture project in a temp vault builds draft and final; final has fewer pages; both files exist at the output paths.
 - [x] Implement by extracting the requested-files loop from `exportReportPdfStorage` into a function that takes `resolve(String requested) -> String? vaultPath`.
-- [ ] Page menu on a project file: **Build PDF** → Draft / Final → saves the note, builds, opens the PDF; a Typst error shows the message with **Explain error**.
+- [x] Page menu on a project file: **Build PDF** → Draft / Final → saves the note, builds, opens the PDF; a Typst error shows the message with **Explain error**.
 
 ### Task 3: Chapter preview with the project template
 

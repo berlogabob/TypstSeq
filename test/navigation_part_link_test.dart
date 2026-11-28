@@ -300,4 +300,39 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('More offers Build PDF, draft or final, only in a project', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    Future<void> settle() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await _open(tester, home, '#tylog.ref-note("chapter")[chapter]');
+    await settle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Share as PDF'), findsOneWidget);
+    expect(find.text('Build PDF'), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await _open(
+      tester,
+      home,
+      '#tylog.ref-note("projects/thesis/thesis/chapters/01-intro")[x]',
+    );
+    await settle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Build PDF'));
+    await settle();
+    expect(find.text('Draft'), findsOneWidget);
+    expect(find.text('Final'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

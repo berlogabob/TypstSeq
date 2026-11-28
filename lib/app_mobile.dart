@@ -2239,6 +2239,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       'Convert namespace',
                     ),
                   tile(_ShellAction.sharePdf, Icons.ios_share, 'Share as PDF'),
+                  if (_projectPreview?.path == note)
+                    tile(
+                      _ShellAction.buildProject,
+                      Icons.picture_as_pdf_outlined,
+                      'Build PDF',
+                    ),
                 ],
               ),
             AppSection(
@@ -2340,6 +2346,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (current != null) await _migrateNamespaces(noteId: current.id);
       case _ShellAction.sharePdf:
         await _sharePdf();
+      case _ShellAction.buildProject:
+        await _buildProjectPdf();
       case _ShellAction.settings:
         _showSettings();
       case _ShellAction.processing:
@@ -3906,6 +3914,7 @@ enum _ShellAction {
   newPage,
   newEntity,
   sharePdf,
+  buildProject,
   graph,
   split,
   backlinks,

@@ -69,6 +69,54 @@ extension _ShareFlow on _HomeScreenState {
     await (widget.onSharePdf ?? _sharePdfBytes)(name, pdf);
   }
 
+  /// Builds the open file's Typst project (draft or final) into
+  /// `outputs/<project>/` and opens the PDF.
+  Future<void> _buildProjectPdf() async {
+    final buildVault = vault;
+    final path = note;
+    if (buildVault == null || path == null) return;
+    final project = typstProjectFor(
+      path,
+      await loadTypstProjects(buildVault.storage),
+    );
+    if (project == null || !mounted) return;
+    final finalBuild = await showAppSheet<bool>(
+      context,
+      builder: (context) => AppSheet(
+        title: 'Build PDF',
+        children: [
+          ListTile(
+            leading: const Icon(Icons.edit_note),
+            title: const Text('Draft'),
+            subtitle: const Text('Draft notes shown'),
+            onTap: () => Navigator.pop(context, false),
+          ),
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: const Text('Final'),
+            subtitle: const Text('Draft notes hidden'),
+            onTap: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+    if (finalBuild == null || !mounted) return;
+    if (dirty && !await _save(syncAfter: false)) return;
+    if (!mounted || vault != buildVault) return;
+    _magicFeedback('Building PDF…');
+    try {
+      final built = await buildTypstProject(
+        buildVault.storage,
+        project,
+        finalBuild: finalBuild,
+      );
+      if (!mounted || vault != buildVault) return;
+      await _openAttachment(built.path);
+    } catch (error) {
+      if (mounted) unawaited(_showTypstHelp(error: error.toString()));
+    }
+  }
+
   Future<void> _sharePdfBytes(String name, Uint8List pdf) =>
       _shareFileBytes(name, pdf, extension: 'pdf', mimeType: 'application/pdf');
 
