@@ -1,10 +1,14 @@
 import 'dart:typed_data';
 import 'app_icons.dart';
 import 'screenshot_strip.dart';
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart'
+    show SynchronousFuture, listEquals, setEquals;
 import 'package:material_ui/material_ui.dart';
 
-import '../controlled_editor.dart' show mentionExcerpts;
+import 'package:tylog_core/scanner.dart' show PagePart;
+
+import '../controlled_editor.dart' show mentionParts;
+import '../rich_editor.dart' show passageChipLabel;
 import '../models.dart';
 import 'constants.dart';
 
@@ -24,6 +28,7 @@ class LinkedReferences extends StatefulWidget {
     required this.targets,
     required this.readSource,
     required this.onOpenPath,
+    this.parts = const [],
   });
 
   final String? title;
@@ -37,6 +42,10 @@ class LinkedReferences extends StatefulWidget {
   final Future<String> Function(String path) readSource;
   final ValueChanged<String> onOpenPath;
 
+  /// The page's sections and passages; when there are any, references are
+  /// grouped by the part their link points at.
+  final List<PagePart> parts;
+
   @override
   State<LinkedReferences> createState() => _LinkedReferencesState();
 }
@@ -49,18 +58,62 @@ class _LinkedReferencesState extends State<LinkedReferences> {
   /// whole referencing note, on every rebuild of this panel — so a hub note
   /// with 200 backlinks re-parsed 200 notes on every shell notify.
   final _excerpts = <String, Future<List<String>>>{};
+  final _mentions = <String, Future<List<_Mention>>>{};
+  Future<List<_PartGroup>>? _groups;
   bool _expanded = true;
 
   Future<String> _source(String path) =>
       _sources.putIfAbsent(path, () => widget.readSource(path));
 
-  Future<List<String>> _excerptsFor(String path) {
-    final key = '$path\u0000${widget.targets.join('\u0000')}';
-    return _excerpts.putIfAbsent(
-      key,
-      () async => mentionExcerpts(await _source(path), widget.targets),
-    );
+  Future<List<_Mention>> _mentionsFor(String path) => _mentions.putIfAbsent(
+    '$path\u0000${widget.targets.join('\u0000')}',
+    () async => mentionParts(await _source(path), widget.targets),
+  );
+
+  Future<List<String>> _excerptsFor(String path) => _excerpts.putIfAbsent(
+    '$path\u0000${widget.targets.join('\u0000')}',
+    () async => [for (final m in await _mentionsFor(path)) m.text],
+  );
+
+  /// Whole page first, then the page's parts in order, then links to parts
+  /// the page no longer has; empty groups are left out.
+  Future<List<_PartGroup>> _groupByPart() async {
+    final byKey = <String, List<(String, String)>>{};
+    for (final path in widget.backlinks) {
+      for (final m in await _mentionsFor(path)) {
+        final key = m.label != null ? 'l:${m.label}' : 'h:${m.heading ?? ''}';
+        byKey.putIfAbsent(key, () => []).add((path, m.text));
+      }
+    }
+    final groups = <_PartGroup>[];
+    void take(String key, String title, IconData icon) {
+      final rows = byKey.remove(key);
+      if (rows != null) groups.add((title: title, icon: icon, rows: rows));
+    }
+
+    take('h:', 'Whole page', Icons.description_outlined);
+    for (final part in widget.parts) {
+      final passage = part.passage;
+      if (passage == null) {
+        take('h:${part.heading}', part.heading!, Icons.short_text);
+      } else {
+        take(
+          'l:${passage.id}',
+          passageChipLabel(passage.page, passage.quote),
+          Icons.format_quote,
+        );
+      }
+    }
+    for (final key in byKey.keys.toList()) {
+      take(key, key.substring(2), Icons.link_off);
+    }
+    return groups;
   }
+
+  // shortcut: grouping reads every backlink's source, so a hub page with more
+  // than 100 links keeps the lazy flat list; index link parts if that bites.
+  bool get _grouped =>
+      widget.parts.isNotEmpty && widget.backlinks.length <= 100;
 
   @override
   void didUpdateWidget(LinkedReferences old) {
@@ -69,7 +122,15 @@ class _LinkedReferencesState extends State<LinkedReferences> {
     // set literal on every build, so `!=` would be true every time and the
     // cache would clear on every rebuild — exactly the cost it exists to
     // avoid.
-    if (!setEquals(old.targets, widget.targets)) _excerpts.clear();
+    if (!setEquals(old.targets, widget.targets)) {
+      _excerpts.clear();
+      _mentions.clear();
+      _groups = null;
+    }
+    if (!identical(old.parts, widget.parts) ||
+        !listEquals(old.backlinks, widget.backlinks)) {
+      _groups = null;
+    }
   }
 
   @override
@@ -118,27 +179,87 @@ class _LinkedReferencesState extends State<LinkedReferences> {
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.sizeOf(context).height * 0.35,
                 ),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(bottom: kSpace8),
-                  itemCount: widget.backlinks.length,
-                  itemBuilder: (context, i) {
-                    final path = widget.backlinks.elementAt(i);
-                    return _Reference(
-                      title: widget.index?.notesByPath[path]?.title ?? path,
-                      kind: widget.index?.notesByPath[path]?.kind ?? 'note',
-                      excerpts: _excerptsFor(path),
-                      onOpen: () => widget.onOpenPath(path),
-                    );
-                  },
-                ),
+                child: _grouped
+                    ? _buildGroups(context)
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(bottom: kSpace8),
+                        itemCount: widget.backlinks.length,
+                        itemBuilder: (context, i) {
+                          final path = widget.backlinks.elementAt(i);
+                          return _Reference(
+                            title:
+                                widget.index?.notesByPath[path]?.title ?? path,
+                            kind:
+                                widget.index?.notesByPath[path]?.kind ?? 'note',
+                            excerpts: _excerptsFor(path),
+                            onOpen: () => widget.onOpenPath(path),
+                          );
+                        },
+                      ),
               ),
             ),
         ],
       ),
     );
   }
+
+  Widget _buildGroups(BuildContext context) => FutureBuilder<List<_PartGroup>>(
+    future: _groups ??= _groupByPart(),
+    builder: (context, snapshot) {
+      final groups = snapshot.data ?? const <_PartGroup>[];
+      // Only whole-page links: the plain list, without a lone header.
+      final headers =
+          groups.length > 1 || groups.firstOrNull?.title != 'Whole page';
+      return ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: kSpace8),
+        children: [
+          for (final group in groups) ...[
+            if (headers)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  kSpace16,
+                  kSpace8,
+                  kSpace16,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    Icon(group.icon, size: kIconInline),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${group.title} (${group.rows.length})',
+                        key: const Key('linked-part'),
+                        style: Theme.of(context).textTheme.labelLarge,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            for (final (path, text) in group.rows)
+              _Reference(
+                title: widget.index?.notesByPath[path]?.title ?? path,
+                kind: widget.index?.notesByPath[path]?.kind ?? 'note',
+                excerpts: SynchronousFuture([text]),
+                onOpen: () => widget.onOpenPath(path),
+              ),
+          ],
+        ],
+      );
+    },
+  );
 }
+
+typedef _Mention = ({String text, String? heading, String? label});
+typedef _PartGroup = ({
+  String title,
+  IconData icon,
+  List<(String, String)> rows,
+});
 
 class _Reference extends StatelessWidget {
   const _Reference({

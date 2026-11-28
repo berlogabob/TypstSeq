@@ -109,6 +109,20 @@ void main() {
     expect(document.blocks[1].source, startsWith('  - #tylog.task('));
   });
 
+  test('mentionParts says which section or passage each mention points at', () {
+    const source =
+        '''idea for #tylog.ref-note("ch2", heading: "Memory models")[2.3]
+
+the whole chapter #tylog.ref-note("ch2")[Ch 2]
+
+quote #tylog.ref-note("other")[x] and #tylog.ref-note("CH2", label: "ch2-p4-a3f")[p. 4]''';
+    expect(mentionParts(source, {'ch2'}).map((m) => (m.heading, m.label)), [
+      ('Memory models', null),
+      (null, null),
+      (null, 'ch2-p4-a3f'),
+    ]);
+  });
+
   test('mentionExcerpts finds ref-note, @mention and [[wiki]] lines', () {
     const source = '''met #tylog.ref-note("fernando")[Fernando] about the launch
 

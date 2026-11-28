@@ -48,8 +48,8 @@
 
 **Files:** `lib/controlled_editor.dart` (`mentionExcerpts` → also the part), `lib/widgets/linked_references.dart`.
 
-- [ ] `linkParts(String source, Set<String> targets)` → for each ref-note to a target: `(heading?, label?)`. Unit test.
-- [ ] Linked references on a page group linking notes under "Whole page", each heading, each passage, with counts. Widget test on a chapter with two section links and one whole-page link.
+- [x] `linkParts(String source, Set<String> targets)` → for each ref-note to a target: `(heading?, label?)`. Unit test.
+- [x] Linked references on a page group linking notes under "Whole page", each heading, each passage, with counts. Widget test on a chapter with two section links and one whole-page link.
 
 ### Task 4: Citations open paper pages; "Cited in"
 

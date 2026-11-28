@@ -376,6 +376,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _editScreenshot = false;
   String? _searchRevealQuery;
   int? _searchRevealOffset;
+  String? _partsSource;
+  List<PagePart> _parts = const [];
+
+  /// The open page's sections and passages, re-parsed only when it changes.
+  List<PagePart> _pagePartsOf(String source) {
+    if (source != _partsSource) {
+      _partsSource = source;
+      _parts = pageParts(source);
+    }
+    return _parts;
+  }
+
   int _searchRevealGeneration = 0;
 
   /// Test seam for the asynchronous export path; the production entry point is
@@ -2906,6 +2918,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 }
               },
               onOpenPath: _openPath,
+              parts: _pagePartsOf(sourceController.text),
             );
       if (currentDaily != null && references != null) {
         dailyMore.add(references);

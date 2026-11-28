@@ -172,18 +172,47 @@ String controlledBlockPreview(ControlledBlock block) {
 /// [targets] (a page's lowercased id / title / aliases) — via a
 /// `#tylog.ref-note("id")`, a bare `@id`, or a `[[title]]` wiki-link. Used to
 /// show *where* a backlink references the current page (Logseq linked-references).
-List<String> mentionExcerpts(String source, Set<String> targets) {
+List<String> mentionExcerpts(String source, Set<String> targets) => [
+  for (final mention in mentionParts(source, targets)) mention.text,
+];
+
+/// Each block of [source] that mentions one of [targets], with the section
+/// ([heading]) or passage ([label]) its first link there points at; both
+/// null for the whole page.
+List<({String text, String? heading, String? label})> mentionParts(
+  String source,
+  Set<String> targets,
+) {
   if (targets.isEmpty) return const [];
-  final result = <String>[];
+  final result = <({String text, String? heading, String? label})>[];
   for (final block in parseControlledTypst(source).blocks) {
     if (!_blockMentions(block.source, targets)) continue;
     final text = controlledBlockPreview(block).trim();
-    if (text.isNotEmpty) result.add(text);
+    if (text.isEmpty) continue;
+    final args = _refNoteCall
+        .allMatches(block.source)
+        .where((m) => targets.contains(m.group(1)!.trim().toLowerCase()))
+        .firstOrNull
+        ?.group(2);
+    String? field(String name) => args == null
+        ? null
+        : RegExp(
+                '\\b$name'
+                r'\s*:\s*"((?:\\.|[^"])*)"',
+              )
+              .firstMatch(args)
+              ?.group(1)
+              ?.replaceAll(r'\"', '"')
+              .replaceAll(r'\\', r'\');
+    result.add((text: text, heading: field('heading'), label: field('label')));
   }
   return result;
 }
 
 final _refNoteTarget = RegExp(r'#tylog\.ref-note\("((?:\\.|[^"])*)"');
+final _refNoteCall = RegExp(
+  r'#tylog\.ref-note\("((?:\\.|[^"])*)"((?:\s*,\s*[\w-]+\s*:\s*"(?:\\.|[^"])*")*)',
+);
 final _atMention = RegExp(r'(?:^|[\s\[(])@([A-Za-z0-9_.:+-]+)');
 final _wikiTarget = RegExp(r'\[\[([^\]]+)\]\]');
 

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/models.dart';
 import 'package:tylog/widgets/linked_references.dart';
+import 'package:tylog_core/scanner.dart' show PagePart, Passage;
 
 void main() {
   testWidgets('uses a custom title when provided and keeps the default', (
@@ -31,5 +32,72 @@ void main() {
 
     await pump();
     expect(find.text('Linked references (1)'), findsOneWidget);
+  });
+
+  testWidgets('a page with sections groups its references by part', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const sources = {
+      'daily/a.typ': 'x #tylog.ref-note("ch2", heading: "Memory models")[2.3]',
+      'daily/b.typ':
+          'y #tylog.ref-note("ch2", label: "ch2-p4-a3f")[p. 4]\n\n'
+          'z #tylog.ref-note("ch2", heading: "Memory models")[again]',
+      'daily/c.typ': 'w #tylog.ref-note("ch2")[Ch 2]',
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LinkedReferences(
+            backlinks: sources.keys.toList(),
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            targets: const {'ch2'},
+            parts: const [
+              PagePart.heading('Memory models', 2),
+              PagePart.heading('Unlinked section', 2),
+              PagePart.passage(
+                Passage(id: 'ch2-p4-a3f', page: 4, quote: 'the buffer'),
+              ),
+            ],
+            readSource: (path) async => sources[path]!,
+            onOpenPath: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final headers = tester
+        .widgetList<Text>(find.byKey(const Key('linked-part')))
+        .map((t) => t.data)
+        .toList();
+    expect(headers, [
+      'Whole page (1)',
+      'Memory models (2)',
+      'p. 4: “the buffer” (1)',
+    ]);
+    expect(find.text('x 2.3'), findsOneWidget);
+    expect(find.text('z again'), findsOneWidget);
+  });
+
+  testWidgets('only whole-page links show no part headers', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LinkedReferences(
+            backlinks: const ['daily/c.typ'],
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            targets: const {'ch2'},
+            parts: const [PagePart.heading('Memory models', 2)],
+            readSource: (_) async => 'w #tylog.ref-note("ch2")[Ch 2]',
+            onOpenPath: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('linked-part')), findsNothing);
+    expect(find.text('w Ch 2'), findsOneWidget);
   });
 }
