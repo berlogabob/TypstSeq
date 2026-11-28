@@ -1223,3 +1223,16 @@ Design `docs/superpowers/specs/2026-11-28-thesis-in-vault-design.md`, plan `docs
 - [x] Incoming → Vault health groups findings per page with **Fix N** (before/after dialog); a day page with findings shows **N formatting fixes**; checked on the A24 (2026-01-31: 19 fixes)
 - [x] Real vault: 326 findings on 44 pages (plus-bullet 248, task 41, table 35, dead link 1, glued link 1); every fix compiles and nothing is flagged again after fixing
 - [ ] No LLM step: every known mistake has a scripted fix; a model fallback for compile errors without one is possible later
+
+## Thesis P2 (2026-11-28): links to part of a page, citations as links
+
+Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
+
+- [x] Helper 0.3.0: `ref-note(..., label:)` points at a passage; heading and label links open the page scrolled to the part (d2be9577)
+- [x] Note link offers sections and passages (28220d67); linked references grouped by part (c638a9bb)
+- [x] `#cite(<key>)` indexed (index 20, derive-only); `@key`/`#cite` open the paper page or offer to create it; paper pages list **Cited in** (643e2903)
+- [x] Thesis `references.bib` in the citation picker and previews (bea47eb7)
+- [x] Gates: analyze clean, core 726, app suite green except `extensions_page_test` load timeouts (12/12 alone)
+- [ ] `[[` autocomplete does not offer sections/passages yet (only Add to note → Note link)
+- [x] A24 release build (firstInstallTime unchanged): `@hart1988tlx` in Evaluation opens the paper page; the paper page lists **Cited in (1) Evaluation**
+- [ ] Device check of a section/passage link needs a real note with one (none in the vault yet)
