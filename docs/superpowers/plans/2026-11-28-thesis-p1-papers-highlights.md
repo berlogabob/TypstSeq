@@ -60,7 +60,7 @@
 - Produces: `isSyncableVaultPath(path)` returns false when any `/`-segment equals `.git`, `.rag` or `build`.
 - Implementer: codex.
 
-- [ ] **Step 1: Write the failing test** `sync skips git, rag and build folders`:
+- [x] **Step 1: Write the failing test** `sync skips git, rag and build folders`:
   - `isSyncableVaultPath('projects/thesis/.git/HEAD')` is false.
   - `isSyncableVaultPath('projects/thesis/materials/sources/IADE-dissertation-guide/.git/config')` is false.
   - `isSyncableVaultPath('projects/thesis/.rag/index.json')` is false.
@@ -68,10 +68,10 @@
   - `isSyncableVaultPath('projects/thesis/thesis/main.typ')` is true.
   - `isSyncableVaultPath('projects/thesis/.gitignore')` is true.
   - `isSyncableVaultPath('notes/builder.typ')` is true.
-- [ ] **Step 2: Run it.** `cd packages/tylog_core && dart test test/sync_paths_test.dart` should fail on the first expectation.
-- [ ] **Step 3: Implement** by adding `'.git', '.rag', 'build'` to the segment list.
-- [ ] **Step 4: Run it again.** `dart test test/sync_paths_test.dart` should pass. Then run the whole core suite with `dart test`: it should pass.
-- [ ] **Step 5: Commit** with `git commit -m "Sync: skip .git, .rag and build folders"`.
+- [x] **Step 2: Run it.** `cd packages/tylog_core && dart test test/sync_paths_test.dart` should fail on the first expectation.
+- [x] **Step 3: Implement** by adding `'.git', '.rag', 'build'` to the segment list.
+- [x] **Step 4: Run it again.** `dart test test/sync_paths_test.dart` should pass. Then run the whole core suite with `dart test`: it should pass.
+- [x] **Step 5: Commit** with `git commit -m "Sync: skip .git, .rag and build folders"`.
 
 The vault has no existing `build`, `.rag` or `.git` folders. This was checked on 2026-11-28.
 
@@ -94,7 +94,7 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `String projectFileKind(String path, TypstProject project)`: `'chapter'` when the path under the root has a `chapters/` segment, `'typst-file'` otherwise.
   - `String projectFileTitle(String source, String stem)`: the text of the first line matching `^=\s+(.+)$` (level-1 heading only), trimmed, with any trailing `<label>` removed. Falls back to `stem`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `parseTypstProjects('[{"root":"projects/thesis","main":"thesis/main.typ"}]')` gives one project with those fields.
   - `parseTypstProjects('{')`, `('{"root":1}')`, `('[{"root":"/abs","main":"m.typ"}]')` and `('[{"root":"projects/../x","main":"m.typ"}]')` each give `[]`.
   - `typstProjectFor('projects/thesis/thesis/main.typ', ps)?.root == 'projects/thesis'`.
@@ -105,10 +105,10 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `projectFileKind('projects/thesis/thesis/main.typ', p) == 'typst-file'`.
   - `projectFileTitle('= Introduction <intro>\n\n== Context', '01-introduction') == 'Introduction'`.
   - `projectFileTitle('#import "template.typ": thesis', 'main') == 'main'`.
-- [ ] **Step 2: Run** `dart test test/typst_projects_test.dart`. Expected: FAIL (file missing).
-- [ ] **Step 3: Implement** `typst_projects.dart` with Ornith: `PI_VERIFY='cd packages/tylog_core && dart test test/typst_projects_test.dart' pi-run.sh "<task with the interfaces above>"`.
-- [ ] **Step 4: Run** the test again: PASS. Read the diff.
-- [ ] **Step 5: Commit** with `git commit -m "Core: Typst project config and project-file rules"`.
+- [x] **Step 2: Run** `dart test test/typst_projects_test.dart`. Expected: FAIL (file missing).
+- [x] **Step 3: Implement** `typst_projects.dart` with Ornith: `PI_VERIFY='cd packages/tylog_core && dart test test/typst_projects_test.dart' pi-run.sh "<task with the interfaces above>"`.
+- [x] **Step 4: Run** the test again: PASS. Read the diff.
+- [x] **Step 5: Commit** with `git commit -m "Core: Typst project config and project-file rules"`.
 
 ### Task 3: Scanner indexes project files without problems
 
@@ -135,7 +135,7 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - No Typst inspection, no tasks, no problems of any code.
 - Implementer: codex. It's a large file, so not Ornith.
 
-- [ ] **Step 1: Write the failing tests.** Fixture: `LocalVaultStorage` on a temp dir, following `scanner_daily_date_test.dart`. Files:
+- [x] **Step 1: Write the failing tests.** Fixture: `LocalVaultStorage` on a temp dir, following `scanner_daily_date_test.dart`. Files:
   - `_system/settings/typst-projects.json` = `[{"root":"projects/thesis","main":"thesis/main.typ"}]`
   - `projects/thesis/thesis/main.typ` = `#import "template.typ": thesis\n#include "chapters/01-introduction.typ"\n`
   - `projects/thesis/thesis/chapters/01-introduction.typ` = `= Introduction\n\nAs shown by @baddeley2000.\n`
@@ -151,15 +151,15 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `scanner never writes project files`: the chapter file bytes are identical before and after both scans.
   - `without config, headerless project notes behave as before`: delete the config, rescan with `force: true`; the chapter has kind `project` and `isProjectFile` false.
   - `malformed config behaves as no config`: config `{`, same expectations as above.
-- [ ] **Step 2: Run** `dart test test/scanner_project_files_test.dart`. Expected: FAIL on the first test (kind `project`).
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run** `dart test test/scanner_project_files_test.dart`. Expected: FAIL on the first test (kind `project`).
+- [x] **Step 3: Implement.**
   - Read `kTypstProjectsPath` once per scan, if it is in the listing, and parse it with `parseTypstProjects`.
   - In the per-file loop, when `typstProjectFor(relative, projects) != null && !hasTylogHeader(source)`, build the note with `_fallbackNote` plus `copyWith` overrides, stamp `contentHash`, call `onProgress`, and `continue`.
   - In the cached branch, skip `_fallbackProblem` when `cached.metadataSource == 'project-file'`.
   - Bump `kVaultIndexVersion`.
   - Add a `shortcut:` comment: a config edit needs a forced rescan; upgrade by hashing the config into the index stamp if users edit it often.
-- [ ] **Step 4: Run** the new tests, then the whole core suite with `dart test`. Expected: all PASS.
-- [ ] **Step 5: Commit** with `git commit -m "Scanner: Typst project files indexed as chapters, never flagged"`.
+- [x] **Step 4: Run** the new tests, then the whole core suite with `dart test`. Expected: all PASS.
+- [x] **Step 5: Commit** with `git commit -m "Scanner: Typst project files indexed as chapters, never flagged"`.
 
 ### Task 4: App guards for project files
 
@@ -180,17 +180,17 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `const kProjectFileLinkHint = 'In a chapter, cite papers with @. Link from your note to the chapter instead.';`
 - Implementer: codex.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `MagicAction.values.where(magicActionAllowedInProjectFile).toSet()` equals exactly the allowed set above.
   - `withoutProjectFiles` with one problem on a project-file note and one on a normal note returns only the normal one.
   - With `index == null`, it returns the list unchanged.
-- [ ] **Step 2: Run** `flutter test test/project_file_guard_test.dart`. Expected: FAIL (file missing).
-- [ ] **Step 3: Implement** the file.
+- [x] **Step 2: Run** `flutter test test/project_file_guard_test.dart`. Expected: FAIL (file missing).
+- [x] **Step 3: Implement** the file.
   - In `_fixProblems`, apply `withoutProjectFiles` first and return null if nothing is left.
   - In `_runMagic` and `_applyMagic`, when the current note `isProjectFile` and the action is not allowed, call `showSnack(context, kProjectFileLinkHint)` and return.
   - First grep `applyMagic(` and `applyMagicEdit(` and confirm every insert path, including `richController.applyMagic` (`lib/rich_editor/editing_controller.dart:1022`), is reached only through these two methods. If any is not, guard it the same way.
-- [ ] **Step 4: Run** the test file, then `flutter test test/` for the magic and knowledge suites, then `flutter analyze`. Expected: all PASS, analyze clean.
-- [ ] **Step 5: Commit** with `git commit -m "Guard: no fixes or tylog insertions in Typst project files"`.
+- [x] **Step 4: Run** the test file, then `flutter test test/` for the magic and knowledge suites, then `flutter analyze`. Expected: all PASS, analyze clean.
+- [x] **Step 5: Commit** with `git commit -m "Guard: no fixes or tylog insertions in Typst project files"`.
 
 ### Task 5: `passage` helper and passage source/parse
 
@@ -222,7 +222,7 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
     - `suffix` = up to 32 chars after;
     - `page` is the 1-based page argument as given.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - Round trip: `parsePassages(appendPassage(base, p)).single` equals `p` field-by-field, for a quote of `He said "x" \\ #a $b$ *c* _d_ @e <f>` and a quote `limited-\ncapacity`.
   - Compile check: `base` is a managed paper page (`_noteSource` shape from `lib/vault.dart:574`) plus two appended passages. Compiled with the typst CLI against `typst/tylog/lib.typ` it exits 0. Skip if `typst` is missing, as in `test/audio_note_actions_test.dart:103`.
   - Idempotence: appending the same page and quote twice equals appending once.
@@ -230,12 +230,12 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `setPassageComment(src, id, 'why')`, then `parsePassages(...).single.comment == 'why'`, and every other byte outside that call is unchanged.
   - `newPassageId('baddeley2000', 4, Random(1))` matches `^baddeley2000-p4-[a-z0-9]{3}$`.
   - `passageFromSelection(pageText: 'a'*40 + 'QUOTE' + 'b'*40, start: 40, end: 45, page: 3, id: 'x')`: `prefix.length == 32`, `suffix.length == 32`, `quote == 'QUOTE'`, `page == 3`.
-- [ ] **Step 2: Run** `dart test test/passages_test.dart`. Expected: FAIL (file missing).
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run** `dart test test/passages_test.dart`. Expected: FAIL (file missing).
+- [x] **Step 3: Implement.**
   - codex edits the three Typst files.
   - Ornith writes `passages.dart`: `PI_TOOLS=read,edit,write,ls,grep` (new file), with `PI_VERIFY` set to the test command.
-- [ ] **Step 4: Run** `dart test test/passages_test.dart test/package_release_machinery_test.dart`, then the full core `dart test`. Expected: PASS. The release test proves toml, marker and import agree.
-- [ ] **Step 5: Commit** with `git commit -m "Helper 0.2.0: passage blocks for paper highlights"`.
+- [x] **Step 4: Run** `dart test test/passages_test.dart test/package_release_machinery_test.dart`, then the full core `dart test`. Expected: PASS. The release test proves toml, marker and import agree.
+- [x] **Step 5: Commit** with `git commit -m "Helper 0.2.0: passage blocks for paper highlights"`.
 
 ### Task 6: Paper kind and the paper page generator
 
@@ -269,17 +269,17 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
     - It exits non-zero without writing anything if any target file exists.
     - The id is `YYYYMMDD-HHMMSS-<slug(citekey)>`, with one timestamp per run.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `matchPdf` on the entry `baddeley2000` (author `Baddeley, Alan`, year 2000, title "The episodic buffer: a new component of working memory?"):
     - with files `['baddeley-2000-episodic-buffer.pdf', 'tulving-1972-episodic.pdf']` it returns the first;
     - with two Baddeley 2000 files that both match, it returns null.
   - `cleanBibText(r"{GPS} in {\'e}vora") == 'GPS in évora'`.
   - `paperPageSource(...)` compiles with the typst CLI (Global Constraints pattern), and `scanNote` on it gives kind `paper` with `properties['citekey'] == 'baddeley2000'`.
   - The ontology test: `kCoreOntology` has a `paper` class.
-- [ ] **Step 2: Run** `flutter test test/paper_pages_test.dart`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Ornith writes `paper_pages.dart`; codex does the CLI, the bibliography fields and the ontology.
-- [ ] **Step 4: Run** the tests, then `dart run tool/thesis_papers.dart --bib "<thesis>/thesis/references.bib" --articles "<thesis>/articles" --out ~/.tylog/staging/papers-dryrun`. Expected: 105 `.typ` files and a `_review.txt`. Run the command once more and expect a non-zero exit, because the files already exist.
-- [ ] **Step 5: Commit** with `git commit -m "Paper kind and thesis paper page generator"`.
+- [x] **Step 2: Run** `flutter test test/paper_pages_test.dart`. Expected: FAIL.
+- [x] **Step 3: Implement.** Ornith writes `paper_pages.dart`; codex does the CLI, the bibliography fields and the ontology.
+- [x] **Step 4: Run** the tests, then `dart run tool/thesis_papers.dart --bib "<thesis>/thesis/references.bib" --articles "<thesis>/articles" --out ~/.tylog/staging/papers-dryrun`. Expected: 105 `.typ` files and a `_review.txt`. Run the command once more and expect a non-zero exit, because the files already exist.
+- [x] **Step 5: Commit** with `git commit -m "Paper kind and thesis paper page generator"`.
 
 ### Task 7: Reader writes passages to the paper page
 
@@ -306,7 +306,7 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `PdfReaderScreen` takes new optional params: `List<Passage> passages`, `Future<bool> Function(Passage)? onSavePassage`, `Future<bool> Function(String id, String? comment)? onCommentPassage`, `void Function(Passage)? onNewNoteFromPassage`, `Passage? initialPassage`.
   - The SQLite save path runs only when `onSavePassage == null`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `anchorPassage` cases:
     - a quote on its own page gives `exact` on that page;
     - with the declared page wrong, the quote found on another page gives `exact` there;
@@ -322,16 +322,16 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - A concurrent-append test in `test/conflict_choice_test.dart`, group `passages appended on two devices`:
     - `local = appendPassage(base, p1)` and `remote = appendPassage(base, p2)` give `ConflictShape.diverged`, and `defaultResolution` is null, so the user must choose and nothing is dropped silently;
     - `appendPassage(remote, p1)` against `remote` gives `localSuperset`.
-- [ ] **Step 2: Run** `flutter test test/pdf_annotation_reattach_test.dart test/paper_link_test.dart test/conflict_choice_test.dart`. Expected: the new tests FAIL. The conflict test only fails to compile until `appendPassage` exists; it is a guard and needs no production change.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run** `flutter test test/pdf_annotation_reattach_test.dart test/paper_link_test.dart test/conflict_choice_test.dart`. Expected: the new tests FAIL. The conflict test only fails to compile until `appendPassage` exists; it is a guard and needs no production change.
+- [x] **Step 3: Implement.**
   - **In the reader:** "Save highlight" builds a `Passage` per selected range with `passageFromSelection` (local page text and offsets, page+1, id from `newPassageId(paper stem, page, Random())`) and calls `onSavePassage`. On success it shows a toast with `Comment` and `New note from passage`. The drawer lists `passages` and anchors each with `anchorPassage`.
   - **In `_openAttachment`:**
     - zero paper pages: ask "Create a paper page for this PDF?" and on yes call `createPage(title from file name, kind: 'paper')`, then append the attachment line with `mutateNote`;
     - several pages: ask which one, then write `pdf-primary` with `replaceNoteProperty` (`header_repair.dart:349`);
     - then pass `onSavePassage: (p) => workspace.mutateNote(paper.path, (s) => appendPassage(s, p))`.
   - **"New note from passage"** creates a note whose body is `#tylog.ref-note("<paper id>")[<paper title>, p. N]` followed by the quote in a Typst `#quote[...]`, and opens it.
-- [ ] **Step 4: Run** the tests, the `pdf_*` suites and `flutter analyze`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -m "Reader: highlights are saved as passages on the paper page"`.
+- [x] **Step 4: Run** the tests, the `pdf_*` suites and `flutter analyze`. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -m "Reader: highlights are saved as passages on the paper page"`.
 
 ### Task 8: Text view in the reader
 
@@ -347,14 +347,14 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - A `Save highlight` button is enabled only with a non-collapsed selection and passes local offsets.
   - The reader maps those offsets through `passageFromSelection` and the same `onSavePassage` as Task 7.
 
-- [ ] **Step 1: Write the failing widget tests:**
+- [x] **Step 1: Write the failing widget tests:**
   - It renders the page text.
   - `Save highlight` is disabled with no selection.
   - After setting a selection through the `SelectableText` controller (or `tester.state` + `selectWordAt`), tapping the button calls back with the selection's start and end.
-- [ ] **Step 2: Run** `flutter test test/pdf_text_view_test.dart`. Expected: FAIL.
-- [ ] **Step 3: Implement** the widget and the toggle.
-- [ ] **Step 4: Run** the test and `flutter analyze`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -m "Reader: text view of the current page for phone reading"`.
+- [x] **Step 2: Run** `flutter test test/pdf_text_view_test.dart`. Expected: FAIL.
+- [x] **Step 3: Implement** the widget and the toggle.
+- [x] **Step 4: Run** the test and `flutter analyze`. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -m "Reader: text view of the current page for phone reading"`.
 
 ### Task 9: Move device highlights onto paper pages
 
@@ -372,14 +372,14 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
   - `suffix` = the up to 32 chars after it;
   - empty strings when the quote is not in the context.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - A context `'xxxx before QUOTE after yyyy'` with quote `QUOTE` gives prefix ending `before `, suffix starting ` after`, and page +1.
   - When the quote is not in the context, prefix and suffix are empty.
   - Migrating the same annotation twice through `appendPassage` leaves one passage, which is the idempotence across devices.
-- [ ] **Step 2: Run** `flutter test test/annotation_migration_test.dart`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the test. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -m "Reader: device highlights move onto the paper page once"`.
+- [x] **Step 2: Run** `flutter test test/annotation_migration_test.dart`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the test. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -m "Reader: device highlights move onto the paper page once"`.
 
 ### Task 10: Paper page shows "Thoughts elsewhere" first
 
@@ -390,11 +390,11 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
 - Test: `test/linked_references_title_test.dart` (codex)
 - Implementer: codex.
 
-- [ ] **Step 1: Write the failing widget test.** `LinkedReferences(title: 'Thoughts elsewhere', backlinks: [one], ...)` shows `Thoughts elsewhere (1)`. Without a title it shows `Linked references (1)`.
-- [ ] **Step 2: Run** it. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the test and `flutter analyze`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -m "Paper pages: thoughts elsewhere above the page"`.
+- [x] **Step 1: Write the failing widget test.** `LinkedReferences(title: 'Thoughts elsewhere', backlinks: [one], ...)` shows `Thoughts elsewhere (1)`. Without a title it shows `Linked references (1)`.
+- [x] **Step 2: Run** it. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the test and `flutter analyze`. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -m "Paper pages: thoughts elsewhere above the page"`.
 
 ### Task 11: Phase build installed before the move (Claude)
 
