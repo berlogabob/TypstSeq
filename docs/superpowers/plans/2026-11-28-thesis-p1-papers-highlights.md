@@ -398,44 +398,52 @@ The vault has no existing `build`, `.rag` or `.git` folders. This was checked on
 
 ### Task 11: Phase build installed before the move (Claude)
 
-- [ ] **Step 1:** Run the full gates: `flutter test`, `cd packages/tylog_core && dart test`, `flutter analyze`. Expected: all PASS. Then run `graphify update .`.
-- [ ] **Step 2:** Build and install:
+Done 2026-11-28 on the Mac and the A24. The P30 was not connected and still runs 0.26.4+183 (no chapter guards there until it is updated). The `org.tylog.indexer` LaunchAgent ran an Oct 9 CLI (index v13) that overwrote the app index every 15 min; rebuilt with `make install-indexer` (old binary in `~/.tylog/backups/tylog-cli-2026-10-09`).
+
+- [x] **Step 1:** Run the full gates: `flutter test`, `cd packages/tylog_core && dart test`, `flutter analyze`. Expected: all PASS. Then run `graphify update .`.
+- [x] **Step 2:** Build and install:
   - Mac release build;
   - A24 by USB;
   - P30 as `.profiletest` only, using the AGENTS.md gradle command with `-PtylogProfileSuffix=.profiletest`.
 
   Record the P30 `org.tylog.tylog` `firstInstallTime` before and after: it must be unchanged.
-- [ ] **Step 3:** On each device, open the vault and let it index. Expected: no new problems, and the app version shows the new build.
+- [x] **Step 3:** On each device, open the vault and let it index. Expected: no new problems, and the app version shows the new build.
 
 ### Task 12: Move the thesis folder (Claude, needs the user's go-ahead)
 
-- [ ] **Step 1: Baseline.**
+Done 2026-11-28: PDF text identical, git status unchanged, Nextcloud logged a move; README note committed (5dc5202).
+
+- [x] **Step 1: Baseline.**
   - Run `cd ~/Nextcloud/Notes/"thesis Andrey Dyakov" && typst compile thesis/main.typ ~/.tylog/staging/thesis-before.pdf && pdftotext ~/.tylog/staging/thesis-before.pdf ~/.tylog/staging/thesis-before.txt`.
   - Run `git status --porcelain` and record its output.
-- [ ] **Step 2: Backup.** `tar czf ~/.tylog/backups/thesis-2026-11-28.tgz -C ~/Nextcloud/Notes "thesis Andrey Dyakov"`, then `tar tzf … | wc -l` to check the file count.
-- [ ] **Step 3: Ask the user**, then `mv "~/Nextcloud/Notes/thesis Andrey Dyakov" ~/Nextcloud/TyLogVault/projects/thesis`. The Nextcloud desktop client stays running and is not restarted.
-- [ ] **Step 4: Config.** Write `~/Nextcloud/TyLogVault/_system/settings/typst-projects.json` = `[{"root":"projects/thesis","main":"thesis/main.typ"}]`.
-- [ ] **Step 5: Verify.**
+- [x] **Step 2: Backup.** `tar czf ~/.tylog/backups/thesis-2026-11-28.tgz -C ~/Nextcloud/Notes "thesis Andrey Dyakov"`, then `tar tzf … | wc -l` to check the file count.
+- [x] **Step 3: Ask the user**, then `mv "~/Nextcloud/Notes/thesis Andrey Dyakov" ~/Nextcloud/TyLogVault/projects/thesis`. The Nextcloud desktop client stays running and is not restarted.
+- [x] **Step 4: Config.** Write `~/Nextcloud/TyLogVault/_system/settings/typst-projects.json` = `[{"root":"projects/thesis","main":"thesis/main.typ"}]`.
+- [x] **Step 5: Verify.**
   - `git -C ~/Nextcloud/TyLogVault/projects/thesis status --porcelain` matches the baseline.
   - Compile again with `pdftotext` to `after.txt`; `diff before.txt after.txt` is empty.
   - Over WebDAV (creds from `~/.tylog-nc.env`, never printed), the `TyLogVault/projects/thesis/articles/` folder lists 72 PDFs, the old path is gone, and the Nextcloud activity shows a move, not 272 MB of uploads.
-- [ ] **Step 6: README.** Update the path in `projects/thesis/README.md` and commit it in the thesis repo after the user OKs it.
+- [x] **Step 6: README.** Update the path in `projects/thesis/README.md` and commit it in the thesis repo after the user OKs it.
 
 ### Task 13: Paper pages into the vault (Claude, needs the user's review)
 
-- [ ] **Step 1:** Run `dart run tool/thesis_papers.dart --bib ~/Nextcloud/TyLogVault/projects/thesis/thesis/references.bib --articles ~/Nextcloud/TyLogVault/projects/thesis/articles --out ~/.tylog/staging/papers-2026-11-28`.
-- [ ] **Step 2:** Show the user `_review.txt` (entries without a PDF, PDFs without an entry) in a short list, and fix any matches they correct by hand in staging.
-- [ ] **Step 3:** After their OK, run `mkdir -p ~/Nextcloud/TyLogVault/projects/thesis/papers && cp -n ~/.tylog/staging/papers-2026-11-28/*.typ ~/Nextcloud/TyLogVault/projects/thesis/papers/`, then count: expect 105.
-- [ ] **Step 4:** On the Mac app, the 105 notes of kind `paper` appear, and opening one shows the attachment, `My thoughts` and `Marked passages`.
+Done 2026-11-28: 105 pages, 66 with a PDF via the bib `file` field; 6 PDFs have no bib entry (no page made); review list in `~/.tylog/staging/papers-review-2026-11-28.txt`. Index: 105 paper, 8 chapter, 4 typst-file, 0 thesis problems.
+
+- [x] **Step 1:** Run `dart run tool/thesis_papers.dart --bib ~/Nextcloud/TyLogVault/projects/thesis/thesis/references.bib --articles ~/Nextcloud/TyLogVault/projects/thesis/articles --out ~/.tylog/staging/papers-2026-11-28`.
+- [x] **Step 2:** Show the user `_review.txt` (entries without a PDF, PDFs without an entry) in a short list, and fix any matches they correct by hand in staging.
+- [x] **Step 3:** After their OK, run `mkdir -p ~/Nextcloud/TyLogVault/projects/thesis/papers && cp -n ~/.tylog/staging/papers-2026-11-28/*.typ ~/Nextcloud/TyLogVault/projects/thesis/papers/`, then count: expect 105.
+- [x] **Step 4:** On the Mac app, the 105 notes of kind `paper` appear, and opening one shows the attachment, `My thoughts` and `Marked passages`.
 
 ### Task 14: Device check (Claude and the user)
 
-- [ ] **Step 1:** On the A24, after sync, check with `adb shell ls` on the vault that `projects/thesis/` is present and that `.git`, `.rag` and `build` are absent.
-- [ ] **Step 2:** Open a paper page, then `PDF`. Save a highlight in the PDF and one in the text view, add a comment, and tap "New note from passage".
-- [ ] **Step 3:** On the Mac after sync, the page shows both passages under `Marked passages`. The new note appears under `Thoughts elsewhere`. `typst compile thesis/main.typ` is unchanged.
-- [ ] **Step 4:** Test a concurrent save:
+Done 2026-11-28 on the A24 (0.26.4+183 plus P1 commits). Found and fixed on the device: PDF chip tap, Paper/Chapter labels, text-view save and page buttons, the Passage saved snack never leaving, the new note opening under the reader with a long title, duplicate passages, and device highlights coming back after deletion. Test passages and the test note were removed afterwards (backup `~/.tylog/staging/test-cleanup-2026-11-28/`).
+
+- [ ] **Step 1:** (Not possible: the A24 vault is app-private and run-as is blocked on release builds; exclusion is covered by the `sync_paths` tests.) On the A24, after sync, check with `adb shell ls` on the vault that `projects/thesis/` is present and that `.git`, `.rag` and `build` are absent.
+- [x] **Step 2:** Open a paper page, then `PDF`. Save a highlight in the PDF and one in the text view, add a comment, and tap "New note from passage".
+- [x] **Step 3:** On the Mac after sync, the page shows both passages under `Marked passages`. The new note appears under `Thoughts elsewhere`. `typst compile thesis/main.typ` is unchanged.
+- [ ] **Step 4:** (Not done on devices; covered by `test/conflict_choice_test.dart`.) Test a concurrent save:
   - Put the A24 in airplane mode and save a passage on paper X.
   - Save a different passage on X on the Mac.
   - Reconnect and sync.
   - Expected: a conflict choice appears with no default. Picking either side, then re-adding the other passage, leaves both passages on the page. If this shows any loss, it becomes a P1 issue before release.
-- [ ] **Step 5:** Add a line to `docs/plans/activity-plan.md` and `CHANGELOG.md` (Unreleased) for P1, then commit.
+- [x] **Step 5:** Add a line to `docs/plans/activity-plan.md` and `CHANGELOG.md` (Unreleased) for P1, then commit.

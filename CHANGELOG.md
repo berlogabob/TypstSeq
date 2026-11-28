@@ -9,9 +9,15 @@ their history is in the commit log and the GitHub release notes.
 
 - Graph: one bar for every map. **Map** picks Territory (the old Voronoi), Topics (Overview), Network (All files), Neighbourhood (Focused) or Timeline. **Colour** shows topic, note kind or origin. **Filters** hide notes by origin (typed, extracted, institutional, imported) or kind, hide suggested links, or show only unlinked notes; the filters also apply to Territory. Edge kinds are still hidden from the legend.
 - Graph: Export SVG keeps the layout, node colours, edge colours and dashes you see.
+- Thesis in the vault: a Typst project folder (`_system/settings/typst-projects.json`) keeps its own files. Chapters are listed as **Chapter**, are never flagged or "fixed", and the editor never adds TyLog code to them. Sync skips `.git`, `.rag` and `build` folders.
+- Paper pages: one page per bibliography entry (kind **Paper**) with the PDF attached, **My thoughts** and **Marked passages**. Notes that link to a paper show above it as **Thoughts elsewhere**.
+- Reader: a highlight is saved as a passage on the paper page, so it syncs, compiles and can be linked. A **Text** view shows a page's text at phone width with page buttons. Highlights kept only on a device move onto the paper page once. **Comment** and **New note from passage** follow each save.
 
 ### Fixed
 
+- Tapping a PDF or file attachment opens it; only audio attachments did.
+- Reader: the Passage saved message leaves on its own instead of covering the page buttons; saving the same words twice keeps one passage; a note made from a passage opens on top with a short title.
+- The `tylog index` LaunchAgent ran an October build and overwrote the app's index every 15 minutes with an older format.
 - A pasted Markdown list with `+` bullets becomes a bulleted list. It stayed plain text and showed as a numbered list.
 - A Markdown table copied from a web page or chat app, with an empty line between rows, now pastes as a table. It stayed as raw `|` text.
 - Link review: a word inside Typst code (such as `#tylog` in an attachment line) is no longer offered as a link.

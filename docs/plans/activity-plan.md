@@ -1204,3 +1204,16 @@ Plan: `docs/plans/2026-11-28-graph-atlas/README.md`. Audit: `docs/audits/2026-11
 - [x] Pasted Markdown `+` bullets are kept as `+`, which Typst renders as a numbered list; convert `+`/`*` bullets to `-`. Fixed by codex luna 2026-11-28 (`+` added to the list-paste markers; regression test)
 - [x] A24 try 2026-11-28: search fields ok, list paste ok, no errors in the app log; phrase notes and exact-name links are not immediate (03:00 sweep / enrich after the day ends), check tomorrow
 
+## Thesis P1 (2026-11-28): papers and highlights in the vault
+
+Design `docs/superpowers/specs/2026-11-28-thesis-in-vault-design.md`, plan `docs/superpowers/plans/2026-11-28-thesis-p1-papers-highlights.md`.
+
+- [x] Thesis folder moved to `projects/thesis/` (backup `~/.tylog/backups/thesis-2026-11-28.tgz`); PDF text identical, git clean, Nextcloud logged a move
+- [x] 105 paper pages, 66 with a PDF; 6 PDFs have no bib entry (giacomini, venkataramanan, savant, bueckle, idehen, winks)
+- [x] Mac + A24 on the P1 build; text-view and PDF-view highlights, comment and new note synced A24 → Mac
+- [ ] P30 still on 0.26.4+183: update it before pressing any fix on thesis chapters there
+- [ ] Long-press in the PDF view greys the whole page on some papers (pdfrx paints the selection over page-sized text boxes); saving still works
+- [ ] Passages show as their id chip in the editor, not their quote
+- [ ] Text view keeps the PDF's hard line breaks
+- [ ] Concurrent saves from two phones not tried on devices (covered by `test/conflict_choice_test.dart`)
+
