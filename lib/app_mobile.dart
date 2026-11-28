@@ -71,6 +71,7 @@ import 'platform_file_actions.dart';
 import 'processing_jobs.dart';
 import 'widgets/processing_screen.dart';
 import 'pdf/pdf_reader_screen.dart';
+import 'pdf/paper_link.dart';
 import 'report.dart';
 import 'retrieval/graph_svg.dart';
 import 'retrieval/hybrid_search.dart';

@@ -1,7 +1,9 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:tylog_core/scanner.dart';
 
 import '../database/tylog_database.dart';
 import 'annotation_reattach.dart';
@@ -21,6 +23,12 @@ class PdfReaderScreen extends StatefulWidget {
     this.initialSourceVersionId,
     this.initialStartOffset,
     this.initialEndOffset,
+    this.passages = const [],
+    this.passageIdStem,
+    this.onSavePassage,
+    this.onCommentPassage,
+    this.onNewNoteFromPassage,
+    this.initialPassage,
   });
   final Uint8List bytes;
   final String path;
@@ -28,6 +36,12 @@ class PdfReaderScreen extends StatefulWidget {
   final String? initialSourceVersionId;
   final int? initialStartOffset;
   final int? initialEndOffset;
+  final List<Passage> passages;
+  final String? passageIdStem;
+  final Future<bool> Function(Passage)? onSavePassage;
+  final Future<bool> Function(String id, String? comment)? onCommentPassage;
+  final void Function(Passage)? onNewNoteFromPassage;
+  final Passage? initialPassage;
 
   @override
   State<PdfReaderScreen> createState() => _PdfReaderScreenState();
@@ -38,6 +52,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   PdfExtraction? _extraction;
   PdfDocument? _document;
   List<AnnotationData> _annotations = [];
+  late List<Passage> _passages;
   bool _preparing = false;
   bool _saving = false;
   bool _hasSelection = false;
@@ -50,13 +65,18 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.database == null) {
+    _passages = List.of(widget.passages);
+    if (widget.database == null && widget.onSavePassage == null) {
       _status = 'Highlights unavailable for this vault.';
     }
   }
 
   Future<void> _prepare(PdfDocument document) async {
-    if (_preparing || _extraction != null || widget.database == null) return;
+    if (_preparing ||
+        _extraction != null ||
+        (widget.database == null && widget.onSavePassage == null)) {
+      return;
+    }
     _document = document;
     _preparing = true;
     try {
@@ -67,15 +87,21 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
         pages.add((await page.loadStructuredText()).fullText);
       }
       if (!mounted) return;
-      final extraction = await persistPdfReaderExtraction(
-        database: widget.database!,
-        path: widget.path,
-        bytes: widget.bytes,
-        pageTexts: pages,
-      );
+      final extraction = widget.database == null
+          ? versionPdfText(
+              sourceVersionId: '',
+              bytes: widget.bytes,
+              pageTexts: pages,
+            )
+          : await persistPdfReaderExtraction(
+              database: widget.database!,
+              path: widget.path,
+              bytes: widget.bytes,
+              pageTexts: pages,
+            );
       if (!mounted) return;
       _extraction = extraction;
-      await _refreshAnnotations();
+      if (widget.database != null) await _refreshAnnotations();
       if (mounted) {
         setState(() {
           _status = extraction.status == PdfExtractionStatus.unsupported
@@ -84,6 +110,22 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
         });
       }
       await _openInitialCitation(extraction);
+      final initialPassage = widget.initialPassage;
+      if (initialPassage != null) {
+        final target = anchorPassage(
+          passage: initialPassage,
+          pages: extraction.pages,
+        );
+        if (target.status == ReattachmentStatus.exact) {
+          await _navigate(target);
+        } else if (mounted) {
+          setState(
+            () => _status = target.status == ReattachmentStatus.ambiguous
+                ? 'This passage appears more than once in the current PDF.'
+                : 'This passage is not present in the current PDF.',
+          );
+        }
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -197,26 +239,50 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           localStart: range.start,
           localEnd: range.end,
         );
-        if (mounted) setState(() => _reassigningAnnotation = null);
+        await _refreshAnnotations();
+        if (mounted) {
+          setState(() => _reassigningAnnotation = null);
+          showSnack(context, 'Highlight reassigned');
+        }
       } else {
-        await widget.database!.transaction(() async {
+        final savePassage = widget.onSavePassage;
+        if (savePassage != null) {
+          final document = _document!;
+          final stem =
+              widget.passageIdStem ??
+              widget.path.split('/').last.replaceFirst(RegExp(r'\.[^.]*$'), '');
           for (final range in ranges) {
-            await savePdfReaderSelection(
-              database: widget.database!,
-              extraction: extraction,
-              page: range.pageNumber - 1,
-              localStart: range.start,
-              localEnd: range.end,
+            final page = range.pageNumber - 1;
+            final pageText =
+                (await document.pages[page].loadStructuredText()).fullText;
+            final passage = passageFromSelection(
+              pageText: pageText,
+              start: range.start,
+              end: range.end,
+              page: page + 1,
+              id: newPassageId(stem, page + 1, Random()),
             );
+            if (!await savePassage(passage)) {
+              throw StateError('Could not save passage');
+            }
+            if (mounted) setState(() => _passages = [..._passages, passage]);
+            _showPassageSaved(passage);
           }
-        });
-      }
-      await _refreshAnnotations();
-      if (mounted) {
-        showSnack(
-          context,
-          reassigning == null ? 'Highlight saved' : 'Highlight reassigned',
-        );
+        } else {
+          await widget.database!.transaction(() async {
+            for (final range in ranges) {
+              await savePdfReaderSelection(
+                database: widget.database!,
+                extraction: extraction,
+                page: range.pageNumber - 1,
+                localStart: range.start,
+                localEnd: range.end,
+              );
+            }
+          });
+          await _refreshAnnotations();
+          if (mounted) showSnack(context, 'Highlight saved');
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -224,6 +290,107 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showPassageSaved(Passage passage) {
+    if (!mounted) return;
+    showSnack(
+      context,
+      'Passage saved',
+      action: SnackBarAction(
+        label: 'Actions',
+        onPressed: () => _passageActions(passage),
+      ),
+    );
+  }
+
+  Future<void> _passageActions(Passage passage) async {
+    final action = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Passage saved'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'comment'),
+            child: const Text('Comment'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'note'),
+            child: const Text('New note from passage'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'note') {
+      widget.onNewNoteFromPassage?.call(passage);
+    } else if (action == 'comment') {
+      await _editPassageComment(passage);
+    }
+  }
+
+  Future<void> _editPassageComment(Passage passage) async {
+    final saveComment = widget.onCommentPassage;
+    if (saveComment == null) return;
+    final controller = TextEditingController(text: passage.comment ?? '');
+    final comment = await showDialog<String?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Comment on passage'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 4,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: const Text('Remove'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || comment == null) return;
+    final saved = await saveComment(
+      passage.id,
+      comment.isEmpty ? null : comment,
+    );
+    if (!mounted) return;
+    if (saved) {
+      setState(() {
+        _passages = [
+          for (final item in _passages)
+            if (item.id == passage.id)
+              Passage(
+                id: item.id,
+                page: item.page,
+                quote: item.quote,
+                prefix: item.prefix,
+                suffix: item.suffix,
+                comment: comment.isEmpty ? null : comment,
+              )
+            else
+              item,
+        ];
+      });
+      showSnack(context, 'Comment saved');
+    } else {
+      showSnack(context, 'Could not save comment.');
     }
   }
 
@@ -330,41 +497,106 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
         child: Column(
           children: [
             const ListTile(title: Text('Highlights')),
-            if (_annotations.isEmpty)
+            if (_annotations.isEmpty && _passages.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(kSpace16),
                 child: Text('Select text, then choose Save highlight.'),
               ),
             Expanded(
-              child: ListView.builder(
-                itemCount: _annotations.length,
-                itemBuilder: (context, index) {
-                  final annotation = _annotations[index];
-                  final target = _target(annotation);
-                  final exact = target.status == ReattachmentStatus.exact;
-                  return ListTile(
-                    title: Text(
-                      annotation.quote,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+              child: ListView(
+                children: [
+                  if (_passages.isNotEmpty)
+                    const ListTile(title: Text('Paper passages')),
+                  for (final passage in _passages)
+                    Builder(
+                      builder: (context) {
+                        final target = anchorPassage(
+                          passage: passage,
+                          pages: _extraction?.pages ?? const [],
+                        );
+                        return ListTile(
+                          title: Text(
+                            passage.quote,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            target.status == ReattachmentStatus.exact
+                                ? 'Page ${target.page! + 1}${passage.comment == null ? '' : ' · ${passage.comment}'}'
+                                : target.status == ReattachmentStatus.ambiguous
+                                ? 'Needs review: quote appears more than once'
+                                : 'Needs review: quote not found',
+                          ),
+                          onTap: () {
+                            Navigator.pop(context);
+                            if (target.status == ReattachmentStatus.exact) {
+                              _navigate(target);
+                            } else {
+                              showSnack(
+                                context,
+                                target.status == ReattachmentStatus.ambiguous
+                                    ? 'This passage appears more than once in the PDF.'
+                                    : 'This passage is not present in the PDF.',
+                              );
+                            }
+                          },
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'comment') {
+                                _editPassageComment(passage);
+                              }
+                              if (value == 'note') {
+                                widget.onNewNoteFromPassage?.call(passage);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              if (widget.onCommentPassage != null)
+                                const PopupMenuItem(
+                                  value: 'comment',
+                                  child: Text('Comment'),
+                                ),
+                              if (widget.onNewNoteFromPassage != null)
+                                const PopupMenuItem(
+                                  value: 'note',
+                                  child: Text('New note from passage'),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                    subtitle: Text(
-                      exact
-                          ? 'Page ${target.page! + 1}'
-                          : target.status == ReattachmentStatus.ambiguous
-                          ? 'Needs review: quote appears more than once'
-                          : 'Needs review: quote not found',
+                  if (_annotations.isNotEmpty)
+                    const ListTile(title: Text('Device highlights')),
+                  for (final annotation in _annotations)
+                    Builder(
+                      builder: (context) {
+                        final target = _target(annotation);
+                        final exact = target.status == ReattachmentStatus.exact;
+                        return ListTile(
+                          title: Text(
+                            annotation.quote,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            exact
+                                ? 'Page ${target.page! + 1}'
+                                : target.status == ReattachmentStatus.ambiguous
+                                ? 'Needs review: quote appears more than once'
+                                : 'Needs review: quote not found',
+                          ),
+                          onTap: () {
+                            Navigator.pop(context);
+                            if (exact) {
+                              _navigate(target);
+                            } else {
+                              _review(annotation, target);
+                            }
+                          },
+                        );
+                      },
                     ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      if (exact) {
-                        _navigate(target);
-                      } else {
-                        _review(annotation, target);
-                      }
-                    },
-                  );
-                },
+                ],
               ),
             ),
           ],

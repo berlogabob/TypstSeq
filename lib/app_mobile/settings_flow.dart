@@ -371,7 +371,7 @@ extension _SettingsFlow on _HomeScreenState {
     );
   }
 
-  Future<void> _openAttachment(String path) async {
+  Future<void> _openAttachment(String path, {Passage? initialPassage}) async {
     final v = vault;
     if (v == null || !isSafeVaultPath(path)) return;
     try {
@@ -381,10 +381,125 @@ extension _SettingsFlow on _HomeScreenState {
         final bytes = await v.storage.readBytes(path);
         final db = entry == null ? null : await _databaseForVault(entry);
         if (!mounted || vault != v) return;
+        var paperPages = paperPagesForPdf(
+          index ?? const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+          path,
+        );
+        NoteRef? paper;
+        if (paperPages.isEmpty) {
+          final create = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Create a paper page for this PDF?'),
+              content: Text(
+                path.split('/').last.replaceFirst(RegExp(r'\.[^.]*$'), ''),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Create'),
+                ),
+              ],
+            ),
+          );
+          if (!mounted || create != true || vault != v) return;
+          final title = path
+              .split('/')
+              .last
+              .replaceFirst(RegExp(r'\.[^.]*$'), '');
+          final paperPath = await workspace.createPage(title, kind: 'paper');
+          final attached = await workspace.mutateNote(
+            paperPath,
+            (source) =>
+                '${source.trimRight()}\n\n#tylog.attachment(${typstString('/$path')}, kind: "file")[PDF]\n',
+          );
+          if (!attached) {
+            throw StateError('Could not attach PDF to its paper page');
+          }
+          final source = await v.storage.readText(paperPath);
+          paper = scanNote(paperPath, source);
+        } else if (paperPages.length == 1) {
+          paper = paperPages.single;
+        } else {
+          paper = await showDialog<NoteRef>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Choose a paper page'),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final candidate in paperPages)
+                      ListTile(
+                        title: Text(candidate.title),
+                        onTap: () => Navigator.pop(context, candidate),
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+              ],
+            ),
+          );
+          if (!mounted || paper == null || vault != v) return;
+          final primaryPath = path.replaceFirst(RegExp(r'^/+'), '');
+          if (!await workspace.mutateNote(
+            paper.path,
+            (source) => replaceNoteProperty(source, 'pdf-primary', primaryPath),
+          )) {
+            throw StateError('Could not choose the primary paper page');
+          }
+        }
+        final selectedPaper = paper;
+        final paperSource = await v.storage.readText(selectedPaper.path);
+        final passages = parsePassages(paperSource);
+        Future<void> createNoteFromPassage(Passage passage) async {
+          final title = 'Passage: ${selectedPaper.title} ${passage.id}';
+          final notePath = await workspace.createPage(title);
+          final ref =
+              '#tylog.ref-note(${typstString(selectedPaper.id)})[${escapeMarkup(selectedPaper.title)}, p. ${passage.page}]';
+          final body = '$ref\n\n#quote[${escapeMarkup(passage.quote)}]';
+          await workspace.mutateNote(
+            notePath,
+            (source) => '${source.trimRight()}\n\n$body\n',
+          );
+          if (mounted) await _openPath(notePath);
+        }
+
+        if (!mounted) return;
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
-            builder: (_) =>
-                PdfReaderScreen(bytes: bytes, path: path, database: db),
+            builder: (_) => PdfReaderScreen(
+              bytes: bytes,
+              path: path,
+              database: db,
+              passages: passages,
+              passageIdStem:
+                  selectedPaper.properties['citekey'] as String? ??
+                  selectedPaper.path
+                      .split('/')
+                      .last
+                      .replaceFirst(RegExp(r'\.typ$'), ''),
+              initialPassage: initialPassage,
+              onSavePassage: (passage) => workspace.mutateNote(
+                selectedPaper.path,
+                (source) => appendPassage(source, passage),
+              ),
+              onCommentPassage: (id, comment) => workspace.mutateNote(
+                selectedPaper.path,
+                (source) => setPassageComment(source, id, comment),
+              ),
+              onNewNoteFromPassage: (passage) => createNoteFromPassage(passage),
+            ),
           ),
         );
       } else if (isAudioPath(path)) {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/nextcloud_sync.dart';
 import 'package:tylog/nextcloud_sync/conflict_choice.dart';
+import 'package:tylog_core/scanner.dart';
 
 /// The real record that motivated this: on the A24 at 02:47,
 /// `daily/2026-08-21.typ` was local 184 bytes against remote 221 — the remote
@@ -12,6 +13,29 @@ import 'package:tylog/nextcloud_sync/conflict_choice.dart';
 void main() {
   const base = '#import "/_system/tylog.typ" as tylog\n\n= 2026-08-21\n';
   const extended = '$base\ntoday we will play concert with Flor\n';
+
+  group('passages appended on two devices', () {
+    const paper = '$base\n= Marked passages';
+    const p1 = Passage(id: 'p1', page: 1, quote: 'first quote');
+    const p2 = Passage(id: 'p2', page: 2, quote: 'second quote');
+
+    test('independent passage appends require an explicit choice', () {
+      final local = appendPassage(paper, p1);
+      final remote = appendPassage(paper, p2);
+      final shape = conflictShape(local: local, remote: remote);
+      expect(shape, ConflictShape.diverged);
+      expect(defaultResolution(shape), isNull);
+    });
+
+    test('a passage already present on remote is a safe local superset', () {
+      final remote = appendPassage(paper, p2);
+      final local = appendPassage(remote, p1);
+      expect(
+        conflictShape(local: local, remote: remote),
+        ConflictShape.localSuperset,
+      );
+    });
+  });
 
   group('conflictShape', () {
     test('identical bytes', () {

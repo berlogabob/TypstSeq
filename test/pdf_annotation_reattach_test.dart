@@ -1,8 +1,91 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/pdf/annotation_reattach.dart';
 import 'package:tylog/pdf/pdf_extraction.dart';
+import 'package:tylog_core/scanner.dart';
 
 void main() {
+  group('anchorPassage', () {
+    const passage = Passage(id: 'p', page: 2, quote: 'quote');
+
+    test('finds a quote on its declared page', () {
+      final result = anchorPassage(
+        passage: passage,
+        pages: const [
+          PdfTextPage(page: 0, text: 'else', start: 0, end: 4),
+          PdfTextPage(page: 1, text: 'a quote here', start: 5, end: 17),
+        ],
+      );
+      expect(result.status, ReattachmentStatus.exact);
+      expect(result.page, 1);
+    });
+
+    test('finds a quote elsewhere when its declared page is wrong', () {
+      final result = anchorPassage(
+        passage: const Passage(id: 'p', page: 1, quote: 'quote'),
+        pages: const [
+          PdfTextPage(page: 0, text: 'none', start: 0, end: 4),
+          PdfTextPage(page: 1, text: 'a quote here', start: 5, end: 17),
+        ],
+      );
+      expect(result.status, ReattachmentStatus.exact);
+      expect(result.page, 1);
+    });
+
+    test('uses matching surrounding text to disambiguate pages', () {
+      final result = anchorPassage(
+        passage: const Passage(
+          id: 'p',
+          page: 1,
+          quote: 'quote',
+          prefix: 'right ',
+          suffix: ' end',
+        ),
+        pages: const [
+          PdfTextPage(page: 0, text: 'wrong quote end', start: 0, end: 15),
+          PdfTextPage(page: 1, text: 'right quote end', start: 16, end: 31),
+        ],
+      );
+      expect(result.status, ReattachmentStatus.exact);
+      expect(result.page, 1);
+    });
+
+    test('keeps identical context ambiguous', () {
+      final result = anchorPassage(
+        passage: const Passage(
+          id: 'p',
+          page: 1,
+          quote: 'quote',
+          prefix: 'right ',
+          suffix: ' end',
+        ),
+        pages: const [
+          PdfTextPage(page: 0, text: 'right quote end', start: 0, end: 15),
+          PdfTextPage(page: 1, text: 'right quote end', start: 16, end: 31),
+        ],
+      );
+      expect(result.status, ReattachmentStatus.ambiguous);
+    });
+
+    test('reports missing quote', () {
+      final result = anchorPassage(
+        passage: passage,
+        pages: const [PdfTextPage(page: 0, text: 'none', start: 0, end: 4)],
+      );
+      expect(result.status, ReattachmentStatus.missing);
+    });
+
+    test('preserves a line-end hyphen in the matched quote', () {
+      final result = anchorPassage(
+        passage: const Passage(id: 'p', page: 1, quote: 'limited-\ncapacity'),
+        pages: const [
+          PdfTextPage(page: 0, text: 'limited-\ncapacity', start: 0, end: 17),
+        ],
+      );
+      expect(result.status, ReattachmentStatus.exact);
+      expect(result.page, 0);
+    });
+  });
+
   test('reattaches a moved quote to its page and offsets', () {
     final result = reattachAnnotation(
       quote: 'quote',

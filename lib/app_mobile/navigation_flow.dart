@@ -82,6 +82,23 @@ extension _NavigationFlow on _HomeScreenState {
     String? protectedId,
   }) async {
     source = source.trim();
+    if (source.startsWith('#tylog.passage')) {
+      final passage = parsePassages(source).firstOrNull;
+      final paper = _currentNoteRef();
+      if (passage == null || paper == null || paper.kind != 'paper') return;
+      final primary = paper.properties['pdf-primary'];
+      final pdfPath =
+          (primary is String && primary.toLowerCase().endsWith('.pdf')
+                  ? primary
+                  : paper.fileRefs
+                        .where((path) => path.toLowerCase().endsWith('.pdf'))
+                        .firstOrNull)
+              ?.replaceFirst(RegExp(r'^/+'), '');
+      if (pdfPath != null) {
+        await _openAttachment(pdfPath, initialPassage: passage);
+      }
+      return;
+    }
     final audio = RegExp(
       r'^#tylog\.attachment\("((?:\\.|[^"])*)",\s*kind:\s*"audio"',
     ).firstMatch(source);
