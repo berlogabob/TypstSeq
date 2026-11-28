@@ -1,3 +1,4 @@
+import 'package:tylog/controlled_editor.dart' show unescapeTypstString;
 import 'package:tylog_core/models.dart';
 
 /// Paper pages whose file references point at [pdfPath].
@@ -19,4 +20,14 @@ List<NoteRef> paperPagesForPdf(VaultIndex index, String pdfPath) {
       })
       .toList(growable: false);
   return primary.isEmpty ? matches : primary;
+}
+
+/// The vault path a tap on a `file` or `audio` attachment chip opens; null
+/// for any other source (images render inline and keep their block editor).
+String? tappedAttachmentPath(String source) {
+  final match = RegExp(
+    r'^#tylog\.attachment\("((?:\\.|[^"])*)",\s*kind:\s*"(?:audio|file)"',
+  ).firstMatch(source.trim());
+  if (match == null) return null;
+  return unescapeTypstString(match[1]!).replaceFirst(RegExp(r'^/+'), '');
 }

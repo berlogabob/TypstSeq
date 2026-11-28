@@ -99,13 +99,9 @@ extension _NavigationFlow on _HomeScreenState {
       }
       return;
     }
-    final audio = RegExp(
-      r'^#tylog\.attachment\("((?:\\.|[^"])*)",\s*kind:\s*"audio"',
-    ).firstMatch(source);
-    if (audio != null) {
-      await _openAttachment(
-        unescapeTypstString(audio[1]!).replaceFirst(RegExp(r'^/+'), ''),
-      );
+    final attachment = tappedAttachmentPath(source);
+    if (attachment != null) {
+      await _openAttachment(attachment);
       return;
     }
     final match = RegExp(

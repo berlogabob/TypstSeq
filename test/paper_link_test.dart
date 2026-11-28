@@ -86,4 +86,32 @@ void main() {
       ['plain'],
     );
   });
+
+  test('tapping a file or audio attachment opens its vault path', () {
+    expect(
+      tappedAttachmentPath(
+        '#tylog.attachment("/projects/thesis/articles/a.pdf", kind: "file")[PDF]',
+      ),
+      'projects/thesis/articles/a.pdf',
+    );
+    expect(
+      tappedAttachmentPath(
+        '#tylog.attachment("/assets/song.m4a", kind: "audio")[Song]',
+      ),
+      'assets/song.m4a',
+    );
+    expect(
+      tappedAttachmentPath(
+        r'#tylog.attachment("/a/q\"x.pdf", kind: "file")[PDF]',
+      ),
+      'a/q"x.pdf',
+    );
+    expect(
+      tappedAttachmentPath(
+        '#tylog.attachment("/assets/p.png", kind: "image")[P]',
+      ),
+      isNull,
+    );
+    expect(tappedAttachmentPath('#tylog.ref-note("x")[X]'), isNull);
+  });
 }
