@@ -1248,7 +1248,7 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 
 Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
 
-- [ ] T1 `draft` in the thesis template (fixture + real vault after backup; CLI PDF text unchanged)
+- [x] T1 `draft` in the thesis template: fixture `test/fixtures/typst_project/`; appended to the real `template.typ` (backup `~/.tylog/backups/2026-11-28-before-p3-draft/`, thesis repo change left uncommitted for the user); CLI PDF text identical in draft and final builds
 - [ ] T2 Project compile + Build PDF (Draft/Final → `outputs/thesis/`)
 - [ ] T3 Chapter preview with the project template and citations
 - [ ] T4 Draft notes in the editor (chip, Draft sheet, Add to note → Draft note)

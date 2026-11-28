@@ -1,0 +1,3 @@
+= Method
+
+Second chapter text.

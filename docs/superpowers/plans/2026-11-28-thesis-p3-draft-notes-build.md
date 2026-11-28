@@ -35,9 +35,9 @@
 - Modify (real vault, after backup): `~/Nextcloud/TyLogVault/projects/thesis/thesis/template.typ`
 - Create: `test/fixtures/typst_project/` (`main.typ`, `template.typ`, `chapters/01-intro.typ`, `references.bib`) used by Tasks 2-3
 
-- [ ] Fixture template defines `#let draft(body) = if sys.inputs.at("final", default: "false") != "true" { block(fill: luma(245), stroke: (left: 2pt + orange), inset: 6pt, width: 100%, text(size: 0.9em)[*Draft:* #body]) }`; fixture chapter has `#draft[#lorem(900)]` and `@hitch2005`.
-- [ ] CLI check: fixture compiles with and without `--input final=true`; final has fewer pages.
-- [ ] Back up the real `template.typ`, append the same `draft`, compile `thesis/main.typ` before/after, `pdftotext` diff empty.
+- [x] Fixture template defines `#let draft(body) = if sys.inputs.at("final", default: "false") != "true" { block(fill: luma(245), stroke: (left: 2pt + orange), inset: 6pt, width: 100%, text(size: 0.9em)[*Draft:* #body]) }`; fixture chapter has `#draft[#lorem(900)]` and `@hitch2005`.
+- [x] CLI check: fixture compiles with and without `--input final=true`; final has fewer pages.
+- [x] Back up the real `template.typ`, append the same `draft`, compile `thesis/main.typ` before/after, `pdftotext` diff empty.
 
 ### Task 2: Project compile + Build PDF
 
