@@ -43,13 +43,28 @@ String? matchPdf(HayagrivaEntry entry, List<String> pdfNames) {
   return top.length == 1 ? top.single : null;
 }
 
+// Each string pairs a base letter with its accented form: "aá" maps a -> á.
+const _bibAccents = {
+  "'": 'aáeéiíoóuúyýcćnńsśzźAÁEÉIÍOÓUÚYÝCĆNŃSŚZŹ',
+  '`': 'aàeèiìoòuùAÀEÈIÌOÒUÙ',
+  '^': 'aâeêiîoôuûAÂEÊIÎOÔUÛ',
+  '"': 'aäeëiïoöuüyÿAÄEËIÏOÖUÜ',
+  '~': 'aãnñoõAÃNÑOÕ',
+  'c': 'cçCÇ',
+};
+
 String cleanBibText(String raw) => raw
-    .replaceAll(r"\'e", 'é')
-    .replaceAll(r'\`e', 'è')
-    .replaceAll(r'\^e', 'ê')
-    .replaceAll(r'\"o', 'ö')
-    .replaceAll(r'\~n', 'ñ')
-    .replaceAll(r'\c{c}', 'ç')
+    .replaceAllMapped(
+      RegExp(r"""\\(['`^"~]|c(?=[\s{cC]))\s*\{?\\?([A-Za-z])\}?"""),
+      (match) {
+        final pairs = _bibAccents[match[1]]!;
+        for (var i = 0; i + 1 < pairs.length; i += 2) {
+          if (pairs[i] == match[2]) return pairs[i + 1];
+        }
+        return match[2]!;
+      },
+    )
+    .replaceAll(r'\&', '&')
     .replaceAll('{', '')
     .replaceAll('}', '')
     .replaceAll(RegExp(r'\s+'), ' ')
@@ -64,7 +79,7 @@ String paperPageSource(
     'citekey': entry.key,
     if (entry.doi != null) 'doi': entry.doi,
     if (entry.year != null) 'year': entry.year,
-    if (entry.authors != null) 'authors': entry.authors,
+    if (entry.authors != null) 'authors': cleanBibText(entry.authors!),
   };
   final header = serializeNoteHeader(
     NoteMetadataDraft(

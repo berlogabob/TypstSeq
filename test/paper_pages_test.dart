@@ -49,6 +49,13 @@ void main() {
 
   test('cleans BibTeX braces and common LaTeX accents', () {
     expect(cleanBibText(r"{GPS} in {\'e}vora"), 'GPS in évora');
+    expect(cleanBibText(r"Louveaux, J\'er\^ome"), 'Louveaux, Jérôme');
+    expect(cleanBibText(r'Santos, Jo\~ao A.'), 'Santos, João A.');
+    expect(cleanBibText(r'K{\"a}sting'), 'Kästing');
+    expect(cleanBibText(r'Rela\c{c}\~ao'), 'Relação');
+    expect(cleanBibText(r'Fran\cca'), 'França'); // braces already stripped
+    expect(cleanBibText(r"Mart{\'{\i}}nez"), 'Martínez');
+    expect(cleanBibText(r'Taylor \& Francis'), 'Taylor & Francis');
   });
 
   test('paper page compiles and scans as a paper with its citekey', () async {
