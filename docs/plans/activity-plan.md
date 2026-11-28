@@ -1212,8 +1212,14 @@ Design `docs/superpowers/specs/2026-11-28-thesis-in-vault-design.md`, plan `docs
 - [x] 105 paper pages, 66 with a PDF; 6 PDFs have no bib entry (giacomini, venkataramanan, savant, bueckle, idehen, winks)
 - [x] Mac + A24 on the P1 build; text-view and PDF-view highlights, comment and new note synced A24 → Mac
 - [ ] P30 still on 0.26.4+183: update it before pressing any fix on thesis chapters there
-- [ ] Long-press in the PDF view greys the whole page on some papers (pdfrx paints the selection over page-sized text boxes); saving still works
-- [ ] Passages show as their id chip in the editor, not their quote
-- [ ] Text view keeps the PDF's hard line breaks
+- [x] Long-press greyed the viewer: pdfrx's flutter/material menu found no localizations under material_ui and release builds painted the error box; the reader builds its own Copy / Select all menu (0e9d31b8, checked on the A24)
+- [x] Passage chips show `p. N: “quote”` (0aeca72e)
+- [x] Text view joins wrapped lines into paragraphs (0aeca72e, checked on the A24)
 - [ ] Concurrent saves from two phones not tried on devices (covered by `test/conflict_choice_test.dart`)
 
+## Daily format check (2026-11-28)
+
+- [x] `vault-health` checks daily pages for Markdown/Logseq leftovers (tables, tasks, `#` headings, `*` and imported `+` bullets, Markdown links/bold/`<br>`, `[[wiki]]` links, dead links with one matching page, URLs glued to a call); each finding carries a line fix that is skipped if the lines changed (5d2c6a17)
+- [x] Incoming → Vault health groups findings per page with **Fix N** (before/after dialog); a day page with findings shows **N formatting fixes**; checked on the A24 (2026-01-31: 19 fixes)
+- [x] Real vault: 326 findings on 44 pages (plus-bullet 248, task 41, table 35, dead link 1, glued link 1); every fix compiles and nothing is flagged again after fixing
+- [ ] No LLM step: every known mistake has a scripted fix; a model fallback for compile errors without one is possible later

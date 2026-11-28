@@ -11,11 +11,13 @@ their history is in the commit log and the GitHub release notes.
 - Graph: Export SVG keeps the layout, node colours, edge colours and dashes you see.
 - Thesis in the vault: a Typst project folder (`_system/settings/typst-projects.json`) keeps its own files. Chapters are listed as **Chapter**, are never flagged or "fixed", and the editor never adds TyLog code to them. Sync skips `.git`, `.rag` and `build` folders.
 - Paper pages: one page per bibliography entry (kind **Paper**) with the PDF attached, **My thoughts** and **Marked passages**. Notes that link to a paper show above it as **Thoughts elsewhere**.
+- Daily pages: the nightly vault check finds Markdown and Logseq leftovers (tables, `DONE`/`TODO` and `- [ ]` tasks, `#` headings, `*` bullets, Markdown links and bold, `[[links]]`, dead links that match one page, a link glued to the next item). **Incoming → Vault health** and the day page show each fix before and after; **Fix all** changes only those lines.
 - Reader: a highlight is saved as a passage on the paper page, so it syncs, compiles and can be linked. A **Text** view shows a page's text at phone width with page buttons. Highlights kept only on a device move onto the paper page once. **Comment** and **New note from passage** follow each save.
 
 ### Fixed
 
 - Tapping a PDF or file attachment opens it; only audio attachments did.
+- Reader: a long-press in a PDF shows Copy and Select all; on phones it greyed the whole page. Passages in a note show their page and quote instead of an id, and the Text view reads as paragraphs instead of the PDF's broken lines.
 - Reader: the Passage saved message leaves on its own instead of covering the page buttons; saving the same words twice keeps one passage; a note made from a passage opens on top with a short title.
 - The `tylog index` LaunchAgent ran an October build and overwrote the app's index every 15 minutes with an older format.
 - A pasted Markdown list with `+` bullets becomes a bulleted list. It stayed plain text and showed as a numbered list.
