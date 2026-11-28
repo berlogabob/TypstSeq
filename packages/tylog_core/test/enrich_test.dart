@@ -232,6 +232,24 @@ void main() {
     expect(result.decisions, isEmpty);
   });
 
+  test('a mention inside a Typst call is not offered for review', () {
+    final app = entity('tylog', 'TyLog', kind: 'note');
+    final note = day('2026-11-22');
+    final index = indexOf([app, note]);
+    const line =
+        '14:57 #tylog.attachment("/assets/4_5.ogg", kind: "audio")[4\\_5.ogg]';
+    for (final surface in ['#tylog', 'tylog']) {
+      final result = resolveEnrichDay(
+        mentionsOf([EnrichMention(surface: surface, type: 'project', line: 1)]),
+        note,
+        EnrichMemory.build(index),
+        index,
+        line,
+      );
+      expect(result.decisions, isEmpty, reason: surface);
+    }
+  });
+
   test('Angelas matches Angela through the existing Latin suffix rule', () {
     final memory = EnrichMemory.build(indexOf([entity('angela', 'Angela')]));
     final decision = resolveMentions(

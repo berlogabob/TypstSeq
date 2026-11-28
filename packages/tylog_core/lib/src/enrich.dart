@@ -951,8 +951,7 @@ EnrichDayResolution resolveEnrichDay(
             mention.line <= lines.length &&
             // Drop only a surface that sits inside a longer word ("Андрей"
             // in "Андрейб"); one absent from the line stays as before.
-            (enrichSurfaceIndex(lines[mention.line - 1], mention.surface) >=
-                    0 ||
+            (_linkableIndex(lines[mention.line - 1], mention.surface) >= 0 ||
                 !lines[mention.line - 1].toLowerCase().contains(
                   mention.surface.toLowerCase(),
                 )))
@@ -1063,6 +1062,29 @@ String selfHealAutoEntities(String source) {
   return tags.isEmpty ? cleaned : updateNoteTags(cleaned, add: tags);
 }
 
+/// First occurrence of [surface] that may become a link, or -1. Also gates
+/// the review list: an offer that cannot be linked must not be shown.
+int _linkableIndex(String line, String surface) {
+  if (RegExp(r'[\[\]#\\]').hasMatch(surface)) return -1;
+  // A whole word outside URLs, paths and handles: "hermesagent" inside
+  // reddit.com/r/hermesagent/... must stay text (a link there breaks the
+  // URL and the note stops compiling).
+  for (var from = 0; ;) {
+    final hit = enrichSurfaceIndex(line, surface, from);
+    if (hit < 0) return -1;
+    final end = hit + surface.length;
+    final start = line.lastIndexOf(RegExp(r'\s'), hit) + 1;
+    final stop = line.indexOf(RegExp(r'\s'), end);
+    final token = line.substring(start, stop < 0 ? line.length : stop);
+    // A token starting with `#` is Typst code (`#tylog.task(`): a link there
+    // breaks the call and the whole note stops compiling.
+    if (!token.startsWith('#') && !RegExp(r'[/@]|://|www\.').hasMatch(token)) {
+      return hit;
+    }
+    from = hit + 1;
+  }
+}
+
 /// Turns the first plain occurrence of [mention] on its line into a link.
 /// Returns [source] unchanged when the line no longer holds the surface
 /// outside markup: the user's text wins over our line numbers.
@@ -1071,30 +1093,11 @@ String linkMentionInline(String source, EnrichMention mention, NoteRef target) {
   final i = mention.line - 1;
   if (i < 0 || i >= lines.length) return source;
   final line = lines[i];
-  // A whole word outside URLs, paths and handles: "hermesagent" inside
-  // reddit.com/r/hermesagent/... must stay text (a link there breaks the
-  // URL and the note stops compiling).
-  int at = -1;
-  for (var from = 0; ;) {
-    final hit = enrichSurfaceIndex(line, mention.surface, from);
-    if (hit < 0) break;
-    final end = hit + mention.surface.length;
-    final start = line.lastIndexOf(RegExp(r'\s'), hit) + 1;
-    final stop = line.indexOf(RegExp(r'\s'), end);
-    final token = line.substring(start, stop < 0 ? line.length : stop);
-    // A token starting with `#` is Typst code (`#tylog.task(`): a link there
-    // breaks the call and the whole note stops compiling.
-    if (!token.startsWith('#') && !RegExp(r'[/@]|://|www\.').hasMatch(token)) {
-      at = hit;
-      break;
-    }
-    from = hit + 1;
-  }
+  final at = _linkableIndex(line, mention.surface);
   if (at < 0) return source;
   if (line.trimLeft().startsWith('//') ||
       line.substring(0, at).contains('`') ||
-      lines.take(i).join('\n').split('```').length.isEven ||
-      RegExp(r'[\[\]#\\]').hasMatch(mention.surface)) {
+      lines.take(i).join('\n').split('```').length.isEven) {
     return source;
   }
   // Already inside a call or its content? Leave it.
