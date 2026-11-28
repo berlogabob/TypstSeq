@@ -989,7 +989,7 @@ Convention (unit numbers): write "Quest 3 unit 1", "yellow Quest" or just "Quest
 - [x] W35.3 people stored as plain notes (read-only, no vault writes): 271 name-shaped kind=note titles after stoplist, 31 listed in scratchpad people-candidates.md: high 13 (e.g. Перевозчиков Михаил, Наташа Тихонова, Юрий Ремезов, Андрей Тихонов, Василий, Бер), medium 1 (Флор), low 17 (Cyrillic First Last with no context hit). Heuristic is contexts "с/от/позвонил/встретил/with/called/met/com" before the link label; companies (Oerlikon, Ruwac, Rauva, Trumpf) and topics were stoplisted; Latin low candidates dropped as topic noise. Duplicate pairs to merge: Перевозчиков Михаил / Михаил Перевозчиков, Васильченко Анастасия Альбертовна / Анастасия Васильченко, Дьяков Андрей Викторович / Andrey Dyakov, Ремизов Юрий / Юрий Ремезов (spelling differs).
 - [x] W35.7 full suite with json reporter (2026-11-13, tree after W35.5/6): 2238 passed, 10 skipped, 1 failed, and the failure was NOT a flake: test/design_tokens_test.dart (raw `18.0`/`18` literals in the editor contentPadding became visible to its `[^)]*\)` regex after W35.5 restructured the expression) - replaced with kEditorInset. The 8 earlier local failures (extensions_page x4 + 4 unnamed) did not reproduce in this run on an idle machine, so no timing fix was made without a failing test; if they return, capture with --file-reporter json:.codex-runs/full.json. Gotcha: real file IO in testWidgets needs LiveTestWidgetsFlutterBinding.
 - [x] W35.8 Reddit extraction via public JSON (pipeline ef07ec1): fetch_reddit_post_article reads <post>.json (browser UA), title/selftext/author/subreddit/link + top-level comments (15 / 12000 chars cap); 403/429 raise FetchError blocked with http_status (reader fallback first); other JSON failures fall to old.reddit scrape. Offline tests only (tests/test_reddit_json.py). Real read-only fetch from this Mac (one GET, vault untouched): HTTP 403 (190 KB block page) - the endpoint does NOT answer without login from this IP, so reddit jobs will now report reason blocked + http_status 403 unless the r.jina.ai reader fallback succeeds. See W35.11.
-- [ ] W35.11 Reddit from this IP is blocked (403 on .json). Options: OAuth app-only token (needs a client id/secret from the user), a different egress (Studio), or accept blocked. Decide before retrying the 12 reddit jobs.
+- [x] W35.11 Reddit from this IP is blocked (403 on .json). Options: OAuth app-only token (needs a client id/secret from the user), a different egress (Studio), or accept blocked. Decide before retrying the 12 reddit jobs. Decided 2026-11-28: skip Reddit (the Studio is blocked too, 403); links stay marked blocked.
 - [x] W35.9 pipeline repo: junk_urls.jsonl is machine-written state like failures.jsonl (gitignored, not tracked); .gitignore updated and pushed with W35.6/W35.8 commits.
 
 ## Wave 36 (2026-11-17): lab storage, alone and with TyLog, wired into the thesis
@@ -1113,7 +1113,7 @@ The idea bank looked empty: on 2026-10-21 the old project (`huqecytswaswkswofrqd
 - [x] W39.0 (Claude) recover the ideas: paused unidcom-iade (2-free-project limit), restored the old project, exported every table (Mac `~/openlabtwin-old-project-export/`, node `~/openlabtwin-backups/old-project-huqecytswaswkswofrqd/`), paused it again, restored unidcom-iade. Imported 51 ideas (ids 21–70 + 92, old ids and status tokens kept) and 178 skill phrases into live; bank 52 (51 approved, 1 new). Audit logs of both projects: no real idea ever deleted (6 dev test ideas deleted 2026-09-24)
 - [x] W39.1 (Sonnet agent; codex quota out until 11-26, Studio offline) office bar Bookings | Storage | Ideas | TV | More (Video wall, Consultation hours, Sign out); counts on the Ideas filter buttons; `backup.py` adds ideas, idea_skills, idea_matches, tv_media, tv_slides, wall_slides, wall_state (SKIP heartbeats) + drift-guard test. Diff read; 18 script tests, analyze 0, 77 office tests (openlabtwin fe29eca)
 - [ ] W39.2 (user) phone try; after a yes, merge `w39` into `main` (deploys). Merged 3b12b5a and pushed 2026-11-23 (user: "yes, merge"); deploy-pages failed twice on GitHub's artifact error (also 11-21 20:00, 11-23 00:00), fresh dispatch run 45154380216 deployed 10:19 UTC; phone try pending
-- [ ] W39.3 (user) approve Angela's "World Conquest Bot" (still new; no approval was ever saved)
+- [x] W39.3 (user) approve Angela's "World Conquest Bot": approved 2026-11-28 (idea 92)
 - [x] W39.4 (user → Claude) Studio back on; fix the idea AI key on the node (401 before Studio went offline); rerun so Nathan's idea gets an AI title and shows on the TV. Node AI_KEY replaced with the Mac's working Studio key (.env.bak-20261123); --check ok; run: idea 1 titled, approved 51, matches 17; TV 51 ideas
 
 ### Handoff (2026-11-23, session end)
@@ -1144,7 +1144,7 @@ Plan: `~/.claude/plans/https-protege-stanford-edu-sup-foamy-finch-of-ed521f32-10
 - [ ] (user) Verify gold drafts in `~/.tylog/gold` (62 flagged rows); judge `gliner/spans-to-judge.csv`
 - [ ] (user) Outlook people export -> `tylog import-contacts`
 - [ ] (user) Confirm agriculture classes; hand-over thresholds (200 decisions / 20 entities)
-- [ ] 22 duplicate pairs left (3 refused by guards, 19 need a per-pair decision)
+- [x] 22 duplicate pairs reviewed with the user 2026-11-28: e-mail personal/work merged (backup `~/.tylog/backups/vault-pre-merge-2026-11-28.tgz`); 11 kept apart; the rest moved to Wave 43
 - [ ] P4 rest: suggestion card in the app, fitting a model, per-class connection in `ai.json`, keep-only-if-it-matches guard
 - [ ] Competency questions 4-5 as tests; domain classes as mention types in the worker
 - [ ] Held-out, verified gold run for the exact-name rule
@@ -1161,7 +1161,7 @@ Plan: `~/.claude/plans/lets-think-about-one-inherited-steele-of-04345ed6-f2fb-4f
 - [x] Studio address in the vault settings is the Tailscale name, not the home LAN address
 - [x] Screenshots schedule job points at the real vault
 - [ ] (user) Look at the three phrase notes and the Modules sheet in the Mac app and on a phone; listen to the dialogue clip (last sentence slurred)
-- [ ] (user) Decide whether any task must stay Studio-only (journal text goes to the cloud when the Studio fails)
+- [x] (user) Decide whether any task must stay Studio-only: no, keep the cloud fallback for all tasks (2026-11-28)
 - [ ] Phrase notes rough edges: names transliterated letter by letter instead of using the Portuguese form, speaker labels untranslated in the Russian version, "Changes" reasons in Portuguese, failed jobs not retried, Ornith not loaded back after an audio batch. Audio: up to 4 attempts per clip (dialogue went 0.79 -> 0.89)
 - [ ] App screen for the connection priority
 - [x] Pasting a list makes a list (it became a paragraph with escaped dashes). A typed `#word` stays text by design; a real tag is the tag action. The phrase finder reads both
@@ -1190,3 +1190,11 @@ Plan: `docs/plans/2026-11-28-graph-atlas/README.md`. Audit: `docs/audits/2026-11
 - [ ] P6 docs: manual, ADR 0002, conceptual model, changelog
 - [ ] (user) Read the sources in literature sections 7 and 8; ask the supervisor which source he means for anthology, memory layer and conceptual data model
 - [ ] (user) Paste the ScienceDirect conceptual-data-model text if a quote is wanted (page returned 403)
+
+## Wave 43 (2026-11-28): issues from the user's review of open items
+
+- [ ] Search rethink. Searching "Алешандрэ" lists two identical "Алешандрэ · Person" rows, then unrelated articles and days, with no sign of why each matched; Tree view mixes the same results under a project. The user cannot tell what search shows. Needed: why a result matched (title, alias, text snippet), one row per page, grouping that explains itself. Blocks the two duplicate checks below
+- [ ] Duplicate check after the search fix: Алешандрэ vs Alexandre Pereira (user: "need to check"); Light vs Lighting
+- [ ] Obsidian import = IADE exam materials: each class becomes its own self-contained pack (extension), worked with as a pack, not as loose notes in `notes/`. Includes the duplicate pairs "📝 Five Principles / Introduction to LLM / Standard Practices" vs their "Source - 0N" pages, and the related-not-same pairs (Glossary, Lighting, Conditional Generation, UI System, ...)
+- [ ] Merge guards refused 4 pairs the user approved: geonode -> Geometry Nodes ("custom properties require a canonical survivor header"), Португалия -> Portugal (a reference in `daily/2024/12/2024-12-19.typ` the merge cannot rewrite), кайно -> kaino and Дьяков Андрей -> Дьяков Андрей Викторович (both pages have `import_source_name`). Teach the merge these cases, then merge
+
