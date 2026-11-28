@@ -141,6 +141,9 @@ class NoteRef {
   /// are stored resolved. Null on entries written before index version 10.
   final Map<String, Object?>? queryFacts;
 
+  /// Whether this note is a headerless file managed by a Typst project.
+  bool get isProjectFile => metadataSource == 'project-file';
+
   NoteRef copyWith({
     String? id,
     String? title,
@@ -555,7 +558,7 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 14: parent entities are derived from properties.part_of and legacy project.
 /// 18: Logseq-style `key:: value` lines at the top of a page add aliases,
 ///    part_of and properties (derive-only).
-const kVaultIndexVersion = 18;
+const kVaultIndexVersion = 19;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.

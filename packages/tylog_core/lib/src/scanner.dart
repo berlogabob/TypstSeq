@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'models.dart';
 import 'ontology.dart';
 import 'storage.dart';
+import 'typst_projects.dart';
 import 'values.dart';
 
 part 'scanner/task_mutation.dart';
@@ -448,6 +449,13 @@ Future<VaultIndex> scanVaultStorage(
   stageMillis?['support-files'] = 0;
   stageMillis?['support-publish'] = 0;
   final listing = entries ?? await storage.list(recursive: true);
+  // shortcut: editing this manifest needs a forced rescan; hash it into the
+  // index stamp if users begin changing project roots often.
+  final projects = listing.any((entry) => entry.path == kTypstProjectsPath)
+      ? parseTypstProjects(
+          utf8.decode(await storage.readBytes(kTypstProjectsPath)),
+        )
+      : const <TypstProject>[];
   final prepareTimer = Stopwatch()..start();
   final stageTimer = Stopwatch()..start();
   final recovered = await _recoverStrandedWrites(storage, listing);
@@ -564,6 +572,7 @@ Future<VaultIndex> scanVaultStorage(
     final rederivable =
         (!force || donated) &&
         !reusable &&
+        cached?.metadataSource != 'project-file' &&
         cached?.queryFacts != null &&
         cachedIndex?.queryVersion == kVaultQueryVersion &&
         (donated || !stale.contains(relative));
@@ -682,7 +691,8 @@ Future<VaultIndex> scanVaultStorage(
           : cachedTasks[relative] ?? const <TaskRef>[];
       tasks.addAll(reusedTasks);
       if (donated) onDonorReused?.call(reusedTasks.length);
-      if (cached.metadataSource != 'typst-query') {
+      if (cached.metadataSource != 'typst-query' &&
+          cached.metadataSource != 'project-file') {
         problems.add(_fallbackProblem(relative));
       }
       onProgress?.call(fileIndex + 1, files.length);
@@ -696,6 +706,26 @@ Future<VaultIndex> scanVaultStorage(
     onParsed?.call();
     final bytes = await storage.readBytes(relative);
     final source = utf8.decode(bytes);
+    final project = typstProjectFor(relative, projects);
+    if (project != null && !hasTylogHeader(source)) {
+      final stem = relative.split('/').last.replaceFirst(_typExtension, '');
+      notes[relative] =
+          _fallbackNote(
+            relative,
+            source,
+            fingerprint: fingerprint,
+            modifiedMillis: file.modified?.millisecondsSinceEpoch ?? 0,
+            synonyms: synonyms,
+          ).copyWith(
+            id: relative.replaceFirst(_typExtension, ''),
+            title: projectFileTitle(source, stem),
+            kind: projectFileKind(relative, project),
+            metadataSource: 'project-file',
+            contentHash: sha256.convert(bytes).toString(),
+          );
+      onProgress?.call(fileIndex + 1, files.length);
+      continue;
+    }
     issueLines[relative] = _issuePath(relative)
         ? _issueCandidateLines(source)
         : const [];
