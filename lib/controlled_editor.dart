@@ -337,14 +337,27 @@ int? _balancedSquareEnd(String source, int open) {
   return null;
 }
 
+// Call arguments; a quoted string may hold `)`, e.g. a heading
+// "Usability (optional, RQ1b)".
+const _callArgs = r'\((?:"(?:\\.|[^"\\])*"|[^)"])*\)';
+
 String _inlinePreview(String source) {
   var value = source.replaceAll(issueStatusMetadata, '');
   for (final pattern in [
-    RegExp(r'#tylog\.(?:ref-note|date-ref|attachment)\([^)]*\)\[([^\]]*)\]'),
-    RegExp(r'#link\([^)]*\)\[([^\]]*)\]'),
+    RegExp(
+      '#tylog\\.(?:ref-note|date-ref|attachment)$_callArgs'
+      r'\[([^\]]*)\]',
+    ),
+    RegExp(
+      '#link$_callArgs'
+      r'\[([^\]]*)\]',
+    ),
     RegExp(r'#(?:strong|emph)\[([^\]]*)\]'),
     // Generic labelled call, e.g. #footnote[…] or #custom(...)[…].
-    RegExp(r'#[A-Za-z][A-Za-z0-9_.-]*(?:\([^)]*\))?\[([^\]]*)\]'),
+    RegExp(
+      '#[A-Za-z][A-Za-z0-9_.-]*(?:$_callArgs)?'
+      r'\[([^\]]*)\]',
+    ),
   ]) {
     value = value.replaceAllMapped(pattern, (match) => match.group(1)!);
   }

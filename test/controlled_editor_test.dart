@@ -123,6 +123,17 @@ quote #tylog.ref-note("other")[x] and #tylog.ref-note("CH2", label: "ch2-p4-a3f"
     ]);
   });
 
+  test(
+    'an excerpt shows a section link by its label when the heading has ")"',
+    () {
+      const source =
+          '- see #tylog.ref-note("ch5", heading: "Usability (optional, RQ1b)")[Evaluation › Usability (optional, RQ1b)]';
+      expect(mentionExcerpts(source, {'ch5'}), [
+        '• see Evaluation › Usability (optional, RQ1b)',
+      ]);
+    },
+  );
+
   test('mentionExcerpts finds ref-note, @mention and [[wiki]] lines', () {
     const source = '''met #tylog.ref-note("fernando")[Fernando] about the launch
 
