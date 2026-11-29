@@ -58,3 +58,29 @@ def test_journal_titles_become_date_refs():
         '#tylog.date-ref("2023-01-12")[2023\\-01\\-12 Thursday]',
         '#tylog.date-ref("2023-08-24")[x]',
         '#tylog.date-ref("2023-10-01")[y]']
+
+
+def test_plan_pages_creates_kinded_pages_that_compile(tmp_path):
+    import shutil
+    import subprocess
+    index = {"notes": [{"id": "x", "title": "Existing Person", "aliases": [], "path": "notes/e.typ"}]}
+    groups = {"person": ["Casey Reas", "Ольга Оман", "Илья Бирман", "Existing Person"], "place": ['Parque "Poets"'],
+              "same_as": {"Оля Оман": "Ольга Оман"}, "topic": ["React Native"]}
+    stubs = pn.plan_pages(index, groups, str(tmp_path), "20261129-120000")
+    assert [(s["title"], s["kind"]) for s in stubs] == [
+        ("Casey Reas", "person"), ("Ольга Оман", "person"), ("Илья Бирман", "person"), ('Parque "Poets"', "place")]
+    assert len({s["id"] for s in stubs}) == 4 and len({s["path"] for s in stubs}) == 4
+    assert 'aliases: ("Оля Оман",)' in stubs[1]["text"]
+    (tmp_path / "notes").mkdir()
+    (tmp_path / "_system").mkdir()
+    (tmp_path / "_system" / "tylog.typ").write_text("#let note(..args, body) = body\n", encoding="utf-8")
+    doc = pn.create_pages(str(tmp_path), stubs, str(tmp_path / "manifest.json"))
+    assert len(doc["creates"]) == 4
+    if shutil.which("typst"):
+        for s in stubs:
+            r = subprocess.run(["typst", "compile", "--root", str(tmp_path), str(tmp_path / s["path"]), str(tmp_path / "o.pdf")],
+                               capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+    import pytest
+    with pytest.raises(FileExistsError):
+        pn.create_pages(str(tmp_path), stubs[:1], str(tmp_path / "manifest2.json"))

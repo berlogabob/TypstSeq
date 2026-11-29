@@ -131,6 +131,62 @@ def plan_map(index, read_text, mapping):
                  if t in mapping else None, "same_page")
 
 
+# W44.28h: page kind per group the user chose ("work" = films and books).
+GROUP_KIND = {"person": "person", "organization": "organization", "place": "place", "work": "note"}
+
+
+def plan_pages(index, groups, vault, stamp):
+    """One new page per name in the chosen [groups] that still has no page,
+    with that group's kind; `same_as` names become aliases of their twin."""
+    import vault_virtual_pages as vvp
+    taken = {n["id"] for n in index.get("notes", [])}
+    titles = {t.casefold() for n in index.get("notes", []) for t in [n.get("title") or "", *(n.get("aliases") or [])]}
+    aliases = {}
+    for alias, name in groups.get("same_as", {}).items():
+        aliases.setdefault(name, []).append(alias)
+    stubs, used = [], set()
+    for group, kind in GROUP_KIND.items():
+        for title in groups.get(group, []):
+            if title.casefold() in titles:
+                continue
+            titles.add(title.casefold())
+            stem = base = vvp.clean_stem(title)
+            k = 2
+            while vvp._key(stem + ".typ") in used or os.path.exists(os.path.join(vault, "notes", stem + ".typ")):
+                stem, k = f"{base} {k}", k + 1
+            used.add(vvp._key(stem + ".typ"))
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            ident = base_id = stamp + ("-" + slug if slug else "")
+            k = 2
+            while ident in taken:
+                ident, k = f"{base_id}-{k}", k + 1
+            taken.add(ident)
+            al = aliases.get(title, [])
+            tup = "(" + ", ".join(vvp.quote(a) for a in al) + ("," if len(al) == 1 else "") + ")"
+            text = ('#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(\n'
+                    f"  id: {vvp.quote(ident)},\n  title: {vvp.quote(title)},\n  kind: {vvp.quote(kind)},\n"
+                    f"  tags: (),\n  aliases: {tup},\n)\n\n= {vvp.markup(title)}\n")
+            stubs.append({"path": f"notes/{stem}.typ", "id": ident, "title": title, "kind": kind, "text": text})
+    return stubs
+
+
+def create_pages(vault, stubs, manifest):
+    """Writes [stubs] as new files only (never overwrites); the manifest lists
+    them so `vault_virtual_pages.py --revert` can remove them."""
+    import hashlib
+    import vault_virtual_pages as vvp
+    from vault_dedupe import require_app_closed
+    require_app_closed()
+    doc = {"version": 1, "renames": [], "ref_edits": [], "ref_moves": [], "creates": [], "backup": ""}
+    for stub in stubs:
+        path = os.path.join(vault, stub["path"])
+        with open(path, "x", encoding="utf-8", newline="") as fh:
+            fh.write(stub["text"])
+        doc["creates"].append({"path": stub["path"], "sha256": hashlib.sha256(stub["text"].encode()).hexdigest()})
+        vvp.write_manifest(manifest, doc)
+    return doc
+
+
 def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser()
@@ -140,6 +196,8 @@ def main(argv=None):
     parser.add_argument("--same-page", action="store_true", help="repoint targets that plainly mean one page")
     parser.add_argument("--dates", action="store_true", help="turn journal-title links into date refs")
     parser.add_argument("--map", help="JSON {link target: page id} the user approved")
+    parser.add_argument("--create-pages", help="JSON groups the user chose (person, organization, place, work, same_as)")
+    parser.add_argument("--manifest", help="where --create-pages records the new files")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--backup")
@@ -150,6 +208,24 @@ def main(argv=None):
         with open(os.path.join(args.vault, rel), encoding="utf-8") as fh:
             return fh.read()
 
+    if args.create_pages:
+        if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.manifest):
+            print("--apply needs --manifest, and --real for the real vault", file=sys.stderr)
+            return 2
+        import datetime
+        with open(args.create_pages, encoding="utf-8") as fh:
+            groups = json.load(fh)
+        stubs = plan_pages(index, groups, args.vault, datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+        for st in stubs[:5]:
+            print(st["kind"], st["path"], st["id"])
+        print("pages to create:", len(stubs))
+        if args.apply:
+            try:
+                print("created:", len(create_pages(args.vault, stubs, args.manifest)["creates"]))
+            except RuntimeError as e:
+                print(e, file=sys.stderr)
+                return 2
+        return 0
     if args.literal or args.same_page or args.dates or args.map:
         if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.backup):
             print("--apply needs --backup, and --real for the real vault", file=sys.stderr)
