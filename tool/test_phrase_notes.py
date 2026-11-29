@@ -46,6 +46,81 @@ def test_sweep_skips_a_note_still_being_typed(tmp_path):
     assert phrase_notes.sweep(vault, NOW, {}) == 0
 
 
+def test_sweep_requeues_failed_jobs_but_not_exhausted_or_done(tmp_path):
+    vault = tmp_path
+    folder = vault / "_system/jobs/phrases"
+    folder.mkdir(parents=True)
+    failed = {"status": "failed", "attempts": 0, "error": "temporary"}
+    exhausted = {"status": "failed", "attempts": 3, "error": "permanent"}
+    done = {"status": "done", "attempts": 0, "result": "ok"}
+    for name, job in (("retry", failed), ("exhausted", exhausted), ("done", done)):
+        (folder / f"{name}.json").write_text(json.dumps(job), encoding="utf-8")
+    phrase_notes.sweep(vault, NOW, {})
+    assert json.loads((folder / "retry.json").read_text()) == {
+        "status": "queued", "attempts": 1, "last_error": "temporary"}
+    assert json.loads((folder / "exhausted.json").read_text()) == exhausted
+    assert json.loads((folder / "done.json").read_text()) == done
+
+
+def test_to_portuguese_prompt_has_cyrillic_name_rule_and_known_people(tmp_path):
+    vault = tmp_path
+    index = vault / "_index/index.json"
+    index.parent.mkdir(parents=True)
+    index.write_text(json.dumps({"notes": [{"kind": "person", "title": "Alexandre Pereira",
+                                             "aliases": ["Алешандрэ"]}]}), encoding="utf-8")
+    lines = ["Алешандрэ пришёл"]
+    prompts = []
+    phrase_notes.to_portuguese(lines, "ru", lambda messages, **kwargs: prompts.append(messages[0]["content"]) or
+                               '{"0":"Alexandre chegou"}', names=phrase_notes.known_names(vault, lines))
+    assert "Алешандрэ -> Alexandre" in prompts[0]
+    assert "usual way in Latin letters" in prompts[0]
+    assert phrase_notes.known_names(vault / "missing", lines) == {}
+
+
+def test_correct_prompt_names_russian_for_reasons():
+    prompts = []
+    phrase_notes.correct(["Olá"], lambda messages, **kwargs: prompts.append(messages[0]["content"]) or
+                         '{"lines":{"0":"Olá"},"changes":[]}')
+    assert "Russian" in prompts[0]
+
+
+def test_translation_translates_speaker_labels_and_keeps_nonlabels(tmp_path, monkeypatch):
+    vault, _ = make_vault(tmp_path)
+    job = {"phrase": "labels", "date": "2026-11-24", "lines": ["Médico: Bom dia", "Às 10:30 fui lá."],
+           "audio": False}
+    monkeypatch.setattr(worker, "llm_chat", lambda settings, **kwargs: ("m", lambda messages, **kw: "ru"))
+    monkeypatch.setattr(phrase_notes, "_european", lambda make, lines: ((list(lines), []), {}))
+    calls = []
+    def translate(texts, source, target, **kwargs):
+        calls.append(list(texts))
+        return [{"Médico": "Врач", "Bom dia": "Доброе утро", "Às 10:30 fui lá.": "В 10:30 я был там."}[t]
+                for t in texts]
+    monkeypatch.setattr(worker, "translate", translate)
+    phrase_notes.run_job(vault, job, {"tasks": {"translate": {"model": "m"}}})
+    text = (vault / job["phrase_note"]).read_text(encoding="utf-8")
+    assert "Врач: Доброе утро" in text
+    assert "В 10:30 я был там." in text
+    assert calls[0] == ["Bom dia", "Às 10:30 fui lá.", "Médico"]
+
+
+def test_audio_session_restores_previously_loaded_language_model(monkeypatch):
+    requests, studio_calls, loads = [], [], []
+    def request(route, payload=None):
+        requests.append(route)
+        if route == "/models":
+            return {"data": [{"id": "ornith", "loaded": True}]}
+        return {"voices": [{"name": name, "id": name} for name in phrase_audio.VOICES]}
+    monkeypatch.setattr(phrase_audio, "_request", request)
+    monkeypatch.setattr(phrase_audio, "studio", lambda route, payload=None, **kwargs: studio_calls.append((route, payload)))
+    monkeypatch.setattr(worker, "_load", lambda base, req, model: loads.append(model))
+    monkeypatch.setattr(worker, "connection_credentials", lambda: ("http://studio/v1", "key"))
+    speech = {}
+    phrase_audio.open_session(speech)
+    phrase_audio.close(speech)
+    assert ("/v1/unload", {"model_path": "ornith"}) in studio_calls
+    assert loads == ["ornith"]
+
+
 def fake_llm(monkeypatch, replies):
     """llm_chat answers the correction prompt from `replies` in order; translate echoes with the target."""
     asked = []

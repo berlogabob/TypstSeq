@@ -14,6 +14,7 @@ import transcribe_worker as worker
 MODULE = "my-portuguese"
 SCAN_DAYS = 14  # daily notes older than this are not looked at
 QUIET_SECONDS = 600  # a daily note edited more recently is still being typed
+MAX_ATTEMPTS = 3  # a failed phrase or clip job is queued again at the next sweeps, this many times
 # The tag as the app writes it: the tag call, or a typed hashtag kept as text ("\\#pt").
 TAG = re.compile(r'(?:#tylog\.tag\("|\\#)(pt-ask-audio|pt-ask|pt-audio|pt)(?:"\)|(?![\w-]))')
 # Forms a Portuguese person would not write. Also the competition's Brazilian count (tool/championship/lang_bench).
@@ -26,6 +27,7 @@ BRAZILIAN = re.compile(
 
 PT_PT = ("Write European Portuguese as spoken in Portugal (pt-PT), never Brazilian Portuguese: "
          "vocabulary, spelling, tu and você usage, pronoun placement, and 'estar a + infinitive' for ongoing actions.")
+EXPLAIN_LANG = "ru"  # the learner's own language
 
 
 def brazilian(text):
@@ -48,11 +50,29 @@ def _lines(reply, count):
     return [reply[str(index)].strip() for index in range(count)]
 
 
-def to_portuguese(lines, source_lang, chat, avoid=()):
+def known_names(vault, lines):
+    """Known person spellings from the vault index that occur in `lines`."""
+    from enrich_worker import read_index
+
+    joined = "\n".join(lines).casefold()
+    index = read_index(vault)
+    return {form: note["title"] for note in index.get("notes", [])
+            if note.get("kind") == "person" and isinstance(note.get("title"), str)
+            for form in [note["title"], *(note.get("aliases") or [])]
+            if isinstance(form, str) and form.casefold() in joined}
+
+
+def to_portuguese(lines, source_lang, chat, avoid=(), names=None):
     """`lines` (ru or en) as European Portuguese, one output line per input line."""
     system = (f"Translate from {worker.LANGUAGE_NAMES.get(source_lang, source_lang)} into Portuguese. {PT_PT} "
-              "Keep names. Informal speech to one person uses tu. No commentary. Input is a JSON object mapping "
+              "Keep names. A name written in Cyrillic is spelled the usual way in Latin letters (Алешандрэ -> "
+              "Alexandre, Жуан -> João, Гонсалу -> Gonçalo), never letter by letter. "
+              "Informal speech to one person uses tu. No commentary. Input is a JSON object mapping "
               "line ids to lines; return only a JSON object with the same ids, each mapped to its translation.")
+    if names:
+        system += (" Known people (as written -> spelling): "
+                   + ", ".join(f"{name} -> {title}" for name, title in names.items())
+                   + ". Use only the part of the name the line uses.")
     return _lines(_ask(chat, system, lines, avoid), len(lines))
 
 
@@ -63,7 +83,7 @@ def correct(lines, chat, avoid=()):
               f"{PT_PT} Change only what is wrong or Brazilian; a correct line must be returned exactly as "
               "written. Input is a JSON object mapping line ids to lines. Return only a JSON object: "
               '{"lines": {id: corrected line}, "changes": [{"from": wrong words, "to": corrected words, '
-              '"why": reason in a few words}]}.')
+              '"why": reason in a few words, written in ' + worker.LANGUAGE_NAMES[EXPLAIN_LANG] + '}]}.')
     reply = _ask(chat, system, lines, avoid)
     changes = [{key: item[key].strip() for key in ("from", "to", "why")}
                for item in reply.get("changes") or []
@@ -135,6 +155,15 @@ def sweep(vault, now, state, force=False):
     start = audio.get("time") if re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", audio.get("time") or "") else "03:00"
     if not force and (local.strftime("%H:%M") < start or state.get("last_phrases_date") == today.isoformat()):
         return 0
+    for kind in ("phrases", "phrase-audio"):
+        for path in (vault / "_system/jobs" / kind).glob("*.json"):
+            job = worker._read_json(path)
+            if job.get("status") != "failed" or job.get("attempts", 0) >= MAX_ATTEMPTS:
+                continue
+            job["status"] = "queued"
+            job["attempts"] = job.get("attempts", 0) + 1
+            job["last_error"] = job.pop("error", None)
+            path.write_text(json.dumps(job, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     created = 0
     for back in range(SCAN_DAYS):
         day = (today - timedelta(days=back)).isoformat()
@@ -302,10 +331,19 @@ def run_job(vault, job, settings):
     if lang == "pt":
         (portuguese, changes), left = _european(lambda rows, avoid: correct(rows, chat, avoid), lines)
     else:
-        (portuguese, changes), left = _european(lambda rows, avoid: to_portuguese(rows, lang, chat, avoid), lines)
+        names = known_names(vault, lines)
+        (portuguese, changes), left = _european(lambda rows, avoid: to_portuguese(rows, lang, chat, avoid, names), lines)
     source, source_lang = (portuguese, "pt") if lang == "pt" else (lines, lang)
-    translations = {target: worker.translate(source, source_lang, target, settings=settings)
-                    for target in ("ru", "en") if target != lang}
+    import phrase_audio
+
+    split = [phrase_audio.SPEAKER.match(line) for line in source]
+    labels = list(dict.fromkeys(match[1] for match in split if match))
+    bodies = [match[2] if match else line for line, match in zip(source, split)]
+    translated = {target: worker.translate(bodies + labels, source_lang, target, settings=settings)
+                  for target in ("ru", "en") if target != lang}
+    translations = {target: [f"{translated[target][len(bodies) + labels.index(match[1])]}: {body}"
+                             if match else body for body, match in
+                             zip(translated[target][:len(bodies)], split)] for target in translated}
     relative = f"projects/{MODULE}/{job['phrase']}.typ"
     target = vault / relative
     target.parent.mkdir(parents=True, exist_ok=True)
