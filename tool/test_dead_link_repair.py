@@ -114,3 +114,60 @@ def test_left_sums_one_target_across_linking_pages():
         {"code": "broken-link", "subject": f"notes/{n}.typ", "message": "unresolved link: Ghost"} for n in ("a", "b", "b")]}
     result = repair.plan_repairs(index, lambda _: '#tylog.ref-note("Ghost")[g]')
     assert result["left"]["plain_name"] == {"Ghost": 3}
+
+
+# W44.26: applying a plan.
+def _vault(tmp_path, files):
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+OLD = '#tylog.ref-note("2024-01-02")[d]'
+NEW = '#tylog.date-ref("2024-01-02")[d]'
+
+
+def test_apply_dry_run_changes_nothing(tmp_path):
+    vault = _vault(tmp_path / "v", {"daily/a.typ": f"x {OLD} y {OLD}"})
+    plan = {"repairs": [{"path": "daily/a.typ", "old": OLD, "new": NEW, "group": "date"}]}
+    stats = repair.apply_repairs(vault, plan, tmp_path / "bk", write=False)
+    assert stats == {"files": 1, "replaced": 2, "missing": 0, "skipped_thesis": 0}
+    assert (vault / "daily/a.typ").read_text(encoding="utf-8") == f"x {OLD} y {OLD}"
+    assert not (tmp_path / "bk").exists()
+
+
+def test_apply_writes_and_backs_up_the_original(tmp_path):
+    vault = _vault(tmp_path / "v", {"daily/a.typ": f"x {OLD}"})
+    plan = {"repairs": [{"path": "daily/a.typ", "old": OLD, "new": NEW, "group": "date"}]}
+    repair.apply_repairs(vault, plan, tmp_path / "bk", write=True)
+    assert (vault / "daily/a.typ").read_text(encoding="utf-8") == f"x {NEW}"
+    assert (tmp_path / "bk/daily/a.typ").read_text(encoding="utf-8") == f"x {OLD}"
+
+
+def test_apply_never_touches_thesis_and_counts_missing(tmp_path):
+    vault = _vault(tmp_path / "v", {"projects/thesis/c.typ": OLD, "notes/b.typ": "no call"})
+    plan = {"repairs": [
+        {"path": "projects/thesis/c.typ", "old": OLD, "new": NEW, "group": "date"},
+        {"path": "notes/b.typ", "old": OLD, "new": NEW, "group": "date"}]}
+    stats = repair.apply_repairs(vault, plan, tmp_path / "bk", write=True)
+    assert stats == {"files": 0, "replaced": 0, "missing": 1, "skipped_thesis": 1}
+    assert (vault / "projects/thesis/c.typ").read_text(encoding="utf-8") == OLD
+    assert (vault / "notes/b.typ").read_text(encoding="utf-8") == "no call"
+
+
+def test_main_refuses_the_real_vault_without_real_flag(tmp_path, capsys):
+    assert repair.main(["/Users/x/Nextcloud/TyLogVault", "--apply", "--backup", str(tmp_path)]) == 2
+    assert "real vault" in capsys.readouterr().err
+
+
+def test_main_apply_requires_backup(tmp_path, capsys):
+    assert repair.main([str(tmp_path), "--apply"]) == 2
+
+
+def test_main_refuses_a_relative_path_into_the_real_vault(tmp_path, monkeypatch, capsys):
+    real = tmp_path / "Nextcloud" / "TyLogVault"
+    real.mkdir(parents=True)
+    monkeypatch.chdir(real)
+    assert repair.main([".", "--apply", "--backup", str(tmp_path / "bk")]) == 2
+    assert "real vault" in capsys.readouterr().err

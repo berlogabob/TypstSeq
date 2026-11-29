@@ -1,6 +1,10 @@
 """Plan conservative repairs for unresolved TyLog note links."""
 import os
 import re
+import sys
+
+# `python3 -I` drops the script directory from sys.path; the siblings live there.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MARKER = "unresolved link: "
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
@@ -147,3 +151,102 @@ def plan_repairs(index, read_text):
         else:
             _count(left, group, target, refs)
     return {"repairs": repairs, "left": left}
+
+
+def apply_repairs(vault, plan, backup_dir, write=False):
+    import vault_dedupe
+
+    vault_path = os.path.abspath(vault)
+    groups = {}
+    for repair in plan.get("repairs", []):
+        groups.setdefault(repair["path"], []).append(repair)
+
+    stats = {"files": 0, "replaced": 0, "missing": 0, "skipped_thesis": 0}
+    for path, repairs in groups.items():
+        if path.startswith("projects/thesis/"):
+            stats["skipped_thesis"] += len(repairs)
+            continue
+        src = os.path.join(vault_path, path)
+        with open(src, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        changed = False
+        for repair in repairs:
+            old, new = repair["old"], repair["new"]
+            n = text.count(old)
+            if n == 0:
+                stats["missing"] += 1
+            else:
+                text = text.replace(old, new)
+                stats["replaced"] += n
+                changed = True
+        if changed:
+            stats["files"] += 1
+            if write:
+                vault_dedupe.backup_file(vault, path, backup_dir)
+                vault_dedupe.atomic_write(src, text)
+    return stats
+
+
+def main(argv=None):
+    import argparse
+    import json
+
+    import dead_links
+    import vault_dedupe
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("vault")
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--backup")
+    parser.add_argument("--real", action="store_true")
+    parser.add_argument("--json")
+    args = parser.parse_args(argv)
+
+    if args.apply and "/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real:
+        print("refusing to touch the real vault without --real", file=sys.stderr)
+        return 2
+
+    if args.apply and not args.backup:
+        print("--apply requires --backup", file=sys.stderr)
+        return 2
+
+    index = dead_links.load_index(os.path.join(args.vault, "_index", "index.json"))
+
+    def read_text(rel):
+        with open(os.path.join(os.path.abspath(args.vault), rel), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    plan = plan_repairs(index, read_text)
+
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as fh:
+            json.dump(plan, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+
+    if args.apply:
+        try:
+            vault_dedupe.require_app_closed()
+        except RuntimeError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+        os.makedirs(args.backup, exist_ok=True)
+        with open(os.path.join(args.backup, "dead-link-plan.json"), "w", encoding="utf-8") as fh:
+            json.dump(plan, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+
+    counts = {}
+    for repair in plan.get("repairs", []):
+        counts[repair["group"]] = counts.get(repair["group"], 0) + 1
+    for group, n in counts.items():
+        print(f"{group} repairs={n}")
+    for group, targets in plan["left"].items():
+        total = sum(targets.values())
+        print(f"left {group}={total}")
+
+    stats = apply_repairs(args.vault, plan, args.backup or os.devnull, write=args.apply)
+    print(json.dumps(stats, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
