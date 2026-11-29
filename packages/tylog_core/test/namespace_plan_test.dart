@@ -126,5 +126,77 @@ void main() {
       expect(plan.changes.last.newTitle, 'Мебель');
       expect(plan.changes.last.parentPath, 'poplar bear/Проект');
     });
+
+    test('a title with ___ separators is planned like a slash path', () {
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage(
+          'p1',
+          'blender___project___Malinki___13-main stage',
+          <String>[],
+        ),
+      ]);
+
+      final NamespaceChange page = plan.changes.singleWhere(
+        (change) => change.fullPath == 'blender/project/Malinki/13-main stage',
+      );
+      expect(page.existingId, 'p1');
+      expect(page.newTitle, '13-main stage');
+      expect(page.parentPath, 'blender/project/Malinki');
+      expect(
+        plan.changes.map((change) => change.fullPath).toSet(),
+        containsAll(<String>[
+          'blender',
+          'blender/project',
+          'blender/project/Malinki',
+        ]),
+      );
+      for (final String ancestor in <String>[
+        'blender',
+        'blender/project',
+        'blender/project/Malinki',
+      ]) {
+        expect(
+          plan.changes
+              .singleWhere((change) => change.fullPath == ancestor)
+              .existingId,
+          isNull,
+        );
+      }
+    });
+
+    test('a ___ page and a slash page share ancestors', () {
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage('a1', 'blender___project___X', <String>[]),
+        const NamespacePage('a2', 'blender/project/Y', <String>[]),
+      ]);
+
+      expect(
+        plan.changes
+            .where((change) => change.fullPath == 'blender/project')
+            .length,
+        1,
+      );
+    });
+
+    test('an existing ___ page is reused as an ancestor', () {
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage('root', 'blender___project', <String>[]),
+        const NamespacePage('leaf', 'blender___project___X', <String>[]),
+      ]);
+
+      final List<NamespaceChange> changes = plan.changes
+          .where((change) => change.fullPath == 'blender/project')
+          .toList();
+      expect(changes, hasLength(1));
+      expect(changes.single.existingId, 'root');
+    });
+
+    test('single underscores are not separators', () {
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage('u', 'snake_case_name', <String>[]),
+      ]);
+
+      expect(plan.changes, isEmpty);
+    });
   });
 }

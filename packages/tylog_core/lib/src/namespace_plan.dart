@@ -45,7 +45,7 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
 
   // Pass 1: each namespaced page's own change.
   for (final NamespacePage page in pages) {
-    final String title = page.title.trim();
+    final String title = _namespaceTitle(page.title);
     if (!title.contains('/')) {
       continue;
     }
@@ -86,7 +86,7 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
 
   // Pass 2: ensure each ancestor path has exactly one change.
   for (final NamespacePage page in pages) {
-    final String title = page.title.trim();
+    final String title = _namespaceTitle(page.title);
     if (!title.contains('/')) {
       continue;
     }
@@ -175,7 +175,7 @@ String? _findExistingAncestorId(
 
   // A page whose title equals the ancestor path.
   for (final NamespacePage page in pages) {
-    if (page.title.trim().toLowerCase() == key) {
+    if (_namespaceTitle(page.title).toLowerCase() == key) {
       return page.id;
     }
   }
@@ -191,7 +191,8 @@ String? _findExistingAncestorId(
 
   // A page whose title equals the last segment and whose alias equals path.
   for (final NamespacePage page in pages) {
-    if (page.title.trim().toLowerCase() != ancestorNewTitle.toLowerCase()) {
+    if (_namespaceTitle(page.title).toLowerCase() !=
+        ancestorNewTitle.toLowerCase()) {
       continue;
     }
     for (final String alias in page.aliases) {
@@ -212,3 +213,6 @@ int _compareByDepthThenAlpha(NamespaceChange a, NamespaceChange b) {
   }
   return a.fullPath.toLowerCase().compareTo(b.fullPath.toLowerCase());
 }
+
+/// Logseq file names spell `a/b` as `a___b`; both mean the same namespace.
+String _namespaceTitle(String title) => title.trim().replaceAll('___', '/');

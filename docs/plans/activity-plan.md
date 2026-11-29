@@ -1287,13 +1287,13 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.12 (luna test 2 min, Ornith impl 2 min, 7/7 pass 1st try) `lib/search_match_label.dart` (changed 2026-11-29: the search index keeps no note text, so a text-around-the-match snippet would need file reads per row; the row says why it matched instead: alias “X”, tag, id, or text with N hits); score tests
 - [x] W44.13 (luna, 4 min, pass 1st try) result row shows kind · reason · snippet; score widget test
 - [x] W44.14 (luna, 4 min, pass 1st try) tree context parents muted "contains N matches"; score entity_tree test
-- [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look
+- [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look. Copy, keyword + worst-case vector merge (`test/w44/search_score_test.dart`): 141 rows, duplicates 0, explained 141/141 (2026-11-29); Mac + P30 look pending
 - [ ] W44.16 (user) duplicate check: Алешандрэ vs Alexandre Pereira; Light vs Lighting
 - [ ] W44.17 (terra) short survivor header canonicalised instead of refused; score fixture merge compiles
 - [ ] W44.18 (luna) differing import bookkeeping (`import_format`, `import_source_name`, `import_source_path`, `import_sha256`): the kept page's values win instead of refusing (changed 2026-11-29: a list would crash `work_surface.dart:974`, which casts the value to String; shortcut comment: re-importing the removed page's exact source creates a new page); score test
 - [ ] W44.19 (luna) env-gated 4-pair merge harness; score on copy 4/4 previews, 0 refs left to removed ids
 - [ ] W44.20 (Claude, user yes) 4 merges on the real vault after backup
-- [ ] W44.21 (luna test, Ornith impl) namespace plan reads `___` titles; score namespace_plan_test
+- [x] W44.21 (luna test 2 min, Ornith impl 2 min, 12/12 pass 1st try) namespace plan reads `___` titles; score namespace_plan_test
 - [ ] W44.22 (luna) importer turns `___` into `/` for new imports; score Rust test; native rebuild at wave end
 - [ ] W44.23 (luna) env-gated namespace migration harness; score on copy `___` titles 75 -> 0, namespace dead links ~200 -> 0
 - [ ] W44.24 (Claude, user yes) namespace migration on the real vault after backup
@@ -1310,3 +1310,4 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [ ] W44.35 (found 2026-11-29) 43 Obsidian relative links end in a repeated `.md.md.md…` (IADE notes, e.g. `../00 MOC/🗺️ MOC — Generative AI.md.md.md.md.md`): the W44.25 map strips every trailing `.md`; cause unknown (not in the 11-11 header-repair backup); look again in the IADE packs wave
 - [ ] W44.36 (found 2026-11-29) 48 links to bare `md-<hex>` ids no page has (e.g. `md-3fac3e01d0ac67fb`, 28 refs): look up the dedupe plan JSON / merge decisions for an old->new id; part of W44.25
 - [ ] W44.37 (found 2026-11-29) `notes/30 дней рендеров 1.typ` holds damaged Logseq import output (`#tylog.ref-note("20261113-105723-2")[2\[\[]0#tylog.ref-note("")[]2…`), 40 calls the finder cannot parse; repair or re-import that one page (user to look)
+- [ ] W44.38 (found 2026-11-29) Different pages with the same title and kind still look identical in search: 8 look-alike rows over the 8 queries (IADE ×3, Blender ×3, Evaluation ×2). When titles collide in one result list, the row adds the folder (e.g. `notes/` vs `projects/thesis/…`); score lookAlike -> 0 in `test/w44/search_score_test.dart`. The same pairs go on the user's duplicate list (W44.16)
