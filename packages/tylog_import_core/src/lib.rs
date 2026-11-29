@@ -156,7 +156,9 @@ impl TypstRenderer {
             let mut wrote = false;
             for child in item.children() {
                 match child.data().value.clone() {
-                    NodeValue::Paragraph => {
+                    // A heading inside an item (often a stray setext `-` under a
+                    // Logseq block) stays inline text, ending its own line.
+                    NodeValue::Paragraph | NodeValue::Heading(_) => {
                         if wrote {
                             out.push_str(&"  ".repeat(indent + 1));
                         }

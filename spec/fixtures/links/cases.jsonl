@@ -41,3 +41,4 @@
 {"name": "logseq code block in bullet", "dialect": "logseq", "md": "- run this\n  ```bash\n  echo [[not a link]]\n  ```\n- next", "contains": ["```bash", "echo [[not a link]]", "- next"], "absent": ["ref-note"], "targets": []}
 {"name": "logseq code block as first bullet content", "dialect": "logseq", "md": "- ```mermaid\n  xychart-beta\n  ```\n- #mermaid", "contains": ["```mermaid", "xychart-beta"], "targets": []}
 {"name": "logseq quote in bullet", "dialect": "logseq", "md": "- quote\n  > said [[Ada]]\n- after", "contains": ["#quote(block: true)[", "#tylog.ref-note(\"Ada\")[Ada]", "- after"], "absent": ["said-"], "targets": ["Ada"]}
+{"name": "logseq setext heading inside a bullet stays inline", "dialect": "logseq", "md": "- DONE find [[Ada]]\n\t-\n- next", "contains": ["status: \"done\", priority: \"normal\")\n- next"], "absent": ["- =="], "targets": ["Ada"]}
