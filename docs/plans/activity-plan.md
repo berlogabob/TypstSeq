@@ -1238,7 +1238,7 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] A24: daily 2026-11-28 links to Evaluation › Usability (optional, RQ1b) via Note link → section; tapping it opens the chapter scrolled there, grouped under that section in Linked references (excerpt bug with `)` in headings fixed, f584cb24)
 - [ ] Passage link on device: no paper page has a marked passage yet
 - [x] Choose note ranks an exact title or alias first, then title prefix, word start, title, alias, id (searching "Evaluation" listed papers above the chapter)
-- [ ] Linked references fall back to the flat, ungrouped list above 100 backlinks (`shortcut:` in `lib/widgets/linked_references.dart`); index link parts if a hub page needs grouping
+- [x] (kept, measured 2026-11-29) Linked references fall back to the flat list above 100 backlinks. Real vault: one page over 100 (`notes/Blender.typ`, 133 backlinks, 1 heading, 0 passages), so grouping would show the same single group; revisit when a chapter or paper passes 100
 - [x] Preview: a citekey present in both a project `references.bib` and `zotero.bib` was a Typst duplicate-key error; the preview's zotero copy now drops keys a project bib has (`withoutBibtexKeys`, compile-checked in `test/bibliography_test.dart`)
 - [x] `test/extensions_page_test.dart`: 6 tests timed out at 30 s (package:test default) in the full suite; file timeout now 120 s (12/12 pass, 41 s while a cargo build ran)
 - [x] Native PDF reader integration test rerun after P2/P3: passes with the rich editor native test (9/9)
