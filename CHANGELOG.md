@@ -21,6 +21,11 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- Creating a page whose name already exists, ignoring case, accents and spacing (`lighting` for **Lighting**, or one of its aliases), opens the existing page with "Opened existing page …" instead of making a near-duplicate. Picking such a name in a link, a mention or **New entity** uses the existing page too.
+- Creating a paper page from a citation, a PDF, an audio recording or an OLT item never overwrites a page that already has that name; the new page gets `(2)`.
+- Logseq and Obsidian import: `[[…]]` in code, inline code and comments stays text; `[[]]` and damaged links stay text; a title written as `[[X]]` imports as `X`; links to journal titles (`[[2023-01-12 Thursday]]`, `[[2023_08_24]]`, `[[20220812]]`, `[[Jan 12th, 2023]]`) become dates; `[[#Page 1]]` and `[[Note#Section]]` open that section; `[[folder/Note.md]]` links to **Note**.
+- Pages written by the app no longer differ in whether their header lists the kind as a tag.
+- Merging, renaming and deleting a page, and `tylog dedupe`, record where old links should now point, for link repair.
 - Merging duplicates refused a page the app itself wrote before kinds became tags (a person page with `tags: ()`): "The page header could not be separated safely from its body." Such pages now merge.
 - Namespace migration no longer splits a title that ends in a unit, such as `avg speed km/h`, into a page `h` under a new page `avg speed km`.
 - Vault check no longer reports links to missing pages for `[[…]]` inside code blocks, comments, a note's title or its import file name, such as `if [[ "$STATUS" == "1" ]]` in a bash snippet. Links in Logseq properties (`author:: [[X]]`) still count. The index rebuilds once on first start.
