@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/app_mobile.dart';
 import 'package:tylog_core/models.dart';
@@ -16,6 +18,13 @@ void main() {
   // Must match the private _autoRelatedMarker in app_mobile.dart.
   const marker = '// tylog:auto-related';
   const body = '#import "x"\n\n= Title\n\nBody text.';
+
+  test('stripAutoRelated removes the documented block in the spec fixture', () {
+    final source = File('spec/fixtures/auto_related.typ').readAsStringSync();
+    final stripped = stripAutoRelated(source);
+    expect(stripped, source.substring(0, source.indexOf(marker)).trimRight());
+    expect(stripped, isNot(contains('ref-note')));
+  });
 
   test('stripAutoRelated removes an appended block and is idempotent', () {
     final withBlock = '$body\n\n$marker\n== Related\n#tylog.ref-note("a")[A]\n';

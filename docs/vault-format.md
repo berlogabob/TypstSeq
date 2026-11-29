@@ -154,6 +154,25 @@ Paper pages (`kind: "paper"`, with header properties `citekey`, `doi`, `year`, a
 
 Fields are `id` (stable, readable plus random), `page` (1-based), `quote`, `prefix`/`suffix` (about 32 characters of context, used to find the passage again), and optional `comment`. It is emitted as `<tylog-passage>` metadata with `entity: "passage"`.
 
+### Generated Related block
+
+Writers that suggest related pages (the article pipeline's `find_related`, the
+app's "Relink vault") append one block as the last thing in a note, in exactly
+this shape: a blank line, the marker comment on its own line, one heading, then
+one `ref-note` item per line, then a trailing newline.
+
+```typst
+// tylog:auto-related
+== Related
+- #tylog.ref-note("md-aaaa")[Other Note]
+```
+
+The marker belongs to the writer: a relink removes the block (marker, heading,
+and the `ref-note` items and blank lines right after it) and appends a fresh
+one, so text a person types below the items survives. Write only ids that exist
+in the vault; a related link is a suggestion, never a new page. Example:
+`spec/fixtures/auto_related.typ`.
+
 ## Tasks and task status
 
 Tasks are Typst `tylog.task` calls embedded in a note. Give each task a stable
@@ -269,6 +288,13 @@ optional `target` and `context`. Supported action values are `sent`, `seen`,
 Malformed or unknown-action lines are ignored by the current reader. Writers
 must emit valid JSON and a trailing newline. Do not rewrite a ledger to update
 one decision; append a new decision instead.
+
+Rows with `source: "redirect"` record that a link target stopped being valid:
+`item` is the old target (an id, title, alias, or file stem), `target` the id
+links should point to now, or `""` when the page is gone, and `context` says why
+(`merge`, `rename`, `delete`, or `dedupe-split:<path>` when a duplicate id was
+split and the old id still belongs to another page). Merge, rename, delete,
+and `tylog dedupe --apply` write them; link repair reads them.
 
 ## Enrichment sidecars
 

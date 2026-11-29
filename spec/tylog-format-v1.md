@@ -121,6 +121,13 @@ The image reference changes to the new asset; the original remains. An existing
 crop path is reused only if its bytes match; different bytes at that path cause
 an error.
 
+## Generated Related block
+
+A note may end with one generated block: a line `// tylog:auto-related`, a
+heading, and one `#tylog.ref-note(...)` item per line. Its writer replaces the
+whole block on every run; content after the items is not part of it. See
+`docs/vault-format.md` and `spec/fixtures/auto_related.typ`.
+
 ## Local sync safety copies
 
 Before replacing or deleting unconfirmed local content, sync writes its bytes
