@@ -371,7 +371,13 @@ extension _SettingsFlow on _HomeScreenState {
     );
   }
 
-  Future<void> _openAttachment(String path, {Passage? initialPassage}) async {
+  /// Opens a vault file. A PDF opens with its paper page, so highlights
+  /// save there; [asPaper] false (a built project PDF) opens it read-only.
+  Future<void> _openAttachment(
+    String path, {
+    Passage? initialPassage,
+    bool asPaper = true,
+  }) async {
     final v = vault;
     if (v == null || !isSafeVaultPath(path)) return;
     try {
@@ -381,6 +387,13 @@ extension _SettingsFlow on _HomeScreenState {
         final bytes = await v.storage.readBytes(path);
         final db = entry == null ? null : await _databaseForVault(entry);
         if (!mounted || vault != v) return;
+        Future<void> readOnly() => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) =>
+                PdfReaderScreen(bytes: bytes, path: path, database: null),
+          ),
+        );
+        if (!asPaper) return await readOnly();
         var paperPages = paperPagesForPdf(
           index ?? const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
           path,
@@ -397,7 +410,7 @@ extension _SettingsFlow on _HomeScreenState {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: const Text('Just read'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
@@ -406,7 +419,8 @@ extension _SettingsFlow on _HomeScreenState {
               ],
             ),
           );
-          if (!mounted || create != true || vault != v) return;
+          if (!mounted || create == null || vault != v) return;
+          if (!create) return await readOnly();
           final title = path
               .split('/')
               .last

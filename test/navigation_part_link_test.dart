@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/app_mobile.dart';
+import 'package:tylog/pdf/pdf_reader_screen.dart';
 import 'package:tylog/rich_editor.dart';
 import 'package:tylog/scanner.dart';
 import 'package:tylog/vault.dart';
@@ -389,6 +390,36 @@ void main() {
     final source = home.sourceController.text as String;
     expect(source, contains('#draft[check the sample]'));
     expect(source, startsWith('#import "../template.typ": draft\n'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a PDF without a paper page can be just read', (tester) async {
+    final home = await _mount(tester);
+    await tester.runAsync(
+      () => (home.workspace.vault as Vault).storage.writeText(
+        'outputs/x.pdf',
+        '%PDF-1.4\n',
+      ),
+    );
+    final Future<void> opening = home.openReferenceForTesting(
+      '#tylog.attachment("/outputs/x.pdf", kind: "file")[x]',
+    );
+    for (var i = 0; i < 40 && find.text('Just read').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Create a paper page for this PDF?'), findsOneWidget);
+    await tester.tap(find.text('Just read'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PdfReaderScreen), findsOneWidget);
+    expect(
+      find.text('Read only: highlights save on a paper page.'),
+      findsOneWidget,
+    );
+    Navigator.of(tester.element(find.byType(PdfReaderScreen))).pop();
+    await tester.pumpAndSettle();
+    await opening;
     await tester.pumpWidget(const SizedBox());
   });
 }

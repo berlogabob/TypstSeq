@@ -111,7 +111,7 @@ extension _ShareFlow on _HomeScreenState {
         finalBuild: finalBuild,
       );
       if (!mounted || vault != buildVault) return;
-      await _openAttachment(built.path);
+      await _openAttachment(built.path, asPaper: false);
     } catch (error) {
       if (mounted) unawaited(_showTypstHelp(error: error.toString()));
     }

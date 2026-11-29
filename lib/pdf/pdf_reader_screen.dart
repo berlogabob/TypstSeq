@@ -72,7 +72,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     super.initState();
     _passages = List.of(widget.passages);
     if (widget.database == null && widget.onSavePassage == null) {
-      _status = 'Highlights unavailable for this vault.';
+      _status = 'Read only: highlights save on a paper page.';
     }
   }
 
