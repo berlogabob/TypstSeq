@@ -11,7 +11,8 @@ import 'package:tylog/rich_editor.dart';
 /// the next block, and half of that leading lands below line 1 of a wrapped
 /// paragraph. Source below is the exact device note.
 void main() {
-  for (final width in [300.0, 320.0, 340.0, 360.0]) {
+  // 392 = P30, 420 = A24 (1260 px at 3x, font scale 1.0).
+  for (final width in [300.0, 320.0, 340.0, 360.0, 392.0, 420.0]) {
     testWidgets('wrapped task after a strip task has even line pitch @$width', (
       tester,
     ) async {
