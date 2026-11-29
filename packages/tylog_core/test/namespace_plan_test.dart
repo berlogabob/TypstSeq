@@ -62,6 +62,28 @@ void main() {
       expect(change.existingId, 'ancestor');
     });
 
+    test('a page already parent under one name is reused through its alias', () {
+      // Real vault 2026-11-29: Portugal (alias Португалия after a merge) is the
+      // parent of Portugal/…, and Португалия/Налоги must not get a new page.
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage('pt', 'Portugal', <String>['Португалия']),
+        const NamespacePage('band', 'Portugal/cover band', <String>[]),
+        const NamespacePage('tax', 'Португалия/Налоги', <String>[]),
+      ]);
+
+      expect(plan.changes.where((c) => c.existingId == null), isEmpty);
+      final NamespaceChange alias = plan.changes.singleWhere(
+        (item) => item.fullPath == 'Португалия',
+      );
+      expect(alias.existingId, 'pt');
+      expect(alias.newTitle, 'Portugal');
+      expect(alias.parentPath, isNull);
+      expect(
+        plan.changes.singleWhere((c) => c.existingId == 'tax').parentPath,
+        'Португалия',
+      );
+    });
+
     test(
       'skips URLs, academic years, special prefixes, and empty segments',
       () {

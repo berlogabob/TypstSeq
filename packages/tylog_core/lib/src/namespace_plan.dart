@@ -120,13 +120,26 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
       );
 
       claimed.add(key);
+      // A page already planned under another path but aliased to this one
+      // (Portugal, alias Португалия) is reused unchanged: same title and no
+      // parent, which applyNamespacePlan treats as a mapping, not a write.
+      final NamespacePage? aliased = existingId != null
+          ? null
+          : _uniqueAliasPage(key, pages);
       changes.add(
-        NamespaceChange(
-          existingId: existingId,
-          fullPath: ancestorPath,
-          newTitle: ancestorNewTitle,
-          parentPath: ancestorParentPath,
-        ),
+        aliased != null
+            ? NamespaceChange(
+                existingId: aliased.id,
+                fullPath: ancestorPath,
+                newTitle: aliased.title,
+                parentPath: null,
+              )
+            : NamespaceChange(
+                existingId: existingId,
+                fullPath: ancestorPath,
+                newTitle: ancestorNewTitle,
+                parentPath: ancestorParentPath,
+              ),
       );
     }
   }
@@ -216,3 +229,16 @@ int _compareByDepthThenAlpha(NamespaceChange a, NamespaceChange b) {
 
 /// Logseq file names spell `a/b` as `a___b`; both mean the same namespace.
 String _namespaceTitle(String title) => title.trim().replaceAll('___', '/');
+
+/// The one page whose alias equals [key] (lower-cased), claimed or not; a
+/// page inside that namespace can never be its own ancestor.
+NamespacePage? _uniqueAliasPage(String key, List<NamespacePage> pages) {
+  final matches = pages
+      .where(
+        (p) =>
+            !_namespaceTitle(p.title).toLowerCase().startsWith('$key/') &&
+            p.aliases.any((a) => a.trim().toLowerCase() == key),
+      )
+      .toList();
+  return matches.length == 1 ? matches.single : null;
+}
