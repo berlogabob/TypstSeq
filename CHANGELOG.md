@@ -28,6 +28,11 @@ their history is in the commit log and the GitHub release notes.
 - Typst on the phone and the Mac failed with "Content hash … out-of-sync" in every locally built app since early November: the native library was older than the app. Builds now refuse that.
 - PDFs built in the app used one regular face for bold and italic text; they now use Libertinus bold and italic, as `typst compile` does.
 - Search: a page whose title matches exactly is listed first.
+- Search: a page whose title starts with or contains the query is listed above pages that only mention it in the text, however often.
+- Thesis files in search: a project file is titled from `#set document(title:)` or its template's `title:` (the main file was listed as "main"), headings like `= #text("…")` show their text, and the main file lists its chapters under **Contains**.
+- Links: `[[Page#` also finds the page by the start of its title (`[[Agriculture in Alentejo#`).
+- Typing into a new, never-saved daily while a sync ran could file a conflict "Nextcloud deleted; this device changed" although nothing was deleted.
+- A thesis PDF built in the app now syncs within seconds instead of waiting for the next full sync.
 - Launch: a vault with an extension (mount) indexed twice on every start, and the check showed a "Rebuilding index" bar; it now runs one quiet check. Built PDFs upload without pressing Sync now.
 - Opening a PDF that has no paper page offers **Just read**; Cancel used to close it unopened.
 - Preview: a citation key in both the thesis bibliography and `zotero.bib` no longer stops the preview.
