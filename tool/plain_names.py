@@ -4,6 +4,7 @@ python3 -I tool/plain_names.py VAULT [--csv OUT]   prints refs per kind.
 """
 import csv
 import difflib
+import json
 import os
 import re
 import sys
@@ -138,6 +139,7 @@ def main(argv=None):
     parser.add_argument("--literal", help="comma list of kinds to turn back into literal [[text]]")
     parser.add_argument("--same-page", action="store_true", help="repoint targets that plainly mean one page")
     parser.add_argument("--dates", action="store_true", help="turn journal-title links into date refs")
+    parser.add_argument("--map", help="JSON {link target: page id} the user approved")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--backup")
@@ -148,12 +150,16 @@ def main(argv=None):
         with open(os.path.join(args.vault, rel), encoding="utf-8") as fh:
             return fh.read()
 
-    if args.literal or args.same_page or args.dates:
+    if args.literal or args.same_page or args.dates or args.map:
         if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.backup):
             print("--apply needs --backup, and --real for the real vault", file=sys.stderr)
             return 2
-        if args.same_page:
-            mapping = same_page_map(index, read_text)
+        if args.same_page or args.map:
+            if args.map:
+                with open(args.map, encoding="utf-8") as fh:
+                    mapping = json.load(fh)
+            else:
+                mapping = same_page_map(index, read_text)
             for name, nid in mapping.items():
                 print(f"map {name[:50]} -> {nid}")
             plan = plan_map(index, read_text, mapping)
