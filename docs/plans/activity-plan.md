@@ -1263,3 +1263,38 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
 - [x] T4 Draft notes in the editor: `#draft[...]` chip (edit_note icon), tap edits the text, Add to note → Draft note (project files only) inserts it and adds `#import "../template.typ": draft` when missing
 - [x] T5 Phase end 2026-11-29: analyze clean, suite 2392 pass, core 726 pass, native project/share/editor/PDF reader pass; A24: chapter preview with citations, Build PDF Final = `typst compile` text and layout; P30 `.profiletest`: one warm launch scan, no banner; Mac app reinstalled. Build PDF upload fix and the mount double-scan fix are test-verified only (A24 unplugged; P30 test app has no sync account)
 - [ ] Docs for P1-P3 missing (found 2026-11-29 release check): `USER_MANUAL.md` has no section on Typst projects, paper pages, the reader's passages and Text view, part links / `[[Page#`, citations, draft notes or Build PDF; `docs/vault-format.md` lacks `typst-projects.json`, kind `paper` and the highlight block; `typst/tylog/README.md` (helper 0.3.0) lacks `highlight` and `ref-note(label:)`
+
+## Wave 44 (2026-11-29): release blockers as small scored tasks (codex + Ornith 35b)
+
+Plan `~/.claude/plans/serene-hatching-adleman-of-a5072ba0-16d7-4657-a00e-b72135ce6eff.md`. Scores: `tool/w44_metrics.sh`; one row per model run in `docs/plans/w44-runs.tsv`; status `tool/wave_status.sh 44`. User decisions: plain-name dead links picked by the user from a list; IADE Obsidian packs move to a later wave; two-phone saves proven by `test/conflict_choice_test.dart`.
+
+- [ ] W44.1 (Ornith) `tool/w44_metrics.sh` + `docs/plans/w44-runs.tsv` header; score: runs and prints values
+- [ ] W44.2 (Ornith) `USER_MANUAL.md` "Thesis and papers"; score 9/9 topics
+- [ ] W44.3 (Ornith) `docs/vault-format.md` projects, paper, passage, label; score 5/5
+- [ ] W44.4 (Ornith) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
+- [ ] W44.5 (Ornith) `spec/tylog-format-v1.md` passage record + label; score 2/2, example compiles
+- [ ] W44.6 (luna) flaky 'worker publishes newly scanned issues': await openVault, assert directly, 20 s timeout; score 0/30 failures under load (baseline first)
+- [ ] W44.7 (luna) scanner call finder hides every ref-note/task after `#link("https://…")` on a line (`//` read as a comment, `scanner.dart:343`; non-matching calls not stepped over, `:384-387`); this is why the Portugal merge cannot rewrite `daily/2024/12/2024-12-19.typ:45`. Fix + index version bump; score core tests + hidden refs on the copy -> 0
+- [ ] W44.8 (luna test, Ornith impl) `tool/dead_links.py` groups broken-link targets; score pytest
+- [ ] W44.9 (Claude) vault copy `~/.tylog/w44-vault`, index, dead-link baseline per group
+- [ ] W44.10 (luna) search fusion keys hits by path (keyword id vs vector path = duplicate rows), external entities deduped; score new hybrid test
+- [ ] W44.11 (luna) `PkmsSearchResult.matchedIn`; score core tests
+- [ ] W44.12 (luna test, Ornith impl) `match_snippet.dart`; score tests
+- [ ] W44.13 (luna) result row shows kind · reason · snippet; score widget test
+- [ ] W44.14 (luna) tree context parents muted "contains N matches"; score entity_tree test
+- [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look
+- [ ] W44.16 (user) duplicate check: Алешандрэ vs Alexandre Pereira; Light vs Lighting
+- [ ] W44.17 (terra) short survivor header canonicalised instead of refused; score fixture merge compiles
+- [ ] W44.18 (luna) differing import_source_name/import_format kept as list; re-import check accepts list; score test
+- [ ] W44.19 (luna) env-gated 4-pair merge harness; score on copy 4/4 previews, 0 refs left to removed ids
+- [ ] W44.20 (Claude, user yes) 4 merges on the real vault after backup
+- [ ] W44.21 (luna test, Ornith impl) namespace plan reads `___` titles; score namespace_plan_test
+- [ ] W44.22 (luna) importer turns `___` into `/` for new imports; score Rust test; native rebuild at wave end
+- [ ] W44.23 (luna) env-gated namespace migration harness; score on copy `___` titles 75 -> 0, namespace dead links ~200 -> 0
+- [ ] W44.24 (Claude, user yes) namespace migration on the real vault after backup
+- [ ] W44.25 (luna) `tool/dead_link_map.py` maps -N ids, .md paths, case-only targets; score >= 95% unique coverage
+- [ ] W44.26 (luna) `vault_dedupe.py repoint --mapping` (+ `#Page N` -> heading:); score pytest + groups -> 0 on copy
+- [ ] W44.27 (Claude, user yes) repoint on the real vault after backup
+- [ ] W44.28 (Claude + user) plain names CSV in `~/.tylog/gold/`; user marks; `vault_virtual_pages.py --only` creates; score dead links = skipped names only
+- [ ] W44.29 (Claude) A24: Build PDF upload, passage link round trip, cold start one scan; P30 `.profiletest` search look + cold start
+- [ ] W44.30 (Claude) gates, metrics on target, changelog, native rebuild, IADE packs moved to a later wave
