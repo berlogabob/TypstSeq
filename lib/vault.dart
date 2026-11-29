@@ -580,12 +580,7 @@ String _noteSource({
 }) =>
     '''#import "/_system/tylog.typ" as tylog
 
-#show: tylog.note.with(
-  id: ${typstString(id)},
-  title: ${typstString(title)},
-  kind: ${typstString(kind)},${date == null ? '' : '\n  date: ${typstString(date)},'}
-  tags: ${_typstList(tags)},
-)
+${serializeNoteHeader(NoteMetadataDraft(id: id, title: title, kind: kind, date: date, tags: tags))}
 
 = ${escapeMarkup(title)}
 
@@ -615,6 +610,3 @@ String? emptyDailyTemplate(String path) {
 
 bool isPristineStarterNote(String path, String source) =>
     emptyDailyTemplate(path) == source;
-
-String _typstList(List<String> values) =>
-    values.isEmpty ? '()' : '(${values.map(typstString).join(', ')},)';

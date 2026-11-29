@@ -1795,6 +1795,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn header_fixture_parity() {
+        let meta = NoteMeta {
+            id: "fixture-1".to_owned(),
+            title: "He said \"hi\"".to_owned(),
+            kind: "person".to_owned(),
+            date: None,
+            tags: vec!["friend".to_owned()],
+            aliases: vec!["Fix".to_owned()],
+            properties: vec![
+                ("import_format".to_owned(), "logseq".to_owned()),
+                ("import_source_name".to_owned(), "Fixture.md".to_owned()),
+            ],
+        };
+        let assembled = assemble_note(SourceDialect::Logseq, &meta, "Fixture.md", "");
+        let expected = include_str!("../../../spec/fixtures/header/basic.typ");
+        let (import, header) = assembled.split_once("\n\n").unwrap();
+        assert_eq!(import, "#import \"/_system/tylog.typ\" as tylog");
+        assert!(header.starts_with(expected), "header mismatch: {header}");
+    }
+
+    #[test]
     fn parses_journal_link_dates() {
         for (input, expected) in [
             ("2024-2-9", Some("2024-02-09")),

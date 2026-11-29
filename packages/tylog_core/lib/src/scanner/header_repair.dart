@@ -165,13 +165,24 @@ String repairArticleTypst(String source) {
   return out;
 }
 
-String serializeNoteHeader(NoteMetadataDraft draft) {
+/// Omits the scanner-derived kind tag so rewritten headers match fresh notes;
+/// [keepKindTag] reproduces headers written before that (merge recognises both).
+String serializeNoteHeader(
+  NoteMetadataDraft draft, {
+  bool keepKindTag = false,
+}) {
+  final derived = _kindTag(draft.kind).map(normalizeTag).toSet();
+  final tags = keepKindTag
+      ? draft.tags
+      : draft.tags
+            .where((tag) => !derived.contains(normalizeTag(tag)))
+            .toList();
   final fields = <String>[
     '  id: ${typstString(draft.id)},',
     '  title: ${typstString(draft.title)},',
     '  kind: ${typstString(draft.kind)},',
     '  date: ${draft.date == null || draft.date!.isEmpty ? 'none' : typstString(draft.date!)},',
-    '  tags: ${_typstList(draft.tags)},',
+    '  tags: ${_typstList(tags)},',
     '  aliases: ${_typstList(draft.aliases)},',
     '  project: ${draft.project == null || draft.project!.isEmpty ? 'none' : typstString(draft.project!)},',
     '  properties: ${_typstDictionary(draft.properties)},',

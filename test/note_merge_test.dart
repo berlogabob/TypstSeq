@@ -272,7 +272,7 @@ void main() {
 
   test('a person page written before kinds became tags merges', () async {
     // Real vault 2026-11-29: "Алешандрэ" (kind person, tags: ()) refused to
-    // merge into "Alexandre Pereira" — the canonical header now writes
+    // merge into "Alexandre Pereira" — the canonical header then wrote
     // tags: ("person",), so the app's own older header did not match.
     final root = await Directory.systemTemp.createTemp('merge-kind-tag-');
     final storage = LocalVaultStorage(root);
@@ -321,6 +321,48 @@ void main() {
     final kept = await storage.readText('notes/AlexandrePereira.typ');
     expect(kept, contains('"Алешандрэ"'));
     expect(kept, contains('kind: "person"'));
+  });
+
+  test('a loser page written with the literal kind tag still merges', () async {
+    // Headers written before W45.12 carry `tags: ("person",)`; the merge must
+    // still separate their header from the body.
+    final root = await Directory.systemTemp.createTemp('merge-legacy-tag-');
+    final storage = LocalVaultStorage(root);
+    final vault = Vault.withStorage(storage);
+    await vault.ensureCreated();
+    final workspace = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      reconcileTasks: (_) async {},
+    )..vault = vault;
+    addTearDown(() async {
+      workspace.dispose();
+      await deleteTempDir(root);
+    });
+    String person(String id, String title, String tags) =>
+        '#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(\n'
+        '  id: "$id",\n  title: "$title",\n  kind: "person",\n  date: none,\n'
+        '  tags: $tags,\n  aliases: (),\n  project: none,\n'
+        '  properties: (:),\n)\n\n= $title\n\nMet at the fair.\n';
+    await storage.writeText(
+      'notes/Ana Silva.typ',
+      person('ana', 'Ana Silva', '()'),
+    );
+    await storage.writeText(
+      'notes/Ana.typ',
+      person('ana2', 'Ana', '("person",)'),
+    );
+    workspace.index = await scanVaultStorage(storage);
+    await workspace.mergeDuplicate(
+      await workspace.previewDuplicateMerge(
+        'notes/Ana Silva.typ',
+        'notes/Ana.typ',
+      ),
+    );
+    expect(await storage.exists('notes/Ana.typ'), isFalse);
+    expect(
+      await storage.readText('notes/Ana Silva.typ'),
+      contains('Met at the fair.'),
+    );
   });
 
   test('merge drops the removed title heading and empty sections', () async {

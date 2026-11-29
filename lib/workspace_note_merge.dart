@@ -23,24 +23,15 @@ const _mergeHelperStub =
     '#let tag = _stub\n';
 
 /// Length of [text]'s header when it is exactly what the app writes for
-/// [draft]: with the kind tag, or without it as pages written before kinds
-/// became tags have it (`kind: "person"`, `tags: ()`). Null otherwise.
+/// [draft]: today without the derived kind tag, or with it as headers written
+/// before W45.12 carry it (`kind: "person"`, `tags: ("person",)`). Null otherwise.
 int? _appHeaderLength(NoteMetadataDraft draft, String text) {
-  final withoutKindTag = NoteMetadataDraft(
-    id: draft.id,
-    title: draft.title,
-    kind: draft.kind,
-    project: draft.project,
-    date: draft.date,
-    tags: [
-      for (final tag in draft.tags)
-        if (tag != draft.kind) tag,
-    ],
-    aliases: draft.aliases,
-    properties: draft.properties,
+  final canonical = replaceNoteHeader('', draft);
+  final legacy = canonical.replaceFirst(
+    serializeNoteHeader(draft),
+    serializeNoteHeader(draft, keepKindTag: true),
   );
-  for (final candidate in [draft, withoutKindTag]) {
-    final header = replaceNoteHeader('', candidate);
+  for (final header in {canonical, legacy}) {
     if (text.startsWith(header)) return header.length;
   }
   return null;
