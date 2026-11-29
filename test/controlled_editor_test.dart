@@ -42,6 +42,48 @@ void main() {
       }
     },
   );
+  test('a code fence is one block: `= x` inside is not a heading, `- x` not '
+      'a list (audit 2026-11-29)', () {
+    // An article's ``` fence opened with a `====` banner line: the parser split
+    // it into a heading and the editor reverted every nearby edit.
+    const source =
+        'spend.\n\n```\n======== Set-Covering ========\nMinimum : 4\n'
+        '- General Agent\n\n- CRM Agent\n```\n\nnext';
+    final blocks = parseControlledTypst(source).blocks;
+    expect(blocks.map((b) => b.kind), [
+      ControlledBlockKind.paragraph,
+      ControlledBlockKind.paragraph,
+      ControlledBlockKind.paragraph,
+    ]);
+    expect('```'.allMatches(blocks[1].source).length, 2);
+  });
+
+  test('a closing ``` is not read as the next fence\'s opener', () {
+    // Enter at the end of a fence's code added a blank line inside it; the
+    // scan then paired the previous fence's closer with this opener and the
+    // list item between them turned into a raw block (edit reverted).
+    final blocks = parseControlledTypst(
+      '```\na\n```\n\n- Model\n\n```\nb\n\nc\n```\n\n- next',
+    ).blocks;
+    expect(blocks.map((b) => b.source), [
+      '```\na\n```',
+      '- Model',
+      '```\nb\n\nc\n```',
+      '- next',
+    ]);
+  });
+
+  test('a paragraph that mentions ``` once does not swallow the next ones', () {
+    final blocks = parseControlledTypst(
+      'type ``` to open a fence\n\nsecond\n\nthird',
+    ).blocks;
+    expect(blocks.map((b) => b.source), [
+      'type ``` to open a fence',
+      'second',
+      'third',
+    ]);
+  });
+
   test('blank line between tasks preserves both calls', () {
     const source =
         '#show: tylog.note.with(id: "p", title: "P", kind: "project")\n\n'

@@ -49,18 +49,16 @@ ControlledDocument parseControlledTypst(String source) {
         scan = semanticEnd;
         break;
       }
-      final newline = source.indexOf('\n', scan);
+      // Skip a semantic block's own lines: a fence's closing ``` is not an
+      // opener.
+      final newline = source.indexOf(
+        '\n',
+        end != null && end > scan ? end : scan,
+      );
       if (newline < 0) break;
       scan = newline + 1;
     }
     if (separator.start < semanticEnd) continue;
-    // A blank line inside a ``` fence is code, not a block break (W45.29).
-    if ('```'
-        .allMatches(source.substring(start, separator.start))
-        .length
-        .isOdd) {
-      continue;
-    }
     _addBlocks(source, start, separator.start, blocks);
     start = separator.end;
     scan = start;
@@ -115,6 +113,18 @@ int? _semanticBlockEnd(String source, int start, int limit) {
   final boundedLineEnd = lineEnd < 0 || lineEnd > limit ? limit : lineEnd;
   final line = source.substring(contentStart, boundedLineEnd);
 
+  // A ``` fence (alone or after a list marker) is one block up to its closing
+  // ```: inside it `= x` is no heading and a blank line no break (W45.29, and
+  // an article whose fence opened with a `====` banner line).
+  final fence = line.replaceFirst(_listItemMarker, '');
+  if (fence.startsWith('```') && !fence.substring(3).contains('`')) {
+    final close = source.indexOf('```', boundedLineEnd);
+    if (close >= 0) {
+      final closeLineEnd = source.indexOf('\n', close + 3);
+      final end = closeLineEnd < 0 ? source.length : closeLineEnd;
+      if (end <= limit) return end;
+    }
+  }
   if (RegExp(r'^=+\s').hasMatch(line) ||
       (line.startsWith(r'$') && line.endsWith(r'$'))) {
     return boundedLineEnd;
@@ -249,6 +259,8 @@ ControlledBlock _block(String source, int start, int end) {
       ControlledBlockKind.equation,
     String value when RegExp(r'^=+\s').hasMatch(value) =>
       ControlledBlockKind.heading,
+    // A fence's lines are code: `- x` inside is not a list.
+    String value when value.startsWith('```') => ControlledBlockKind.paragraph,
     String value
         when RegExp(
           r'^[ \t]*(?:[-+] |\d+\. )',
