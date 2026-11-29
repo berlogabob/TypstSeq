@@ -1873,7 +1873,11 @@ Set<String> _legacySources(String source) {
         .where((s) => s.isNotEmpty);
     if (links.isNotEmpty) {
       result.addAll(links);
-    } else if (value.trim().isNotEmpty && !value.contains('://')) {
+    } else if (value.trim().isNotEmpty &&
+        !value.contains('://') &&
+        !_typstLinkMarkup.hasMatch(value)) {
+      // A value already written as `#tylog.ref-note(…)` links is scanned as
+      // links elsewhere; as one name it was an unresolvable target (W45.0).
       // A bare URL or an autolinked `#link("https://…")[…]` is an external
       // reference, not a note id — registering it as an outgoing link just
       // manufactures an unresolvable broken-link problem per article.
@@ -1882,6 +1886,8 @@ Set<String> _legacySources(String source) {
   }
   return result;
 }
+
+final _typstLinkMarkup = RegExp(r'#(?:tylog\.[\w-]+|link)\(');
 
 final _propertyLine = RegExp(
   r'^\s*(?:[-*]\s+)?(\p{L}[\p{L}\p{N} _-]{0,39}?)\s*::\s*(.*?)\s*$',

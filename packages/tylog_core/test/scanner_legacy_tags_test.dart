@@ -22,6 +22,19 @@ source:: [[shazoo.ru]]
     expect(note.outgoingLinks, contains('shazoo.ru'));
   });
 
+  test('a source:: line already written as links is not one page name', () {
+    // Obsidian packs (W45.0): the whole value became an unresolved target.
+    const source = '''
+#show: tylog.note.with(id: "a", title: "A", tags: ())
+
+source:: #tylog.ref-note("02 - Deep Learning")[02 \\- Deep Learning], #tylog.ref-note("arch")[architectures.md]
+''';
+
+    final note = scanNote('notes/a.typ', source);
+
+    expect(note.outgoingLinks, unorderedEquals(['02 - Deep Learning', 'arch']));
+  });
+
   test('scanNote recovers legacy Logseq `tags:: [[..]]` wiki-link tags', () {
     const source = '''
 #show: tylog.note.with(id: "godot", title: "Godot vs Unity", tags: ())
