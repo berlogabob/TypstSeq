@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -111,7 +112,9 @@ def test_audio_job_attaches_clip_and_note_compiles(tmp_path, monkeypatch):
     if not typst:
         pytest.skip("typst is not installed")
     shutil.copytree(REPO / "typst/vault", vault / "_system", dirs_exist_ok=True)
-    shutil.copytree(REPO / "typst/tylog", vault / "_system/packages/tylog/0.1.0")
+    # The helper imports the package by its current version (0.3.0 since 2026-11-28).
+    version = re.search(r'^version = "([^"]+)"', (REPO / "typst/tylog/typst.toml").read_text(), re.M).group(1)
+    shutil.copytree(REPO / "typst/tylog", vault / f"_system/packages/tylog/{version}")
     result = subprocess.run([typst, "compile", "--root", str(vault), str(vault / job["phrase_note"]),
                              str(tmp_path / "out.pdf")], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
