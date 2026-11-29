@@ -98,8 +98,14 @@ double _scrolled(WidgetTester tester) => tester
 
 Future<void> _open(WidgetTester tester, dynamic home, String source) async {
   final Future<void> opening = home.openReferenceForTesting(source);
-  for (var i = 0; i < 20; i++) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  var done = false;
+  unawaited(opening.then((_) => done = true));
+  // Real file IO only advances inside runAsync; a fixed count of zero-length
+  // turns hung the full suite for 10 min on a busy Mac (2026-11-29).
+  for (var i = 0; i < 20 || (!done && i < 400); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: i < 20 ? 0 : 20)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
   await opening;
