@@ -25,3 +25,4 @@ W44.31	codex-luna	11:07	3	validation.dart,metadata_validation_test.dart	0	test c
 W44.25	codex-luna	11:09	4	tool/dead_link_repair.py,tool/test_dead_link_repair.py	0	12 pass; 3 real-data bugs fixed by Claude (2 brief gaps)	fail	1
 W44.26	ornith35b	11:15	3	tool/dead_link_repair.py	0	5 fail->20 pass; 4 CLI flaws fixed by Claude	pass	1
 W44.38	codex-luna	11:20	4	knowledge_screen.dart,knowledge_screen_test.dart	0	test state bug fixed by Claude; 18/18	fail	1
+W44.40	codex-luna	11:38	4	knowledge_screen.dart,knowledge_screen_test.dart	0	old 2 fail->21/21	pass	1

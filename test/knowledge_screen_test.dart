@@ -6,6 +6,8 @@ import 'package:tylog/retrieval/hybrid_search.dart';
 import 'package:tylog/retrieval/cosine_search.dart';
 import 'package:tylog_core/models.dart';
 import 'package:tylog_core/search_index.dart';
+import 'package:tylog/widgets/date_format.dart';
+import 'package:tylog/widgets/task_row.dart';
 
 PkmsProblem _broken(String subject, String target) => PkmsProblem(
   code: 'broken-link',
@@ -15,6 +17,152 @@ PkmsProblem _broken(String subject, String target) => PkmsProblem(
 );
 
 void main() {
+  testWidgets('same-text task results show their journal day or note title', (
+    tester,
+  ) async {
+    final tasks = [
+      const TaskRef(
+        id: 'day-2',
+        notePath: 'daily/2026/11/2026-11-02.typ',
+        text: 'IADE',
+      ),
+      const TaskRef(
+        id: 'day-9',
+        notePath: 'daily/2026/11/2026-11-09.typ',
+        text: 'IADE',
+      ),
+    ];
+    final notes = {
+      for (final day in ['2026-11-02', '2026-11-09'])
+        'daily/2026/11/$day.typ': NoteRef(
+          id: day,
+          path: 'daily/2026/11/$day.typ',
+          title: day,
+          kind: 'daily',
+          date: day,
+          outgoingLinks: const [],
+        ),
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            key: UniqueKey(),
+            index: VaultIndex(
+              notesByPath: notes,
+              backlinksByTarget: const {},
+              tasks: tasks,
+            ),
+            search: (_, _, _) async => [
+              for (final task in tasks)
+                PkmsSearchResult(
+                  id: task.id,
+                  path: task.notePath,
+                  title: task.text,
+                  kind: 'task',
+                  tags: const [],
+                  score: 0,
+                ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(monthDay(DateTime(2026, 11, 2))), findsOneWidget);
+    expect(find.text(monthDay(DateTime(2026, 11, 9))), findsOneWidget);
+  });
+
+  testWidgets('same-text tasks in notes show their note titles', (
+    tester,
+  ) async {
+    final tasks = [
+      const TaskRef(id: 'a', notePath: 'notes/A.typ', text: 'IADE'),
+      const TaskRef(id: 'b', notePath: 'notes/B.typ', text: 'IADE'),
+    ];
+    final notes = {
+      for (final entry in {
+        'notes/A.typ': 'Alpha',
+        'notes/B.typ': 'Beta',
+      }.entries)
+        entry.key: NoteRef(
+          id: entry.key,
+          path: entry.key,
+          title: entry.value,
+          outgoingLinks: const [],
+        ),
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            key: UniqueKey(),
+            index: VaultIndex(
+              notesByPath: notes,
+              backlinksByTarget: const {},
+              tasks: tasks,
+            ),
+            search: (_, _, _) async => [
+              for (final task in tasks)
+                PkmsSearchResult(
+                  id: task.id,
+                  path: task.notePath,
+                  title: task.text,
+                  kind: 'task',
+                  tags: const [],
+                  score: 0,
+                ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  testWidgets('a unique task has no subtitle', (tester) async {
+    const task = TaskRef(
+      id: 'unique',
+      notePath: 'notes/Unique.typ',
+      text: 'Unique',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            key: UniqueKey(),
+            index: const VaultIndex(
+              notesByPath: {},
+              backlinksByTarget: {},
+              tasks: [task],
+            ),
+            search: (_, _, _) async => const [
+              PkmsSearchResult(
+                id: 'unique',
+                path: 'notes/Unique.typ',
+                title: 'Unique',
+                kind: 'task',
+                tags: [],
+                score: 0,
+              ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Unique'), findsOneWidget);
+    expect(tester.widget<TaskRow>(find.byType(TaskRow)).subtitle, isNull);
+  });
+
   for (final vector in [false, true]) {
     testWidgets(
       '${vector ? "vector" : "keyword"} search failure keeps query and Retry recovers without reflow',

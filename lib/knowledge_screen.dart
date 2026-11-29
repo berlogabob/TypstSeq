@@ -15,6 +15,8 @@ import 'widgets/ds/app_search_field.dart';
 import 'widgets/property_select_chip.dart';
 import 'widgets/snack.dart';
 import 'widgets/task_row.dart';
+import 'widgets/task_agenda.dart';
+import 'widgets/date_format.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/banner.dart';
 import 'search_match_label.dart';
@@ -453,6 +455,20 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
         .where((entry) => entry.value > 1)
         .map((entry) => entry.key)
         .toSet();
+    final taskTextCounts = <String, int>{};
+    for (final result in results.where((result) => result.kind == 'task')) {
+      final task = widget.index.tasks
+          .where((t) => t.id == result.id && t.notePath == result.path)
+          .firstOrNull;
+      if (task != null) {
+        final key = task.text.trim().toLowerCase();
+        taskTextCounts.update(key, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    final collidingTaskTexts = taskTextCounts.entries
+        .where((entry) => entry.value > 1)
+        .map((entry) => entry.key)
+        .toSet();
     final hasTree = treeNodes.isNotEmpty;
     final citations = _citations;
     return ListView.builder(
@@ -701,8 +717,17 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                   .firstOrNull
             : null;
         if (task != null) {
+          final taskTextKey = task.text.trim().toLowerCase();
+          final taskDay = journalTaskDay(task, widget.index.notesByPath);
+          final taskSubtitle = !collidingTaskTexts.contains(taskTextKey)
+              ? null
+              : taskDay != null
+              ? monthDay(taskDay)
+              : widget.index.notesByPath[task.notePath]?.title ??
+                    task.notePath.substring(task.notePath.lastIndexOf('/') + 1);
           return TaskRow(
             task: task,
+            subtitle: taskSubtitle,
             onSetStatus: widget.onSetTaskStatus,
             onSetField: widget.onSetTaskField,
             onOpenPath: (path) {
