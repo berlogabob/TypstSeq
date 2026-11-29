@@ -325,6 +325,9 @@ impl SimpleWorld {
         // Bundled core fonts
         let bundled = [
             include_bytes!("../../assets/fonts/LibertinusSerif-Regular.otf").as_slice(),
+            include_bytes!("../../assets/fonts/LibertinusSerif-Bold.otf").as_slice(),
+            include_bytes!("../../assets/fonts/LibertinusSerif-Italic.otf").as_slice(),
+            include_bytes!("../../assets/fonts/LibertinusSerif-BoldItalic.otf").as_slice(),
             include_bytes!("../../assets/fonts/NewCMMath-Book.otf").as_slice(),
             include_bytes!("../../assets/fonts/DejaVuSansMono.ttf").as_slice(),
         ];
@@ -627,6 +630,25 @@ mod tests {
         let engine = TypstEngine::new();
         // Check that bundled fonts are loaded
         assert!(engine.world.fonts.len() >= 3);
+    }
+
+    #[test]
+    fn test_bundles_libertinus_bold_and_italic() {
+        // Without these, bold and italic fell back to Regular, so app-built
+        // PDFs broke lines differently from `typst compile`.
+        use typst::text::{FontStyle, FontWeight};
+        let engine = TypstEngine::new();
+        let has = |weight: FontWeight, style: FontStyle| {
+            engine.world.fonts.iter().any(|font| {
+                let info = font.info();
+                info.family == "Libertinus Serif"
+                    && info.variant.weight == weight
+                    && info.variant.style == style
+            })
+        };
+        assert!(has(FontWeight::BOLD, FontStyle::Normal));
+        assert!(has(FontWeight::REGULAR, FontStyle::Italic));
+        assert!(has(FontWeight::BOLD, FontStyle::Italic));
     }
 
     #[test]
