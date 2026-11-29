@@ -1792,33 +1792,59 @@ List<DateRef> _legacyDates(String source) => [
 /// the same exposure the linked-references excerpt matcher already accepts.
 /// Index-only: the note's text keeps its literal brackets.
 Set<String> _wikiLinkTargets(String source) => {
-  for (final match in _wikiLink.allMatches(_outsideRaw(source)))
+  for (final match in _wikiLink.allMatches(_markupText(source)))
     match.group(1)!.split('|').first.trim(),
 }..remove('');
 
-/// [source] with raw spans (`` `x` ``, fenced blocks) blanked: brackets in code
-/// (`if [[ "$STATUS" == "1" ]]`, `df[["a", "b"]]`) are not wikilinks. An
-/// escaped backtick (`\``) is literal text, not a raw delimiter.
-String _outsideRaw(String source) {
-  if (!source.contains('`')) return source;
+/// [source] with raw spans (`` `x` ``, fenced blocks), comments and the
+/// header's title / `import_*` strings blanked: brackets there are code
+/// (`if [[ "$STATUS" == "1" ]]`), comments (`// merged from …`) or a damaged
+/// import file name, not wikilinks. Other property values keep their links
+/// (Logseq `author:: [[X]]`). An escaped backtick and a URL's `//` are text.
+final _urlEnd = RegExp(r'[\s"()\[\]<>]');
+final _bookkeepingString = RegExp(
+  r'(?:\btitle:\s*|"import_\w+":\s*)("(?:[^"\\]|\\.)*")',
+);
+
+String _markupText(String source) {
+  final header = _noteHeader(source);
+  final skip = <int, int>{
+    if (header != null)
+      for (final m in _bookkeepingString.allMatches(header.source))
+        header.start + m.end - m[1]!.length: header.start + m.end,
+  };
   final out = StringBuffer();
   var i = 0;
+  var run = 0;
   while (i < source.length) {
-    final tick = source.indexOf('`', i);
-    if (tick < 0) {
-      out.write(source.substring(i));
-      break;
+    int? end = skip[i];
+    if (end != null) {
+      // bookkeeping string
+    } else if (source.codeUnitAt(i) == 96 &&
+        (i == 0 || source.codeUnitAt(i - 1) != 92)) {
+      end = _skipRaw(source, i);
+    } else if (source.startsWith('//', i) && _isUrlSlash(source, i)) {
+      // The rest of a URL (`https://x.org/a//b`) is one token, never a comment.
+      while (i < source.length && !_urlEnd.hasMatch(source[i])) {
+        i++;
+      }
+      continue;
+    } else if (source.startsWith('//', i)) {
+      final newline = source.indexOf('\n', i);
+      end = newline < 0 ? source.length : newline;
+    } else if (source.startsWith('/*', i)) {
+      end = _skipBlockComment(source, i);
     }
-    if (tick > 0 && source.codeUnitAt(tick - 1) == 92) {
-      out.write(source.substring(i, tick + 1));
-      i = tick + 1;
+    if (end == null) {
+      i++;
       continue;
     }
-    out.write(source.substring(i, tick));
-    final end = _skipRaw(source, tick);
-    out.write(' ' * (end - tick));
-    i = end;
+    out
+      ..write(source.substring(run, i))
+      ..write(' ' * (end - i));
+    i = run = end;
   }
+  out.write(source.substring(run));
   return out.toString();
 }
 

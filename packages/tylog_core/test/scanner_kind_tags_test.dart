@@ -108,6 +108,35 @@ void main() {
     }
   });
 
+  test(
+    '[[...]] in comments, the title or import bookkeeping is not a link',
+    () async {
+      // Real vault 2026-11-29: a `// merged from …[[Gumroad.typ…` comment and a
+      // damaged `import_source_name: "iPad]] [[mini 4]]…"` became broken links.
+      await storage.writeText(
+        'notes/h.typ',
+        '#show: tylog.note.with(id: "h", title: "a]] [[Title Bit", kind: "note", '
+            'properties: ("import_source_name": "iPad]] [[mini 4]].md", '
+            '"author": "[[Andrey Dyakov]]"))\n'
+            '// merged from [[Old Page]]\n/* [[Block Comment]] */\n'
+            'See https://x.org/a//b and [[Real Page]].\n',
+      );
+
+      for (final index in [
+        await scanVaultStorage(storage, inspector: _Inspector()),
+        await scanVaultStorage(storage),
+      ]) {
+        final links = index.notes.singleWhere((n) => n.id == 'h').outgoingLinks;
+        expect(links, contains('Real Page'));
+        expect(links, contains('Andrey Dyakov')); // a Logseq property link
+        expect(links, isNot(contains('mini 4')));
+        expect(links.where((l) => l.contains('Title Bit')), isEmpty);
+        expect(links, isNot(contains('Old Page')));
+        expect(links, isNot(contains('Block Comment')));
+      }
+    },
+  );
+
   test('kind respects tag synonyms', () async {
     await storage.writeText(
       '_system/tag-synonyms.json',

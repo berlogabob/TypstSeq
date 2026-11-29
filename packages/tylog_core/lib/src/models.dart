@@ -561,7 +561,10 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 20: `#cite(<key>)` labels count as citations (derive-only).
 /// 21: a `//` in a URL or inside a skipped call's arguments no longer hides later calls (derive-only).
 /// 22: `[[...]]` inside raw code is no longer indexed as a wikilink (derive-only).
-const kVaultIndexVersion = 22;
+/// 23: nor inside comments or the note header (dev build only: it also dropped
+///    Logseq property links like `author:: [[X]]`).
+/// 24: nor inside comments or the header's title / `import_*` strings (derive-only).
+const kVaultIndexVersion = 24;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.
