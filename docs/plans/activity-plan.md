@@ -1278,10 +1278,10 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.3 (Ornith, 4 min, pass 1st try) `docs/vault-format.md` projects, paper, passage, label; score 5/5
 - [x] W44.4 (Ornith, 2 min, pass 1st try) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
 - [x] W44.5 (Ornith, 3 min, pass 1st try) `spec/tylog-format-v1.md` passage record + label; score 2/2, example compiles
-- [ ] W44.6 (luna) flaky 'worker publishes newly scanned issues': await openVault, assert directly, 20 s timeout; score 0/30 failures under load (baseline first)
+- [x] W44.6 (luna, 2 min, pass 1st try; 30x under load: baseline 1/30 was a harness code-sign race, not the test; after 0/30; file 113/113) flaky 'worker publishes newly scanned issues': await openVault, assert directly, 20 s timeout; score 0/30 failures under load (baseline first)
 - [ ] W44.7 (luna) scanner call finder hides every ref-note/task after `#link("https://…")` on a line (`//` read as a comment, `scanner.dart:343`; non-matching calls not stepped over, `:384-387`); this is why the Portugal merge cannot rewrite `daily/2024/12/2024-12-19.typ:45`. Fix + index version bump; score core tests + hidden refs on the copy -> 0
-- [ ] W44.8 (luna test, Ornith impl) `tool/dead_links.py` groups broken-link targets; score pytest
-- [ ] W44.9 (Claude) vault copy `~/.tylog/w44-vault`, index, dead-link baseline per group
+- [x] W44.8 (luna test 3 min + Claude namespace case; Ornith impl 3 min, 6/6 pass, left an empty stray `tool/_run_check.py` = out-of-scope, removed; Claude made case matching a set) `tool/dead_links.py` groups broken-link targets; score pytest
+- [x] W44.9 (Claude) vault copy `~/.tylog/w44-vault` (APFS clone, 4.7 s, 0 extra disk). Baseline from its index v20, 2026-11-29: 1852 refs / 1022 targets = anchor 458/77, md_path 51/25 (43 of them `.md.md.md…`), namespace 343/206, suffix_id 212/23, case_only 16/12, plain_name 772/679 (of which date 69/19, bare dead id 48/13, empty 6, names 649/646)
 - [ ] W44.10 (luna) search fusion keys hits by path (keyword id vs vector path = duplicate rows), external entities deduped; score new hybrid test
 - [ ] W44.11 (luna) `PkmsSearchResult.matchedIn`; score core tests
 - [ ] W44.12 (luna test, Ornith impl) `match_snippet.dart`; score tests
@@ -1305,3 +1305,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [ ] W44.30 (Claude) gates, metrics on target, changelog, native rebuild, IADE packs moved to a later wave
 - [ ] W44.31 (luna, found 2026-11-29) `tylog validate` warns "Unknown note kind is preserved" for kind `paper` (105 paper pages) and the project-file kinds `chapter`/`typst-file`: `standardNoteKinds` (`packages/tylog_core/lib/src/models.dart:529`) does not know them. Validation should accept kinds defined in the core ontology and the two project-file kinds; score: core test, 0 such warnings on the copy
 - [ ] W44.32 (found 2026-11-29) Index baseline: the real vault index has 1852 `broken-link` problems (2026-11-28 script count was 975 targets / 985 refs); W44.8 counts per group from the index, the number the app shows
+- [ ] W44.33 (found 2026-11-29) 69 links to dates with no daily page (`#tylog.ref-note("2026-05-14")[2026\-05\-14]`, 44 of them from IADE Obsidian notes): turn a dead date link into `#tylog.date-ref("2026-05-14")[...]` in the W44.26 repoint; score date group -> 0
+- [ ] W44.34 (found 2026-11-29) 6 empty links `#tylog.ref-note("")[]` (e.g. `daily/2023/11/2023-11-27.typ`, `notes/Class Note Template.typ`): remove them in the W44.26 repoint; score 0. Find the writer that emits an empty target
+- [ ] W44.35 (found 2026-11-29) 43 Obsidian relative links end in a repeated `.md.md.md…` (IADE notes, e.g. `../00 MOC/🗺️ MOC — Generative AI.md.md.md.md.md`): the W44.25 map strips every trailing `.md`; cause unknown (not in the 11-11 header-repair backup); look again in the IADE packs wave
+- [ ] W44.36 (found 2026-11-29) 48 links to bare `md-<hex>` ids no page has (e.g. `md-3fac3e01d0ac67fb`, 28 refs): look up the dedupe plan JSON / merge decisions for an old->new id; part of W44.25

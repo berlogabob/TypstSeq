@@ -4,3 +4,6 @@ W44.2	ornith35b	10:33	3	USER_MANUAL.md	0	1/9->9/9	pass	1
 W44.3	ornith35b	10:34	4	docs/vault-format.md	0	0/5->5/5	pass	1
 W44.4	ornith35b	10:36	2	typst/tylog/README.md	0	stale,0/2->ok,2/2	pass	1
 W44.5	ornith35b	10:36	3	spec/tylog-format-v1.md	0	0/2->2/2	pass	1
+W44.8t	codex-luna	10:38	3	tool/test_dead_links.py	0	new tests (fail: no module)	pass	1
+W44.6	codex-luna	10:38	2	test/workspace_controller_test.dart	0	1/30-harness->0/30	pass	1
+W44.8	ornith35b	10:39	3	tool/dead_links.py	1	0/6->6/6	pass	1

@@ -53,3 +53,15 @@ awk -F'\t' '
 ' docs/plans/w44-runs.tsv | while read -r model p r; do
   echo "$(printf '%-24s %-10s (target %s)\n' "runs_$model" "$p/$r pass" '-')"
 done
+
+# Dead links per group from an index (default: the measuring copy).
+idx="${W44_INDEX:-$HOME/.tylog/w44-vault/_index/index.json}"
+if [[ -f "$idx" ]]; then
+  python3 -I tool/dead_links.py "$idx" --json | python3 -I -c '
+import json, sys
+r = json.load(sys.stdin)
+print("%-24s %-10s (target %s)" % ("dead_links_total", "%d/%d" % (r["total_refs"], r["unique_targets"]), "plain names the user skipped"))
+for g, d in r["groups"].items():
+    print("%-24s %-10s (target %s)" % ("dead_" + g, d["refs"], "user-skipped only" if g == "plain_name" else "0"))
+'
+fi

@@ -630,19 +630,16 @@ void main() {
       await controller.shutdown();
       controller.dispose();
     });
-    final initialIndex = Completer<void>();
-    controller.addListener(() {
-      if (controller.index != null &&
-          !controller.indexing &&
-          !initialIndex.isCompleted) {
-        initialIndex.complete();
-      }
-    });
     await controller.openVault(
       VaultEntry(id: 'local', name: 'Local', path: dir.path),
     );
     expect(controller.vault, isNotNull, reason: controller.status);
-    await initialIndex.future;
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while ((controller.index == null || controller.indexing) &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(controller.index, isNotNull, reason: controller.status);
     await storage.writeText(
       'notes/log.typ',
       '- fixit #tylog.ref-note("project")[Project] bug',
