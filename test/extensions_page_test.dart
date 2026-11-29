@@ -1,3 +1,8 @@
+// The full suite runs these beside ~2400 other tests; 30 s (the package:test
+// default) timed out under load while each test passes alone in seconds.
+@Timeout(Duration(seconds: 120))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
@@ -398,7 +403,7 @@ void main() {
         await deleteTempDir(root);
       });
     },
-    timeout: const Timeout(Duration(seconds: 30)),
+    timeout: const Timeout(Duration(seconds: 120)),
     // shortcut: hangs on Linux CI runners (also at v0.21.1+168) and its stuck
     // runAsync fails every later test in this file; runs on macOS. Find the
     // stuck wait (Push now outbox drain) before re-enabling.
@@ -449,7 +454,7 @@ void main() {
       workspace.dispose();
       await deleteTempDir(root);
     });
-  }, timeout: const Timeout(Duration(seconds: 30)));
+  }, timeout: const Timeout(Duration(seconds: 120)));
   testWidgets('mounts and reads a versioned bot vault without changing it', (
     tester,
   ) async {
@@ -825,7 +830,7 @@ void main() {
       workspace.dispose();
       await deleteTempDir(root);
     });
-  }, timeout: const Timeout(Duration(seconds: 30)));
+  }, timeout: const Timeout(Duration(seconds: 120)));
   testWidgets('adds a GitHub repository to mounts settings', (tester) async {
     late Directory root;
     late WorkspaceController workspace;
@@ -875,7 +880,7 @@ void main() {
       workspace.dispose();
       await deleteTempDir(root);
     });
-  }, timeout: const Timeout(Duration(seconds: 30)));
+  }, timeout: const Timeout(Duration(seconds: 120)));
 }
 
 /// Bot vault items load asynchronously; slower CI runners need more than one

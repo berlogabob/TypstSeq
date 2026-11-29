@@ -1240,7 +1240,7 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] Choose note ranks an exact title or alias first, then title prefix, word start, title, alias, id (searching "Evaluation" listed papers above the chapter)
 - [ ] Linked references fall back to the flat, ungrouped list above 100 backlinks (`shortcut:` in `lib/widgets/linked_references.dart`); index link parts if a hub page needs grouping
 - [x] Preview: a citekey present in both a project `references.bib` and `zotero.bib` was a Typst duplicate-key error; the preview's zotero copy now drops keys a project bib has (`withoutBibtexKeys`, compile-checked in `test/bibliography_test.dart`)
-- [ ] `test/extensions_page_test.dart`: 6 tests time out at 30 s in the full suite, pass 12/12 alone; raise waits like entity_board (f90b7ecc)
+- [x] `test/extensions_page_test.dart`: 6 tests timed out at 30 s (package:test default) in the full suite; file timeout now 120 s (12/12 pass, 41 s while a cargo build ran)
 - [x] Native PDF reader integration test rerun after P2/P3: passes with the rich editor native test (9/9)
 - [ ] A24 re-derived its index (10495 entries) on the launch after the second install: check the v20 re-derive finishes and is not restarted by every app restart
 
