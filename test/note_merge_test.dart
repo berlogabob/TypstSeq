@@ -270,6 +270,59 @@ void main() {
     );
   });
 
+  test('a person page written before kinds became tags merges', () async {
+    // Real vault 2026-11-29: "Алешандрэ" (kind person, tags: ()) refused to
+    // merge into "Alexandre Pereira" — the canonical header now writes
+    // tags: ("person",), so the app's own older header did not match.
+    final root = await Directory.systemTemp.createTemp('merge-kind-tag-');
+    final storage = LocalVaultStorage(root);
+    final vault = Vault.withStorage(storage);
+    await vault.ensureCreated();
+    final workspace = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      reconcileTasks: (_) async {},
+    )..vault = vault;
+    addTearDown(() async {
+      workspace.dispose();
+      await deleteTempDir(root);
+    });
+    String person(String id, String title, String tags, String aliases) =>
+        '#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(\n'
+        '  id: "$id",\n  title: "$title",\n  kind: "person",\n  date: none,\n'
+        '  tags: $tags,\n  aliases: $aliases,\n  project: none,\n'
+        '  properties: (:),\n)\n\n= $title\n\n';
+    await storage.writeText(
+      'notes/AlexandrePereira.typ',
+      person('ap', 'Alexandre Pereira', '("person",)', '("AlexandrePereira",)'),
+    );
+    await storage.writeText(
+      'notes/Алешандрэ.typ',
+      person('al', 'Алешандрэ', '()', '()'),
+    );
+    await storage.writeText(
+      'daily/d.typ',
+      replaceNoteHeader(
+        '- приходил #tylog.ref-note("al")[Алешандрэ]\n',
+        const NoteMetadataDraft(id: 'd', title: 'D'),
+      ),
+    );
+    workspace.index = await scanVaultStorage(storage);
+    await workspace.mergeDuplicate(
+      await workspace.previewDuplicateMerge(
+        'notes/AlexandrePereira.typ',
+        'notes/Алешандрэ.typ',
+      ),
+    );
+    expect(await storage.exists('notes/Алешандрэ.typ'), isFalse);
+    expect(
+      await storage.readText('daily/d.typ'),
+      contains('#tylog.ref-note("ap")[Алешандрэ]'),
+    );
+    final kept = await storage.readText('notes/AlexandrePereira.typ');
+    expect(kept, contains('"Алешандрэ"'));
+    expect(kept, contains('kind: "person"'));
+  });
+
   test('merge drops the removed title heading and empty sections', () async {
     final root = await Directory.systemTemp.createTemp('merge-heading-');
     final storage = LocalVaultStorage(root);

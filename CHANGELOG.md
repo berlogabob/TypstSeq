@@ -21,6 +21,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- Merging duplicates refused a page the app itself wrote before kinds became tags (a person page with `tags: ()`): "The page header could not be separated safely from its body." Such pages now merge.
 - Namespace migration no longer splits a title that ends in a unit, such as `avg speed km/h`, into a page `h` under a new page `avg speed km`.
 - Vault check no longer reports links to missing pages for `[[…]]` inside code blocks, comments, a note's title or its import file name, such as `if [[ "$STATUS" == "1" ]]` in a bash snippet. Links in Logseq properties (`author:: [[X]]`) still count. The index rebuilds once on first start.
 - Linked references: a link to a section whose heading contains parentheses showed raw Typst source as its excerpt; it now shows the link text.

@@ -22,6 +22,30 @@ const _mergeHelperStub =
     '#let date-ref = _stub\n'
     '#let tag = _stub\n';
 
+/// Length of [text]'s header when it is exactly what the app writes for
+/// [draft]: with the kind tag, or without it as pages written before kinds
+/// became tags have it (`kind: "person"`, `tags: ()`). Null otherwise.
+int? _appHeaderLength(NoteMetadataDraft draft, String text) {
+  final withoutKindTag = NoteMetadataDraft(
+    id: draft.id,
+    title: draft.title,
+    kind: draft.kind,
+    project: draft.project,
+    date: draft.date,
+    tags: [
+      for (final tag in draft.tags)
+        if (tag != draft.kind) tag,
+    ],
+    aliases: draft.aliases,
+    properties: draft.properties,
+  );
+  for (final candidate in [draft, withoutKindTag]) {
+    final header = replaceNoteHeader('', candidate);
+    if (text.startsWith(header)) return header.length;
+  }
+  return null;
+}
+
 String? _withCanonicalHeader(String path, String text) {
   final draft = NoteMetadataDraft.fromNote(scanNote(path, text));
   final canonical = replaceNoteHeader('', draft);
@@ -77,9 +101,8 @@ extension _DuplicateMerge on WorkspaceController {
     final loserText = await readNote(loser);
     final draft = NoteMetadataDraft.fromNote(scanNote(loser, loserText));
     final canonical = replaceNoteHeader('', draft);
-    var body = loserText.startsWith(canonical)
-        ? loserText.substring(canonical.length)
-        : null;
+    final headerLength = _appHeaderLength(draft, loserText);
+    var body = headerLength == null ? null : loserText.substring(headerLength);
     if (body == null) {
       final rewritten = _withCanonicalHeader(loser, loserText);
       if (rewritten != null) body = rewritten.substring(canonical.length);
@@ -179,12 +202,12 @@ extension _DuplicateMerge on WorkspaceController {
           if (draft.kind != metadata.kind) {
             throw StateError('The pages have different kinds.');
           }
-          var canonicalSurvivor = text.startsWith(
-            replaceNoteHeader(
-              '',
-              NoteMetadataDraft.fromNote(scanNote(survivor, text)),
-            ),
-          );
+          var canonicalSurvivor =
+              _appHeaderLength(
+                NoteMetadataDraft.fromNote(scanNote(survivor, text)),
+                text,
+              ) !=
+              null;
           if (!canonicalSurvivor) {
             final rewritten = _withCanonicalHeader(survivor, updated);
             if (rewritten != null) {
