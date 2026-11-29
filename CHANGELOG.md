@@ -15,10 +15,18 @@ their history is in the commit log and the GitHub release notes.
 - Citations: tapping `@key` or `#cite(<key>)` opens the paper page with that citekey, or offers to create one from the bibliography entry. Paper pages list the notes that cite them under **Cited in**. The thesis `references.bib` appears in the citation picker, and a note that cites it previews with its bibliography.
 - Daily pages: the nightly vault check finds Markdown and Logseq leftovers (tables, `DONE`/`TODO` and `- [ ]` tasks, `#` headings, `*` bullets, Markdown links and bold, `[[links]]`, dead links that match one page, a link glued to the next item). **Incoming → Vault health** and the day page show each fix before and after; **Fix all** changes only those lines.
 - Reader: a highlight is saved as a passage on the paper page, so it syncs, compiles and can be linked. A **Text** view shows a page's text at phone width with page buttons. Highlights kept only on a device move onto the paper page once. **Comment** and **New note from passage** follow each save.
+- Thesis build: in a chapter or the main file, **More → Build PDF** builds the whole thesis, **Draft** (draft notes shown) or **Final** (hidden), into `outputs/thesis/` and opens it. A chapter's Preview uses the thesis template and bibliography.
+- Draft notes: **Add to note → Draft note** in a chapter inserts `#draft[...]` and the template import it needs. It shows as a chip; tap it to edit the text.
+- Links: typing `[[Page#` lists that page's sections and marked passages; picking one links to that part.
 
 ### Fixed
 
 - Linked references: a link to a section whose heading contains parentheses showed raw Typst source as its excerpt; it now shows the link text.
+- Typst on the phone and the Mac failed with "Content hash … out-of-sync" in every locally built app since early November: the native library was older than the app. Builds now refuse that.
+- PDFs built in the app used one regular face for bold and italic text; they now use Libertinus bold and italic, as `typst compile` does.
+- Search: a page whose title matches exactly is listed first.
+- Opening a PDF that has no paper page offers **Just read**; Cancel used to close it unopened.
+- Preview: a citation key in both the thesis bibliography and `zotero.bib` no longer stops the preview.
 - Tapping a PDF or file attachment opens it; only audio attachments did.
 - Reader: a long-press in a PDF shows Copy and Select all; on phones it greyed the whole page. Passages in a note show their page and quote instead of an id, and the Text view reads as paragraphs instead of the PDF's broken lines.
 - Reader: the Passage saved message leaves on its own instead of covering the page buttons; saving the same words twice keeps one passage; a note made from a passage opens on top with a short title.

@@ -2453,6 +2453,53 @@ void main() {
     },
   );
 
+  testWidgets('typing [[Page#part links to that section', (tester) async {
+    String? saved;
+    final controller = TyLogEditingController(
+      source: '',
+      onSourceChanged: (value) => saved = value,
+      onError: (error) => fail('$error'),
+      onProtectedTap: (_) {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TyLogRichEditor(
+            controller: controller,
+            onInsert: () async {},
+            onMentionQuery: (query, kind) async => const [
+              MentionSuggestion(id: 'ch5', title: 'Evaluation'),
+              MentionSuggestion(
+                id: 'ch5',
+                title: 'Evaluation › Usability',
+                heading: 'Usability',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('rich-journal-editor')));
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(const Key('rich-journal-editor')),
+      '[[Evaluation#us',
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('autocomplete-mention-ch5#Usability')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      saved,
+      contains(
+        '#tylog.ref-note("ch5", heading: "Usability")[Evaluation › Usability]',
+      ),
+    );
+  });
+
   testWidgets('typing [[ completes an existing tag into #tylog.tag', (
     tester,
   ) async {

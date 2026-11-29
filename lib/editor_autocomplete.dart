@@ -4,6 +4,7 @@
 library;
 
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/scanner.dart' show PagePart;
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 enum AutocompleteTriggerKind { mention, command, wikiLink }
@@ -55,7 +56,21 @@ class MentionSuggestion {
     this.noteKind,
     this.subtitle,
     this.create = false,
+    this.heading,
+    this.label,
   });
+
+  /// The section ([heading]) or marked passage ([label]) of the note that
+  /// a `[[Page#part` row links to.
+  final String? heading;
+  final String? label;
+
+  /// Row identity: the note id, plus the part it links to.
+  String get key => heading != null
+      ? '$id#$heading'
+      : label != null
+      ? '$id^$label'
+      : id;
 
   /// For a note, its note id; for a concept, the tag key (what goes inside
   /// `#tylog.tag(...)`).
@@ -87,10 +102,53 @@ class MentionSuggestion {
       kind == other.kind &&
       noteKind == other.noteKind &&
       subtitle == other.subtitle &&
-      create == other.create;
+      create == other.create &&
+      heading == other.heading &&
+      label == other.label;
 
   @override
-  int get hashCode => Object.hash(id, title, kind, noteKind, subtitle, create);
+  int get hashCode =>
+      Object.hash(id, title, kind, noteKind, subtitle, create, heading, label);
+}
+
+/// `Page#part` in a `[[` query, Obsidian's spelling of a section link: the
+/// page text and the part filter; null without a page before the `#`.
+({String page, String part})? wikiLinkPart(String query) {
+  final hash = query.indexOf('#');
+  if (hash <= 0) return null;
+  return (
+    page: query.substring(0, hash).trim(),
+    part: query.substring(hash + 1).trim(),
+  );
+}
+
+/// Rows for the sections and marked passages of [note] whose heading or
+/// quote contains [part] (accents and case folded), in page order.
+List<MentionSuggestion> partSuggestions(
+  NoteRef note,
+  List<PagePart> parts,
+  String part,
+) {
+  final q = foldAccents(part);
+  final rows = <MentionSuggestion>[];
+  for (final p in parts) {
+    final passage = p.passage;
+    final text = passage?.quote ?? p.heading!;
+    if (!foldAccents(text).contains(q)) continue;
+    rows.add(
+      MentionSuggestion(
+        id: note.id,
+        title: passage == null
+            ? '${note.title} › ${p.heading}'
+            : '${note.title}, p. ${passage.page}',
+        noteKind: note.kind,
+        subtitle: passage?.quote ?? note.path,
+        heading: p.heading,
+        label: passage?.id,
+      ),
+    );
+  }
+  return rows;
 }
 
 /// Lowercase without accents, so "eti" finds "Ética".
@@ -377,12 +435,12 @@ List<MentionSuggestion> orderMentionSuggestions(
   List<MentionSuggestion> previous = const [],
 }) {
   final remaining = {
-    for (final item in items.where((item) => !item.create)) item.id: item,
+    for (final item in items.where((item) => !item.create)) item.key: item,
   };
   return [
     ...items.where((item) => item.create),
     for (final item in previous)
-      if (remaining.remove(item.id) case final MentionSuggestion survivor)
+      if (remaining.remove(item.key) case final MentionSuggestion survivor)
         survivor,
     ...remaining.values,
   ];

@@ -520,7 +520,7 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
         ? current.mentionItems[current.highlighted]
         : null;
     final highlighted = items.indexWhere(
-      (item) => item.id == selected?.id && item.create == selected?.create,
+      (item) => item.key == selected?.key && item.create == selected?.create,
     );
     _autocomplete.value = _AutocompleteState(
       trigger: current.trigger,
@@ -619,6 +619,8 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                 action: MagicAction.noteLink,
                 id: createdId ?? item.id,
                 value: item.title,
+                heading: item.heading,
+                label: item.label,
                 replaceSelection: true,
               )
             : MagicRequest(
@@ -972,7 +974,7 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
         final item = state.mentionItems[index];
         return ListTile(
           key: Key(
-            'autocomplete-mention-${item.id}${item.create && item.noteKind != null ? '-${item.noteKind}' : ''}',
+            'autocomplete-mention-${item.key}${item.create && item.noteKind != null ? '-${item.noteKind}' : ''}',
           ),
           minTileHeight: 48,
           dense: true,

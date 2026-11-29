@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/editor_autocomplete.dart';
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/scanner.dart' show pageParts;
 
 NoteRef _note(
   String id,
@@ -479,5 +480,44 @@ void main() {
         reason: 'prefix outranks substring',
       );
     });
+  });
+
+  test('[[Page#part splits into the page and the part filter', () {
+    expect(wikiLinkPart('Evaluation#usa'), (page: 'Evaluation', part: 'usa'));
+    expect(wikiLinkPart('Evaluation #'), (page: 'Evaluation', part: ''));
+    expect(wikiLinkPart('Evaluation'), isNull);
+    expect(wikiLinkPart('#tag'), isNull);
+  });
+
+  test('part suggestions list matching sections and passages, distinct', () {
+    const note = NoteRef(
+      path: 'papers/p.typ',
+      id: 'p',
+      title: 'Paper',
+      kind: 'paper',
+      outgoingLinks: [],
+    );
+    final parts = pageParts(
+      '= Method\n\n== Usability (RQ1b)\n\n= Marked passages\n\n'
+      '#tylog.passage(id: "p-p4-a3f", page: 4, quote: "the episodic buffer", '
+      'prefix: "", suffix: "", comment: none)\n',
+    );
+    final all = partSuggestions(note, parts, '');
+    expect(all.map((s) => s.title), [
+      'Paper › Method',
+      'Paper › Usability (RQ1b)',
+      'Paper › Marked passages',
+      'Paper, p. 4',
+    ]);
+    expect(all[1].heading, 'Usability (RQ1b)');
+    expect(all.last.label, 'p-p4-a3f');
+    expect(all.last.subtitle, 'the episodic buffer');
+    expect(
+      partSuggestions(note, parts, 'usab').single.heading,
+      'Usability (RQ1b)',
+    );
+    expect(partSuggestions(note, parts, 'EPISOD').single.label, 'p-p4-a3f');
+    expect(orderMentionSuggestions(all), hasLength(4));
+    expect(all.map((s) => s.key).toSet(), hasLength(4));
   });
 }

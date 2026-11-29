@@ -422,4 +422,34 @@ void main() {
     await opening;
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('[[Page#part in a note offers that page\'s sections', (
+    tester,
+  ) async {
+    final home = await _mount(tester);
+    await _open(tester, home, '#tylog.ref-note("paper")[x]');
+    final editor = find.byKey(const Key('rich-journal-editor'));
+    await tester.tap(editor);
+    await tester.pump();
+    await tester.enterText(editor, '[[chapter#mem');
+    final row = find.byKey(
+      const Key('autocomplete-mention-chapter#Memory models'),
+    );
+    for (var i = 0; i < 40 && row.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      home.sourceController.text,
+      contains(
+        '#tylog.ref-note("chapter", heading: "Memory models")'
+        '[chapter › Memory models]',
+      ),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
 }

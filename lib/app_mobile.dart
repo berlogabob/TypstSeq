@@ -51,7 +51,8 @@ import 'thesis/project_build.dart';
 import 'thesis/project_preview.dart';
 import 'controlled_editor.dart';
 import 'project_file_guard.dart';
-import 'editor_autocomplete.dart' show MentionQueryCache;
+import 'editor_autocomplete.dart'
+    show MentionQueryCache, partSuggestions, wikiLinkPart;
 import 'entity_kinds.dart';
 import 'enrich_ledger_retry.dart';
 import 'metadata_lines.dart';
@@ -2822,6 +2823,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           // Query the note index (populated the moment the vault opens), not
           // the full-text search index — the latter can take a while to finish
           // building on large SAF vaults, and mentions must resolve instantly.
+          // `[[Page#part`: the sections and marked passages of that page.
+          if (kind == AutocompleteTriggerKind.wikiLink) {
+            if (wikiLinkPart(query) case final part?) {
+              final page = foldAccents(part.page);
+              final rows = <MentionSuggestion>[];
+              for (final n in index?.notesByPath.values ?? <NoteRef>[]) {
+                if (foldAccents(n.title) != page &&
+                    !n.aliases.any((a) => foldAccents(a) == page)) {
+                  continue;
+                }
+                final source =
+                    await vault?.storage
+                        .readText(n.path)
+                        .catchError((_) => '') ??
+                    '';
+                rows.addAll(partSuggestions(n, pageParts(source), part.part));
+              }
+              return rows;
+            }
+          }
           final q = foldAccents(query.trim());
           final eventSuggestions = [
             for (final e in searchFeedEvents(
