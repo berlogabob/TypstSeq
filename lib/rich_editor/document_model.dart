@@ -132,6 +132,7 @@ class TyLogInlineStyle {
     this.strike = false,
     this.underline = false,
     this.mono = false,
+    this.fence = 1,
     this.highlight,
   });
 
@@ -140,6 +141,9 @@ class TyLogInlineStyle {
   final bool strike;
   final bool underline;
   final bool mono;
+
+  /// Backticks around a mono span: 3 for a ```lang … ``` code fence (W45.30).
+  final int fence;
 
   /// `null` = no highlight; `''` = default-fill `#highlight[...]`; otherwise
   /// the verbatim Typst fill expression passed to `#highlight(fill: ...)`.
@@ -151,6 +155,7 @@ class TyLogInlineStyle {
     bool? strike,
     bool? underline,
     bool? mono,
+    int? fence,
     Object? highlight = _unsetHighlight,
   }) => TyLogInlineStyle(
     bold: bold ?? this.bold,
@@ -158,6 +163,7 @@ class TyLogInlineStyle {
     strike: strike ?? this.strike,
     underline: underline ?? this.underline,
     mono: mono ?? this.mono,
+    fence: fence ?? this.fence,
     highlight: identical(highlight, _unsetHighlight)
         ? this.highlight
         : highlight as String?,
@@ -171,11 +177,12 @@ class TyLogInlineStyle {
       strike == other.strike &&
       underline == other.underline &&
       mono == other.mono &&
+      fence == other.fence &&
       highlight == other.highlight;
 
   @override
   int get hashCode =>
-      Object.hash(bold, italic, strike, underline, mono, highlight);
+      Object.hash(bold, italic, strike, underline, mono, fence, highlight);
 }
 
 class TyLogInline {

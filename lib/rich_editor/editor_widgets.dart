@@ -2667,17 +2667,19 @@ List<TyLogInline>? _parseInline(
     }
 
     if (delimiter == '`') {
-      // Raw Typst content: literal, no recursive markup parsing inside.
-      final close = source.indexOf('`', i + 1);
-      if (close > i) {
+      // Raw Typst content: literal, no recursive markup parsing inside. A
+      // run of 3+ backticks is a code fence closed by the same run.
+      final run = source.startsWith('```', i) ? 3 : 1;
+      final close = source.indexOf('`' * run, i + run);
+      if (close >= i + run) {
         flush();
         parts.add(
           TyLogInline.text(
-            source.substring(i + 1, close),
-            style: inherited.copyWith(mono: true),
+            source.substring(i + run, close),
+            style: inherited.copyWith(mono: true, fence: run),
           ),
         );
-        i = close + 1;
+        i = close + run;
         continue;
       }
     }
@@ -3277,7 +3279,10 @@ String _serializeBlock(TyLogBlock block) {
 /// validation reverts the edit rather than emit broken Typst.
 String _serializePart(TyLogInline part) {
   if (part.isAtom) return part.source!;
-  var value = part.style.mono ? '`${part.text}`' : escapeMarkup(part.text);
+  final fence = '`' * part.style.fence;
+  var value = part.style.mono
+      ? '$fence${part.text}$fence'
+      : escapeMarkup(part.text);
   if (part.style.italic) value = '#emph[$value]';
   if (part.style.bold) value = '#strong[$value]';
   if (part.style.strike) value = '#strike[$value]';

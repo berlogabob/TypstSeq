@@ -61,6 +61,28 @@ void main() {
     expect(result.exitCode, 0, reason: '${result.stderr}');
   });
 
+  test('an edit beside a code fence keeps the fence and its language '
+      '(W45.30)', () {
+    // Pairing single backticks read ```sh…``` as three mono parts; the edit
+    // dropped the empty ones and wrote `sh…`, losing the language.
+    for (final body in [
+      '- item\n- ```sh\n  echo hi\n  ```\n- next',
+      'a ```py\nx = 1\n``` b',
+    ]) {
+      final document = TyLogDocument.parse('$_header$body');
+      final at = document.visibleText.indexOf(
+        body.startsWith('-') ? 'item' : 'a',
+      );
+      document.replace(at, at, 'Z');
+      expect(
+        document.toSource(),
+        contains(
+          body.contains('sh') ? '```sh\n  echo hi\n  ```' : '```py\nx = 1\n```',
+        ),
+      );
+    }
+  });
+
   test('typing at a style boundary inherits the style before it', () {
     final doc = TyLogDocument.parse('$_header*bold*plain');
     doc.replace(4, 4, 'X');
