@@ -3280,8 +3280,18 @@ String _serializeBlock(TyLogBlock block) {
 String _serializePart(TyLogInline part) {
   if (part.isAtom) return part.source!;
   final fence = '`' * part.style.fence;
+  // Typst reads the first word after ``` as the language: code whose first
+  // line is more than a bare tag (Backspace removed the line break) gets the
+  // break back, so `Ты работаешь` stays code and is not a language `Ты`.
+  final firstLine = part.text.split('\n').first;
+  final lineBreak =
+      part.style.fence >= 3 &&
+          part.text.contains('\n') &&
+          !RegExp(r'^[\p{L}\p{N}_-]*$', unicode: true).hasMatch(firstLine)
+      ? '\n'
+      : '';
   var value = part.style.mono
-      ? '$fence${part.text}$fence'
+      ? '$fence$lineBreak${part.text}$fence'
       : escapeMarkup(part.text);
   if (part.style.italic) value = '#emph[$value]';
   if (part.style.bold) value = '#strong[$value]';

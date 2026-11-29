@@ -113,11 +113,10 @@ int? _semanticBlockEnd(String source, int start, int limit) {
   final boundedLineEnd = lineEnd < 0 || lineEnd > limit ? limit : lineEnd;
   final line = source.substring(contentStart, boundedLineEnd);
 
-  // A ``` fence (alone or after a list marker) is one block up to its closing
-  // ```: inside it `= x` is no heading and a blank line no break (W45.29, and
-  // an article whose fence opened with a `====` banner line).
-  final fence = line.replaceFirst(_listItemMarker, '');
-  if (fence.startsWith('```') && !fence.substring(3).contains('`')) {
+  // A ``` fence is one block up to its closing ```: inside it `= x` is no
+  // heading and a blank line no break (W45.29, and an article whose fence
+  // opened with a `====` banner line).
+  if (_opensFence(line)) {
     final close = source.indexOf('```', boundedLineEnd);
     if (close >= 0) {
       final closeLineEnd = source.indexOf('\n', close + 3);
@@ -141,6 +140,15 @@ int? _semanticBlockEnd(String source, int start, int limit) {
   }
   return null;
 }
+
+/// A line that opens a ``` fence: an odd number of ```, as in Typst, which
+/// opens raw text at any unpaired ``` (text before it or code right after it,
+/// `x```py` or ```` ```code ````, is what typing or Backspace at a code
+/// block's edge leaves). The caller still needs a closing ``` later.
+bool _opensFence(String line) => '```'.allMatches(line).length.isOdd;
+
+/// A ```…``` span; its lines are code, not list items.
+final _fenceSpan = RegExp(r'```[\s\S]*?```');
 
 /// A leading list/enum marker. A `#tylog.task(...)` written as a list item
 /// (`- #tylog.task(...)` — the shape the Logseq importer emits) is still its
@@ -259,13 +267,12 @@ ControlledBlock _block(String source, int start, int end) {
       ControlledBlockKind.equation,
     String value when RegExp(r'^=+\s').hasMatch(value) =>
       ControlledBlockKind.heading,
-    // A fence's lines are code: `- x` inside is not a list.
-    String value when value.startsWith('```') => ControlledBlockKind.paragraph,
+    // A fence's lines are code: `- x` inside it is not a list item.
     String value
         when RegExp(
           r'^[ \t]*(?:[-+] |\d+\. )',
           multiLine: true,
-        ).hasMatch(value) =>
+        ).hasMatch(value.replaceAll(_fenceSpan, '')) =>
       ControlledBlockKind.list,
     _ => ControlledBlockKind.paragraph,
   };

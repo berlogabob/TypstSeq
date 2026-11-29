@@ -83,6 +83,23 @@ void main() {
     }
   });
 
+  test('deleting the line break after ``` keeps the first word as code, '
+      'not a language tag', () {
+    // Backspace at a code block's start removed the hidden newline; Typst then
+    // read `Ты` of ```Ты работаешь… as the language and the PDF dropped it.
+    final document = TyLogDocument.parse(
+      '$_headerруками:\n\n```\nТы работаешь в проекте.\nВторая.\n```',
+    );
+    final at = document.visibleText.indexOf('Ты');
+    document.replace(at - 1, at, '');
+    final out = document.toSource();
+    expect(out, contains('```\nТы работаешь в проекте.\nВторая.\n```'));
+    // A real language tag stays one.
+    final py = TyLogDocument.parse('${_header}a\n\n```py\nx = 1\n```');
+    py.replace(0, 0, 'Z');
+    expect(py.toSource(), contains('```py\nx = 1\n```'));
+  });
+
   test('typing at a style boundary inherits the style before it', () {
     final doc = TyLogDocument.parse('$_header*bold*plain');
     doc.replace(4, 4, 'X');

@@ -73,6 +73,22 @@ void main() {
     ]);
   });
 
+  test('text typed before a fence keeps it one block, and `+ x` inside it '
+      'is code', () {
+    // Typing at the start of a code block put the letter before the ```; the
+    // block then read as a list and its closing ``` as the next opener.
+    for (final fence in ['```', 'x```', 'x```py', '```code here']) {
+      final source = '$fence\nSQLite\n+ FTS5\n```\n\nnext\n\n```\nb\n```';
+      final blocks = parseControlledTypst(source).blocks;
+      expect(blocks.map((b) => b.kind).toList(), [
+        ControlledBlockKind.paragraph,
+        ControlledBlockKind.paragraph,
+        ControlledBlockKind.paragraph,
+      ], reason: fence);
+      expect(blocks[1].source, 'next', reason: fence);
+    }
+  });
+
   test('a paragraph that mentions ``` once does not swallow the next ones', () {
     final blocks = parseControlledTypst(
       'type ``` to open a fence\n\nsecond\n\nthird',
