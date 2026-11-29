@@ -55,7 +55,7 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
         .map((s) => s.trim())
         .toList();
 
-    if (_isSkipped(segments)) {
+    if (_isSkipped(segments, logseqFile: page.title.contains('___'))) {
       if (!skipped.contains(page.title)) {
         skipped.add(page.title);
       }
@@ -95,7 +95,7 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
         .split('/')
         .map((s) => s.trim())
         .toList();
-    if (_isSkipped(segments)) {
+    if (_isSkipped(segments, logseqFile: page.title.contains('___'))) {
       continue;
     }
 
@@ -148,12 +148,14 @@ NamespacePlan planNamespaces(List<NamespacePage> pages) {
   return NamespacePlan(changes, skipped);
 }
 
-bool _isSkipped(List<String> segments) {
+/// [logseqFile]: the title is a Logseq `a___b` file name, so the namespace is
+/// certain and the prose rules (a dot, a long phrase, length) do not apply (1201).
+bool _isSkipped(List<String> segments, {bool logseqFile = false}) {
   for (final String segment in segments) {
     if (segment.isEmpty) {
       return true;
     }
-    if (segment.length > 80) {
+    if (segment.length > 80 && !logseqFile) {
       return true;
     }
   }
@@ -161,12 +163,13 @@ bool _isSkipped(List<String> segments) {
   if (joined.contains('://')) {
     return true;
   }
-  if (segments.any(
-    (segment) =>
-        segment.startsWith('www.') ||
-        segment.split(RegExp(r'\s+')).length > 4 ||
-        RegExp(r'[.!?].+').hasMatch(segment),
-  )) {
+  if (!logseqFile &&
+      segments.any(
+        (segment) =>
+            segment.startsWith('www.') ||
+            segment.split(RegExp(r'\s+')).length > 4 ||
+            RegExp(r'[.!?].+').hasMatch(segment),
+      )) {
     return true;
   }
   if (joined.startsWith('r/') || joined.startsWith('u/')) {

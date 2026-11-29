@@ -107,6 +107,43 @@ void main() {
       },
     );
 
+    test('a Logseq ___ file name is a namespace even when a segment reads '
+        'like a sentence (1201)', () {
+      // 9 real pages stayed `bbc___block4.1`: the prose rules (a dot, more than
+      // four words) were meant for `A/B` text, not for Logseq's own file names.
+      final NamespacePlan plan = planNamespaces(const <NamespacePage>[
+        NamespacePage('a', 'bbc___block4.1', <String>[]),
+        NamespacePage(
+          'b',
+          'blender___project___inz-graf___inz-graf.1.1.a',
+          <String>[],
+        ),
+        NamespacePage(
+          'c',
+          'Coding Train___GIT and GitHub for Poets',
+          <String>[],
+        ),
+        NamespacePage('d', 'Notes/See e.g. the manual', <String>[]),
+        NamespacePage(
+          'e',
+          'donetick___donetick: Donetick an open-source, user-friendly app for '
+              'managing tasks and chores',
+          <String>[],
+        ),
+      ]);
+      final byId = {
+        for (final change in plan.changes)
+          if (change.existingId != null) change.existingId!: change,
+      };
+      expect(byId['a']!.newTitle, 'block4.1');
+      expect(byId['a']!.parentPath, 'bbc');
+      expect(byId['b']!.newTitle, 'inz-graf.1.1.a');
+      expect(byId['b']!.parentPath, 'blender/project/inz-graf');
+      expect(byId['c']!.newTitle, 'GIT and GitHub for Poets');
+      expect(byId['e']!.parentPath, 'donetick');
+      expect(plan.skipped, ['Notes/See e.g. the manual']);
+    });
+
     test('creates a shared ancestor only once', () {
       final NamespacePlan plan = planNamespaces(<NamespacePage>[
         const NamespacePage('one', 'A/B/One', <String>[]),
