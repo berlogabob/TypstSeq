@@ -84,7 +84,10 @@ extension _MagicFlow on _HomeScreenState {
       kind: kind ?? 'note',
     );
     if (result.existed && mounted) {
-      showSnack(context, 'Using existing page $title');
+      showSnack(
+        context,
+        'Using existing page ${workspace.index?.notesByPath[result.path]?.title ?? title}',
+      );
     }
     unawaited(workspace.refreshIndex(always: true));
     return scanNote(result.path, await workspace.readNote(result.path));

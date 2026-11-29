@@ -308,7 +308,7 @@ extension _NavigationFlow on _HomeScreenState {
       showSnack(
         context,
         result.existed
-            ? 'Opened existing page $name'
+            ? 'Opened existing page ${workspace.index?.notesByPath[result.path]?.title ?? name}'
             : 'Created ${result.path}',
       );
     }
@@ -679,7 +679,7 @@ extension _NavigationFlow on _HomeScreenState {
       showSnack(
         context,
         result.existed
-            ? 'Opened existing page $title'
+            ? 'Opened existing page ${workspace.index?.notesByPath[result.path]?.title ?? title}'
             : 'Created ${result.path}',
       );
     }
@@ -713,7 +713,7 @@ extension _NavigationFlow on _HomeScreenState {
         showSnack(
           context,
           result.existed
-              ? 'Opened existing page $title'
+              ? 'Opened existing page ${workspace.index?.notesByPath[result.path]?.title ?? title}'
               : 'Created ${result.path}',
         );
       }
