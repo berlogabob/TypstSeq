@@ -33,6 +33,20 @@ void main() {
     },
   );
 
+  test('a title or stem match wins over another page alias', () {
+    final lighting = note('notes/Lighting.typ', 'Lighting');
+    final color = note(
+      'notes/Lighting and Color.typ',
+      'Lighting and Color',
+      aliases: ['lighting'],
+    );
+    expect(findExistingPage([color, lighting], 'lighting'), same(lighting));
+    expect(
+      findExistingPage([color, note('notes/Other.typ', 'Other')], 'lighting'),
+      same(color),
+    );
+  });
+
   test('returns null when a folded name belongs to multiple paths', () {
     expect(
       findExistingPage([

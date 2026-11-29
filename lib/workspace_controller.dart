@@ -1568,7 +1568,12 @@ class WorkspaceController extends ChangeNotifier {
       _ => 'notes',
     };
     var path = event?.path ?? '$directory/$safe.typ';
-    var existed = await opened.storage.exists(path);
+    final variant = _indexedCaseVariant(path);
+    if (variant != null && !exclusive && event == null) {
+      if (id != null) recentNotePaths[id] = variant;
+      return variant;
+    }
+    var existed = variant != null || await opened.storage.exists(path);
     if (exclusive && existed) {
       final stem = path.endsWith('.typ')
           ? path.substring(0, path.length - 4)
@@ -1576,7 +1581,9 @@ class WorkspaceController extends ChangeNotifier {
       var number = 2;
       do {
         path = '$stem (${number++}).typ';
-        existed = await opened.storage.exists(path);
+        existed =
+            _indexedCaseVariant(path) != null ||
+            await opened.storage.exists(path);
       } while (existed);
     }
     if (!_owns(opened, generation)) throw StateError('Vault changed');
@@ -1605,6 +1612,17 @@ class WorkspaceController extends ChangeNotifier {
     return created;
   }
 
+  /// The indexed path equal to [path] ignoring case. SAF and Nextcloud are
+  /// case-sensitive, so `lighting.typ` beside `Lighting.typ` syncs fine there
+  /// and clashes on a case-insensitive Mac.
+  String? _indexedCaseVariant(String path) {
+    final lower = path.toLowerCase();
+    for (final note in index?.notes ?? const <NoteRef>[]) {
+      if (note.path.toLowerCase() == lower) return note.path;
+    }
+    return null;
+  }
+
   /// Opens an existing match or creates a page, for callers that just open it.
   Future<({String path, bool existed})> openOrCreatePage(
     String title, {
@@ -1622,6 +1640,8 @@ class WorkspaceController extends ChangeNotifier {
       _ => 'notes',
     };
     final path = '$directory/$safe.typ';
+    final variant = _indexedCaseVariant(path);
+    if (variant != null) return (path: variant, existed: true);
     final existed = await vault?.storage.exists(path) ?? false;
     final created = await createPage(
       title,

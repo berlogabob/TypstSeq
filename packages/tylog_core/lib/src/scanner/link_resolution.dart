@@ -10,18 +10,20 @@ String foldPageName(String s) => unorm
 NoteRef? findExistingPage(Iterable<NoteRef> notes, String name) {
   final folded = foldPageName(name);
   if (folded.isEmpty) return null;
-  final matches = <String, NoteRef>{};
+  // A page's own title or stem outranks another page's alias ("Lighting" vs
+  // "Lighting and Color" aliased "lighting").
+  final named = <String, NoteRef>{};
+  final aliased = <String, NoteRef>{};
   for (final note in notes) {
     final stem = note.path.split('/').last.replaceFirst(_typExtension, '');
-    if ([
-      note.title,
-      ...note.aliases,
-      stem,
-    ].any((candidate) => foldPageName(candidate) == folded)) {
-      matches[note.path] = note;
+    if (foldPageName(note.title) == folded || foldPageName(stem) == folded) {
+      named[note.path] = note;
+    } else if (note.aliases.any((alias) => foldPageName(alias) == folded)) {
+      aliased[note.path] = note;
     }
   }
-  return matches.length == 1 ? matches.values.single : null;
+  if (named.isNotEmpty) return named.length == 1 ? named.values.single : null;
+  return aliased.length == 1 ? aliased.values.single : null;
 }
 
 enum LinkResolutionStatus { resolved, unresolved, ambiguous }
