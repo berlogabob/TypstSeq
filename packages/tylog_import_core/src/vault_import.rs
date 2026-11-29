@@ -732,7 +732,8 @@ fn preprocess(dialect: SourceDialect, markdown: &str) -> Preprocessed {
             }
         }
         SourceDialect::Obsidian => {
-            let (markdown, mut assets) = rewrite_obsidian_embeds(markdown);
+            let (markdown, math) = extract_math(markdown);
+            let (markdown, mut assets) = rewrite_obsidian_embeds(&markdown);
             let mut wikilinks = Vec::new();
             let markdown = replace_wikilinks(&markdown, &mut wikilinks);
             let (markdown, markdown_assets) = rewrite_obsidian_images(&markdown);
@@ -742,7 +743,7 @@ fn preprocess(dialect: SourceDialect, markdown: &str) -> Preprocessed {
                 tasks: Vec::new(),
                 wikilinks,
                 highlights: Vec::new(),
-                math: Vec::new(),
+                math,
                 assets,
                 dropped_block_refs: 0,
                 stripped_macros: 0,
@@ -792,7 +793,22 @@ fn extract_math(value: &str) -> (String, Vec<String>) {
     let mut out = String::with_capacity(value.len());
     let mut math = Vec::new();
     let mut rest = value;
-    while let Some(start) = rest.find('$') {
+    while let Some(start) = rest.find(['$', '`']) {
+        if rest[start..].starts_with('`') {
+            // Code is copied verbatim: `$HOME` in a shell snippet is not math.
+            let ticks = rest[start..]
+                .bytes()
+                .take_while(|byte| *byte == b'`')
+                .count();
+            let fence = &rest[start..start + ticks];
+            let body = start + ticks;
+            let end = rest[body..]
+                .find(fence)
+                .map_or(body, |end| body + end + ticks);
+            out.push_str(&rest[..end]);
+            rest = &rest[end..];
+            continue;
+        }
         out.push_str(&rest[..start]);
         let display = rest[start..].starts_with("$$");
         let delimiter = if display { "$$" } else { "$" };
@@ -808,16 +824,191 @@ fn extract_math(value: &str) -> (String, Vec<String>) {
             continue;
         };
         let inner = &after[..end];
-        if display {
-            math.push(format!("$ {inner} $"));
+        let closing = start + delimiter.len() + end;
+        let valid_inline = display
+            || (!inner.chars().next().is_some_and(char::is_whitespace)
+                && !inner.chars().next_back().is_some_and(char::is_whitespace)
+                && !rest[closing + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_digit()));
+        if valid_inline {
+            if let Some(converted) = convert_latex_math(inner) {
+                math.push(if display {
+                    format!("$ {converted} $")
+                } else {
+                    format!("${converted}$")
+                });
+                out.push_str(&format!("QQMATH{}QQ", math.len() - 1));
+            } else {
+                out.push_str("\\$");
+                out.push_str(inner);
+                out.push_str("\\$");
+            }
         } else {
-            math.push(format!("${inner}$"));
+            // Not math (`$10, then $`): only this `$` is text, a real `$x$` may follow.
+            out.push_str("\\$");
+            rest = after;
+            continue;
         }
-        out.push_str(&format!("QQMATH{}QQ", math.len() - 1));
         rest = &after[end + delimiter.len()..];
     }
     out.push_str(rest);
     (out, math)
+}
+
+fn convert_latex_math(value: &str) -> Option<String> {
+    fn group(chars: &[char], pos: &mut usize, nested: bool) -> Option<String> {
+        let mut out = String::new();
+        while *pos < chars.len() {
+            let c = chars[*pos];
+            if c == '}' {
+                if !nested {
+                    return None;
+                }
+                *pos += 1;
+                return Some(out);
+            }
+            if c == '{' {
+                *pos += 1;
+                out.push('(');
+                out.push_str(&group(chars, pos, true)?);
+                out.push(')');
+                continue;
+            }
+            if c == '^' || c == '_' {
+                out.push(c);
+                *pos += 1;
+                if chars.get(*pos) == Some(&'{') {
+                    *pos += 1;
+                    out.push('(');
+                    out.push_str(&group(chars, pos, true)?);
+                    out.push(')');
+                } else if chars.get(*pos) == Some(&'\\') {
+                    // `x^\alpha` -> `x^alpha`: the command is read on the next turn.
+                } else if *pos < chars.len() {
+                    out.push(chars[*pos]);
+                    *pos += 1;
+                } else {
+                    return None;
+                }
+                continue;
+            }
+            if c == '\\' {
+                *pos += 1;
+                let start = *pos;
+                while chars.get(*pos).is_some_and(|x| x.is_ascii_alphabetic()) {
+                    *pos += 1;
+                }
+                if start == *pos {
+                    let escaped = *chars.get(*pos)?;
+                    *pos += 1;
+                    match escaped {
+                        ',' => out.push_str(" thin "),
+                        ';' | ' ' => out.push(' '),
+                        _ => return None,
+                    }
+                    continue;
+                }
+                let command: String = chars[start..*pos].iter().collect();
+                if command == "left" || command == "right" {
+                    continue;
+                }
+                if command == "frac" || command == "sqrt" {
+                    if chars.get(*pos) != Some(&'{') {
+                        return None;
+                    }
+                    if out
+                        .chars()
+                        .next_back()
+                        .is_some_and(|c| c.is_ascii_alphanumeric())
+                    {
+                        out.push(' ');
+                    }
+                    *pos += 1;
+                    let first = group(chars, pos, true)?;
+                    if command == "sqrt" {
+                        out.push_str(&format!("sqrt({first})"));
+                    } else {
+                        if chars.get(*pos) != Some(&'{') {
+                            return None;
+                        }
+                        *pos += 1;
+                        out.push_str(&format!("frac({first}, {})", group(chars, pos, true)?));
+                    }
+                    continue;
+                }
+                let mapped = match command.as_str() {
+                    "int" => "integral",
+                    "sum" => "sum",
+                    "prod" => "prod",
+                    "infty" => "infinity",
+                    "cdot" => "dot",
+                    "times" => "times",
+                    "pm" => "pm",
+                    "le" => "<=",
+                    "ge" => ">=",
+                    "ne" => "!=",
+                    "approx" => "approx",
+                    "to" => "->",
+                    "alpha" | "beta" | "gamma" | "delta" | "epsilon" | "zeta" | "eta" | "theta"
+                    | "iota" | "kappa" | "lambda" | "mu" | "nu" | "xi" | "omicron" | "pi"
+                    | "rho" | "sigma" | "tau" | "upsilon" | "phi" | "chi" | "psi" | "omega"
+                    | "Gamma" | "Delta" | "Theta" | "Lambda" | "Xi" | "Pi" | "Sigma"
+                    | "Upsilon" | "Phi" | "Psi" | "Omega" => command.as_str(),
+                    _ => return None,
+                };
+                if out
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphanumeric())
+                    && mapped
+                        .chars()
+                        .next()
+                        .is_some_and(|c| c.is_ascii_alphabetic())
+                {
+                    out.push(' ');
+                }
+                out.push_str(mapped);
+                if mapped
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphabetic())
+                    && chars.get(*pos).is_some_and(|c| c.is_ascii_alphanumeric())
+                {
+                    out.push(' ');
+                }
+                continue;
+            }
+            if c.is_ascii_alphabetic() {
+                let start = *pos;
+                while chars.get(*pos).is_some_and(|x| x.is_ascii_alphabetic()) {
+                    *pos += 1;
+                }
+                let word: String = chars[start..*pos].iter().collect();
+                if word.len() > 1 {
+                    for (i, letter) in word.chars().enumerate() {
+                        if i > 0 {
+                            out.push(' ');
+                        }
+                        out.push(letter);
+                    }
+                } else {
+                    out.push(c);
+                }
+                if chars.get(*pos).is_some_and(|c| c.is_ascii_digit()) {
+                    out.push(' ');
+                }
+                continue;
+            }
+            out.push(c);
+            *pos += 1;
+        }
+        if nested { None } else { Some(out) }
+    }
+    let chars: Vec<char> = value.chars().collect();
+    let mut pos = 0;
+    group(&chars, &mut pos, false)
 }
 
 fn rewrite_bullet_headings(value: &str) -> String {
@@ -1717,8 +1908,22 @@ fn is_attachment_target(path: &str) -> bool {
         .is_some_and(|extension| {
             matches!(
                 extension.to_ascii_lowercase().as_str(),
-                "pdf" | "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "mp3"
-                    | "m4a" | "ogg" | "wav" | "mp4" | "mov" | "zip" | "docx" | "xlsx"
+                "pdf"
+                    | "png"
+                    | "jpg"
+                    | "jpeg"
+                    | "gif"
+                    | "webp"
+                    | "svg"
+                    | "mp3"
+                    | "m4a"
+                    | "ogg"
+                    | "wav"
+                    | "mp4"
+                    | "mov"
+                    | "zip"
+                    | "docx"
+                    | "xlsx"
                     | "pptx"
             )
         })
@@ -2316,12 +2521,75 @@ mod tests {
     }
 
     #[test]
+    fn imported_math_compiles() {
+        // Typst math is not LaTeX: one formula that does not compile breaks the
+        // whole note (W45.24), so each converted line is compiled on its own.
+        if std::process::Command::new("typst")
+            .arg("--version")
+            .output()
+            .is_err()
+        {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("tylog_math_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for formula in [
+            r"$E = mc^2$",
+            r"$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$",
+            r"$e^{i\pi} + 1 = 0$",
+            r"$x\frac{a}{b}$",
+            r"$a\sqrt{2}$",
+            r"$x^\alpha$",
+            r"$x_{ij}^2$",
+            r"$x2 + y3$",
+            r"$\alpha\beta$",
+            r"$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$",
+            r"$a \le b \ne c \to d$",
+            r"$$\Delta = b^2 - 4ac$$",
+            r"$\mathbb{R}^n$",
+            r"$10, MRR $",
+            r"$h8iB$",
+            r"`$a$` and $b$",
+            r"$\left( x \right)$",
+            r"$a\;b\ c$",
+            r"$\{x\}$",
+            r"$x^{$",
+            r"$\pi r^2$",
+            r"$2\pi$",
+        ] {
+            let note = convert_logseq_note("pages/M.md", &format!("- {formula}")).unwrap();
+            let body = note
+                .typst
+                .lines()
+                .filter(|line| line.starts_with("- "))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let page = dir.join("page.typ");
+            std::fs::write(&page, &body).unwrap();
+            let result = std::process::Command::new("typst")
+                .args([
+                    "compile",
+                    page.to_str().unwrap(),
+                    dir.join("page.pdf").to_str().unwrap(),
+                ])
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{formula} -> {body}: {}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn preserves_logseq_math() {
         let note = convert_logseq_note("pages/Math.md", "- $E = mc^2$\n- $$\\int x$$").unwrap();
 
-        assert!(note.typst.contains("$E = mc^2$"));
-        assert!(!note.typst.contains("\\$E \\= mc^2\\$"));
-        assert!(note.typst.contains("$ \\int x $"));
+        assert!(note.typst.contains("$E = m c^2$"));
+        assert!(!note.typst.contains("\\$E \\= m c^2\\$"));
+        assert!(note.typst.contains("$ integral x $"));
     }
 
     #[test]

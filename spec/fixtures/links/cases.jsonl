@@ -45,3 +45,10 @@
 {"name": "logseq code block as first bullet content", "dialect": "logseq", "md": "- ```mermaid\n  xychart-beta\n  ```\n- #mermaid", "contains": ["```mermaid", "xychart-beta"], "targets": []}
 {"name": "logseq quote in bullet", "dialect": "logseq", "md": "- quote\n  > said [[Ada]]\n- after", "contains": ["#quote(block: true)[", "#tylog.ref-note(\"Ada\")[Ada]", "- after"], "absent": ["said-"], "targets": ["Ada"]}
 {"name": "logseq setext heading inside a bullet stays inline", "dialect": "logseq", "md": "- DONE find [[Ada]]\n\t-\n- next", "contains": ["status: \"done\", priority: \"normal\")\n- next"], "absent": ["- =="], "targets": ["Ada"]}
+{"name":"math letters are spaced","dialect":"logseq","md":"- energy $E = mc^2$","targets":[],"contains":["$E = m c^2$"],"absent":["mc^2"]}
+{"name":"math latex commands","dialect":"logseq","md":"- $\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$","targets":[],"contains":["integral_(-infinity)^(infinity)","e^(-x^2)","sqrt(pi)"],"absent":["\\int"]}
+{"name":"math euler","dialect":"both","md":"$e^{i\\pi} + 1 = 0$","targets":[],"contains":["$e^(i pi) + 1 = 0$"]}
+{"name":"dollar prices are text","dialect":"logseq","md":"- if $10, then MRR is $","targets":[],"contains":["\\$10"],"absent":["if $10, then"]}
+{"name":"unknown latex stays text","dialect":"both","md":"$\\mathbb{R}^n$","targets":[],"contains":["\\$"],"absent":["$\\mathbb"]}
+{"name":"dollars in code stay verbatim","dialect":"logseq","md":"- run `echo $HOME/$USER`\n- ```bash\n  echo $PATH and $x\n  ```","targets":[],"contains":["`echo $HOME/$USER`","echo $PATH and $x"],"absent":["H O M E","\\$PATH"]}
+{"name":"math after a price is still math","dialect":"logseq","md":"- costs $5 and $x^2$","targets":[],"contains":["\\$5","$x^2$"]}
