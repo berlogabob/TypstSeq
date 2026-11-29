@@ -31,3 +31,19 @@ def test_code_links_become_literal_brackets():
         {"code": "broken-link", "subject": "notes/a.typ", "message": "unresolved link: Real"}]}
     plan = pn.plan_literal(index, lambda _: text, ["code"])
     assert [r["new"] for r in plan["repairs"]] == ['\\[\\[ \\"\\$STATUS\\" \\=\\= \\"1\\" \\]\\]']
+
+
+def test_same_page_map_uses_underscore_titles_and_folded_names_only_when_unique():
+    notes = [{"id": "ns", "title": "blender___project___coffemashine.a", "aliases": [], "path": "notes/b.typ"},
+             {"id": "moc", "title": "00 — MOC Design", "aliases": [], "path": "notes/m.typ"},
+             {"id": "s1", "title": "Sync", "aliases": [], "path": "a.typ"},
+             {"id": "s2", "title": "Sync", "aliases": [], "path": "b.typ"}]
+    targets = ["blender/project/coffemashine.a", "00 - MOC Design", "sync"]
+    index = {"notes": notes, "problems": [
+        {"code": "broken-link", "subject": "notes/x.typ", "message": "unresolved link: " + t} for t in targets]}
+    text = "".join(f'#tylog.ref-note("{t}")[{t}] ' for t in targets)
+    mapping = pn.same_page_map(index, lambda _: text)
+    assert mapping == {"blender/project/coffemashine.a": "ns", "00 - MOC Design": "moc"}
+    plan = pn.plan_map(index, lambda _: text, mapping)
+    assert sorted(r["new"] for r in plan["repairs"]) == [
+        '#tylog.ref-note("moc")[00 - MOC Design]', '#tylog.ref-note("ns")[blender/project/coffemashine.a]']

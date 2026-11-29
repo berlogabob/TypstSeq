@@ -84,12 +84,52 @@ def plan_literal(index, read_text, kinds):
     return {"repairs": repairs, "left": {}}
 
 
+def same_page_map(index, read_text):
+    """Broken target -> id of the one page it plainly means: its `a___b` title
+    (namespace pages the migration skipped) or a title equal after folding
+    punctuation, dashes and case. Ambiguous targets are left out."""
+    by_title = {}
+    for n in index.get("notes", []):
+        for t in [n.get("title") or "", *(n.get("aliases") or [])]:
+            if t:
+                by_title.setdefault(norm(t), set()).add(n["id"])
+                by_title.setdefault(t, set()).add(n["id"])
+    mapping = {}
+    for r in rows(index, read_text):
+        if r["kind"] in ("code", "damaged", "iade_assets", "journal_date", "junk"):
+            continue
+        name = r["name"]
+        for key in (name.replace("/", "___"), norm(name)):
+            ids = by_title.get(key, set())
+            if len(ids) == 1:
+                mapping[name] = next(iter(ids))
+                break
+    return mapping
+
+
+def plan_map(index, read_text, mapping):
+    """Each broken link whose target is in [mapping] points at that id instead."""
+    repairs, seen = [], set()
+    for p in index.get("problems", []):
+        target = p.get("message", "")[len(repair.MARKER):]
+        path = p.get("subject", "")
+        if p.get("code") != "broken-link" or target not in mapping or path.startswith("projects/thesis/"):
+            continue
+        for call, label in repair._calls(read_text(path), target):
+            if (path, call) not in seen:
+                seen.add((path, call))
+                new = '#tylog.ref-note("' + repair._escape(mapping[target]) + '")[' + label + "]"
+                repairs.append({"path": path, "old": call, "new": new, "group": "same_page"})
+    return {"repairs": repairs, "left": {}}
+
+
 def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("vault")
     parser.add_argument("--csv")
     parser.add_argument("--literal", help="comma list of kinds to turn back into literal [[text]]")
+    parser.add_argument("--same-page", action="store_true", help="repoint targets that plainly mean one page")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--backup")
@@ -100,11 +140,17 @@ def main(argv=None):
         with open(os.path.join(args.vault, rel), encoding="utf-8") as fh:
             return fh.read()
 
-    if args.literal:
+    if args.literal or args.same_page:
         if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.backup):
             print("--apply needs --backup, and --real for the real vault", file=sys.stderr)
             return 2
-        plan = plan_literal(index, read_text, args.literal.split(","))
+        if args.same_page:
+            mapping = same_page_map(index, read_text)
+            for name, nid in mapping.items():
+                print(f"map {name[:50]} -> {nid}")
+            plan = plan_map(index, read_text, mapping)
+        else:
+            plan = plan_literal(index, read_text, args.literal.split(","))
         for r in plan["repairs"][:8]:
             print(f"{r['path'][:50]}: {r['old'][:70]} -> {r['new'][:70]}")
         print(repair.apply_repairs(args.vault, plan, args.backup or os.devnull, write=args.apply))
