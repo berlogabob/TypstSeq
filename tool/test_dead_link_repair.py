@@ -171,3 +171,14 @@ def test_main_refuses_a_relative_path_into_the_real_vault(tmp_path, monkeypatch,
     monkeypatch.chdir(real)
     assert repair.main([".", "--apply", "--backup", str(tmp_path / "bk")]) == 2
     assert "real vault" in capsys.readouterr().err
+
+
+def test_id_map_repoints_a_dead_id_only_to_a_live_page():
+    notes = [{"id": "md-b1e5f4c6850733e7", "title": "AI", "aliases": [], "path": "articles/ai.typ"}]
+    index = make_index("md-3fac3e01d0ac67fb", notes=notes)
+    text = '#tylog.ref-note("md-3fac3e01d0ac67fb")[AI]'
+    result = repair.plan_repairs(index, lambda _: text, {"md-3fac3e01d0ac67fb": "md-b1e5f4c6850733e7"})
+    assert result["repairs"][0]["new"] == '#tylog.ref-note("md-b1e5f4c6850733e7")[AI]'
+    assert result["repairs"][0]["group"] == "dead_id"
+    gone = repair.plan_repairs(index, lambda _: text, {"md-3fac3e01d0ac67fb": "md-0000000000000000"})
+    assert gone["repairs"] == [] and gone["left"]["dead_id"] == {"md-3fac3e01d0ac67fb": 1}

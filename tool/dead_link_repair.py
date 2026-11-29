@@ -70,7 +70,9 @@ def _count(left, group, target, refs):
     bucket[target] = bucket.get(target, 0) + refs
 
 
-def plan_repairs(index, read_text):
+def plan_repairs(index, read_text, id_map=None):
+    """`id_map`: dead id -> live id, checked by hand (a page whose id changed)."""
+    id_map = id_map or {}
     notes = index.get("notes", [])
     by_path = {n.get("path"): n for n in notes}
     grouped = {}
@@ -129,6 +131,9 @@ def plan_repairs(index, read_text):
                     group, replacement = "case_only", lambda label: f'#tylog.ref-note("{_escape(note["id"])}")[{label}]'
                 else:
                     group = "namespace" if "/" in target else "dead_id" if DEAD_ID.fullmatch(target) else "plain_name"
+                    live = id_map.get(target)
+                    if group == "dead_id" and any(n.get("id") == live for n in notes):
+                        replacement = lambda label, live=live: f'#tylog.ref-note("{_escape(live)}")[{label}]'
 
         found_calls = list(_calls(content, target))
         if group == "empty":
@@ -200,6 +205,7 @@ def main(argv=None):
     parser.add_argument("--backup")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--json")
+    parser.add_argument("--id-map", help="JSON object: dead id -> live id")
     args = parser.parse_args(argv)
 
     if args.apply and "/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real:
@@ -216,7 +222,11 @@ def main(argv=None):
         with open(os.path.join(os.path.abspath(args.vault), rel), "r", encoding="utf-8") as fh:
             return fh.read()
 
-    plan = plan_repairs(index, read_text)
+    id_map = None
+    if args.id_map:
+        with open(args.id_map, encoding="utf-8") as fh:
+            id_map = json.load(fh)
+    plan = plan_repairs(index, read_text, id_map)
 
     if args.json:
         with open(args.json, "w", encoding="utf-8") as fh:
