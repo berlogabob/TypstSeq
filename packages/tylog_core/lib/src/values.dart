@@ -23,6 +23,6 @@ String typstString(String value) =>
 /// a list item — has to go through this, or a title containing `#` or `[`
 /// silently produces a note that will not compile.
 String escapeMarkup(String value) => value.replaceAllMapped(
-  RegExp(r'[\\#\[\]\$*_@]'),
+  RegExp(r'[\\#\[\]\$*_@`<]'),
   (match) => '\\${match.group(0)}',
 );

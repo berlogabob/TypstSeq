@@ -33,7 +33,7 @@ String _flat(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
 
 String _typstText(String text) => escapeMarkup(
   _flat(text),
-).replaceAllMapped(RegExp(r'[`<>/]'), (match) => '\\${match[0]}');
+).replaceAllMapped(RegExp(r'[>/]'), (match) => '\\${match[0]}');
 
 String _markdownText(String text) => _flat(text).replaceAllMapped(
   RegExp(r'[\\`*_{}\[\]<>()#+.!|>~-]'),
