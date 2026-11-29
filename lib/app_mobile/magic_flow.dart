@@ -147,6 +147,9 @@ extension _MagicFlow on _HomeScreenState {
       final db = await _databaseForVault(activeEntry);
       if (db == null || !await db.nodeProjectionComplete()) return null;
       final notes = <NoteRef>[];
+      // Sync deletes files without touching their rows (W45.21), so a row
+      // counts only while the index still has its file.
+      final live = workspace.index?.notesByPath;
       String? cursor;
       do {
         final page = await db.pageNodeSummaries(afterId: cursor, type: kind);
@@ -157,7 +160,9 @@ extension _MagicFlow on _HomeScreenState {
             ..['id'] = summary.id
             ..['title'] = summary.title
             ..['kind'] = summary.type;
-          if (json['deletedAtMs'] != null || json['path'] is! String) {
+          if (json['deletedAtMs'] != null ||
+              json['path'] is! String ||
+              !(live?.containsKey(json['path']) ?? true)) {
             continue;
           }
           notes.add(NoteRef.fromJson(json));

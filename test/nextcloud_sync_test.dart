@@ -2456,6 +2456,28 @@ void main() {
       expect(storage.recursiveLists, 1);
     });
 
+    for (final pollBetween in [false, true]) {
+      test('a pushed new page deleted on the server leaves on the next poll '
+          '(A24 W45.21, poll between: $pollBetween)', () async {
+        final s = await synced();
+        const path = 'notes/fresh.typ';
+        await s.vault.saveNote(path, 'new page');
+        final push = await NextcloudSync(
+          _config(s.server),
+        ).sync(s.vault, trigger: 'autosave', pushOnly: true);
+        expect(push.uploaded, 1);
+        if (pollBetween) {
+          await NextcloudSync(_config(s.server)).sync(s.vault, trigger: 'poll');
+        }
+        s.remote.remove(path);
+        final poll = await NextcloudSync(
+          _config(s.server),
+        ).sync(s.vault, trigger: 'poll');
+        expect((poll.deletedLocal, poll.uploaded), (1, 0));
+        expect(await s.vault.storage.exists(path), isFalse);
+      });
+    }
+
     test('absence in an unchanged folder never proves deletion', () async {
       final s = await synced();
       final state =

@@ -3,7 +3,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog/database/note_persistence.dart';
+import 'package:tylog/database/tylog_database.dart';
+import 'package:tylog/vault_registry.dart';
 import 'package:tylog/widgets/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -287,6 +291,59 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('Library lists only notes the index still has (A24 W45.21)', (
+    tester,
+  ) async {
+    // Sync deletes a file without touching its database row; the row must not
+    // become an untappable Library entry.
+    const kept = 'notes/kept.typ';
+    const gone = 'notes/lighting.typ';
+    final db = TyLogDatabase(NativeDatabase.memory());
+    await tester.runAsync(() async {
+      for (final (path, id) in [(kept, 'kept'), (gone, 'lighting')]) {
+        await persistNoteSource(
+          database: db,
+          path: path,
+          source: '#show: tylog.note.with(id: "$id", title: "$id")\n',
+        );
+      }
+      await db.markNodeProjectionComplete(0);
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(startup: _emptyStartup, databaseOpener: () async => db),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final dynamic home = tester.state(find.byType(HomeScreen));
+    home.workspace.entry = const VaultEntry(
+      id: 'a24',
+      name: 'A24',
+      path: '/a24',
+    );
+    home.workspace.vault = Vault.withStorage(_GatedStorage());
+    home.workspace.index = const VaultIndex(
+      notesByPath: {
+        kept: NoteRef(id: 'kept', path: kept, title: 'kept', outgoingLinks: []),
+      },
+      backlinksByTarget: {},
+    );
+    home.workspace.notifyListeners();
+    await tester.pumpAndSettle();
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<LibraryView>(find.byType(LibraryView))
+          .pagedNotes
+          ?.map((note) => note.path),
+      [kept],
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Today note editor system back returns to Today', (tester) async {
     final home = await _mountToday(tester, const Size(400, 800));

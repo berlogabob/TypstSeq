@@ -5228,6 +5228,48 @@ void main() {
       expect(await database.nodeProjectionComplete(), isTrue);
     },
   );
+
+  test('a page sync deleted leaves the index after the poll scan and a '
+      'reopen (A24 W45.21)', () async {
+    final previousOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = previousOverrides);
+    final server = await _GatedWebDavServer.start();
+    addTearDown(() => server.server.close(force: true));
+    final root = await Directory.systemTemp.createTemp('w45-21');
+    addTearDown(() => deleteTempDir(root));
+    final database = TyLogDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final entry = VaultEntry(id: 'a24', name: 'A24', path: root.path);
+    WorkspaceController open() => WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      inspector: _FakeInspector(),
+      reconcileTasks: (_) async {},
+      databaseForVault: (_) async => database,
+    )..deviceId = 'a24';
+    final controller = open();
+    addTearDown(controller.dispose);
+    await controller.openVault(entry, storage: LocalVaultStorage(root));
+    controller.cloud = server.config;
+    expect(await controller.syncNow(trigger: 'setup'), isTrue);
+    const path = 'notes/lighting.typ';
+    expect(await controller.createPage('lighting'), path);
+    expect(await controller.syncNow(trigger: 'autosave'), isTrue);
+    expect(server._files, contains(path));
+
+    server._files.remove(path);
+    expect(await controller.syncNow(trigger: 'poll'), isTrue);
+    expect(controller.lastSync?.deletedLocal, 1);
+    await _waitUntil(() => !controller.indexing);
+    expect(File('${root.path}/$path').existsSync(), isFalse);
+    expect(controller.index!.notesByPath, isNot(contains(path)));
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.openVault(entry, storage: LocalVaultStorage(root));
+    await _waitUntil(() => reopened.index != null && !reopened.indexing);
+    expect(reopened.index!.notesByPath, isNot(contains(path)));
+  });
 }
 
 class _GatedStartupSyncController extends WorkspaceController {
