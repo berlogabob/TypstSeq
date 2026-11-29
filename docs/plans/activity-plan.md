@@ -1286,7 +1286,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.11 (luna, 6 min, pass 1st try) `PkmsSearchResult.matchedIn`; score core tests
 - [x] W44.12 (luna test 2 min, Ornith impl 2 min, 7/7 pass 1st try) `lib/search_match_label.dart` (changed 2026-11-29: the search index keeps no note text, so a text-around-the-match snippet would need file reads per row; the row says why it matched instead: alias “X”, tag, id, or text with N hits); score tests
 - [x] W44.13 (luna, 4 min, pass 1st try) result row shows kind · reason · snippet; score widget test
-- [ ] W44.14 (luna) tree context parents muted "contains N matches"; score entity_tree test
+- [x] W44.14 (luna, 4 min, pass 1st try) tree context parents muted "contains N matches"; score entity_tree test
 - [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look
 - [ ] W44.16 (user) duplicate check: Алешандрэ vs Alexandre Pereira; Light vs Lighting
 - [ ] W44.17 (terra) short survivor header canonicalised instead of refused; score fixture merge compiles

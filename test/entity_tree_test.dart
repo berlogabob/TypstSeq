@@ -13,6 +13,58 @@ NoteRef note(String id, [List<String> parents = const []]) => NoteRef(
 );
 
 void main() {
+  testWidgets('a parent kept only for its matching child says so', (
+    tester,
+  ) async {
+    final notes = [
+      note('P'),
+      note('C', ['P']),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityTree(
+            nodes: buildEntityTree(notes, {'C.typ'}),
+            onOpen: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('contains 1 match'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await tester.pumpAndSettle();
+    expect(find.text('contains 1 match'), findsOneWidget);
+  });
+
+  test('matchCount counts matched descendants', () {
+    final notes = [
+      note('P'),
+      note('C1', ['P']),
+      note('C2', ['P']),
+      note('G', ['C1']),
+    ];
+    final tree = buildEntityTree(notes, {'C1.typ', 'C2.typ', 'G.typ'});
+    expect(tree.single.matchCount, 3);
+  });
+
+  testWidgets('a matched parent has no context subtitle', (tester) async {
+    final notes = [
+      note('P'),
+      note('C', ['P']),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityTree(
+            nodes: buildEntityTree(notes, {'P.typ', 'C.typ'}),
+            onOpen: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('contains'), findsNothing);
+  });
+
   test(
     'roots, multiple parents, missing parents, cycles and filtered ancestors',
     () {

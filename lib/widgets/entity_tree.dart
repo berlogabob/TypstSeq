@@ -4,9 +4,14 @@ import '../models.dart';
 import 'constants.dart';
 
 class EntityTreeNode {
-  const EntityTreeNode(this.note, this.children);
+  const EntityTreeNode(this.note, this.children, this.matched);
   final NoteRef note;
   final List<EntityTreeNode> children;
+  final bool matched;
+
+  int get matchCount =>
+      (matched ? 1 : 0) +
+      children.fold(0, (count, child) => count + child.matchCount);
 }
 
 /// Builds each parent path independently, including otherwise rootless cycles.
@@ -33,7 +38,7 @@ List<EntityTreeNode> buildEntityTree(
       if (node != null) descendants.add(node);
     }
     if (!matches.contains(note.path) && descendants.isEmpty) return null;
-    return EntityTreeNode(note, descendants);
+    return EntityTreeNode(note, descendants, matches.contains(note.path));
   }
 
   final roots = <EntityTreeNode>[];
@@ -61,12 +66,24 @@ class EntityTree extends StatelessWidget {
   final ValueChanged<String> onOpen;
   final bool expand;
 
-  Widget _row(EntityTreeNode node) {
+  Widget _row(BuildContext context, EntityTreeNode node) {
     final note = node.note;
+    final title = Text(
+      note.title,
+      style: node.matched
+          ? null
+          : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    );
+    final subtitle = node.matched
+        ? null
+        : Text(
+            'contains ${node.matchCount} match${node.matchCount == 1 ? '' : 'es'}',
+          );
     if (node.children.isEmpty) {
       return ListTile(
         leading: Icon(iconForKind(note.kind)),
-        title: Text(note.title),
+        title: title,
+        subtitle: subtitle,
         onTap: () => onOpen(note.path),
       );
     }
@@ -76,12 +93,13 @@ class EntityTree extends StatelessWidget {
       ),
       initiallyExpanded: expand,
       leading: Icon(iconForKind(note.kind)),
-      title: InkWell(onTap: () => onOpen(note.path), child: Text(note.title)),
+      title: InkWell(onTap: () => onOpen(note.path), child: title),
+      subtitle: subtitle,
       children: [
         for (final child in node.children)
           Padding(
             padding: const EdgeInsets.only(left: kSpace16),
-            child: _row(child),
+            child: _row(context, child),
           ),
       ],
     );
@@ -89,7 +107,7 @@ class EntityTree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Column(children: [for (final node in nodes) _row(node)]);
+      Column(children: [for (final node in nodes) _row(context, node)]);
 }
 
 class EntityTreeToggle extends StatelessWidget {
