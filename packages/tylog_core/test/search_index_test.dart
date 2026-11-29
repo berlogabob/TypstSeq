@@ -48,6 +48,31 @@ Future<void> _writeSearchJson(
 );
 
 void main() {
+  test('search results retain the reason they matched', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_search_reason_');
+    addTearDown(() => root.delete(recursive: true));
+    final index = await _buildIndex(root, {
+      'id-note': _note(id: 'exact-id', title: 'Exact Title'),
+      'alias-note': _note(
+        id: 'alias-id',
+        title: 'Other Note',
+        aliases: ['Known Alias'],
+      ),
+      'body-note':
+          '#show: tylog.note.with(id: "body-id", title: "Body Note")\n'
+          'Distinctive quasarword appears only here.',
+    });
+
+    expect(index.search('Exact Title').single.matchedIn, SearchMatch.title);
+    final aliasResult = index.search('known alias').single;
+    expect(aliasResult.matchedIn, SearchMatch.alias);
+    expect(aliasResult.matchedAlias, 'Known Alias');
+    final textResult = index.search('quasarword').single;
+    expect(textResult.matchedIn, SearchMatch.text);
+    expect(textResult.textHits, greaterThanOrEqualTo(1));
+    expect(index.search('EXACT-ID').single.matchedIn, SearchMatch.id);
+  });
+
   test(
     'a derive-only index bump refreshes metadata without re-reading notes',
     () async {

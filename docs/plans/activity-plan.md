@@ -1283,7 +1283,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.8 (luna test 3 min + Claude namespace case; Ornith impl 3 min, 6/6 pass, left an empty stray `tool/_run_check.py` = out-of-scope, removed; Claude made case matching a set) `tool/dead_links.py` groups broken-link targets; score pytest
 - [x] W44.9 (Claude) vault copy `~/.tylog/w44-vault` (APFS clone, 4.7 s, 0 extra disk). Baseline from its index v20, 2026-11-29: 1852 refs / 1022 targets = anchor 458/77, md_path 51/25 (43 of them `.md.md.md…`), namespace 343/206, suffix_id 212/23, case_only 16/12, plain_name 772/679 (of which date 69/19, bare dead id 48/13, empty 6, names 649/646)
 - [x] W44.10 (luna, 5 min, pass 1st try; 2 new tests fail on old code) search fusion keys hits by path (keyword id vs vector path = duplicate rows), external entities deduped; score new hybrid test
-- [ ] W44.11 (luna) `PkmsSearchResult.matchedIn`; score core tests
+- [x] W44.11 (luna, 6 min, pass 1st try) `PkmsSearchResult.matchedIn`; score core tests
 - [ ] W44.12 (luna test, Ornith impl) `match_snippet.dart`; score tests
 - [ ] W44.13 (luna) result row shows kind · reason · snippet; score widget test
 - [ ] W44.14 (luna) tree context parents muted "contains N matches"; score entity_tree test

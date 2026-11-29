@@ -7,6 +7,9 @@ import 'scanner.dart';
 import 'storage.dart';
 import 'values.dart';
 
+/// Why a keyword result matched; the strongest reason wins.
+enum SearchMatch { id, title, alias, tag, text }
+
 class PkmsSearchResult {
   const PkmsSearchResult({
     required this.id,
@@ -16,6 +19,9 @@ class PkmsSearchResult {
     required this.tags,
     required this.score,
     this.snippet,
+    this.matchedIn,
+    this.matchedAlias,
+    this.textHits = 0,
   });
 
   final String id;
@@ -25,6 +31,9 @@ class PkmsSearchResult {
   final List<String> tags;
   final int score;
   final String? snippet;
+  final SearchMatch? matchedIn;
+  final String? matchedAlias;
+  final int textHits;
 }
 
 class _SearchDocument {
@@ -558,6 +567,44 @@ class PkmsSearchIndex {
         0,
         (sum, term) => sum + document.frequency(term),
       );
+      final textHits = score;
+      final idMatch = document.id.toLowerCase() == normalized;
+      final title = document.title.toLowerCase();
+      final titleMatch =
+          title == normalized ||
+          title.startsWith(normalized) ||
+          title.contains(normalized);
+      String? exactAlias;
+      String? matchingAlias;
+      for (final alias in document.aliases) {
+        if (alias.toLowerCase() == normalized) {
+          exactAlias = alias;
+          break;
+        }
+      }
+      matchingAlias = exactAlias;
+      if (matchingAlias == null) {
+        for (final alias in document.aliases) {
+          if (alias.toLowerCase().contains(normalized)) {
+            matchingAlias = alias;
+            break;
+          }
+        }
+      }
+      final tagMatch = document.tags.any(
+        (value) => value.toLowerCase().contains(normalized),
+      );
+      final matchedIn = idMatch
+          ? SearchMatch.id
+          : titleMatch
+          ? SearchMatch.title
+          : matchingAlias != null
+          ? SearchMatch.alias
+          : tagMatch
+          ? SearchMatch.tag
+          : textHits > 0
+          ? SearchMatch.text
+          : null;
       if (document.id.toLowerCase() == normalized) score += 1000;
       if (document.title.toLowerCase() == normalized) score += 800;
       if (document.aliases.any((value) => value.toLowerCase() == normalized)) {
@@ -573,6 +620,9 @@ class PkmsSearchIndex {
           tags: document.tags,
           score: score,
           snippet: document.snippet,
+          matchedIn: matchedIn,
+          matchedAlias: matchedIn == SearchMatch.alias ? matchingAlias : null,
+          textHits: textHits,
         ),
       );
     }
@@ -595,15 +645,25 @@ class PkmsSearchIndex {
     for (final document in _documents.values) {
       final title = document.title.toLowerCase();
       int score;
+      SearchMatch matchedIn;
+      String? matchedAlias;
       if (title == normalized) {
         score = 1000;
+        matchedIn = SearchMatch.title;
       } else if (title.startsWith(normalized)) {
         score = 500;
-      } else if (document.id.toLowerCase().startsWith(normalized) ||
-          document.aliases.any(
-            (alias) => alias.toLowerCase().startsWith(normalized),
-          )) {
+        matchedIn = SearchMatch.title;
+      } else if (document.id.toLowerCase().startsWith(normalized)) {
         score = 300;
+        matchedIn = SearchMatch.id;
+      } else if (document.aliases.any(
+        (alias) => alias.toLowerCase().startsWith(normalized),
+      )) {
+        score = 300;
+        matchedIn = SearchMatch.alias;
+        matchedAlias = document.aliases.firstWhere(
+          (alias) => alias.toLowerCase().startsWith(normalized),
+        );
       } else {
         continue;
       }
@@ -616,6 +676,8 @@ class PkmsSearchIndex {
           tags: document.tags,
           score: score,
           snippet: document.snippet,
+          matchedIn: matchedIn,
+          matchedAlias: matchedAlias,
         ),
       );
     }
