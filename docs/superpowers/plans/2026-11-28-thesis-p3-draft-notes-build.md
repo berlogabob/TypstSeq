@@ -79,6 +79,6 @@
 
 ### Task 5: Phase end
 
-- [ ] `flutter analyze`, full `flutter test`, `dart test` in `packages/tylog_core`, native project test.
-- [ ] App-built final thesis PDF text equals CLI-built (`pdftotext`), draft build shows a draft note, chapter preview renders citations (Mac + A24 release builds).
-- [ ] CHANGELOG (Unreleased), activity plan, tick this plan, `graphify update .`.
+- [x] `flutter analyze`, full `flutter test`, `dart test` in `packages/tylog_core`, native project test.
+- [x] App-built final thesis PDF text equals CLI-built (`pdftotext`), draft build shows a draft note, chapter preview renders citations (Mac + A24 release builds).
+- [x] CHANGELOG (Unreleased), activity plan, tick this plan, `graphify update .`.

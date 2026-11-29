@@ -1261,4 +1261,4 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
 - [x] Guard: `test/native_libs_fresh_test.dart` fails when prebuilt native libs predate the bridge (`frb_generated.dart`) or `rust/src` (e597c3fe)
 - [x] T3 Chapter preview: a project file previews through `main.typ` with only its own `#include`, compiled against the project directory's files and the live editor text
 - [x] T4 Draft notes in the editor: `#draft[...]` chip (edit_note icon), tap edits the text, Add to note → Draft note (project files only) inserts it and adds `#import "../template.typ": draft` when missing
-- [ ] T5 Phase end (gates, CLI vs app PDF text, Mac + A24)
+- [x] T5 Phase end 2026-11-29: analyze clean, suite 2392 pass, core 726 pass, native project/share/editor/PDF reader pass; A24: chapter preview with citations, Build PDF Final = `typst compile` text and layout; P30 `.profiletest`: one warm launch scan, no banner; Mac app reinstalled. Build PDF upload fix and the mount double-scan fix are test-verified only (A24 unplugged; P30 test app has no sync account)

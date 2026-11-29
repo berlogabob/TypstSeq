@@ -25,6 +25,7 @@ their history is in the commit log and the GitHub release notes.
 - Typst on the phone and the Mac failed with "Content hash … out-of-sync" in every locally built app since early November: the native library was older than the app. Builds now refuse that.
 - PDFs built in the app used one regular face for bold and italic text; they now use Libertinus bold and italic, as `typst compile` does.
 - Search: a page whose title matches exactly is listed first.
+- Launch: a vault with an extension (mount) indexed twice on every start, and the check showed a "Rebuilding index" bar; it now runs one quiet check. Built PDFs upload without pressing Sync now.
 - Opening a PDF that has no paper page offers **Just read**; Cancel used to close it unopened.
 - Preview: a citation key in both the thesis bibliography and `zotero.bib` no longer stops the preview.
 - Tapping a PDF or file attachment opens it; only audio attachments did.
