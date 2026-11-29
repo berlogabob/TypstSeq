@@ -18,6 +18,18 @@ import dead_links  # noqa: E402
 KINDS = ["code", "same_name", "journal_date", "junk", "damaged", "iade_assets", "similar", "name_like", "topic"]
 CODE = re.compile(r'["$=<>{}`\\%;]|==|!=|\*/')
 JOURNAL = re.compile(r"\d{4}[-_]\d{1,2}[-_]\d{1,2}( (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)?")
+COMPACT_DATE = re.compile(r"(\d{4})(\d{2})(\d{2})")  # Logseq `[[20220812]]`
+
+
+def _date(name):
+    """ISO date a journal-title link means, or None."""
+    import datetime
+    m = COMPACT_DATE.fullmatch(name)
+    parts = m.groups() if m else re.split(r"[-_]", name.split(" ")[0]) if JOURNAL.fullmatch(name) else None
+    try:
+        return datetime.date(*(int(x) for x in parts)).isoformat() if parts else None
+    except ValueError:
+        return None
 NAME = re.compile(r"[A-ZА-ЯЁ][\w'’.-]+( [A-ZА-ЯЁ][\w'’.-]+){1,3}")
 
 
@@ -30,7 +42,7 @@ def kind(name, similar=""):
         return "damaged"
     if name.startswith(("IADE/", "_assets/")) or re.search(r"\.(pdf|png|jpe?g|pptx|docx|zip)$", name, re.I):
         return "iade_assets"
-    if JOURNAL.fullmatch(name):
+    if _date(name):
         return "journal_date"
     if CODE.search(name):
         return "code"
@@ -92,14 +104,8 @@ def plan_literal(index, read_text, kinds):
 
 
 def plan_dates(index, read_text):
-    """Logseq journal titles (`2023-01-12 Thursday`, `2023_08_24`) become date refs."""
-    def new_for(target, label):
-        m = JOURNAL.fullmatch(target)
-        if not m:
-            return None
-        y, mo, d = re.split(r"[-_]", target.split(" ")[0])
-        return f'#tylog.date-ref("{y}-{int(mo):02d}-{int(d):02d}")[{label}]'
-    return _plan(index, read_text, new_for, "date")
+    """Logseq journal titles (`2023-01-12 Thursday`, `2023_08_24`, `20220812`) become date refs."""
+    return _plan(index, read_text, lambda t, label: f'#tylog.date-ref("{_date(t)}")[{label}]' if _date(t) else None, "date")
 
 
 def same_page_map(index, read_text):

@@ -11,6 +11,8 @@ def test_kinds_follow_the_task_order():
     assert pn.kind("%text%") == "code"
     assert pn.kind("2023-01-12 Thursday") == "journal_date"
     assert pn.kind("2023_08_24") == "journal_date"
+    assert pn.kind("20220812") == "journal_date"
+    assert pn.kind("20221399") != "journal_date"
     assert pn.kind("*") == "junk"
     assert pn.kind("email protected") == "junk"
     assert pn.kind("iPad]] [[mini 4") == "damaged"
