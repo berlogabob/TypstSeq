@@ -54,6 +54,13 @@ ControlledDocument parseControlledTypst(String source) {
       scan = newline + 1;
     }
     if (separator.start < semanticEnd) continue;
+    // A blank line inside a ``` fence is code, not a block break (W45.29).
+    if ('```'
+        .allMatches(source.substring(start, separator.start))
+        .length
+        .isOdd) {
+      continue;
+    }
     _addBlocks(source, start, separator.start, blocks);
     start = separator.end;
     scan = start;

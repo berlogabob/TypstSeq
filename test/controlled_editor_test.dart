@@ -27,6 +27,21 @@ void main() {
     ]);
     expect(controlledBlockPreview(blocks.last), 'Second');
   });
+  test(
+    'a blank line inside a code fence does not split the block (W45.29)',
+    () {
+      // 2024-03-19 daily: the halves paired their backticks with neighbours and
+      // the rich editor showed "`mermaid" plus unstyled lines.
+      for (final source in [
+        'a\n\n```py\nx = 1\n\ny = 2\n```\n\nb',
+        '- item\n- ```sh\n  echo hi\n\n  echo bye\n  ```\n- next',
+      ]) {
+        final blocks = parseControlledTypst(source).blocks;
+        final fence = blocks.singleWhere((b) => b.source.contains('```'));
+        expect('```'.allMatches(fence.source).length, 2, reason: source);
+      }
+    },
+  );
   test('blank line between tasks preserves both calls', () {
     const source =
         '#show: tylog.note.with(id: "p", title: "P", kind: "project")\n\n'
