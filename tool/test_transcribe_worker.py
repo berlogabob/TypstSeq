@@ -3,7 +3,9 @@ import json
 import hashlib
 import os
 import re
+import shutil
 import signal
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta
@@ -41,6 +43,17 @@ def isolated_state(tmp_path, monkeypatch):
 
 def test_escape_markup():
     assert worker.escape_markup("\\#[]$*_@ plain") == "\\\\\\#\\[\\]\\$\\*\\_\\@ plain"
+
+
+@pytest.mark.skipif(shutil.which("typst") is None, reason="needs the typst CLI")
+def test_escaped_line_with_backticks_compiles(tmp_path):
+    # OCR text with a code fence (W45.26): an unescaped ``` opened raw text and
+    # three screenshot notes stopped compiling.
+    page = tmp_path / "page.typ"
+    page.write_text(worker.render_section([(0, "```markdown"), (1, "a `b` <c> ~d")]), encoding="utf-8")
+    result = subprocess.run(["typst", "compile", str(page), str(tmp_path / "page.pdf")],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.parametrize("seconds, expected", [(0, "00:00"), (65, "01:05"), (3700, "61:40")])

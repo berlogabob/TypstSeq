@@ -38,7 +38,8 @@ WHISPER_SIZES = ("tiny", "base", "small", "medium", "large-v3-turbo", "large-v2"
 
 
 def escape_markup(s):
-    return "".join("\\" + char if char in "\\#[]$*_@" else char for char in s)
+    # A backtick opens raw text and `<` a label: OCR text with ``` broke notes (W45.26).
+    return "".join("\\" + char if char in "\\#[]$*_@`<>~" else char for char in s)
 
 
 def format_ts(seconds):
