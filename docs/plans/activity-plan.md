@@ -1242,7 +1242,9 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] Preview: a citekey present in both a project `references.bib` and `zotero.bib` was a Typst duplicate-key error; the preview's zotero copy now drops keys a project bib has (`withoutBibtexKeys`, compile-checked in `test/bibliography_test.dart`)
 - [x] `test/extensions_page_test.dart`: 6 tests timed out at 30 s (package:test default) in the full suite; file timeout now 120 s (12/12 pass, 41 s while a cargo build ran)
 - [x] Native PDF reader integration test rerun after P2/P3: passes with the rich editor native test (9/9)
-- [ ] A24 re-derived its index (10495 entries) on the launch after the second install: check the v20 re-derive finishes and is not restarted by every app restart
+- [x] (measured 2026-11-29 00:20 cold start) A24 re-derived its index (10495 entries) after the second install: that re-derive finished; launches now publish the cached index at 2 s and run a warm scan that parses 3 notes, not a re-derive
+- [ ] A24 cold start runs two warm index scans back to back (TYLOG_STARTUP index-published `source: scan` at 6.9 s and 14.4 s, 4.8 s + 6.4 s, `parsedNotes: 3` each; the second spends 2.5 s in `support-files`). Find what queues the second scan and skip it when nothing changed
+- [ ] The launch warm scan shows "Rebuilding index: N / 10498" over every entry; it is a check, not a rebuild. Say "Checking notes" (or show nothing) unless notes are actually re-parsed
 
 ## Thesis P3 (2026-11-28): draft notes in chapters, build from the app
 
