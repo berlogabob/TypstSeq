@@ -139,6 +139,21 @@ The `kind` and displayed body are descriptive metadata, not a guarantee that
 the app can preview every file type. Backlinks and file references are
 derived by scanning; do not maintain a duplicate backlink list.
 
+A link can target only part of a page. `#tylog.ref-note("<id>", heading: "Memory models")[2.3]` links to a section; `label: "<passage id>"` links to one passage. Both are optional; the app opens the page scrolled to that part.
+
+```typst
+#tylog.ref-note("sleep-study", heading: "Memory models")[2.3]
+#tylog.ref-note("sleep-study", label: "baddeley2000-p4-a3f")[Related passage]
+```
+
+Paper pages (`kind: "paper"`, with header properties `citekey`, `doi`, `year`, and `authors`) keep marked passages as blocks:
+
+```typst
+#tylog.passage(id: "baddeley2000-p4-a3f", page: 4, quote: "…", prefix: "…", suffix: "…", comment: none)
+```
+
+Fields are `id` (stable, readable plus random), `page` (1-based), `quote`, `prefix`/`suffix` (about 32 characters of context, used to find the passage again), and optional `comment`. It is emitted as `<tylog-passage>` metadata with `entity: "passage"`.
+
 ## Tasks and task status
 
 Tasks are Typst `tylog.task` calls embedded in a note. Give each task a stable
@@ -272,6 +287,25 @@ Feedback and shown-item logs under `_system/enrich/feedback/` and
 properties are feature-owned; preserve rows and append through the app's
 existing writer. Enrichment output is advisory and does not itself create
 links, notes, or decisions.
+
+## Typst projects
+
+`_system/settings/typst-projects.json` is a JSON list, e.g.
+`[{"root":"projects/thesis","main":"thesis/main.typ"}]` (`root` is
+vault-relative, `main` is relative to root).
+
+Inside a root, a `.typ` file with a TyLog header is a normal note (paper pages
+are). A `.typ` file without a header is a project file: indexed with an id from
+its relative path, title from its first `= heading` or the file stem, kind
+`chapter` under `chapters/`, otherwise `typst-file`; it raises no header
+problems and TyLog never writes TyLog headers or `tylog.*` calls into it.
+
+The app builds the main file with `--input final=true` for Final; output goes
+to `outputs/thesis/thesis-draft.pdf` / `thesis-final.pdf`. `#draft[...]`
+comes from the project's own template (`#let draft(body) = ...`), not from
+TyLog.
+
+Sync skips any path segment `.git`, `.rag` or `build` vault-wide.
 
 ## Vault-health report
 

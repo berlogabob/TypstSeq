@@ -1275,7 +1275,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 
 - [x] W44.1 (Ornith, 2 min, pass 1st try) `tool/w44_metrics.sh` + `docs/plans/w44-runs.tsv` header; score: runs and prints values
 - [x] W44.2 (Ornith, 3 min, pass 1st try; one sentence reworded) `USER_MANUAL.md` "Thesis and papers"; score 9/9 topics
-- [ ] W44.3 (Ornith) `docs/vault-format.md` projects, paper, passage, label; score 5/5
+- [x] W44.3 (Ornith, 4 min, pass 1st try) `docs/vault-format.md` projects, paper, passage, label; score 5/5
 - [ ] W44.4 (Ornith) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
 - [ ] W44.5 (Ornith) `spec/tylog-format-v1.md` passage record + label; score 2/2, example compiles
 - [ ] W44.6 (luna) flaky 'worker publishes newly scanned issues': await openVault, assert directly, 20 s timeout; score 0/30 failures under load (baseline first)
