@@ -595,7 +595,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.text('Accept'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // A fixed 200 ms lost the race under a full-suite load (W45.18).
+      final outbox = File('${bot.path}/outbox/decisions.jsonl');
+      for (var i = 0; i < 100 && !outbox.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
     await tester.pumpAndSettle();
     final lines = await tester.runAsync(
