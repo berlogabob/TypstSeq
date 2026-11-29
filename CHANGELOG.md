@@ -62,6 +62,7 @@ their history is in the commit log and the GitHub release notes.
 - Search: a page whose title or alias is exactly what you typed comes first (the page **Lighting** was fifth for "Lighting", under longer titles). A result found through a longer word ("lights" in "lightstrip") now says **text, N hits** too.
 - Search, Tree view: results keep the search order instead of A–Z, and each match shows why it matched.
 - Editor: a ``` code block stays one block. A line inside it that starts with `=` or `-` is code, not a heading or a list, and Enter, Backspace or typing next to a code block is no longer undone. Backspace at the start of a code block no longer turns its first word into the code language, which hid that word in the PDF.
+- Editor: typing or pressing Enter just before a table or other code chip that sits right under another code block is no longer undone.
 - Phrase notes: names written in Cyrillic keep their usual spelling (Алешандрэ → Alexandre), speaker names are translated too, the reasons under **Changes** are in Russian, and a phrase or clip that failed is tried again at the next nightly run (up to 3 times).
 - A link after a web address on the same line (`#link("https://…")[…] #tylog.ref-note(…)`) was invisible to merge, rename and task edits, as were links and tasks inside `#table` cells.
 - Merging duplicates: a kept page with the short header of bulk-created pages, or two pages imported from different sources, no longer stops the merge.

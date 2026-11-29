@@ -395,7 +395,10 @@ class TyLogEditingController extends TextEditingController {
           snapshotBefore();
           final leading = change.start == hit.start;
           final opened = document.insertNewline(change.start);
-          final start = leading ? change.start : opened;
+          // The new paragraph may start after a widened gap, not at the caret.
+          final start = leading
+              ? document.blockRanges[hit.index].start
+              : opened;
           document.replace(
             start,
             start,

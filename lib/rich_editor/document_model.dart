@@ -1157,6 +1157,12 @@ class TyLogDocument {
         return _ranges[hit.index + 1].start;
       }
       if (offset == hit.start) {
+        // A chip cut out of a run of lines (`#table(` inside `#block[`) has a
+        // single newline above it; the new paragraph needs a blank line there
+        // too, or it re-parses into the block above (W45.34).
+        if (hit.index > 0 && gapAfter(hit.index - 1) == '\n') {
+          blocks[hit.index - 1].separator = '\n\n';
+        }
         blocks.insert(
           hit.index,
           _newParagraph(

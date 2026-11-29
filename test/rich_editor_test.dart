@@ -474,6 +474,48 @@ void main() {
     expect(TyLogDocument.parse(saved).visibleText, document.visibleText);
   });
 
+  test('typing before a chip that sits right under another block opens its '
+      'own paragraph (W45.34)', () {
+    // `#table(` is cut out of `#block[` with a single newline above it; the
+    // typed paragraph kept that newline and re-parsed into the block above,
+    // so the keystroke was undone.
+    final dir = Directory('.dart_tool/chip_edge_test')
+      ..createSync(recursive: true);
+    addTearDown(() => dir.deleteSync(recursive: true));
+    for (final enter in [false, true]) {
+      final saved = <String>[];
+      final errors = <Object>[];
+      final controller = TyLogEditingController(
+        source: '#block[\n#set text(size: 10pt)\n#table(columns: 1, [a])\n]',
+        onSourceChanged: saved.add,
+        onError: errors.add,
+        onProtectedTap: (_) {},
+      );
+      addTearDown(controller.dispose);
+      final text = controller.text;
+      final at = text.indexOf('\u{FFFC}', 1);
+      controller.selection = TextSelection.collapsed(offset: at);
+      controller.value = TextEditingValue(
+        text: text.replaceRange(at, at, enter ? '\n' : 'x'),
+        selection: TextSelection.collapsed(offset: at + 1),
+      );
+      expect(errors, isEmpty, reason: 'enter=$enter');
+      expect(
+        saved.last,
+        contains(enter ? '10pt)\n\n\n\n#table' : '10pt)\n\nx\n\n#table'),
+        reason: 'enter=$enter',
+      );
+      final file = File('${dir.path}/out$enter.typ')
+        ..writeAsStringSync(saved.last);
+      final result = Process.runSync('typst', [
+        'compile',
+        file.path,
+        '${file.path}.pdf',
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    }
+  });
+
   test('controller applies live bold and supports undo and redo', () {
     final saved = <String>[];
     final errors = <Object>[];
