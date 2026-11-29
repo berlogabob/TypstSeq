@@ -62,7 +62,8 @@ void main() {
       print(
         'W44NS before underscore=$underscoreTitles updates=$updates creates=$creates skipped=${plan.skipped.length} thesisSkipped=$thesisSkipped',
       );
-      for (final change in changes.take(30)) {
+      final show = int.parse(Platform.environment['TYLOG_W44_SHOW'] ?? '30');
+      for (final change in changes.take(show)) {
         print(
           'W44NS change ${change.existingId == null ? 'Create' : 'Update'} ${change.fullPath} -> ${change.newTitle} parent=${change.parentPath}',
         );

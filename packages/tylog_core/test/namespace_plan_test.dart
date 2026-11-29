@@ -213,6 +213,27 @@ void main() {
       expect(changes.single.existingId, 'root');
     });
 
+    test('a phrase ending in a unit is not a namespace', () {
+      // Real vault 2026-11-29: a page "avg speed km/h" was planned as page
+      // "h" under a new page "avg speed km".
+      final NamespacePlan plan = planNamespaces(<NamespacePage>[
+        const NamespacePage('u', 'avg speed km/h', <String>[]),
+        const NamespacePage('x', 'distance m/s', <String>[]),
+        const NamespacePage('ui', 'UX/UI', <String>[]),
+        const NamespacePage('ok', 'Learning/AI', <String>[]),
+        const NamespacePage('year', 'trip/2023', <String>[]),
+      ]);
+
+      expect(
+        plan.changes.map((c) => c.existingId).whereType<String>().toSet(),
+        {'ok', 'year', 'ui'},
+      );
+      expect(
+        plan.skipped,
+        containsAll(<String>['avg speed km/h', 'distance m/s']),
+      );
+    });
+
     test('single underscores are not separators', () {
       final NamespacePlan plan = planNamespaces(<NamespacePage>[
         const NamespacePage('u', 'snake_case_name', <String>[]),

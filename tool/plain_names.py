@@ -137,8 +137,10 @@ def plan_map(index, read_text, mapping):
                  if t in mapping else None, "same_page")
 
 
-# W44.28h: page kind per group the user chose ("work" = films and books).
-GROUP_KIND = {"person": "person", "organization": "organization", "place": "place", "work": "note"}
+# W44.28h/i: page kind per group the user chose ("work" = films and books;
+# "namespace" = `a/b` names, placed in the tree by the namespace migration).
+GROUP_KIND = {"person": "person", "organization": "organization", "place": "place", "work": "note",
+              "note": "note", "namespace": "note"}
 
 
 def plan_pages(index, groups, vault, stamp):

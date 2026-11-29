@@ -172,6 +172,16 @@ bool _isSkipped(List<String> segments) {
   if (joined.startsWith('r/') || joined.startsWith('u/')) {
     return true;
   }
+  // A phrase ending in a unit (`avg speed km/h`) is not a namespace; a bare
+  // `UX/UI` still is, as in Logseq.
+  for (var i = 0; i + 1 < segments.length; i++) {
+    final words = segments[i].split(RegExp(r'\s+'));
+    if (words.length > 1 &&
+        words.last.length <= 3 &&
+        segments[i + 1].length <= 3) {
+      return true;
+    }
+  }
   final RegExp academicYear = RegExp(r'^\d{4}/\d{4}');
   if (academicYear.hasMatch(joined)) {
     return true;
