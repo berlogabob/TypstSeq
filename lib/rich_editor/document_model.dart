@@ -839,14 +839,22 @@ class TyLogDocument {
     required String label,
   }) {
     if (blocks.isEmpty) blocks = [_newParagraph('', 0, separator: '')];
+    // A `#` call glued to a bare URL is swallowed by Typst's autolink and the
+    // whole note stops compiling (2026-11-12 daily, W45.25).
+    final pad =
+        source.startsWith('#') &&
+        RegExp(
+          r'\S*://\S*$',
+        ).hasMatch(visibleText.substring(0, selection.start));
     _replaceWithParts(selection, [
+      if (pad) TyLogInline.text(' '),
       TyLogInline.atom(
         source: source,
         label: label,
         id: 'atom-${DateTime.now().microsecondsSinceEpoch}',
       ),
     ]);
-    return selection.start + 1;
+    return selection.start + (pad ? 2 : 1);
   }
 
   int insertImage(TextRange selection, String source) {

@@ -643,24 +643,32 @@ SourceEdit applyMagicEdit(
       ),
     );
   }
-  final text = source.replaceRange(start, end, replacement);
+  // A `#` call glued to a bare URL is swallowed by Typst's autolink and the
+  // whole note stops compiling (2026-11-12 daily, W45.25).
+  final pad =
+      replacement.startsWith('#') &&
+          RegExp(r'\S*://\S*$').hasMatch(source.substring(0, start))
+      ? ' '
+      : '';
+  final text = source.replaceRange(start, end, '$pad$replacement');
+  final at = start + pad.length;
   final offset = switch (request.action) {
-    MagicAction.bold when selected.isEmpty => start + '#strong['.length,
-    MagicAction.italic when selected.isEmpty => start + '#emph['.length,
-    MagicAction.strike when selected.isEmpty => start + '#strike['.length,
-    MagicAction.underline when selected.isEmpty => start + '#underline['.length,
-    MagicAction.mono when selected.isEmpty => start + '`'.length,
+    MagicAction.bold when selected.isEmpty => at + '#strong['.length,
+    MagicAction.italic when selected.isEmpty => at + '#emph['.length,
+    MagicAction.strike when selected.isEmpty => at + '#strike['.length,
+    MagicAction.underline when selected.isEmpty => at + '#underline['.length,
+    MagicAction.mono when selected.isEmpty => at + '`'.length,
     // Prefix length must match whatever branch above actually emitted — a
     // `fill:` argument makes '#highlight[' the wrong length and would leave
     // the caret inside the argument list instead of the (empty) body.
     MagicAction.highlight when selected.isEmpty =>
-      start +
+      at +
           switch (value) {
             null || '' => '#highlight['.length,
             kHighlightNone => 0,
             _ => '#highlight(fill: $value)['.length,
           },
-    _ => start + replacement.length,
+    _ => at + replacement.length,
   };
   return SourceEdit(
     text: text,
