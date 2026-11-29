@@ -15,9 +15,12 @@ void main() {
       if (!prebuilt.existsSync()) return; // No native build on this machine.
       final sources = [
         File('$package/lib/src/rust/frb_generated.dart'),
-        ...Directory(
+        // The importer crate is linked into the same library.
+        for (final dir in [
           '$package/rust/src',
-        ).listSync(recursive: true).whereType<File>(),
+          'packages/tylog_import_core/src',
+        ])
+          ...Directory(dir).listSync(recursive: true).whereType<File>(),
       ];
       final newest = sources
           .map((file) => file.lastModifiedSync())

@@ -195,7 +195,7 @@ fn extract_logseq_metadata(source_rel_path: &str, markdown: &str) -> (NoteMeta, 
     let stem = source_stem(&source_name);
     let markdown = replace_same_file_block_refs(markdown, &collect_same_file_blocks(markdown));
     let markdown = rewrite_ordered_lists(&markdown);
-    let mut title = percent_decode(stem);
+    let mut title = percent_decode(stem).replace("___", "/");
     let mut tags = Vec::new();
     let mut aliases = Vec::new();
     let mut properties = Vec::new();
@@ -1612,6 +1612,20 @@ mod tests {
         // The trailing empty blocks every Logseq page ends with are gone, and
         // nothing else picked up a stray bullet.
         assert!(note.typst.trim_end().ends_with("Real content"));
+    }
+
+    #[test]
+    fn logseq_namespace_filename_becomes_slash_title_unless_overridden() {
+        let note = convert_logseq_note("pages/blender___project___X.md", "- body line\n")
+            .expect("namespace note");
+        assert_eq!(note.meta.title, "blender/project/X");
+
+        let custom = convert_logseq_note(
+            "pages/blender___project___X.md",
+            "title:: Custom\n- body line\n",
+        )
+        .expect("custom-title note");
+        assert_eq!(custom.meta.title, "Custom");
     }
 
     /// An unclosed drawer and an orphan :END: both exist in the real vault; a

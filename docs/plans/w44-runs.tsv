@@ -17,3 +17,4 @@ W44.14	codex-luna	10:53	4	entity_tree.dart,entity_tree_test.dart	0	compile-fail-
 W44.21t	codex-luna	10:55	2	namespace_plan_test.dart	0	2 new fail on old	pass	1
 W44.21	ornith35b	10:55	2	namespace_plan.dart	0	10/12->12/12	pass	1
 W44.23	codex-luna	10:56	3	test/w44/namespace_repro_test.dart	0	ns dead 343->197 on copy	pass	1
+W44.22	codex-luna	10:59	3	vault_import.rs	0	29/30->30/30	pass	1
