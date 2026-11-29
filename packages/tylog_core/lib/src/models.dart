@@ -560,7 +560,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 ///    part_of and properties (derive-only).
 /// 20: `#cite(<key>)` labels count as citations (derive-only).
 /// 21: a `//` in a URL or inside a skipped call's arguments no longer hides later calls (derive-only).
-const kVaultIndexVersion = 21;
+/// 22: `[[...]]` inside raw code is no longer indexed as a wikilink (derive-only).
+const kVaultIndexVersion = 22;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.

@@ -86,6 +86,28 @@ void main() {
     expect(parsed.outgoingLinks, contains('Other'));
   });
 
+  test('[[...]] inside raw code is code, not a link', () async {
+    // Real vault 2026-11-29: `if [[ "$STATUS" == "1" ]]` in a fenced bash
+    // block and `df[["age", "salary"]]` became broken links to "pages".
+    await storage.writeText(
+      'notes/c.typ',
+      '${_note('c', 'note')}```bash\nif [[ "\$STATUS" == "1" ]]; then\n```\n'
+          'Inline `df[["age", "salary"]]` and \\` then [[Real Page]].\n',
+    );
+
+    for (final index in [
+      await scanVaultStorage(storage, inspector: _Inspector()),
+      await scanVaultStorage(storage),
+    ]) {
+      final links = index.notes.singleWhere((n) => n.id == 'c').outgoingLinks;
+      expect(links, contains('Real Page'));
+      expect(
+        links.where((l) => l.contains('STATUS') || l.contains('salary')),
+        isEmpty,
+      );
+    }
+  });
+
   test('kind respects tag synonyms', () async {
     await storage.writeText(
       '_system/tag-synonyms.json',

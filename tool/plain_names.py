@@ -15,7 +15,7 @@ import dead_links  # noqa: E402
 
 # Order is the task order: each kind is one W44.28 sub-task.
 KINDS = ["code", "same_name", "journal_date", "junk", "damaged", "iade_assets", "similar", "name_like", "topic"]
-CODE = re.compile(r'["\'$=<>{}();`\\%]|==|!=|\*/')
+CODE = re.compile(r'["$=<>{}`\\%;]|==|!=|\*/')
 JOURNAL = re.compile(r"\d{4}[-_]\d{1,2}[-_]\d{1,2}( (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)?")
 NAME = re.compile(r"[A-ZА-ЯЁ][\w'’.-]+( [A-ZА-ЯЁ][\w'’.-]+){1,3}")
 
@@ -67,11 +67,32 @@ def rows(index, read_text):
     return out
 
 
+def plan_literal(index, read_text, kinds):
+    """Each link whose target is of one of [kinds] becomes the literal `[[label]]`
+    it was imported from (code like `[[ "$STATUS" == "1" ]]`, not a page)."""
+    targets = {r["name"] for r in rows(index, read_text) if r["kind"] in kinds}
+    repairs, seen = [], set()
+    for p in index.get("problems", []):
+        target = p.get("message", "")[len(repair.MARKER):]
+        path = p.get("subject", "")
+        if p.get("code") != "broken-link" or target not in targets or path.startswith("projects/thesis/"):
+            continue
+        for call, label in repair._calls(read_text(path), target):
+            if (path, call) not in seen:
+                seen.add((path, call))
+                repairs.append({"path": path, "old": call, "new": "\\[\\[" + label + "\\]\\]", "group": "literal"})
+    return {"repairs": repairs, "left": {}}
+
+
 def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("vault")
     parser.add_argument("--csv")
+    parser.add_argument("--literal", help="comma list of kinds to turn back into literal [[text]]")
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--real", action="store_true")
+    parser.add_argument("--backup")
     args = parser.parse_args(argv)
     index = dead_links.load_index(os.path.join(args.vault, "_index", "index.json"))
 
@@ -79,6 +100,15 @@ def main(argv=None):
         with open(os.path.join(args.vault, rel), encoding="utf-8") as fh:
             return fh.read()
 
+    if args.literal:
+        if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.backup):
+            print("--apply needs --backup, and --real for the real vault", file=sys.stderr)
+            return 2
+        plan = plan_literal(index, read_text, args.literal.split(","))
+        for r in plan["repairs"][:8]:
+            print(f"{r['path'][:50]}: {r['old'][:70]} -> {r['new'][:70]}")
+        print(repair.apply_repairs(args.vault, plan, args.backup or os.devnull, write=args.apply))
+        return 0
     found = rows(index, read_text)
     for k in KINDS:
         sel = [r for r in found if r["kind"] == k]

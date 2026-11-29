@@ -1792,9 +1792,35 @@ List<DateRef> _legacyDates(String source) => [
 /// the same exposure the linked-references excerpt matcher already accepts.
 /// Index-only: the note's text keeps its literal brackets.
 Set<String> _wikiLinkTargets(String source) => {
-  for (final match in _wikiLink.allMatches(source))
+  for (final match in _wikiLink.allMatches(_outsideRaw(source)))
     match.group(1)!.split('|').first.trim(),
 }..remove('');
+
+/// [source] with raw spans (`` `x` ``, fenced blocks) blanked: brackets in code
+/// (`if [[ "$STATUS" == "1" ]]`, `df[["a", "b"]]`) are not wikilinks. An
+/// escaped backtick (`\``) is literal text, not a raw delimiter.
+String _outsideRaw(String source) {
+  if (!source.contains('`')) return source;
+  final out = StringBuffer();
+  var i = 0;
+  while (i < source.length) {
+    final tick = source.indexOf('`', i);
+    if (tick < 0) {
+      out.write(source.substring(i));
+      break;
+    }
+    if (tick > 0 && source.codeUnitAt(tick - 1) == 92) {
+      out.write(source.substring(i, tick + 1));
+      i = tick + 1;
+      continue;
+    }
+    out.write(source.substring(i, tick));
+    final end = _skipRaw(source, tick);
+    out.write(' ' * (end - tick));
+    i = end;
+  }
+  return out.toString();
+}
 
 /// Recovers `source:: [[origin]]` legacy lines as outgoing links (an article's
 /// source entity), so the relationship is not lost.
