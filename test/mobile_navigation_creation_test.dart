@@ -292,7 +292,7 @@ void main() {
     });
   }
 
-  testWidgets('Library lists only notes the index still has (A24 W45.21)', (
+  testWidgets('Library lists each indexed note once (A24 W45.21)', (
     tester,
   ) async {
     // Sync deletes a file without touching its database row; the row must not
@@ -301,7 +301,13 @@ void main() {
     const gone = 'notes/lighting.typ';
     final db = TyLogDatabase(NativeDatabase.memory());
     await tester.runAsync(() async {
-      for (final (path, id) in [(kept, 'kept'), (gone, 'lighting')]) {
+      // A header id that changed (W44 repairs) leaves the old row on the same
+      // path: "Lighting and Color" listed twice on the A24.
+      for (final (path, id) in [
+        (kept, 'kept-old'),
+        (kept, 'kept'),
+        (gone, 'lighting'),
+      ]) {
         await persistNoteSource(
           database: db,
           path: path,
@@ -325,7 +331,14 @@ void main() {
     home.workspace.vault = Vault.withStorage(_GatedStorage());
     home.workspace.index = const VaultIndex(
       notesByPath: {
-        kept: NoteRef(id: 'kept', path: kept, title: 'kept', outgoingLinks: []),
+        // Rows keep the title from when they were projected; the index has
+        // the current one (A24 showed `#text("Supervisor meeting brief")`).
+        kept: NoteRef(
+          id: 'kept',
+          path: kept,
+          title: 'Kept now',
+          outgoingLinks: [],
+        ),
       },
       backlinksByTarget: {},
     );
@@ -339,8 +352,8 @@ void main() {
       tester
           .widget<LibraryView>(find.byType(LibraryView))
           .pagedNotes
-          ?.map((note) => note.path),
-      [kept],
+          ?.map((note) => (note.path, note.id, note.title)),
+      [(kept, 'kept', 'Kept now')],
     );
     await tester.pumpWidget(const SizedBox());
   });

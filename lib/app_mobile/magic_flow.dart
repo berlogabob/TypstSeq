@@ -146,9 +146,11 @@ extension _MagicFlow on _HomeScreenState {
     try {
       final db = await _databaseForVault(activeEntry);
       if (db == null || !await db.nodeProjectionComplete()) return null;
-      final notes = <NoteRef>[];
+      final notes = <String, NoteRef>{};
       // Sync deletes files without touching their rows (W45.21), so a row
-      // counts only while the index still has its file.
+      // counts only while the index still has its file. A changed header id
+      // leaves the old row on the same path: one row per path, the index's id
+      // first.
       final live = workspace.index?.notesByPath;
       String? cursor;
       do {
@@ -156,20 +158,25 @@ extension _MagicFlow on _HomeScreenState {
         for (final summary in page.nodes) {
           final attributes = jsonDecode(summary.attributesJson);
           if (attributes is! Map) continue;
-          final json = attributes.cast<String, Object?>()
-            ..['id'] = summary.id
-            ..['title'] = summary.title
-            ..['kind'] = summary.type;
-          if (json['deletedAtMs'] != null ||
-              json['path'] is! String ||
-              !(live?.containsKey(json['path']) ?? true)) {
+          final path = attributes['path'];
+          if (path is! String ||
+              attributes['deletedAtMs'] != null ||
+              !(live?.containsKey(path) ?? true)) {
             continue;
           }
-          notes.add(NoteRef.fromJson(json));
+          // A row keeps the title it was projected with; the index has the
+          // current one.
+          final json = attributes.cast<String, Object?>()
+            ..['id'] = summary.id
+            ..['title'] = live?[path]?.title ?? summary.title
+            ..['kind'] = summary.type;
+          if (!notes.containsKey(path) || summary.id == live?[path]?.id) {
+            notes[path] = NoteRef.fromJson(json);
+          }
         }
         cursor = page.nextCursor;
       } while (cursor != null);
-      return notes;
+      return notes.values.toList();
     } catch (_) {
       return null;
     }
