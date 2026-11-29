@@ -199,4 +199,47 @@ void main() {
     );
     expect(merged.map((result) => result.id), ['test', 'digest']);
   });
+
+  test('an exact title or alias outranks titles that only contain the query '
+      '(1197)', () {
+    PkmsSearchResult r(String id, String title, {String? alias}) =>
+        PkmsSearchResult(
+          id: id,
+          path: '$id.typ',
+          title: title,
+          kind: 'note',
+          tags: const [],
+          score: 1,
+          matchedIn: alias == null ? SearchMatch.title : SearchMatch.alias,
+          matchedAlias: alias,
+        );
+    final keyword = [
+      r('class', 'Class 03 - Lighting Materials Shaders'),
+      r('color', 'Lighting and Color'),
+      r('lighting', 'Lighting'),
+      r('home', 'Home Lights NL'),
+      r('lamp', 'Lamp', alias: 'Lights'),
+    ];
+    // Vector hits favour the long titles, as on the A24.
+    const vectors = [
+      VectorHit(id: 'class', score: 0.9),
+      VectorHit(id: 'home', score: 0.8),
+    ];
+    expect(
+      mergeHybridSearchResults(
+        keywordResults: keyword,
+        vectorHits: vectors,
+        query: 'Lighting',
+      ).map((result) => result.id).take(3),
+      ['lighting', 'color', 'class'],
+    );
+    expect(
+      mergeHybridSearchResults(
+        keywordResults: keyword,
+        vectorHits: vectors,
+        query: 'lights',
+      ).first.id,
+      'lamp',
+    );
+  });
 }

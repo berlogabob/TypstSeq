@@ -420,7 +420,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
         .map((r) => r.path)
         .toSet();
     final treeNodes = _tree
-        ? buildEntityTree(widget.index.notes, matchedPaths)
+        ? buildEntityTree(widget.index.notes, matchedPaths, ranked: true)
         : <EntityTreeNode>[];
     final results = _tree
         ? _results
@@ -648,6 +648,10 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
         if (hasTree && i == 1) {
           return EntityTree(
             nodes: treeNodes,
+            reasonFor: (path) {
+              final result = _results.firstWhere((r) => r.path == path);
+              return searchMatchLabel(labelForKind(result.kind), result);
+            },
             expand:
                 query.isNotEmpty ||
                 selectedTag != null ||

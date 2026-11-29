@@ -130,15 +130,26 @@ List<PkmsSearchResult> mergeHybridSearchResults({
             .whereType<PkmsSearchResult>())
       if (seenPaths.add(result.path)) result,
   ];
-  // A title containing the whole query goes first: rank fusion put "TyLog
-  // sync test" third for the query "TyLog sync", under notes that merely
-  // scored in both lists. Stable, so fused order holds within each group.
+  // Name matches go first, strongest first: rank fusion put "TyLog sync test"
+  // third for "TyLog sync", and the page titled "Lighting" (or aliased
+  // "Lights") fifth under longer titles (1197). Stable, so fused order holds
+  // within each group.
   final needle = query.trim().toLowerCase();
   if (needle.isEmpty) return List.unmodifiable(merged);
-  bool titled(PkmsSearchResult r) => r.title.toLowerCase().contains(needle);
+  int group(PkmsSearchResult r) {
+    final title = r.title.toLowerCase();
+    if (title == needle ||
+        r.id.toLowerCase() == needle ||
+        r.matchedAlias?.toLowerCase() == needle) {
+      return 0;
+    }
+    if (title.startsWith(needle)) return 1;
+    if (title.contains(needle)) return 2;
+    return 3;
+  }
+
   return List.unmodifiable([
-    ...merged.where(titled),
-    ...merged.where((r) => !titled(r)),
+    for (var g = 0; g < 4; g++) ...merged.where((r) => group(r) == g),
   ]);
 }
 

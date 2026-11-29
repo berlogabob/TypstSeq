@@ -15,10 +15,13 @@ class EntityTreeNode {
 }
 
 /// Builds each parent path independently, including otherwise rootless cycles.
+/// [ranked]: [matches] iterates best first (search results), and siblings keep
+/// that order by their best match instead of A-Z (1197).
 List<EntityTreeNode> buildEntityTree(
   Iterable<NoteRef> notes,
-  Set<String> matches,
-) {
+  Set<String> matches, {
+  bool ranked = false,
+}) {
   final all = notes.toList()..sort((a, b) => a.title.compareTo(b.title));
   final children = childrenByParent(all);
   final hasParent = {
@@ -52,7 +55,24 @@ List<EntityTreeNode> buildEntityTree(
       if (node != null) roots.add(node);
     }
   }
-  return roots;
+  if (!ranked) return roots;
+  final rank = {for (final (i, path) in matches.indexed) path: i};
+  final memo = Map<EntityTreeNode, int>.identity();
+  int best(EntityTreeNode node) => memo[node] ??= node.children
+      .map(best)
+      .fold(
+        node.matched ? rank[node.note.path]! : matches.length,
+        (a, b) => a < b ? a : b,
+      );
+  List<EntityTreeNode> order(List<EntityTreeNode> nodes) =>
+      [
+        for (final node in nodes)
+          EntityTreeNode(node.note, order(node.children), node.matched),
+      ]..sort((a, b) {
+        final byRank = best(a).compareTo(best(b));
+        return byRank != 0 ? byRank : a.note.title.compareTo(b.note.title);
+      });
+  return order(roots);
 }
 
 class EntityTree extends StatelessWidget {
@@ -61,10 +81,14 @@ class EntityTree extends StatelessWidget {
     required this.nodes,
     required this.onOpen,
     this.expand = false,
+    this.reasonFor,
   });
   final List<EntityTreeNode> nodes;
   final ValueChanged<String> onOpen;
   final bool expand;
+
+  /// Subtitle for a matched row (kind and why it matched), as in the list.
+  final String? Function(String path)? reasonFor;
 
   Widget _row(BuildContext context, EntityTreeNode node) {
     final note = node.note;
@@ -74,8 +98,9 @@ class EntityTree extends StatelessWidget {
           ? null
           : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
+    final reason = node.matched ? reasonFor?.call(note.path) : null;
     final subtitle = node.matched
-        ? null
+        ? (reason == null ? null : Text(reason))
         : Text(
             'contains ${node.matchCount} match${node.matchCount == 1 ? '' : 'es'}',
           );

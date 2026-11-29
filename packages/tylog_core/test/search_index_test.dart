@@ -48,6 +48,30 @@ Future<void> _writeSearchJson(
 );
 
 void main() {
+  test('an exact alias ranks first and every row says why it matched '
+      '(1197)', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_search_why_');
+    addTearDown(() => root.delete(recursive: true));
+    final index = await _buildIndex(root, {
+      'lighting': _note(
+        id: 'lighting',
+        title: 'Lighting',
+        aliases: ['Light', 'Lights'],
+      ),
+      'home': _note(id: 'home', title: 'Home Lights NL Lighting Collection'),
+      'selfie':
+          '#show: tylog.note.with(id: "selfie", title: "Office Selfie")\n'
+          'A desk under a lightstrip.',
+    });
+
+    final results = index.search('Lights');
+    expect(results.first.id, 'lighting');
+    expect(results.first.matchedAlias, 'Lights');
+    for (final result in results) {
+      expect(result.matchedIn, isNotNull, reason: result.title);
+    }
+  });
+
   test('search results retain the reason they matched', () async {
     final root = await Directory.systemTemp.createTemp('tylog_search_reason_');
     addTearDown(() => root.delete(recursive: true));

@@ -36,6 +36,38 @@ void main() {
     expect(find.text('contains 1 match'), findsOneWidget);
   });
 
+  testWidgets('a search tree keeps the search order and says why each row '
+      'matched (1197)', (tester) async {
+    final notes = [
+      note('A'),
+      note('B'),
+      note('Z'),
+      note('C', ['A']),
+    ];
+    // Ranked: Z best, then C (under A), then B.
+    final nodes = buildEntityTree(notes, {
+      'Z.typ',
+      'C.typ',
+      'B.typ',
+    }, ranked: true);
+    expect(nodes.map((n) => n.note.id), ['Z', 'A', 'B']);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityTree(
+            nodes: nodes,
+            expand: true,
+            reasonFor: (path) =>
+                path == 'Z.typ' ? 'Person · alias “Zed”' : null,
+            onOpen: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Person · alias “Zed”'), findsOneWidget);
+    expect(find.text('contains 1 match'), findsOneWidget);
+  });
+
   test('matchCount counts matched descendants', () {
     final notes = [
       note('P'),

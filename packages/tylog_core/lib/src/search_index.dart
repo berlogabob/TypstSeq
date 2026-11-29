@@ -203,21 +203,24 @@ class PkmsSearchIndex {
     _vocabularyByName = Uint32List.fromList(sorted);
   }
 
-  int? _vocabularyIndex(String term) {
+  /// Ids of every vocabulary word starting with [prefix], a range of the
+  /// sorted vocabulary.
+  Iterable<int> _vocabularyWithPrefix(String prefix) sync* {
     var low = 0;
-    var high = _vocabularyByName.length - 1;
-    while (low <= high) {
+    var high = _vocabularyByName.length;
+    while (low < high) {
       final middle = (low + high) ~/ 2;
-      final index = _vocabularyByName[middle];
-      final comparison = _vocabulary[index].compareTo(term);
-      if (comparison == 0) return index;
-      if (comparison < 0) {
+      if (_vocabulary[_vocabularyByName[middle]].compareTo(prefix) < 0) {
         low = middle + 1;
       } else {
-        high = middle - 1;
+        high = middle;
       }
     }
-    return null;
+    for (var i = low; i < _vocabularyByName.length; i++) {
+      final index = _vocabularyByName[i];
+      if (!_vocabulary[index].startsWith(prefix)) break;
+      yield index;
+    }
   }
 
   void _rebuildPackedPostings() {
@@ -534,21 +537,21 @@ class PkmsSearchIndex {
     int limit = 50,
   }) {
     final queryTokens = _tokens(query).toSet();
-    final terms = queryTokens.map(_vocabularyIndex).whereType<int>().toSet();
+    // Every word a query token prefixes counts as a text hit, so a row found
+    // through `lightstrip` for "lights" still says why it matched (1197).
+    final terms = <int>{};
     Set<int> candidates;
     if (queryTokens.isEmpty) {
       candidates = {for (var i = 0; i < _documentPaths.length; i++) i};
     } else {
-      // ponytail: scan vocabulary for prefixes; add a prefix index if query latency warrants it.
       final lists = queryTokens.map((token) {
-        final exact = _vocabularyIndex(token);
         final values = <int>{};
-        if (exact != null) _addPostings(exact, values);
-        for (var i = 0; i < _vocabulary.length; i++) {
-          if (_vocabulary[i].startsWith(token)) _addPostings(i, values);
+        for (final term in _vocabularyWithPrefix(token)) {
+          terms.add(term);
+          _addPostings(term, values);
         }
         return values;
-      });
+      }).toList();
       candidates = lists.any((values) => values.isEmpty)
           ? <int>{}
           : lists.skip(1).fold<Set<int>>({
