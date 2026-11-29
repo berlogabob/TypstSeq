@@ -110,6 +110,9 @@ extension _ShareFlow on _HomeScreenState {
         project,
         finalBuild: finalBuild,
       );
+      // Poll syncs only pull; a file written outside a note save waits for
+      // the next full sync unless one is queued.
+      _queueCloudSync();
       if (!mounted || vault != buildVault) return;
       await _openAttachment(built.path, asPaper: false);
     } catch (error) {
