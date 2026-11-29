@@ -129,6 +129,22 @@ General date and file actions use native pickers; task dates also accept typed w
 
 Reports filter project, date range, kind, tags, article status, and task status. Their reproducible source is stored under `outputs/`; PDF export writes a sibling `.pdf`. Both are syncable.
 
+## Thesis and papers
+
+A Typst project is a folder listed in `_system/settings/typst-projects.json` (for example `projects/thesis`, with its main file `thesis/main.typ`). Files without a TyLog header are treated as project files: they are listed as **Chapter**, are never flagged or "fixed", and the editor adds no TyLog code to them. Sync skips the `.git`, `.rag` and `build` folders.
+
+Each bibliography entry has a paper page (kind **Paper**) with the PDF attached and the **My thoughts** and **Marked passages** sections. Notes that link to the paper show above it as **Thoughts elsewhere**.
+
+When you read, a highlight is saved as a passage under **Marked passages**; the **Text view** shows the page's text at phone width, and **Comment** and **New note from passage** follow each save. A PDF that has no paper page offers **Just read**.
+
+**Note link** offers the chosen page's sections and marked passages, and typing `[[Page#` lists them so you can link to part of a page; opening such a link scrolls to that section or passage, and the page's linked references are grouped by the section or passage they point at.
+
+Tapping `@key` or `#cite(<key>)` opens the paper page with that citekey, or offers to create one from the bibliography entry. Paper pages list the notes that cite them under **Cited in**.
+
+**Draft note** is offered through **Add to note** in a chapter: it inserts `#draft[...]` and the template import it needs, shows as a chip that you tap to edit, and stays hidden in the final build.
+
+In a chapter or the main file, **More → Build PDF** builds the whole thesis as **Draft** (draft notes shown) or **Final** (hidden), writing `outputs/thesis/thesis-draft.pdf` or `outputs/thesis/thesis-final.pdf` and opening it.
+
 ## Settings
 
 Settings has a search box: type a word (for example "ocr") to list the matching pages and subpages, then tap one to open it. In a window at least 900 px wide, Settings shows the page list and the open page side by side.
