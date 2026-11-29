@@ -202,6 +202,14 @@ pub fn convert_vault_note(
         wikilink_targets: preprocessed
             .wikilinks
             .into_iter()
+            .chain(meta.properties.iter().flat_map(|(_, value)| {
+                if dialect != SourceDialect::Logseq {
+                    return Vec::new();
+                }
+                let mut links = Vec::new();
+                replace_wikilinks(value, &mut links);
+                links
+            }))
             .filter(|wikilink| wikilink.date.is_none() && !wikilink.page.is_empty())
             .map(|wikilink| wikilink.page)
             .collect(),

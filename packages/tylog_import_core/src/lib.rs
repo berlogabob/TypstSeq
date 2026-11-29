@@ -171,8 +171,20 @@ impl TypstRenderer {
                         }
                         self.render_list(child, nested.list_type, indent + 1, out);
                     }
+                    // Code, quotes, tables and other blocks inside a Logseq bullet
+                    // render as blocks continued at the item's indent; inline
+                    // rendering dropped code and flattened tables (W45.22).
                     _ => {
-                        self.render_inline(child, out);
+                        let mut block = String::new();
+                        self.render_block(child, indent + 1, &mut block);
+                        let pad = "  ".repeat(indent + 1);
+                        for (index, line) in block.trim_end_matches('\n').lines().enumerate() {
+                            if (index > 0 || wrote) && !line.is_empty() {
+                                out.push_str(&pad);
+                            }
+                            out.push_str(line);
+                            out.push('\n');
+                        }
                         wrote = true;
                     }
                 }

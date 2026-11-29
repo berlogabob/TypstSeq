@@ -27,12 +27,17 @@
 {"name": "url containing brackets is plain text", "dialect": "both", "md": "Visit https://example.com/[[a]] today.", "absent": ["ref-note(\"a\")"], "targets": []}
 {"name": "table cell link", "dialect": "obsidian", "md": "| Name | Ref |\n| --- | --- |\n| x | [[Lighting]] |\n", "contains": ["#tylog.ref-note(\"Lighting\")[Lighting]"], "targets": ["Lighting"]}
 {"name": "logseq tag link", "dialect": "logseq", "md": "- idea #[[Machine Learning]]", "targets": ["Machine Learning"]}
-{"name": "logseq property link", "dialect": "logseq", "md": "author:: [[Ada Lovelace]]\n\n- body", "targets": ["Ada Lovelace"], "known": true}
+{"name": "logseq property link", "dialect": "logseq", "md": "author:: [[Ada Lovelace]]\n\n- body", "targets": ["Ada Lovelace"]}
 {"name": "logseq embed macro", "dialect": "logseq", "md": "- {{embed [[Weekly Review]]}}", "targets": ["Weekly Review"]}
-{"name": "logseq bullet table", "dialect": "logseq", "md": "- | a | b |\n  | --- | --- |\n  | 1 | [[Lighting]] |", "contains": ["#table("], "targets": ["Lighting"], "known": true}
+{"name": "logseq bullet table", "dialect": "logseq", "md": "- | a | b |\n  | --- | --- |\n  | 1 | [[Lighting]] |", "contains": ["#table(", "#tylog.ref-note(\"Lighting\")[Lighting]"], "absent": ["ab1"], "targets": ["Lighting"]}
+{"name": "logseq nested bullet table", "dialect": "logseq", "md": "- parent\n\t- | x | y |\n\t  | --- | --- |\n\t  | 2 | [[Paris]] |\n\t- sibling after\n- top after", "targets": ["Paris"], "contains": ["#table(", "- sibling after", "- top after"], "absent": ["```"]}
+{"name": "logseq bullet with pipe text", "dialect": "logseq", "md": "- a | b", "targets": [], "contains": ["a | b"]}
 {"name": "namespace link", "dialect": "logseq", "md": "- see [[Projects/Garden]]", "contains": ["#tylog.ref-note(\"Projects/Garden\")"], "targets": ["Projects/Garden"]}
 {"name": "typst line comment is not a link", "typ": "Text.\n// #tylog.ref-note(\"Hidden\")[Hidden]\n#tylog.ref-note(\"Shown\")[Shown]", "links": ["Shown"]}
 {"name": "typst block comment is not a link", "typ": "/* #tylog.ref-note(\"Hidden\")[x] */ #tylog.ref-note(\"Shown\")[y]", "links": ["Shown"]}
 {"name": "typst raw is not a link", "typ": "`#tylog.ref-note(\"Hidden\")[x]` and #tylog.ref-note(\"Shown\")[y]", "links": ["Shown"]}
 {"name": "url slashes are not a comment", "typ": "#link(\"https://example.com/a\")[site] #tylog.ref-note(\"Shown\")[y]", "links": ["Shown"]}
 {"name": "heading link targets the page", "typ": "#tylog.ref-note(\"Optics\", heading: \"Lenses\")[lens]", "links": ["Optics"]}
+{"name": "logseq code block in bullet", "dialect": "logseq", "md": "- run this\n  ```bash\n  echo [[not a link]]\n  ```\n- next", "contains": ["```bash", "echo [[not a link]]", "- next"], "absent": ["ref-note"], "targets": []}
+{"name": "logseq code block as first bullet content", "dialect": "logseq", "md": "- ```mermaid\n  xychart-beta\n  ```\n- #mermaid", "contains": ["```mermaid", "xychart-beta"], "targets": []}
+{"name": "logseq quote in bullet", "dialect": "logseq", "md": "- quote\n  > said [[Ada]]\n- after", "contains": ["#quote(block: true)[", "#tylog.ref-note(\"Ada\")[Ada]", "- after"], "absent": ["said-"], "targets": ["Ada"]}
