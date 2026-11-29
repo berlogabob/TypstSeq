@@ -425,7 +425,11 @@ extension _SettingsFlow on _HomeScreenState {
               .split('/')
               .last
               .replaceFirst(RegExp(r'\.[^.]*$'), '');
-          final paperPath = await workspace.createPage(title, kind: 'paper');
+          final paperPath = await workspace.createPage(
+            title,
+            kind: 'paper',
+            exclusive: true,
+          );
           final attached = await workspace.mutateNote(
             paperPath,
             (source) =>

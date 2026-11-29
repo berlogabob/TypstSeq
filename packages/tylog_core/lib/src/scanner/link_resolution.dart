@@ -1,5 +1,29 @@
 part of '../scanner.dart';
 
+String foldPageName(String s) => unorm
+    .nfkd(s)
+    .replaceAll(RegExp(r'\p{M}', unicode: true), '')
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+NoteRef? findExistingPage(Iterable<NoteRef> notes, String name) {
+  final folded = foldPageName(name);
+  if (folded.isEmpty) return null;
+  final matches = <String, NoteRef>{};
+  for (final note in notes) {
+    final stem = note.path.split('/').last.replaceFirst(_typExtension, '');
+    if ([
+      note.title,
+      ...note.aliases,
+      stem,
+    ].any((candidate) => foldPageName(candidate) == folded)) {
+      matches[note.path] = note;
+    }
+  }
+  return matches.length == 1 ? matches.values.single : null;
+}
+
 enum LinkResolutionStatus { resolved, unresolved, ambiguous }
 
 class LinkResolution {

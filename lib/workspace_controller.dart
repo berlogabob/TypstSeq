@@ -1605,6 +1605,34 @@ class WorkspaceController extends ChangeNotifier {
     return created;
   }
 
+  /// Opens an existing match or creates a page, for callers that just open it.
+  Future<({String path, bool existed})> openOrCreatePage(
+    String title, {
+    String kind = 'note',
+    String? id,
+    String? template,
+    Set<String>? knownIds,
+  }) async {
+    final existing = findExistingPage(index?.notes ?? const [], title);
+    if (existing != null) return (path: existing.path, existed: true);
+    final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
+    final directory = switch (kind) {
+      'article' => 'articles',
+      'screenshot' => 'screenshots',
+      _ => 'notes',
+    };
+    final path = '$directory/$safe.typ';
+    final existed = await vault?.storage.exists(path) ?? false;
+    final created = await createPage(
+      title,
+      kind: kind,
+      id: id,
+      template: template,
+      knownIds: knownIds,
+    );
+    return (path: created, existed: existed);
+  }
+
   /// Ids of notes created this session mapped to their path. The link
   /// resolver lags a just-created note until the background rescan lands, so a
   /// chip tapped in that window would otherwise offer to create it again.

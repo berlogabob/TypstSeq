@@ -183,7 +183,12 @@ extension _AudioFlow on _HomeScreenState {
       } else {
         await v.storage.writeBytes(asset, bytes!);
       }
-      final path = await workspace.createPage(title, kind: 'audio', id: id);
+      final path = await workspace.createPage(
+        title,
+        kind: 'audio',
+        id: id,
+        exclusive: true,
+      );
       await workspace.mutateNote(path, (current) {
         final header = replaceNoteHeader(
           current,

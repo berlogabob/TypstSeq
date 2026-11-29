@@ -249,6 +249,12 @@ extension _NavigationFlow on _HomeScreenState {
       await _openNote(direct, heading: heading, generation: generation);
       return;
     }
+    final similar = findExistingPage(index?.notes ?? const [], target);
+    if (similar != null) {
+      await _openNote(similar.path, heading: heading, generation: generation);
+      if (mounted) showSnack(context, 'Opened existing page ${similar.title}');
+      return;
+    }
     if (!mounted) return;
     var name = (label?.trim().isNotEmpty == true ? label! : target).trim();
     var kind = 'note';
@@ -290,16 +296,22 @@ extension _NavigationFlow on _HomeScreenState {
     );
     if (create != true || !mounted || name.trim().isEmpty || vault != v) return;
     name = name.trim();
-    final path = 'notes/${name.replaceAll(RegExp(r'[\\/]'), '-')}.typ';
-    if (await v.storage.exists(path)) {
-      if (mounted) showSnack(context, 'A page with that name already exists.');
-      return;
-    }
-    final file = await workspace.createPage(name, kind: kind, id: target);
+    final result = await workspace.openOrCreatePage(
+      name,
+      kind: kind,
+      id: target,
+    );
     // Open first — the refresh only serves future link resolution and can
     // block for minutes behind an in-flight full rebuild.
-    await _openNote(file, heading: heading, generation: generation);
-    if (heading == null && mounted) showSnack(context, 'Created $file');
+    await _openNote(result.path, heading: heading, generation: generation);
+    if ((result.existed || heading == null) && mounted) {
+      showSnack(
+        context,
+        result.existed
+            ? 'Opened existing page $name'
+            : 'Created ${result.path}',
+      );
+    }
     unawaited(workspace.refreshIndex(always: true));
   }
 
@@ -661,9 +673,16 @@ extension _NavigationFlow on _HomeScreenState {
       await _openNote(existing, generation: generation);
       return;
     }
-    final file = await workspace.createPage(title);
-    await _openNote(file, generation: generation);
-    if (mounted) showSnack(context, 'Created $file');
+    final result = await workspace.openOrCreatePage(title);
+    await _openNote(result.path, generation: generation);
+    if (mounted) {
+      showSnack(
+        context,
+        result.existed
+            ? 'Opened existing page $title'
+            : 'Created ${result.path}',
+      );
+    }
     // Without the refresh the new note stays unresolvable to every chip
     // until the next unrelated scan; run it behind the navigation.
     unawaited(workspace.refreshIndex(always: true));
@@ -683,14 +702,21 @@ extension _NavigationFlow on _HomeScreenState {
       if (!mounted || generation != _openGeneration || vault != v) return;
       if (dirty && !await _save()) return;
       if (!mounted || generation != _openGeneration || vault != v) return;
-      final file = await workspace.createPage(
+      final result = await workspace.openOrCreatePage(
         title,
         kind: kind,
         template: template,
       );
-      if (!await _openNote(file, generation: generation)) return;
+      if (!await _openNote(result.path, generation: generation)) return;
       unawaited(workspace.refreshIndex(always: true));
-      if (mounted) showSnack(context, 'Created $file');
+      if (mounted) {
+        showSnack(
+          context,
+          result.existed
+              ? 'Opened existing page $title'
+              : 'Created ${result.path}',
+        );
+      }
     } catch (error) {
       if (mounted) showSnack(context, 'Could not create page: $error');
     } finally {

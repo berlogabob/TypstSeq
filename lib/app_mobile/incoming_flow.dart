@@ -208,6 +208,7 @@ extension _IncomingFlow on _HomeScreenState {
         note.title,
         kind: note.kind,
         id: note.id,
+        exclusive: true,
       );
       await workspace.mutateNote(
         path,

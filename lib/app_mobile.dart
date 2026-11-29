@@ -2959,7 +2959,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (v == null) return null;
           final direct =
               'notes/${title.trim().replaceAll(RegExp(r'[\\/]'), '-')}.typ';
-          final existing = index?.notesByPath[direct];
+          final existing =
+              findExistingPage(index?.notes ?? const [], title) ??
+              index?.notesByPath[direct];
           final id =
               existing?.id ??
               v.allocateNoteId(

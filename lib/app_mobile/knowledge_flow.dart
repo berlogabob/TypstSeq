@@ -264,12 +264,25 @@ extension _KnowledgeFlow on _HomeScreenState {
     // millisecond ago — and a Cyrillic title slugs to nothing, so a run of them
     // would all collapse onto the same timestamp id.
     final ids = {for (final note in ix.notes) note.id};
+    // Folded once: findExistingPage per entry is O(vault) each.
+    final taken = {
+      for (final note in ix.notes)
+        for (final name in [
+          note.title,
+          ...note.aliases,
+          note.path.split('/').last.replaceFirst('.typ', ''),
+        ])
+          foldPageName(name),
+    };
+    var created = 0;
     for (final entry in picked.entries) {
+      if (taken.contains(foldPageName(entry.key))) continue;
       await workspace.createPage(entry.key, kind: entry.value, knownIds: ids);
+      created++;
     }
     await workspace.refreshIndex(always: true);
     if (!mounted) return null;
-    showSnack(context, 'Created ${picked.length} pages');
+    showSnack(context, 'Created $created pages');
     return _knowledgeProblems();
   }
 

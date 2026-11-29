@@ -79,9 +79,15 @@ extension _MagicFlow on _HomeScreenState {
       initialValue: _selectedText(),
     );
     if (title == null || title.isEmpty || vault == null) return null;
-    final file = await workspace.createPage(title, kind: kind ?? 'note');
+    final result = await workspace.openOrCreatePage(
+      title,
+      kind: kind ?? 'note',
+    );
+    if (result.existed && mounted) {
+      showSnack(context, 'Using existing page $title');
+    }
     unawaited(workspace.refreshIndex(always: true));
-    return scanNote(file, await workspace.readNote(file));
+    return scanNote(result.path, await workspace.readNote(result.path));
   }
 
   List<NoteRef> get _entities =>
@@ -272,6 +278,11 @@ extension _MagicFlow on _HomeScreenState {
     if (save != true || name.isEmpty || entityKind.isEmpty || v == null) {
       return null;
     }
+    final existing = findExistingPage(index?.notes ?? const [], name);
+    if (existing != null) {
+      if (mounted) showSnack(context, 'Using existing page ${existing.title}');
+      return existing;
+    }
     if (!kindRegistry.value.containsKey(entityKind)) {
       try {
         await workspace.configureKind(
@@ -293,7 +304,7 @@ extension _MagicFlow on _HomeScreenState {
       }
       if (!identical(vault, v)) return null;
     }
-    final file = await workspace.createPage(name);
+    final file = await workspace.createPage(name, exclusive: true);
     final source = await workspace.readNote(file);
     final created = scanNote(file, source);
     final updated = replaceNoteHeader(
