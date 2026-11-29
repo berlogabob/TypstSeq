@@ -47,3 +47,14 @@ def test_same_page_map_uses_underscore_titles_and_folded_names_only_when_unique(
     plan = pn.plan_map(index, lambda _: text, mapping)
     assert sorted(r["new"] for r in plan["repairs"]) == [
         '#tylog.ref-note("moc")[00 - MOC Design]', '#tylog.ref-note("ns")[blender/project/coffemashine.a]']
+
+
+def test_journal_titles_become_date_refs():
+    text = '#tylog.ref-note("2023-01-12 Thursday")[2023\\-01\\-12 Thursday] #tylog.ref-note("2023_08_24")[x] #tylog.ref-note("2023-10-1")[y] #tylog.ref-note("Real")[Real]'
+    targets = ["2023-01-12 Thursday", "2023_08_24", "2023-10-1", "Real"]
+    index = {"notes": [], "problems": [
+        {"code": "broken-link", "subject": "daily/a.typ", "message": "unresolved link: " + t} for t in targets]}
+    assert [r["new"] for r in pn.plan_dates(index, lambda _: text)["repairs"]] == [
+        '#tylog.date-ref("2023-01-12")[2023\\-01\\-12 Thursday]',
+        '#tylog.date-ref("2023-08-24")[x]',
+        '#tylog.date-ref("2023-10-01")[y]']

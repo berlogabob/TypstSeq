@@ -67,21 +67,38 @@ def rows(index, read_text):
     return out
 
 
-def plan_literal(index, read_text, kinds):
-    """Each link whose target is of one of [kinds] becomes the literal `[[label]]`
-    it was imported from (code like `[[ "$STATUS" == "1" ]]`, not a page)."""
-    targets = {r["name"] for r in rows(index, read_text) if r["kind"] in kinds}
+def _plan(index, read_text, new_for, group):
+    """Each broken link call whose `new_for(target, label)` is not None becomes that text."""
     repairs, seen = [], set()
     for p in index.get("problems", []):
         target = p.get("message", "")[len(repair.MARKER):]
         path = p.get("subject", "")
-        if p.get("code") != "broken-link" or target not in targets or path.startswith("projects/thesis/"):
+        if p.get("code") != "broken-link" or path.startswith("projects/thesis/"):
             continue
         for call, label in repair._calls(read_text(path), target):
-            if (path, call) not in seen:
+            new = new_for(target, label)
+            if new is not None and (path, call) not in seen:
                 seen.add((path, call))
-                repairs.append({"path": path, "old": call, "new": "\\[\\[" + label + "\\]\\]", "group": "literal"})
+                repairs.append({"path": path, "old": call, "new": new, "group": group})
     return {"repairs": repairs, "left": {}}
+
+
+def plan_literal(index, read_text, kinds):
+    """Each link whose target is of one of [kinds] becomes the literal `[[label]]`
+    it was imported from (code like `[[ "$STATUS" == "1" ]]`, not a page)."""
+    targets = {r["name"] for r in rows(index, read_text) if r["kind"] in kinds}
+    return _plan(index, read_text, lambda t, label: "\\[\\[" + label + "\\]\\]" if t in targets else None, "literal")
+
+
+def plan_dates(index, read_text):
+    """Logseq journal titles (`2023-01-12 Thursday`, `2023_08_24`) become date refs."""
+    def new_for(target, label):
+        m = JOURNAL.fullmatch(target)
+        if not m:
+            return None
+        y, mo, d = re.split(r"[-_]", target.split(" ")[0])
+        return f'#tylog.date-ref("{y}-{int(mo):02d}-{int(d):02d}")[{label}]'
+    return _plan(index, read_text, new_for, "date")
 
 
 def same_page_map(index, read_text):
@@ -109,18 +126,8 @@ def same_page_map(index, read_text):
 
 def plan_map(index, read_text, mapping):
     """Each broken link whose target is in [mapping] points at that id instead."""
-    repairs, seen = [], set()
-    for p in index.get("problems", []):
-        target = p.get("message", "")[len(repair.MARKER):]
-        path = p.get("subject", "")
-        if p.get("code") != "broken-link" or target not in mapping or path.startswith("projects/thesis/"):
-            continue
-        for call, label in repair._calls(read_text(path), target):
-            if (path, call) not in seen:
-                seen.add((path, call))
-                new = '#tylog.ref-note("' + repair._escape(mapping[target]) + '")[' + label + "]"
-                repairs.append({"path": path, "old": call, "new": new, "group": "same_page"})
-    return {"repairs": repairs, "left": {}}
+    return _plan(index, read_text, lambda t, label: '#tylog.ref-note("' + repair._escape(mapping[t]) + '")[' + label + "]"
+                 if t in mapping else None, "same_page")
 
 
 def main(argv=None):
@@ -130,6 +137,7 @@ def main(argv=None):
     parser.add_argument("--csv")
     parser.add_argument("--literal", help="comma list of kinds to turn back into literal [[text]]")
     parser.add_argument("--same-page", action="store_true", help="repoint targets that plainly mean one page")
+    parser.add_argument("--dates", action="store_true", help="turn journal-title links into date refs")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--backup")
@@ -140,7 +148,7 @@ def main(argv=None):
         with open(os.path.join(args.vault, rel), encoding="utf-8") as fh:
             return fh.read()
 
-    if args.literal or args.same_page:
+    if args.literal or args.same_page or args.dates:
         if args.apply and ("/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real or not args.backup):
             print("--apply needs --backup, and --real for the real vault", file=sys.stderr)
             return 2
@@ -149,6 +157,8 @@ def main(argv=None):
             for name, nid in mapping.items():
                 print(f"map {name[:50]} -> {nid}")
             plan = plan_map(index, read_text, mapping)
+        elif args.dates:
+            plan = plan_dates(index, read_text)
         else:
             plan = plan_literal(index, read_text, args.literal.split(","))
         for r in plan["repairs"][:8]:
