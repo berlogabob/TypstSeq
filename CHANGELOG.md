@@ -43,6 +43,13 @@ their history is in the commit log and the GitHub release notes.
 - Graph: two notes that link to each other are joined by one line, and the bar says **Linked both ways**.
 - Graph, Timeline: the line from the day a note was added is now called **Added on**, not Links.
 - Graph, Overview: lines between topics are called **Shared notes**, not Same tag, and are thicker when the topics share more notes.
+- Search: a page found by both keyword and meaning search is listed once, not twice.
+- Search: each result says why it matched, e.g. **Person · alias “Алешандрэ”** or **Article · text, 3 hits**. Different pages with the same title show their folder (or file name) so they can be told apart.
+- Search, Tree view: a parent shown only to place a match is greyed and says **contains N matches**.
+- A link after a web address on the same line (`#link("https://…")[…] #tylog.ref-note(…)`) was invisible to merge, rename and task edits, as were links and tasks inside `#table` cells.
+- Merging duplicates: a kept page with the short header of bulk-created pages, or two pages imported from different sources, no longer stops the merge.
+- Namespaces: Logseq pages named `a___b` are treated as `a/b`, both by **Namespaces** and by new Logseq imports.
+- Vault check: pages of kind **Paper**, chapters, Typst files, audio notes and kinds from your own ontology are no longer reported as unknown kinds.
 
 ## 0.26.4+183
 
