@@ -46,8 +46,10 @@ struct Task {
 
 #[derive(Debug)]
 struct Wikilink {
-    target: String,
+    page: String,
+    heading: Option<String>,
     display: String,
+    date: Option<String>,
 }
 
 #[derive(Debug)]
@@ -101,14 +103,31 @@ pub fn convert_vault_note(
                 &format!("{marker}\\{punctuation}"),
             );
         }
-        typst = typst.replace(
-            &marker,
-            &format!(
-                "#tylog.ref-note({})[{}]",
-                typst_string(&wikilink.target),
+        let call = if let Some(date) = &wikilink.date {
+            format!(
+                "#tylog.date-ref({})[{}]",
+                typst_string(date),
                 escape_markup(&wikilink.display)
-            ),
-        );
+            )
+        } else {
+            let target = if wikilink.page.is_empty() {
+                &meta.id
+            } else {
+                &wikilink.page
+            };
+            let heading = wikilink
+                .heading
+                .as_ref()
+                .map(|heading| format!(", heading: {}", typst_string(heading)))
+                .unwrap_or_default();
+            format!(
+                "#tylog.ref-note({}{})[{}]",
+                typst_string(target),
+                heading,
+                escape_markup(&wikilink.display)
+            )
+        };
+        typst = typst.replace(&marker, &call);
     }
     for (index, task) in preprocessed.tasks.iter().enumerate() {
         let mut call = format!(
@@ -132,7 +151,9 @@ pub fn convert_vault_note(
                     format!(
                         "({}, {})",
                         typst_string(start),
-                        end.as_deref().map(typst_string).unwrap_or_else(|| "none".to_owned())
+                        end.as_deref()
+                            .map(typst_string)
+                            .unwrap_or_else(|| "none".to_owned())
                     )
                 })
                 .collect();
@@ -181,7 +202,8 @@ pub fn convert_vault_note(
         wikilink_targets: preprocessed
             .wikilinks
             .into_iter()
-            .map(|wikilink| wikilink.target)
+            .filter(|wikilink| wikilink.date.is_none() && !wikilink.page.is_empty())
+            .map(|wikilink| wikilink.page)
             .collect(),
         diagnostics,
         meta,
@@ -208,7 +230,7 @@ fn extract_logseq_metadata(source_rel_path: &str, markdown: &str) -> (NoteMeta, 
             if let Some((key, value)) = property.as_ref() {
                 let key = key.to_ascii_lowercase();
                 match key.as_str() {
-                    "title" => title = value.trim().to_owned(),
+                    "title" => title = clean_title(value),
                     "tags" | "tag" => extend_unique(&mut tags, parse_list(value)),
                     "alias" | "allias" => extend_unique(&mut aliases, parse_list(value)),
                     key if !is_noise_property(key) => {
@@ -284,7 +306,7 @@ fn extract_obsidian_metadata(
                 Ok(entries) => {
                     for (key, values) in entries {
                         match key.to_ascii_lowercase().as_str() {
-                            "title" => title = values.join(", "),
+                            "title" => title = clean_title(&values.join(", ")),
                             "tags" | "tag" => extend_unique(
                                 &mut tags,
                                 values
@@ -371,11 +393,7 @@ fn parse_frontmatter(lines: &[&str]) -> Result<Vec<(String, Vec<String>)>, Strin
                 index + 2
             ));
         }
-        let value = value
-            .trim()
-            .strip_prefix(':')
-            .unwrap_or(value)
-            .trim();
+        let value = value.trim().strip_prefix(':').unwrap_or(value).trim();
         if value.starts_with('[') {
             let Some(value) = value.strip_suffix(']') else {
                 return Err(format!(
@@ -1021,7 +1039,10 @@ fn parse_clock_stamp(value: &str) -> Option<String> {
     {
         return None;
     }
-    let mut units = parts.last()?.split(':').map(|unit| unit.parse::<u32>().ok());
+    let mut units = parts
+        .last()?
+        .split(':')
+        .map(|unit| unit.parse::<u32>().ok());
     let hour = units.next()??;
     let minute = units.next()??;
     let second = units.next()??;
@@ -1084,17 +1105,35 @@ fn replace_wikilinks_with(
     replacement: impl Fn(&str, &str, usize) -> String,
 ) -> String {
     let mut out = String::with_capacity(value.len());
-    let mut rest = value;
-    while let Some(start) = rest.find("[[") {
-        out.push_str(&rest[..start]);
-        let after = &rest[start + 2..];
+    let protected = protected_ranges(value);
+    let mut cursor = 0;
+    while let Some(offset) = value[cursor..].find("[[") {
+        let start = cursor + offset;
+        out.push_str(&value[cursor..start]);
+        if protected
+            .iter()
+            .any(|(from, to)| *from <= start && start < *to)
+        {
+            out.push_str("[[");
+            cursor = start + 2;
+            continue;
+        }
+        let after_start = start + 2;
+        let after = &value[after_start..];
         let Some(end) = after.find("]]") else {
-            out.push_str(&rest[start..]);
+            out.push_str(&value[start..]);
             return out;
         };
-        let (target, display) = wikilink_parts(&after[..end]);
-        let following = &after[end + 2..];
-        // Logseq can linkify URL components; keep them plain before autolinking.
+        let end = after_start + end + 2;
+        let raw = &value[after_start..end - 2];
+        let parsed = wikilink_parts(raw);
+        let raw_page = raw.split_once('|').unwrap_or((raw, "")).0;
+        if (parsed.page.is_empty() && parsed.heading.is_none()) || raw_page.contains(['[', ']']) {
+            out.push_str(&value[start..end]);
+            cursor = end;
+            continue;
+        }
+        let following = &value[end..];
         if out
             .rsplit(char::is_whitespace)
             .next()
@@ -1106,27 +1145,278 @@ fn replace_wikilinks_with(
                 .unwrap_or("")
                 .contains("://")
         {
-            out.push_str(display);
-            rest = following;
+            out.push_str(&parsed.display);
+            cursor = end;
             continue;
         }
         let index = targets.len();
-        targets.push(Wikilink {
-            target: target.to_owned(),
-            display: display.to_owned(),
-        });
-        out.push_str(&replacement(target, display, index));
-        rest = following;
+        targets.push(parsed);
+        out.push_str(&replacement("", &targets[index].display, index));
+        cursor = end;
     }
-    out.push_str(rest);
+    out.push_str(&value[cursor..]);
     out
 }
 
-fn wikilink_parts(value: &str) -> (&str, &str) {
+fn wikilink_parts(value: &str) -> Wikilink {
     let (target, alias) = value.split_once('|').unwrap_or((value, ""));
     let target = target.trim();
-    let alias = alias.trim();
-    (target, if alias.is_empty() { target } else { alias })
+    let (page, heading) = target
+        .find('#')
+        .filter(|i| {
+            target[*i + 1..]
+                .chars()
+                .next()
+                .is_some_and(|c| !c.is_whitespace())
+        })
+        .map(|i| (target[..i].trim(), target[i + 1..].trim()))
+        .unwrap_or((target, ""));
+    let heading = (!heading.is_empty() && !heading.starts_with('^')).then(|| heading.to_owned());
+    let mut page = page.to_owned();
+    if page.to_ascii_lowercase().ends_with(".md") {
+        page = page.rsplit('/').next().unwrap_or(&page).to_owned();
+        while page.to_ascii_lowercase().ends_with(".md") {
+            page.truncate(page.len() - 3);
+        }
+    }
+    let page = page.trim().to_owned();
+    let date = if heading.is_none() {
+        date_target(&page)
+    } else {
+        None
+    };
+    let display = if !alias.trim().is_empty() {
+        alias.trim().to_owned()
+    } else if page.is_empty() {
+        heading.clone().unwrap_or_default()
+    } else if let Some(heading) = &heading {
+        format!("{page} > {heading}")
+    } else {
+        page.clone()
+    };
+    Wikilink {
+        page,
+        heading,
+        display,
+        date,
+    }
+}
+
+fn clean_title(value: &str) -> String {
+    value.replace("[[", "").replace("]]", "").trim().to_owned()
+}
+
+fn date_target(name: &str) -> Option<String> {
+    let mut value = name;
+    for day in [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ] {
+        if let Some(prefix) = value.strip_suffix(&format!(" {day}")) {
+            value = prefix;
+            break;
+        }
+    }
+    let (year, month, day): (u32, u32, u32) =
+        if value.len() == 8 && value.bytes().all(|b| b.is_ascii_digit()) {
+            (
+                value[..4].parse().ok()?,
+                value[4..6].parse().ok()?,
+                value[6..8].parse().ok()?,
+            )
+        } else if value.contains('-') || value.contains('_') {
+            let sep = if value.contains('-') { '-' } else { '_' };
+            let mut parts = value.split(sep);
+            let year_text = parts.next()?;
+            let month_text = parts.next()?;
+            let day_text = parts.next()?;
+            if year_text.len() != 4
+                || !(1..=2).contains(&month_text.len())
+                || !(1..=2).contains(&day_text.len())
+                || ![year_text, month_text, day_text]
+                    .iter()
+                    .all(|part| part.bytes().all(|b| b.is_ascii_digit()))
+            {
+                return None;
+            }
+            let year = year_text.parse().ok()?;
+            let month = month_text.parse().ok()?;
+            let day = day_text.parse().ok()?;
+            if parts.next().is_some() {
+                return None;
+            }
+            (year, month, day)
+        } else {
+            let (month_day, year) = value.split_once(", ")?;
+            if year.len() != 4 || !year.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            let year = year.parse().ok()?;
+            let (month_name, day_ordinal) = month_day.split_once(' ')?;
+            let month_names = [
+                "january",
+                "february",
+                "march",
+                "april",
+                "may",
+                "june",
+                "july",
+                "august",
+                "september",
+                "october",
+                "november",
+                "december",
+            ];
+            let month_name = month_name.to_ascii_lowercase();
+            let month = month_names
+                .iter()
+                .position(|name| month_name == name[..3] || month_name == *name)?
+                as u32
+                + 1;
+            let digits: String = day_ordinal
+                .chars()
+                .take_while(|c| c.is_ascii_digit())
+                .collect();
+            let suffix = &day_ordinal[digits.len()..];
+            if !matches!(suffix, "" | "st" | "nd" | "rd" | "th") {
+                return None;
+            }
+            (year, month, digits.parse().ok()?)
+        };
+    if !(1900..=2100).contains(&year) || !(1..=12).contains(&month) {
+        return None;
+    }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = [
+        31,
+        if leap { 29 } else { 28 },
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ];
+    if day == 0 || day > days[(month - 1) as usize] {
+        return None;
+    }
+    Some(format!("{year:04}-{month:02}-{day:02}"))
+}
+
+fn protected_ranges(value: &str) -> Vec<(usize, usize)> {
+    let mut ranges = Vec::new();
+    let mut fence: Option<(u8, usize, usize)> = None;
+    let mut line_start = 0;
+    for line in value.split_inclusive('\n') {
+        let line_end = line_start + line.len();
+        let trimmed = line.trim_start();
+        if let Some((ch, len, start)) = fence {
+            if trimmed.as_bytes().first() == Some(&ch) {
+                let close = trimmed.bytes().take_while(|b| *b == ch).count();
+                if close >= len {
+                    ranges.push((start, line_end));
+                    fence = None;
+                }
+            }
+        } else {
+            let text = trimmed
+                .strip_prefix("- ")
+                .or_else(|| trimmed.strip_prefix("* "))
+                .map(str::trim_start)
+                .unwrap_or(trimmed);
+            let bytes = text.as_bytes();
+            let marker = bytes.first().copied().filter(|b| *b == b'`' || *b == b'~');
+            let run = marker
+                .map(|b| bytes.iter().take_while(|c| **c == b).count())
+                .unwrap_or(0);
+            if run >= 3 {
+                fence = Some((marker.unwrap(), run, line_start));
+            }
+        }
+        line_start = line_end;
+    }
+    if let Some((_, _, start)) = fence {
+        ranges.push((start, value.len()));
+    }
+    let mut cursor = 0;
+    while let Some(offset) = value[cursor..].find("<!--") {
+        let start = cursor + offset;
+        let end = value[start + 4..]
+            .find("-->")
+            .map(|n| start + 4 + n + 3)
+            .unwrap_or(value.len());
+        ranges.push((start, end));
+        cursor = end;
+        if cursor == value.len() {
+            break;
+        }
+    }
+    let mut i = 0;
+    while i < value.len() {
+        if let Some(end) = ranges
+            .iter()
+            .filter(|(a, b)| *a <= i && i < *b)
+            .map(|(_, b)| *b)
+            .max()
+        {
+            i = end;
+            continue;
+        }
+        let byte = value.as_bytes()[i];
+        if byte != b'`' {
+            i += value[i..].chars().next().unwrap().len_utf8();
+            continue;
+        }
+        let n = value.as_bytes()[i..]
+            .iter()
+            .take_while(|b| **b == b'`')
+            .count();
+        let mut search = i + n;
+        let mut close = None;
+        while search < value.len() {
+            if value.as_bytes()[search] == b'\n' {
+                let next = value[search + 1..]
+                    .find('\n')
+                    .map(|n| search + 1 + n)
+                    .unwrap_or(value.len());
+                if value[search + 1..next].trim().is_empty() {
+                    break;
+                }
+                search += 1;
+                continue;
+            }
+            if value.as_bytes()[search] == b'`' {
+                let m = value.as_bytes()[search..]
+                    .iter()
+                    .take_while(|b| **b == b'`')
+                    .count();
+                if m == n {
+                    close = Some(search + m);
+                    break;
+                }
+                search += m;
+            } else {
+                search += value[search..].chars().next().unwrap().len_utf8();
+            }
+        }
+        if let Some(end) = close {
+            ranges.push((i, end));
+            i = end;
+        } else {
+            i += n;
+        }
+    }
+    ranges.sort_unstable();
+    ranges
 }
 
 fn rewrite_obsidian_embeds(value: &str) -> (String, Vec<String>) {
@@ -1140,12 +1430,12 @@ fn rewrite_obsidian_embeds(value: &str) -> (String, Vec<String>) {
             out.push_str(&rest[start..]);
             return (out, assets);
         };
-        let (target, display) = wikilink_parts(&after[..end]);
-        if is_image_path(target) {
-            let name = asset_basename(target);
-            out.push_str(&format!("![{display}](assets/obsidian/{name})"));
-            if !assets.iter().any(|asset| asset == target) {
-                assets.push(target.to_owned());
+        let link = wikilink_parts(&after[..end]);
+        if is_image_path(&link.page) {
+            let name = asset_basename(&link.page);
+            out.push_str(&format!("![{}](assets/obsidian/{name})", link.display));
+            if !assets.iter().any(|asset| asset == &link.page) {
+                assets.push(link.page);
             }
         } else {
             out.push_str("[[");
@@ -1443,7 +1733,11 @@ fn assemble_note(
         } else {
             format!("{key}-{count}")
         };
-        out.push_str(&format!(", {}: {}", typst_string(&key), typst_string(value)));
+        out.push_str(&format!(
+            ", {}: {}",
+            typst_string(&key),
+            typst_string(value)
+        ));
     }
     out.push_str(",),\n)\n\n");
     out.push_str(converted);
@@ -1501,6 +1795,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn parses_journal_link_dates() {
+        for (input, expected) in [
+            ("2024-2-9", Some("2024-02-09")),
+            ("2023_08_24 Thursday", Some("2023-08-24")),
+            ("20240229", Some("2024-02-29")),
+            ("january 1st, 2024", Some("2024-01-01")),
+            ("2023-02-30", None),
+            ("1899-12-31", None),
+            ("2023-13-01", None),
+        ] {
+            assert_eq!(date_target(input).as_deref(), expected, "{input}");
+        }
+    }
+
+    #[test]
     fn link_fixtures() {
         struct Fixture {
             name: String,
@@ -1517,7 +1826,10 @@ mod tests {
             let text = |key: &str| value.get(key).and_then(|v| v.as_str()).map(str::to_owned);
             let list = |key: &str| {
                 value.get(key).and_then(|v| v.as_array()).map(|items| {
-                    items.iter().filter_map(|i| i.as_str().map(str::to_owned)).collect()
+                    items
+                        .iter()
+                        .filter_map(|i| i.as_str().map(str::to_owned))
+                        .collect()
                 })
             };
             Ok(Fixture {
@@ -1540,11 +1852,16 @@ mod tests {
             let fixture: Fixture = match parse(line) {
                 Ok(fixture) => fixture,
                 Err(error) => {
-                    failures.push(format!("line {}: invalid fixture JSON: {error}", line_number + 1));
+                    failures.push(format!(
+                        "line {}: invalid fixture JSON: {error}",
+                        line_number + 1
+                    ));
                     continue;
                 }
             };
-            let Some(markdown) = fixture.md.as_deref() else { continue };
+            let Some(markdown) = fixture.md.as_deref() else {
+                continue;
+            };
             let dialects: Vec<(&str, SourceDialect, &str)> = match fixture.dialect.as_deref() {
                 Some("logseq") => vec![("logseq", SourceDialect::Logseq, "pages/Fixture Note.md")],
                 Some("obsidian") => vec![("obsidian", SourceDialect::Obsidian, "Fixture Note.md")],
@@ -1553,7 +1870,10 @@ mod tests {
                     ("obsidian", SourceDialect::Obsidian, "Fixture Note.md"),
                 ],
                 other => {
-                    failures.push(format!("{}: invalid or missing dialect {other:?}", fixture.name));
+                    failures.push(format!(
+                        "{}: invalid or missing dialect {other:?}",
+                        fixture.name
+                    ));
                     continue;
                 }
             };
@@ -1580,7 +1900,9 @@ mod tests {
                             actual.sort();
                             expected.sort();
                             if actual != expected {
-                                case_failures.push(format!("targets: expected {expected:?}, got {actual:?}"));
+                                case_failures.push(format!(
+                                    "targets: expected {expected:?}, got {actual:?}"
+                                ));
                             }
                         }
                         if !case_failures.is_empty() {
@@ -1591,11 +1913,22 @@ mod tests {
 
                 let known = fixture.known.unwrap_or(false);
                 if fixture.todo.is_some() && case_failures.is_empty() {
-                    failures.push(format!("{} ({dialect_name}): todo {} now passes; remove the todo tag", fixture.name, fixture.todo.as_deref().unwrap()));
+                    failures.push(format!(
+                        "{} ({dialect_name}): todo {} now passes; remove the todo tag",
+                        fixture.name,
+                        fixture.todo.as_deref().unwrap()
+                    ));
                 } else if !case_failures.is_empty() && !known && fixture.todo.is_none() {
-                    failures.push(format!("{} ({dialect_name}): {}", fixture.name, case_failures.join("; ")));
+                    failures.push(format!(
+                        "{} ({dialect_name}): {}",
+                        fixture.name,
+                        case_failures.join("; ")
+                    ));
                 } else if known && case_failures.is_empty() {
-                    eprintln!("known fixture now passes: {} ({dialect_name})", fixture.name);
+                    eprintln!(
+                        "known fixture now passes: {} ({dialect_name})",
+                        fixture.name
+                    );
                 }
             }
         }
@@ -1770,8 +2103,14 @@ mod tests {
 
         let note = convert_logseq_note("pages/Odd.md", markdown).expect("note");
 
-        assert!(note.typst.contains(r#"("2023-02-20T17:08:32", "2023-02-20T18:08:32")"#));
-        assert!(note.typst.contains(r#"("2025-12-23T11:51:04", "2025-12-23T13:13:14")"#));
+        assert!(
+            note.typst
+                .contains(r#"("2023-02-20T17:08:32", "2023-02-20T18:08:32")"#)
+        );
+        assert!(
+            note.typst
+                .contains(r#"("2025-12-23T11:51:04", "2025-12-23T13:13:14")"#)
+        );
     }
 
     #[test]
@@ -1866,7 +2205,10 @@ mod tests {
 
         assert_eq!(note.meta.title, "01 — Intro");
         assert_eq!(note.meta.tags, ["lecture", "intro"]);
-        assert_eq!(note.meta.properties, [("created".into(), "2026-05-26".into())]);
+        assert_eq!(
+            note.meta.properties,
+            [("created".into(), "2026-05-26".into())]
+        );
     }
 
     #[test]

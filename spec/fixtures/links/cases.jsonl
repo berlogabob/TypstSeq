@@ -1,29 +1,29 @@
 {"name": "plain link", "dialect": "both", "md": "See [[Lighting]] now.", "contains": ["#tylog.ref-note(\"Lighting\")[Lighting]"], "targets": ["Lighting"]}
 {"name": "alias label", "dialect": "both", "md": "See [[Lighting|the light]].", "contains": ["#tylog.ref-note(\"Lighting\")[the light]"], "targets": ["Lighting"]}
-{"name": "fenced code keeps literal brackets", "dialect": "both", "md": "Run:\n\n```bash\nif [[ \"$STATUS\" == \"1\" ]]; then echo ok; fi\n```\n", "contains": ["[[ \"$STATUS\" == \"1\" ]]"], "absent": ["ref-note"], "targets": [], "todo": "W45.5"}
-{"name": "tilde fence keeps literal brackets", "dialect": "both", "md": "~~~\n[[Not A Page]]\n~~~\n", "contains": ["[[Not A Page]]"], "absent": ["ref-note"], "targets": [], "todo": "W45.5"}
-{"name": "inline code keeps literal brackets", "dialect": "both", "md": "Type `[[Page]]` to link.", "contains": ["[[Page]]"], "absent": ["ref-note"], "targets": [], "todo": "W45.5"}
-{"name": "html comment is not a link", "dialect": "both", "md": "Visible text.\n\n<!-- [[Hidden Page]] -->\n", "absent": ["ref-note(\"Hidden Page\")"], "targets": [], "todo": "W45.5"}
+{"name": "fenced code keeps literal brackets", "dialect": "both", "md": "Run:\n\n```bash\nif [[ \"$STATUS\" == \"1\" ]]; then echo ok; fi\n```\n", "contains": ["[[ \"$STATUS\" == \"1\" ]]"], "absent": ["ref-note"], "targets": []}
+{"name": "tilde fence keeps literal brackets", "dialect": "both", "md": "~~~\n[[Not A Page]]\n~~~\n", "contains": ["[[Not A Page]]"], "absent": ["ref-note"], "targets": []}
+{"name": "inline code keeps literal brackets", "dialect": "both", "md": "Type `[[Page]]` to link.", "contains": ["[[Page]]"], "absent": ["ref-note"], "targets": []}
+{"name": "html comment is not a link", "dialect": "both", "md": "Visible text.\n\n<!-- [[Hidden Page]] -->\n", "absent": ["ref-note(\"Hidden Page\")"], "targets": []}
 {"name": "link next to code still links", "dialect": "both", "md": "Use `x` with [[Real Page]].", "contains": ["#tylog.ref-note(\"Real Page\")[Real Page]"], "targets": ["Real Page"]}
-{"name": "empty link is text", "dialect": "both", "md": "Broken [[]] here.", "absent": ["ref-note(\"\")"], "targets": [], "todo": "W45.6"}
-{"name": "bracket inside target is text", "dialect": "both", "md": "Damaged [[2[[]] here.", "absent": ["ref-note(\"2[[", "ref-note(\"\")"], "targets": [], "todo": "W45.6"}
-{"name": "logseq title property loses brackets", "dialect": "logseq", "md": "title:: [[Light Study]]\n\n- body", "contains": ["title: \"Light Study\""], "absent": ["title: \"[[Light Study]]\""], "targets": [], "todo": "W45.6"}
-{"name": "obsidian title loses brackets", "dialect": "obsidian", "md": "---\ntitle: \"[[Light Study]]\"\n---\nbody", "contains": ["title: \"Light Study\""], "targets": [], "todo": "W45.6"}
-{"name": "journal title with weekday is a date", "dialect": "both", "md": "Met on [[2023-01-12 Thursday]].", "contains": ["#tylog.date-ref(\"2023-01-12\")"], "absent": ["ref-note"], "targets": [], "todo": "W45.7"}
-{"name": "underscore journal is a date", "dialect": "both", "md": "From [[2023_08_24]].", "contains": ["#tylog.date-ref(\"2023-08-24\")"], "absent": ["ref-note"], "targets": [], "todo": "W45.7"}
-{"name": "iso date is a date", "dialect": "both", "md": "On [[2024-02-29]].", "contains": ["#tylog.date-ref(\"2024-02-29\")"], "absent": ["ref-note"], "targets": [], "todo": "W45.7"}
-{"name": "compact date is a date", "dialect": "both", "md": "On [[20220812]].", "contains": ["#tylog.date-ref(\"2022-08-12\")"], "absent": ["ref-note"], "targets": [], "todo": "W45.7"}
-{"name": "logseq default journal title is a date", "dialect": "logseq", "md": "- On [[Jan 12th, 2023]].", "contains": ["#tylog.date-ref(\"2023-01-12\")"], "absent": ["ref-note"], "targets": [], "todo": "W45.7"}
+{"name": "empty link is text", "dialect": "both", "md": "Broken [[]] here.", "absent": ["ref-note(\"\")"], "targets": []}
+{"name": "bracket inside target is text", "dialect": "both", "md": "Damaged [[2[[]] here.", "absent": ["ref-note(\"2[[", "ref-note(\"\")"], "targets": []}
+{"name": "logseq title property loses brackets", "dialect": "logseq", "md": "title:: [[Light Study]]\n\n- body", "contains": ["title: \"Light Study\""], "absent": ["title: \"[[Light Study]]\""], "targets": []}
+{"name": "obsidian title loses brackets", "dialect": "obsidian", "md": "---\ntitle: \"[[Light Study]]\"\n---\nbody", "contains": ["title: \"Light Study\""], "targets": []}
+{"name": "journal title with weekday is a date", "dialect": "both", "md": "Met on [[2023-01-12 Thursday]].", "contains": ["#tylog.date-ref(\"2023-01-12\")"], "absent": ["ref-note"], "targets": []}
+{"name": "underscore journal is a date", "dialect": "both", "md": "From [[2023_08_24]].", "contains": ["#tylog.date-ref(\"2023-08-24\")"], "absent": ["ref-note"], "targets": []}
+{"name": "iso date is a date", "dialect": "both", "md": "On [[2024-02-29]].", "contains": ["#tylog.date-ref(\"2024-02-29\")"], "absent": ["ref-note"], "targets": []}
+{"name": "compact date is a date", "dialect": "both", "md": "On [[20220812]].", "contains": ["#tylog.date-ref(\"2022-08-12\")"], "absent": ["ref-note"], "targets": []}
+{"name": "logseq default journal title is a date", "dialect": "logseq", "md": "- On [[Jan 12th, 2023]].", "contains": ["#tylog.date-ref(\"2023-01-12\")"], "absent": ["ref-note"], "targets": []}
 {"name": "impossible date stays a link", "dialect": "both", "md": "See [[2023-02-30]].", "contains": ["ref-note(\"2023-02-30\")"], "targets": ["2023-02-30"]}
-{"name": "same-note heading link", "dialect": "obsidian", "md": "- [[#Page 1|Page 1]] — Introduction\n\n## Page 1\n\ntext", "contains": ["#tylog.ref-note(\"{self}\", heading: \"Page 1\")[Page 1]"], "absent": ["ref-note(\"#Page 1\")"], "targets": [], "todo": "W45.8"}
-{"name": "same-note heading link without label", "dialect": "obsidian", "md": "Back to [[#Summary]].\n\n## Summary\n\ntext", "contains": ["#tylog.ref-note(\"{self}\", heading: \"Summary\")"], "targets": [], "todo": "W45.8"}
-{"name": "page heading link", "dialect": "both", "md": "See [[Optics#Lenses]].", "contains": ["#tylog.ref-note(\"Optics\", heading: \"Lenses\")"], "absent": ["ref-note(\"Optics#Lenses\")"], "targets": ["Optics"], "todo": "W45.8"}
-{"name": "page heading link with label", "dialect": "both", "md": "See [[Optics#Lenses|lens notes]].", "contains": ["#tylog.ref-note(\"Optics\", heading: \"Lenses\")[lens notes]"], "targets": ["Optics"], "todo": "W45.8"}
+{"name": "same-note heading link", "dialect": "obsidian", "md": "- [[#Page 1|Page 1]] — Introduction\n\n## Page 1\n\ntext", "contains": ["#tylog.ref-note(\"{self}\", heading: \"Page 1\")[Page 1]"], "absent": ["ref-note(\"#Page 1\")"], "targets": []}
+{"name": "same-note heading link without label", "dialect": "obsidian", "md": "Back to [[#Summary]].\n\n## Summary\n\ntext", "contains": ["#tylog.ref-note(\"{self}\", heading: \"Summary\")"], "targets": []}
+{"name": "page heading link", "dialect": "both", "md": "See [[Optics#Lenses]].", "contains": ["#tylog.ref-note(\"Optics\", heading: \"Lenses\")"], "absent": ["ref-note(\"Optics#Lenses\")"], "targets": ["Optics"]}
+{"name": "page heading link with label", "dialect": "both", "md": "See [[Optics#Lenses|lens notes]].", "contains": ["#tylog.ref-note(\"Optics\", heading: \"Lenses\")[lens notes]"], "targets": ["Optics"]}
 {"name": "hash followed by space is part of the name", "dialect": "both", "md": "Learn [[C# Script]].", "contains": ["#tylog.ref-note(\"C# Script\")"], "absent": ["heading:"], "targets": ["C# Script"]}
-{"name": "md path resolves by stem", "dialect": "obsidian", "md": "See [[folder/Generative Models.md]].", "contains": ["#tylog.ref-note(\"Generative Models\")"], "absent": [".md\""], "targets": ["Generative Models"], "todo": "W45.8"}
-{"name": "relative md path with label", "dialect": "obsidian", "md": "See [[../00 MOC/Index.md|the index]].", "contains": ["#tylog.ref-note(\"Index\")[the index]"], "targets": ["Index"], "todo": "W45.8"}
-{"name": "repeated md suffix", "dialect": "obsidian", "md": "See [[Notes.md.md.md]].", "contains": ["#tylog.ref-note(\"Notes\")"], "targets": ["Notes"], "todo": "W45.8"}
-{"name": "md path with heading", "dialect": "obsidian", "md": "See [[Notes.md#Part 2]].", "contains": ["#tylog.ref-note(\"Notes\", heading: \"Part 2\")"], "targets": ["Notes"], "todo": "W45.8"}
+{"name": "md path resolves by stem", "dialect": "obsidian", "md": "See [[folder/Generative Models.md]].", "contains": ["#tylog.ref-note(\"Generative Models\")"], "absent": ["ref-note(\"folder/", "Models.md\")"], "targets": ["Generative Models"]}
+{"name": "relative md path with label", "dialect": "obsidian", "md": "See [[../00 MOC/Index.md|the index]].", "contains": ["#tylog.ref-note(\"Index\")[the index]"], "targets": ["Index"]}
+{"name": "repeated md suffix", "dialect": "obsidian", "md": "See [[Notes.md.md.md]].", "contains": ["#tylog.ref-note(\"Notes\")"], "targets": ["Notes"]}
+{"name": "md path with heading", "dialect": "obsidian", "md": "See [[Notes.md#Part 2]].", "contains": ["#tylog.ref-note(\"Notes\", heading: \"Part 2\")"], "targets": ["Notes"]}
 {"name": "url containing brackets is plain text", "dialect": "both", "md": "Visit https://example.com/[[a]] today.", "absent": ["ref-note(\"a\")"], "targets": []}
 {"name": "table cell link", "dialect": "obsidian", "md": "| Name | Ref |\n| --- | --- |\n| x | [[Lighting]] |\n", "contains": ["#tylog.ref-note(\"Lighting\")[Lighting]"], "targets": ["Lighting"]}
 {"name": "logseq tag link", "dialect": "logseq", "md": "- idea #[[Machine Learning]]", "targets": ["Machine Learning"]}
