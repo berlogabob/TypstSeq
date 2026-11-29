@@ -1203,6 +1203,10 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   String? _mountWarning;
+
+  /// Extensions that could not be loaded, kept until the next mount reload;
+  /// unlike [status], a later index pass cannot overwrite it.
+  String? get mountWarning => _mountWarning;
   int _mountLoadGeneration = 0;
 
   Future<void> addMount(Mount mount) async {

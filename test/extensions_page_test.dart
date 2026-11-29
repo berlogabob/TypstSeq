@@ -676,14 +676,19 @@ void main() {
       await tester.runAsync(() async {
         await tester.tap(find.byTooltip('Refresh Bot'));
         final deadline = DateTime.now().add(const Duration(seconds: 10));
-        while (!workspace.status.contains('needs newer TyLog')) {
+        while (!(workspace.mountWarning ?? '').contains('needs newer TyLog')) {
           if (DateTime.now().isAfter(deadline)) break;
           await Future<void>.delayed(const Duration(milliseconds: 20));
         }
       });
       await tester.pump();
-      expect(find.textContaining('needs newer TyLog'), findsOneWidget);
-      expect(workspace.status, contains('needs newer TyLog'));
+      // The persistent warning row, not the transient status line: a
+      // background re-index finishing later may overwrite `status`.
+      expect(
+        find.widgetWithText(ListTile, workspace.mountWarning!),
+        findsOneWidget,
+      );
+      expect(workspace.mountWarning, contains('needs newer TyLog'));
       expect(workspace.index?.notesByPath['ext/bot/new.typ'], isNull);
       await tester.runAsync(() async {
         await File('${bot.path}/bot-vault.json').writeAsString('{"schema":1}');
@@ -702,10 +707,6 @@ void main() {
         await deleteTempDir(root);
       });
     },
-    // shortcut: on Linux CI a background re-index finishing after the refresh
-    // overwrites the 'needs newer TyLog' status (also flaky at v0.21.1+168);
-    // runs on macOS. Fix the status race in bot-vault refresh, then re-enable.
-    skip: Platform.isLinux,
   );
 
   testWidgets('rejects a bot vault requiring a newer TyLog', (tester) async {

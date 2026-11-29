@@ -419,6 +419,11 @@ class _ExtensionsPageState extends State<ExtensionsPage> {
               ),
           ],
           const ListTile(title: Text('Sources')),
+          if (workspace?.mountWarning case final warning?)
+            ListTile(
+              leading: const Icon(AppIcons.warning),
+              title: Text(warning),
+            ),
           const OltSection(),
           GitHubSignIn(onChanged: () => setState(_permissions.clear)),
           if (workspace != null)
