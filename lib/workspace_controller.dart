@@ -1546,13 +1546,14 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   /// Creates a page and records its initial source in the durable database.
-  /// Existing pages are returned untouched.
+  /// Existing pages are returned untouched unless [exclusive] selects a free path.
   Future<String> createPage(
     String title, {
     String kind = 'note',
     String? id,
     String? template,
     FeedEvent? event,
+    bool exclusive = false,
     Set<String>? knownIds,
     DateTime? now,
   }) async {
@@ -1563,17 +1564,28 @@ class WorkspaceController extends ChangeNotifier {
     if (safe.isEmpty) throw ArgumentError('Page title is empty');
     final directory = switch (kind) {
       'article' => 'articles',
+      'screenshot' => 'screenshots', // same as Vault.page
       _ => 'notes',
     };
-    final path = event?.path ?? '$directory/$safe.typ';
-    final existed = await opened.storage.exists(path);
+    var path = event?.path ?? '$directory/$safe.typ';
+    var existed = await opened.storage.exists(path);
+    if (exclusive && existed) {
+      final stem = path.endsWith('.typ')
+          ? path.substring(0, path.length - 4)
+          : path;
+      var number = 2;
+      do {
+        path = '$stem (${number++}).typ';
+        existed = await opened.storage.exists(path);
+      } while (existed);
+    }
     if (!_owns(opened, generation)) throw StateError('Vault changed');
     final created = await opened.page(
       title,
       kind: kind,
       id: id,
       template: template,
-      eventPath: event?.path,
+      eventPath: exclusive ? path : event?.path,
       metadata: event == null
           ? null
           : NoteMetadataDraft(

@@ -221,6 +221,7 @@ extension _NavigationFlow on _HomeScreenState {
     final path = await workspace.createPage(
       cleanBibText(bib.title),
       kind: 'paper',
+      exclusive: true,
     );
     await workspace.mutateNote(
       path,
