@@ -1,1 +1,2 @@
 task	model	start	minutes	files	out_of_scope	score	gate	attempt
+W44.1	ornith35b	10:32	2	tool/w44_metrics.sh	0	n/a->runs	pass	1

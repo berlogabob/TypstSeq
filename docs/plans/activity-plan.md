@@ -1268,7 +1268,12 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p3-draft-notes-build.md`.
 
 Plan `~/.claude/plans/serene-hatching-adleman-of-a5072ba0-16d7-4657-a00e-b72135ce6eff.md`. Scores: `tool/w44_metrics.sh`; one row per model run in `docs/plans/w44-runs.tsv`; status `tool/wave_status.sh 44`. User decisions: plain-name dead links picked by the user from a list; IADE Obsidian packs move to a later wave; two-phone saves proven by `test/conflict_choice_test.dart`.
 
-- [ ] W44.1 (Ornith) `tool/w44_metrics.sh` + `docs/plans/w44-runs.tsv` header; score: runs and prints values
+Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds notes to the thesis project folder, "dont delete it!"):
+- No Wave 44 step deletes, moves or rewrites anything under `projects/thesis/`.
+- Merge reference rewrites, namespace migration, link repoint and page creation skip that folder. Their dry-run reports list any hit there as "skipped (thesis)".
+- Cleanup after a model run removes only files absent from the `git status --porcelain` snapshot taken before that run.
+
+- [x] W44.1 (Ornith, 2 min, pass 1st try) `tool/w44_metrics.sh` + `docs/plans/w44-runs.tsv` header; score: runs and prints values
 - [ ] W44.2 (Ornith) `USER_MANUAL.md` "Thesis and papers"; score 9/9 topics
 - [ ] W44.3 (Ornith) `docs/vault-format.md` projects, paper, passage, label; score 5/5
 - [ ] W44.4 (Ornith) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
