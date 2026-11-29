@@ -310,105 +310,112 @@ void main() {
     });
   }, timeout: const Timeout(Duration(seconds: 50)));
 
-  testWidgets(
-    'GitHub editing permission, persisted toggle and Push now',
-    (tester) async {
-      late Directory root;
-      late WorkspaceController workspace;
-      final client = _GitHub(pushAllowed: true);
-      await tester.runAsync(() async {
-        root = await Directory.systemTemp.createTemp('github-push-page');
-        final vault = Directory('${root.path}/vault');
-        final cache = Directory(
-          '${root.path}/cache/a94a8fe5ccb1/repo-177930ea21',
-        );
-        await cache.create(recursive: true);
-        await File('${cache.path}/note.typ').writeAsString('= Note');
-        await File(
-          '${cache.path}/.tylog-mount.json',
-        ).writeAsString('{"blobs":{"note.typ":"old"}}');
-        workspace = WorkspaceController(
-          taskScheduler: TaskScheduler(),
-          inspector: _Inspector(),
-          reconcileTasks: (_) async {},
-          githubClientFactory: (_) => client,
-          mountCacheDirectory: Directory('${root.path}/cache'),
-        );
-        await workspace.openVault(
-          VaultEntry(id: 'test', name: 'Test', path: vault.path),
-          storage: LocalVaultStorage(vault),
-        );
-        await workspace.addMount(
-          Mount(
-            id: 'repo',
-            name: 'Repo',
-            source: MountSource(
-              kind: 'github',
-              repo: 'owner/repo',
-              ref: 'main',
-            ),
-            push: false,
-          ),
-        );
-      });
-      await tester.pumpWidget(
-        MaterialApp(home: ExtensionsPage(workspace: workspace)),
+  testWidgets('GitHub editing permission, persisted toggle and Push now', (
+    tester,
+  ) async {
+    late Directory root;
+    late WorkspaceController workspace;
+    late Directory cache;
+    final client = _GitHub(pushAllowed: true);
+    await tester.runAsync(() async {
+      root = await Directory.systemTemp.createTemp('github-push-page');
+      final vault = Directory('${root.path}/vault');
+      cache = Directory('${root.path}/cache/a94a8fe5ccb1/repo-177930ea21');
+      await cache.create(recursive: true);
+      await File('${cache.path}/note.typ').writeAsString('= Note');
+      await File(
+        '${cache.path}/.tylog-mount.json',
+      ).writeAsString('{"blobs":{"note.typ":"old"}}');
+      workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _Inspector(),
+        reconcileTasks: (_) async {},
+        githubClientFactory: (_) => client,
+        mountCacheDirectory: Directory('${root.path}/cache'),
       );
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pump();
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
-        isNotNull,
+      await workspace.openVault(
+        VaultEntry(id: 'test', name: 'Test', path: vault.path),
+        storage: LocalVaultStorage(vault),
       );
-      await tester.runAsync(() async {
-        await tester.tap(find.byType(SwitchListTile));
-        while (!workspace.mounts.single.push) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-        final json =
-            jsonDecode(
-                  await File(
-                    '${root.path}/vault/_system/settings/mounts.json',
-                  ).readAsString(),
-                )
-                as List;
-        expect(json.single['push'], true);
-        await (await workspace.githubOutbox).enqueue(
-          mountId: 'repo',
-          path: 'note.typ',
-          baseSha: 'old',
-          message: 'edit',
-          device: 'test',
-        );
-      });
+      await workspace.addMount(
+        Mount(
+          id: 'repo',
+          name: 'Repo',
+          source: MountSource(kind: 'github', repo: 'owner/repo', ref: 'main'),
+          push: false,
+        ),
+      );
+    });
+    await tester.pumpWidget(
+      MaterialApp(home: ExtensionsPage(workspace: workspace)),
+    );
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      isNotNull,
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(SwitchListTile));
+      while (!workspace.mounts.single.push) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      final json =
+          jsonDecode(
+                await File(
+                  '${root.path}/vault/_system/settings/mounts.json',
+                ).readAsString(),
+              )
+              as List;
+      expect(json.single['push'], true);
+      // An automatic refresh replaces the cache with the remote tree and
+      // keeps only files that already have an outbox entry; real edits take
+      // the same mount lock. Let it finish, then edit (the CI1 race).
+      await workspace.refreshMount(workspace.mounts.single);
+      await File('${cache.path}/note.typ').writeAsString('= Edited');
+      await (await workspace.githubOutbox).enqueue(
+        mountId: 'repo',
+        path: 'note.typ',
+        baseSha: 'old',
+        message: 'edit',
+        device: 'test',
+      );
+    });
+    // The toggle keeps the page busy until its rescan ends, so Push now
+    // stays disabled until then; tapping earlier hung slow Linux CI (CI1).
+    final pushNow = find.widgetWithText(TextButton, 'Push now');
+    for (
+      var i = 0;
+      i < 1500 && tester.widget<TextButton>(pushNow).onPressed == null;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump();
-      await tester.runAsync(() async {
-        await tester.tap(find.text('Push now'));
-        while (client.pushes == 0) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-        while ((await (await workspace.githubOutbox).entriesFor(
-          'repo',
-        )).isNotEmpty) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      });
-      await tester.pump();
-      expect(client.pushes, 1);
-      await tester.pumpWidget(const SizedBox());
-      await tester.runAsync(() async {
-        workspace.dispose();
-        await deleteTempDir(root);
-      });
-    },
-    timeout: const Timeout(Duration(seconds: 120)),
-    // shortcut: hangs on Linux CI runners (also at v0.21.1+168) and its stuck
-    // runAsync fails every later test in this file; runs on macOS. Find the
-    // stuck wait (Push now outbox drain) before re-enabling.
-    skip: Platform.isLinux,
-  );
+    }
+    expect(tester.widget<TextButton>(pushNow).onPressed, isNotNull);
+    await tester.runAsync(() async {
+      await tester.tap(pushNow);
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
+      while ((client.pushes == 0 ||
+              (await (await workspace.githubOutbox).entriesFor(
+                'repo',
+              )).isNotEmpty) &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pump();
+    expect(client.pushes, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      workspace.dispose();
+      await deleteTempDir(root);
+    });
+  }, timeout: const Timeout(Duration(seconds: 120)));
 
   testWidgets('GitHub editing switch is disabled without permission', (
     tester,
