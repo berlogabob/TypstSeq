@@ -112,15 +112,24 @@ List<PkmsSearchResult> mergeHybridSearchResults({
   final byId = <String, PkmsSearchResult>{
     for (final result in results) result.id: result,
   };
+  final idByPath = <String, String>{
+    for (final result in results) result.path: result.id,
+  };
   final fused = fuseSearchHits(
     keywordIds: results.map((result) => result.id),
-    vectorHits: vectorHits,
+    vectorHits: vectorHits.map(
+      (hit) => VectorHit(id: idByPath[hit.id] ?? hit.id, score: hit.score),
+    ),
     limit: limit,
   );
-  final merged = fused
-      .map((hit) => byId[hit.id] ?? resolveMissing?.call(hit.id))
-      .whereType<PkmsSearchResult>()
-      .toList();
+  final seenPaths = <String>{};
+  final merged = [
+    for (final result
+        in fused
+            .map((hit) => byId[hit.id] ?? resolveMissing?.call(hit.id))
+            .whereType<PkmsSearchResult>())
+      if (seenPaths.add(result.path)) result,
+  ];
   // A title containing the whole query goes first: rank fusion put "TyLog
   // sync test" third for the query "TyLog sync", under notes that merely
   // scored in both lists. Stable, so fused order holds within each group.

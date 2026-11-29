@@ -8,3 +8,4 @@ W44.8t	codex-luna	10:38	3	tool/test_dead_links.py	0	new tests (fail: no module)	
 W44.6	codex-luna	10:38	2	test/workspace_controller_test.dart	0	1/30-harness->0/30	pass	1
 W44.8	ornith35b	10:39	3	tool/dead_links.py	1	0/6->6/6	pass	1
 W44.7	codex-luna	10:43	4	scanner.dart,models.dart,scanner_url_comment_test.dart	0	real-vault misses 222->704 (regression); Claude fix ->91	fail	1
+W44.10	codex-luna	10:47	5	hybrid_search.dart,retrieval_hybrid_test.dart	0	old 2 fail->9/9	pass	1

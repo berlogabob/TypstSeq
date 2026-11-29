@@ -106,6 +106,80 @@ void main() {
     expect(merged.single.path, 'notes/a.typ');
   });
 
+  test('a note found by keyword id and by vector path gives one row', () {
+    const keyword = PkmsSearchResult(
+      id: 'n1',
+      path: 'notes/a.typ',
+      title: 'A',
+      kind: 'note',
+      tags: [],
+      score: 1,
+    );
+    final merged = mergeHybridSearchResults(
+      keywordResults: const [keyword],
+      vectorHits: const [VectorHit(id: 'notes/a.typ', score: 0.9)],
+      resolveMissing: (id) => PkmsSearchResult(
+        id: id,
+        path: 'notes/a.typ',
+        title: 'A',
+        kind: 'note',
+        tags: const [],
+        score: 0,
+      ),
+    );
+
+    expect(merged, hasLength(1));
+    expect(merged.single.id, 'n1');
+  });
+
+  test('the same path from resolveMissing is not added twice', () {
+    const other = PkmsSearchResult(
+      id: 'other',
+      path: 'notes/other.typ',
+      title: 'Other',
+      kind: 'note',
+      tags: [],
+      score: 1,
+    );
+    final merged = mergeHybridSearchResults(
+      keywordResults: const [other],
+      vectorHits: const [
+        VectorHit(id: 'notes/b.typ', score: 0.9),
+        VectorHit(id: 'notes/b.typ', score: 0.8),
+      ],
+      resolveMissing: (id) => PkmsSearchResult(
+        id: id,
+        path: 'notes/b.typ',
+        title: 'B',
+        kind: 'note',
+        tags: const [],
+        score: 0,
+      ),
+    );
+
+    expect(
+      merged.where((result) => result.path == 'notes/b.typ'),
+      hasLength(1),
+    );
+  });
+
+  test('agreement between keyword and vector ranks lifts a note', () {
+    PkmsSearchResult result(String id, String path) => PkmsSearchResult(
+      id: id,
+      path: path,
+      title: id,
+      kind: 'note',
+      tags: const [],
+      score: 1,
+    );
+    final merged = mergeHybridSearchResults(
+      keywordResults: [result('k1', 'p1'), result('k2', 'p2')],
+      vectorHits: const [VectorHit(id: 'p2', score: 0.9)],
+    );
+
+    expect(merged.first.id, 'k2');
+  });
+
   test('a title containing the whole query outranks fused hits', () {
     PkmsSearchResult r(String id, String title) => PkmsSearchResult(
       id: id,
