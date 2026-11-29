@@ -1211,7 +1211,7 @@ Design `docs/superpowers/specs/2026-11-28-thesis-in-vault-design.md`, plan `docs
 - [x] Thesis folder moved to `projects/thesis/` (backup `~/.tylog/backups/thesis-2026-11-28.tgz`); PDF text identical, git clean, Nextcloud logged a move
 - [x] 105 paper pages, 66 with a PDF; 6 PDFs have no bib entry (giacomini, venkataramanan, savant, bueckle, idehen, winks)
 - [x] Mac + A24 on the P1 build; text-view and PDF-view highlights, comment and new note synced A24 → Mac
-- [ ] P30 still on 0.26.4+183: update it before pressing any fix on thesis chapters there
+- [ ] (user) P30 has no `org.tylog.tylog` installed (checked 2026-11-29: only `.profiletest`, `.debug`, `.saftest`); install the release there yourself if the P30 should carry the real vault
 - [x] Long-press greyed the viewer: pdfrx's flutter/material menu found no localizations under material_ui and release builds painted the error box; the reader builds its own Copy / Select all menu (0e9d31b8, checked on the A24)
 - [x] Passage chips show `p. N: “quote”` (0aeca72e)
 - [x] Text view joins wrapped lines into paragraphs (0aeca72e, checked on the A24)
