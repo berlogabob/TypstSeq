@@ -596,8 +596,12 @@ class PkmsSearchIndex {
       final tagMatch = document.tags.any(
         (value) => value.toLowerCase().contains(normalized),
       );
+      // The reason follows the tier: an exact alias outranks a title that
+      // only contains the query, so it is what the row says (W45.35).
       final matchedIn = idMatch
           ? SearchMatch.id
+          : exactAlias != null && title != normalized
+          ? SearchMatch.alias
           : titleMatch
           ? SearchMatch.title
           : matchingAlias != null

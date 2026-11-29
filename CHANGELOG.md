@@ -5,6 +5,8 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+## 0.27.0+184
+
 ### New
 
 - Graph: one bar for every map. **Map** picks Territory (the old Voronoi), Topics (Overview), Network (All files), Neighbourhood (Focused) or Timeline. **Colour** shows topic, note kind or origin. **Filters** hide notes by origin (typed, extracted, institutional, imported) or kind, hide suggested links, or show only unlinked notes; the filters also apply to Territory. Edge kinds are still hidden from the legend.
@@ -21,6 +23,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- Search: a note found through an exact alias says so (`alias “Light”`) even when its title also contains the words.
 - Creating a page whose name already exists, ignoring case, accents and spacing (`lighting` for **Lighting**, or one of its aliases), opens the existing page with "Opened existing page …" instead of making a near-duplicate. Picking such a name in a link, a mention or **New entity** uses the existing page too.
 - Creating a paper page from a citation, a PDF, an audio recording or an OLT item never overwrites a page that already has that name; the new page gets `(2)`.
 - Logseq and Obsidian import: `[[…]]` in code, inline code and comments stays text; `[[]]` and damaged links stay text; a title written as `[[X]]` imports as `X`; links to journal titles (`[[2023-01-12 Thursday]]`, `[[2023_08_24]]`, `[[20220812]]`, `[[Jan 12th, 2023]]`) become dates; `[[#Page 1]]` and `[[Note#Section]]` open that section; `[[folder/Note.md]]` links to **Note**.

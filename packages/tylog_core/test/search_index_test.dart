@@ -70,6 +70,12 @@ void main() {
     for (final result in results) {
       expect(result.matchedIn, isNotNull, reason: result.title);
     }
+    // The title `Lighting` also contains `light`, but the row ranks first
+    // because of the exact alias, so that is the reason it shows (W45.35).
+    final light = index.search('Light').first;
+    expect(light.id, 'lighting');
+    expect(light.matchedIn, SearchMatch.alias);
+    expect(light.matchedAlias, 'Light');
   });
 
   test('search results retain the reason they matched', () async {
