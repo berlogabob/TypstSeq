@@ -31,6 +31,170 @@ class _DelayedStorage extends LocalVaultStorage {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    "a kept page with the short header takes the removed page's properties",
+    () async {
+      final root = await Directory.systemTemp.createTemp('merge-kept-short-');
+      final storage = LocalVaultStorage(root);
+      final vault = Vault.withStorage(storage);
+      await vault.ensureCreated();
+      final workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        reconcileTasks: (_) async {},
+      )..vault = vault;
+      addTearDown(() async {
+        workspace.dispose();
+        await deleteTempDir(root);
+      });
+      await storage.writeText(
+        'notes/Geometry Nodes.typ',
+        '#import "/_system/tylog.typ" as tylog\n\n'
+            '#show: tylog.note.with(\n'
+            '  id: "20261113-105723-geometry-nodes",\n'
+            '  title: "Geometry Nodes",\n'
+            '  kind: "note",\n'
+            '  tags: (),\n'
+            ')\n\nKeep. #tylog.ref-note("geonode-id")[geonode]\n',
+      );
+      await storage.writeText(
+        'notes/geonode.typ',
+        replaceNoteHeader(
+          'Other body.\n',
+          const NoteMetadataDraft(
+            id: 'geonode-id',
+            title: 'geonode',
+            properties: {
+              'import_format': 'logseq',
+              'import_source_name': 'geonode.md',
+            },
+          ),
+        ),
+      );
+      workspace.index = await scanVaultStorage(storage);
+      final preview = await workspace.previewDuplicateMerge(
+        'notes/Geometry Nodes.typ',
+        'notes/geonode.typ',
+      );
+      await workspace.mergeDuplicate(preview);
+      final text = await storage.readText('notes/Geometry Nodes.typ');
+      final metadata = scanNote('notes/Geometry Nodes.typ', text);
+      expect(text, contains('  date: none,\n  tags: (),\n  aliases:'));
+      expect(text, contains('  project: none,\n  properties:'));
+      expect(metadata.properties, containsPair('import_format', 'logseq'));
+      expect(
+        metadata.properties,
+        containsPair('import_source_name', 'geonode.md'),
+      );
+      expect(metadata.aliases, contains('geonode'));
+      expect(text, contains('Keep.'));
+      expect(text, contains('Other body.'));
+      expect(
+        text,
+        contains('#tylog.ref-note("20261113-105723-geometry-nodes")[geonode]'),
+      );
+      expect(await storage.exists('notes/geonode.typ'), isFalse);
+      final compile = Process.runSync('typst', [
+        'compile',
+        '--root',
+        root.path,
+        '${root.path}/notes/Geometry Nodes.typ',
+        '${root.path}/out.pdf',
+      ]);
+      expect(compile.exitCode, 0, reason: '${compile.stderr}');
+    },
+  );
+
+  test(
+    "a kept short header with tags merges the removed page's tags",
+    () async {
+      final root = await Directory.systemTemp.createTemp('merge-kept-tags-');
+      final storage = LocalVaultStorage(root);
+      final vault = Vault.withStorage(storage);
+      await vault.ensureCreated();
+      final workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        reconcileTasks: (_) async {},
+      )..vault = vault;
+      addTearDown(() async {
+        workspace.dispose();
+        await deleteTempDir(root);
+      });
+      await storage.writeText(
+        'notes/a.typ',
+        '#import "/_system/tylog.typ" as tylog\n\n'
+            '#show: tylog.note.with(\n'
+            '  id: "a",\n  title: "A",\n  kind: "note",\n  tags: (),\n'
+            ')\n\nKeep.\n',
+      );
+      await storage.writeText(
+        'notes/b.typ',
+        replaceNoteHeader(
+          'Other.\n',
+          const NoteMetadataDraft(id: 'b', title: 'B', tags: ['blender']),
+        ),
+      );
+      workspace.index = await scanVaultStorage(storage);
+      final preview = await workspace.previewDuplicateMerge(
+        'notes/a.typ',
+        'notes/b.typ',
+      );
+      await workspace.mergeDuplicate(preview);
+      final text = await storage.readText('notes/a.typ');
+      expect(scanNote('notes/a.typ', text).tags, contains('blender'));
+      final compile = Process.runSync('typst', [
+        'compile',
+        '--root',
+        root.path,
+        '${root.path}/notes/a.typ',
+        '${root.path}/out.pdf',
+      ]);
+      expect(compile.exitCode, 0, reason: '${compile.stderr}');
+    },
+  );
+
+  test(
+    'a kept non-canonical header with other keys is still refused',
+    () async {
+      final root = await Directory.systemTemp.createTemp('merge-kept-extra-');
+      final storage = LocalVaultStorage(root);
+      final vault = Vault.withStorage(storage);
+      await vault.ensureCreated();
+      final workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        reconcileTasks: (_) async {},
+      )..vault = vault;
+      addTearDown(() async {
+        workspace.dispose();
+        await deleteTempDir(root);
+      });
+      await storage.writeText(
+        'notes/a.typ',
+        '#import "/_system/tylog.typ" as tylog\n\n'
+            '#show: tylog.note.with(\n'
+            '  date: "2026-01-01",\n  id: "a",\n  title: "A",\n'
+            '  kind: "note",\n  tags: (),\n)\n\nKeep.\n',
+      );
+      await storage.writeText(
+        'notes/b.typ',
+        replaceNoteHeader(
+          'Other.\n',
+          const NoteMetadataDraft(id: 'b', title: 'B', properties: {'x': '1'}),
+        ),
+      );
+      workspace.index = await scanVaultStorage(storage);
+      await expectLater(
+        workspace.previewDuplicateMerge('notes/a.typ', 'notes/b.typ'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'Custom properties require a canonical survivor header.',
+          ),
+        ),
+      );
+    },
+  );
+
   test('a page with the short bulk-created header merges', () async {
     final root = await Directory.systemTemp.createTemp('merge-short-');
     final storage = LocalVaultStorage(root);

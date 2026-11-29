@@ -12,6 +12,25 @@ const _mergeHelperStub =
     '#let date-ref = _stub\n'
     '#let tag = _stub\n';
 
+String? _withCanonicalHeader(String path, String text) {
+  final draft = NoteMetadataDraft.fromNote(scanNote(path, text));
+  final canonical = replaceNoteHeader('', draft);
+  final rewritten = replaceNoteHeader(text, draft);
+  if (!rewritten.startsWith(canonical)) return null;
+  final rest = rewritten.substring(canonical.length);
+  if (!text.endsWith(rest)) return null;
+  final header = text.substring(0, text.length - rest.length);
+  final keys = RegExp(
+    r'^\s*([a-z_]+)\s*:',
+    multiLine: true,
+  ).allMatches(header).map((m) => m[1]).toSet();
+  if (!const {'id', 'title', 'kind', 'tags'}.containsAll(keys) ||
+      (keys.contains('tags') && !RegExp(r'tags:\s*\(\s*\)').hasMatch(header))) {
+    return null;
+  }
+  return rewritten;
+}
+
 class DuplicateMergePreview {
   DuplicateMergePreview._(this.survivor, this.loser, this.before, this.after);
   final String survivor;
@@ -52,25 +71,8 @@ extension _DuplicateMerge on WorkspaceController {
         ? loserText.substring(canonical.length)
         : null;
     if (body == null) {
-      // Pages created in bulk carry a short header (id, title, kind, empty
-      // tags), which is not byte-equal to the canonical one. Nothing in such
-      // a header can be lost, so its body is still safely separable.
-      final rewritten = replaceNoteHeader(loserText, draft);
-      if (rewritten.startsWith(canonical)) {
-        final rest = rewritten.substring(canonical.length);
-        if (loserText.endsWith(rest)) {
-          final header = loserText.substring(0, loserText.length - rest.length);
-          final keys = RegExp(
-            r'^\s*([a-z_]+)\s*:',
-            multiLine: true,
-          ).allMatches(header).map((m) => m[1]).toSet();
-          if (const {'id', 'title', 'kind', 'tags'}.containsAll(keys) &&
-              (!keys.contains('tags') ||
-                  RegExp(r'tags:\s*\(\s*\)').hasMatch(header))) {
-            body = rest;
-          }
-        }
-      }
+      final rewritten = _withCanonicalHeader(loser, loserText);
+      if (rewritten != null) body = rewritten.substring(canonical.length);
     }
     final crossFolder =
         survivor.substring(0, survivor.lastIndexOf('/')) !=
@@ -167,13 +169,21 @@ extension _DuplicateMerge on WorkspaceController {
           if (draft.kind != metadata.kind) {
             throw StateError('The pages have different kinds.');
           }
+          var canonicalSurvivor = text.startsWith(
+            replaceNoteHeader(
+              '',
+              NoteMetadataDraft.fromNote(scanNote(survivor, text)),
+            ),
+          );
+          if (!canonicalSurvivor) {
+            final rewritten = _withCanonicalHeader(survivor, updated);
+            if (rewritten != null) {
+              updated = rewritten;
+              canonicalSurvivor = true;
+            }
+          }
           if (custom.isNotEmpty) {
-            if (!text.startsWith(
-              replaceNoteHeader(
-                '',
-                NoteMetadataDraft.fromNote(scanNote(survivor, text)),
-              ),
-            )) {
+            if (!canonicalSurvivor) {
               throw StateError(
                 'Custom properties require a canonical survivor header.',
               );
@@ -202,13 +212,7 @@ extension _DuplicateMerge on WorkspaceController {
             remove.title,
             ...remove.aliases,
           }..remove(metadata.title);
-          if (draft.tags.isNotEmpty &&
-              !text.startsWith(
-                replaceNoteHeader(
-                  '',
-                  NoteMetadataDraft.fromNote(scanNote(survivor, text)),
-                ),
-              )) {
+          if (draft.tags.isNotEmpty && !canonicalSurvivor) {
             throw StateError(
               'Tagged pages require a canonical survivor header.',
             );
