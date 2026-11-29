@@ -19,3 +19,4 @@ W44.21	ornith35b	10:55	2	namespace_plan.dart	0	10/12->12/12	pass	1
 W44.23	codex-luna	10:56	3	test/w44/namespace_repro_test.dart	0	ns dead 343->197 on copy	pass	1
 W44.22	codex-luna	10:59	3	vault_import.rs	0	29/30->30/30	pass	1
 W44.17	codex-terra	11:01	2	workspace_note_merge.dart,note_merge_test.dart	0	old 2 fail->30/30	pass	1
+W44.18	codex-luna	11:03	2	workspace_note_merge.dart,note_merge_test.dart	0	old 1 fail->32/32	pass	1

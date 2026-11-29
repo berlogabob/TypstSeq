@@ -1,5 +1,15 @@
 part of 'workspace_controller.dart';
 
+/// Import bookkeeping, not user data: on a merge the kept page's values win.
+/// shortcut: the removed page's source name is dropped, so re-importing that
+/// exact source creates a new page; record it if re-imports become common.
+const _importBookkeepingKeys = {
+  'import_format',
+  'import_source_name',
+  'import_source_path',
+  'import_sha256',
+};
+
 /// Stand-in for `/_system/tylog.typ` when checking that a moved body compiles:
 /// every helper a body uses takes any arguments (`ref-note("x")[Label]`, tasks
 /// with named fields). The old one-argument `ref-note(id)` rejected every page
@@ -190,6 +200,7 @@ extension _DuplicateMerge on WorkspaceController {
             }
             for (final entry in custom.entries) {
               if (metadata.properties.containsKey(entry.key)) {
+                if (_importBookkeepingKeys.contains(entry.key)) continue;
                 if ((entry.value == null ||
                         entry.value is String ||
                         entry.value is num ||

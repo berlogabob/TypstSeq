@@ -1073,6 +1073,112 @@ void main() {
     expect(await storage.exists('notes/c.typ'), isTrue);
     expect(await storage.readText('notes/a.typ'), text);
   });
+  test(
+    'pages that differ only in import_source_name merge, keeping the kept page\'s value',
+    () async {
+      final root = await Directory.systemTemp.createTemp('merge-import-name-');
+      final storage = LocalVaultStorage(root);
+      final vault = Vault.withStorage(storage);
+      await vault.ensureCreated();
+      final workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        reconcileTasks: (_) async {},
+      )..vault = vault;
+      addTearDown(() async {
+        workspace.dispose();
+        await deleteTempDir(root);
+      });
+      await storage.writeText(
+        'notes/kaino.typ',
+        replaceNoteHeader(
+          'Keep.\n',
+          const NoteMetadataDraft(
+            id: 'kaino',
+            title: 'Kaino',
+            properties: {
+              'import_format': 'logseq',
+              'import_source_name': 'kaino.md',
+            },
+          ),
+        ),
+      );
+      await storage.writeText(
+        'notes/kaino-duplicate.typ',
+        replaceNoteHeader(
+          'Other.\n',
+          const NoteMetadataDraft(
+            id: 'kaino-duplicate',
+            title: 'кайно',
+            properties: {
+              'import_format': 'logseq',
+              'import_source_name': 'кайно.md',
+            },
+          ),
+        ),
+      );
+      workspace.index = await scanVaultStorage(storage);
+      await workspace.mergeDuplicate(
+        await workspace.previewDuplicateMerge(
+          'notes/kaino.typ',
+          'notes/kaino-duplicate.typ',
+        ),
+      );
+      final text = await storage.readText('notes/kaino.typ');
+      final merged = scanNote('notes/kaino.typ', text);
+      final properties = merged.properties;
+      expect(properties, containsPair('import_format', 'logseq'));
+      expect(properties, containsPair('import_source_name', 'kaino.md'));
+      expect(merged.aliases, contains('кайно'));
+      expect(text, contains('кайно'));
+      expect(await storage.exists('notes/kaino-duplicate.typ'), isFalse);
+      final compile = Process.runSync('typst', [
+        'compile',
+        '--root',
+        root.path,
+        '${root.path}/notes/kaino.typ',
+        '${root.path}/out.pdf',
+      ]);
+      expect(compile.exitCode, 0, reason: '${compile.stderr}');
+    },
+  );
+  test('a differing non-import property still refuses', () async {
+    final root = await Directory.systemTemp.createTemp('merge-status-');
+    final storage = LocalVaultStorage(root);
+    final vault = Vault.withStorage(storage);
+    await vault.ensureCreated();
+    final workspace = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      reconcileTasks: (_) async {},
+    )..vault = vault;
+    addTearDown(() async {
+      workspace.dispose();
+      await deleteTempDir(root);
+    });
+    for (final entry in {'a': 'open', 'b': 'closed'}.entries) {
+      await storage.writeText(
+        'notes/${entry.key}.typ',
+        replaceNoteHeader(
+          '',
+          NoteMetadataDraft(
+            id: entry.key,
+            title: entry.key.toUpperCase(),
+            properties: {'status': entry.value},
+          ),
+        ),
+      );
+    }
+    workspace.index = await scanVaultStorage(storage);
+    await expectLater(
+      workspace.previewDuplicateMerge('notes/a.typ', 'notes/b.typ'),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'Both pages have the property status.',
+        ),
+      ),
+    );
+  });
   test('merge preview reads candidate notes concurrently', () async {
     final root = await Directory.systemTemp.createTemp('merge-parallel-');
     final storage = _DelayedStorage(root);

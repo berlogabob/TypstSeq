@@ -1290,7 +1290,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look. Copy, keyword + worst-case vector merge (`test/w44/search_score_test.dart`): 141 rows, duplicates 0, explained 141/141 (2026-11-29); Mac + P30 look pending
 - [ ] W44.16 (user) duplicate check: Алешандрэ vs Alexandre Pereira; Light vs Lighting
 - [x] W44.17 (terra, pass 1st try; 2 new tests fail on old code, 30/30) short survivor header canonicalised instead of refused; score fixture merge compiles
-- [ ] W44.18 (luna) differing import bookkeeping (`import_format`, `import_source_name`, `import_source_path`, `import_sha256`): the kept page's values win instead of refusing (changed 2026-11-29: a list would crash `work_surface.dart:974`, which casts the value to String; shortcut comment: re-importing the removed page's exact source creates a new page); score test
+- [x] W44.18 (luna, pass 1st try; 32/32, new test fails on old code) differing import bookkeeping (`import_format`, `import_source_name`, `import_source_path`, `import_sha256`): the kept page's values win instead of refusing (changed 2026-11-29: a list would crash `work_surface.dart:974`, which casts the value to String; shortcut comment: re-importing the removed page's exact source creates a new page); score test
 - [ ] W44.19 (luna) env-gated 4-pair merge harness; score on copy 4/4 previews, 0 refs left to removed ids
 - [ ] W44.20 (Claude, user yes) 4 merges on the real vault after backup
 - [x] W44.21 (luna test 2 min, Ornith impl 2 min, 12/12 pass 1st try) namespace plan reads `___` titles; score namespace_plan_test
