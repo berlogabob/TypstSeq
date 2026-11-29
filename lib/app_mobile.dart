@@ -1421,7 +1421,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       put(Vault.bibliographyPath, bibliographySource);
     }
     if (zoteroBibSource.trim().isNotEmpty) {
-      put(Vault.zoteroBibPath, zoteroBibSource);
+      // A key in a project bib too would be a Typst duplicate-key error;
+      // the project's copy wins.
+      put(
+        Vault.zoteroBibPath,
+        withoutBibtexKeys(zoteroBibSource, {
+          for (final bib in workspace.projectBibSources.values)
+            ...bibtexKeys(bib),
+        }),
+      );
     }
     workspace.projectBibSources.forEach(put);
     return files;
@@ -1441,8 +1449,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return withBibliography(sourceController.text, [
       if (bib.isNotEmpty && bib != '{}') '/${Vault.bibliographyPath}',
       if (zoteroBibSource.trim().isNotEmpty) '/${Vault.zoteroBibPath}',
-      // shortcut: a key in both a project bib and zotero.bib is a Typst
-      // duplicate-key error; dedupe entries if both get used together.
       for (final path in workspace.projectBibSources.keys) '/$path',
     ]);
   }

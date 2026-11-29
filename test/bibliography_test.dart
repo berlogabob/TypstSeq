@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/bibliography.dart';
 
@@ -69,5 +71,32 @@ alpha:
     test('empty input yields no entries', () {
       expect(parseBibtexBibliography(''), isEmpty);
     });
+  });
+
+  test('a key already in another bib file is dropped so both compile', () async {
+    const zotero =
+        '@article{hitch2005,\n  title = {Zotero copy {A}},\n  year = {2005}\n}\n\n'
+        '@book{only,\n  title = {Only here},\n  year = {2020}\n}\n';
+    const project =
+        '@article{hitch2005,\n  title = {Project copy},\n  year = {2005}\n}\n';
+    expect(bibtexKeys(project), {'hitch2005'});
+    final deduped = withoutBibtexKeys(zotero, bibtexKeys(project));
+    expect(bibtexKeys(deduped), {'only'});
+    expect(withoutBibtexKeys(zotero, {}), zotero);
+
+    if ((await Process.run('typst', ['--version'])).exitCode != 0) return;
+    final dir = await Directory.systemTemp.createTemp('bib-dedupe');
+    addTearDown(() => dir.delete(recursive: true));
+    await File('${dir.path}/z.bib').writeAsString(deduped);
+    await File('${dir.path}/p.bib').writeAsString(project);
+    await File(
+      '${dir.path}/main.typ',
+    ).writeAsString('@hitch2005 @only\n#bibliography(("z.bib", "p.bib"))\n');
+    final result = await Process.run('typst', [
+      'compile',
+      '${dir.path}/main.typ',
+      '${dir.path}/out.pdf',
+    ]);
+    expect(result.exitCode, 0, reason: '${result.stderr}');
   });
 }

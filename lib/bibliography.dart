@@ -117,6 +117,49 @@ List<HayagrivaEntry> parseBibtexBibliography(
   return entries;
 }
 
+/// Each BibTeX entry in [source] as (start of `@`, end after its close, key).
+Iterable<(int, int, String)> _bibtexSpans(String source) sync* {
+  var i = 0;
+  while (true) {
+    final at = source.indexOf('@', i);
+    if (at < 0) return;
+    i = at + 1;
+    final typeMatch = RegExp(r'[A-Za-z]+').matchAsPrefix(source, i);
+    if (typeMatch == null) continue;
+    final type = typeMatch.group(0)!.toLowerCase();
+    final open = source.indexOf(RegExp(r'[{(]'), typeMatch.end);
+    if (open < 0) return;
+    if (source.substring(typeMatch.end, open).trim().isNotEmpty) continue;
+    final close = _matchBrace(source, open);
+    if (close < 0) return;
+    i = close + 1;
+    if (type == 'comment' || type == 'preamble' || type == 'string') continue;
+    final body = source.substring(open + 1, close);
+    final comma = body.indexOf(',');
+    final key = comma < 0 ? '' : body.substring(0, comma).trim();
+    if (key.isNotEmpty) yield (at, close + 1, key);
+  }
+}
+
+/// The citation keys of the BibTeX entries in [source].
+Set<String> bibtexKeys(String source) => {
+  for (final (_, _, key) in _bibtexSpans(source)) key,
+};
+
+/// [source] without the BibTeX entries whose key is in [keys]. Typst refuses
+/// a bibliography whose files share a key, so a preview drops the copies.
+String withoutBibtexKeys(String source, Set<String> keys) {
+  if (keys.isEmpty) return source;
+  final out = StringBuffer();
+  var last = 0;
+  for (final (start, end, key) in _bibtexSpans(source)) {
+    if (!keys.contains(key)) continue;
+    out.write(source.substring(last, start));
+    last = end;
+  }
+  return (out..write(source.substring(last))).toString();
+}
+
 /// Index of the delimiter closing the `{`/`(` at [open], honoring nested
 /// `{…}` inside; -1 when unbalanced.
 int _matchBrace(String source, int open) {
