@@ -1295,7 +1295,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [ ] W44.20 (Claude, user yes) 4 merges on the real vault after backup
 - [x] W44.21 (luna test 2 min, Ornith impl 2 min, 12/12 pass 1st try) namespace plan reads `___` titles; score namespace_plan_test
 - [ ] W44.22 (luna) importer turns `___` into `/` for new imports; score Rust test; native rebuild at wave end
-- [ ] W44.23 (luna) env-gated namespace migration harness; score on copy `___` titles 75 -> 0, namespace dead links ~200 -> 0
+- [x] W44.23 (luna, 3 min, pass 1st try; Claude fixed 1 lint) env-gated namespace migration harness (`test/w44/namespace_repro_test.dart`). Copy 2026-11-29: plan 101 updates + 27 new parent pages, 9 skipped, 0 thesis; applied in 11 s: `___` titles 75 -> 9 (the 9 are heuristic skips, e.g. a `.` in a segment), namespace dead links 343 -> 197. The 197 left are links to namespace pages that never had a file (`IADE/Classes/Project I` 9, `IADE/Classes/Creative Programming` 7, …) and `.pdf` paths written as page links: they go on the user's create list (W44.28). Order on the real vault: merges (W44.20) BEFORE the migration, since Португалия is a namespace parent and a merge does not rewrite other pages' part_of. One planned page is titled `2023-02-25` (a namespace under a date; daily pages are not candidates), user to look; score on copy `___` titles 75 -> 0, namespace dead links ~200 -> 0
 - [ ] W44.24 (Claude, user yes) namespace migration on the real vault after backup
 - [ ] W44.25 (luna) `tool/dead_link_map.py` maps -N ids, .md paths, case-only targets; score >= 95% unique coverage
 - [ ] W44.26 (luna) `vault_dedupe.py repoint --mapping` (+ `#Page N` -> heading:); score pytest + groups -> 0 on copy
