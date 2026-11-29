@@ -1284,13 +1284,13 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.9 (Claude) vault copy `~/.tylog/w44-vault` (APFS clone, 4.7 s, 0 extra disk). Baseline from its index v20, 2026-11-29: 1852 refs / 1022 targets = anchor 458/77, md_path 51/25 (43 of them `.md.md.md…`), namespace 343/206, suffix_id 212/23, case_only 16/12, plain_name 772/679 (of which date 69/19, bare dead id 48/13, empty 6, names 649/646)
 - [x] W44.10 (luna, 5 min, pass 1st try; 2 new tests fail on old code) search fusion keys hits by path (keyword id vs vector path = duplicate rows), external entities deduped; score new hybrid test
 - [x] W44.11 (luna, 6 min, pass 1st try) `PkmsSearchResult.matchedIn`; score core tests
-- [ ] W44.12 (luna test, Ornith impl) `match_snippet.dart`; score tests
+- [x] W44.12 (luna test 2 min, Ornith impl 2 min, 7/7 pass 1st try) `lib/search_match_label.dart` (changed 2026-11-29: the search index keeps no note text, so a text-around-the-match snippet would need file reads per row; the row says why it matched instead: alias “X”, tag, id, or text with N hits); score tests
 - [ ] W44.13 (luna) result row shows kind · reason · snippet; score widget test
 - [ ] W44.14 (luna) tree context parents muted "contains N matches"; score entity_tree test
 - [ ] W44.15 (Claude) 8 real-vault queries: duplicate rows 0, rows with reason 100%; Mac + P30 look
 - [ ] W44.16 (user) duplicate check: Алешандрэ vs Alexandre Pereira; Light vs Lighting
 - [ ] W44.17 (terra) short survivor header canonicalised instead of refused; score fixture merge compiles
-- [ ] W44.18 (luna) differing import_source_name/import_format kept as list; re-import check accepts list; score test
+- [ ] W44.18 (luna) differing import bookkeeping (`import_format`, `import_source_name`, `import_source_path`, `import_sha256`): the kept page's values win instead of refusing (changed 2026-11-29: a list would crash `work_surface.dart:974`, which casts the value to String; shortcut comment: re-importing the removed page's exact source creates a new page); score test
 - [ ] W44.19 (luna) env-gated 4-pair merge harness; score on copy 4/4 previews, 0 refs left to removed ids
 - [ ] W44.20 (Claude, user yes) 4 merges on the real vault after backup
 - [ ] W44.21 (luna test, Ornith impl) namespace plan reads `___` titles; score namespace_plan_test
