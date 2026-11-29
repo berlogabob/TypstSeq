@@ -103,7 +103,20 @@ pub fn convert_vault_note(
                 &format!("{marker}\\{punctuation}"),
             );
         }
-        let call = if let Some(date) = &wikilink.date {
+        let call = if is_attachment_target(&wikilink.page) {
+            let dialect_name = match dialect {
+                SourceDialect::Logseq => "logseq",
+                SourceDialect::Obsidian => "obsidian",
+            };
+            format!(
+                "#tylog.attachment({}, kind: \"file\")[{}]",
+                typst_string(&format!(
+                    "assets/{dialect_name}/{}",
+                    asset_basename(&wikilink.page)
+                )),
+                escape_markup(&wikilink.display)
+            )
+        } else if let Some(date) = &wikilink.date {
             format!(
                 "#tylog.date-ref({})[{}]",
                 typst_string(date),
@@ -210,7 +223,11 @@ pub fn convert_vault_note(
                 replace_wikilinks(value, &mut links);
                 links
             }))
-            .filter(|wikilink| wikilink.date.is_none() && !wikilink.page.is_empty())
+            .filter(|wikilink| {
+                wikilink.date.is_none()
+                    && !wikilink.page.is_empty()
+                    && !is_attachment_target(&wikilink.page)
+            })
             .map(|wikilink| wikilink.page)
             .collect(),
         diagnostics,
@@ -1195,6 +1212,8 @@ fn wikilink_parts(value: &str) -> Wikilink {
     };
     let display = if !alias.trim().is_empty() {
         alias.trim().to_owned()
+    } else if is_attachment_target(&page) {
+        asset_basename(&page).to_owned()
     } else if page.is_empty() {
         heading.clone().unwrap_or_default()
     } else if let Some(heading) = &heading {
@@ -1687,6 +1706,20 @@ fn is_image_path(path: &str) -> bool {
             matches!(
                 extension.to_ascii_lowercase().as_str(),
                 "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg"
+            )
+        })
+}
+
+fn is_attachment_target(path: &str) -> bool {
+    Path::new(path)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            matches!(
+                extension.to_ascii_lowercase().as_str(),
+                "pdf" | "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "mp3"
+                    | "m4a" | "ogg" | "wav" | "mp4" | "mov" | "zip" | "docx" | "xlsx"
+                    | "pptx"
             )
         })
 }
