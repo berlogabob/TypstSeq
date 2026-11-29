@@ -1501,6 +1501,110 @@ mod tests {
     use super::*;
 
     #[test]
+    fn link_fixtures() {
+        struct Fixture {
+            name: String,
+            dialect: Option<String>,
+            md: Option<String>,
+            contains: Option<Vec<String>>,
+            absent: Option<Vec<String>>,
+            targets: Option<Vec<String>>,
+            known: Option<bool>,
+            todo: Option<String>,
+        }
+        fn parse(line: &str) -> Result<Fixture, String> {
+            let value: serde_json::Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
+            let text = |key: &str| value.get(key).and_then(|v| v.as_str()).map(str::to_owned);
+            let list = |key: &str| {
+                value.get(key).and_then(|v| v.as_array()).map(|items| {
+                    items.iter().filter_map(|i| i.as_str().map(str::to_owned)).collect()
+                })
+            };
+            Ok(Fixture {
+                name: text("name").ok_or("missing name")?,
+                dialect: text("dialect"),
+                md: text("md"),
+                contains: list("contains"),
+                absent: list("absent"),
+                targets: list("targets"),
+                known: value.get("known").and_then(|v| v.as_bool()),
+                todo: text("todo"),
+            })
+        }
+
+        let mut failures = Vec::new();
+        for (line_number, line) in include_str!("../../../spec/fixtures/links/cases.jsonl")
+            .lines()
+            .enumerate()
+        {
+            let fixture: Fixture = match parse(line) {
+                Ok(fixture) => fixture,
+                Err(error) => {
+                    failures.push(format!("line {}: invalid fixture JSON: {error}", line_number + 1));
+                    continue;
+                }
+            };
+            let Some(markdown) = fixture.md.as_deref() else { continue };
+            let dialects: Vec<(&str, SourceDialect, &str)> = match fixture.dialect.as_deref() {
+                Some("logseq") => vec![("logseq", SourceDialect::Logseq, "pages/Fixture Note.md")],
+                Some("obsidian") => vec![("obsidian", SourceDialect::Obsidian, "Fixture Note.md")],
+                Some("both") => vec![
+                    ("logseq", SourceDialect::Logseq, "pages/Fixture Note.md"),
+                    ("obsidian", SourceDialect::Obsidian, "Fixture Note.md"),
+                ],
+                other => {
+                    failures.push(format!("{}: invalid or missing dialect {other:?}", fixture.name));
+                    continue;
+                }
+            };
+
+            for (dialect_name, dialect, path) in dialects {
+                let mut case_failures = Vec::new();
+                match convert_vault_note(dialect, path, markdown) {
+                    None => case_failures.push("conversion returned None".to_string()),
+                    Some(note) => {
+                        for expected in fixture.contains.as_deref().unwrap_or_default() {
+                            let expected = expected.replace("{self}", &note.meta.id);
+                            if !note.typst.contains(&expected) {
+                                case_failures.push(format!("missing substring {expected:?}"));
+                            }
+                        }
+                        for forbidden in fixture.absent.as_deref().unwrap_or_default() {
+                            if note.typst.contains(forbidden) {
+                                case_failures.push(format!("unexpected substring {forbidden:?}"));
+                            }
+                        }
+                        if let Some(expected) = &fixture.targets {
+                            let mut actual = note.wikilink_targets.clone();
+                            let mut expected = expected.clone();
+                            actual.sort();
+                            expected.sort();
+                            if actual != expected {
+                                case_failures.push(format!("targets: expected {expected:?}, got {actual:?}"));
+                            }
+                        }
+                        if !case_failures.is_empty() {
+                            case_failures.push(format!("produced typst: {}", note.typst));
+                        }
+                    }
+                }
+
+                let known = fixture.known.unwrap_or(false);
+                if fixture.todo.is_some() && case_failures.is_empty() {
+                    failures.push(format!("{} ({dialect_name}): todo {} now passes; remove the todo tag", fixture.name, fixture.todo.as_deref().unwrap()));
+                } else if !case_failures.is_empty() && !known && fixture.todo.is_none() {
+                    failures.push(format!("{} ({dialect_name}): {}", fixture.name, case_failures.join("; ")));
+                } else if known && case_failures.is_empty() {
+                    eprintln!("known fixture now passes: {} ({dialect_name})", fixture.name);
+                }
+            }
+        }
+        if !failures.is_empty() {
+            panic!("link fixture failures:\n{}", failures.join("\n"));
+        }
+    }
+
+    #[test]
     fn escapes_punctuation_immediately_after_wikilinks() {
         for dialect in [SourceDialect::Logseq, SourceDialect::Obsidian] {
             for (markdown, expected) in [

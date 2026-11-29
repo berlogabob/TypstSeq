@@ -8,5 +8,8 @@ publish = false
 comrak = { version = "0.54", default-features = false }
 url = "2.5"
 
+[dev-dependencies]
+serde_json = "1"
+
 [[bin]]
 name = "logseq_import"
