@@ -1276,7 +1276,7 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [x] W44.1 (Ornith, 2 min, pass 1st try) `tool/w44_metrics.sh` + `docs/plans/w44-runs.tsv` header; score: runs and prints values
 - [x] W44.2 (Ornith, 3 min, pass 1st try; one sentence reworded) `USER_MANUAL.md` "Thesis and papers"; score 9/9 topics
 - [x] W44.3 (Ornith, 4 min, pass 1st try) `docs/vault-format.md` projects, paper, passage, label; score 5/5
-- [ ] W44.4 (Ornith) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
+- [x] W44.4 (Ornith, 2 min, pass 1st try) `typst/tylog/README.md` 0.3.0, passage, ref-note heading/label; score version match + 2/2
 - [ ] W44.5 (Ornith) `spec/tylog-format-v1.md` passage record + label; score 2/2, example compiles
 - [ ] W44.6 (luna) flaky 'worker publishes newly scanned issues': await openVault, assert directly, 20 s timeout; score 0/30 failures under load (baseline first)
 - [ ] W44.7 (luna) scanner call finder hides every ref-note/task after `#link("https://…")` on a line (`//` read as a comment, `scanner.dart:343`; non-matching calls not stepped over, `:384-387`); this is why the Portugal merge cannot rewrite `daily/2024/12/2024-12-19.typ:45`. Fix + index version bump; score core tests + hidden refs on the copy -> 0
@@ -1303,3 +1303,5 @@ Rules added 2026-11-29 (user: Hermes works on the thesis in parallel and adds no
 - [ ] W44.28 (Claude + user) plain names CSV in `~/.tylog/gold/`; user marks; `vault_virtual_pages.py --only` creates; score dead links = skipped names only
 - [ ] W44.29 (Claude) A24: Build PDF upload, passage link round trip, cold start one scan; P30 `.profiletest` search look + cold start
 - [ ] W44.30 (Claude) gates, metrics on target, changelog, native rebuild, IADE packs moved to a later wave
+- [ ] W44.31 (luna, found 2026-11-29) `tylog validate` warns "Unknown note kind is preserved" for kind `paper` (105 paper pages) and the project-file kinds `chapter`/`typst-file`: `standardNoteKinds` (`packages/tylog_core/lib/src/models.dart:529`) does not know them. Validation should accept kinds defined in the core ontology and the two project-file kinds; score: core test, 0 such warnings on the copy
+- [ ] W44.32 (found 2026-11-29) Index baseline: the real vault index has 1852 `broken-link` problems (2026-11-28 script count was 975 targets / 985 refs); W44.8 counts per group from the index, the number the app shows

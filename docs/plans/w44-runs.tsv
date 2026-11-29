@@ -2,3 +2,4 @@ task	model	start	minutes	files	out_of_scope	score	gate	attempt
 W44.1	ornith35b	10:32	2	tool/w44_metrics.sh	0	n/a->runs	pass	1
 W44.2	ornith35b	10:33	3	USER_MANUAL.md	0	1/9->9/9	pass	1
 W44.3	ornith35b	10:34	4	docs/vault-format.md	0	0/5->5/5	pass	1
+W44.4	ornith35b	10:36	2	typst/tylog/README.md	0	stale,0/2->ok,2/2	pass	1
