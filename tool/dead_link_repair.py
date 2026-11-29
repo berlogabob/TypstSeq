@@ -158,6 +158,34 @@ def plan_repairs(index, read_text, id_map=None):
     return {"repairs": repairs, "left": left}
 
 
+def plan_drops(plan, read_text, groups):
+    """Links in `left[group]` for `groups`, removed: a list line that is only the
+    link goes away whole, a link inside other text becomes its label."""
+    targets = {t for g in groups for t in plan["left"].get(g, {})}
+    paths = {}
+    for problem in plan.get("_problems", []):
+        target = problem["message"][len(MARKER):]
+        if target in targets and not problem["subject"].startswith("projects/thesis/"):
+            paths.setdefault(problem["subject"], set()).add(target)
+    seen = {(r["path"], r["old"]) for r in plan["repairs"]}
+    for path, found in sorted(paths.items()):
+        text = read_text(path)
+        for target in sorted(found):
+            for call, label in _calls(text, target):
+                for line in text.splitlines(keepends=True):
+                    if call in line and re.fullmatch(r"\s*[-+]\s*" + re.escape(call) + r"\s*", line):
+                        old, new = line, ""
+                        break
+                else:
+                    old, new = call, label
+                if (path, old) not in seen:
+                    seen.add((path, old))
+                    plan["repairs"].append({"path": path, "old": old, "new": new, "group": "dropped"})
+    for g in groups:
+        plan["left"].pop(g, None)
+    return plan
+
+
 def apply_repairs(vault, plan, backup_dir, write=False):
     import vault_dedupe
 
@@ -206,6 +234,7 @@ def main(argv=None):
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--json")
     parser.add_argument("--id-map", help="JSON object: dead id -> live id")
+    parser.add_argument("--drop-groups", help="comma list of left groups to remove, e.g. suffix_id,dead_id")
     args = parser.parse_args(argv)
 
     if args.apply and "/Nextcloud/" in os.path.realpath(args.vault) + "/" and not args.real:
@@ -227,6 +256,10 @@ def main(argv=None):
         with open(args.id_map, encoding="utf-8") as fh:
             id_map = json.load(fh)
     plan = plan_repairs(index, read_text, id_map)
+    if args.drop_groups:
+        plan["_problems"] = [p for p in index.get("problems", []) if p.get("code") == "broken-link" and p.get("message", "").startswith(MARKER)]
+        plan_drops(plan, read_text, args.drop_groups.split(","))
+        plan.pop("_problems")
 
     if args.json:
         with open(args.json, "w", encoding="utf-8") as fh:

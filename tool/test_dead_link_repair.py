@@ -182,3 +182,23 @@ def test_id_map_repoints_a_dead_id_only_to_a_live_page():
     assert result["repairs"][0]["group"] == "dead_id"
     gone = repair.plan_repairs(index, lambda _: text, {"md-3fac3e01d0ac67fb": "md-0000000000000000"})
     assert gone["repairs"] == [] and gone["left"]["dead_id"] == {"md-3fac3e01d0ac67fb": 1}
+
+
+def test_drop_removes_whole_list_lines_and_unlinks_inline_calls():
+    text = ('== Related\n- #tylog.ref-note("md-aa-2")[Ghost \\(\\@g\\) on X]\n'
+            '- #tylog.ref-note("keep")[Keep]\nSee #tylog.ref-note("md-aa-2")[Ghost] here.\n')
+    index = {"notes": [{"id": "md-aa", "title": "A", "aliases": [], "path": "a.typ"},
+                       {"id": "keep", "title": "Keep", "aliases": [], "path": "k.typ"}],
+             "problems": [{"code": "broken-link", "subject": "notes/s.typ", "message": "unresolved link: md-aa-2"},
+                          {"code": "broken-link", "subject": "projects/thesis/t.typ", "message": "unresolved link: md-aa-2"}]}
+    files = {"notes/s.typ": text, "projects/thesis/t.typ": text}
+    plan = repair.plan_repairs(index, files.get)
+    plan["_problems"] = index["problems"]
+    repair.plan_drops(plan, files.get, ["suffix_id"])
+    news = {(r["old"], r["new"]) for r in plan["repairs"]}
+    assert news == {('- #tylog.ref-note("md-aa-2")[Ghost \\(\\@g\\) on X]\n', ""), ('#tylog.ref-note("md-aa-2")[Ghost]', "Ghost")}
+    assert all(r["path"] == "notes/s.typ" for r in plan["repairs"])
+    out = text
+    for r in plan["repairs"]:
+        out = out.replace(r["old"], r["new"])
+    assert out == '== Related\n- #tylog.ref-note("keep")[Keep]\nSee Ghost here.\n'
