@@ -567,6 +567,9 @@ class WorkspaceController extends ChangeNotifier {
   final Stopwatch _rebuildProgressClock = Stopwatch();
 
   void _reportRebuildProgress(int complete, int total) {
+    // A launch scan over a current index only checks files; a banner on
+    // every start is noise. Explicit rebuilds and re-derives still show it.
+    if (!rebuilding && index?.version == kVaultIndexVersion) return;
     if (_rebuildProgressClock.isRunning &&
         _rebuildProgressClock.elapsedMilliseconds < 100 &&
         complete != total) {
@@ -962,40 +965,40 @@ class WorkspaceController extends ChangeNotifier {
       // then: a failed sync must still leave the vault indexed.
       // A storage override can't be rebuilt from `next` inside the isolate, so
       // that (test-only) path stays in-process.
+      // One startup scan, after the mounts load so it covers them: started
+      // beside reloadMounts, the mount rescan queued a second full pass on
+      // every launch (A24, 2026-11-29: 4.8 s + 6.4 s).
       unawaited(() async {
         await reloadMounts(rescan: false);
         if (!_owns(opened, generation)) return;
-        if (_mountPaths.isNotEmpty) {
-          if (coldIndex && firstSync != null) {
-            try {
-              await firstSync;
-            } catch (_) {
-              // The startup scan also proceeds after a failed sync.
-            }
+        // The mounts this open found; one added while the scan runs refreshes
+        // through its own add path.
+        final githubMounts = [
+          for (final mount in mounts)
+            if (mount.source.kind == 'github') mount,
+        ];
+        if (coldIndex && firstSync != null) {
+          try {
+            await firstSync;
+          } catch (_) {
+            // The startup scan also proceeds after a failed sync.
           }
           if (!_owns(opened, generation)) return;
-          await _scan(opened, generation: generation);
+          await _activeScan;
+          if (!_owns(opened, generation)) return;
+          if (_mountPaths.isNotEmpty ||
+              index == null ||
+              index!.version != kVaultIndexVersion) {
+            await _scan(opened, generation: generation, showProgress: true);
+          }
+        } else {
+          await _scan(opened, generation: generation, showProgress: true);
         }
         if (!_owns(opened, generation)) return;
-        for (final mount in mounts.where((m) => m.source.kind == 'github')) {
+        for (final mount in githubMounts) {
           unawaited(refreshMount(mount, automatic: true));
         }
       }());
-      unawaited(
-        coldIndex && firstSync != null
-            ? firstSync.whenComplete(() async {
-                await _activeScan;
-                if (_owns(opened, generation) &&
-                    (index == null || index!.version != kVaultIndexVersion)) {
-                  return _scan(
-                    opened,
-                    generation: generation,
-                    showProgress: true,
-                  );
-                }
-              })
-            : _scan(opened, generation: generation, showProgress: true),
-      );
     } catch (error) {
       if (!_disposed && generation == _vaultGeneration) {
         close('Open failed: $error', nextCloud: next.cloud);
@@ -2108,6 +2111,10 @@ class WorkspaceController extends ChangeNotifier {
     }
   }
 
+  /// Index passes run since this controller opened a vault (tests).
+  @visibleForTesting
+  int scanPasses = 0;
+
   Future<void> _scanOnce(
     Vault opened, {
     required int generation,
@@ -2117,6 +2124,7 @@ class WorkspaceController extends ChangeNotifier {
     required void Function(int complete, int total)? onProgress,
     required void Function(Map<String, int>) onStages,
   }) async {
+    scanPasses++;
     final revision = savedRevision;
     final worker = _worker;
     if (worker == null) {

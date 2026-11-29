@@ -1243,8 +1243,8 @@ Plan `docs/superpowers/plans/2026-11-28-thesis-p2-part-links-citations.md`.
 - [x] `test/extensions_page_test.dart`: 6 tests timed out at 30 s (package:test default) in the full suite; file timeout now 120 s (12/12 pass, 41 s while a cargo build ran)
 - [x] Native PDF reader integration test rerun after P2/P3: passes with the rich editor native test (9/9)
 - [x] (measured 2026-11-29 00:20 cold start) A24 re-derived its index (10495 entries) after the second install: that re-derive finished; launches now publish the cached index at 2 s and run a warm scan that parses 3 notes, not a re-derive
-- [ ] A24 cold start runs two warm index scans back to back (TYLOG_STARTUP index-published `source: scan` at 6.9 s and 14.4 s, 4.8 s + 6.4 s, `parsedNotes: 3` each; the second spends 2.5 s in `support-files`). Find what queues the second scan and skip it when nothing changed
-- [ ] The launch warm scan shows "Rebuilding index: N / 10498" over every entry; it is a check, not a rebuild. Say "Checking notes" (or show nothing) unless notes are actually re-parsed
+- [x] (fixed, device check at phase end) A24 cold start runs two warm index scans back to back (TYLOG_STARTUP index-published `source: scan` at 6.9 s and 14.4 s, 4.8 s + 6.4 s, `parsedNotes: 3` each; the second spends 2.5 s in `support-files`). Find what queues the second scan and skip it when nothing changed Cause: the startup scan started beside `reloadMounts`; the vault's GitHub mount then queued a full repeat. Now one scan after the mounts load
+- [x] (fixed: no banner while the index is current; explicit rebuild and re-derive keep it) The launch warm scan shows "Rebuilding index: N / 10498" over every entry; it is a check, not a rebuild. Say "Checking notes" (or show nothing) unless notes are actually re-parsed
 
 ## Thesis P3 (2026-11-28): draft notes in chapters, build from the app
 

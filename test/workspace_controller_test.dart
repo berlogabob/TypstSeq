@@ -165,6 +165,65 @@ void main() {
       await opening;
     }
   });
+  test('opening a vault with a mount scans once, and a warm reopen shows '
+      'no rebuild banner', () async {
+    final root = await Directory.systemTemp.createTemp('mount-startup');
+    addTearDown(() => deleteTempDir(root));
+    final external = Directory('${root.path}/external');
+    await external.create();
+    await File('${external.path}/ref.typ').writeAsString('= Ref');
+    final vaultDir = Directory('${root.path}/vault');
+    final storage = LocalVaultStorage(vaultDir);
+    final entry = VaultEntry(id: 'local', name: 'Local', path: vaultDir.path);
+    Future<WorkspaceController> open(List<String> statuses) async {
+      final controller = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _FakeInspector(),
+        reconcileTasks: (_) async {},
+      );
+      addTearDown(controller.dispose);
+      controller.addListener(() => statuses.add(controller.status));
+      await controller.openVault(entry, storage: storage);
+      await _waitUntil(
+        () =>
+            !controller.indexing &&
+            (controller.index?.notesByPath.containsKey('ext/ref/ref.typ') ??
+                false),
+        timeout: const Duration(seconds: 10),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      return controller;
+    }
+
+    // An empty folder becomes a vault on first open; the mount comes after.
+    final setup = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      inspector: _FakeInspector(),
+      reconcileTasks: (_) async {},
+    );
+    addTearDown(setup.dispose);
+    await setup.openVault(entry, storage: storage);
+    await storage.writeText('notes/a.typ', '= A');
+    await storage.writeText(
+      '_system/settings/mounts.json',
+      jsonEncode([
+        {
+          'id': 'ref',
+          'name': 'Reference',
+          'source': {'kind': 'folder', 'path': external.path},
+          'push': false,
+        },
+      ]),
+    );
+    await setup.refreshIndex(always: true);
+    setup.close('Closed');
+
+    final statuses = <String>[];
+    final warm = await open(statuses);
+    expect(warm.scanPasses, 1);
+    expect(statuses.where((s) => s.startsWith('Rebuilding index')), isEmpty);
+  });
+
   test('mounts load, index and disappear after removal and reopen', () async {
     final root = await Directory.systemTemp.createTemp('mount-controller');
     addTearDown(() => deleteTempDir(root));
