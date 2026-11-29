@@ -7,6 +7,8 @@ import 'package:tylog/vault.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog/workspace_controller.dart';
 import 'package:tylog_core/storage.dart' show indexDirtyPath;
+import 'package:tylog_core/tylog_core.dart'
+    show loadDecisions, redirectDecisionSource;
 
 class _Workspace extends WorkspaceController {
   _Workspace()
@@ -105,6 +107,17 @@ void main() {
       expect(renamed.title, title);
       expect(renamed.id, 'stable-id');
       expect(renamed.aliases, ['old alias']);
+      final redirects = (await loadDecisions(
+        storage,
+      )).where((row) => row.source == redirectDecisionSource);
+      expect(redirects, hasLength(2));
+      expect(
+        redirects.map((row) => (row.item, row.target, row.context)),
+        containsAll([
+          ('проаерка', 'stable-id', 'rename'),
+          ('old-stem', 'stable-id', 'rename'),
+        ]),
+      );
       expect(renamed.properties['custom'], 'preserved');
       expect(
         await storage.readText('notes/title-ref.typ'),

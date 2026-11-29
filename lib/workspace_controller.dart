@@ -19,7 +19,7 @@ import 'package:tylog_core/enrich.dart' show selfHealAutoEntities;
 
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show Decision, decisionsDir, encodeDecisions;
+    show Decision, decisionsDir, encodeDecisions, redirectDecisionSource;
 
 import 'bot_vault/decisions.dart' show checkBotManifest;
 import 'calendar_feeds.dart';
@@ -1742,12 +1742,45 @@ class WorkspaceController extends ChangeNotifier {
     _noteMutationVersions[path] = (_noteMutationVersions[path] ?? 0) + 1;
     return _queueNoteMutation(path, () async {
       if (!_owns(opened, generation) || note == path) return false;
+      var id = index?.notesByPath[path]?.id;
+      if (id == null) {
+        try {
+          id = scanNote(path, await opened.readText(path)).id;
+        } catch (_) {}
+      }
       await _persistNote(opened, path, null);
       if (!_owns(opened, generation)) return false;
       opened.markLocallyWritten(path);
+      if (id != null && id.isNotEmpty) {
+        await _appendDecisions(opened, [
+          Decision(
+            at: DateTime.now().toIso8601String(),
+            device: deviceId ?? 'unknown',
+            item: id,
+            source: redirectDecisionSource,
+            action: 'accepted',
+            target: '',
+            context: 'delete',
+          ),
+        ]);
+      }
       _queueMutationRefresh();
       return true;
     });
+  }
+
+  /// Appends to [opened]'s ledger, not whatever vault is open by then.
+  Future<void> _appendDecisions(Vault opened, List<Decision> rows) async {
+    if (rows.isEmpty) return;
+    try {
+      await opened.storage.createDirectory(decisionsDir);
+      await opened.storage.appendBytes(
+        '$decisionsDir/${rows.first.device}.jsonl',
+        utf8.encode(encodeDecisions(rows)),
+      );
+    } catch (_) {
+      // Decision logging is best effort and must not fail the user operation.
+    }
   }
 
   Future<bool> _queueNoteMutation(String path, Future<bool> Function() mutate) {

@@ -324,23 +324,35 @@ extension _DuplicateMerge on WorkspaceController {
         throw StateError('Could not update ${entry.key}.');
       }
     }
-    await opened.storage.createDirectory(decisionsDir);
     final device = deviceId ?? 'unknown';
-    await opened.storage.appendBytes(
-      '$decisionsDir/$device.jsonl',
-      utf8.encode(
-        encodeDecisions([
-          Decision(
-            at: DateTime.now().toIso8601String(),
-            device: device,
-            item: preview.loser,
-            source: 'duplicate-merge',
-            action: 'accepted',
-            target: preview.survivor,
-          ),
-        ]),
-      ),
-    );
+    final loserSource = preview.before[preview.loser];
+    // After the merge: names the survivor now answers to need no redirect.
+    final survivorSource =
+        preview.after[preview.survivor] ?? preview.before[preview.survivor];
+    final loser = loserSource == null
+        ? null
+        : scanNote(preview.loser, loserSource);
+    final survivor = survivorSource == null
+        ? null
+        : scanNote(preview.survivor, survivorSource);
+    final redirectTargets = <String>{};
+    if (loser != null) {
+      redirectTargets.addAll([
+        loser.id,
+        loser.title,
+        ...loser.aliases,
+        preview.loser.split('/').last.replaceFirst(RegExp(r'\.typ$'), ''),
+      ]);
+    }
+    redirectTargets.remove('');
+    if (survivor != null) {
+      redirectTargets.removeAll({
+        survivor.id,
+        survivor.title,
+        ...survivor.aliases,
+      });
+    }
+    final now = DateTime.now().toIso8601String();
     final deleted = await _queueNoteMutation(preview.loser, () async {
       if (!identical(vault, opened) ||
           note == preview.loser ||
@@ -353,6 +365,26 @@ extension _DuplicateMerge on WorkspaceController {
       return true;
     });
     if (!deleted) throw StateError('Could not delete ${preview.loser}.');
+    await _appendDecisions(opened, [
+      Decision(
+        at: now,
+        device: device,
+        item: preview.loser,
+        source: 'duplicate-merge',
+        action: 'accepted',
+        target: preview.survivor,
+      ),
+      for (final target in redirectTargets)
+        Decision(
+          at: now,
+          device: device,
+          item: target,
+          source: redirectDecisionSource,
+          action: 'accepted',
+          target: survivor?.id ?? '',
+          context: 'merge',
+        ),
+    ]);
     await refreshIndex(always: true);
   }
 }

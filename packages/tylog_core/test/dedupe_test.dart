@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show Decision, redirectDecisionSource;
 
 void main() {
   test(
@@ -100,6 +102,10 @@ void main() {
         ),
       );
       expect(await _snapshot(root), before);
+      expect(
+        await Directory('${root.path}/_system/decisions').exists(),
+        isFalse,
+      );
 
       final applied = await _cli(['dedupe', root.path, '--apply']);
 
@@ -136,6 +142,14 @@ void main() {
         await File('${root.path}/articles/Different two.typ').readAsString(),
         contains('id: "different-hashes-2",'),
       );
+      final decisionLog = await File(
+        '${root.path}/_system/decisions/cli.jsonl',
+      ).readAsString();
+      final split = Decision.parseLog(decisionLog).single;
+      expect(split.source, redirectDecisionSource);
+      expect(split.item, 'different-hashes');
+      expect(split.target, 'different-hashes-2');
+      expect(split.context, 'dedupe-split:articles/Different two.typ');
 
       // The index and the donor must describe what is now on disk. They used
       // to be left untouched by --apply, and the donor *syncs*, so a deleted

@@ -955,6 +955,16 @@ Future<int> _dedupe(List<String> args) async {
         return byTime != 0 ? byTime : a.path.compareTo(b.path);
       }); // oldest keeps the id
       final renames = <String>[];
+      final redirectRows = <Decision>[];
+      var decisionDevice = 'cli';
+      if (apply) {
+        try {
+          final existing = (await storage.readText(
+            '.tylog/cli-device-id',
+          )).trim();
+          if (existing.isNotEmpty) decisionDevice = existing;
+        } catch (_) {}
+      }
       var counter = 2;
       for (final note in owners.skip(1)) {
         String candidate;
@@ -981,8 +991,28 @@ Future<int> _dedupe(List<String> args) async {
               ),
             ),
           );
+          redirectRows.add(
+            Decision(
+              at: DateTime.now().toIso8601String(),
+              device: decisionDevice,
+              item: id,
+              source: redirectDecisionSource,
+              action: 'accepted',
+              target: candidate,
+              context: 'dedupe-split:${note.path}',
+            ),
+          );
         }
         renames.add('${note.path} -> $candidate');
+      }
+      if (apply && redirectRows.isNotEmpty) {
+        try {
+          await storage.createDirectory(decisionsDir);
+          await storage.appendBytes(
+            '$decisionsDir/${redirectRows.first.device}.jsonl',
+            utf8.encode(encodeDecisions(redirectRows)),
+          );
+        } catch (_) {}
       }
       reassigned += renames.length;
       stdout.writeln(

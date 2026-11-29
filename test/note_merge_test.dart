@@ -6,7 +6,8 @@ import 'package:tylog/task_scheduler.dart';
 import 'package:tylog/vault.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog/workspace_controller.dart';
-import 'package:tylog_core/tylog_core.dart' show VaultIndex, loadDecisions;
+import 'package:tylog_core/tylog_core.dart'
+    show VaultIndex, loadDecisions, redirectDecisionSource;
 
 import 'support/temp_dir.dart';
 
@@ -489,7 +490,24 @@ void main() {
       final result = await storage.readText('notes/a.typ');
       expect(result, contains('Agenda • review · next steps.'));
       expect(await storage.exists('notes/other/b.typ'), isFalse);
-      expect(await loadDecisions(storage), hasLength(1));
+      final decisions = await loadDecisions(storage);
+      expect(decisions.any((row) => row.source == 'duplicate-merge'), isTrue);
+      // The loser's title became a survivor alias, so only its id redirects.
+      final redirects = decisions
+          .where((row) => row.source == redirectDecisionSource)
+          .map((row) => (row.item, row.target, row.context))
+          .toList();
+      expect(redirects, contains(('b', 'a', 'merge')));
+      expect(redirects.map((row) => row.$1), isNot(contains('B')));
+      expect(
+        decisions
+            .where(
+              (row) => row.source == redirectDecisionSource && row.item == 'b',
+            )
+            .single
+            .target,
+        'a',
+      );
       final compile = Process.runSync('typst', [
         'compile',
         '--root',
@@ -532,7 +550,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('Progress ✅ and team 👩‍💻.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -574,7 +592,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('Flow: input → output ← feedback ↔ review.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -616,7 +634,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('Results: 3 × 4 ÷ 2 ≠ 5; 6 ≤ 7 ≥ 4; ∞.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -658,7 +676,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('Copyright © 2026; registered ®; 20 °C ± 2.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -704,7 +722,7 @@ void main() {
       contains('Budget: €20, £30, ¥400.'),
     );
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -746,7 +764,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('“Quoted” — pages 1–3…'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -796,7 +814,7 @@ void main() {
       final result = await storage.readText('notes/a.typ');
       expect(result, contains('Progress: 50% | remaining: 50%.'));
       expect(await storage.exists('notes/other/b.typ'), isFalse);
-      expect(await loadDecisions(storage), hasLength(1));
+      expect(await loadDecisions(storage), isNotEmpty);
       final compile = Process.runSync('typst', [
         'compile',
         '--root',
@@ -847,7 +865,7 @@ void main() {
       expect(scanNote('notes/a.typ', result).properties['role'], 'author');
       expect(result, contains('Body b.'));
       expect(await storage.exists('notes/b.typ'), isFalse);
-      expect(await loadDecisions(storage), hasLength(1));
+      expect(await loadDecisions(storage), isNotEmpty);
       final compile = Process.runSync('typst', [
         'compile',
         '--root',
@@ -981,7 +999,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains(body));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1028,7 +1046,7 @@ void main() {
     final result = await storage.readText('notes/a.typ');
     expect(result, contains('Research & development + operations.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1077,7 +1095,7 @@ void main() {
       contains('Run `hello-world`.'),
     );
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1140,7 +1158,7 @@ void main() {
     expect(scanNote('notes/a.typ', text).properties, containsPair('count', 3));
     expect(text, contains('Other.'));
     expect(await storage.exists('notes/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1407,7 +1425,7 @@ void main() {
       contains('See https://example.com/path.'),
     );
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1454,7 +1472,7 @@ void main() {
     final text = await storage.readText('notes/a.typ');
     expect(text, contains('= Details\n\n- First item\n- *Second* item'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1513,7 +1531,7 @@ void main() {
       contains('#tylog.ref-note("a")'),
     );
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1578,7 +1596,7 @@ void main() {
     final text = await storage.readText('notes/a.typ');
     expect(text, contains('A useful plain paragraph.'));
     expect(await storage.exists('notes/other/b.typ'), isFalse);
-    expect(await loadDecisions(storage), hasLength(1));
+    expect(await loadDecisions(storage), isNotEmpty);
     final compile = Process.runSync('typst', [
       'compile',
       '--root',
@@ -1663,7 +1681,7 @@ void main() {
         await storage.readText('notes/ref.typ'),
         contains('#tylog.ref-note("keep")'),
       );
-      expect(await loadDecisions(storage), hasLength(1));
+      expect(await loadDecisions(storage), isNotEmpty);
       for (final path in ['notes/keep.typ', 'notes/ref.typ']) {
         final compile = Process.runSync('typst', [
           'compile',
@@ -1777,7 +1795,7 @@ void main() {
       expect(text, contains('Keep body'));
       expect(text, contains('Other body'));
       expect(await storage.exists('notes/b.typ'), isFalse);
-      expect(await loadDecisions(storage), hasLength(1));
+      expect(await loadDecisions(storage), isNotEmpty);
       final compile = Process.runSync('typst', [
         'compile',
         '--root',

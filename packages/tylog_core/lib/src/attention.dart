@@ -28,6 +28,7 @@ String? attentionOf(NoteRef note) {
 }
 
 const decisionsDir = '_system/decisions';
+const redirectDecisionSource = 'redirect';
 const decisionActions = [
   'sent',
   'seen',

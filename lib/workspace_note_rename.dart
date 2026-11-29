@@ -135,6 +135,31 @@ extension _NoteRename on WorkspaceController {
           throw StateError('Could not update references in $other');
         }
       }
+      final oldStem = path.split('/').last.replaceFirst(RegExp(r'\.typ$'), '');
+      final newStem = newPath
+          .split('/')
+          .last
+          .replaceFirst(RegExp(r'\.typ$'), '');
+      final rows = <Decision>[];
+      final now = DateTime.now().toIso8601String();
+      for (final (oldTarget, newTarget) in {
+        (oldNote.title, title),
+        (oldStem, newStem),
+      }) {
+        if (oldTarget.isEmpty || oldTarget == newTarget) continue;
+        rows.add(
+          Decision(
+            at: now,
+            device: deviceId ?? 'unknown',
+            item: oldTarget,
+            source: redirectDecisionSource,
+            action: 'accepted',
+            target: oldNote.id,
+            context: 'rename',
+          ),
+        );
+      }
+      await _appendDecisions(opened, rows);
       return result;
     } catch (error) {
       return RenameNoteResult.failure(
