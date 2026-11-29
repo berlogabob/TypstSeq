@@ -142,6 +142,54 @@ void main() {
     expect(find.text('Person · alias “Алешандрэ”'), findsOneWidget);
   });
 
+  testWidgets('same-title search rows show a folder or file name', (
+    tester,
+  ) async {
+    Future<void> showResults(List<PkmsSearchResult> results) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KnowledgeScreen(
+              // A fresh state per list: the screen keeps its results otherwise.
+              key: UniqueKey(),
+              index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+              search: (_, _, _) async => results,
+              problems: const [],
+              onOpenNote: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    PkmsSearchResult result(String path, String title) => PkmsSearchResult(
+      id: path,
+      path: path,
+      title: title,
+      kind: 'organization',
+      tags: const [],
+      score: 0,
+    );
+
+    await showResults([
+      result('notes/IADE.typ', 'IADE'),
+      result('projects/IADE.typ', 'IADE'),
+    ]);
+    expect(find.text('Organization · notes'), findsOneWidget);
+    expect(find.text('Organization · projects'), findsOneWidget);
+
+    await showResults([
+      result('notes/IADE.typ', 'IADE'),
+      result('notes/IADE 2.typ', 'IADE'),
+    ]);
+    expect(find.text('Organization · IADE.typ'), findsOneWidget);
+    expect(find.text('Organization · IADE 2.typ'), findsOneWidget);
+
+    await showResults([result('notes/Unique.typ', 'Unique')]);
+    expect(find.text('Organization'), findsOneWidget);
+  });
+
   testWidgets('a row found in the text says how often', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

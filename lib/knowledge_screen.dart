@@ -430,6 +430,29 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               )
               .toList()
         : _results;
+    final titleKindCounts = <String, int>{};
+    final titleKindFolderCounts = <String, int>{};
+    String resultTitleKindKey(PkmsSearchResult result) =>
+        '${result.title.toLowerCase()}|${result.kind}';
+    String resultFolder(PkmsSearchResult result) {
+      final separator = result.path.lastIndexOf('/');
+      return separator < 0 ? '' : result.path.substring(0, separator);
+    }
+
+    for (final result in results) {
+      final key = resultTitleKindKey(result);
+      titleKindCounts.update(key, (count) => count + 1, ifAbsent: () => 1);
+      final folderKey = '$key|${resultFolder(result)}';
+      titleKindFolderCounts.update(
+        folderKey,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    final collidingTitleKinds = titleKindCounts.entries
+        .where((entry) => entry.value > 1)
+        .map((entry) => entry.key)
+        .toSet();
     final hasTree = treeNodes.isNotEmpty;
     final citations = _citations;
     return ListView.builder(
@@ -664,6 +687,14 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
           );
         }
         final result = results[resultIndex];
+        final titleKindKey = resultTitleKindKey(result);
+        final folder = resultFolder(result);
+        final collisionDetail = !collidingTitleKinds.contains(titleKindKey)
+            ? ''
+            : titleKindFolderCounts['$titleKindKey|$folder']! > 1
+            ? result.path.substring(result.path.lastIndexOf('/') + 1)
+            : folder;
+        final subtitle = searchMatchLabel(labelForKind(result.kind), result);
         final task = result.kind == 'task'
             ? widget.index.tasks
                   .where((t) => t.id == result.id && t.notePath == result.path)
@@ -684,7 +715,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
           leading: Icon(iconForKind(result.kind)),
           title: Text(result.title),
           subtitle: Text(
-            searchMatchLabel(labelForKind(result.kind), result),
+            collisionDetail.isEmpty ? subtitle : '$subtitle · $collisionDetail',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

@@ -24,3 +24,4 @@ W44.19	codex-luna	11:05	3	test/w44/merge_pairs_repro_test.dart	0	previews 0/4->4
 W44.31	codex-luna	11:07	3	validation.dart,metadata_validation_test.dart	0	test compile error; Claude fixed + widened; 210->0	fail	1
 W44.25	codex-luna	11:09	4	tool/dead_link_repair.py,tool/test_dead_link_repair.py	0	12 pass; 3 real-data bugs fixed by Claude (2 brief gaps)	fail	1
 W44.26	ornith35b	11:15	3	tool/dead_link_repair.py	0	5 fail->20 pass; 4 CLI flaws fixed by Claude	pass	1
+W44.38	codex-luna	11:20	4	knowledge_screen.dart,knowledge_screen_test.dart	0	test state bug fixed by Claude; 18/18	fail	1
