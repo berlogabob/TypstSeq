@@ -556,18 +556,17 @@ class PkmsSearchIndex {
             }, (result, values) => result..retainAll(values));
     }
     final normalized = query.trim().toLowerCase();
-    final results = <PkmsSearchResult>[];
+    final results = <({PkmsSearchResult result, int tier})>[];
     for (final documentId in candidates) {
       final path = _documentPaths[documentId];
       final document = _documents[path]!;
       if (tag != null && !document.tags.contains(tag)) continue;
       if (fileKind != null && document.fileKind != fileKind) continue;
       if (status != null && document.status != status) continue;
-      var score = terms.fold<int>(
+      final textHits = terms.fold<int>(
         0,
         (sum, term) => sum + document.frequency(term),
       );
-      final textHits = score;
       final idMatch = document.id.toLowerCase() == normalized;
       final title = document.title.toLowerCase();
       final titleMatch =
@@ -605,32 +604,46 @@ class PkmsSearchIndex {
           : textHits > 0
           ? SearchMatch.text
           : null;
-      if (document.id.toLowerCase() == normalized) score += 1000;
-      if (document.title.toLowerCase() == normalized) score += 800;
-      if (document.aliases.any((value) => value.toLowerCase() == normalized)) {
-        score += 600;
-      }
-      if (document.title.toLowerCase().startsWith(normalized)) score += 200;
-      results.add(
-        PkmsSearchResult(
+      final titleExact = title == normalized;
+      final titlePrefix = title.startsWith(normalized);
+      final titleContains = title.contains(normalized);
+      final aliasContains = matchingAlias != null;
+      final tier = idMatch
+          ? 7
+          : titleExact
+          ? 6
+          : exactAlias != null
+          ? 5
+          : titlePrefix
+          ? 4
+          : titleContains
+          ? 3
+          : aliasContains
+          ? 2
+          : 1;
+      results.add((
+        tier: tier,
+        result: PkmsSearchResult(
           id: document.id,
           path: document.path,
           title: document.title,
           kind: document.kind,
           tags: document.tags,
-          score: score,
+          score: textHits,
           snippet: document.snippet,
           matchedIn: matchedIn,
           matchedAlias: matchedIn == SearchMatch.alias ? matchingAlias : null,
           textHits: textHits,
         ),
-      );
+      ));
     }
     results.sort((a, b) {
-      final score = b.score.compareTo(a.score);
-      return score != 0 ? score : a.title.compareTo(b.title);
+      final tier = b.tier.compareTo(a.tier);
+      if (tier != 0) return tier;
+      final hits = b.result.textHits.compareTo(a.result.textHits);
+      return hits != 0 ? hits : a.result.title.compareTo(b.result.title);
     });
-    return results.take(limit).toList();
+    return results.take(limit).map((entry) => entry.result).toList();
   }
 
   /// Prefix search over titles, ids, and aliases — used to power inline

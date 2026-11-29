@@ -58,6 +58,8 @@ void main() {
     expect(chapter.isProjectFile, isTrue);
     expect(chapter.citations, ['baddeley2000', 'cowan2001', 'hitch2005']);
     expect(main.kind, 'typst-file');
+    expect(chapter.partOf, [main.id]);
+    expect(main.partOf, isEmpty);
     expect(
       index.problems.where(
         (p) => p.subject.startsWith('projects/thesis/thesis/'),

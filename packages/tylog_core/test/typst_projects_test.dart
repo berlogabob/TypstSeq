@@ -96,5 +96,44 @@ void main() {
         'main',
       );
     });
+
+    test('prefers set document title and show template title', () {
+      expect(
+        projectFileTitle(
+          '#set document(title: "Supervisor meeting brief — 23 October 2026", author: "A")\n= #text("Supervisor meeting brief")',
+          'supervisor-meeting-2026-10-23',
+        ),
+        'Supervisor meeting brief — 23 October 2026',
+      );
+      expect(
+        projectFileTitle(
+          '#import "template.typ": thesis\n#show: thesis.with(\n  title: "Agri-Edge Circular Framework: A Modular Digital Twin",\n)\n= Introduction',
+          'main',
+        ),
+        'Agri-Edge Circular Framework: A Modular Digital Twin',
+      );
+      expect(
+        projectFileTitle(
+          '#show: thesis.with(\n  author: "A",\n)\n#outline(title: "Contents")\n= Introduction',
+          'main',
+        ),
+        'Introduction',
+      );
+    });
+
+    test('strips heading markup and decodes Typst strings', () {
+      expect(
+        projectFileTitle('= #text("Heading title")', 'x'),
+        'Heading title',
+      );
+      expect(projectFileTitle('= #text[**A** _title_]', 'x'), 'A title');
+      expect(
+        projectFileTitle(
+          r'#set document(title: "A \"quote\"\\ path")',
+          'x',
+        ),
+        'A "quote"\\ path',
+      );
+    });
   });
 }

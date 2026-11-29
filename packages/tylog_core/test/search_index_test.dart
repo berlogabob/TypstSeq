@@ -73,6 +73,21 @@ void main() {
     expect(index.search('EXACT-ID').single.matchedIn, SearchMatch.id);
   });
 
+  test('title prefix outranks arbitrarily many body hits', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_search_title_');
+    addTearDown(() => root.delete(recursive: true));
+    final repeated = List.filled(1200, 'agri-edge').join(' ');
+    final index = await _buildIndex(root, {
+      'thesis':
+          '#show: tylog.note.with(id: "thesis", title: "Agri-Edge Circular Framework: A Modular Digital Twin")\n'
+          'agri-edge',
+      'article':
+          '#show: tylog.note.with(id: "article", title: "Unrelated article")\n$repeated',
+    });
+
+    expect(index.search('agri-edge').first.id, 'thesis');
+  });
+
   test(
     'a derive-only index bump refreshes metadata without re-reading notes',
     () async {

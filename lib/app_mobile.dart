@@ -52,7 +52,7 @@ import 'thesis/project_preview.dart';
 import 'controlled_editor.dart';
 import 'project_file_guard.dart';
 import 'editor_autocomplete.dart'
-    show MentionQueryCache, partSuggestions, wikiLinkPart;
+    show MentionQueryCache, pagesForPart, partSuggestions, wikiLinkPart;
 import 'entity_kinds.dart';
 import 'enrich_ledger_retry.dart';
 import 'metadata_lines.dart';
@@ -2826,13 +2826,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           // `[[Page#part`: the sections and marked passages of that page.
           if (kind == AutocompleteTriggerKind.wikiLink) {
             if (wikiLinkPart(query) case final part?) {
-              final page = foldAccents(part.page);
               final rows = <MentionSuggestion>[];
-              for (final n in index?.notesByPath.values ?? <NoteRef>[]) {
-                if (foldAccents(n.title) != page &&
-                    !n.aliases.any((a) => foldAccents(a) == page)) {
-                  continue;
-                }
+              for (final n in pagesForPart(
+                index?.notesByPath.values ?? <NoteRef>[],
+                part.page,
+              )) {
                 final source =
                     await vault?.storage
                         .readText(n.path)

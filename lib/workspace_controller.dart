@@ -2939,6 +2939,7 @@ class WorkspaceController extends ChangeNotifier {
       final syncedNote = note;
       final sourceBeforeSync = syncedNote == null ? null : source;
       final revisionBeforeSync = editRevision;
+      var syncChangedNote = false;
       final prepared = await _materializeRevisions(opened, generation);
       if (prepared == null) return false;
       final revisionDatabase = prepared.database;
@@ -2971,6 +2972,7 @@ class WorkspaceController extends ChangeNotifier {
             (revisionBeforeSync == editRevision && !dirty),
         onLocalContentChanged: (path) {
           localContentChanged = true;
+          if (path == syncedNote) syncChangedNote = true;
           opened.markLocallyWritten(path);
           if (path == calendarsSyncPath) calendarsChanged = true;
           if (path == kindsSyncPath) kindsChanged = true;
@@ -3010,7 +3012,9 @@ class WorkspaceController extends ChangeNotifier {
             : null;
         if (!_owns(opened, generation)) return false;
         final editorChanged = revisionBeforeSync != editRevision || dirty;
+        // A missing never-saved daily is not a deletion unless sync changed it.
         if (editorChanged &&
+            (diskSource != null || syncChangedNote) &&
             diskSource != sourceBeforeSync &&
             diskSource != source &&
             !(syncedNote == _lastSavedPath && diskSource == _lastSavedSource)) {

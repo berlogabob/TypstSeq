@@ -489,6 +489,19 @@ void main() {
     expect(wikiLinkPart('#tag'), isNull);
   });
 
+  test('page part lookup prefers exact title or alias to title prefixes', () {
+    final exact = _note('exact', 'notes/exact.typ', 'Agriculture in Alentejo');
+    final prefix = _note(
+      'prefix',
+      'notes/prefix.typ',
+      'Agriculture in Alentejo: Challenges and Paths Forward',
+    );
+    expect(pagesForPart([prefix, exact], 'Agriculture in Alentejo'), [exact]);
+    expect(pagesForPart([prefix], 'Agriculture in Alentejo'), [prefix]);
+    expect(pagesForPart([prefix], 'Agriculture In Alentejo'), [prefix]);
+    expect(pagesForPart([prefix], 'No matching page'), isEmpty);
+  });
+
   test('part suggestions list matching sections and passages, distinct', () {
     const note = NoteRef(
       path: 'papers/p.typ',

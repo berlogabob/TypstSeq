@@ -564,7 +564,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 23: nor inside comments or the note header (dev build only: it also dropped
 ///    Logseq property links like `author:: [[X]]`).
 /// 24: nor inside comments or the header's title / `import_*` strings (derive-only).
-const kVaultIndexVersion = 24;
+// Cached project-file entries must re-derive titles and partOf relationships.
+const kVaultIndexVersion = 25;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.

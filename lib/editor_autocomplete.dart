@@ -155,6 +155,23 @@ List<MentionSuggestion> partSuggestions(
 String foldAccents(String s) =>
     unorm.nfd(s).replaceAll(RegExp(r'[\u0300-\u036f]'), '').toLowerCase();
 
+/// Notes matching the page portion of `[[Page#part`: exact title or alias
+/// first, then up to five title prefixes ordered by shortest title.
+List<NoteRef> pagesForPart(Iterable<NoteRef> notes, String page) {
+  final folded = foldAccents(page.trim());
+  final all = notes.toList();
+  final exact = all.where(
+    (note) =>
+        foldAccents(note.title) == folded ||
+        note.aliases.any((alias) => foldAccents(alias) == folded),
+  );
+  if (exact.isNotEmpty) return exact.toList();
+  final prefixes =
+      all.where((note) => foldAccents(note.title).startsWith(folded)).toList()
+        ..sort((a, b) => a.title.length.compareTo(b.title.length));
+  return prefixes.take(5).toList();
+}
+
 /// How strongly a note answers a mention query. Tiers are lifted from
 /// `PkmsSearchIndex.searchPrefix`, which was written for this feature but was
 /// never wired up; matching them keeps `@` and the Search screen consistent.

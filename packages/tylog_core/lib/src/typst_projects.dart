@@ -67,9 +67,47 @@ String projectFileKind(String path, TypstProject project) {
 /// Returns the first level-1 heading in [source] with any trailing `<label>`
 /// removed, falling back to [stem] when there is none or it is empty.
 String projectFileTitle(String source, String stem) {
+  String? stringValue(RegExp pattern) {
+    final value = pattern.firstMatch(source)?.group(1);
+    return value?.replaceAll(r'\"', '"').replaceAll(r'\\', r'\');
+  }
+
+  final documentTitle = stringValue(
+    RegExp(
+      r'#set\s+document\s*\([^)]*?title\s*:\s*"((?:\\.|[^"\\])*)"',
+      dotAll: true,
+    ),
+  );
+  if (documentTitle != null && documentTitle.trim().isNotEmpty) {
+    return documentTitle.trim();
+  }
+  final showCall = RegExp(r'#show\s*:\s*[\w.-]+\.with\s*\(').firstMatch(source);
+  if (showCall != null) {
+    // Only this call's arguments: a later `#outline(title: …)` is not the title.
+    var tail = source.substring(showCall.end);
+    final close = RegExp(r'^\)', multiLine: true).firstMatch(tail);
+    if (close != null) tail = tail.substring(0, close.start);
+    final title = RegExp(r'\btitle\s*:\s*"((?:\\.|[^"\\])*)"')
+        .firstMatch(tail)
+        ?.group(1)
+        ?.replaceAll(r'\"', '"')
+        .replaceAll(r'\\', r'\');
+    if (title != null && title.trim().isNotEmpty) return title.trim();
+  }
   final match = RegExp(r'^=\s+(.+)$', multiLine: true).firstMatch(source);
   if (match == null) return stem;
   var title = match.group(1)!;
   title = title.replaceAll(RegExp(r'\s*<[^<>]*>\s*$'), '').trim();
+  final call = RegExp(r'^#\w+\(([^()]*)\)$').firstMatch(title);
+  final content =
+      call?.group(1) ??
+      RegExp(r'^#\w+\[([^\]]*)\]$').firstMatch(title)?.group(1);
+  if (content != null) {
+    title = content.replaceAll(r'\"', '"').replaceAll(r'\\', r'\');
+    if (title.startsWith('"') && title.endsWith('"')) {
+      title = title.substring(1, title.length - 1);
+    }
+  }
+  title = title.replaceAll('*', '').replaceAll('_', '');
   return title.isEmpty ? stem : title;
 }

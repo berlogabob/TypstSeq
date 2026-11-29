@@ -3869,6 +3869,48 @@ void main() {
   );
 
   test(
+    'typing into a never-saved daily during a sync files no conflict',
+    () async {
+      final previousOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = previousOverrides);
+      final server = await _GatedWebDavServer.start();
+      addTearDown(() => server.server.close(force: true));
+      final controller = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _FakeInspector(),
+        reconcileTasks: (_) async {},
+      );
+      addTearDown(controller.dispose);
+      final storage = _MemoryStorage();
+      await controller.openVault(
+        const VaultEntry(id: 'local', name: 'Local vault', path: '/not-used'),
+        storage: storage,
+      );
+      await _waitUntil(() => controller.index != null);
+      final path = controller.note!;
+      expect(emptyDailyTemplate(path), isNotNull);
+      if (await storage.exists(path)) await storage.delete(path);
+      controller.cloud = server.config;
+
+      expect(await controller.syncNow(trigger: 'setup'), isTrue);
+      expect(controller.syncConflicts, isEmpty);
+      expect(await storage.exists(path), isFalse);
+
+      server.armGate();
+      final syncFuture = controller.syncNow(trigger: 'manual');
+      await server.gateReached.future;
+      controller.edit('${controller.source}\nFirst words.\n');
+      server.releaseGate.complete();
+      expect(await syncFuture, isTrue);
+
+      expect(controller.syncConflicts, isEmpty);
+      expect(controller.status, isNot(contains('attention')));
+      expect(await storage.readText(path), contains('First words.'));
+    },
+  );
+
+  test(
     'a genuine foreign disk change during sync still files a conflict',
     () async {
       final previousOverrides = HttpOverrides.current;

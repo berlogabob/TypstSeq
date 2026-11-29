@@ -110,8 +110,13 @@ extension _ShareFlow on _HomeScreenState {
         project,
         finalBuild: finalBuild,
       );
-      // Poll syncs only pull; a file written outside a note save waits for
-      // the next full sync unless one is queued.
+      // Written outside a note save, so mark it: unmarked, every sync takes
+      // the local-scan shortcut and the PDF never reaches the server.
+      buildVault.restoreWriteMarkers(
+        built.path,
+        stale: false,
+        pendingSync: true,
+      );
       _queueCloudSync();
       if (!mounted || vault != buildVault) return;
       await _openAttachment(built.path, asPaper: false);

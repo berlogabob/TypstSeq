@@ -724,6 +724,14 @@ Future<VaultIndex> scanVaultStorage(
             id: relative.replaceFirst(_typExtension, ''),
             title: projectFileTitle(source, stem),
             kind: projectFileKind(relative, project),
+            partOf: projectFileKind(relative, project) == 'chapter'
+                ? [
+                    '${project.root}/${project.main}'.replaceFirst(
+                      _typExtension,
+                      '',
+                    ),
+                  ]
+                : const [],
             metadataSource: 'project-file',
             contentHash: sha256.convert(bytes).toString(),
           );
