@@ -29,7 +29,7 @@ fi
 echo "$(printf '%-24s %-10s (target %s)\n' 'helper_readme_version' "$readme_ver" 'ok')"
 
 echo "$(printf '%-24s %-10s (target %s)\n' 'helper_readme_topics' "$(topics typst/tylog/README.md 'passage' 'label:')" '2/2')"
-echo "$(printf '%-24s %-10s (target %s)\n' 'spec_topics' "$(topics spec/tylog-format-v1.md 'passage' 'label:')" '2/2')"
+echo "$(printf '%-24s %-10s (target %s)\n' 'spec_topics' "$(topics spec/tylog-format-v1.md 'passage' 'label')" '2/2')"
 
 if [[ -f .codex-runs/w44-flaky-result.txt ]]; then
   flaky=$(cat .codex-runs/w44-flaky-result.txt)

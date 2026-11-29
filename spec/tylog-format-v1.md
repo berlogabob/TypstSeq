@@ -24,10 +24,11 @@ unchanged so existing Typst queries continue to work.
 | Label | Entity | Required fields | Optional fields |
 | --- | --- | --- | --- |
 | `<tylog-note>` | `note` | `id`, `title`, `kind` | `date`, `tags`, `aliases`, `project`, `properties` |
-| `<tylog-link>` | `link` | `target` | `text` |
+| `<tylog-link>` | `link` | `target` | `text`, `heading`, `label` |
 | `<tylog-tag>` | `tag` | `name` | — |
 | `<tylog-date>` | `date` | `date` | `text` |
 | `<tylog-attachment>` | `attachment` | `path`, `kind` | `title` |
+| `<tylog-passage>` | `passage` | `id`, `page`, `quote` | `prefix`, `suffix`, `comment` |
 | `<tylog-task>` | `task` | `id`, `text`, `status`, `priority` | `project`, `scheduled`, `due`, `remind`, `timezone`, `recurrence`, `dependencies`, `assignees`, `tags`, `completed`, `properties` |
 
 Task time tracking is carried in `properties` under the `clocked` key: a list
@@ -61,6 +62,13 @@ hash of the imported source; the CLI `dedupe` command treats notes sharing an
 id and `import_sha256` as identical copies). Producers must not repurpose
 these keys.
 
+A link's optional `heading` names a section of the target page and `label`
+names one passage on it by its `id`; readers that do not know them still
+resolve the page. A passage record marks a quoted span of a PDF page: `page`
+is 1-based, `quote` is the exact text, and `prefix`/`suffix` (about 32
+characters each) let readers find it again when offsets change. Paper pages
+(`kind: "paper"`, properties `citekey`, `doi`, `year`, `authors`) hold them.
+
 Task statuses are `todo`, `doing`, `done`, and `cancelled`. Priorities are
 `low`, `normal`, `high`, and `urgent`. Unknown status or priority values are
 validation errors because applications cannot safely infer their behaviour.
@@ -78,7 +86,7 @@ rewritten merely to upgrade metadata; it adopts v1 when edited through the
 managed helper.
 
 Metadata is introspected once per document with `query(metadata)`. Readers then
-filter the returned records by the six labels. If Typst is unavailable or a
+filter the returned records by the seven labels. If Typst is unavailable or a
 document does not compile, indexing records a warning and applies the safe
 source parser so broken notes do not remove backlinks from the vault index.
 
