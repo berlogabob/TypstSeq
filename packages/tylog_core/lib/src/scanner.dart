@@ -340,7 +340,7 @@ List<TypstCall> locateTypstCalls(
       i += 2;
       continue;
     }
-    if (source.startsWith('//', i)) {
+    if (source.startsWith('//', i) && !_isUrlSlash(source, i)) {
       i = source.indexOf('\n', i);
       if (i < 0) break;
       continue;
@@ -381,6 +381,8 @@ List<TypstCall> locateTypstCalls(
     while (i < source.length && _space(source.codeUnitAt(i))) {
       i++;
     }
+    // An unwanted call's arguments are walked, not skipped: `#table(...)`
+    // cells are content inside the parentheses and hold links and tasks.
     if ((!anyName && !names.contains(name)) ||
         i >= source.length ||
         source.codeUnitAt(i) != 40) {
@@ -2160,7 +2162,7 @@ int? _balancedContentEnd(String source, int open) {
   var depth = 0;
   var i = open;
   while (i < source.length) {
-    if (source.startsWith('//', i)) {
+    if (source.startsWith('//', i) && !_isUrlSlash(source, i)) {
       i = source.indexOf('\n', i);
       if (i < 0) return null;
       continue;
@@ -2180,6 +2182,10 @@ int? _balancedContentEnd(String source, int open) {
   }
   return null;
 }
+
+bool _isUrlSlash(String source, int index) =>
+    (index >= 5 && source.substring(index - 5, index) == 'http:') ||
+    (index >= 6 && source.substring(index - 6, index) == 'https:');
 
 int _skipString(String source, int start) {
   var i = start + 1;

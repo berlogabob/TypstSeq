@@ -559,7 +559,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 18: Logseq-style `key:: value` lines at the top of a page add aliases,
 ///    part_of and properties (derive-only).
 /// 20: `#cite(<key>)` labels count as citations (derive-only).
-const kVaultIndexVersion = 20;
+/// 21: a `//` in a URL or inside a skipped call's arguments no longer hides later calls (derive-only).
+const kVaultIndexVersion = 21;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.
