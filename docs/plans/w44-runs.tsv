@@ -12,3 +12,4 @@ W44.10	codex-luna	10:47	5	hybrid_search.dart,retrieval_hybrid_test.dart	0	old 2 
 W44.11	codex-luna	10:49	6	search_index.dart,search_index_test.dart	0	compile-fail->734 pass	pass	1
 W44.12t	codex-luna	10:50	2	test/search_match_label_test.dart	0	new tests (fail: no lib)	pass	1
 W44.12	ornith35b	10:51	2	lib/search_match_label.dart	0	0/7->7/7	pass	1
+W44.13	codex-luna	10:52	4	knowledge_screen.dart,knowledge_screen_test.dart	0	old 2 fail->24 pass	pass	1

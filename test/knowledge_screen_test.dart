@@ -114,6 +114,89 @@ void main() {
     }
   });
 
+  testWidgets('a row found by alias names the alias', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            search: (_, _, _) async => const [
+              PkmsSearchResult(
+                id: 'alexandre',
+                path: 'people/alexandre.typ',
+                title: 'Alexandre Pereira',
+                kind: 'person',
+                tags: [],
+                score: 0,
+                matchedIn: SearchMatch.alias,
+                matchedAlias: 'Алешандрэ',
+              ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Person · alias “Алешандрэ”'), findsOneWidget);
+  });
+
+  testWidgets('a row found in the text says how often', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            search: (_, _, _) async => const [
+              PkmsSearchResult(
+                id: 'article',
+                path: 'articles/example.typ',
+                title: 'Example article',
+                kind: 'article',
+                tags: [],
+                score: 0,
+                matchedIn: SearchMatch.text,
+                textHits: 3,
+              ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Article · text, 3 hits'), findsOneWidget);
+  });
+
+  testWidgets('a title match shows the kind alone', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KnowledgeScreen(
+            index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+            search: (_, _, _) async => const [
+              PkmsSearchResult(
+                id: 'title-match',
+                path: 'articles/title-match.typ',
+                title: 'Title match',
+                kind: 'article',
+                tags: [],
+                score: 0,
+                matchedIn: SearchMatch.title,
+              ),
+            ],
+            problems: const [],
+            onOpenNote: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Article'), findsOneWidget);
+  });
+
   // Shapes taken from the real migrated vault: 2687 broken links over 1350
   // targets, of which 98 still carry escaped brackets and ~150 are really an
   // existing tag under a different casing.

@@ -17,6 +17,7 @@ import 'widgets/snack.dart';
 import 'widgets/task_row.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/banner.dart';
+import 'search_match_label.dart';
 
 enum KnowledgeView { search, problems }
 
@@ -683,7 +684,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
           leading: Icon(iconForKind(result.kind)),
           title: Text(result.title),
           subtitle: Text(
-            labelForKind(result.kind),
+            searchMatchLabel(labelForKind(result.kind), result),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
