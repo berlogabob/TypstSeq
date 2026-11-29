@@ -1,4 +1,5 @@
 import 'models.dart';
+import 'ontology.dart' show loadOntology;
 import 'scanner.dart';
 import 'storage.dart';
 
@@ -51,9 +52,16 @@ Future<PkmsValidationReport> validatePkmsStorage(
     );
   }
 
-  // The shared vocabulary in models.dart — validation and the app's UI must
-  // agree on what counts as a known kind.
-  const standardKinds = standardNoteKinds;
+  // The shared vocabulary in models.dart plus every class the vault's
+  // ontology defines (core `paper`, domain packs' `room`/`lab`), and the kinds
+  // the app itself gives Typst project files and audio notes.
+  final knownKinds = {
+    ...standardNoteKinds,
+    ...(await loadOntology(storage)).ontology.classes.keys,
+    'chapter',
+    'typst-file',
+    'audio',
+  };
   const taskStatuses = {'todo', 'doing', 'done', 'cancelled'};
   const priorities = {'low', 'normal', 'high', 'urgent'};
 
@@ -78,7 +86,7 @@ Future<PkmsValidationReport> validatePkmsStorage(
         ),
       );
     }
-    if (!standardKinds.contains(note.kind)) {
+    if (!knownKinds.contains(note.kind)) {
       problems.add(
         PkmsProblem(
           code: 'extension-note-kind',

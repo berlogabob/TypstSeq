@@ -20,6 +20,70 @@ void main() {
   });
   tearDown(() => dir.delete(recursive: true));
 
+  test('known ontology and Typst kinds do not warn', () async {
+    for (final kind in ['paper', 'chapter', 'typst-file']) {
+      final note = NoteRef(
+        id: kind,
+        path: 'notes/$kind.typ',
+        title: kind,
+        kind: kind,
+        outgoingLinks: const [],
+      );
+      final index = VaultIndex(
+        notesByPath: {note.path: note},
+        backlinksByTarget: const {},
+      );
+
+      final report = await validatePkmsStorage(storage, index);
+      expect(report.count('extension-note-kind'), 0, reason: kind);
+    }
+  });
+
+  test('kinds from the vault ontology and audio notes do not warn', () async {
+    await storage.writeText(
+      '_system/settings/ontology/lab.ontology.json',
+      '{"schema": 1, "id": "lab", "classes": {"room": {"is_a": "place"}}}',
+    );
+    for (final kind in ['room', 'audio']) {
+      final note = NoteRef(
+        id: kind,
+        path: 'notes/$kind.typ',
+        title: kind,
+        kind: kind,
+        outgoingLinks: const [],
+      );
+      final index = VaultIndex(
+        notesByPath: {note.path: note},
+        backlinksByTarget: const {},
+      );
+      final report = await validatePkmsStorage(storage, index);
+      expect(report.count('extension-note-kind'), 0, reason: kind);
+    }
+  });
+
+  test('unknown note kind still warns', () async {
+    const note = NoteRef(
+      id: 'banana',
+      path: 'notes/banana.typ',
+      title: 'Banana',
+      kind: 'banana',
+      outgoingLinks: [],
+    );
+    final index = VaultIndex(
+      notesByPath: {note.path: note},
+      backlinksByTarget: const {},
+    );
+
+    final report = await validatePkmsStorage(storage, index);
+    expect(report.count('extension-note-kind'), 1);
+    expect(
+      report.problems
+          .singleWhere((p) => p.code == 'extension-note-kind')
+          .message,
+      'Unknown note kind is preserved: banana',
+    );
+  });
+
   test('actual attachment helper query produces validated metadata', () async {
     if (Process.runSync('which', ['typst']).exitCode != 0) {
       markTestSkipped('typst not on PATH');
