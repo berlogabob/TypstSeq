@@ -1549,6 +1549,6 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.13 (terra) Library: List/Tree row grows when the Table button appears (layout shift) [found at W50.10] (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W50.14 (later) Library kind chips count the paged DB notes (person 79, organization 31) while the index/table has 89/32: find which notes the paged list drops (pre-existing) [found at W50.10] -> measured 2026-11-30: all 89 person files have DB rows; 9 rows have stale type 'note': 2 because projectNodes' update omits `type`, 7 because rows with local revisions are never re-projected (by design). Fix = W50.16 + W50.17
 - [x] W50.16 (terra) projectNodes writes `type` when it rewrites a projection-only row (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W50.17 (terra) paged notes list takes kind from the live index (like title) and filters kind after mapping
+- [x] W50.17 (terra) paged notes list takes kind from the live index (like title) and filters kind after mapping (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W50.15 (terra) row page: an empty select cell shows 'New value…' as its value (null value collides with the New value item) [found at W50.10] (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W50.11 (claude) A24 release build + adb install -r (firstInstallTime unchanged), no extra OK (21:22: source-built release APK (libtypst_flutter.so 50 MB), adb install -r on A24, firstInstallTime 2026-10-03 14:13:29 unchanged, cold start without errors, today's page opens)
