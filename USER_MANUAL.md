@@ -83,6 +83,21 @@ Search supports saved presets: run a query, press the Save chip, and it appears 
 
 A search result opens the note scrolled to the first match, which is highlighted for about two seconds. Going back returns to Search with the same query and results. The first search after launch loads the search index (about 3 s on a phone with 10k notes); the index is released again after a minute without searches.
 
+### Tables
+
+Open a CSV attachment, or tap a table in a note, to see it full screen.
+Choose List or Grid to change the view.
+Search, filter chips and sort work on the whole table.
+Tap a row to open its page. Tap a field to copy it. Long-press a row to copy the whole row.
+Tables open read-only.
+The Edit switch turns on editing: dropdowns, tags, dates and checkboxes.
+With Edit on, add or delete rows and columns.
+Changes save when you leave the row. Undo reverts the last change.
+Saving rewrites only the rows you changed.
+If the file changed on another device, choose Reload or Save as copy.
+New table: In this note or Data table (creates a CSV file).
+Tables in articles, course packs and the thesis are read-only.
+
 ## Folding
 
 Tap a bullet that has lines under it (nested bullets or tasks) to fold them; a folded bullet shows ▸. Tap it again to unfold. Folding works in the editor and the reading view. If a search result, the caret or a selection reaches into a folded part, it unfolds, so hidden text is never edited unseen.
