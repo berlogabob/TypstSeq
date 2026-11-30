@@ -1503,7 +1503,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.22 (terra) test: add/delete rows, columns menu, conflict dialog (fails first) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W49.23 (terra) add/delete rows, column menu, conflict dialog (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W49.39 (luna) table screen shows TableData.notice (read-only reason) under the toolbar [found at W49.15 review] (gpt-6-luna, 1 min, attempt 1)
-- [ ] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash]
+- [x] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash] (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W49.CB (claude) checkpoint B: review sources + screens on macOS
 - [ ] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub)
 - [ ] W49.25 (luna) tapping a CSV attachment opens the table
