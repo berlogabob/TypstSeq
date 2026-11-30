@@ -8,3 +8,6 @@ W49.4	gpt-6.1-terra	16:44	1	packages/tylog_core/lib/src/table/column_types.dart	
 W49.4	gpt-6.1-terra	16:46	1	packages/tylog_core/lib/src/table/column_types.dart	0	pass	2
 W49.5	gpt-6-luna	16:47	1	packages/tylog_core/test/table/table_data_test.dart,packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/lib/src/table/table_settings.dart,packages/tylog_core/lib/table.dart	0	fail	1
 W49.5	gpt-6-luna	16:48	0	packages/tylog_core/test/table/table_data_test.dart,packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/lib/src/table/table_settings.dart,packages/tylog_core/lib/table.dart	0	pass	2
+W49.6	ornith35b	16:49	2	packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/lib/src/table/table_settings.dart	0	fail	1
+W49.6	ornith35b	16:51	0	packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/lib/src/table/table_settings.dart	0	fail	2
+W49.6	gpt-6-luna	16:51	0	packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/lib/src/table/table_settings.dart	0	pass	1

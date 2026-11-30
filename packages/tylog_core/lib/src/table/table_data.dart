@@ -40,7 +40,8 @@ class TableChanges {
   final List<String>? header;
   final List<List<String>>? allRows;
 
-  bool get isEmpty => throw UnimplementedError();
+  bool get isEmpty =>
+      edited.isEmpty && added.isEmpty && deleted.isEmpty && header == null;
 }
 
 enum SaveResult { saved, changedOnDisk, readOnly, failed }
@@ -53,7 +54,18 @@ abstract interface class TableSource {
   Future<void> saveSettings(TableSettings settings);
 }
 
-bool tableReadOnlyPath(String vaultPath) => throw UnimplementedError();
+bool tableReadOnlyPath(String vaultPath) =>
+    vaultPath.startsWith('articles/') ||
+    vaultPath.startsWith('projects/') ||
+    vaultPath.startsWith('screenshots/');
 
-List<String> defaultListColumns(List<TableColumn> columns) =>
-    throw UnimplementedError();
+List<String> defaultListColumns(List<TableColumn> columns) => [
+  ...columns
+      .where((column) => column.type == ColumnType.text)
+      .take(3)
+      .map((column) => column.name),
+  ...columns
+      .where((column) => column.type == ColumnType.select)
+      .take(1)
+      .map((column) => column.name),
+];
