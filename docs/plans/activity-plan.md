@@ -1534,4 +1534,15 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W49.38 (claude) graphify update; next wave: entities as a table source (graphify update done 19:27; recon: vault has 88 person / 31 organization / 19 place / 2 project / 1 website entity notes, headers carry only title/tags/aliases/date/project/properties(part_of); W50 design question sent to the user)
 
 ## Wave 50 (entities as a table source)
-- [ ] W50.0 (user) answer: what may the entity table change? Recommended: Edit fields = surgical header write, Add row = new entity note, no delete; opens from Knowledge kind group + entity page Contains [asked 2026-11-30 19:30, paused for Mac reboot]
+- [x] W50.0 (user) answer: what may the entity table change? Recommended: Edit fields = surgical header write, Add row = new entity note, no delete; opens from Knowledge kind group + entity page Contains [asked 2026-11-30 19:30, paused for Mac reboot] (no answer after 'continue to work' -> Claude's call = the recommended option; user can override)
+- [x] W50.1 (claude) core: TableColumn.readOnly, TableData.canDeleteRows / fixedColumns (1990dcc8)
+- [ ] W50.2 (luna) test: tables honour readOnly columns, canDeleteRows, fixedColumns
+- [ ] W50.3 (terra) table UI honours them (row page, column menu, grid)
+- [ ] W50.4 (terra) test + stub: EntityTableSource
+- [ ] W50.5 (terra) implement EntityTableSource (surgical replaceNoteProperty writes, conflict check per cell, Add row -> createEntity)
+- [ ] W50.6 (luna) test: 'Table' button on a selected kind chip (Library) and per kind in Contains
+- [ ] W50.7 (terra) wire buttons + openEntityTable + app callbacks (_writeEntityNote extracted from _createEntity)
+- [ ] W50.8 (luna) USER_MANUAL + CHANGELOG
+- [ ] W50.9 (claude) phase gates: analyze, full flutter test -j 4, core dart test, AUDIT_VAULT (GATE_TIMEOUT 2700)
+- [ ] W50.10 (claude) macOS release check on the real vault: person table, edit one field on a test entity, Contains table
+- [ ] W50.11 (claude) A24 release build + adb install -r (firstInstallTime unchanged), no extra OK

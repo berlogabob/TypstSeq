@@ -1,0 +1,9 @@
+id	worker	files	brief	gate	expect
+W50.2	luna	test/w50/table_capabilities_test.dart	docs/plans/w50/briefs/W50.2.md	bash tool/w50_gate.sh tf test/w50/table_capabilities_test.dart	pass
+W50.3	terra	lib/table/row_page.dart,lib/table/table_screen.dart,lib/table/table_grid.dart	docs/plans/w50/briefs/W50.3.md	bash tool/w50_gate.sh app test/w50/table_capabilities_test.dart	pass
+W50.4	terra	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	docs/plans/w50/briefs/W50.4.md	bash tool/w50_gate.sh tf test/w50/entity_table_source_test.dart	pass
+W50.5	terra	lib/table/entity_table_source.dart	docs/plans/w50/briefs/W50.5.md	bash tool/w50_gate.sh app test/w50/entity_table_source_test.dart	pass
+W50.6	luna	test/w50/entity_table_entry_test.dart,lib/widgets/work_surface.dart,lib/widgets/entity_relationships.dart	docs/plans/w50/briefs/W50.6.md	bash tool/w50_gate.sh tf test/w50/entity_table_entry_test.dart	pass
+W50.7	terra	lib/widgets/work_surface.dart,lib/widgets/entity_relationships.dart,lib/table/table_entry.dart,lib/app_mobile.dart,lib/app_mobile/magic_flow.dart	docs/plans/w50/briefs/W50.7.md	bash tool/w50_gate.sh app test/w50/entity_table_entry_test.dart test/unified_notes_test.dart	pass
+W50.8	luna	USER_MANUAL.md,CHANGELOG.md	docs/plans/w50/briefs/W50.8.md	grep -q "Entity tables" USER_MANUAL.md && grep -q "Entity tables" CHANGELOG.md	pass
+W50.9	claude	-	-	phase gates	pass
