@@ -18,7 +18,7 @@ From the 11-30 daily page: work with tabular data "like Notion": find a row, cop
 - CSV chip label shows the row count: `students_fake.csv · 300 rows`.
 
 ## Non-goals (this wave)
-Entity collections as a source (next wave), GitHub issues (after), formulas, merged cells, inline table preview inside notes, a Library "Tables" list, rendering CSV in compiled pages via Typst `csv()`, vault-wide search inside CSV contents, importing Rui's Notion export into the vault.
+Entity collections as a source (next wave), GitHub issues (after), formulas, merged cells, inline table preview inside notes, a Library "Tables" list, rendering CSV in compiled pages via Typst `csv()`, vault-wide search inside CSV contents. (Copying Rui's two Notion CSVs into the vault as test files at phase end is allowed: user, 2026-11-30.)
 
 ## Anti-goals (a failure even if it works)
 - Any write that changes bytes of rows the user did not edit (the csvzall "silent rewrite" problem).
@@ -32,7 +32,7 @@ Entity collections as a source (next wave), GitHub issues (after), formulas, mer
 - Vault syncs through Nextcloud: a file may change under an open table.
 - Note writes are surgical (only that `#table(...)` block) and must compile (tests compile with Typst, `test/w48/typst_compile.dart`).
 - Mac must not overload: one worker at a time, niced gates.
-- Rui's Notion export (`~/Documents/GitHub/Unidcom-IADE/RAW_DATA/exportsfromnotoin`) holds real people's data: used only by an opt-in local test (`RUI_EXPORT=1`), never copied into the repo or vault.
+- Rui's Notion export (`~/Documents/GitHub/Unidcom-IADE/RAW_DATA/exportsfromnotoin`) holds real people's data: used by an opt-in local test (`RUI_EXPORT_DIR`), never copied into the repo; the user allowed copies in the vault for testing (W49.36).
 
 ## Approaches considered
 1. **Own CSV codec in `tylog_core` that keeps each row's raw byte span** (chosen). Detect delimiter (`,` `;` tab), quote char, line ending, BOM. Untouched rows are written back byte-identical; edited/added rows use the file's dialect. One UI dependency: `two_dimensional_scrollables` (Flutter team) for the frozen-edge lazy grid.

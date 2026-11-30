@@ -1516,6 +1516,6 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [ ] W49.34 (ornith) CHANGELOG: table view entry
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
-- [ ] W49.36 (claude, user OK) vault: backup, copy test/fixtures/students_fake.csv to the vault assets + a test note with its chip; macOS check via /verify
+- [ ] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify
 - [ ] W49.37 (claude, user OK) release build -> A24 `adb install -r` (firstInstallTime unchanged); user tries the table
 - [ ] W49.38 (claude) graphify update; next wave: entities as a table source
