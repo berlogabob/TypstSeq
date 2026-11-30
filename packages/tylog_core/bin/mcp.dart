@@ -3,7 +3,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:tylog_core/tylog_core.dart';
-import 'package:tylog_core/values.dart' show typstString;
+import 'package:tylog_core/values.dart' show typstString, escapeMarkup;
+import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
 
 import 'tylog.dart' show generateHealthReport;
 
@@ -47,6 +48,43 @@ const _tools = [
         'text': {'type': 'string', 'minLength': 1},
       },
       'required': ['date', 'text'],
+    },
+  },
+  {
+    'name': 'save_conversation',
+    'description':
+        'Save a conversation with an agent as a TyLog note and link it from today\'s daily page.',
+    'inputSchema': {
+      'type': 'object',
+      'properties': {
+        'title': {'type': 'string'},
+        'agent': {'type': 'string'},
+        'model': {'type': 'string'},
+        'mode': {
+          'type': 'string',
+          'enum': ['dialog', 'summary'],
+        },
+        'messages': {
+          'type': 'array',
+          'items': {
+            'type': 'object',
+            'properties': {
+              'role': {
+                'type': 'string',
+                'enum': ['user', 'assistant'],
+              },
+              'text': {'type': 'string'},
+            },
+            'required': ['role', 'text'],
+          },
+        },
+        'summary': {'type': 'string'},
+        'tags': {
+          'type': 'array',
+          'items': {'type': 'string'},
+        },
+      },
+      'required': ['title', 'agent', 'mode'],
     },
   },
   {
@@ -407,6 +445,198 @@ Future<Object> _call(Directory root, Object? params) async {
       return reply(jsonEncode({'path': path, 'id': taskId}));
     } catch (error) {
       return reply('Unable to add task: $error', error: true);
+    }
+  }
+  if (name == 'save_conversation') {
+    final title = args['title'], agent = args['agent'], model = args['model'];
+    final mode = args['mode'],
+        messages = args['messages'],
+        summary = args['summary'],
+        tags = args['tags'];
+    if (title is! String ||
+        title.trim().isEmpty ||
+        RegExp(r'[\x00-\x1f\x7f]').hasMatch(title) ||
+        agent is! String ||
+        agent.trim().isEmpty ||
+        (model != null && model is! String) ||
+        (tags != null &&
+            (tags is! List || tags.any((tag) => tag is! String))) ||
+        (mode != 'dialog' && mode != 'summary')) {
+      return reply('Invalid arguments', error: true);
+    }
+    var length = 0;
+    if (mode == 'dialog') {
+      if (messages is! List || messages.isEmpty) {
+        return reply('Invalid arguments', error: true);
+      }
+      for (final message in messages) {
+        if (message is! Map ||
+            !['user', 'assistant'].contains(message['role']) ||
+            message['text'] is! String ||
+            (message['text'] as String).trim().isEmpty) {
+          return reply('Invalid arguments', error: true);
+        }
+        length += (message['text'] as String).length;
+      }
+    } else {
+      if (summary is! String || summary.trim().isEmpty) {
+        return reply('Invalid arguments', error: true);
+      }
+      length = summary.length;
+    }
+    if (length > 400000) return reply('Invalid arguments', error: true);
+    try {
+      if (await FileSystemEntity.type(
+            '${root.path}/notes',
+            followLinks: false,
+          ) !=
+          FileSystemEntityType.directory) {
+        throw const FileSystemException('Unsafe notes directory');
+      }
+      for (final part in [
+        '_system',
+        '_system/decisions',
+        '_system/decisions/mcp.jsonl',
+      ]) {
+        final type = await FileSystemEntity.type(
+          '${root.path}/$part',
+          followLinks: false,
+        );
+        if (type != FileSystemEntityType.notFound &&
+            type !=
+                (part.endsWith('.jsonl')
+                    ? FileSystemEntityType.file
+                    : FileSystemEntityType.directory)) {
+          throw const FileSystemException('Unsafe decision ledger');
+        }
+      }
+      final now = DateTime.now();
+      String two(int value) => value.toString().padLeft(2, '0');
+      final date =
+          '${now.year.toString().padLeft(4, '0')}-${two(now.month)}-${two(now.day)}';
+      final dailyPath =
+          'daily/${date.substring(0, 4)}/${date.substring(5, 7)}/$date.typ';
+      String? dailySource;
+      var missing = false;
+      for (final part in [
+        'daily',
+        'daily/${date.substring(0, 4)}',
+        'daily/${date.substring(0, 4)}/${date.substring(5, 7)}',
+        dailyPath,
+      ]) {
+        final type = await FileSystemEntity.type(
+          '${root.path}/$part',
+          followLinks: false,
+        );
+        if (type == FileSystemEntityType.notFound) {
+          missing = true;
+          break;
+        }
+        if (type !=
+            (part == dailyPath
+                ? FileSystemEntityType.file
+                : FileSystemEntityType.directory)) {
+          throw const FileSystemException('Unsafe daily path');
+        }
+      }
+      final storage = LocalVaultStorage(root);
+      if (!missing) {
+        dailySource = await storage.readText(dailyPath);
+        guardNoteWrite(dailyPath, utf8.encode(dailySource));
+        final note = scanNote(dailyPath, dailySource);
+        if (!RegExp(
+              r'^\s*#show\s*:\s*tylog\.note\.with\s*\([\s\S]*?\)',
+              multiLine: true,
+            ).hasMatch(dailySource) ||
+            note.kind != 'daily' ||
+            note.id != date ||
+            dailyDayOf(note) != date) {
+          throw const FormatException('Target is not the requested daily note');
+        }
+      }
+      // shortcut: no daily creation in the CLI, add it when chats are saved before the app opens the day
+      final base = safeNoteFileName(title);
+      var number = 1;
+      var path = 'notes/$base.typ';
+      while (await FileSystemEntity.type(
+            '${root.path}/$path',
+            followLinks: false,
+          ) !=
+          FileSystemEntityType.notFound) {
+        number++;
+        path = 'notes/$base $number.typ';
+      }
+      final stampTime = now.add(Duration(seconds: number - 1));
+      final stamp =
+          '${stampTime.year.toString().padLeft(4, '0')}${two(stampTime.month)}${two(stampTime.day)}-${two(stampTime.hour)}${two(stampTime.minute)}${two(stampTime.second)}';
+      final slug = title
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+          .replaceAll(RegExp(r'^-+|-+$'), '');
+      final id = slug.isEmpty ? stamp : '$stamp-$slug';
+      final header = serializeNoteHeader(
+        NoteMetadataDraft(
+          id: id,
+          title: title,
+          date: date,
+          tags: {
+            'chat',
+            ...?((tags as List?)?.map((tag) => normalizeTag(tag as String))),
+          }.where((tag) => tag.isNotEmpty).toList(),
+          properties: {'agent': agent, 'model': ?model, 'saved_as': mode},
+        ),
+      );
+      final body = mode == 'summary'
+          ? markdownToTypst(summary as String, headingOffset: 1)
+          : (messages as List)
+                .map(
+                  (message) =>
+                      '== ${message['role'] == 'user' ? 'You' : escapeMarkup(agent)}\n\n${markdownToTypst(message['text'] as String, headingOffset: 2)}',
+                )
+                .join('\n\n');
+      final source =
+          '#import "/_system/tylog.typ" as tylog\n\n$header\n\n$body';
+      guardNoteWrite(path, utf8.encode(source));
+      // Exclusive creation avoids replacing a file created after the collision check.
+      final file = File('${root.path}/$path');
+      await file.create(exclusive: true);
+      await file.writeAsString(source);
+      if (dailySource != null) {
+        await storage.writeText(
+          dailyPath,
+          appendAboveAutoBlock(
+            dailySource.replaceAll(
+              '#import "/tylog.typ" as tylog',
+              '#import "/_system/tylog.typ" as tylog',
+            ),
+            '- ${two(now.hour)}:${two(now.minute)} #tylog.ref-note(${typstString(id)})[${escapeMarkup(title)}]',
+          ),
+        );
+      }
+      await storage.appendBytes(
+        '_system/decisions/mcp.jsonl',
+        utf8.encode(
+          encodeDecisions([
+            Decision(
+              at: now.toUtc().toIso8601String(),
+              device: 'mcp',
+              item: id,
+              source: 'mcp',
+              action: 'saved-conversation',
+              target: path,
+            ),
+          ]),
+        ),
+      );
+      return reply(
+        jsonEncode({
+          'path': path,
+          'id': id,
+          'daily': dailySource == null ? null : dailyPath,
+        }),
+      );
+    } catch (error) {
+      return reply('Unable to save conversation: $error', error: true);
     }
   }
   if (name == 'daily_append') {

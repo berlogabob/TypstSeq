@@ -1559,7 +1559,7 @@ User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Her
 - [x] W51.1 (terra) test first: markdownToTypst (test/markdown_typst_test.dart + stub) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W51.2 (terra) implement markdownToTypst (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W51.3 (terra) test first: MCP tool save_conversation (dialog / summary, daily link, no overwrite) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W51.4 (terra) implement save_conversation in bin/mcp.dart
+- [x] W51.4 (terra) implement save_conversation in bin/mcp.dart (gpt-6.1-terra, 1 min, attempt 2)
 - [ ] W51.5 (claude) review; install the new `tylog` CLI on the Mac (make install-indexer)
 - [ ] W51.6 (claude) connect `tylog mcp ~/Nextcloud/TyLogVault` to Hermes + a short Hermes skill ("save this chat" / "save a summary")
 - [ ] W51.7 (claude) test with Hermes (OpenAI): one dialog + one summary into the real vault, open in the app, then remove the test notes and daily lines (backup first)
