@@ -1465,7 +1465,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.29 (Ornith) USER_MANUAL: lists, `#` tags, Windows skipped names (ornith+luna text was fine; BLOCKED by the metrics script: `grep -qiF "- bullet"` parsed the pattern as an option; Claude: `--`, and the nesting sentence now says sub-bullet per the 15:10 decision)
 - [x] W48.30 (Ornith) CHANGELOG unreleased entry (ornith35b, 0 min, attempt 1)
 - [x] W48.CC (Claude) checkpoint C: review group C commits (15:15: read W48.19/21/25 code (rest reviewed at each fix-up); real app's wikiLink query returns up to 8 tags as concepts, so `#` works outside tests; CHANGELOG nesting line corrected. Group C: luna right first try 9/13 fix tasks; all 6 BLOCKs were test or tooling bugs)
-- [ ] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip
+- [x] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip (15:35: analyze clean; flutter 2472 pass; core 779 pass; AUDIT_VAULT identity 0/11543; edit-safety 111/51724 reverts = identical to pre-W48 1af97a21 baseline, 6 same patterns, pre-existing)
 - [ ] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0
 - [ ] W48.33 (Claude) (user OK) release build, A24 install -r, user retries 11-25 lists + 11-30 picture; Windows sync clean
 - [ ] W48.34 (Claude) graphify update; pick the first feature (N1 tables / N2 agent chats / N3 showcase vault)
