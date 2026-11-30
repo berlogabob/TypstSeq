@@ -1553,5 +1553,15 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.15 (terra) row page: an empty select cell shows 'New value…' as its value (null value collides with the New value item) [found at W50.10] (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W50.11 (claude) A24 release build + adb install -r (firstInstallTime unchanged), no extra OK (21:22: source-built release APK (libtypst_flutter.so 50 MB), adb install -r on A24, firstInstallTime 2026-10-03 14:13:29 unchanged, cold start without errors, today's page opens)
 
-## N2 (agent chats as notes)
-- [ ] N2.0 (user) design question sent 2026-11-30: chats only via Hermes, or also directly in Unsloth Studio's chat page? Proposal: `save_conversation` tool in `tylog mcp` (note in dialog or summary mode + daily link) + Hermes MCP registration + Hermes skill
+## Wave 51: N2 agent chats as notes
+User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Hermes, Unsloth Studio, Ornith) as a formatted note, as the dialog or as a summary only, linked from the daily page. Decisions: Mac first, Windows later; test with Hermes on the OpenAI subscription and with Unsloth Studio running Ornith 9b. Unsloth Studio 2026.11.3 chat accepts local stdio MCP servers; Hermes (MCP SDK 2.0.0) and Studio (2.3.0) still accept the 2025-03-26 handshake that `tylog mcp` speaks. MCP 2026-07-28 upgrade = later.
+- [x] N2.0 (user) design questions answered 2026-11-30 (Hermes + Unsloth Studio on the Mac; Windows later)
+- [ ] W51.1 (terra) test first: markdownToTypst (test/markdown_typst_test.dart + stub)
+- [ ] W51.2 (terra) implement markdownToTypst
+- [ ] W51.3 (terra) test first: MCP tool save_conversation (dialog / summary, daily link, no overwrite)
+- [ ] W51.4 (terra) implement save_conversation in bin/mcp.dart
+- [ ] W51.5 (claude) review; install the new `tylog` CLI on the Mac (make install-indexer)
+- [ ] W51.6 (claude) connect `tylog mcp ~/Nextcloud/TyLogVault` to Hermes + a short Hermes skill ("save this chat" / "save a summary")
+- [ ] W51.7 (claude) test with Hermes (OpenAI): one dialog + one summary into the real vault, open in the app, then remove the test notes and daily lines (backup first)
+- [ ] W51.8 (claude+user) add the tool to Unsloth Studio (custom MCP, local command) and test with Ornith 9b
+- [ ] W51.9 (later) Windows: tylog CLI for Windows + PC vault copy; MCP 2026-07-28 support
