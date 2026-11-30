@@ -17,3 +17,5 @@ W48.9	luna	13:54	0	test/w48/image_mixed_line_test.dart	0	pass	2
 W48.10	luna	13:54	0	lib/rich_editor/editing_controller.dart,lib/rich_editor/editor_widgets.dart	0	fail	1
 W48.10	luna	13:55	0	lib/rich_editor/editing_controller.dart,lib/rich_editor/editor_widgets.dart	0	fail	2
 W48.10	claude	14:25	12	lib/rich_editor/editing_controller.dart,lib/rich_editor/editor_widgets.dart,test/w48/image_mixed_line_test.dart	0	pass	3
+W48.11	luna	13:59	0	test/w48/typst_compile.dart,test/w48/list_enter_test.dart	0	fail	1
+W48.11	luna	14:00	0	test/w48/typst_compile.dart,test/w48/list_enter_test.dart	0	pass	2
