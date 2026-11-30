@@ -43,6 +43,15 @@ void main() {
     ]);
   });
 
+  test('display cells skip zero-width spacers before list markers', () {
+    const source = '#table(columns: 2,\n'
+        '  table.header([A], [B]),\n'
+        '  [#h(0pt)+ s], [#h(0pt)1. Intro],\n'
+        ')';
+    final cells = typstTableDisplayCells(source)!;
+    expect(cells[1].map((cell) => cell.$1), ['+ s', '1. Intro']);
+  });
+
   test('display cells preserve underscores inside words', () {
     const source =
         '#table(columns: 3, table.header([A], [B], [C]), '

@@ -872,6 +872,11 @@ List<List<(String, bool)>>? typstTableDisplayCells(String source) {
       }
       if (value[pos] == '#') {
         final rest = value.substring(pos);
+        final spacer = RegExp(r'^#h\([^()\[\]]*\)').firstMatch(rest);
+        if (spacer != null) {
+          pos += spacer.end;
+          continue;
+        }
         final match = RegExp(
           r'^#(?:strong|emph|underline)\[|^#link\("(?:\\.|[^"\\])*"\)\[',
         ).firstMatch(rest);
