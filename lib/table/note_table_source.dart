@@ -22,9 +22,10 @@ class NoteTableSource implements TableSource {
   @override
   Future<TableData> load() async {
     final source = controller.protectedSource(blockId);
-    final cells = typstTableCells(source);
+    final editableCells = typstTableCells(source);
+    final cells = editableCells ?? typstTableDisplayCells(source);
     _loadedSource = source;
-    _readOnly = cells == null || tableReadOnlyPath(notePath);
+    _readOnly = editableCells == null || tableReadOnlyPath(notePath);
     _header = cells?.first.map((cell) => cell.$1).toList();
     _rows =
         cells
@@ -42,6 +43,8 @@ class NoteTableSource implements TableSource {
       readOnly: _readOnly,
       notice: cells == null
           ? 'This table has formatting: edit its source'
+          : editableCells == null
+          ? 'Shown read-only: this table uses Typst formatting. Edit its source to change it.'
           : null,
     );
   }

@@ -826,7 +826,128 @@ List<List<(String, bool)>>? typstTableCells(String source) {
   ];
 }
 
-List<List<(String, bool)>>? typstTableDisplayCells(String source) => throw UnimplementedError();
+List<List<(String, bool)>>? typstTableDisplayCells(String source) {
+  final plain = typstTableCells(source);
+  if (plain != null) return plain;
+  final text = source.trim();
+  if (!text.startsWith('#table(') || !text.endsWith(')')) return null;
+  final body = text.substring(7, text.length - 1);
+  final columns = RegExp(r'^\s*columns:\s*(\d+)\s*,').firstMatch(body);
+  if (columns == null) return null;
+  final count = int.tryParse(columns[1]!);
+  if (count == null || count < 1) return null;
+
+  var i = columns.end;
+  void skipSeparators() {
+    while (i < body.length && (body[i] == ',' || body[i].trim().isEmpty)) {
+      i++;
+    }
+  }
+
+  String? readCell() {
+    if (i >= body.length || body[i] != '[') return null;
+    final start = ++i;
+    var depth = 1;
+    while (i < body.length && depth > 0) {
+      if (body[i] == r'\') {
+        i += 2;
+        continue;
+      }
+      if (body[i] == '[') depth++;
+      if (body[i] == ']') depth--;
+      i++;
+    }
+    if (depth != 0) return null;
+    return body.substring(start, i - 1).trim();
+  }
+
+  String? displayText(String value) {
+    final result = StringBuffer();
+    var pos = 0;
+    while (pos < value.length) {
+      if (value[pos] == r'\' && pos + 1 < value.length) {
+        result.write(value.substring(pos, pos + 2));
+        pos += 2;
+        continue;
+      }
+      if (value[pos] == '#') {
+        final rest = value.substring(pos);
+        final match = RegExp(
+          r'^#(?:strong|emph|underline)\[|^#link\("(?:\\.|[^"\\])*"\)\[',
+        ).firstMatch(rest);
+        if (match == null) return null;
+        final start = pos + match.end;
+        var end = start;
+        var depth = 1;
+        while (end < value.length && depth > 0) {
+          if (value[end] == r'\') {
+            end += 2;
+            continue;
+          }
+          if (value[end] == '[') depth++;
+          if (value[end] == ']') depth--;
+          end++;
+        }
+        if (depth != 0) return null;
+        final inner = displayText(value.substring(start, end - 1));
+        if (inner == null) return null;
+        result.write(inner);
+        pos = end;
+        continue;
+      }
+      if (value[pos] == '[' || value[pos] == ']' || value[pos] == r'$') {
+        return null;
+      }
+      result.write(value[pos++]);
+    }
+    return result.toString().replaceAllMapped(
+      RegExp(r'(?<!\\)([*_])(.+?)(?<!\\)\1', dotAll: true),
+      (match) => match[2]!,
+    );
+  }
+
+  final rows = <List<(String, bool)>>[];
+  final cells = <(String, bool)>[];
+  skipSeparators();
+  if (body.startsWith('table.header(', i)) {
+    i += 'table.header('.length;
+    final header = <(String, bool)>[];
+    skipSeparators();
+    while (i < body.length && body[i] != ')') {
+      final raw = readCell();
+      if (raw == null) return null;
+      final value = displayText(raw);
+      if (value == null) return null;
+      header.add((unescapeMarkup(value), true));
+      skipSeparators();
+    }
+    if (i >= body.length || header.isEmpty || header.length > count) {
+      return null;
+    }
+    i++;
+    while (header.length < count) {
+      header.add(('', true));
+    }
+    rows.add(header);
+  }
+  skipSeparators();
+  while (i < body.length) {
+    final raw = readCell();
+    if (raw == null) return null;
+    final value = displayText(raw);
+    if (value == null) return null;
+    cells.add((unescapeMarkup(value), false));
+    skipSeparators();
+  }
+  if (rows.isEmpty && cells.isEmpty) return null;
+  for (var r = 0; r < cells.length; r += count) {
+    rows.add([
+      for (var c = 0; c < count; c++)
+        r + c < cells.length ? cells[r + c] : ('', false),
+    ]);
+  }
+  return rows;
+}
 
 String typstTableFromRows(List<String> header, List<List<String>> rows) {
   String row(List<String> values, {bool bold = false}) => [
