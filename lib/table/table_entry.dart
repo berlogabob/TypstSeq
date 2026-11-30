@@ -1,18 +1,53 @@
-import 'package:flutter/widgets.dart';
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
+import 'package:tylog_core/table.dart';
+
+import 'csv_table_source.dart';
+import 'table_screen.dart';
+
+final _rowCounts = <(Object, String, int), int?>{};
 
 String csvChipLabel(String fileName, int? rows) {
-  throw UnimplementedError();
+  return rows == null
+      ? fileName
+      : '$fileName · $rows ${rows == 1 ? 'row' : 'rows'}';
 }
 
-Future<int?> csvRowCount(VaultStorage storage, String path) {
-  throw UnimplementedError();
+Future<int?> csvRowCount(VaultStorage storage, String path) async {
+  try {
+    final size = (await storage.stat(path))?.size;
+    if (size != null) {
+      final key = (storage.syncIdentity, path, size);
+      if (_rowCounts.containsKey(key)) return _rowCounts[key];
+      final count = CsvDocument.parse(
+        utf8.decode(await storage.readBytes(path)),
+      ).rows.length;
+      return _rowCounts[key] = count;
+    }
+    final bytes = await storage.readBytes(path);
+    final key = (storage.syncIdentity, path, bytes.length);
+    if (_rowCounts.containsKey(key)) return _rowCounts[key];
+    return _rowCounts[key] = CsvDocument.parse(
+      utf8.decode(bytes),
+    ).rows.length;
+  } catch (_) {
+    return null;
+  }
 }
 
 Future<bool> openTableForAttachment(
   BuildContext context,
   VaultStorage storage,
   String path,
-) {
-  throw UnimplementedError();
+) async {
+  if (!path.toLowerCase().endsWith('.csv')) return false;
+  Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) =>
+          TableScreen(source: CsvTableSource(storage: storage, path: path)),
+    ),
+  );
+  return true;
 }

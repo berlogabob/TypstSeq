@@ -382,6 +382,10 @@ extension _SettingsFlow on _HomeScreenState {
     if (v == null || !isSafeVaultPath(path)) return;
     try {
       await _attachTasks[path];
+      if (path.toLowerCase().endsWith('.csv') &&
+          await openTableForAttachment(context, v.storage, path)) {
+        return;
+      }
       if (path.toLowerCase().endsWith('.pdf')) {
         final entry = workspace.entry;
         final bytes = await v.storage.readBytes(path);
