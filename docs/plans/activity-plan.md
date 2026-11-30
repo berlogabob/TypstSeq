@@ -1501,7 +1501,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.20 (terra) test: edit mode with typed controls + save on leave + undo (fails first) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W49.21 (terra) edit mode: typed controls, save on leaving the row, undo (terra code right; BLOCKED by its W49.20 test: find.byType(Scrollable) matched the text fields' own Scrollables, and the date test tapped a '2007' text the picker does not show (now uses the picker's typed input). Claude also fixed a real bug the fake source hid: CsvTableSource passed the codec's unmodifiable rows, so the first saved edit on a real CSV threw UnsupportedError; fail-first test added)
 - [x] W49.22 (terra) test: add/delete rows, columns menu, conflict dialog (fails first) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W49.23 (terra) add/delete rows, column menu, conflict dialog
+- [x] W49.23 (terra) add/delete rows, column menu, conflict dialog (gpt-6.1-terra, 1 min, attempt 2)
 - [ ] W49.39 (luna) table screen shows TableData.notice (read-only reason) under the toolbar [found at W49.15 review]
 - [ ] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash]
 - [ ] W49.CB (claude) checkpoint B: review sources + screens on macOS

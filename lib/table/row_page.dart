@@ -11,6 +11,7 @@ class TableRowPage extends StatefulWidget {
     this.listColumns,
     this.editing = false,
     this.onSave,
+    this.isNew = false,
   });
 
   final TableData data;
@@ -18,6 +19,7 @@ class TableRowPage extends StatefulWidget {
   final int position;
   final List<String>? listColumns;
   final bool editing;
+  final bool isNew;
   final Future<SaveResult> Function(TableChanges changes)? onSave;
 
   @override
@@ -27,10 +29,13 @@ class TableRowPage extends StatefulWidget {
 class _TableRowPageState extends State<TableRowPage> {
   late int _position = widget.position;
   late List<String> _original = List.of(
-    widget.data.rows[widget.order[_position]],
+    widget.isNew
+        ? List.filled(widget.data.columns.length, '')
+        : widget.data.rows[widget.order[_position]],
   );
   late List<String> _draft = List.of(_original);
   bool _saving = false;
+  bool _sourceChanged = false;
 
   String _value(int index) => index < _draft.length ? _draft[index] : '';
 
@@ -55,7 +60,9 @@ class _TableRowPageState extends State<TableRowPage> {
     SaveResult result;
     try {
       result = await widget.onSave!(
-        TableChanges(edited: {widget.order[_position]: List.of(_draft)}),
+        widget.isNew
+            ? TableChanges(added: [List.of(_draft)])
+            : TableChanges(edited: {widget.order[_position]: List.of(_draft)}),
       );
     } catch (_) {
       result = SaveResult.failed;
@@ -63,6 +70,10 @@ class _TableRowPageState extends State<TableRowPage> {
       _saving = false;
     }
     if (!mounted) return false;
+    if (result == SaveResult.readOnly) {
+      _sourceChanged = true;
+      return true;
+    }
     if (result != SaveResult.saved) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -81,6 +92,10 @@ class _TableRowPageState extends State<TableRowPage> {
 
   Future<void> _move(int offset) async {
     if (!await _save() || !mounted) return;
+    if (_sourceChanged) {
+      Navigator.of(context).pop();
+      return;
+    }
     setState(() {
       _position += offset;
       _original = List.of(widget.data.rows[widget.order[_position]]);
@@ -226,7 +241,7 @@ class _TableRowPageState extends State<TableRowPage> {
       case ColumnType.email:
       case ColumnType.url:
         return TextFormField(
-          key: ValueKey('${widget.order[_position]}-$i'),
+          key: ValueKey('${widget.isNew ? -1 : widget.order[_position]}-$i'),
           initialValue: value,
           maxLines: column.type == ColumnType.text ? null : 1,
           keyboardType: switch (column.type) {
@@ -268,24 +283,68 @@ class _TableRowPageState extends State<TableRowPage> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            Semantics(
-              key: const Key('row-prev'),
-              container: true,
-              enabled: _position > 0,
-              child: IconButton(
-                tooltip: 'Previous',
-                icon: const Icon(Icons.chevron_left),
-                onPressed: _position == 0 ? null : () => _move(-1),
+            if (widget.editing && !widget.isNew)
+              IconButton(
+                key: const Key('row-delete'),
+                tooltip: 'Delete row',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () async {
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Delete this row?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true || !context.mounted) return;
+                  SaveResult result;
+                  try {
+                    result = await widget.onSave!(
+                      TableChanges(deleted: {widget.order[_position]}),
+                    );
+                  } catch (_) {
+                    result = SaveResult.failed;
+                  }
+                  if (!context.mounted) return;
+                  if (result == SaveResult.saved ||
+                      result == SaveResult.readOnly) {
+                    Navigator.pop(context);
+                  } else if (result != SaveResult.changedOnDisk) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Could not delete row.')),
+                    );
+                  }
+                },
               ),
-            ),
-            IconButton(
-              key: const Key('row-next'),
-              tooltip: 'Next',
-              icon: const Icon(Icons.chevron_right),
-              onPressed: _position == widget.order.length - 1
-                  ? null
-                  : () => _move(1),
-            ),
+            if (!widget.isNew)
+              Semantics(
+                key: const Key('row-prev'),
+                container: true,
+                enabled: _position > 0,
+                child: IconButton(
+                  tooltip: 'Previous',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: _position == 0 ? null : () => _move(-1),
+                ),
+              ),
+            if (!widget.isNew)
+              IconButton(
+                key: const Key('row-next'),
+                tooltip: 'Next',
+                icon: const Icon(Icons.chevron_right),
+                onPressed: _position == widget.order.length - 1
+                    ? null
+                    : () => _move(1),
+              ),
           ],
         ),
         body: ListView(
