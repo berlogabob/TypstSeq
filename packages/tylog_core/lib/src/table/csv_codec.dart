@@ -15,7 +15,13 @@ class _CsvRecord {
 }
 
 class CsvDocument {
-  CsvDocument._(this._text, this._dialect, this._header, this._headerEnd, this._records);
+  CsvDocument._(
+    this._text,
+    this._dialect,
+    this._header,
+    this._headerEnd,
+    this._records,
+  );
 
   factory CsvDocument.parse(String text) {
     final bom = text.startsWith('\uFEFF');
@@ -66,8 +72,17 @@ class CsvDocument {
   String get text => _text;
   CsvDialect get dialect => _dialect;
   List<String> get header => List.unmodifiable(_header);
-  List<List<String>> get rows =>
-      List.unmodifiable(_records.map((record) => List<String>.unmodifiable(record.cells)));
+
+  /// Data rows, each padded with '' to the header length (a blank or short
+  /// line must not make callers index past the end).
+  List<List<String>> get rows => List.unmodifiable(
+    _records.map(
+      (record) => List<String>.unmodifiable([
+        ...record.cells,
+        for (var i = record.cells.length; i < _header.length; i++) '',
+      ]),
+    ),
+  );
 
   String toText({
     Map<int, List<String>> edits = const {},
@@ -84,15 +99,24 @@ class CsvDocument {
       if (replacement == null) {
         out.write(_text.substring(record.start, record.end));
       } else {
-        out.write(encodeCsvRow(replacement, _dialect));
-        if (_text.substring(record.end - _dialect.eol.length, record.end) == _dialect.eol) {
-          out.write(_dialect.eol);
-        }
+        // Keep this row's own line ending (files can mix \r\n and \n).
+        final raw = _text.substring(record.start, record.end);
+        out
+          ..write(encodeCsvRow(replacement, _dialect))
+          ..write(
+            raw.endsWith('\r\n')
+                ? '\r\n'
+                : raw.endsWith('\n') || raw.endsWith('\r')
+                ? raw[raw.length - 1]
+                : '',
+          );
       }
     }
     for (final row in added) {
       final current = out.toString();
-      if (current.isNotEmpty && !current.endsWith('\n') && !current.endsWith('\r')) {
+      if (current.isNotEmpty &&
+          !current.endsWith('\n') &&
+          !current.endsWith('\r')) {
         out.write(_dialect.eol);
       }
       out
@@ -106,7 +130,11 @@ class CsvDocument {
     List<String> header,
     List<List<String>> rows,
     CsvDialect dialect,
-  ) => [header, ...rows].map((row) => encodeCsvRow(row, dialect)).join(dialect.eol) +
+  ) =>
+      [
+        header,
+        ...rows,
+      ].map((row) => encodeCsvRow(row, dialect)).join(dialect.eol) +
       dialect.eol;
 }
 
@@ -159,19 +187,23 @@ List<_CsvRecord> _parseRecords(String source, String delimiter) {
     } else if (char == '"' && field.isEmpty && !afterQuote) {
       quoted = true;
     } else {
-      if (afterQuote) throw const FormatException('Unexpected character after quoted CSV field');
+      // Lenient like spreadsheet apps: text after a closing quote is kept.
       field.write(char);
     }
     i++;
   }
   if (quoted) throw const FormatException('Unclosed quoted CSV field');
-  if (rowStart < source.length || cells.isNotEmpty || field.isNotEmpty || afterQuote) {
+  if (rowStart < source.length ||
+      cells.isNotEmpty ||
+      field.isNotEmpty ||
+      afterQuote) {
     finishRecord(source.length);
   }
   return records;
 }
 
-String encodeCsvRow(List<String> cells, CsvDialect dialect) => cells.map((cell) {
+String encodeCsvRow(List<String> cells, CsvDialect dialect) => cells
+    .map((cell) {
       if (cell.contains(dialect.delimiter) ||
           cell.contains('"') ||
           cell.contains('\r') ||
@@ -179,4 +211,5 @@ String encodeCsvRow(List<String> cells, CsvDialect dialect) => cells.map((cell) 
         return '"${cell.replaceAll('"', '""')}"';
       }
       return cell;
-    }).join(dialect.delimiter);
+    })
+    .join(dialect.delimiter);

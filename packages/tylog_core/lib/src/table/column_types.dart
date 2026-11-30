@@ -50,7 +50,8 @@ ColumnType detectColumnType(List<String> values) {
   if (nonEmpty.every((v) => parseTableDate(v) != null)) return ColumnType.date;
   if (nonEmpty.every(_number.hasMatch)) {
     if (nonEmpty.any((v) => v.contains('.'))) return ColumnType.number;
-    final unique = nonEmpty.map(int.parse).toSet().length;
+    // Compare as text: IDs can exceed 64-bit ints.
+    final unique = nonEmpty.toSet().length;
     if (unique == nonEmpty.length) return ColumnType.text;
     return unique <= 12 ? ColumnType.select : ColumnType.number;
   }

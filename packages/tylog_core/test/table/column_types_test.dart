@@ -4,7 +4,9 @@ import 'package:test/test.dart';
 import 'package:tylog_core/table.dart';
 
 void main() {
-  final original = File('../../test/fixtures/students_fake.csv').readAsStringSync();
+  final original = File(
+    '../../test/fixtures/students_fake.csv',
+  ).readAsStringSync();
 
   test('detects the student fixture column types', () {
     final document = CsvDocument.parse(original);
@@ -74,5 +76,15 @@ void main() {
     expect(splitMultiSelect('a, b'), ['a', 'b']);
     expect(splitMultiSelect(''), isEmpty);
     expect(joinMultiSelect(['a', 'b']), 'a, b');
+  });
+
+  test('very long integer IDs stay text and do not throw', () {
+    expect(
+      detectColumnType([
+        '1234567890123456789012345',
+        '9234567890123456789012345',
+      ]),
+      ColumnType.text,
+    );
   });
 }
