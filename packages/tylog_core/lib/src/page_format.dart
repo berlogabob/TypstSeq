@@ -79,6 +79,7 @@ const _messages = {
   'markdown-heading': 'A Markdown heading; Typst headings start with =',
   'star-bullet': 'A * bullet starts bold text in Typst; make it a - bullet',
   'plus-bullet': 'Imported + bullets show as a numbered list',
+  'escaped-bullet': 'Escaped dash shows as text, not a bullet',
   'markdown-inline': 'Markdown link, bold, break or [[link]] shows as raw text',
   'glued-link': 'A link runs into the next item and breaks the page',
   'dangling-link': 'A link to a missing page; a page with that name exists',
@@ -117,6 +118,23 @@ List<PageFormatFinding> pageFormatFindings(
     if (table != null) {
       add('markdown-table', i, table, _tableFix(raw, masked, i, table));
       i = table;
+      continue;
+    }
+    // The mask blanks escapes, so match the raw line; text left after the dash
+    // in the masked line means it is not inside code.
+    final escapedBullet = RegExp(r'^(\s*)\\- ').firstMatch(raw[i]);
+    if (escapedBullet != null &&
+        m.substring(escapedBullet.end).trim().isNotEmpty) {
+      add(
+        'escaped-bullet',
+        i,
+        i + 1,
+        raw[i].replaceFirstMapped(
+          RegExp(r'^(\s*)\\- '),
+          (match) => '${match[1]}- ',
+        ),
+      );
+      i++;
       continue;
     }
     if (imported && _plusBullet.hasMatch(m)) {

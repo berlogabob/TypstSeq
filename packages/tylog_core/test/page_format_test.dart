@@ -131,9 +131,11 @@ see [docs](https://example.org/a) and **this**<br>next
 a \- b''');
     final findings = pageFormatFindings(source);
     expect(findings.where((f) => f.code == 'escaped-bullet'), hasLength(2));
-    expect(_only(findings, 'escaped-bullet').fix, '- x');
+    expect(findings.firstWhere((f) => f.code == 'escaped-bullet').fix, '- x');
     expect(
-      findings.singleWhere((f) => f.code == 'escaped-bullet' && f.fix == '  - y').fix,
+      findings
+          .singleWhere((f) => f.code == 'escaped-bullet' && f.fix == '  - y')
+          .fix,
       '  - y',
     );
   });

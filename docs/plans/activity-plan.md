@@ -1461,7 +1461,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.25 (luna) `AutocompleteTriggerKind.tag` + detection (luna, 1 min, attempt 1)
 - [x] W48.26 (luna) `#` popup shows tags, inserts `#tylog.tag`, Escape/space keeps text (luna code right 1st try; BLOCKED on its test replacing the whole text with `#zz ` and expecting the chip to survive; Claude: append like a keyboard; 205 pass. Note: `#newword` with no existing tag shows no popup and stays text, no create-tag item)
 - [x] W48.27 (luna) test: `escaped-bullet` page-format rule (fails first) (luna, 0 min, attempt 1)
-- [ ] W48.28 (luna) `escaped-bullet` rule in page_format.dart
+- [x] W48.28 (luna) `escaped-bullet` rule in page_format.dart (luna BLOCKED: matched the masked line, but `_maskCode` blanks escapes, so it never fired; its test also called `_only` on 2 findings; Claude: match raw, require masked text after the dash (skips code); 779 core pass)
 - [ ] W48.29 (Ornith) USER_MANUAL: lists, `#` tags, Windows skipped names
 - [ ] W48.30 (Ornith) CHANGELOG unreleased entry
 - [ ] W48.CC (Claude) checkpoint C: review group C commits
