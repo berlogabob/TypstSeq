@@ -1,0 +1,139 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/table/csv_table_source.dart';
+import 'package:tylog_core/src/storage.dart';
+import 'package:tylog_core/table.dart';
+
+void main() {
+  late Directory root;
+  late LocalVaultStorage storage;
+
+  Future<void> copyFixture() async {
+    final source = File('test/fixtures/students_fake.csv');
+    await source.copy('${root.path}/assets/students_fake.csv');
+  }
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('csv-table-source-');
+    storage = LocalVaultStorage(root);
+    await Directory('${root.path}/assets').create();
+    await copyFixture();
+  });
+
+  tearDown(() async {
+    if (await root.exists()) await root.delete(recursive: true);
+  });
+
+  test('loads table shape and inferred column choices', () async {
+    final data = await CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    ).load();
+
+    expect(data.title, 'students_fake');
+    expect(data.rows, hasLength(300));
+    expect(data.columns, hasLength(15));
+    final course = data.columns.singleWhere((column) => column.name == 'Course');
+    expect(course.type, ColumnType.select);
+    expect(course.options, hasLength(6));
+  });
+
+  test('saves an edited row and preserves all other rows', () async {
+    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final before = await source.load();
+    final edited = [...before.rows[5]];
+    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+
+    expect(
+      await source.save(TableChanges(edited: {5: edited})),
+      SaveResult.saved,
+    );
+    final after = await source.load();
+    expect(after.rows.take(5), before.rows.take(5));
+    expect(after.rows.skip(6), before.rows.skip(6));
+    expect(after.rows[5], edited);
+  });
+
+  test('reports changedOnDisk and preserves external changes', () async {
+    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final before = await source.load();
+    final outside = [...before.rows[20]]..[0] = 'External edit';
+    final diskRows = [...before.rows]..[20] = outside;
+    final diskCsv = CsvDocument.encode(
+      before.columns.map((column) => column.name).toList(),
+      diskRows,
+      const CsvDialect(),
+    );
+    await storage.writeText('assets/students_fake.csv', diskCsv);
+    final edited = [...before.rows[5]];
+    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+
+    expect(
+      await source.save(TableChanges(edited: {5: edited})),
+      SaveResult.changedOnDisk,
+    );
+    final after = await CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    ).load();
+    expect(after.rows, diskRows);
+  });
+
+  test('saveCopy creates a conflict copy with edit and leaves original alone', () async {
+    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final before = await source.load();
+    final original = await storage.readBytes('assets/students_fake.csv');
+    final edited = [...before.rows[5]];
+    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+
+    final copyPath = await source.saveCopy(TableChanges(edited: {5: edited}));
+
+    expect(copyPath, 'assets/students_fake (conflict).csv');
+    expect(await storage.exists(copyPath!), isTrue);
+    expect(await storage.readBytes('assets/students_fake.csv'), original);
+    final copy = await CsvTableSource(storage: storage, path: copyPath).load();
+    expect(copy.rows[5], edited);
+  });
+
+  test('persists settings in the table sidecar', () async {
+    final settings = TableSettings(types: {'Course': ColumnType.text});
+    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+
+    await source.saveSettings(settings);
+
+    expect(await storage.exists('assets/students_fake.csv.table.json'), isTrue);
+    final reloaded = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    await reloaded.load();
+    expect(reloaded.settings.types['Course'], ColumnType.text);
+  });
+
+  test('project CSV is read only and does not write settings sidecar', () async {
+    await storage.createDirectory('projects/x');
+    await storage.writeText(
+      'projects/x/a.csv',
+      'Name,Status\nAlice,Active\n',
+    );
+    final source = CsvTableSource(storage: storage, path: 'projects/x/a.csv');
+    final data = await source.load();
+
+    expect(data.readOnly, isTrue);
+    expect(
+      await source.save(const TableChanges()),
+      SaveResult.readOnly,
+    );
+    await source.saveSettings(const TableSettings());
+    expect(await storage.exists('projects/x/a.csv.table.json'), isFalse);
+  });
+
+  test('invalid UTF-8 loads as read only with a notice', () async {
+    await storage.writeBytes('assets/bad.csv', [0x66, 0x6f, 0x80, 0x0a]);
+    final data = await CsvTableSource(
+      storage: storage,
+      path: 'assets/bad.csv',
+    ).load();
+
+    expect(data.readOnly, isTrue);
+    expect(data.notice, isNotNull);
+  });
+}

@@ -1488,7 +1488,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.8 (luna) search / filter / sort / TSV copy (terra code right; BLOCKED by the W49.7 test: Claude's brief said [3, 12] but row 262 'Ana Lopes Fernandes' also has both words; 3 rows share 19.5 so index 136 was arbitrary; luna's own 'Inactive' status does not exist. Claude fixed the 3 assertions; 8 fail on stub, 8 pass)
 - [x] W49.9 (luna) guard: CSV contents never enter the search index (gpt-6-luna, 0 min, attempt 1)
 - [x] W49.CA (claude) checkpoint A: review core table code (17:55: core 808 pass, analyze clean; guard test real (note found, CSV word not). Claude fixed 4 real-file gaps with fail-first tests: edited row keeps its own line ending in mixed \r\n/\n files, lenient text after a closing quote (was FormatException = file would not open), short/blank rows padded to header length (would index past the end), >19-digit integer IDs crashed detectColumnType via int.parse)
-- [ ] W49.10 (luna) test: CSV table source (fails first, stub)
+- [x] W49.10 (luna) test: CSV table source (fails first, stub) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W49.11 (luna) CSV table source with safe save
 - [ ] W49.12 (luna) test: note #table source (fails first, stub)
 - [ ] W49.13 (luna) note #table source writes back through the editor
