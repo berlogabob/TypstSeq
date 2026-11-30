@@ -1495,7 +1495,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub) (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W49.15 (terra) table screen: list, search, filter chips, sort (terra code right; BLOCKED by the W49.14 test: FakeTableSource read the fixture with async File I/O, which never completes inside testWidgets (pumpAndSettle timeout), plus the same row-262 / tied-grade values from Claude's brief. Claude fixed the test; 5 pass, all fail on stub)
 - [x] W49.16 (terra) test: grid with frozen header + first column (fails first, stub) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W49.17 (terra) grid view + list/grid toggle
+- [x] W49.17 (terra) grid view + list/grid toggle (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W49.18 (terra) test: row page read mode + copy (fails first, stub)
 - [ ] W49.19 (terra) row page: read mode, copy, previous/next
 - [ ] W49.20 (terra) test: edit mode with typed controls + save on leave + undo (fails first)

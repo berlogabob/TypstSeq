@@ -5,6 +5,7 @@ import '../widgets/constants.dart';
 import '../widgets/ds/app_empty_state.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/library_toolbar.dart';
+import 'table_grid.dart';
 
 class TableScreen extends StatefulWidget {
   const TableScreen({
@@ -24,11 +25,13 @@ class _TableScreenState extends State<TableScreen> {
   final _search = TextEditingController();
   late Future<TableData> _data;
   late TableSettings _settings;
+  late bool _grid;
   Future<void> _pendingSave = Future.value();
 
   @override
   void initState() {
     super.initState();
+    _grid = widget.initialGrid;
     _settings = widget.source.settings;
     _data = widget.source.load().then((data) {
       _settings = widget.source.settings;
@@ -186,6 +189,12 @@ class _TableScreenState extends State<TableScreen> {
               onChanged: (_) => setState(() {}),
               trailing: [
                 IconButton(
+                  key: const Key('table-grid-toggle'),
+                  tooltip: _grid ? 'List view' : 'Grid view',
+                  icon: Icon(_grid ? Icons.view_list : Icons.grid_view),
+                  onPressed: () => setState(() => _grid = !_grid),
+                ),
+                IconButton(
                   key: const Key('table-sort'),
                   tooltip: 'Sort',
                   icon: const Icon(Icons.sort),
@@ -213,6 +222,8 @@ class _TableScreenState extends State<TableScreen> {
                       title: 'No rows match',
                       hint: 'Try a different search or filter.',
                     )
+                  : _grid
+                  ? TableGrid(data: data, order: rows)
                   : ListView.builder(
                       itemCount: rows.length,
                       itemBuilder: (context, index) {
