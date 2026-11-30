@@ -27,7 +27,8 @@ void main() {
     (
       name: 'empty top level item exits to paragraph',
       source: '- a',
-      expected: '- a\nc',
+      // A list then a paragraph are separate blocks, joined by a blank line.
+      expected: '- a\n\nc',
       twice: true,
     ),
   ]) {

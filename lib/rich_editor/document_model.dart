@@ -1208,18 +1208,27 @@ class TyLogDocument {
       while (end < units.length && units[end].code != 10) {
         end++;
       }
-      final contentStart =
-          start +
-          (end - start >= 2 &&
-                  units[start].code == 0x2022 &&
-                  units[start + 1].code == 32
+      var prefixStart = start;
+      while (prefixStart < end && units[prefixStart].code == 32) {
+        prefixStart++;
+      }
+      final indent = prefixStart - start;
+      final contentStart = prefixStart +
+          (end - prefixStart >= 2 &&
+                  units[prefixStart].code == 0x2022 &&
+                  units[prefixStart + 1].code == 32
               ? 2
               : 0);
       if (units.sublist(contentStart, end).every((unit) => unit.code == 32)) {
-        return setBlockStyle(offset, TyLogBlockStyle.bulletList);
+        if (indent >= 2) {
+          replace(hit.start + start, hit.start + start + 2, '');
+          return offset - 2;
+        }
+        return setBlockStyle(offset, TyLogBlockStyle.paragraph);
       }
-      replace(offset, offset, '\n• ');
-      return offset + 3;
+      final insertion = '\n${' ' * indent}• ';
+      replace(offset, offset, insertion);
+      return offset + insertion.length;
     }
     if (block.style == TyLogBlockStyle.numberedList) {
       final units = _units(block.parts);
@@ -1235,13 +1244,19 @@ class TyLogDocument {
       final lineText = String.fromCharCodes(
         units.sublist(start, end).map((unit) => unit.code),
       );
-      final match = RegExp(r'^(\d+)\.\s').matchAsPrefix(lineText);
-      final contentStart = start + (match?.end ?? 0);
+      final indent = lineText.length - lineText.trimLeft().length;
+      final itemText = lineText.substring(indent);
+      final match = RegExp(r'^(\d+)\.\s').matchAsPrefix(itemText);
+      final contentStart = start + indent + (match?.end ?? 0);
       if (units.sublist(contentStart, end).every((unit) => unit.code == 32)) {
-        return setBlockStyle(offset, TyLogBlockStyle.numberedList);
+        if (indent >= 2) {
+          replace(hit.start + start, hit.start + start + 2, '');
+          return offset - 2;
+        }
+        return setBlockStyle(offset, TyLogBlockStyle.paragraph);
       }
       final nextNumber = (int.tryParse(match?.group(1) ?? '0') ?? 0) + 1;
-      final insertion = '\n$nextNumber. ';
+      final insertion = '\n${' ' * indent}$nextNumber. ';
       replace(offset, offset, insertion);
       // Trailing items keep their old numbers after the splice (…2. \n2. b),
       // but Typst `+` enums auto-number 1..n, so the reparse renumbers and
