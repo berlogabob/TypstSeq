@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
@@ -39,11 +40,15 @@ Future<int?> csvRowCount(VaultStorage storage, String path) async {
   }
 }
 
+bool get _isDesktop =>
+    Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+
 Future<bool> openTableForAttachment(
   BuildContext context,
   VaultStorage storage,
   String path, {
   VoidCallback? onClosed,
+  bool? desktop,
 }) async {
   if (!path.toLowerCase().endsWith('.csv')) return false;
   unawaited(
@@ -52,6 +57,7 @@ Future<bool> openTableForAttachment(
           MaterialPageRoute(
             builder: (_) => TableScreen(
               source: CsvTableSource(storage: storage, path: path),
+              initialGrid: desktop ?? _isDesktop,
             ),
           ),
         )
@@ -64,8 +70,9 @@ Future<bool> openNoteTable(
   BuildContext context,
   TyLogEditingController controller,
   String protectedId,
-  String notePath,
-) async {
+  String notePath, {
+  bool? desktop,
+}) async {
   if (typstTableCells(controller.protectedSource(protectedId)) == null) {
     return false;
   }
@@ -77,6 +84,7 @@ Future<bool> openNoteTable(
           blockId: protectedId,
           notePath: notePath,
         ),
+        initialGrid: desktop ?? _isDesktop,
       ),
     ),
   );
