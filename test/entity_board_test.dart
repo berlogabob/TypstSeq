@@ -1588,6 +1588,21 @@ void main() {
       await tester.pump();
     }
 
+    Future<void> idle() async {
+      final syncButton = find.ancestor(
+        of: find.byTooltip('Sync with GitHub'),
+        matching: find.byType(IconButton),
+      );
+      for (var i = 0; i < 500; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+        if (tester.widget<IconButton>(syncButton).onPressed != null) return;
+      }
+      expect(tester.widget<IconButton>(syncButton).onPressed, isNotNull);
+    }
+
     await io();
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('Send to GitHub'));
@@ -1601,6 +1616,7 @@ void main() {
       }
     });
     await tester.pump();
+    await idle();
     expect(source, contains('"tylog-issue-gh": 123'));
     final log = await tester.runAsync(
       () => vault.storage.readText('_system/decisions/github.jsonl'),
@@ -1615,6 +1631,7 @@ void main() {
       }
     });
     await tester.pump();
+    await idle();
     expect(source, contains('"tylog-issue-status": "done"'));
     await io();
     client.state = 'open';
@@ -1626,6 +1643,7 @@ void main() {
       }
     });
     await tester.pump();
+    await idle();
     expect(source, contains('"tylog-issue-status": "doing"'));
     expect(client.closed, isNull);
     final conflicts = await tester.runAsync(
