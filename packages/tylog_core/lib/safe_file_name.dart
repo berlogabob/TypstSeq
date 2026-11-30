@@ -1,39 +1,30 @@
-/// Windows-safe filename helpers for vault files.
-const _reserved = <String>{'CON', 'PRN', 'AUX', 'NUL', 'COM1', 'COM2', 'COM3',
-  'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9', 'LPT1', 'LPT2', 'LPT3',
-  'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9'};
-bool _isInvalidChar(String s) {
-  for (var i = 0; i < s.length; i++) {
-    final c = s.codeUnitAt(i);
-    if (c < 0x20 || c == 0x7F) return true;
-    if (c == 0x2F || c == 0x5C || c == 0x3A || c == 0x2A || c == 0x3F ||
-        c == 0x22 || c == 0x3C || c == 0x3E || c == 0x7C) return true;
-  }
-  return false;
-}
+/// Windows-safe file names for vault files.
+library;
+
+final _forbidden = RegExp(r'[\x00-\x1f\x7f\\/:*?"<>|]');
+final _reserved = RegExp(
+  r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])$',
+  caseSensitive: false,
+);
+
+/// [title] as a file name (no extension) that every platform can store.
 String safeNoteFileName(String title) {
-  final buf = StringBuffer();
-  for (var i = 0; i < title.length; i++) {
-    if (title.startsWith(': ', i)) {
-      buf.write(' - ');
-      i++;
-    } else {
-      final c = title.codeUnitAt(i);
-      buf.write((c < 0x20 || c == 0x7F || c == 0x2F || c == 0x5C || c == 0x3A ||
-          c == 0x2A || c == 0x3F || c == 0x22 || c == 0x3C || c == 0x3E ||
-          c == 0x7C) ? '-' : String.fromCharCode(c));
-    }
-  }
-  var result = buf.toString().replaceAll(RegExp(r'[.\- ]+$'), '');
+  final result = title
+      .replaceAll(': ', ' - ')
+      .replaceAll(_forbidden, '-')
+      .replaceAll(RegExp(r'[.\- ]+$'), '');
   if (result.isEmpty) return 'untitled';
-  if (_reserved.contains(result.split('.').first.toUpperCase())) result += '_';
-  return result;
+  return _reserved.hasMatch(result.split('.').first) ? '${result}_' : result;
 }
-bool windowsInvalidPath(String vaultPath) {
-  for (final seg in vaultPath.split('/')) {
-    if (seg.isEmpty) continue;
-    if (_isInvalidChar(seg) || seg.endsWith('.')) return true;
-    if (_reserved.contains(seg.split('.').first.toUpperCase())) return true;
-  }
-  return false;
-}
+
+/// Whether a segment of [vaultPath] is a name Windows cannot store.
+bool windowsInvalidPath(String vaultPath) => vaultPath
+    .split('/')
+    .any(
+      (seg) =>
+          seg.isNotEmpty &&
+          (_forbidden.hasMatch(seg) ||
+              seg.endsWith('.') ||
+              seg.endsWith(' ') ||
+              _reserved.hasMatch(seg.split('.').first)),
+    );

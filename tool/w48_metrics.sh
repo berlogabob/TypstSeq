@@ -29,11 +29,11 @@ for b in sys.stdin.buffer.read().split(b"\x00"):
 print(bad)
 ')
 
-# escaped_bullets: lines starting with optional whitespace then "- "
+# escaped_bullets: lines starting with optional whitespace then "\- " (an escaped dash)
 escaped_bullets=0
 for d in "$VAULT/daily" "$VAULT/notes"; do
   if [ -d "$d" ]; then
-    n=$(grep -rE '^[[:space:]]*- ' "$d" 2>/dev/null | wc -l)
+    n=$(grep -rE '^[[:space:]]*\\- ' "$d" 2>/dev/null | wc -l)
     escaped_bullets=$((escaped_bullets + n))
   fi
 done

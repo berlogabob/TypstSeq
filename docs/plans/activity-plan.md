@@ -1438,8 +1438,8 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first) (luna, 0 min, attempt 1)
 - [x] W48.6 (luna) `isWindows` + `SyncResult.skippedPaths`; listing skips `windowsInvalidPath` (luna core right, BLOCKED on a lint; Claude: kept the root-etag shortcut luna had disabled, both early returns report the last skipped list, Windows lists fully (incremental listing rebuilds folders from cursors so a skipped name vanished), first Windows run per process skips the shortcut; W48.5 test lacked `_system/tylog.typ` and re-ran downloadRemote; 213/213)
 - [x] W48.7 (luna) sync dashboard: "N files skipped on this computer" + names (luna, 0 min, attempt 2)
-- [ ] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0
-- [ ] W48.CA (Claude) checkpoint A: review group A commits
+- [x] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0 (done 14:20: backup ~/.tylog/backups/w48-2026-11-30/, NFC name, bad_names 0; Nextcloud client running)
+- [x] W48.CA (Claude) checkpoint A: review group A commits (safe_file_name.dart rewritten to one shared regex + trailing-space segments flagged; w48_metrics escaped_bullets regex lacked the backslash (46517 -> 95); W48.7 card ok; 14 + 218 tests pass)
 - [ ] W48.9 (luna) test: image in a mixed line takes the full width, text below (fails first)
 - [ ] W48.10 (luna) image in a mixed line gets a full-width box
 - [ ] W48.CB (Claude) checkpoint B: review group B commits
