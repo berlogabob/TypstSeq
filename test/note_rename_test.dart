@@ -98,7 +98,8 @@ void main() {
         ' $title ',
       );
       expect(result.succeeded, isTrue, reason: result.message);
-      expect(result.path, 'notes/$title.typ');
+      // Windows-forbidden `"` becomes `-` in the file name (W48 safeNoteFileName).
+      expect(result.path, 'notes/Проверка -quotes- # [label].typ');
       expect(await storage.exists('notes/old-stem.typ'), isFalse);
       final renamed = scanNote(
         result.path!,

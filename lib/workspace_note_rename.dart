@@ -34,7 +34,7 @@ extension _NoteRename on WorkspaceController {
         'The note index is not ready.',
       );
     }
-    final safe = title.replaceAll(RegExp(r'[\\/]'), '-');
+    final safe = safeNoteFileName(title);
     final newPath = '${path.substring(0, path.lastIndexOf('/') + 1)}$safe.typ';
     final resolver = linkResolver ?? LinkResolver(currentIndex.notes);
     final referrers = <String>{

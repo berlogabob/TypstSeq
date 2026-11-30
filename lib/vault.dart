@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
+import 'package:tylog_core/safe_file_name.dart';
 import 'package:tylog_core/index_donor.dart';
 import 'package:tylog_core/maintenance.dart';
 import 'package:tylog_core/models.dart';
@@ -158,8 +159,8 @@ class Vault {
     DateTime? now,
     Set<String>? knownIds,
   }) async {
-    final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
-    if (safe.isEmpty) throw ArgumentError('Page title is empty');
+    final safe = safeNoteFileName(title.trim());
+    if (title.trim().isEmpty) throw ArgumentError('Page title is empty');
     final directory = switch (kind) {
       'article' => 'articles',
       'screenshot' => 'screenshots',

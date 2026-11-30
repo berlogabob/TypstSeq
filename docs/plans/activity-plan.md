@@ -1433,7 +1433,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.0d (Claude) N4: check `#pt-ask` notes exist in the real vault (883e4ee3) - shipped 11-27, live worker has it (~/.tylog/worker/phrase_notes.py:19, also matches `#tylog.tag("pt-ask")`); no daily note uses the tag yet
 - [x] W48.1 (luna) test: `safeNoteFileName` + `windowsInvalidPath` (fails first) (luna, 0 min, attempt 1)
 - [x] W48.2 (Ornith) `packages/tylog_core/lib/safe_file_name.dart` (ornith35b, 2 min, attempt 1)
-- [ ] W48.3 (luna) callers 1/2: vault.dart, workspace_controller.dart (2), workspace_note_rename.dart
+- [x] W48.3 (luna) callers 1/2: vault.dart, workspace_controller.dart (2), workspace_note_rename.dart (luna code right 1st try; BLOCKED only because test/note_rename_test.dart:101 expected `"` kept in a file name; Claude updated it to the new rule; 152 tests pass)
 - [ ] W48.4 (luna) callers 2/2: audio, app_mobile, navigation_flow, report, share_flow, markdown_article_import
 - [ ] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first)
 - [ ] W48.6 (luna) `isWindows` + `SyncResult.skippedPaths`; listing skips `windowsInvalidPath`

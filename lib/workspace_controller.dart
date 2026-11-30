@@ -16,6 +16,7 @@ import 'package:tylog_core/tylog_core.dart'
         runClusterStep,
         ClusterSnapshot;
 import 'package:tylog_core/enrich.dart' show selfHealAutoEntities;
+import 'package:tylog_core/safe_file_name.dart';
 
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
@@ -1560,8 +1561,8 @@ class WorkspaceController extends ChangeNotifier {
     final opened = vault;
     final generation = _vaultGeneration;
     if (opened == null) throw StateError('No vault is open');
-    final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
-    if (safe.isEmpty) throw ArgumentError('Page title is empty');
+    final safe = safeNoteFileName(title.trim());
+    if (title.trim().isEmpty) throw ArgumentError('Page title is empty');
     final directory = switch (kind) {
       'article' => 'articles',
       'screenshot' => 'screenshots', // same as Vault.page
@@ -1633,7 +1634,7 @@ class WorkspaceController extends ChangeNotifier {
   }) async {
     final existing = findExistingPage(index?.notes ?? const [], title);
     if (existing != null) return (path: existing.path, existed: true);
-    final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
+    final safe = safeNoteFileName(title.trim());
     final directory = switch (kind) {
       'article' => 'articles',
       'screenshot' => 'screenshots',
