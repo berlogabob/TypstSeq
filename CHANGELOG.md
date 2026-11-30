@@ -7,7 +7,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### New
 
-- Lists: Enter keeps the level, an empty item steps out of the list, `- ` starts a list, Indent/Outdent are shown, indentation caps at one level, text nests under a bullet, a tag at the start of a bullet works, and pasting a list with the keyboard makes a list.
+- Lists: Enter keeps the level, an empty item steps out of the list, `- ` starts a list, Indent/Outdent are shown, indentation caps at one level below the line above, an indented text line becomes a sub-bullet, a tag at the start of a bullet works, and pasting a list with the keyboard makes a list.
 - `#` opens tag suggestions.
 
 ### Fixed
