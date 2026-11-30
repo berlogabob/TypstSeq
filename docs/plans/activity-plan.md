@@ -1504,7 +1504,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.23 (terra) add/delete rows, column menu, conflict dialog (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W49.39 (luna) table screen shows TableData.notice (read-only reason) under the toolbar [found at W49.15 review] (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash] (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W49.CB (claude) checkpoint B: review sources + screens on macOS
+- [x] W49.CB (claude) checkpoint B: review sources + screens on macOS (19:55: analyze clean, 43 W49 tests pass. Reviewed save/conflict/add/delete paths: indexes stay consistent because sources re-parse after each save. Fixed a race in the W49.40 e2e test (it read the file before the write finished); 3/3 green. Nit: the in-memory 'Save as copy' branch for non-CSV sources is only reachable by the test fake. macOS visual run moved to W49.CC: the screen has no app entry point until W49.25)
 - [ ] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub)
 - [ ] W49.25 (luna) tapping a CSV attachment opens the table
 - [ ] W49.26 (luna) test: CSV chip shows its row count (fails first)

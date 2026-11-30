@@ -75,17 +75,19 @@ void main() {
     await tester.tap(find.text('Suspended').last);
     await tester.pumpAndSettle();
     await tester.pageBack();
-    for (var i = 0; i < 100 && title.evaluate().isEmpty; i++) {
+    // Wait for the write itself, not just the list reappearing.
+    String? saved;
+    for (var i = 0; i < 100 && (saved == null || saved == original); i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pump();
+      saved = await tester.runAsync(
+        () => File('${root.path}/assets/students_fake.csv').readAsString(),
+      );
     }
+    await tester.pumpAndSettle();
     expect(title, findsOneWidget);
-
-    final saved = await tester.runAsync(
-      () => File('${root.path}/assets/students_fake.csv').readAsString(),
-    );
     final before = CsvDocument.parse(original!);
     final after = CsvDocument.parse(saved!);
     expect(after.header, before.header);
