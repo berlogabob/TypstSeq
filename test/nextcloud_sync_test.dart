@@ -3321,6 +3321,7 @@ void main() {
   test('on Windows a remote name Windows cannot store is skipped, never deleted remotely', () async {
     const unstoreablePath = 'notes/a: b.typ';
     final remote = <String, _MutableRemoteFile>{
+      '_system/tylog.typ': _remoteText('helper'),
       unstoreablePath: _remoteText('unstoreable note'),
       'notes/ok.typ': _remoteText('ok note'),
     };
@@ -3353,7 +3354,7 @@ void main() {
     final secondResult = await NextcloudSync(
       _config(server),
       isWindows: true,
-    ).sync(vault, initialMode: InitialSyncMode.downloadRemote);
+    ).sync(vault);
 
     expect(deleteRequests, isNot(contains(unstoreablePath)));
     expect(remote, contains(unstoreablePath));

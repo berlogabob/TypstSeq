@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:tylog_core/image_identity.dart';
+import 'package:tylog_core/safe_file_name.dart';
 import 'package:tylog_core/sync_paths.dart' as sync_paths;
 import 'package:tylog_core/maintenance.dart';
 import 'package:archive/archive_io.dart';
@@ -263,7 +264,8 @@ class NextcloudSync {
     this.onProgress,
     this.canReplaceLocal,
     this.onLocalContentChanged,
-  });
+    bool? isWindows,
+  }) : isWindows = isWindows ?? Platform.isWindows;
 
   /// Raised when the remote copy changed into something genuinely different
   /// while the user was deciding, so their choice was made about content that
@@ -281,6 +283,8 @@ class NextcloudSync {
   final void Function(String stage, String? path)? onProgress;
   final bool Function(String path)? canReplaceLocal;
   final void Function(String path)? onLocalContentChanged;
+  final bool isWindows;
+  final _windowsSkippedPaths = <String>{};
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
   final _remoteWrites = <String>{};
   bool _localContentChanged = false;
@@ -411,6 +415,7 @@ class NextcloudSync {
   }
 
   static final _vaultRuns = <Object, Future<void>>{};
+  static final _lastWindowsSkipped = <Object, List<String>>{};
 
   Future<SyncResult> sync(
     Vault vault, {
@@ -425,6 +430,7 @@ class NextcloudSync {
     final done = Completer<void>();
     _vaultRuns[key] = done.future;
     await previous;
+    _windowsSkippedPaths.clear();
     final storage = vault.storage is CompositeVaultStorage
         ? (vault.storage as CompositeVaultStorage).main
         : vault.storage;
@@ -703,6 +709,8 @@ class NextcloudSync {
             skipped: 0,
             conflicts: 0,
             remoteCount: syncState.length,
+            skippedPaths:
+                _lastWindowsSkipped[vault.storage.syncIdentity] ?? const [],
           );
         }
       }
@@ -727,7 +735,10 @@ class NextcloudSync {
           syncState.values.every((cursor) => cursor.remoteConfirmed) &&
           loadedState.folders[''] != null &&
           loadedState.rootEtag != null &&
-          !config.isWebDav) {
+          !config.isWebDav &&
+          // First Windows run of this process lists once to find skipped names.
+          (!isWindows ||
+              _lastWindowsSkipped.containsKey(vault.storage.syncIdentity))) {
         progress('probe-root');
         final unresolvedForShortcut = await loadSyncConflicts(vault);
         if (unresolvedForShortcut.isEmpty ||
@@ -797,6 +808,9 @@ class NextcloudSync {
                 skipped: 0,
                 conflicts: 0,
                 remoteCount: remoteCount,
+                // Root unchanged: the last full listing's Windows skips still hold.
+                skippedPaths:
+                    _lastWindowsSkipped[vault.storage.syncIdentity] ?? const [],
               );
             }
           }
@@ -812,7 +826,9 @@ class NextcloudSync {
       final pendingConflicts = {
         for (final c in await loadSyncConflicts(vault)) nfcPath(c.path): c,
       };
-      final remoteResult = initialMode != null || pushRaced
+      // Windows lists fully: the incremental listing rebuilds unchanged folders
+      // from cursors, and a skipped name has none, so it would drop off the report.
+      final remoteResult = initialMode != null || pushRaced || isWindows
           ? (await _retryTransient(_remoteFiles))!
           : await _retryTransient(
               () => _changedRemoteFiles(
@@ -822,6 +838,17 @@ class NextcloudSync {
               ),
             );
       final remote = remoteResult.files;
+      if (isWindows) {
+        for (final path in remote.keys.toList()) {
+          if (windowsInvalidPath(path)) {
+            _windowsSkippedPaths.add(path);
+            remote.remove(path);
+          }
+        }
+        for (final path in _windowsSkippedPaths) {
+          if (syncState.remove(path) != null) cursorsDirty = true;
+        }
+      }
       freshRootEtag = remoteResult.rootEtag;
       freshFolders = remoteResult.folders;
       remoteCount = remote.length;
@@ -988,20 +1015,19 @@ class NextcloudSync {
         for (final conflict in await loadSyncConflicts(vault))
           nfcPath(conflict.path): conflict,
       };
-      final allPaths =
-          <String>{
-            ...localEntries.keys,
-            ...remote.keys,
-            ...syncState.keys,
-            ...unresolved.keys,
-          }.toList()..sort((a, b) {
-            // Apply proven absences before transfers; _syncPath keeps the wipe and
-            // local-change guards. No second confirmation pull is needed.
-            final aMissing =
-                syncState!.containsKey(a) && !remote.containsKey(a);
-            final bMissing = syncState.containsKey(b) && !remote.containsKey(b);
-            return aMissing == bMissing ? a.compareTo(b) : (aMissing ? -1 : 1);
-          });
+      final allPaths = <String>{
+        ...localEntries.keys,
+        ...remote.keys,
+        ...syncState.keys,
+        ...unresolved.keys,
+      }.difference(_windowsSkippedPaths).toList();
+      allPaths.sort((a, b) {
+        // Apply proven absences before transfers; _syncPath keeps the wipe and
+        // local-change guards. No second confirmation pull is needed.
+        final aMissing = syncState!.containsKey(a) && !remote.containsKey(a);
+        final bMissing = syncState.containsKey(b) && !remote.containsKey(b);
+        return aMissing == bMissing ? a.compareTo(b) : (aMissing ? -1 : 1);
+      });
       checkCancellation();
       final cursors = syncState;
       var completed = 0;
@@ -1214,6 +1240,8 @@ class NextcloudSync {
         renamed: renamed,
         deletedLocal: deletedLocal,
         deletedRemote: deletedRemote,
+        skippedPaths: _lastWindowsSkipped[vault.storage.syncIdentity] =
+            _windowsSkippedPaths.toList()..sort(),
       );
     } catch (error) {
       vault.lastFullSyncScan = null;
@@ -2141,6 +2169,7 @@ class SyncResult {
     this.renamed = 0,
     this.deletedLocal = 0,
     this.deletedRemote = 0,
+    this.skippedPaths = const [],
   }) : uploadedContent = uploadedContent ?? uploaded,
        downloadedContent = downloadedContent ?? downloaded;
 
@@ -2167,6 +2196,7 @@ class SyncResult {
   final int renamed;
   final int deletedLocal;
   final int deletedRemote;
+  final List<String> skippedPaths;
 
   /// Local content written, deleted or renamed by sync, including repairs.
   final bool localContentChanged;
