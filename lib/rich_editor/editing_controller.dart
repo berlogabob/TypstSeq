@@ -242,6 +242,28 @@ class TyLogEditingController extends TextEditingController {
     if (composing) _compositionStart ??= snapshotBefore();
     try {
       final change = _replacement(_lastValue.text, next.text);
+      final pastedList = change.replacement.contains('\n')
+          ? _pastedListSource(change.replacement)
+          : null;
+      if (!composing && _compositionStart == null && pastedList != null) {
+        // The value has already changed, so restore the old controller value
+        // before _format snapshots it for undo.
+        _updating = true;
+        value = _lastValue;
+        _updating = false;
+        final selection = TextSelection(
+          baseOffset: change.start,
+          extentOffset: change.oldEnd,
+        );
+        var offset = change.start + change.replacement.length;
+        if (_format(
+          () => offset = document.insertBlock(selection, pastedList),
+          selectionOffset: () => offset,
+          quiet: true,
+        )) {
+          return;
+        }
+      }
       if (change.replacement == '\n' && change.start == change.oldEnd) {
         final submit = onAutocompleteEnter;
         if (submit != null) {
@@ -765,7 +787,9 @@ class TyLogEditingController extends TextEditingController {
     final local = (offset - (hit?.start ?? 0)).clamp(0, visible.length);
     final lineStart = local == 0 ? 0 : visible.lastIndexOf('\n', local - 1) + 1;
     final indent = RegExp(r'[ \t]*').matchAsPrefix(visible, lineStart)!;
-    if (!outdent && block?.style == TyLogBlockStyle.paragraph && lineStart > 0) {
+    if (!outdent &&
+        block?.style == TyLogBlockStyle.paragraph &&
+        lineStart > 0) {
       var caret = offset;
       _format(() {
         caret = document.setBlockStyle(

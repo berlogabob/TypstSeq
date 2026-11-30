@@ -22,7 +22,9 @@ void main() {
     );
 
     expect(saved, isNotEmpty);
-    expect(saved.last, pasted);
+    // Like the menu paste, insertBlock leaves an empty paragraph after the list.
+    expect(saved.last, startsWith(pasted));
+    expect(saved.last, isNot(contains(r'\-')));
     await expectTypstCompiles(tester, saved.last);
   });
 }

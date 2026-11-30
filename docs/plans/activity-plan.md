@@ -1456,7 +1456,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.20 (luna) test: tag at a bullet start lands after the glyph (fails first) (luna, 0 min, attempt 1)
 - [x] W48.21 (luna) atom insert at a list line start moves after the glyph (luna, 1 min, attempt 1)
 - [x] W48.22 (luna) test: keyboard-clipboard paste of `- a\n- b` makes a list (fails first) (luna, 0 min, attempt 1)
-- [ ] W48.23 (luna) multi-line marker insert goes through the `paste()` conversion
+- [x] W48.23 (luna) multi-line marker insert goes through the `paste()` conversion (luna code right 1st try; BLOCKED on its test demanding no trailing empty paragraph, which insertBlock always adds (same as menu paste); Claude: startsWith + no `\-`; removed an unused import W48.20 left; 149 pass)
 - [ ] W48.24 (luna) test: `#word` autocomplete trigger (fails first)
 - [ ] W48.25 (luna) `AutocompleteTriggerKind.tag` + detection
 - [ ] W48.26 (luna) `#` popup shows tags, inserts `#tylog.tag`, Escape/space keeps text
