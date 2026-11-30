@@ -1520,7 +1520,11 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W49.34 (ornith) CHANGELOG: table view entry (Haiku subagent 1e384521)
 - [x] W49.41 (claude) attachmentLabel wired in lib/app_mobile.dart: CSV chips show '<file> · N rows', counted lazily once per path and again when its table closes (openTableForAttachment onClosed, Data table flow); title says '1 row' not '1 rows'. App wiring checked at W49.CC on macOS, not by a unit test
 - [x] W49.42 (claude) TableScreen(initialEditing:); a new Data table opens with Edit on (test added). Not done: disposing the dialog's controllers (all three were never disposed; disposing right after showDialog can crash during the close animation)
-- [ ] W49.CC (claude) checkpoint C: review entry points + docs
+- [x] W49.CC (claude) checkpoint C: review entry points + docs (macOS release build on the real vault, test note 'Table view test': chips show 300/190/371 rows; CSV opens list -> grid (frozen header) -> row page; note #table opens, Edit + change pears 5->7 + Back wrote only that cell, note compiles. Also: today's daily chip shows 'Brave Passwords.csv · 431 rows' (counted in memory only, table not opened). Found W49.43-W49.46)
+- [ ] W49.43 (sonnet) desktop (macOS/Windows/Linux) opens CSV and note tables in Grid, as the spec says [found at W49.CC]
+- [ ] W49.44 (sonnet) note table title is the note name without '.typ' [found at W49.CC]
+- [ ] W49.45 (sonnet) table app bar: every action has a tooltip (Add row, Columns, Grid/List, Edit, Undo) and the Edit switch shows the word 'Edit' [found at W49.CC: the Columns and Grid icons were confused]
+- [ ] W49.46 (sonnet) row page: edit fields look editable (outlined), an empty value shows a dim '—' in read mode [found at W49.CC]
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
 - [x] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify (done 17:59: assets/tables/{students_fake,UNIDCOM Researchers,UNIDCOM Outputs}.csv + notes/Table view test.typ (3 chips + a #table), compiles; additions only, no existing file touched; macOS check pending the user's OK to quit their running /Applications/TyLog)
 - [ ] W49.37 (claude, user OK) release build -> A24 `adb install -r` (firstInstallTime unchanged); user tries the table
