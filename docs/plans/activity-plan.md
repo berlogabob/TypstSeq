@@ -1478,7 +1478,7 @@ Run: `tool/wave_loop.sh 49` (workers ornith -> luna -> terra, re-reads tasks aft
 New issue found while working: add a `- [ ] W49.<n>` line here and a row in `docs/plans/w49/tasks.tsv` (with a brief) before the next checkpoint; the loop picks it up.
 
 - [x] W49.0 (claude) setup: spec, research, fixture, generic loop `tool/wave_loop.sh`, gate helper, `two_dimensional_scrollables` 0.5.6, tasks + briefs
-- [ ] W49.1 (luna) test: CSV codec (fails first, stub)
+- [x] W49.1 (luna) test: CSV codec (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W49.2 (luna) CSV codec keeps untouched rows byte-identical
 - [ ] W49.3 (luna) test: column type detection (fails first, stub)
 - [ ] W49.4 (luna) column type detection
