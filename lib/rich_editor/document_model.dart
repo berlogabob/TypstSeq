@@ -855,14 +855,34 @@ class TyLogDocument {
     required String label,
   }) {
     if (blocks.isEmpty) blocks = [_newParagraph('', 0, separator: '')];
+    var insertion = selection;
+    if (selection.start == selection.end) {
+      final hit = _blockAt(selection.start, preferPrevious: true);
+      if (hit != null) {
+        final block = blocks[hit.index];
+        if (block.style == TyLogBlockStyle.bulletList ||
+            block.style == TyLogBlockStyle.numberedList) {
+          final local = selection.start - hit.start;
+          final lineStart = local == 0
+              ? 0
+              : block.visibleText.lastIndexOf('\n', local - 1) + 1;
+          final marker = RegExp(
+            r'[ \t]*(?:•|\d+\.)[ \t]*',
+          ).matchAsPrefix(block.visibleText, lineStart);
+          if (marker != null && local <= marker.end) {
+            insertion = TextRange.collapsed(hit.start + marker.end);
+          }
+        }
+      }
+    }
     // A `#` call glued to a bare URL is swallowed by Typst's autolink and the
     // whole note stops compiling (2026-11-12 daily, W45.25).
     final pad =
         source.startsWith('#') &&
         RegExp(
           r'\S*://\S*$',
-        ).hasMatch(visibleText.substring(0, selection.start));
-    _replaceWithParts(selection, [
+        ).hasMatch(visibleText.substring(0, insertion.start));
+    _replaceWithParts(insertion, [
       if (pad) TyLogInline.text(' '),
       TyLogInline.atom(
         source: source,
@@ -870,7 +890,7 @@ class TyLogDocument {
         id: 'atom-${DateTime.now().microsecondsSinceEpoch}',
       ),
     ]);
-    return selection.start + (pad ? 2 : 1);
+    return insertion.start + (pad ? 2 : 1);
   }
 
   int insertImage(TextRange selection, String source) {
