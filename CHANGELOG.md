@@ -5,6 +5,17 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### New
+
+- Lists: Enter keeps the level, an empty item steps out of the list, `- ` starts a list, Indent/Outdent are shown, indentation caps at one level, text nests under a bullet, a tag at the start of a bullet works, and pasting a list with the keyboard makes a list.
+- `#` opens tag suggestions.
+
+### Fixed
+
+- Windows sync skips files whose names Windows can't store instead of stopping.
+- New notes never get `: * ? " < > |` in their file names.
+- A picture in the middle of a text line now gets its own line.
+
 ## 0.27.0+184
 
 ### New

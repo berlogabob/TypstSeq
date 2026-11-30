@@ -1463,7 +1463,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.27 (luna) test: `escaped-bullet` page-format rule (fails first) (luna, 0 min, attempt 1)
 - [x] W48.28 (luna) `escaped-bullet` rule in page_format.dart (luna BLOCKED: matched the masked line, but `_maskCode` blanks escapes, so it never fired; its test also called `_only` on 2 findings; Claude: match raw, require masked text after the dash (skips code); 779 core pass)
 - [x] W48.29 (Ornith) USER_MANUAL: lists, `#` tags, Windows skipped names (ornith+luna text was fine; BLOCKED by the metrics script: `grep -qiF "- bullet"` parsed the pattern as an option; Claude: `--`, and the nesting sentence now says sub-bullet per the 15:10 decision)
-- [ ] W48.30 (Ornith) CHANGELOG unreleased entry
+- [x] W48.30 (Ornith) CHANGELOG unreleased entry (ornith35b, 0 min, attempt 1)
 - [ ] W48.CC (Claude) checkpoint C: review group C commits
 - [ ] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip
 - [ ] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0
