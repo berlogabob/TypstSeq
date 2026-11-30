@@ -765,6 +765,18 @@ class TyLogEditingController extends TextEditingController {
     final local = (offset - (hit?.start ?? 0)).clamp(0, visible.length);
     final lineStart = local == 0 ? 0 : visible.lastIndexOf('\n', local - 1) + 1;
     final indent = RegExp(r'[ \t]*').matchAsPrefix(visible, lineStart)!;
+    if (!outdent && block?.style == TyLogBlockStyle.paragraph && lineStart > 0) {
+      var caret = offset;
+      _format(() {
+        caret = document.setBlockStyle(
+          offset,
+          TyLogBlockStyle.bulletList,
+          listIndent: 2,
+          splitSeparator: '\n',
+        );
+      }, selectionOffset: () => caret);
+      return;
+    }
     var replacement = '  ';
     if (!outdent &&
         (block?.style == TyLogBlockStyle.bulletList ||

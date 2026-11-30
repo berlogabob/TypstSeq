@@ -136,7 +136,7 @@ void main() {
 
   for (final (original, nested, target) in [
     ('paragraph', '  paragraph', 'paragraph'),
-    ('first\nsecond', 'first\n  second', 'second'),
+    ('first\nsecond', 'first\n  - second', 'second'),
     ('', '  ', ''),
     ('- parent\ncontinuation', '- parent\n  - continuation', 'continuation'),
     (
@@ -166,6 +166,8 @@ void main() {
         // A promoted continuation keeps its list marker when brought back up.
         final outdented = original.contains('continuation')
             ? original.replaceFirst('continuation', '- continuation')
+            : original == 'first\nsecond'
+            ? 'first\n- second'
             : original;
         expect(sources.last, outdented);
         expectRoundTrip(controller, outdented);

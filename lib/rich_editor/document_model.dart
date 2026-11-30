@@ -579,7 +579,13 @@ class TyLogDocument {
     }
   }
 
-  int setBlockStyle(int offset, TyLogBlockStyle style, {int headingLevel = 1}) {
+  int setBlockStyle(
+    int offset,
+    TyLogBlockStyle style, {
+    int headingLevel = 1,
+    int listIndent = 0,
+    String splitSeparator = '\n\n',
+  }) {
     if (blocks.isEmpty) blocks = [_newParagraph('', 0, separator: '')];
     final hit = _blockAt(offset, preferPrevious: true);
     if (hit == null || blocks[hit.index].isProtected) return offset;
@@ -641,10 +647,13 @@ class TyLogDocument {
           ? const TyLogInlineStyle()
           : line.first.style;
       line.insertAll(0, [
+        for (var i = 0; i < listIndent; i++) _Unit(32, inherited, null),
+      ]);
+      line.insertAll(listIndent, [
         _Unit(0x2022, inherited, null),
         _Unit(32, inherited, null),
       ]);
-      insertedPrefix = 2;
+      insertedPrefix = listIndent + 2;
     } else if (targetStyle == TyLogBlockStyle.numberedList) {
       final inherited = line.isEmpty
           ? const TyLogInlineStyle()
@@ -667,7 +676,7 @@ class TyLogDocument {
     replacements.add(target);
     if (after.isNotEmpty) replacements.add(_blockFrom(block, after));
     for (final replacement in replacements) {
-      replacement.separator = '\n\n';
+      replacement.separator = splitSeparator;
     }
     replacements.last.separator = block.separator;
     blocks.replaceRange(hit.index, hit.index + 1, replacements);
