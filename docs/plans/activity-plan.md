@@ -1441,8 +1441,9 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0 (done 14:20: backup ~/.tylog/backups/w48-2026-11-30/, NFC name, bad_names 0; Nextcloud client running)
 - [x] W48.CA (Claude) checkpoint A: review group A commits (safe_file_name.dart rewritten to one shared regex + trailing-space segments flagged; w48_metrics escaped_bullets regex lacked the backslash (46517 -> 95); W48.7 card ok; 14 + 218 tests pass)
 - [x] W48.9 (luna) test: image in a mixed line takes the full width, text below (fails first) (luna, 0 min, attempt 2)
-- [ ] W48.10 (luna) image in a mixed line gets a full-width box
-- [ ] W48.CB (Claude) checkpoint B: review group B commits
+- [x] W48.10 (luna) image in a mixed line gets a full-width box (luna BLOCKED: its test measured the whole editor text box and used a corrupt PNG, and its fix enlarged the picture; Claude: full-width line box only, picture keeps its size, `fullLine` only when the block has other text, test measures the 'error' run via RenderEditable boxes; fails before (18 < 82), 149 pass after)
+- [x] W48.CB (Claude) checkpoint B: review group B commits (reviewed with W48.10)
+- [ ] W48.35 (luna, found 2026-11-30 in W48.10) `test/image_block_test.dart:11` `_png` is a corrupt PNG ("Codec failed to produce an image"), so its picture tests run on the fallback chip, never a decoded picture; swap in a valid fixture and check which assertions still hold
 - [ ] W48.11 (luna) test helper `expectTypstCompiles` + Enter-in-list tests (fail first)
 - [ ] W48.12 (luna) Enter keeps the level; empty nested item steps out
 - [ ] W48.13 (luna) test: typed `- ` / `* ` / `1. ` starts a list (fails first)

@@ -34,6 +34,7 @@ W48.27	luna	packages/tylog_core/test/page_format_test.dart	docs/plans/w48/briefs
 W48.28	luna	packages/tylog_core/lib/src/page_format.dart	docs/plans/w48/briefs/W48.28.md	cd packages/tylog_core && dart analyze && dart test	pass
 W48.29	ornith	USER_MANUAL.md	docs/plans/w48/briefs/W48.29.md	bash tool/w48_metrics.sh | grep -q "manual_topics 6/6"	pass
 W48.30	ornith	CHANGELOG.md	docs/plans/w48/briefs/W48.30.md	grep -q "^## Unreleased" CHANGELOG.md && grep -qi "windows sync" CHANGELOG.md	pass
+W48.35	luna	test/image_block_test.dart	docs/plans/w48/briefs/W48.35.md	flutter analyze --no-fatal-infos test/image_block_test.dart && flutter test test/image_block_test.dart && ! grep -q "AAAApUlEQVR4nO3RMQ0" test/image_block_test.dart	pass
 W48.CC	claude	-	docs/plans/w48/briefs/W48.CC.md	true	pass
 W48.31	claude	-	docs/plans/w48/briefs/W48.31.md	true	pass
 W48.32	claude	-	docs/plans/w48/briefs/W48.32.md	true	pass

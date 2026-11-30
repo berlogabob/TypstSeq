@@ -1884,6 +1884,7 @@ class _InlineImage extends StatefulWidget {
     this.controller,
     this.layout,
     this.contentWidth,
+    this.fullLine = false,
   });
 
   final String id;
@@ -1893,6 +1894,7 @@ class _InlineImage extends StatefulWidget {
   final TyLogEditingController? controller;
   final (int, String)? layout;
   final double? contentWidth;
+  final bool fullLine;
   final Future<Uint8List?> bytes;
   final Widget fallback;
   final VoidCallback? onTap;
@@ -2270,7 +2272,7 @@ class _InlineImageState extends State<_InlineImage> {
                     },
                   ),
           );
-    return Padding(
+    final image = Padding(
       padding: const EdgeInsets.symmetric(vertical: kSpace4),
       child: layout == null
           ? shown
@@ -2286,6 +2288,14 @@ class _InlineImageState extends State<_InlineImage> {
               ),
             ),
     );
+    // A picture sharing its line with text fills the line, so the text wraps
+    // above and below it as in the compiled page (Typst `align` is a block).
+    return widget.fullLine
+        ? SizedBox(
+            width: contentWidth.isFinite ? contentWidth : double.infinity,
+            child: Align(alignment: Alignment.centerLeft, child: image),
+          )
+        : image;
   }
 }
 

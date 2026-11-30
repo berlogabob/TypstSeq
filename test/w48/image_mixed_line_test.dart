@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/rich_editor.dart';
 
+// 120x60 grey PNG (valid: the precache below decodes it).
 final _png = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAHgAAAA8CAYAAACtrX6oAAAApUlEQVR4nO3RMQ0AIADAMKQgFWk4Axkko0f/JRtz7UPXeB2AwRiMwZ8yOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjLgwis787iIn5AAAAAElFTkSuQmCC',
+  'iVBORw0KGgoAAAANSUhEUgAAAHgAAAA8CAIAAAAiz+n/AAAAxElEQVR4nO3OMQEAAAiAMKIb3RZy4BKMeSewAxXYgQrsQAV2oAI7UIEdqMAOVGAHKrADFdiBCuxABXagAjtQgR2owA5UYAcqsAMV2IEK7EAFdqACO1CBHajADlRgByqwAxXYgQrsQAV2oAI7UIEdqMAOVGAHKrADFdiBCuxABXagAjtQgR2owA5UYAcqsAMV2IEK7EAFdqACO1CBHajADlRgByqwAxXYgQrsQAV2oAI7UIEdqMAOVGAHKrADFdiBCuxAxQKNqTJ3j3qEvgAAAABJRU5ErkJggg==',
 );
 
 void main() {
@@ -48,9 +49,18 @@ void main() {
     await tester.pumpAndSettle();
 
     final imageRect = tester.getRect(find.byType(Image));
-    final textRect = tester.getRect(find.textContaining('error on windows'));
-    expect(controller.imageContentWidth, isNotNull);
-    expect(imageRect.width, closeTo(controller.imageContentWidth!, 2));
-    expect(textRect.top, greaterThanOrEqualTo(imageRect.bottom));
+    final editable = tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .renderEditable;
+    final start = controller.text.indexOf('error');
+    final box = editable
+        .getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: start + 5),
+        )
+        .first;
+    final errorTopLeft = editable.localToGlobal(Offset(box.left, box.top));
+    // "error" starts its own line below the picture, at the line start.
+    expect(errorTopLeft.dy, greaterThanOrEqualTo(imageRect.bottom));
+    expect(errorTopLeft.dx, closeTo(editable.localToGlobal(Offset.zero).dx, 2));
   });
 }

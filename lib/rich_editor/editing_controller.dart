@@ -2049,6 +2049,12 @@ class TyLogEditingController extends TextEditingController {
                               ? _imageLayout(part.source!)
                               : null,
                           contentWidth: imageContentWidth,
+                          // Shares its block with text (the atom itself counts once).
+                          fullLine:
+                              block.parts
+                                  .where((part) => part.text.trim().isNotEmpty)
+                                  .length >
+                              1,
                           assetPath: imagePath,
                           bytes: imageBytes(imagePath),
                           fallback: chip,
