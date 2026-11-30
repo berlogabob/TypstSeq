@@ -1484,7 +1484,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.4 (luna) column type detection (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W49.5 (luna) test: table model + settings sidecar (fails first, stubs) (gpt-6-luna, 0 min, attempt 2)
 - [x] W49.6 (ornith) table model + settings sidecar (gpt-6-luna, 0 min, attempt 1)
-- [ ] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub)
+- [x] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W49.8 (luna) search / filter / sort / TSV copy
 - [ ] W49.9 (luna) guard: CSV contents never enter the search index
 - [ ] W49.CA (claude) checkpoint A: review core table code
