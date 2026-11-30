@@ -3,7 +3,7 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased
+## 0.28.0+185
 
 ### New
 
@@ -12,12 +12,17 @@ their history is in the commit log and the GitHub release notes.
 - Entity tables: see every person, organization or place as a table; edit fields, add entities.
 - Table view: CSV attachments and note tables open full screen, as a list or grid, with search, filters, sort and copy. Tap a row to open its page and edit it there: dropdowns, tags, dates and checkboxes. Add and delete rows and columns. Saving rewrites only the rows you changed and asks you to choose when the file changed elsewhere.
 - New table: "Data table" creates a CSV file.
+- PT lesson tables open in the table view, read-only.
+- Agent chats: save a chat with a local agent as a note. Hermes and Unsloth Studio call the `save_conversation` tool of `tylog mcp`. Save the whole dialog or a summary; the note is linked from the daily page. Mac for now; Windows later.
+- Favorites and Recent: star a note from More > This note. Library > Notes shows Favorites and Recent chips.
 
 ### Fixed
 
 - Windows sync skips files whose names Windows can't store instead of stopping.
 - New notes never get `: * ? " < > |` in their file names.
 - A picture in the middle of a text line now gets its own line.
+- A line starting with an escaped bullet (`\-`) turns back into a bullet.
+- Library kind chips count every note of that kind.
 
 ## 0.27.0+184
 

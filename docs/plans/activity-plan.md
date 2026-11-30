@@ -1586,7 +1586,7 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.6 (terra) implement the chips in work_surface.dart (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W52.7 (terra) wire: load favorites, More sheet star tile, recent paths into LibraryView (terra blocked twice only because test/widget_test.dart pins the More sheet tile list and the brief did not allow it; Claude added 'Add to favorites' to that expectation; app gate 407 pass)
 - [ ] W52.8 (claude + sonnet review) review W52.1-7; macOS real-vault check (PT table, star a note, Recent)
-- [ ] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites)
+- [x] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites) (ornith35b, 0 min, attempt 1)
 - [ ] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT
 - [ ] R3 (claude) version 0.28.0+185, `SKIP_BUMP=1 make release`
 - [ ] R4 (claude) CI release green, assets, APK .so source-built
