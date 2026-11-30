@@ -59,7 +59,9 @@ void main() {
           widget.key is ValueKey<String> &&
           (widget.key! as ValueKey<String>).value.startsWith('table-row-'),
     );
-    expect(rows, findsNWidgets(2));
+    // Row 262 'Ana Lopes Fernandes' matches both words too.
+    expect(find.byKey(const Key('table-row-262')), findsOneWidget);
+    expect(rows, findsNWidgets(3));
 
     await tester.enterText(find.byKey(const Key('table-search')), 'zzzz');
     await tester.pumpAndSettle();
@@ -96,7 +98,8 @@ void main() {
           (widget.key! as ValueKey<String>).value.startsWith('table-row-'),
     );
     expect(rows, findsWidgets);
-    expect(tester.widget(rows.first).key, const Key('table-row-136'));
+    // Rows 80, 134, 136 tie at 19.5; ties keep file order.
+    expect(tester.widget(rows.first).key, const Key('table-row-80'));
   });
 
   testWidgets('long notes do not overflow a row', (tester) async {

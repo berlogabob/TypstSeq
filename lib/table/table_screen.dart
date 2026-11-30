@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
+import '../widgets/constants.dart';
+import '../widgets/ds/app_empty_state.dart';
+import '../widgets/ds/app_sheet.dart';
+import '../widgets/ds/library_toolbar.dart';
+
 class TableScreen extends StatefulWidget {
   const TableScreen({
     super.key,
@@ -16,6 +21,227 @@ class TableScreen extends StatefulWidget {
 }
 
 class _TableScreenState extends State<TableScreen> {
+  final _search = TextEditingController();
+  late Future<TableData> _data;
+  late TableSettings _settings;
+  Future<void> _pendingSave = Future.value();
+
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  void initState() {
+    super.initState();
+    _settings = widget.source.settings;
+    _data = widget.source.load().then((data) {
+      _settings = widget.source.settings;
+      return data;
+    });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _saveSettings(TableSettings settings) {
+    setState(() => _settings = settings);
+    _pendingSave = _pendingSave.then(
+      (_) => widget.source.saveSettings(settings),
+    );
+  }
+
+  void _filter(TableColumn column) {
+    showAppSheet<void>(
+      context,
+      builder: (context) => AppSheet(
+        title: column.name,
+        children: [
+          for (final option in column.options)
+            ListTile(
+              title: Text(option),
+              selected: (_settings.filters[column.name] ?? []).contains(option),
+              trailing: (_settings.filters[column.name] ?? []).contains(option)
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () {
+                final filters = Map<String, List<String>>.from(
+                  _settings.filters,
+                );
+                final selected = List<String>.from(filters[column.name] ?? []);
+                if (selected.contains(option)) {
+                  selected.remove(option);
+                } else {
+                  selected.add(option);
+                }
+                if (selected.isEmpty) {
+                  filters.remove(column.name);
+                } else {
+                  filters[column.name] = selected;
+                }
+                _saveSettings(_settings.copyWith(filters: filters));
+                Navigator.pop(context);
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _sort(TableData data) {
+    showAppSheet<void>(
+      context,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, refresh) => AppSheet(
+          title: 'Sort',
+          children: [
+            Wrap(
+              spacing: kSpace8,
+              children: [
+                for (final column in data.columns)
+                  ChoiceChip(
+                    label: Text(column.name),
+                    selected: _settings.sortColumn == column.name,
+                    onSelected: (_) {
+                      _saveSettings(
+                        _settings.copyWith(sortColumn: column.name),
+                      );
+                      refresh(() {});
+                    },
+                  ),
+              ],
+            ),
+            for (final ascending in [true, false])
+              ListTile(
+                title: Text(ascending ? 'Ascending' : 'Descending'),
+                selected: _settings.sortAscending == ascending,
+                trailing: _settings.sortAscending == ascending
+                    ? const Icon(Icons.check)
+                    : null,
+                onTap: () {
+                  _saveSettings(_settings.copyWith(sortAscending: ascending));
+                  Navigator.pop(context);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<TableData>(
+    future: _data,
+    builder: (context, snapshot) {
+      final data = snapshot.data;
+      if (data == null) {
+        return Scaffold(
+          appBar: AppBar(),
+          body: snapshot.hasError
+              ? AppEmptyState.error(
+                  title: 'Could not load table',
+                  hint: 'Try opening the table again.',
+                  details: '${snapshot.error}',
+                )
+              : const AppEmptyState(
+                  icon: Icons.table_chart_outlined,
+                  title: 'Loading table',
+                  hint: '',
+                  loading: true,
+                ),
+        );
+      }
+      final rows = visibleRows(
+        data,
+        query: _search.text,
+        filters: _settings.filters,
+        sortColumn: _settings.sortColumn,
+        ascending: _settings.sortAscending,
+      );
+      final total = data.rows.length;
+      final count = rows.length == total
+          ? '$total'
+          : '${rows.length} of $total';
+      final names = _settings.listColumns.isEmpty
+          ? defaultListColumns(data.columns)
+          : _settings.listColumns;
+      final indices = names
+          .map(
+            (name) => data.columns.indexWhere((column) => column.name == name),
+          )
+          .where((index) => index >= 0)
+          .toList();
+      return Scaffold(
+        appBar: AppBar(
+          title: KeyedSubtree(
+            key: const Key('table-title'),
+            child: Text('${data.title} · $count rows'),
+          ),
+        ),
+        body: Column(
+          children: [
+            LibraryToolbar(
+              controller: _search,
+              hintText: 'Search rows',
+              searchKey: const Key('table-search'),
+              onChanged: (_) => setState(() {}),
+              trailing: [
+                IconButton(
+                  key: const Key('table-sort'),
+                  tooltip: 'Sort',
+                  icon: const Icon(Icons.sort),
+                  onPressed: () => _sort(data),
+                ),
+              ],
+              chips: [
+                for (final column in data.columns)
+                  if (column.type == ColumnType.select ||
+                      column.type == ColumnType.multiSelect ||
+                      column.type == ColumnType.checkbox)
+                    LibraryFilterChip(
+                      key: Key('table-filter-${column.name}'),
+                      label: column.name,
+                      selected:
+                          (_settings.filters[column.name] ?? []).isNotEmpty,
+                      onSelected: (_) => _filter(column),
+                    ),
+              ],
+            ),
+            Expanded(
+              child: rows.isEmpty
+                  ? const AppEmptyState(
+                      icon: Icons.search_off,
+                      title: 'No rows match',
+                      hint: 'Try a different search or filter.',
+                    )
+                  : ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) {
+                        final dataIndex = rows[index];
+                        final row = data.rows[dataIndex];
+                        final values = indices
+                            .map((i) => i < row.length ? row[i] : '')
+                            .toList();
+                        return ListTile(
+                          key: Key('table-row-$dataIndex'),
+                          title: Text(
+                            values.take(2).join(' '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: values.length <= 2
+                              ? null
+                              : Text(
+                                  values.skip(2).join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

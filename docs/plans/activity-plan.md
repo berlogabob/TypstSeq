@@ -1493,7 +1493,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.12 (luna) test: note #table source (fails first, stub) (gpt-6-luna, 2 min, attempt 1)
 - [x] W49.13 (luna) note #table source writes back through the editor (luna code right; BLOCKED by the W49.12 test helper looking for the table in block.parts (it is a whole protected block). Claude also fixed a real bug: replaceProtected gave the block a new id (block-<i>-<hash>), so a 2nd save/Undo from the table screen hit a false conflict; id now kept, fail-first test added; 295 protected-block tests pass)
 - [x] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub) (gpt-6.1-terra, 0 min, attempt 2)
-- [ ] W49.15 (terra) table screen: list, search, filter chips, sort
+- [x] W49.15 (terra) table screen: list, search, filter chips, sort (terra code right; BLOCKED by the W49.14 test: FakeTableSource read the fixture with async File I/O, which never completes inside testWidgets (pumpAndSettle timeout), plus the same row-262 / tied-grade values from Claude's brief. Claude fixed the test; 5 pass, all fail on stub)
 - [ ] W49.16 (terra) test: grid with frozen header + first column (fails first, stub)
 - [ ] W49.17 (terra) grid view + list/grid toggle
 - [ ] W49.18 (terra) test: row page read mode + copy (fails first, stub)
@@ -1502,6 +1502,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [ ] W49.21 (terra) edit mode: typed controls, save on leaving the row, undo
 - [ ] W49.22 (terra) test: add/delete rows, columns menu, conflict dialog (fails first)
 - [ ] W49.23 (terra) add/delete rows, column menu, conflict dialog
+- [ ] W49.39 (luna) table screen shows TableData.notice (read-only reason) under the toolbar [found at W49.15 review]
 - [ ] W49.CB (claude) checkpoint B: review sources + screens on macOS
 - [ ] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub)
 - [ ] W49.25 (luna) tapping a CSV attachment opens the table

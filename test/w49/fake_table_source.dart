@@ -12,7 +12,8 @@ class FakeTableSource implements TableSource {
   @override
   Future<TableData> load() async {
     final document = CsvDocument.parse(
-      await File('test/fixtures/students_fake.csv').readAsString(),
+      // Sync read: real async I/O never completes inside testWidgets' fake clock.
+      File('test/fixtures/students_fake.csv').readAsStringSync(),
     );
     final columns = <TableColumn>[];
     for (var i = 0; i < document.header.length; i++) {
