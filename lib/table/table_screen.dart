@@ -212,7 +212,6 @@ class _TableScreenState extends State<TableScreen> {
       context,
       builder: (context) => AppSheet(
         title: column.name,
-        trailing: BackButton(onPressed: () => Navigator.pop(context)),
         children: [
           if (_editing && !data.readOnly && !data.fixedColumns) ...[
             ListTile(

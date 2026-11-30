@@ -97,7 +97,8 @@ void main() {
     expect(find.text('Rename column'), findsNothing);
     expect(find.text('Add column'), findsNothing);
     expect(find.text('Delete column'), findsNothing);
-    await tester.pageBack();
+    // Close the column sheet the way a user does: tap the scrim above it.
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Add row'));
