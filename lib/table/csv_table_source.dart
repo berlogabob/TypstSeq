@@ -33,7 +33,9 @@ class CsvTableSource implements TableSource {
     _settings = const TableSettings();
     if (!_readOnly && await storage.exists(_sidecar)) {
       try {
-        _settings = TableSettings.fromJson(jsonDecode(await storage.readText(_sidecar)));
+        _settings = TableSettings.fromJson(
+          jsonDecode(await storage.readText(_sidecar)),
+        );
       } on FormatException {
         _settings = const TableSettings();
       }
@@ -92,16 +94,12 @@ class CsvTableSource implements TableSource {
             document.dialect,
           )
         : changes.header != null
-            ? CsvDocument.encode(
-                changes.header!,
-                document.rows,
-                document.dialect,
-              )
-            : document.toText(
-                edits: changes.edited,
-                added: changes.added,
-                deleted: changes.deleted,
-              );
+        ? CsvDocument.encode(changes.header!, document.rows, document.dialect)
+        : document.toText(
+            edits: changes.edited,
+            added: changes.added,
+            deleted: changes.deleted,
+          );
     await storage.writeText(path, text);
     _loadedText = text;
     _document = CsvDocument.parse(text);
@@ -129,16 +127,12 @@ class CsvTableSource implements TableSource {
             document.dialect,
           )
         : changes.header != null
-            ? CsvDocument.encode(
-                changes.header!,
-                document.rows,
-                document.dialect,
-              )
-            : document.toText(
-                edits: changes.edited,
-                added: changes.added,
-                deleted: changes.deleted,
-              );
+        ? CsvDocument.encode(changes.header!, document.rows, document.dialect)
+        : document.toText(
+            edits: changes.edited,
+            added: changes.added,
+            deleted: changes.deleted,
+          );
     await storage.writeText(candidate, text);
     return candidate;
   }
