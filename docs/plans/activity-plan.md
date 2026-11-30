@@ -1585,7 +1585,7 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.5 (luna) test first: Favorites + Recent chips in the Library notes list (gpt-6-luna, 1 min, attempt 1)
 - [x] W52.6 (terra) implement the chips in work_surface.dart (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W52.7 (terra) wire: load favorites, More sheet star tile, recent paths into LibraryView (terra blocked twice only because test/widget_test.dart pins the More sheet tile list and the brief did not allow it; Claude added 'Add to favorites' to that expectation; app gate 407 pass)
-- [ ] W52.9 (luna) test first: review fixes (Sonnet review 00:40: favorites wipe on read error/early toggle, stale Favorites/Recent selection, in-word `_` stripped in table text)
+- [x] W52.9 (luna) test first: review fixes (Sonnet review 00:40: favorites wipe on read error/early toggle, stale Favorites/Recent selection, in-word `_` stripped in table text) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W52.10 (ornith) favorites.dart: load throws unless file missing; toggleStoredFavorite = load, toggle, save
 - [ ] W52.11 (terra) app: guarded toggle + error snack, clear stale chip selection, Typst in-word rule in displayText
 - [ ] W52.8 (claude + sonnet review) review W52.1-7; macOS real-vault check (PT table, star a note, Recent)

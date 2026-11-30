@@ -54,6 +54,12 @@ void main() {
       .map((tile) => (tile.title as Text).data)
       .toList();
 
+  bool chipSelected(WidgetTester tester, Key key) =>
+      tester.widget<ChoiceChip>(find.descendant(
+        of: find.byKey(key),
+        matching: find.byType(ChoiceChip),
+      )).selected;
+
   testWidgets('Favorites and Recent chips filter notes in stored order', (
     tester,
   ) async {
@@ -107,5 +113,43 @@ void main() {
     await tester.tap(find.byKey(const Key('notes-recent')));
     await tester.pumpAndSettle();
     expect(visibleTitles(tester), ['B']);
+  });
+
+  testWidgets('empty Favorites selection clears and returns when restored', (
+    tester,
+  ) async {
+    await tester.pumpWidget(surface());
+    await tester.tap(find.byKey(const Key('notes-favorites')));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(surface(favoriteIds: const []));
+    await tester.pumpAndSettle();
+    expect(visibleTitles(tester), ['A', 'B', 'D']);
+    expect(find.byKey(const Key('notes-favorites')), findsNothing);
+
+    await tester.pumpWidget(surface());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-favorites')), findsOneWidget);
+    expect(chipSelected(tester, const Key('notes-favorites')), isFalse);
+    expect(visibleTitles(tester), ['A', 'B', 'D']);
+  });
+
+  testWidgets('empty Recent selection clears and returns when restored', (
+    tester,
+  ) async {
+    await tester.pumpWidget(surface());
+    await tester.tap(find.byKey(const Key('notes-recent')));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(surface(recentPaths: const []));
+    await tester.pumpAndSettle();
+    expect(visibleTitles(tester), ['A', 'B', 'D']);
+    expect(find.byKey(const Key('notes-recent')), findsNothing);
+
+    await tester.pumpWidget(surface());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-recent')), findsOneWidget);
+    expect(chipSelected(tester, const Key('notes-recent')), isFalse);
+    expect(visibleTitles(tester), ['A', 'B', 'D']);
   });
 }

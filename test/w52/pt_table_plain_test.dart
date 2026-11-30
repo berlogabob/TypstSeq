@@ -49,6 +49,17 @@ void main() {
     );
   });
 
+  test('display cells preserve underscores inside words', () {
+    const source = '#table(columns: 3, table.header([A], [B], [C]), '
+        '[snake_case_name], [_note_ x], [#strong[y]])';
+    final cells = typstTableDisplayCells(source)!;
+    expect(cells[1].map((cell) => cell.$1), [
+      'snake_case_name',
+      'note x',
+      'y',
+    ]);
+  });
+
   test('display cells preserve values for supported plain tables', () {
     const header = ['Name', 'Qty'];
     const rows = [

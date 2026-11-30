@@ -54,3 +54,6 @@ List<String> toggleFavorite(List<String> ids, String id) {
   }
   return [id, ...ids];
 }
+
+Future<List<String>> toggleStoredFavorite(FavoritesStore store, String id) =>
+    throw UnimplementedError();

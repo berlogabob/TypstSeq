@@ -31,16 +31,19 @@ void main() {
     expect(await store.load(), ['b', 'a']);
   });
 
-  test('corrupt favorites JSON returns empty list', () async {
+  test('corrupt favorites JSON throws', () async {
     final dir = await Directory.systemTemp.createTemp('tylog_favorites_');
     addTearDown(() => deleteTempDir(dir));
     await Directory('${dir.path}/_system').create();
     await File('${dir.path}/_system/favorites.json').writeAsString('{ invalid');
 
-    expect(await FavoritesStore(LocalVaultStorage(dir)).load(), isEmpty);
+    expect(
+      FavoritesStore(LocalVaultStorage(dir)).load(),
+      throwsFormatException,
+    );
   });
 
-  test('unsupported favorites schema returns empty list', () async {
+  test('unsupported favorites schema throws', () async {
     final dir = await Directory.systemTemp.createTemp('tylog_favorites_');
     addTearDown(() => deleteTempDir(dir));
     await Directory('${dir.path}/_system').create();
@@ -48,7 +51,10 @@ void main() {
       jsonEncode({'schema': 2, 'ids': ['a']}),
     );
 
-    expect(await FavoritesStore(LocalVaultStorage(dir)).load(), isEmpty);
+    expect(
+      FavoritesStore(LocalVaultStorage(dir)).load(),
+      throwsFormatException,
+    );
   });
 
   test('toggleFavorite adds newest id first', () {
@@ -57,5 +63,43 @@ void main() {
 
   test('toggleFavorite removes an existing id', () {
     expect(toggleFavorite(['b', 'a'], 'b'), ['a']);
+  });
+
+  test('stored toggle adds newest id and persists it', () async {
+    final dir = await Directory.systemTemp.createTemp('tylog_favorites_');
+    addTearDown(() => deleteTempDir(dir));
+    final store = FavoritesStore(LocalVaultStorage(dir));
+    await store.save(['a', 'b']);
+
+    expect(await toggleStoredFavorite(store, 'c'), ['c', 'a', 'b']);
+    expect(
+      jsonDecode(await File('${dir.path}/_system/favorites.json').readAsString()),
+      {'schema': 1, 'ids': ['c', 'a', 'b']},
+    );
+  });
+
+  test('stored toggle removes an existing id', () async {
+    final dir = await Directory.systemTemp.createTemp('tylog_favorites_');
+    addTearDown(() => deleteTempDir(dir));
+    final store = FavoritesStore(LocalVaultStorage(dir));
+    await store.save(['a', 'b']);
+
+    expect(await toggleStoredFavorite(store, 'a'), ['b']);
+    expect(await store.load(), ['b']);
+  });
+
+  test('stored toggle leaves corrupt file bytes unchanged', () async {
+    final dir = await Directory.systemTemp.createTemp('tylog_favorites_');
+    addTearDown(() => deleteTempDir(dir));
+    await Directory('${dir.path}/_system').create();
+    final file = File('${dir.path}/_system/favorites.json');
+    await file.writeAsString('{ invalid');
+    final before = await file.readAsBytes();
+
+    await expectLater(
+      toggleStoredFavorite(FavoritesStore(LocalVaultStorage(dir)), 'c'),
+      throwsFormatException,
+    );
+    expect(await file.readAsBytes(), before);
   });
 }
