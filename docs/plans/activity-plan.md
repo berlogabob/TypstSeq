@@ -1560,8 +1560,10 @@ User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Her
 - [x] W51.2 (terra) implement markdownToTypst (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W51.3 (terra) test first: MCP tool save_conversation (dialog / summary, daily link, no overwrite) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W51.4 (terra) implement save_conversation in bin/mcp.dart (gpt-6.1-terra, 1 min, attempt 2)
+- [ ] W51.10 (terra) test first: markdownToTypst edge cases (snake_case, `2 * 3`, URL punctuation, `~`, line-start `=`, unclosed fence); daily fixture imports /_system/tylog.typ and keeps its lines
+- [ ] W51.11 (terra) fix those; remove the daily import rewrite terra added in W51.4 (review finding)
 - [ ] W51.5 (claude) review; install the new `tylog` CLI on the Mac (make install-indexer)
-- [ ] W51.6 (claude) connect `tylog mcp ~/Nextcloud/TyLogVault` to Hermes + a short Hermes skill ("save this chat" / "save a summary")
+- [ ] W51.6 (claude) connect `tylog mcp ~/Nextcloud/TyLogVault` to Hermes + a short Hermes skill ("save this chat" / "save a summary") (skill done 2026-11-30: user retired obsidian-session-logger; renamed/rewritten as ~/.hermes/skills/tylog-chat-logger; its crontab line + paused Hermes job removed; backup ~/.tylog/backups/hermes-obsidian-logger-2026-11-30)
 - [ ] W51.7 (claude) test with Hermes (OpenAI): one dialog + one summary into the real vault, open in the app, then remove the test notes and daily lines (backup first)
 - [ ] W51.8 (claude+user) add the tool to Unsloth Studio (custom MCP, local command) and test with Ornith 9b
 - [ ] W51.9 (later) Windows: tylog CLI for Windows + PC vault copy; MCP 2026-07-28 support
