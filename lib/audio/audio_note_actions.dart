@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:tylog_audio/tylog_audio.dart' show formatTimestamp;
 import 'package:tylog_core/values.dart' show escapeMarkup;
+import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
 
 import '../models.dart';
 import '../workspace_controller.dart';
@@ -85,7 +86,7 @@ Future<String> createAudioTextPage(
     return knownPath;
   }
   final title = '${audio.title} (${language.toUpperCase()})';
-  final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
+  final safe = safeNoteFileName(title.trim());
   final path = 'notes/$safe.typ';
   if (await vault.storage.exists(path)) return path;
   if (workspace.vault != vault) throw StateError('Vault changed');

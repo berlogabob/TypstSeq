@@ -1,6 +1,7 @@
 import 'models.dart';
 import 'storage.dart';
 import 'values.dart';
+import '../safe_file_name.dart';
 
 class ReportFilter {
   const ReportFilter({
@@ -71,7 +72,7 @@ Future<String> writeReportStorage(
   ReportFilter filter, {
   bool includeZotero = false,
 }) async {
-  final safe = title.trim().replaceAll(RegExp(r'[\\/]'), '-');
+  final safe = safeNoteFileName(title.trim());
   if (safe.isEmpty) throw ArgumentError('Report title is empty');
   final output = 'outputs/$safe.typ';
   await storage.writeText(

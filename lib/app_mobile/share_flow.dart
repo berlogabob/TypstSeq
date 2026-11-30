@@ -134,7 +134,7 @@ extension _ShareFlow on _HomeScreenState {
     required String extension,
     required String mimeType,
   }) async {
-    final safeName = name.replaceAll(RegExp(r'[\\/\r\n]'), '-');
+    final safeName = safeNoteFileName(name.replaceAll(RegExp(r'[\r\n]'), '-'));
     final filename = '$safeName.$extension';
     // iPad and macOS anchor the share popover to a rect; without one they throw
     // or place it arbitrarily.

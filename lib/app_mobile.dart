@@ -39,6 +39,7 @@ import 'package:tylog_core/tylog_core.dart'
         loadDecisions,
         runClusterStep;
 import 'package:tylog_core/values.dart';
+import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'ai/ai_settings.dart';
@@ -2958,7 +2959,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           final v = vault;
           if (v == null) return null;
           final direct =
-              'notes/${title.trim().replaceAll(RegExp(r'[\\/]'), '-')}.typ';
+              'notes/${safeNoteFileName(title.trim())}.typ';
           final existing =
               findExistingPage(index?.notes ?? const [], title) ??
               index?.notesByPath[direct];

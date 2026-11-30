@@ -244,7 +244,7 @@ extension _NavigationFlow on _HomeScreenState {
     // title->file mapping before claiming the note doesn't exist. Same
     // sanitization as Vault.page.
     final direct =
-        'notes/${target.trim().replaceAll(RegExp(r'[\\/]'), '-')}.typ';
+        'notes/${safeNoteFileName(target.trim())}.typ';
     if (await v.storage.exists(direct)) {
       await _openNote(direct, heading: heading, generation: generation);
       return;

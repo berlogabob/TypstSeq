@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:tylog_core/models.dart';
 import 'package:tylog_core/scanner.dart';
 import 'package:tylog_core/storage.dart';
+import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
 import 'package:typst_flutter/typst_flutter.dart';
 import 'package:yaml/yaml.dart';
 
@@ -328,10 +329,9 @@ Future<String> nextMarkdownArticlePath(
   VaultStorage storage,
   String title,
 ) async {
-  final safe = title
-      .trim()
-      .replaceAll(RegExp(r'[\\/:*?"<>|]'), '-')
-      .replaceAll(RegExp(r'\s+'), ' ');
+  final safe = safeNoteFileName(
+    title.trim().replaceAll(RegExp(r'\s+'), ' '),
+  );
   final base = safe.isEmpty ? 'Imported article' : safe;
   var path = 'articles/$base.typ';
   var suffix = 2;
