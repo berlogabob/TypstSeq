@@ -374,6 +374,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final Future<TyLogDatabase?> database;
   final Map<String, Future<TyLogDatabase?>> _vaultDatabases = {};
   List<String> _favoriteIds = const [];
+  bool _favoriteSaving = false;
 
   /// Recordings whose chip is already in the note but whose file/note are
   /// still being written (startup index and sync can delay SAF writes for
@@ -2439,17 +2440,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case _ShellAction.favorite:
         final v = vault;
         final favoriteNote = _currentNoteRef();
-        if (v == null || favoriteNote == null) return;
-        final ids = toggleFavorite(_favoriteIds, favoriteNote.id);
-        setState(() => _favoriteIds = ids);
-        await FavoritesStore(v.storage).save(ids);
-        if (!mounted) return;
-        showSnack(
-          context,
-          ids.contains(favoriteNote.id)
-              ? 'Added to favorites'
-              : 'Removed from favorites',
-        );
+        if (v == null || favoriteNote == null || _favoriteSaving) return;
+        _favoriteSaving = true;
+        try {
+          final ids = await toggleStoredFavorite(
+            FavoritesStore(v.storage),
+            favoriteNote.id,
+          );
+          if (!mounted) return;
+          setState(() => _favoriteIds = ids);
+          showSnack(
+            context,
+            ids.contains(favoriteNote.id)
+                ? 'Added to favorites'
+                : 'Removed from favorites',
+          );
+        } catch (_) {
+          if (mounted) showSnack(context, 'Could not save favorites');
+        } finally {
+          _favoriteSaving = false;
+        }
       case _ShellAction.namespace:
         final current = _currentNoteRef();
         if (current != null) await _migrateNamespaces(noteId: current.id);

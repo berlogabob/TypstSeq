@@ -716,6 +716,19 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
   final _query = TextEditingController();
 
   @override
+  void didUpdateWidget(covariant _UnifiedNotesView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final source = widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
+    if (_collection == 'favorites' &&
+        !source.any((note) => widget.favoriteIds.contains(note.id))) {
+      _collection = null;
+    } else if (_collection == 'recent' &&
+        !source.any((note) => widget.recentPaths.contains(note.path))) {
+      _collection = null;
+    }
+  }
+
+  @override
   void dispose() {
     _query.dispose();
     super.dispose();

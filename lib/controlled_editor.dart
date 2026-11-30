@@ -901,7 +901,11 @@ List<List<(String, bool)>>? typstTableDisplayCells(String source) {
       result.write(value[pos++]);
     }
     return result.toString().replaceAllMapped(
-      RegExp(r'(?<!\\)([*_])(.+?)(?<!\\)\1', dotAll: true),
+      RegExp(
+        r'(?<!\\)(?!(?<=[\p{L}\p{N}])[*_][\p{L}\p{N}])([*_])(.+?)(?<!\\)(?!(?<=[\p{L}\p{N}])\1[\p{L}\p{N}])\1',
+        dotAll: true,
+        unicode: true,
+      ),
       (match) => match[2]!,
     );
   }
