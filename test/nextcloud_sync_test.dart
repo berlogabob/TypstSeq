@@ -3318,6 +3318,48 @@ void main() {
     expect(await vault.storage.readText('notes/locked.typ'), 'locked note');
   });
 
+  test('on Windows a remote name Windows cannot store is skipped, never deleted remotely', () async {
+    const unstoreablePath = 'notes/a: b.typ';
+    final remote = <String, _MutableRemoteFile>{
+      unstoreablePath: _remoteText('unstoreable note'),
+      'notes/ok.typ': _remoteText('ok note'),
+    };
+    final deleteRequests = <String>[];
+    final server = await _mutableWebDavServer(
+      remote,
+      intercept: (request, path) {
+        if (request.method == 'DELETE') deleteRequests.add(path);
+        return false;
+      },
+    );
+    final dir = await Directory.systemTemp.createTemp('tylog_windows_name_');
+    final vault = Vault(dir);
+    addTearDown(() async {
+      await server.close(force: true);
+      await dir.delete(recursive: true);
+    });
+    await vault.ensureCreated();
+
+    final firstResult = await NextcloudSync(
+      _config(server),
+      isWindows: true,
+    ).sync(vault, initialMode: InitialSyncMode.downloadRemote);
+
+    expect(await vault.storage.exists('notes/ok.typ'), isTrue);
+    expect(await vault.storage.exists(unstoreablePath), isFalse);
+    expect(firstResult.skippedPaths, [unstoreablePath]);
+
+    deleteRequests.clear();
+    final secondResult = await NextcloudSync(
+      _config(server),
+      isWindows: true,
+    ).sync(vault, initialMode: InitialSyncMode.downloadRemote);
+
+    expect(deleteRequests, isNot(contains(unstoreablePath)));
+    expect(remote, contains(unstoreablePath));
+    expect(secondResult.skippedPaths, [unstoreablePath]);
+  });
+
   test('a transient abort during folder preparation is retried', () async {
     final remote = <String, _MutableRemoteFile>{
       '_system/tylog.typ': _remoteText('helper'),

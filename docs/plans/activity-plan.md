@@ -1435,7 +1435,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.2 (Ornith) `packages/tylog_core/lib/safe_file_name.dart` (ornith35b, 2 min, attempt 1)
 - [x] W48.3 (luna) callers 1/2: vault.dart, workspace_controller.dart (2), workspace_note_rename.dart (luna code right 1st try; BLOCKED only because test/note_rename_test.dart:101 expected `"` kept in a file name; Claude updated it to the new rule; 152 tests pass)
 - [x] W48.4 (luna) callers 2/2: audio, app_mobile, navigation_flow, report, share_flow, markdown_article_import (luna, 1 min, attempt 1)
-- [ ] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first)
+- [x] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first) (luna, 0 min, attempt 1)
 - [ ] W48.6 (luna) `isWindows` + `SyncResult.skippedPaths`; listing skips `windowsInvalidPath`
 - [ ] W48.7 (luna) sync dashboard: "N files skipped on this computer" + names
 - [ ] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0
