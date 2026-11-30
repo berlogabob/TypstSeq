@@ -511,12 +511,14 @@ class LibraryView extends StatelessWidget {
     this.boardStorage,
     this.githubClient,
     this.onOpenColumns,
+    this.onOpenKindTable,
     this.boardDeviceId = 'unknown',
   });
 
   final Future<GitHubClient> Function()? githubClient;
   final VaultStorage? boardStorage;
   final void Function(BuildContext, Board)? onOpenColumns;
+  final ValueChanged<String>? onOpenKindTable;
   final String boardDeviceId;
   final Future<Uint8List?> Function(String)? imageResolver;
   final int initialTab;
@@ -589,6 +591,7 @@ class LibraryView extends StatelessWidget {
                     onCreateEntity: onCreateEntity,
                     shelfPrefs: shelfPrefs,
                     onShelfPrefsChanged: onShelfPrefsChanged,
+                    onOpenKindTable: onOpenKindTable,
                   ),
                   _ArticlesShelf(
                     articleJobs: articleJobs,
@@ -679,6 +682,7 @@ class _UnifiedNotesView extends StatefulWidget {
     required this.onCreateEntity,
     required this.shelfPrefs,
     required this.onShelfPrefsChanged,
+    required this.onOpenKindTable,
   });
 
   final Map<String, String> shelfPrefs;
@@ -689,6 +693,7 @@ class _UnifiedNotesView extends StatefulWidget {
   final ValueChanged<String> onOpenPath;
   final ValueChanged<String> onCreateNote;
   final VoidCallback onCreateEntity;
+  final ValueChanged<String>? onOpenKindTable;
 
   @override
   State<_UnifiedNotesView> createState() => _UnifiedNotesViewState();

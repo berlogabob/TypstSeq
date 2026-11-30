@@ -14,6 +14,7 @@ class EntityRelationships extends StatefulWidget {
     required this.onAdd,
     required this.onRemove,
     required this.onOpen,
+    this.onOpenKindTable,
   });
 
   final NoteRef note;
@@ -21,6 +22,7 @@ class EntityRelationships extends StatefulWidget {
   final VoidCallback onAdd;
   final ValueChanged<String> onRemove;
   final ValueChanged<String> onOpen;
+  final ValueChanged<String>? onOpenKindTable;
 
   @override
   State<EntityRelationships> createState() => _EntityRelationshipsState();
