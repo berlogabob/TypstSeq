@@ -1481,7 +1481,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.1 (luna) test: CSV codec (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.2 (luna) CSV codec keeps untouched rows byte-identical (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.3 (luna) test: column type detection (fails first, stub) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W49.4 (luna) column type detection
+- [x] W49.4 (luna) column type detection (gpt-6.1-terra, 1 min, attempt 2)
 - [ ] W49.5 (luna) test: table model + settings sidecar (fails first, stubs)
 - [ ] W49.6 (ornith) table model + settings sidecar
 - [ ] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub)
