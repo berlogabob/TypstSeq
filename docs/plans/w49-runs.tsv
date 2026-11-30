@@ -46,3 +46,4 @@ W49.21	claude	19:30	8	lib/table/row_page.dart,lib/table/table_screen.dart,lib/ta
 W49.22	gpt-6.1-terra	17:32	1	test/w49/table_rows_test.dart	0	pass	1
 W49.23	gpt-6.1-terra	17:33	2	lib/table/row_page.dart,lib/table/table_screen.dart	0	fail	1
 W49.23	gpt-6.1-terra	17:36	1	lib/table/row_page.dart,lib/table/table_screen.dart	0	pass	2
+W49.39	gpt-6-luna	17:37	1	test/w49/table_notice_test.dart,lib/table/table_screen.dart	0	pass	1

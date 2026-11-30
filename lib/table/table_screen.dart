@@ -626,6 +626,34 @@ class _TableScreenState extends State<TableScreen> {
                     ),
               ],
             ),
+            if (data.notice != null)
+              Padding(
+                key: const Key('table-notice'),
+                padding: const EdgeInsets.fromLTRB(
+                  kSpace16,
+                  kSpace4,
+                  kSpace16,
+                  kSpace8,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: kIconDense,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: kSpace8),
+                    Expanded(
+                      child: Text(
+                        data.notice!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               child: rows.isEmpty && !_grid
                   ? const AppEmptyState(
