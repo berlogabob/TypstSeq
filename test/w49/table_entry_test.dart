@@ -59,11 +59,17 @@ void main() {
     );
 
     await tester.tap(find.text('Open CSV'));
-    await tester.pumpAndSettle();
+    // Real file I/O only completes outside the fake-async zone.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(TableScreen), findsOneWidget);
 
     await tester.pumpWidget(
       MaterialApp(
+        key: UniqueKey(),
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

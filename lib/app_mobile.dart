@@ -89,6 +89,7 @@ import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
 import 'table/csv_table_source.dart';
 import 'table/create_table.dart';
+import 'table/table_entry.dart';
 import 'table/table_screen.dart';
 import 'task_scheduler.dart';
 import 'database/tylog_database.dart';

@@ -1,0 +1,78 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/rich_editor.dart';
+import 'package:tylog/table/table_entry.dart';
+import 'package:tylog/table/table_screen.dart';
+
+const _source =
+    '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])\n\n'
+    'see #tylog.ref-note("x")[X] here';
+
+TyLogEditingController _controller() => TyLogEditingController(
+  source: _source,
+  onSourceChanged: (_) {},
+  onError: (_) {},
+  onProtectedTap: (_) {},
+);
+
+Future<bool?> _tap(
+  WidgetTester tester,
+  TyLogEditingController controller,
+  String id,
+) async {
+  bool? opened;
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async => opened = await openNoteTable(
+              context,
+              controller,
+              id,
+              'notes/n.typ',
+            ),
+            child: const Text('Tap'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Tap'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(seconds: 1));
+  return opened;
+}
+
+void main() {
+  testWidgets('a note table opens the table screen', (tester) async {
+    final controller = _controller();
+    addTearDown(controller.dispose);
+    final id = controller.document.blocks
+        .firstWhere(
+          (b) =>
+              b.isProtected &&
+              b.originalSource.trimLeft().startsWith('#table('),
+        )
+        .id;
+
+    expect(await _tap(tester, controller, id), isTrue);
+    expect(find.byType(TableScreen), findsOneWidget);
+    expect(find.text('n.typ · 1 rows'), findsOneWidget);
+  });
+
+  testWidgets('a reference atom does not open a table', (tester) async {
+    final controller = _controller();
+    addTearDown(controller.dispose);
+    final id = controller.document.blocks
+        .expand((b) => b.parts)
+        .firstWhere(
+          (p) => p.isAtom && (p.source?.startsWith('#tylog.ref-note') ?? false),
+        )
+        .id!;
+
+    expect(await _tap(tester, controller, id), isFalse);
+    expect(find.byType(TableScreen), findsNothing);
+  });
+}
