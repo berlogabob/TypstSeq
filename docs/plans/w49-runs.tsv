@@ -21,3 +21,4 @@ W49.9	gpt-6-luna	16:58	0	packages/tylog_core/test/table/search_index_csv_test.da
 W49.10	gpt-6-luna	17:00	1	test/w49/csv_table_source_test.dart,lib/table/csv_table_source.dart	0	fail	1
 W49.10	gpt-6-luna	17:02	0	test/w49/csv_table_source_test.dart,lib/table/csv_table_source.dart	0	pass	2
 W49.11	gpt-6-luna	17:03	1	lib/table/csv_table_source.dart	0	pass	1
+W49.12	gpt-6-luna	17:04	2	test/w49/note_table_source_test.dart,lib/table/note_table_source.dart,lib/controlled_editor.dart	0	pass	1

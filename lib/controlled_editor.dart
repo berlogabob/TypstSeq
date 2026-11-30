@@ -826,6 +826,9 @@ List<List<(String, bool)>>? typstTableCells(String source) {
   ];
 }
 
+String typstTableFromRows(List<String> header, List<List<String>> rows) =>
+    throw UnimplementedError();
+
 String _citationKey(String value) {
   // Typst label charset; Better BibTeX keys commonly contain ':' and '.'.
   final key = value.trim();
