@@ -87,6 +87,7 @@ class TyLogEditingController extends TextEditingController {
     String? Function(String target)? resolveKind,
     Future<String> Function(String path, Uint8List bytes)? imageWriter,
     String? foldScope,
+    String? Function(String assetPath)? attachmentLabel,
   }) : this._(
          source,
          onSourceChanged,
@@ -99,6 +100,7 @@ class TyLogEditingController extends TextEditingController {
          nextTaskId,
          beforeTaskDoing,
          foldScope,
+         attachmentLabel,
        );
 
   TyLogEditingController._(
@@ -113,6 +115,7 @@ class TyLogEditingController extends TextEditingController {
     this.nextTaskId,
     this.beforeTaskDoing,
     this.foldScope,
+    this.attachmentLabel,
   ) : document = TyLogDocument.parse(source),
       _syntaxErrorLine = _richSyntaxErrorLine(source),
       super() {
@@ -139,6 +142,9 @@ class TyLogEditingController extends TextEditingController {
   /// (no vault index) falls back to a generic note icon.
   final String? Function(String target)? resolveKind;
 
+  /// Optional chip label for a `#tylog.attachment` atom, by asset path.
+  final String? Function(String assetPath)? attachmentLabel;
+
   /// Resolves a vault-relative asset path to its bytes so `#image(...)` atoms
   /// render as real pictures. Null (e.g. read-only previews without a vault)
   /// keeps the old path chip.
@@ -164,6 +170,19 @@ class TyLogEditingController extends TextEditingController {
   late TextEditingValue _lastValue;
   _Snapshot? _compositionStart;
   bool _updating = false;
+
+  /// Chip text of an atom; [attachmentLabel] may override attachment chips.
+  String _chipLabel(TyLogInline part) {
+    final source = part.source!;
+    if (attachmentLabel != null && source.startsWith('#tylog.attachment(')) {
+      final path = RegExp(r'"((?:\\.|[^"])*)"').firstMatch(source)?.group(1);
+      final custom = path == null
+          ? null
+          : attachmentLabel!(unescapeTypstString(path));
+      if (custom != null) return custom;
+    }
+    return part.label!;
+  }
   int? _syntaxErrorLine;
   TyLogInlineStyle _typingStyle = const TyLogInlineStyle();
 
@@ -2005,7 +2024,7 @@ class TyLogEditingController extends TextEditingController {
                       alignment: PlaceholderAlignment.baseline,
                       baseline: TextBaseline.alphabetic,
                       child: _ProtectedChip(
-                        label: nestedPart.label!,
+                        label: _chipLabel(nestedPart),
                         block: false,
                         onTap: null,
                         unresolved: resolvedKind == 'unresolved',
@@ -2072,7 +2091,7 @@ class TyLogEditingController extends TextEditingController {
                 imagePath != null &&
                 (imageResolver != null || _imageLayout(part.source!) != null);
             final chip = _ProtectedChip(
-              label: part.label!,
+              label: _chipLabel(part),
               block: false,
               onTap: isImage ? null : onTap,
               onLongPress:
