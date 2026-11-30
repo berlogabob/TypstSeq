@@ -495,7 +495,12 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
     List<MentionSuggestion>? results;
     try {
       results = await Future.any<List<MentionSuggestion>?>([
-        onMentionQuery?.call(trigger.query, trigger.kind) ??
+        onMentionQuery?.call(
+              trigger.query,
+              trigger.kind == AutocompleteTriggerKind.tag
+                  ? AutocompleteTriggerKind.wikiLink
+                  : trigger.kind,
+            ) ??
             Future.value(const []),
         _mentionQueryCancelled.future.then((_) => null),
       ]).timeout(const Duration(seconds: 3));
@@ -513,7 +518,9 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
       return;
     }
     final items = orderMentionSuggestions(
-      results,
+      current.trigger.kind == AutocompleteTriggerKind.tag
+          ? results.where((item) => item.kind == MentionKind.concept).toList()
+          : results,
       previous: current.mentionItems,
     );
     final selected = current.highlighted < current.mentionItems.length
@@ -600,7 +607,7 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
         ? widget.onCreateNote?.call(item.title, item.noteKind ?? 'note')
         : null;
     final createdId = creation?.id;
-    // One atomic edit: the selection is set over the "@query"/"[[query"
+    // One atomic edit: the selection is set over the "@query"/"#query"/"[[query"
     // trigger text and applyMagic replaces it wholesale (replaceSelection).
     // The old delete-then-insert pair left a revert window between the two
     // controller writes in which a failed round-trip mangled the document.

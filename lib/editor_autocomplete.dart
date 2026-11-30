@@ -1,4 +1,4 @@
-/// Pure trigger-detection logic for the rich editor's inline "@"/"/"/"[["
+/// Pure trigger-detection logic for the rich editor's inline "@"/"#"/"/"/"[["
 /// autocomplete. Kept Flutter-widget-free so it can be unit tested without
 /// pumping a widget tree.
 library;
