@@ -1574,3 +1574,21 @@ User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Her
 ## N3 feature showcase (LATER, user 2026-11-30)
 User 11:37 daily line: a test vault or file like Logseq's `notes/Feature showcase.typ` (10 sections: formatting, links, headings, lists, blocks, tasks, properties, embeds, queries, callouts) or Tine's. Open question when resumed: who is it for (user page / first-start example vault / CI fixture; proposal: one file set for all three).
 - [ ] N3.0 (later) resume the design talk
+
+## Wave 52: PT tables, Recent + Favorites, then release 0.28.0
+User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent + Favorites (users asked); release a fresh update after all tasks. Executors: codex luna/terra, Ornith 35b on Studio via Tailscale (`ornith` worker), Sonnet/Haiku subagents for reviews and drafts. Device checks on the P30 `.profiletest` only; the A24 updates via Obtainium. Finding: all 175 PT lesson tables use `table.header(...)` (12 also `#strong`), which `typstTableCells` rejects, so none opens in the table view today.
+- [x] W52.0 (claude) Studio: Ornith 35b loaded, context 262144, smoke reply 'ready' in 3.4 s (23:55)
+- [ ] W52.1 (luna) test first: typstTableDisplayCells + read-only NoteTableSource for `table.header` / formatted tables
+- [ ] W52.2 (terra) implement; table_entry opens such tables read-only
+- [ ] W52.3 (luna) test first: FavoritesStore (`_system/favorites.json`) + toggleFavorite
+- [ ] W52.4 (ornith) implement lib/favorites.dart
+- [ ] W52.5 (luna) test first: Favorites + Recent chips in the Library notes list
+- [ ] W52.6 (terra) implement the chips in work_surface.dart
+- [ ] W52.7 (terra) wire: load favorites, More sheet star tile, recent paths into LibraryView
+- [ ] W52.8 (claude + sonnet review) review W52.1-7; macOS real-vault check (PT table, star a note, Recent)
+- [ ] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites)
+- [ ] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT
+- [ ] R3 (claude) version 0.28.0+185, `SKIP_BUMP=1 make release`
+- [ ] R4 (claude) CI release green, assets, APK .so source-built
+- [ ] R5 (claude) P30 `.profiletest` profile build check; A24 via Obtainium (user)
+- [ ] R6 (claude) graphify update, memory, plan state
