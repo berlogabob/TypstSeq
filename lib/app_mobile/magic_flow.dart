@@ -738,6 +738,7 @@ extension _MagicFlow on _HomeScreenState {
         ),
       ),
     );
+    _refreshCsvRowCount(path);
   }
 
   /// (rows, columns, name): a non-null name means a data table in assets/.

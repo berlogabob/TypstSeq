@@ -384,7 +384,14 @@ extension _SettingsFlow on _HomeScreenState {
       await _attachTasks[path];
       if (path.toLowerCase().endsWith('.csv')) {
         if (!mounted || vault != v) return;
-        if (await openTableForAttachment(context, v.storage, path)) return;
+        if (await openTableForAttachment(
+          context,
+          v.storage,
+          path,
+          onClosed: () => _refreshCsvRowCount(path),
+        )) {
+          return;
+        }
       }
       if (path.toLowerCase().endsWith('.pdf')) {
         final entry = workspace.entry;

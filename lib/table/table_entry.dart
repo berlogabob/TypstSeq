@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -41,15 +42,20 @@ Future<int?> csvRowCount(VaultStorage storage, String path) async {
 Future<bool> openTableForAttachment(
   BuildContext context,
   VaultStorage storage,
-  String path,
-) async {
+  String path, {
+  VoidCallback? onClosed,
+}) async {
   if (!path.toLowerCase().endsWith('.csv')) return false;
-  Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => TableScreen(
-        source: CsvTableSource(storage: storage, path: path),
-      ),
-    ),
+  unawaited(
+    Navigator.of(context)
+        .push<void>(
+          MaterialPageRoute(
+            builder: (_) => TableScreen(
+              source: CsvTableSource(storage: storage, path: path),
+            ),
+          ),
+        )
+        .then((_) => onClosed?.call()),
   );
   return true;
 }

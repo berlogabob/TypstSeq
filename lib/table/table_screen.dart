@@ -518,7 +518,9 @@ class _TableScreenState extends State<TableScreen> {
         appBar: AppBar(
           title: KeyedSubtree(
             key: const Key('table-title'),
-            child: Text('${data.title} · $count rows'),
+            child: Text(
+              '${data.title} · $count ${total == 1 ? 'row' : 'rows'}',
+            ),
           ),
           actions: [
             if (_editing && !data.readOnly)

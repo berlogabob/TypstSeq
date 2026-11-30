@@ -389,6 +389,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _mentionQueryCache = MentionQueryCache();
   final _actionableSidecars = ActionableSidecarSummary();
   final Set<String> _reservedTaskIds = {};
+
+  // CSV chip row counts by vault path: counted once, again when its table closes.
+  final Map<String, int?> _csvRowCounts = {};
+
+  String? _attachmentLabel(String assetPath) {
+    final path = assetPath.startsWith('/') ? assetPath.substring(1) : assetPath;
+    if (!path.toLowerCase().endsWith('.csv')) return null;
+    if (!_csvRowCounts.containsKey(path)) _refreshCsvRowCount(path);
+    return csvChipLabel(path.split('/').last, _csvRowCounts[path]);
+  }
+
+  void _refreshCsvRowCount(String path) {
+    final opened = vault;
+    if (opened == null) return;
+    _csvRowCounts.putIfAbsent(path, () => null);
+    unawaited(
+      csvRowCount(opened.storage, path).then((count) {
+        if (!mounted || !identical(vault, opened)) return;
+        if (_csvRowCounts[path] == count) return;
+        setState(() => _csvRowCounts[path] = count);
+      }),
+    );
+  }
+
   final Set<String> _botDecidedItems = {};
   final sourceController = TextEditingController();
   final sourceEditorKey = GlobalKey<EditorState>();
@@ -919,6 +943,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onError: _richEditorError,
       onProtectedTap: (id) => unawaited(_tapProtected(id)),
       onProtectedLongPress: (id) => unawaited(_longPressProtected(id)),
+      attachmentLabel: _attachmentLabel,
       imageResolver: _readAsset,
       imageWriter: (path, bytes) => saveImageCrop(vault!.storage, path, bytes),
       resolveKind: _resolveKind,
@@ -2962,8 +2987,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onCreateNote: (title, kind) {
           final v = vault;
           if (v == null) return null;
-          final direct =
-              'notes/${safeNoteFileName(title.trim())}.typ';
+          final direct = 'notes/${safeNoteFileName(title.trim())}.typ';
           final existing =
               findExistingPage(index?.notes ?? const [], title) ??
               index?.notesByPath[direct];

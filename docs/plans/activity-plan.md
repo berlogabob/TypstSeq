@@ -1508,17 +1508,17 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [x] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash] (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W49.CB (claude) checkpoint B: review sources + screens on macOS (19:55: analyze clean, 43 W49 tests pass. Reviewed save/conflict/add/delete paths: indexes stay consistent because sources re-parse after each save. Fixed a race in the W49.40 e2e test (it read the file before the write finished); 3/3 green. Nit: the in-memory 'Save as copy' branch for non-CSV sources is only reachable by the test fake. macOS visual run moved to W49.CC: the screen has no app entry point until W49.25)
 - [x] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W49.25 (luna) tapping a CSV attachment opens the table
+- [x] W49.25 (luna) tapping a CSV attachment opens the table (Sonnet subagent 44dd277b; reused terra's partial; test I/O wrapped in runAsync, no assertion weakened)
 - [x] W49.26 (luna) test: CSV chip shows its row count (fails first) (Sonnet subagent 7d7fc219; failed on Expected first)
 - [x] W49.27 (luna) CSV chip shows its row count (Sonnet subagent 896766d7: hook applied at the two chip render sites in editing_controller.dart; app_mobile wiring = W49.41; search-reveal still matches the base label)
-- [ ] W49.28 (luna) test: tapping a note table opens the table screen (fails first, stub)
-- [ ] W49.29 (luna) tapping a note table opens the table screen
+- [x] W49.28 (luna) test: tapping a note table opens the table screen (fails first, stub) (Sonnet subagent 7fb88b90)
+- [x] W49.29 (luna) tapping a note table opens the table screen (Sonnet subagent 923ee8d4)
 - [x] W49.30 (luna) test: New table -> Data table creates a CSV (fails first, stub) (Sonnet subagent 2c396f03)
 - [x] W49.31 (luna) New table: 'In this note' or 'Data table' (Sonnet subagent 76bca591: SegmentedButton In this note / Data table + Name; table opens in read mode because TableScreen has no edit-mode parameter -> W49.42)
 - [x] W49.32 (luna) opt-in local check on Rui's Notion export (skipped by default) (Haiku subagent 89f111c0: skipped without RUI_EXPORT_DIR; with it both Rui CSVs round-trip byte-identical, Researchers Email = email; prints only names/types)
 - [x] W49.33 (ornith) USER_MANUAL: Tables section (Haiku subagent 6661d5c7)
 - [x] W49.34 (ornith) CHANGELOG: table view entry (Haiku subagent 1e384521)
-- [ ] W49.41 (claude) wire attachmentLabel in lib/app_mobile.dart to csvChipLabel + csvRowCount (needs W49.25 and W49.27 merged)
+- [x] W49.41 (claude) attachmentLabel wired in lib/app_mobile.dart: CSV chips show '<file> · N rows', counted lazily once per path and again when its table closes (openTableForAttachment onClosed, Data table flow); title says '1 row' not '1 rows'. App wiring checked at W49.CC on macOS, not by a unit test
 - [x] W49.42 (claude) TableScreen(initialEditing:); a new Data table opens with Edit on (test added). Not done: disposing the dialog's controllers (all three were never disposed; disposing right after showDialog can crash during the close animation)
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
