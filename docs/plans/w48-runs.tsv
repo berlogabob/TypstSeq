@@ -24,3 +24,6 @@ W48.12	luna	14:01	0	lib/rich_editor/document_model.dart	0	fail	2
 W48.12	claude	14:40	3	test/w48/list_enter_test.dart	0	pass	3
 W48.13	luna	14:03	1	test/w48/list_shortcut_test.dart	0	fail	1
 W48.13	luna	14:04	1	test/w48/list_shortcut_test.dart	0	pass	2
+W48.14	luna	14:05	2	lib/rich_editor/editing_controller.dart	0	fail	1
+W48.14	luna	14:07	1	lib/rich_editor/editing_controller.dart	0	fail	2
+W48.14	claude	14:50	6	test/w48/list_shortcut_test.dart	0	pass	3

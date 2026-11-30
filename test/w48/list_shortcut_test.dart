@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart' show TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/rich_editor.dart';
@@ -61,10 +60,12 @@ void main() {
 
       // Send one edit per character so shortcut detection sees the marker's
       // trailing space before the item text arrives.
-      var typed = scenario.initial;
+      // Append to what the editor shows (a converted `• `), as a keyboard does.
       for (final codeUnit in scenario.typed.codeUnits) {
-        typed += String.fromCharCode(codeUnit);
-        await tester.enterText(editor, typed);
+        await tester.enterText(
+          editor,
+          controller.text + String.fromCharCode(codeUnit),
+        );
         await tester.pump();
       }
 

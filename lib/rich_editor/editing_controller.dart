@@ -223,6 +223,7 @@ class TyLogEditingController extends TextEditingController {
       }
       _lastValue = next;
       _convertTypedTask();
+      _convertTypedList();
       return;
     }
     if (_syntaxErrorLine case final int line) {
@@ -561,6 +562,7 @@ class TyLogEditingController extends TextEditingController {
       _redo.clear();
       onSourceChanged(source);
       _convertTypedTask();
+      _convertTypedList();
     } on FormatException catch (error) {
       // Accept-and-resync — ONLY for the round-trip validation failure (a benign
       // normalization: a char repositioned relative to a list glyph, a
@@ -619,6 +621,7 @@ class TyLogEditingController extends TextEditingController {
       _redo.clear();
       onSourceChanged(source);
       _convertTypedTask();
+      _convertTypedList();
     } catch (error) {
       _restore(before, emit: false);
       _compositionStart = null;
@@ -1125,6 +1128,29 @@ class TyLogEditingController extends TextEditingController {
     if (prefix != null && local >= prefix.end) {
       unawaited(createTaskLine(prefixLength: prefix.end));
     }
+  }
+
+  void _convertTypedList() {
+    if (isComposing || !selection.isValid || !selection.isCollapsed) return;
+    final caret = selection.extentOffset;
+    final hit = document._blockAt(caret, preferPrevious: true);
+    if (hit == null) return;
+    final block = document.blocks[hit.index];
+    if (block.style != TyLogBlockStyle.paragraph || block.isProtected) return;
+    final lineStart =
+        text.lastIndexOf('\n', (caret - 1).clamp(0, text.length)) + 1;
+    final marker = RegExp(r'^(?:[-*] |1\. )').matchAsPrefix(
+      text.substring(lineStart, caret),
+    );
+    if (marker == null || marker.end != caret - lineStart) return;
+    final style = marker.group(0) == '1. '
+        ? TyLogBlockStyle.numberedList
+        : TyLogBlockStyle.bulletList;
+    var offset = lineStart;
+    _format(() {
+      document.replace(lineStart, caret, '');
+      offset = document.setBlockStyle(lineStart, style);
+    }, selectionOffset: () => offset);
   }
 
   Future<void> createTaskLine({

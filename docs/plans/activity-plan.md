@@ -1447,7 +1447,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.11 (luna) test helper `expectTypstCompiles` + Enter-in-list tests (fail first) (luna, 0 min, attempt 2)
 - [x] W48.12 (luna) Enter keeps the level; empty nested item steps out (luna code right 1st try; BLOCKED on the brief's expectation `- a\nc`: the editor joins a list and a following paragraph with a blank line (rich_editor_test.dart:1179), Claude set `- a\n\nc`; 134 pass)
 - [x] W48.13 (luna) test: typed `- ` / `* ` / `1. ` starts a list (fails first) (luna, 1 min, attempt 2)
-- [ ] W48.14 (luna) typed list-marker shortcut next to `_convertTypedTask`
+- [x] W48.14 (luna) typed list-marker shortcut next to `_convertTypedTask` (luna code right 1st try; BLOCKED because its W48.13 test retyped its own string over the converted `• `; Claude made it append to controller.text like a keyboard + dropped an unused import; 3 fail before, 129 pass after)
 - [ ] W48.15 (luna) dock: Indent/Outdent right after Undo/Redo
 - [ ] W48.16 (luna) test: indent capped at one level deeper than the line above (fails first)
 - [ ] W48.17 (luna) indent clamp for typed spaces and `indentLine`
