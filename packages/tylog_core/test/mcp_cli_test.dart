@@ -229,6 +229,205 @@ void main() {
     await responses.cancel();
   });
 
+  group('save_conversation', () {
+    late Directory vault;
+    late Process process;
+    late StreamIterator<String> responses;
+    late String today;
+    late String dailyPath;
+
+    Future<Map> request(int id, String method, [Map? params]) async {
+      process.stdin.writeln(
+        jsonEncode({
+          'jsonrpc': '2.0',
+          'id': id,
+          'method': method,
+          if (params != null) 'params': params,
+        }),
+      );
+      expect(await responses.moveNext(), true);
+      return (jsonDecode(responses.current) as Map)['result'] as Map;
+    }
+
+    Future<Map> call(int id, Map<String, Object> arguments) => request(
+      id,
+      'tools/call',
+      {'name': 'save_conversation', 'arguments': arguments},
+    );
+
+    setUp(() async {
+      vault = await Directory.systemTemp.createTemp('tylog_mcp_conversation_');
+      final init = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'bin/tylog.dart',
+        'init',
+        vault.path,
+      ]);
+      expect(init.exitCode, 0, reason: '${init.stderr}');
+      final now = DateTime.now();
+      final year = now.year.toString().padLeft(4, '0');
+      final month = now.month.toString().padLeft(2, '0');
+      final day = now.day.toString().padLeft(2, '0');
+      today = '$year-$month-$day';
+      dailyPath = 'daily/$year/$month/$today.typ';
+      final daily = File('${vault.path}/$dailyPath');
+      await daily.parent.create(recursive: true);
+      await daily.writeAsString(
+        '#import "/tylog.typ" as tylog\n'
+        '#show: tylog.note.with(id: "$today", title: "Today", kind: "daily", date: "$today")\n'
+        'Existing\n\n// tylog:auto-entities\n',
+      );
+      process = await Process.start(Platform.resolvedExecutable, [
+        'run',
+        'bin/tylog.dart',
+        'mcp',
+        vault.path,
+      ]);
+      responses = StreamIterator(
+        process.stdout.transform(utf8.decoder).transform(const LineSplitter()),
+      );
+    });
+
+    tearDown(() async {
+      await process.stdin.close();
+      await process.exitCode;
+      await responses.cancel();
+      await vault.delete(recursive: true);
+    });
+
+    test('is discoverable', () async {
+      final result = await request(1, 'tools/list');
+      expect(
+        (result['tools'] as List).map((tool) => tool['name']),
+        contains('save_conversation'),
+      );
+    });
+
+    test('saves dialog, avoids collisions, and saves summaries', () async {
+      const code = '```bash\nssh user@example.com\n```';
+      final args = <String, Object>{
+        'title': 'SSH basics',
+        'agent': 'Hermes',
+        'model': 'example-model',
+        'mode': 'dialog',
+        'messages': [
+          {'role': 'user', 'text': 'How do I connect?'},
+          {'role': 'assistant', 'text': 'Use SSH:\n$code'},
+        ],
+        'tags': ['ssh'],
+      };
+      final result = await call(1, args);
+      expect(result['isError'], isNot(true));
+      final saved = jsonDecode(result['content'][0]['text'] as String) as Map;
+      expect(saved['path'], 'notes/SSH basics.typ');
+      expect(saved['id'], isA<String>());
+      expect(saved['daily'], dailyPath);
+      final note = File('${vault.path}/${saved['path']}');
+      final source = await note.readAsString();
+      final scanned = scanNote(saved['path'] as String, source);
+      expect(scanned.id, saved['id']);
+      expect(scanned.title, 'SSH basics');
+      expect(scanned.kind, 'note');
+      expect(scanned.tags, containsAll(['chat', 'ssh']));
+      expect(scanned.date, today);
+      expect(scanned.properties, containsPair('agent', 'Hermes'));
+      expect(scanned.properties, containsPair('model', 'example-model'));
+      expect(scanned.properties, containsPair('saved_as', 'dialog'));
+      expect(source, contains('== You'));
+      expect(source, contains('== Hermes'));
+      expect(source, contains(code));
+      final daily = File('${vault.path}/$dailyPath');
+      final dailySource = await daily.readAsString();
+      final reference = RegExp(
+        '- [0-2][0-9]:[0-5][0-9] #tylog\\.ref-note\\("${RegExp.escape(saved['id'] as String)}"\\)\\[SSH basics\\]',
+      ).firstMatch(dailySource);
+      expect(reference, isNotNull);
+      expect(
+        reference!.start,
+        lessThan(dailySource.indexOf('// tylog:auto-entities')),
+      );
+      for (final input in [note, daily]) {
+        final compile = await Process.run('typst', [
+          'compile',
+          '--root',
+          vault.path,
+          input.path,
+          '${vault.path}/out.pdf',
+        ]);
+        expect(compile.exitCode, 0, reason: '${compile.stderr}');
+      }
+      final secondResult = await call(2, args);
+      expect(secondResult['isError'], isNot(true));
+      final second =
+          jsonDecode(secondResult['content'][0]['text'] as String) as Map;
+      expect(second['path'], 'notes/SSH basics 2.typ');
+      expect(second['id'], isA<String>());
+      expect(second['id'], isNot(saved['id']));
+      expect(await File('${vault.path}/${second['path']}').exists(), true);
+
+      final summaryResult = await call(3, {
+        'title': 'SSH summary',
+        'agent': 'Hermes',
+        'mode': 'summary',
+        'summary': '**Key**: use SSH.',
+      });
+      expect(summaryResult['isError'], isNot(true));
+      final summary =
+          jsonDecode(summaryResult['content'][0]['text'] as String) as Map;
+      final summarySource = await File(
+        '${vault.path}/${summary['path']}',
+      ).readAsString();
+      expect(summarySource, isNot(contains('== You')));
+      expect(summarySource, contains('*Key*'));
+      expect(summarySource, isNot(contains('**Key**')));
+      expect(
+        scanNote(summary['path'] as String, summarySource).properties,
+        containsPair('saved_as', 'summary'),
+      );
+    });
+
+    test('saves without a daily file', () async {
+      await File('${vault.path}/$dailyPath').delete();
+      final result = await call(1, {
+        'title': 'No daily',
+        'agent': 'Hermes',
+        'mode': 'summary',
+        'summary': 'A summary.',
+      });
+      expect(result['isError'], isNot(true));
+      final saved = jsonDecode(result['content'][0]['text'] as String) as Map;
+      expect(saved['daily'], isNull);
+      expect(await File('${vault.path}/${saved['path']}').exists(), true);
+      expect(await File('${vault.path}/$dailyPath').exists(), false);
+    });
+
+    test('rejects invalid arguments without creating files', () async {
+      Future<Set<String>> files() async => vault
+          .list(recursive: true)
+          .where((entity) => entity is File)
+          .map((entity) => entity.path)
+          .toSet();
+      final before = await files();
+      final invalid = <Map<String, Object>>[
+        {'agent': 'Hermes', 'mode': 'summary', 'summary': 'Text'},
+        {'title': 'Bad mode', 'agent': 'Hermes', 'mode': 'x'},
+        {'title': 'No messages', 'agent': 'Hermes', 'mode': 'dialog'},
+        {
+          'title': 'Bad role',
+          'agent': 'Hermes',
+          'mode': 'dialog',
+          'messages': [
+            {'role': 'system', 'text': 'Text'},
+          ],
+        },
+      ];
+      for (var i = 0; i < invalid.length; i++) {
+        expect((await call(i + 1, invalid[i]))['isError'], true);
+        expect(await files(), before);
+      }
+    });
+  });
+
   test('incoming_list returns new-attention notes without writing', () async {
     final vault = await Directory.systemTemp.createTemp('tylog_mcp_incoming_');
     addTearDown(() => vault.delete(recursive: true));
