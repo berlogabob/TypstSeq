@@ -1492,7 +1492,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.11 (luna) CSV table source with safe save (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.12 (luna) test: note #table source (fails first, stub) (gpt-6-luna, 2 min, attempt 1)
 - [x] W49.13 (luna) note #table source writes back through the editor (luna code right; BLOCKED by the W49.12 test helper looking for the table in block.parts (it is a whole protected block). Claude also fixed a real bug: replaceProtected gave the block a new id (block-<i>-<hash>), so a 2nd save/Undo from the table screen hit a false conflict; id now kept, fail-first test added; 295 protected-block tests pass)
-- [ ] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub)
+- [x] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub) (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W49.15 (terra) table screen: list, search, filter chips, sort
 - [ ] W49.16 (terra) test: grid with frozen header + first column (fails first, stub)
 - [ ] W49.17 (terra) grid view + list/grid toggle
