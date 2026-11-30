@@ -194,9 +194,9 @@ void main() {
       ),
       SaveResult.saved,
     );
-    expect(created, [
-      ('Carla', {'email': 'c@x.pt'}),
-    ]);
+    // Map == is identity, so compare the record's parts.
+    expect(created.single.$1, 'Carla');
+    expect(created.single.$2, {'email': 'c@x.pt'});
   });
 
   test('fails when creation returns null', () async {
@@ -211,9 +211,9 @@ void main() {
       ),
       SaveResult.failed,
     );
-    expect(created, [
-      ('Carla', {'email': 'c@x.pt'}),
-    ]);
+    // Map == is identity, so compare the record's parts.
+    expect(created.single.$1, 'Carla');
+    expect(created.single.$2, {'email': 'c@x.pt'});
   });
 
   test('rejects a new row without a title', () async {

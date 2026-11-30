@@ -1539,7 +1539,7 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.2 (luna) test: tables honour readOnly columns, canDeleteRows, fixedColumns (gpt-6-luna, 1 min, attempt 1)
 - [x] W50.3 (terra) table UI honours them (row page, column menu, grid) (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W50.4 (terra) test + stub: EntityTableSource (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W50.5 (terra) implement EntityTableSource (surgical replaceNoteProperty writes, conflict check per cell, Add row -> createEntity)
+- [x] W50.5 (terra) implement EntityTableSource (surgical replaceNoteProperty writes, conflict check per cell, Add row -> createEntity) (terra; blocked 2x on a wrong W50.4 test: record-with-Map equality is identity; Claude fixed the 2 assertions, gate green, implementation reviewed)
 - [ ] W50.6 (luna) test: 'Table' button on a selected kind chip (Library) and per kind in Contains
 - [ ] W50.7 (terra) wire buttons + openEntityTable + app callbacks (_writeEntityNote extracted from _createEntity)
 - [ ] W50.8 (luna) USER_MANUAL + CHANGELOG
