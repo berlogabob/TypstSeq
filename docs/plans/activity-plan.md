@@ -1428,7 +1428,7 @@ Plan `~/.claude/plans/check-todays-tylog-page-eager-abelson-of-b1c10503-8cab-48f
 User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed `#word` stays text"). Features after this wave, one at a time: N1 CSV/entity table view, N2 save local-agent chats as notes, N3 feature-showcase vault.
 
 - [x] W48.0a (Ornith) `tool/w48_loop.sh` loop driver (Ornith 1st try + a stray `tool/_syntax_check.sh`; Claude fixed 5 bugs: `- [ ]` prefix x2, `-uall` (new test dirs would be deleted), attempt-2 files not committed, comma list to git add)
-- [ ] W48.0b (Ornith) `tool/w48_metrics.sh`: bad_names, escaped_bullets, safe_name_callers, manual_topics
+- [x] W48.0b (Ornith) `tool/w48_metrics.sh`: bad_names, escaped_bullets, safe_name_callers, manual_topics (ornith35b, 4 min, attempt 1)
 - [x] W48.0c (Claude) Wave 48 section, tasks.tsv, briefs, runs.tsv header (40 tasks, 30 briefs)
 - [x] W48.0d (Claude) N4: check `#pt-ask` notes exist in the real vault (883e4ee3) - shipped 11-27, live worker has it (~/.tylog/worker/phrase_notes.py:19, also matches `#tylog.tag("pt-ask")`); no daily note uses the tag yet
 - [ ] W48.1 (luna) test: `safeNoteFileName` + `windowsInvalidPath` (fails first)
