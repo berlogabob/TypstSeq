@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 
+import '../controlled_editor.dart' show typstTableCells;
 import '../rich_editor.dart';
 import 'csv_table_source.dart';
+import 'note_table_source.dart';
 import 'table_screen.dart';
 
 final _rowCounts = <(Object, String, int), int?>{};
@@ -30,9 +32,7 @@ Future<int?> csvRowCount(VaultStorage storage, String path) async {
     final bytes = await storage.readBytes(path);
     final key = (storage.syncIdentity, path, bytes.length);
     if (_rowCounts.containsKey(key)) return _rowCounts[key];
-    return _rowCounts[key] = CsvDocument.parse(
-      utf8.decode(bytes),
-    ).rows.length;
+    return _rowCounts[key] = CsvDocument.parse(utf8.decode(bytes)).rows.length;
   } catch (_) {
     return null;
   }
@@ -46,8 +46,9 @@ Future<bool> openTableForAttachment(
   if (!path.toLowerCase().endsWith('.csv')) return false;
   Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) =>
-          TableScreen(source: CsvTableSource(storage: storage, path: path)),
+      builder: (_) => TableScreen(
+        source: CsvTableSource(storage: storage, path: path),
+      ),
     ),
   );
   return true;
@@ -58,6 +59,20 @@ Future<bool> openNoteTable(
   TyLogEditingController controller,
   String protectedId,
   String notePath,
-) {
-  throw UnimplementedError();
+) async {
+  if (typstTableCells(controller.protectedSource(protectedId)) == null) {
+    return false;
+  }
+  Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => TableScreen(
+        source: NoteTableSource(
+          controller: controller,
+          blockId: protectedId,
+          notePath: notePath,
+        ),
+      ),
+    ),
+  );
+  return true;
 }

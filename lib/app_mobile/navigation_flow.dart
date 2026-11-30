@@ -1,11 +1,18 @@
 part of '../app_mobile.dart';
 
 extension _NavigationFlow on _HomeScreenState {
-  Future<void> _tapProtected(String id) => _handleAtomSource(
-    richController.protectedSource(id),
-    allowEdit: true,
-    protectedId: id,
-  );
+  Future<void> _tapProtected(String id) async {
+    final path = note;
+    if (path != null &&
+        await openNoteTable(context, richController, id, path)) {
+      return;
+    }
+    return _handleAtomSource(
+      richController.protectedSource(id),
+      allowEdit: true,
+      protectedId: id,
+    );
+  }
 
   Future<void> _longPressProtected(String id) async {
     final source = richController.protectedSource(id);
@@ -243,8 +250,7 @@ extension _NavigationFlow on _HomeScreenState {
     // rescan lands (minutes on a big vault), so check the direct
     // title->file mapping before claiming the note doesn't exist. Same
     // sanitization as Vault.page.
-    final direct =
-        'notes/${safeNoteFileName(target.trim())}.typ';
+    final direct = 'notes/${safeNoteFileName(target.trim())}.typ';
     if (await v.storage.exists(direct)) {
       await _openNote(direct, heading: heading, generation: generation);
       return;

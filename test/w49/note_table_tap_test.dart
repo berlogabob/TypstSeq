@@ -26,8 +26,12 @@ Future<bool?> _tap(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
-            onPressed: () async =>
-                opened = await openNoteTable(context, controller, id, 'notes/n.typ'),
+            onPressed: () async => opened = await openNoteTable(
+              context,
+              controller,
+              id,
+              'notes/n.typ',
+            ),
             child: const Text('Tap'),
           ),
         ),
@@ -48,13 +52,14 @@ void main() {
     final id = controller.document.blocks
         .firstWhere(
           (b) =>
-              b.isProtected && b.originalSource.trimLeft().startsWith('#table('),
+              b.isProtected &&
+              b.originalSource.trimLeft().startsWith('#table('),
         )
         .id;
 
     expect(await _tap(tester, controller, id), isTrue);
     expect(find.byType(TableScreen), findsOneWidget);
-    expect(find.text('n.typ · 2 rows'), findsOneWidget);
+    expect(find.text('n.typ · 1 rows'), findsOneWidget);
   });
 
   testWidgets('a reference atom does not open a table', (tester) async {

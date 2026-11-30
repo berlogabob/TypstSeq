@@ -87,6 +87,7 @@ import 'rich_editor.dart';
 import 'image_crop.dart';
 import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
+import 'table/table_entry.dart';
 import 'task_scheduler.dart';
 import 'database/tylog_database.dart';
 import 'import/legacy_import_plan.dart';
