@@ -32,3 +32,4 @@ W49.14	gpt-6.1-terra	17:14	0	test/w49/table_screen_test.dart,test/w49/fake_table
 W49.15	gpt-6.1-terra	17:15	1	lib/table/table_screen.dart	0	fail	1
 W49.15	gpt-6.1-terra	17:16	1	lib/table/table_screen.dart	0	fail	2
 W49.15	claude	18:40	5	lib/table/table_screen.dart,test/w49/table_screen_test.dart,test/w49/fake_table_source.dart	0	pass	5
+W49.16	gpt-6.1-terra	17:19	0	test/w49/table_grid_test.dart,lib/table/table_grid.dart	0	pass	1
