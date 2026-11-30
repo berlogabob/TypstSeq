@@ -2,3 +2,4 @@ task	model	start	minutes	files	out_of_scope	gate	attempt
 W50.2	gpt-6-luna	20:43	1	test/w50/table_capabilities_test.dart	0	pass	1
 W50.3	gpt-6.1-terra	20:44	0	lib/table/row_page.dart,lib/table/table_screen.dart	0	fail	1
 W50.3	gpt-6.1-terra	20:45	1	lib/table/row_page.dart,lib/table/table_screen.dart	0	pass	2
+W50.4	gpt-6.1-terra	20:46	1	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	pass	1

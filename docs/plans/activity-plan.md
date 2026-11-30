@@ -1538,7 +1538,7 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.1 (claude) core: TableColumn.readOnly, TableData.canDeleteRows / fixedColumns (1990dcc8)
 - [x] W50.2 (luna) test: tables honour readOnly columns, canDeleteRows, fixedColumns (gpt-6-luna, 1 min, attempt 1)
 - [x] W50.3 (terra) table UI honours them (row page, column menu, grid) (gpt-6.1-terra, 1 min, attempt 2)
-- [ ] W50.4 (terra) test + stub: EntityTableSource
+- [x] W50.4 (terra) test + stub: EntityTableSource (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W50.5 (terra) implement EntityTableSource (surgical replaceNoteProperty writes, conflict check per cell, Add row -> createEntity)
 - [ ] W50.6 (luna) test: 'Table' button on a selected kind chip (Library) and per kind in Contains
 - [ ] W50.7 (terra) wire buttons + openEntityTable + app callbacks (_writeEntityNote extracted from _createEntity)
