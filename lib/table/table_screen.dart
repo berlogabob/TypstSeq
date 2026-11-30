@@ -15,10 +15,14 @@ class TableScreen extends StatefulWidget {
     super.key,
     required this.source,
     this.initialGrid = false,
+    this.initialEditing = false,
   });
 
   final TableSource source;
   final bool initialGrid;
+
+  /// Start with the Edit switch on (a new, empty data table).
+  final bool initialEditing;
 
   @override
   State<TableScreen> createState() => _TableScreenState();
@@ -30,7 +34,7 @@ class _TableScreenState extends State<TableScreen> {
   late TableSource _source;
   late TableSettings _settings;
   late bool _grid;
-  bool _editing = false;
+  late bool _editing = widget.initialEditing;
   bool _undoing = false;
   final _undo = <(int, List<String>)>[];
   Future<void> _pendingSave = Future.value();

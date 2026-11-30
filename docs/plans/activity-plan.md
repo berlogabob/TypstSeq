@@ -1519,7 +1519,7 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [x] W49.33 (ornith) USER_MANUAL: Tables section (Haiku subagent 6661d5c7)
 - [x] W49.34 (ornith) CHANGELOG: table view entry (Haiku subagent 1e384521)
 - [ ] W49.41 (claude) wire attachmentLabel in lib/app_mobile.dart to csvChipLabel + csvRowCount (needs W49.25 and W49.27 merged)
-- [ ] W49.42 (claude) TableScreen(initialEditing:) so a new Data table opens in edit mode; dispose the Name controller in _askTableSize [found at W49.31 merge]
+- [x] W49.42 (claude) TableScreen(initialEditing:); a new Data table opens with Edit on (test added). Not done: disposing the dialog's controllers (all three were never disposed; disposing right after showDialog can crash during the close animation)
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
 - [ ] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify

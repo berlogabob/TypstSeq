@@ -60,7 +60,10 @@ void main() {
     await showTable(tester);
     await tester.tap(find.byKey(const Key('table-add-row')));
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(firstNameField()).controller?.text ?? '', '');
+    expect(
+      tester.widget<TextField>(firstNameField()).controller?.text ?? '',
+      '',
+    );
     await tester.enterText(firstNameField(), 'Ada');
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -119,7 +122,10 @@ void main() {
     expect(source.saveCopyCalls, isEmpty);
     expect(find.text('Ada'), findsNothing);
     await openRow(tester);
-    expect(tester.widget<TextField>(firstNameField()).controller!.text, 'Tiago');
+    expect(
+      tester.widget<TextField>(firstNameField()).controller!.text,
+      'Tiago',
+    );
   });
 
   testWidgets('edit mode column menu renames the header and preserves rows', (
@@ -171,5 +177,23 @@ void main() {
     expect(find.text('Rename column'), findsNothing);
     expect(find.text('Add column'), findsNothing);
     expect(find.text('Delete column'), findsNothing);
+  });
+
+  testWidgets('initialEditing starts with the edit switch on', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TableScreen(source: FakeTableSource(), initialEditing: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('table-edit-switch'))).value,
+      isTrue,
+    );
+    expect(find.byKey(const Key('table-add-row')), findsOneWidget);
   });
 }
