@@ -1437,7 +1437,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.4 (luna) callers 2/2: audio, app_mobile, navigation_flow, report, share_flow, markdown_article_import (luna, 1 min, attempt 1)
 - [x] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first) (luna, 0 min, attempt 1)
 - [x] W48.6 (luna) `isWindows` + `SyncResult.skippedPaths`; listing skips `windowsInvalidPath` (luna core right, BLOCKED on a lint; Claude: kept the root-etag shortcut luna had disabled, both early returns report the last skipped list, Windows lists fully (incremental listing rebuilds folders from cursors so a skipped name vanished), first Windows run per process skips the shortcut; W48.5 test lacked `_system/tylog.typ` and re-ran downloadRemote; 213/213)
-- [ ] W48.7 (luna) sync dashboard: "N files skipped on this computer" + names
+- [x] W48.7 (luna) sync dashboard: "N files skipped on this computer" + names (luna, 0 min, attempt 2)
 - [ ] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0
 - [ ] W48.CA (Claude) checkpoint A: review group A commits
 - [ ] W48.9 (luna) test: image in a mixed line takes the full width, text below (fails first)

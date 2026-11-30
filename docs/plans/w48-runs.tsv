@@ -10,3 +10,5 @@ W48.5	luna	13:38	0	test/nextcloud_sync_test.dart	0	pass	1
 W48.6	luna	13:39	2	lib/nextcloud_sync.dart	0	fail	1
 W48.6	luna	13:41	0	lib/nextcloud_sync.dart	0	fail	2
 W48.6	claude	14:05	15	lib/nextcloud_sync.dart,test/nextcloud_sync_test.dart	0	pass	3
+W48.7	luna	13:49	1	lib/widgets/sync_dashboard.dart,test/w48/sync_skipped_test.dart	0	fail	1
+W48.7	luna	13:50	0	lib/widgets/sync_dashboard.dart,test/w48/sync_skipped_test.dart	0	pass	2

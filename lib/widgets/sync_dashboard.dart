@@ -301,6 +301,22 @@ class _SyncDashboardScreenState extends State<SyncDashboardScreen> {
                     ),
                     const SizedBox(height: kSpace12),
                   ],
+                  if (value.result?.skippedPaths.isNotEmpty ?? false) ...[
+                    Card(
+                      key: const Key('sync-skipped-card'),
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: ListTile(
+                        leading: const Icon(AppIcons.warning),
+                        title: Text(
+                          '${value.result!.skippedPaths.length} files skipped on this computer',
+                        ),
+                        subtitle: Text(
+                          'Windows cannot use these names:\n${value.result!.skippedPaths.join('\n')}',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: kSpace12),
+                  ],
                   _SyncStatusCard(
                     syncing: running || value.syncing,
                     vaultOpen: value.vaultOpen,
