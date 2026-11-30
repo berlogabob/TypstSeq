@@ -2,6 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
+import '../widgets/app_icons.dart';
+import '../widgets/constants.dart';
+import '../widgets/snack.dart';
+
 class TableRowPage extends StatefulWidget {
   const TableRowPage({
     super.key,
@@ -75,14 +79,11 @@ class _TableRowPageState extends State<TableRowPage> {
       return true;
     }
     if (result != SaveResult.saved) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result == SaveResult.changedOnDisk
-                ? 'Table changed on disk. Your edits have not been saved.'
-                : 'Could not save row.',
-          ),
-        ),
+      showSnack(
+        context,
+        result == SaveResult.changedOnDisk
+            ? 'Table changed on disk. Your edits have not been saved.'
+            : 'Could not save row.',
       );
       return false;
     }
@@ -115,7 +116,7 @@ class _TableRowPageState extends State<TableRowPage> {
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.pop(context, value.trim()),
             child: const Text('Add'),
           ),
@@ -155,7 +156,7 @@ class _TableRowPageState extends State<TableRowPage> {
       case ColumnType.multiSelect:
         final selected = splitMultiSelect(value);
         return Wrap(
-          spacing: 8,
+          spacing: kSpace8,
           children: [
             for (final option in selected)
               InputChip(
@@ -288,7 +289,7 @@ class _TableRowPageState extends State<TableRowPage> {
               IconButton(
                 key: const Key('row-delete'),
                 tooltip: 'Delete row',
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(AppIcons.delete),
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
@@ -299,7 +300,7 @@ class _TableRowPageState extends State<TableRowPage> {
                           onPressed: () => Navigator.pop(context, false),
                           child: const Text('Cancel'),
                         ),
-                        TextButton(
+                        FilledButton(
                           onPressed: () => Navigator.pop(context, true),
                           child: const Text('Delete'),
                         ),
@@ -320,9 +321,7 @@ class _TableRowPageState extends State<TableRowPage> {
                       result == SaveResult.readOnly) {
                     Navigator.pop(context);
                   } else if (result != SaveResult.changedOnDisk) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Could not delete row.')),
-                    );
+                    showSnack(context, 'Could not delete row.');
                   }
                 },
               ),
@@ -358,9 +357,9 @@ class _TableRowPageState extends State<TableRowPage> {
                     Expanded(child: Text(columns[i].name)),
                     if (widget.editing && _changed(i))
                       Icon(
-                        Icons.edit,
+                        AppIcons.edit,
                         key: Key('row-unsaved-${columns[i].name}'),
-                        size: 16,
+                        size: kIconInline,
                       ),
                   ],
                 ),
@@ -381,9 +380,7 @@ class _TableRowPageState extends State<TableRowPage> {
                           ClipboardData(text: valueAt(i)),
                         );
                         if (!context.mounted) return;
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(const SnackBar(content: Text('Copied')));
+                        showSnack(context, 'Copied');
                       },
               ),
           ],

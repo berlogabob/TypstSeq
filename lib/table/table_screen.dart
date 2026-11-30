@@ -6,6 +6,7 @@ import '../widgets/constants.dart';
 import '../widgets/ds/app_empty_state.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/library_toolbar.dart';
+import '../widgets/snack.dart';
 import 'csv_table_source.dart';
 import 'row_page.dart';
 import 'table_grid.dart';
@@ -80,18 +81,25 @@ class _TableScreenState extends State<TableScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('File changed on another device'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Reload drops your unsaved edits.'),
+            TextButton(
+              onPressed: () => Navigator.pop(context, 'reload'),
+              child: const Text('Reload'),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'reload'),
-            child: const Text('Reload'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'copy'),
-            child: const Text('Save as copy'),
-          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, 'copy'),
+            child: const Text('Save as copy'),
           ),
         ],
       ),
@@ -265,7 +273,7 @@ class _TableScreenState extends State<TableScreen> {
               onPressed: () => Navigator.pop(context, false),
               child: const Text('Cancel'),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Delete'),
             ),
@@ -288,7 +296,7 @@ class _TableScreenState extends State<TableScreen> {
               onPressed: () => Navigator.pop(context),
               child: const Text('Cancel'),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(context, name.trim()),
               child: const Text('Save'),
             ),
@@ -591,11 +599,7 @@ class _TableScreenState extends State<TableScreen> {
                           }
                         });
                         if (result == SaveResult.failed && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Could not undo row edit.'),
-                            ),
-                          );
+                          showSnack(context, 'Could not undo row edit.');
                         }
                       },
               ),
@@ -701,9 +705,7 @@ class _TableScreenState extends State<TableScreen> {
                               ),
                             );
                             if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Row copied')),
-                            );
+                            showSnack(context, 'Row copied');
                           },
                           title: Text(
                             values.take(2).join(' '),
