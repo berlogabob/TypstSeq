@@ -17,10 +17,14 @@ TyLogEditingController _controller(String source) => TyLogEditingController(
   onProtectedTap: (_) {},
 );
 
+// A `#table(...)` is a whole protected block (see editing_controller.dart:1931).
 String _tableId(TyLogEditingController controller) => controller.document.blocks
-    .expand((block) => block.parts)
-    .firstWhere((part) => part.source?.startsWith('#table(') ?? false)
-    .id!;
+    .firstWhere(
+      (block) =>
+          block.isProtected &&
+          block.originalSource.trimLeft().startsWith('#table('),
+    )
+    .id;
 
 void main() {
   testWidgets('note table source loads and saves table edits', (tester) async {
@@ -44,7 +48,13 @@ void main() {
     ]);
 
     expect(
-      await source.save(const TableChanges(edited: {1: ['pears', '7']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            1: ['pears', '7'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     final saved = controller.document.toSource();
@@ -70,8 +80,9 @@ void main() {
       ['right] bracket', '#tag'],
     ];
     expect(
-      typstTableCells(typstTableFromRows(header, specialRows))!.last
-          .map((cell) => cell.$1),
+      typstTableCells(
+        typstTableFromRows(header, specialRows),
+      )!.last.map((cell) => cell.$1),
       specialRows.single,
     );
   });
@@ -112,5 +123,39 @@ void main() {
     );
     expect(await source.save(const TableChanges()), SaveResult.changedOnDisk);
     expect(await source.saveCopy(const TableChanges()), isNull);
+  });
+
+  testWidgets('a second save from the same screen still saves', (tester) async {
+    final controller = _controller(_source);
+    addTearDown(controller.dispose);
+    final source = NoteTableSource(
+      controller: controller,
+      blockId: _tableId(controller),
+      notePath: 'notes/groceries.typ',
+    );
+    await source.load();
+    expect(
+      await source.save(
+        const TableChanges(
+          edited: {
+            0: ['apples', '4'],
+          },
+        ),
+      ),
+      SaveResult.saved,
+    );
+    expect(
+      await source.save(
+        const TableChanges(
+          edited: {
+            1: ['pears', '9'],
+          },
+        ),
+      ),
+      SaveResult.saved,
+    );
+    final text = controller.document.toSource();
+    expect(text, contains('[apples], [4]'));
+    expect(text, contains('[pears], [9]'));
   });
 }

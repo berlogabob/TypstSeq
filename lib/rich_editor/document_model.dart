@@ -822,8 +822,21 @@ class TyLogDocument {
     final index = blocks.indexWhere((block) => block.id == id);
     if (index >= 0) {
       final parsed = parseControlledTypst(source);
-      final replacement = parsed.blocks.length == 1
+      final single = parsed.blocks.length == 1
           ? _parseBlock(parsed.blocks.single, blocks[index].separator, index)
+          : null;
+      // Keep the block's id: open screens (table view) save to it again.
+      final replacement = single != null
+          ? TyLogBlock(
+              id: blocks[index].id,
+              style: single.style,
+              parts: single.parts,
+              originalSource: single.originalSource,
+              separator: single.separator,
+              dirty: single.dirty,
+              protectedLabel: single.protectedLabel,
+              headingLevel: single.headingLevel,
+            )
           : TyLogBlock(
               id: blocks[index].id,
               style: TyLogBlockStyle.protected,

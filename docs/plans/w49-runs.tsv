@@ -22,3 +22,8 @@ W49.10	gpt-6-luna	17:00	1	test/w49/csv_table_source_test.dart,lib/table/csv_tabl
 W49.10	gpt-6-luna	17:02	0	test/w49/csv_table_source_test.dart,lib/table/csv_table_source.dart	0	pass	2
 W49.11	gpt-6-luna	17:03	1	lib/table/csv_table_source.dart	0	pass	1
 W49.12	gpt-6-luna	17:04	2	test/w49/note_table_source_test.dart,lib/table/note_table_source.dart,lib/controlled_editor.dart	0	pass	1
+W49.13	gpt-6-luna	17:06	1	lib/table/note_table_source.dart,lib/controlled_editor.dart	0	fail	1
+W49.13	gpt-6-luna	17:08	0	lib/table/note_table_source.dart,lib/controlled_editor.dart	0	fail	2
+W49.13	gpt-6.1-terra	17:08	1	lib/table/note_table_source.dart,lib/controlled_editor.dart	0	fail	1
+W49.13	gpt-6.1-terra	17:09	1	lib/table/note_table_source.dart,lib/controlled_editor.dart	0	fail	2
+W49.13	claude	18:20	10	lib/table/note_table_source.dart,lib/controlled_editor.dart,lib/rich_editor/document_model.dart,test/w49/note_table_source_test.dart	0	pass	5

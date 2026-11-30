@@ -826,8 +826,23 @@ List<List<(String, bool)>>? typstTableCells(String source) {
   ];
 }
 
-String typstTableFromRows(List<String> header, List<List<String>> rows) =>
-    throw UnimplementedError();
+String typstTableFromRows(List<String> header, List<List<String>> rows) {
+  String row(List<String> values, {bool bold = false}) => [
+    for (var i = 0; i < header.length; i++)
+      switch (i < values.length ? values[i] : '') {
+        '' => '[]',
+        final value when bold => '[*${escapeMarkup(value)}*]',
+        final value => '[${escapeMarkup(value)}]',
+      },
+  ].join(', ');
+  return [
+    '#table(',
+    '  columns: ${header.length},',
+    '  ${row(header, bold: true)},',
+    for (final values in rows) '  ${row(values)},',
+    ')',
+  ].join('\n');
+}
 
 String _citationKey(String value) {
   // Typst label charset; Better BibTeX keys commonly contain ':' and '.'.
