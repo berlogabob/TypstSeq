@@ -43,6 +43,20 @@ class _TableScreenState extends State<TableScreen> {
   @override
   void initState() {
     super.initState();
+    _loadSource();
+  }
+
+  @override
+  void didUpdateWidget(covariant TableScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source) {
+      _undo.clear();
+      _editing = widget.initialEditing;
+      _loadSource();
+    }
+  }
+
+  void _loadSource() {
     _source = widget.source;
     _grid = widget.initialGrid;
     _settings = _source.settings;
@@ -54,6 +68,8 @@ class _TableScreenState extends State<TableScreen> {
         rows: data.rows.map((row) => List<String>.of(row)).toList(),
         readOnly: data.readOnly,
         notice: data.notice,
+        canDeleteRows: data.canDeleteRows,
+        fixedColumns: data.fixedColumns,
       );
     });
   }
@@ -116,6 +132,8 @@ class _TableScreenState extends State<TableScreen> {
             rows: loaded.rows.map((row) => List<String>.of(row)).toList(),
             readOnly: loaded.readOnly,
             notice: loaded.notice,
+            canDeleteRows: loaded.canDeleteRows,
+            fixedColumns: loaded.fixedColumns,
           );
         });
       });
@@ -140,6 +158,8 @@ class _TableScreenState extends State<TableScreen> {
               rows: loaded.rows.map((row) => List<String>.of(row)).toList(),
               readOnly: loaded.readOnly,
               notice: loaded.notice,
+              canDeleteRows: loaded.canDeleteRows,
+              fixedColumns: loaded.fixedColumns,
             ),
           );
         });
@@ -175,6 +195,8 @@ class _TableScreenState extends State<TableScreen> {
             rows: rows,
             readOnly: data.readOnly,
             notice: data.notice,
+            canDeleteRows: data.canDeleteRows,
+            fixedColumns: data.fixedColumns,
           ),
         );
       });
@@ -190,8 +212,9 @@ class _TableScreenState extends State<TableScreen> {
       context,
       builder: (context) => AppSheet(
         title: column.name,
+        trailing: BackButton(onPressed: () => Navigator.pop(context)),
         children: [
-          if (_editing && !data.readOnly) ...[
+          if (_editing && !data.readOnly && !data.fixedColumns) ...[
             ListTile(
               title: const Text('Rename column'),
               onTap: () => Navigator.pop(context, 'rename'),
@@ -244,6 +267,7 @@ class _TableScreenState extends State<TableScreen> {
           column.name,
           type,
           options: column.options,
+          readOnly: column.readOnly,
         ),
       );
       return;

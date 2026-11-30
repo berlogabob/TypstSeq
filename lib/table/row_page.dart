@@ -285,7 +285,7 @@ class _TableRowPageState extends State<TableRowPage> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            if (widget.editing && !widget.isNew)
+            if (widget.editing && !widget.isNew && widget.data.canDeleteRows)
               IconButton(
                 key: const Key('row-delete'),
                 tooltip: 'Delete row',
@@ -363,7 +363,8 @@ class _TableRowPageState extends State<TableRowPage> {
                       ),
                   ],
                 ),
-                subtitle: widget.editing
+                subtitle:
+                    widget.editing && (widget.isNew || !columns[i].readOnly)
                     ? _control(i)
                     : valueAt(i).isEmpty
                     ? Text(
@@ -373,7 +374,7 @@ class _TableRowPageState extends State<TableRowPage> {
                         ),
                       )
                     : Text(valueAt(i)),
-                onTap: widget.editing
+                onTap: widget.editing && (widget.isNew || !columns[i].readOnly)
                     ? null
                     : () async {
                         await Clipboard.setData(
