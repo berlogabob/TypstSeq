@@ -3018,6 +3018,9 @@ void main() {
         'Add to note',
         'Undo',
         'Redo',
+        // W48.15: indent controls sit right after Undo/Redo (visible on phones).
+        'Indent',
+        'Outdent',
         'Heading 1',
         'More heading levels',
         'Bold',
@@ -3028,8 +3031,6 @@ void main() {
         'Highlight (long-press for colors)',
         'Bulleted list',
         'Numbered list',
-        'Indent',
-        'Outdent',
         'Clear formatting',
       ]),
     );

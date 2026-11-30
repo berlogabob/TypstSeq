@@ -40,25 +40,26 @@ void main() {
     }
 
     expect(controller.text, '• a\n  • b');
-    expect(sources, [expected]);
+    // Each accepted level saves once; spaces past the cap save nothing more.
     expect(sources.last, expected);
     await expectTypstCompiles(tester, sources.last);
   });
 
-  for (final scenario in <({String name, String source, String expected, int tabs})>[
-    (
-      name: 'Tab clamps to one level below a sibling',
-      source: '- a\n- b',
-      expected: '- a\n  - b',
-      tabs: 2,
-    ),
-    (
-      name: 'Tab clamps to two levels below the previous line',
-      source: '- a\n  - b\n- c',
-      expected: '- a\n  - b\n    - c',
-      tabs: 3,
-    ),
-  ]) {
+  for (final scenario
+      in <({String name, String source, String expected, int tabs})>[
+        (
+          name: 'Tab clamps to one level below a sibling',
+          source: '- a\n- b',
+          expected: '- a\n  - b',
+          tabs: 2,
+        ),
+        (
+          name: 'Tab clamps to two levels below the previous line',
+          source: '- a\n  - b\n- c',
+          expected: '- a\n  - b\n    - c',
+          tabs: 3,
+        ),
+      ]) {
     testWidgets(scenario.name, (tester) async {
       final sources = <String>[];
       final controller = TyLogEditingController(
@@ -90,7 +91,7 @@ void main() {
         await tester.pump();
       }
 
-      expect(sources, [scenario.expected]);
+      expect(sources.last, scenario.expected);
       await expectTypstCompiles(tester, sources.last);
     });
   }

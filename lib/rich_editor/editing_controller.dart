@@ -467,26 +467,32 @@ class TyLogEditingController extends TextEditingController {
           }
         }
       }
-      final indentAt = document.indentLineStart(
+      final indentEdit = document.indentLineStart(
         change.start,
         change.oldEnd,
         change.replacement,
       );
-      if (indentAt != null && !composing) {
+      if (indentEdit != null && !composing) {
+        if (indentEdit.replacement.isEmpty) {
+          _updating = true;
+          value = _lastValue;
+          _updating = false;
+          return;
+        }
         // Indentation typed after a list glyph: insert it before the glyph
         // instead, so the nested item persists rather than reverting.
         snapshotBefore();
         document.replace(
-          indentAt,
-          indentAt,
-          change.replacement,
+          indentEdit.start,
+          indentEdit.start,
+          indentEdit.replacement,
           insertionStyle: _typingStyle,
         );
         _updating = true;
         value = TextEditingValue(
           text: document.visibleText,
           selection: TextSelection.collapsed(
-            offset: change.start + change.replacement.length,
+            offset: change.start + indentEdit.replacement.length,
           ),
         );
         _lastValue = value;
@@ -759,9 +765,19 @@ class TyLogEditingController extends TextEditingController {
     final local = (offset - (hit?.start ?? 0)).clamp(0, visible.length);
     final lineStart = local == 0 ? 0 : visible.lastIndexOf('\n', local - 1) + 1;
     final indent = RegExp(r'[ \t]*').matchAsPrefix(visible, lineStart)!;
+    var replacement = '  ';
+    if (!outdent &&
+        (block?.style == TyLogBlockStyle.bulletList ||
+            block?.style == TyLogBlockStyle.numberedList)) {
+      final available =
+          TyLogDocument._previousLineIndent(visible, lineStart) +
+          2 -
+          indent[0]!.length;
+      if (available <= 0) return;
+      replacement = replacement.substring(0, available.clamp(0, 2));
+    }
     final start = (hit?.start ?? 0) + lineStart;
     var end = start;
-    var replacement = '  ';
     if (outdent) {
       if (indent.end == lineStart) return;
       end += visible.startsWith('  ', lineStart) ? 2 : 1;
@@ -1139,9 +1155,9 @@ class TyLogEditingController extends TextEditingController {
     if (block.style != TyLogBlockStyle.paragraph || block.isProtected) return;
     final lineStart =
         text.lastIndexOf('\n', (caret - 1).clamp(0, text.length)) + 1;
-    final marker = RegExp(r'^(?:[-*] |1\. )').matchAsPrefix(
-      text.substring(lineStart, caret),
-    );
+    final marker = RegExp(
+      r'^(?:[-*] |1\. )',
+    ).matchAsPrefix(text.substring(lineStart, caret));
     if (marker == null || marker.end != caret - lineStart) return;
     final style = marker.group(0) == '1. '
         ? TyLogBlockStyle.numberedList

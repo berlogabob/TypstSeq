@@ -1213,7 +1213,8 @@ class TyLogDocument {
         prefixStart++;
       }
       final indent = prefixStart - start;
-      final contentStart = prefixStart +
+      final contentStart =
+          prefixStart +
           (end - prefixStart >= 2 &&
                   units[prefixStart].code == 0x2022 &&
                   units[prefixStart + 1].code == 32
@@ -1434,8 +1435,12 @@ class TyLogDocument {
   /// Spaces typed after a list glyph (`•   b`) are indentation, but Typst trims
   /// whitespace after a marker, so that text cannot be serialized and the edit
   /// silently reverts. Indentation lives in front of the glyph: returns the
-  /// line start the insertion belongs at, or null when it stays where it is.
-  int? indentLineStart(int start, int end, String replacement) {
+  /// line start and allowed whitespace to insert, or null when inapplicable.
+  ({int start, String replacement})? indentLineStart(
+    int start,
+    int end,
+    String replacement,
+  ) {
     if (start != end || replacement.isEmpty || replacement.trim().isNotEmpty) {
       return null;
     }
@@ -1459,7 +1464,25 @@ class TyLogDocument {
         local > marker.end) {
       return null;
     }
-    return hit.start + lineStart;
+    final available =
+        (_previousLineIndent(text, lineStart) + 2 - marker[1]!.length).clamp(
+          0,
+          replacement.length,
+        );
+    return (
+      start: hit.start + lineStart,
+      replacement: replacement.substring(0, available),
+    );
+  }
+
+  /// Leading-whitespace width of the line before the one at [lineStart]; a
+  /// list line may sit at most one level (2 spaces) deeper than that.
+  static int _previousLineIndent(String text, int lineStart) {
+    if (lineStart <= 0) return 0;
+    final end = lineStart - 1; // the '\n' that ends the previous line
+    final start = end == 0 ? 0 : text.lastIndexOf('\n', end - 1) + 1;
+    final line = text.substring(start, end);
+    return line.length - line.trimLeft().length;
   }
 
   _BlockRange? _blockAt(int offset, {required bool preferPrevious}) {

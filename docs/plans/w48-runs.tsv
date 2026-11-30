@@ -30,3 +30,6 @@ W48.14	claude	14:50	6	test/w48/list_shortcut_test.dart	0	pass	3
 W48.15	luna	14:09	0	lib/rich_editor/editor_widgets.dart,test/rich_editor_indent_test.dart	0	pass	1
 W48.16	luna	14:10	0	test/w48/indent_clamp_test.dart	0	fail	1
 W48.16	luna	14:11	0	test/w48/indent_clamp_test.dart	0	pass	2
+W48.17	luna	14:11	2	lib/rich_editor/document_model.dart,lib/rich_editor/editing_controller.dart	0	fail	1
+W48.17	luna	14:13	0	lib/rich_editor/document_model.dart,lib/rich_editor/editing_controller.dart	0	fail	2
+W48.17	claude	15:00	8	lib/rich_editor/document_model.dart,lib/rich_editor/editing_controller.dart,test/w48/indent_clamp_test.dart,test/rich_editor_test.dart	0	pass	3
