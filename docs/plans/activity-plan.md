@@ -1570,3 +1570,7 @@ User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Her
 - [ ] W51.13 (later) appendAboveAutoBlock trims trailing spaces of the daily's last line (shared with daily_append); keep the user's bytes
 - [x] W51.8 (claude+user) add the tool to Unsloth Studio (custom MCP, local command) and test with Ornith 9b (user imported ~/Downloads/tylog-mcp.json via the chat tab's MCP import 22:52; Ternary-Bonsai-2.5-27B saved a dialog 23:11, note + daily compile; agent named itself 'unsloth-studio', no model. Ornith 9B failed: long thread (35 msgs, ~31k chars) + small context window -> 'tools too large for this model's context window', then web_search/terminal loop to the tool-call limit; retry in a new chat with 32k-64k context)
 - [ ] W51.9 (later) Windows: tylog CLI for Windows + PC vault copy; MCP 2026-07-28 support (user 2026-11-30: later; Ornith retry not needed, Bonsai works)
+
+## N3 feature showcase (LATER, user 2026-11-30)
+User 11:37 daily line: a test vault or file like Logseq's `notes/Feature showcase.typ` (10 sections: formatting, links, headings, lists, blocks, tasks, properties, embeds, queries, callouts) or Tine's. Open question when resumed: who is it for (user page / first-start example vault / CI fixture; proposal: one file set for all three).
+- [ ] N3.0 (later) resume the design talk
