@@ -605,10 +605,7 @@ Future<Object> _call(Directory root, Object? params) async {
         await storage.writeText(
           dailyPath,
           appendAboveAutoBlock(
-            dailySource.replaceAll(
-              '#import "/tylog.typ" as tylog',
-              '#import "/_system/tylog.typ" as tylog',
-            ),
+            dailySource,
             '- ${two(now.hour)}:${two(now.minute)} #tylog.ref-note(${typstString(id)})[${escapeMarkup(title)}]',
           ),
         );
