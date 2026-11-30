@@ -28,6 +28,9 @@ class _TableScreenState extends State<TableScreen> {
   late Future<TableData> _data;
   late TableSettings _settings;
   late bool _grid;
+  bool _editing = false;
+  bool _undoing = false;
+  final _undo = <(int, List<String>)>[];
   Future<void> _pendingSave = Future.value();
 
   @override
@@ -37,7 +40,13 @@ class _TableScreenState extends State<TableScreen> {
     _settings = widget.source.settings;
     _data = widget.source.load().then((data) {
       _settings = widget.source.settings;
-      return data;
+      return TableData(
+        title: data.title,
+        columns: data.columns,
+        rows: data.rows.map((row) => List<String>.of(row)).toList(),
+        readOnly: data.readOnly,
+        notice: data.notice,
+      );
     });
   }
 
@@ -184,6 +193,18 @@ class _TableScreenState extends State<TableScreen> {
               order: rows,
               position: position,
               listColumns: names,
+              editing: _editing && !data.readOnly,
+              onSave: (changes) async {
+                final index = changes.edited.keys.single;
+                final previous = List<String>.of(data.rows[index]);
+                final result = await widget.source.save(changes);
+                if (result == SaveResult.saved) {
+                  data.rows[index] = List.of(changes.edited[index]!);
+                  _undo.add((index, previous));
+                  if (mounted) setState(() {});
+                }
+                return result;
+              },
             ),
           ),
         );
@@ -195,6 +216,49 @@ class _TableScreenState extends State<TableScreen> {
             key: const Key('table-title'),
             child: Text('${data.title} · $count rows'),
           ),
+          actions: [
+            if (!data.readOnly)
+              Switch(
+                key: const Key('table-edit-switch'),
+                value: _editing,
+                onChanged: (value) => setState(() => _editing = value),
+              ),
+            if (_undo.isNotEmpty)
+              IconButton(
+                key: const Key('table-undo'),
+                tooltip: 'Undo',
+                icon: const Icon(Icons.undo),
+                onPressed: _undoing
+                    ? null
+                    : () async {
+                        setState(() => _undoing = true);
+                        final (index, previous) = _undo.last;
+                        SaveResult result;
+                        try {
+                          result = await widget.source.save(
+                            TableChanges(edited: {index: previous}),
+                          );
+                        } catch (_) {
+                          result = SaveResult.failed;
+                        }
+                        if (!mounted) return;
+                        setState(() {
+                          _undoing = false;
+                          if (result == SaveResult.saved) {
+                            data.rows[index] = List.of(previous);
+                            _undo.removeLast();
+                          }
+                        });
+                        if (result != SaveResult.saved && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Could not undo row edit.'),
+                            ),
+                          );
+                        }
+                      },
+              ),
+          ],
         ),
         body: Column(
           children: [

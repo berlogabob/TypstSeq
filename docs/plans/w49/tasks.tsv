@@ -24,6 +24,7 @@ W49.21	terra	lib/table/row_page.dart,lib/table/table_screen.dart	docs/plans/w49/
 W49.22	terra	test/w49/table_rows_test.dart	docs/plans/w49/briefs/W49.22.md	bash tool/w49_gate.sh tf test/w49/table_rows_test.dart	pass
 W49.23	terra	lib/table/row_page.dart,lib/table/table_screen.dart,lib/table/table_grid.dart	docs/plans/w49/briefs/W49.23.md	bash tool/w49_gate.sh app test/w49/table_rows_test.dart	pass
 W49.39	luna	test/w49/table_notice_test.dart,lib/table/table_screen.dart	docs/plans/w49/briefs/W49.39.md	bash tool/w49_gate.sh app test/w49/table_notice_test.dart	pass
+W49.40	luna	test/w49/table_e2e_test.dart	docs/plans/w49/briefs/W49.40.md	bash tool/w49_gate.sh app test/w49/table_e2e_test.dart	pass
 W49.CB	claude		docs/plans/w49/briefs/W49.CB.md	true	pass
 W49.24	luna	test/w49/table_entry_test.dart,lib/table/table_entry.dart	docs/plans/w49/briefs/W49.24.md	bash tool/w49_gate.sh tf test/w49/table_entry_test.dart	pass
 W49.25	luna	lib/table/table_entry.dart,lib/app_mobile/settings_flow.dart	docs/plans/w49/briefs/W49.25.md	bash tool/w49_gate.sh app test/w49/table_entry_test.dart	pass

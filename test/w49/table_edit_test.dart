@@ -28,9 +28,11 @@ void main() {
 
   Future<Finder> field(WidgetTester tester, String name) async {
     final result = find.byKey(Key('row-field-$name'));
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, 10000));
+    // The page's own list is the outermost Scrollable; text fields add their own.
+    final page = find.byType(Scrollable).first;
+    await tester.drag(page, const Offset(0, 10000));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(result, 300);
+    await tester.scrollUntilVisible(result, 300, scrollable: page);
     return result;
   }
 
@@ -195,20 +197,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2007').first);
+    // Typed input is stable across picker layouts (en_US: MM/DD/YYYY).
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('2003'),
-      -200,
-      scrollable: find.byType(Scrollable).last,
+    await tester.enterText(
+      find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)),
+      '02/01/2003',
     );
-    await tester.tap(find.text('2003'));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 6; i++) {
-      await tester.tap(find.byTooltip('Previous month'));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text('1').last);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await leaveRow(tester);

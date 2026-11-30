@@ -65,7 +65,8 @@ class CsvTableSource implements TableSource {
           ? filename.substring(0, filename.length - 4)
           : filename,
       columns: columns,
-      rows: document.rows,
+      // Mutable copy: the table screen writes saved rows back in place.
+      rows: [for (final row in document.rows) List<String>.of(row)],
       readOnly: _readOnly,
       notice: notice,
     );

@@ -34,16 +34,22 @@ void main() {
     expect(data.title, 'students_fake');
     expect(data.rows, hasLength(300));
     expect(data.columns, hasLength(15));
-    final course = data.columns.singleWhere((column) => column.name == 'Course');
+    final course = data.columns.singleWhere(
+      (column) => column.name == 'Course',
+    );
     expect(course.type, ColumnType.select);
     expect(course.options, hasLength(6));
   });
 
   test('saves an edited row and preserves all other rows', () async {
-    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final source = CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    );
     final before = await source.load();
     final edited = [...before.rows[5]];
-    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+    edited[before.columns.indexWhere((column) => column.name == 'Status')] =
+        'Graduated';
 
     expect(
       await source.save(TableChanges(edited: {5: edited})),
@@ -56,7 +62,10 @@ void main() {
   });
 
   test('reports changedOnDisk and preserves external changes', () async {
-    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final source = CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    );
     final before = await source.load();
     final outside = [...before.rows[20]]..[0] = 'External edit';
     final diskRows = [...before.rows]..[20] = outside;
@@ -67,7 +76,8 @@ void main() {
     );
     await storage.writeText('assets/students_fake.csv', diskCsv);
     final edited = [...before.rows[5]];
-    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+    edited[before.columns.indexWhere((column) => column.name == 'Status')] =
+        'Graduated';
 
     expect(
       await source.save(TableChanges(edited: {5: edited})),
@@ -80,51 +90,67 @@ void main() {
     expect(after.rows, diskRows);
   });
 
-  test('saveCopy creates a conflict copy with edit and leaves original alone', () async {
-    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
-    final before = await source.load();
-    final original = await storage.readBytes('assets/students_fake.csv');
-    final edited = [...before.rows[5]];
-    edited[before.columns.indexWhere((column) => column.name == 'Status')] = 'Graduated';
+  test(
+    'saveCopy creates a conflict copy with edit and leaves original alone',
+    () async {
+      final source = CsvTableSource(
+        storage: storage,
+        path: 'assets/students_fake.csv',
+      );
+      final before = await source.load();
+      final original = await storage.readBytes('assets/students_fake.csv');
+      final edited = [...before.rows[5]];
+      edited[before.columns.indexWhere((column) => column.name == 'Status')] =
+          'Graduated';
 
-    final copyPath = await source.saveCopy(TableChanges(edited: {5: edited}));
+      final copyPath = await source.saveCopy(TableChanges(edited: {5: edited}));
 
-    expect(copyPath, 'assets/students_fake (conflict).csv');
-    expect(await storage.exists(copyPath!), isTrue);
-    expect(await storage.readBytes('assets/students_fake.csv'), original);
-    final copy = await CsvTableSource(storage: storage, path: copyPath).load();
-    expect(copy.rows[5], edited);
-  });
+      expect(copyPath, 'assets/students_fake (conflict).csv');
+      expect(await storage.exists(copyPath!), isTrue);
+      expect(await storage.readBytes('assets/students_fake.csv'), original);
+      final copy = await CsvTableSource(
+        storage: storage,
+        path: copyPath,
+      ).load();
+      expect(copy.rows[5], edited);
+    },
+  );
 
   test('persists settings in the table sidecar', () async {
     final settings = TableSettings(types: {'Course': ColumnType.text});
-    final source = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final source = CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    );
 
     await source.saveSettings(settings);
 
     expect(await storage.exists('assets/students_fake.csv.table.json'), isTrue);
-    final reloaded = CsvTableSource(storage: storage, path: 'assets/students_fake.csv');
+    final reloaded = CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    );
     await reloaded.load();
     expect(reloaded.settings.types['Course'], ColumnType.text);
   });
 
-  test('project CSV is read only and does not write settings sidecar', () async {
-    await storage.createDirectory('projects/x');
-    await storage.writeText(
-      'projects/x/a.csv',
-      'Name,Status\nAlice,Active\n',
-    );
-    final source = CsvTableSource(storage: storage, path: 'projects/x/a.csv');
-    final data = await source.load();
+  test(
+    'project CSV is read only and does not write settings sidecar',
+    () async {
+      await storage.createDirectory('projects/x');
+      await storage.writeText(
+        'projects/x/a.csv',
+        'Name,Status\nAlice,Active\n',
+      );
+      final source = CsvTableSource(storage: storage, path: 'projects/x/a.csv');
+      final data = await source.load();
 
-    expect(data.readOnly, isTrue);
-    expect(
-      await source.save(const TableChanges()),
-      SaveResult.readOnly,
-    );
-    await source.saveSettings(const TableSettings());
-    expect(await storage.exists('projects/x/a.csv.table.json'), isFalse);
-  });
+      expect(data.readOnly, isTrue);
+      expect(await source.save(const TableChanges()), SaveResult.readOnly);
+      await source.saveSettings(const TableSettings());
+      expect(await storage.exists('projects/x/a.csv.table.json'), isFalse);
+    },
+  );
 
   test('invalid UTF-8 loads as read only with a notice', () async {
     await storage.writeBytes('assets/bad.csv', [0x66, 0x6f, 0x80, 0x0a]);
@@ -135,5 +161,19 @@ void main() {
 
     expect(data.readOnly, isTrue);
     expect(data.notice, isNotNull);
+  });
+
+  // TableScreen writes saved rows back into data.rows (table_screen.dart onSave/undo).
+  test('loaded rows can be updated in place after a save', () async {
+    final source = CsvTableSource(
+      storage: storage,
+      path: 'assets/students_fake.csv',
+    );
+    final data = await source.load();
+    final row = List<String>.of(data.rows[0])..[0] = 'Changed';
+    expect(await source.save(TableChanges(edited: {0: row})), SaveResult.saved);
+    data.rows[0] = row;
+    data.rows[0][1] = 'Also changed';
+    expect(data.rows[0].take(2), ['Changed', 'Also changed']);
   });
 }
