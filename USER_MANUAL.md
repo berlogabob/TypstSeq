@@ -93,6 +93,8 @@ Tables open read-only.
 The Edit switch turns on editing: dropdowns, tags, dates and checkboxes.
 With Edit on, add or delete rows and columns.
 Changes save when you leave the row. Undo reverts the last change.
+
+Entity tables: in Library > Notes, pick a kind chip (for example, person) and tap Table. On an entity page, open Contains and tap the table icon next to a kind. Columns are the kind's fields from the kind registry, plus other fields those notes have. Title and Tags are read-only. With Edit on, a change writes only that note's field. Add row creates a new entity note. Rows are not deleted from the table; delete a note on its own page.
 Saving rewrites only the rows you changed.
 If the file changed on another device, choose Reload or Save as copy.
 New table: In this note or Data table (creates a CSV file).

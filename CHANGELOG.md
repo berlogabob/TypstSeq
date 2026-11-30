@@ -9,6 +9,7 @@ their history is in the commit log and the GitHub release notes.
 
 - Lists: Enter keeps the level, an empty item steps out of the list, `- ` starts a list, Indent/Outdent are shown, indentation caps at one level below the line above, an indented text line becomes a sub-bullet, a tag at the start of a bullet works, and pasting a list with the keyboard makes a list.
 - `#` opens tag suggestions.
+- Entity tables: see every person, organization or place as a table; edit fields, add entities.
 - Table view: CSV attachments and note tables open full screen, as a list or grid, with search, filters, sort and copy. Tap a row to open its page and edit it there: dropdowns, tags, dates and checkboxes. Add and delete rows and columns. Saving rewrites only the rows you changed and asks you to choose when the file changed elsewhere.
 - New table: "Data table" creates a CSV file.
 
