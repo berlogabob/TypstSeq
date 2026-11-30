@@ -150,33 +150,21 @@ extension _MagicFlow on _HomeScreenState {
       // Sync deletes files without touching their rows (W45.21), so a row
       // counts only while the index still has its file. A changed header id
       // leaves the old row on the same path: one row per path, the index's id
-      // first.
+      // first. A row with local revisions is never re-projected, so its title
+      // and kind come from the index (W50.14); filter by kind after that.
       final live = workspace.index?.notesByPath;
       String? cursor;
       do {
-        final page = await db.pageNodeSummaries(afterId: cursor, type: kind);
+        final page = await db.pageNodeSummaries(afterId: cursor);
         for (final summary in page.nodes) {
-          final attributes = jsonDecode(summary.attributesJson);
-          if (attributes is! Map) continue;
-          final path = attributes['path'];
-          if (path is! String ||
-              attributes['deletedAtMs'] != null ||
-              !(live?.containsKey(path) ?? true)) {
-            continue;
-          }
-          // A row keeps the title it was projected with; the index has the
-          // current one.
-          final json = attributes.cast<String, Object?>()
-            ..['id'] = summary.id
-            ..['title'] = live?[path]?.title ?? summary.title
-            ..['kind'] = summary.type;
-          if (!notes.containsKey(path) || summary.id == live?[path]?.id) {
-            notes[path] = NoteRef.fromJson(json);
-          }
+          addLivePagedNote(notes, summary, live);
         }
         cursor = page.nextCursor;
       } while (cursor != null);
-      return notes.values.toList();
+      return [
+        for (final note in notes.values)
+          if (kind == null || note.kind == kind) note,
+      ];
     } catch (_) {
       return null;
     }

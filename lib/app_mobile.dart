@@ -93,6 +93,7 @@ import 'table/table_entry.dart';
 import 'table/table_screen.dart';
 import 'task_scheduler.dart';
 import 'database/tylog_database.dart';
+import 'database/paged_notes.dart';
 import 'import/legacy_import_plan.dart';
 import 'import/legacy_import_runner.dart';
 import 'vault.dart';
