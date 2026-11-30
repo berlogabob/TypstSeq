@@ -62,6 +62,15 @@ The title bar shows the day; tap it to open the calendar and pick another day. A
 
 Journal and opened notes show clean, styled blocks by default. Tap a line or block to edit only its exact Typst source; the rest of the document stays covered. Edits autosave atomically. The top view button cycles Editor → Preview → Source → Editor; Split editor remains available for source and output together.
 
+### Lists
+
+Press Enter to continue a list at the same level. Press Enter on an empty item to move it out one level; on a top-level empty item, Enter leaves the list.
+Type `- `, `* `, or `1. ` at the start of a line to start a list.
+The Indent and Outdent buttons sit right after Undo and Redo; on a keyboard, use Tab and Shift+Tab.
+Indenting a text line always makes it a sub-bullet (`- bullet`) one level under the line above; a list item can be at most one level deeper than the line above it.
+Picking a tag at the start of a bullet puts it after the bullet dot. Pasting lines that start with `- ` or `1. ` makes a list.
+Typing # opens tag suggestions.
+
 The clock button adds a `- HH:MM` list item to today's page, above the app-written `== Reading` section, so it never joins the reading list. Finishing an article adds `- Read: <title>` there; rating adds stars, and trashing it adds 🗑 with the article's source link, so a deleted article can still be found by searching.
 
 More → New entity creates a person, place, organization or any kind you type (typed kinds are offered next time). The fields follow the kind: email for people and organizations, address for places and organizations, and a link or map URL for every kind. Links and emails are tappable in the entity card.
@@ -203,6 +212,8 @@ TyLog syncs durable v5 roots: `daily`, `notes`, `projects`, `articles`, `assets`
 Uploads count as confirmed only after the server lists the file again. A missing unconfirmed upload is retried, and incomplete folder listings are rejected. Before sync replaces or deletes unconfirmed local content, it keeps a local copy under `.tylog/undo/sync-…`, except system files and revision records. Sync copies are kept for 30 days and are not synced.
 
 The Sync dashboard shows the complete bounded diagnostic log, transfer/deletion totals, storage access, and unresolved conflicts. Text conflicts support editing a final version. Binary and delete-versus-edit conflicts offer explicit device/Nextcloud choices. Sync never overwrites a version whose remote ETag changed during resolution.
+
+On Windows, files whose names Windows cannot use are skipped on this computer and listed on the Sync screen; they stay on the server.
 
 ## Backup and troubleshooting
 

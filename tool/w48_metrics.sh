@@ -58,7 +58,7 @@ done
 # manual_topics: how many documented strings appear in the user manual
 manual=0
 for s in "Indent" "Outdent" "Enter on an empty" "- bullet" "# opens" "skipped on this computer"; do
-  if grep -qiF "$s" USER_MANUAL.md 2>/dev/null; then
+  if grep -qiF -- "$s" USER_MANUAL.md 2>/dev/null; then
     manual=$((manual + 1))
   fi
 done
