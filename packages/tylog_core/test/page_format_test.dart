@@ -125,6 +125,19 @@ see [docs](https://example.org/a) and **this**<br>next
     expect(finding.fix, '- ☐ Создание заявки\n- ☐ Редактирование заявки');
   });
 
+  test('escaped bullets are unescaped only at line start', () {
+    final source = _page(r'''\- x
+  \- y
+a \- b''');
+    final findings = pageFormatFindings(source);
+    expect(findings.where((f) => f.code == 'escaped-bullet'), hasLength(2));
+    expect(_only(findings, 'escaped-bullet').fix, '- x');
+    expect(
+      findings.singleWhere((f) => f.code == 'escaped-bullet' && f.fix == '  - y').fix,
+      '  - y',
+    );
+  });
+
   test('wiki links and dangling links resolve only to one page', () {
     final source = _page('''see [[Malinki]] and [[Nowhere]]
 - #tylog.ref-note("md-dune")[Dune]''');
