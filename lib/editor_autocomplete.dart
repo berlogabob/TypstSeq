@@ -7,7 +7,7 @@ import 'package:tylog_core/models.dart';
 import 'package:tylog_core/scanner.dart' show PagePart;
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
-enum AutocompleteTriggerKind { mention, command, wikiLink }
+enum AutocompleteTriggerKind { mention, command, wikiLink, tag }
 
 /// What a wiki-link/mention candidate resolves to, so selection can emit the
 /// right Typst — `#tylog.ref-note(...)` for a note, `#tylog.tag(...)` for a tag.
@@ -370,12 +370,12 @@ String mentionSubtitle(NoteRef note) {
 }
 
 /// Scans backward from [caret] in [text] to see whether the caret is
-/// currently positioned right after a `@word` or `/word` trigger, e.g.
-/// typing "@Fer" (mention) or "/table" (command).
+/// currently positioned right after a `@word`, `#word`, or `/word` trigger.
 ///
 /// Returns null when there is no active trigger:
 /// - the trigger character must be at the very start of [text] or preceded
-///   by whitespace/newline (so "a@b" or "x/y" never trigger);
+///   by whitespace/newline (or `(`/`[` for tags), so "a@b" or "x/y" never
+///   trigger;
 /// - any whitespace between the trigger character and the caret cancels
 ///   the trigger;
 /// - the caret must sit at the end of the query word — if there are more
@@ -394,15 +394,21 @@ AutocompleteTrigger? detectTrigger(String text, int caret) {
   }
   if (index < 0) return null;
   final triggerChar = text[index];
-  if (triggerChar != '@' && triggerChar != '/') return null;
+  if (triggerChar != '@' && triggerChar != '/' && triggerChar != '#') {
+    return null;
+  }
   final precedingIndex = index - 1;
-  final precededByBoundary =
-      precedingIndex < 0 || _isWhitespace(text.codeUnitAt(precedingIndex));
+  final precedingCode = precedingIndex < 0 ? -1 : text.codeUnitAt(precedingIndex);
+  final precededByBoundary = precedingIndex < 0 ||
+      _isWhitespace(precedingCode) ||
+      (triggerChar == '#' && (precedingCode == 0x28 || precedingCode == 0x5b));
   if (!precededByBoundary) return null;
   return AutocompleteTrigger(
-    kind: triggerChar == '@'
-        ? AutocompleteTriggerKind.mention
-        : AutocompleteTriggerKind.command,
+    kind: switch (triggerChar) {
+      '@' => AutocompleteTriggerKind.mention,
+      '#' => AutocompleteTriggerKind.tag,
+      _ => AutocompleteTriggerKind.command,
+    },
     query: text.substring(index + 1, caret),
     start: index,
   );

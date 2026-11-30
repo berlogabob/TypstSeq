@@ -582,7 +582,8 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
   // Wiki-links (`[[`) share the mention popup, query, and state machine.
   static bool _isMentionLike(AutocompleteTriggerKind kind) =>
       kind == AutocompleteTriggerKind.mention ||
-      kind == AutocompleteTriggerKind.wikiLink;
+      kind == AutocompleteTriggerKind.wikiLink ||
+      kind == AutocompleteTriggerKind.tag;
 
   Future<void> _selectMention(MentionSuggestion item) async {
     final trigger = _autocomplete.value?.trigger;
