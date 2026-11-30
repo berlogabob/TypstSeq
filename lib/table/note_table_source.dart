@@ -33,7 +33,7 @@ class NoteTableSource implements TableSource {
             .toList() ??
         [];
     return TableData(
-      title: notePath.split('/').last,
+      title: notePath.split('/').last.replaceFirst(RegExp(r'\.typ$'), ''),
       columns: [
         for (final name in _header ?? <String>[])
           TableColumn(name, ColumnType.text),

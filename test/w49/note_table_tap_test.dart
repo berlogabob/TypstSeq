@@ -59,7 +59,7 @@ void main() {
 
     expect(await _tap(tester, controller, id), isTrue);
     expect(find.byType(TableScreen), findsOneWidget);
-    expect(find.text('n.typ · 1 row'), findsOneWidget);
+    expect(find.text('n · 1 row'), findsOneWidget);
   });
 
   testWidgets('a reference atom does not open a table', (tester) async {

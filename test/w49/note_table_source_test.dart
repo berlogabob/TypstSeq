@@ -37,6 +37,7 @@ void main() {
     );
 
     final table = await source.load();
+    expect(table.title, 'groceries');
     expect(table.columns.map((column) => column.name), ['Name', 'Qty']);
     expect(
       table.columns.every((column) => column.type == ColumnType.text),
