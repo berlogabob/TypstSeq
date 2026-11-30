@@ -589,6 +589,8 @@ class LibraryView extends StatelessWidget {
                   _UnifiedNotesView(
                     index: index,
                     pagedNotes: pagedNotes,
+                    favoriteIds: favoriteIds,
+                    recentPaths: recentPaths,
                     indexing: indexing,
                     onOpenPath: onOpenPath,
                     onCreateNote: onCreateNote,
@@ -680,6 +682,8 @@ class _UnifiedNotesView extends StatefulWidget {
   const _UnifiedNotesView({
     required this.index,
     this.pagedNotes,
+    required this.favoriteIds,
+    required this.recentPaths,
     required this.indexing,
     required this.onOpenPath,
     required this.onCreateNote,
@@ -693,6 +697,8 @@ class _UnifiedNotesView extends StatefulWidget {
   final ValueChanged<Map<String, String>>? onShelfPrefsChanged;
   final VaultIndex? index;
   final List<NoteRef>? pagedNotes;
+  final List<String> favoriteIds;
+  final List<String> recentPaths;
   final bool indexing;
   final ValueChanged<String> onOpenPath;
   final ValueChanged<String> onCreateNote;
@@ -705,6 +711,7 @@ class _UnifiedNotesView extends StatefulWidget {
 
 class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
   String? _kind;
+  String? _collection;
   late bool _tree = widget.shelfPrefs['notes.view'] == 'tree';
   final _query = TextEditingController();
 
@@ -716,8 +723,17 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
 
   @override
   Widget build(BuildContext context) {
-    final all = (widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[])
-        .where((note) => note.kind != 'daily')
+    final source = widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
+    final all = source.where((note) => note.kind != 'daily').toList();
+    final byId = {for (final note in source) note.id: note};
+    final byPath = {for (final note in source) note.path: note};
+    final favorites = widget.favoriteIds
+        .map((id) => byId[id])
+        .whereType<NoteRef>()
+        .toList();
+    final recent = widget.recentPaths
+        .map((path) => byPath[path])
+        .whereType<NoteRef>()
         .toList();
     final kinds = {for (final note in all) note.kind}
       ..remove('note')
@@ -725,11 +741,16 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
     final chips = kinds.toList()..sort();
     final selected = _kind;
     final query = _query.text.trim().toLowerCase();
-    final notes = all.where((note) {
+    final collection = _collection == 'favorites' ? favorites : recent;
+    final notes = (_collection == null ? all : collection).where((note) {
       if (!note.title.toLowerCase().contains(query)) return false;
+      if (_collection != null) return true;
       if (selected != null) return note.kind == selected;
       return note.kind != 'article' && note.kind != 'screenshot';
-    }).toList()..sort((a, b) => a.title.compareTo(b.title));
+    }).toList();
+    if (_collection == null) {
+      notes.sort((a, b) => a.title.compareTo(b.title));
+    }
     return Column(
       children: [
         LibraryToolbar(
@@ -738,14 +759,40 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
           hintText: 'Search notes',
           onChanged: (_) => setState(() {}),
           chips: [
+            if (favorites.isNotEmpty)
+              LibraryFilterChip(
+                key: const Key('notes-favorites'),
+                icon: Icons.star_outline,
+                label: 'Favorites',
+                count: favorites.length,
+                selected: _collection == 'favorites',
+                onSelected: (_) => setState(() {
+                  _kind = null;
+                  _collection = _collection == 'favorites' ? null : 'favorites';
+                }),
+              ),
+            if (recent.isNotEmpty)
+              LibraryFilterChip(
+                key: const Key('notes-recent'),
+                icon: Icons.history,
+                label: 'Recent',
+                count: recent.length,
+                selected: _collection == 'recent',
+                onSelected: (_) => setState(() {
+                  _kind = null;
+                  _collection = _collection == 'recent' ? null : 'recent';
+                }),
+              ),
             for (final kind in chips)
               LibraryFilterChip(
                 icon: iconForKind(kind),
                 label: kind,
                 count: all.where((note) => note.kind == kind).length,
                 selected: selected == kind,
-                onSelected: (_) =>
-                    setState(() => _kind = selected == kind ? null : kind),
+                onSelected: (_) => setState(() {
+                  _collection = null;
+                  _kind = selected == kind ? null : kind;
+                }),
               ),
           ],
         ),
@@ -794,7 +841,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                     child: const Text('New entity'),
                   ),
                 )
-              : _tree
+              : _tree && _collection == null
               ? ListView(
                   children: [
                     EntityTree(
