@@ -1421,3 +1421,50 @@ Adopt: propose-never-apply for judgment (tier 2), ignored != rejected, tier 1 to
 - [x] W45.0 (from W44.28, 2026-11-29) 93 broken links that wait for the IADE material: 31 Logseq-daily links to `IADE/Classes/{Project I, Creative Programming, Automatic Applied Learning, Physical Computing and Internet of Things, Introduction To Artificial Intelligence}`, 1 `Portuguese for you.pdf`, 61 inside the Obsidian exports GameFrameworks_Obsidian_Vault (28), vault-AI-Generativa-en (27), vault-AI-exam-en (6) — `_assets/pdfs/*.pdf`, `../01Foudos/…` garbled `.md` paths, `05 - GANs.md`-style anchors. Score: `tool/w44_metrics.sh` dead_links_total 93 -> 0 once the packs and PDFs are imported DONE 2026-11-29 18:20 (user OK via plan approval; backup ~/.tylog/backups/w450-20261129-182032): no IADE material was missing. 53 notes rewritten (98 refs): 45 PDF links -> `#tylog.attachment("assets/obsidian/<pack>/X.pdf")` with 19 PDFs (41 MB) copied from ~/Nextcloud/Notes/vaults/<pack>/_assets/pdfs; Portuguese for you.pdf -> existing assets/logseq copy; 13 garbled `.md` links -> their pack note (letter-subsequence match, unique only); 21 IADE class links -> existing pages (Project I -> IADE-Pr01 via its Logseq alias); 2 class pages created (Automatic Applied Learning, Introduction To Artificial Intelligence) for the other 10; folder links and template placeholders -> plain text; `Type` -> page `type`. 11 more were a scanner bug (source:: value written as links taken as one name; fixed, index v26). No note compiles worse. Real vault index v26: dead links 94 -> 0. Prevention: file wikilinks import as attachments (af796483). Indexer CLI reinstalled (v26).
 
 - [ ] Obsidian import = IADE exam materials: each class becomes its own self-contained pack (extension). Full item and duplicate pairs in Wave 43; moved here 2026-11-29 by the user's choice (not a release blocker)
+
+## Wave 48 (2026-11-30): journal fixes as small scored tasks (Ornith 35b + codex luna)
+
+Plan `~/.claude/plans/check-todays-tylog-page-eager-abelson-of-b1c10503-8cab-48f5-800a-0a7d58d8428d.md`. Source: daily 2026-11-25/11-30 #fixit + 11-30 Windows screenshot. Loop: `tool/w48_loop.sh` over `docs/plans/w48/tasks.tsv` (gate per task, retry once, Ornith -> luna -> BLOCKED); runs in `docs/plans/w48-runs.tsv`; status `tool/wave_status.sh 48`; metrics `tool/w48_metrics.sh`.
+User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed `#word` stays text"). Features after this wave, one at a time: N1 CSV/entity table view, N2 save local-agent chats as notes, N3 feature-showcase vault.
+
+- [x] W48.0a (Ornith) `tool/w48_loop.sh` loop driver (Ornith 1st try + a stray `tool/_syntax_check.sh`; Claude fixed 5 bugs: `- [ ]` prefix x2, `-uall` (new test dirs would be deleted), attempt-2 files not committed, comma list to git add)
+- [ ] W48.0b (Ornith) `tool/w48_metrics.sh`: bad_names, escaped_bullets, safe_name_callers, manual_topics
+- [x] W48.0c (Claude) Wave 48 section, tasks.tsv, briefs, runs.tsv header (40 tasks, 30 briefs)
+- [x] W48.0d (Claude) N4: check `#pt-ask` notes exist in the real vault (883e4ee3) - shipped 11-27, live worker has it (~/.tylog/worker/phrase_notes.py:19, also matches `#tylog.tag("pt-ask")`); no daily note uses the tag yet
+- [ ] W48.1 (luna) test: `safeNoteFileName` + `windowsInvalidPath` (fails first)
+- [ ] W48.2 (Ornith) `packages/tylog_core/lib/safe_file_name.dart`
+- [ ] W48.3 (luna) callers 1/2: vault.dart, workspace_controller.dart (2), workspace_note_rename.dart
+- [ ] W48.4 (luna) callers 2/2: audio, app_mobile, navigation_flow, report, share_flow, markdown_article_import
+- [ ] W48.5 (luna) test: Windows skips an unstorable remote name, no remote delete (fails first)
+- [ ] W48.6 (luna) `isWindows` + `SyncResult.skippedPaths`; listing skips `windowsInvalidPath`
+- [ ] W48.7 (luna) sync dashboard: "N files skipped on this computer" + names
+- [ ] W48.8 (Claude) vault: backup + rename `notes/Fake 3D: Объяснение.typ` -> `Fake 3D - Объяснение.typ`; bad_names 0
+- [ ] W48.CA (Claude) checkpoint A: review group A commits
+- [ ] W48.9 (luna) test: image in a mixed line takes the full width, text below (fails first)
+- [ ] W48.10 (luna) image in a mixed line gets a full-width box
+- [ ] W48.CB (Claude) checkpoint B: review group B commits
+- [ ] W48.11 (luna) test helper `expectTypstCompiles` + Enter-in-list tests (fail first)
+- [ ] W48.12 (luna) Enter keeps the level; empty nested item steps out
+- [ ] W48.13 (luna) test: typed `- ` / `* ` / `1. ` starts a list (fails first)
+- [ ] W48.14 (luna) typed list-marker shortcut next to `_convertTypedTask`
+- [ ] W48.15 (luna) dock: Indent/Outdent right after Undo/Redo
+- [ ] W48.16 (luna) test: indent capped at one level deeper than the line above (fails first)
+- [ ] W48.17 (luna) indent clamp for typed spaces and `indentLine`
+- [ ] W48.18 (luna) test: indent a text line under a bullet / under text (fails first)
+- [ ] W48.19 (luna) paragraph indent: continuation under a bullet, sub-bullet under text
+- [ ] W48.20 (luna) test: tag at a bullet start lands after the glyph (fails first)
+- [ ] W48.21 (luna) atom insert at a list line start moves after the glyph
+- [ ] W48.22 (luna) test: keyboard-clipboard paste of `- a\n- b` makes a list (fails first)
+- [ ] W48.23 (luna) multi-line marker insert goes through the `paste()` conversion
+- [ ] W48.24 (luna) test: `#word` autocomplete trigger (fails first)
+- [ ] W48.25 (luna) `AutocompleteTriggerKind.tag` + detection
+- [ ] W48.26 (luna) `#` popup shows tags, inserts `#tylog.tag`, Escape/space keeps text
+- [ ] W48.27 (luna) test: `escaped-bullet` page-format rule (fails first)
+- [ ] W48.28 (luna) `escaped-bullet` rule in page_format.dart
+- [ ] W48.29 (Ornith) USER_MANUAL: lists, `#` tags, Windows skipped names
+- [ ] W48.30 (Ornith) CHANGELOG unreleased entry
+- [ ] W48.CC (Claude) checkpoint C: review group C commits
+- [ ] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip
+- [ ] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0
+- [ ] W48.33 (Claude) (user OK) release build, A24 install -r, user retries 11-25 lists + 11-30 picture; Windows sync clean
+- [ ] W48.34 (Claude) graphify update; pick the first feature (N1 tables / N2 agent chats / N3 showcase vault)
