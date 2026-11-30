@@ -1,0 +1,59 @@
+import 'column_types.dart';
+import 'table_settings.dart';
+
+class TableColumn {
+  const TableColumn(this.name, this.type, {this.options = const []});
+
+  final String name;
+  final ColumnType type;
+  final List<String> options;
+}
+
+class TableData {
+  const TableData({
+    required this.title,
+    required this.columns,
+    required this.rows,
+    this.readOnly = false,
+    this.notice,
+  });
+
+  final String title;
+  final List<TableColumn> columns;
+  final List<List<String>> rows;
+  final bool readOnly;
+  final String? notice;
+}
+
+class TableChanges {
+  const TableChanges({
+    this.edited = const {},
+    this.added = const [],
+    this.deleted = const {},
+    this.header,
+    this.allRows,
+  });
+
+  final Map<int, List<String>> edited;
+  final List<List<String>> added;
+  final Set<int> deleted;
+  final List<String>? header;
+  final List<List<String>>? allRows;
+
+  bool get isEmpty => throw UnimplementedError();
+}
+
+enum SaveResult { saved, changedOnDisk, readOnly, failed }
+
+abstract interface class TableSource {
+  Future<TableData> load();
+  Future<SaveResult> save(TableChanges changes);
+  Future<String?> saveCopy(TableChanges changes);
+  TableSettings get settings;
+  Future<void> saveSettings(TableSettings settings);
+}
+
+bool tableReadOnlyPath(String vaultPath) => throw UnimplementedError();
+
+List<String> defaultListColumns(List<TableColumn> columns) =>
+    throw UnimplementedError();

@@ -1,2 +1,4 @@
 export 'src/table/csv_codec.dart';
 export 'src/table/column_types.dart';
+export 'src/table/table_data.dart';
+export 'src/table/table_settings.dart';
