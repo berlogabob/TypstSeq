@@ -1466,6 +1466,6 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.30 (Ornith) CHANGELOG unreleased entry (ornith35b, 0 min, attempt 1)
 - [x] W48.CC (Claude) checkpoint C: review group C commits (15:15: read W48.19/21/25 code (rest reviewed at each fix-up); real app's wikiLink query returns up to 8 tags as concepts, so `#` works outside tests; CHANGELOG nesting line corrected. Group C: luna right first try 9/13 fix tasks; all 6 BLOCKs were test or tooling bugs)
 - [x] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip (15:35: analyze clean; flutter 2472 pass; core 779 pass; AUDIT_VAULT identity 0/11543; edit-safety 111/51724 reverts = identical to pre-W48 1af97a21 baseline, 6 same patterns, pre-existing)
-- [ ] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0
+- [x] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0 (15:55: backup ~/.tylog/backups/w48-2026-11-30/escaped-bullets.tgz (21 files); ran the real tylog_core escaped-bullet rule: 95 applied; 21/21 compile before and after; projects/thesis 575 files byte-identical; screenshots/ OCR `\-` lines left alone (outside the approved 95); escaped_bullets 0)
 - [ ] W48.33 (Claude) (user OK) release build, A24 install -r, user retries 11-25 lists + 11-30 picture; Windows sync clean
 - [ ] W48.34 (Claude) graphify update; pick the first feature (N1 tables / N2 agent chats / N3 showcase vault)
