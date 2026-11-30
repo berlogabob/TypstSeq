@@ -1470,3 +1470,52 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.33 (Claude) (user OK) release build, A24 install -r, user retries 11-25 lists + 11-30 picture; Windows sync clean (15:35: release APK 0.27.0+184 built from source (libtypst_flutter.so 50 MB), `adb install -r` on A24, firstInstallTime 2026-10-03 unchanged, vault opens; F2 verified on device: 11-30 screenshot full width, "error on windows" on its own line below; Indent/Outdent visible after Undo/Redo. WAITING user: list steps on the phone + Windows sync) (user 2026-11-30: "checked on a24. all looks working")
 - [ ] W48.36 (user) Windows PC: sync completes, Sync screen lists any skipped names (needs a Windows build with W48.6/7)
 - [x] W48.34 (Claude) graphify update; pick the first feature (N1 tables / N2 agent chats / N3 showcase vault) (graphify update done 15:37; WAITING user: pick first feature N1/N2/N3 after the phone check) (first feature = N1 tables, per the user's order from the morning)
+
+## Wave 49 (2026-11-30): table view N1 (CSV + note tables)
+
+Spec: `docs/superpowers/specs/2026-11-30-table-view-design.md`. Plan: `docs/superpowers/plans/2026-11-30-table-view.md`. Research: `docs/research-table-views-ux.md`.
+Run: `tool/wave_loop.sh 49` (workers ornith -> luna -> terra, re-reads tasks after each task). Status: `tool/wave_status.sh 49`. Runs: `docs/plans/w49-runs.tsv`. Gates: `tool/w49_gate.sh`.
+New issue found while working: add a `- [ ] W49.<n>` line here and a row in `docs/plans/w49/tasks.tsv` (with a brief) before the next checkpoint; the loop picks it up.
+
+- [x] W49.0 (claude) setup: spec, research, fixture, generic loop `tool/wave_loop.sh`, gate helper, `two_dimensional_scrollables` 0.5.6, tasks + briefs
+- [ ] W49.1 (luna) test: CSV codec (fails first, stub)
+- [ ] W49.2 (luna) CSV codec keeps untouched rows byte-identical
+- [ ] W49.3 (luna) test: column type detection (fails first, stub)
+- [ ] W49.4 (luna) column type detection
+- [ ] W49.5 (luna) test: table model + settings sidecar (fails first, stubs)
+- [ ] W49.6 (ornith) table model + settings sidecar
+- [ ] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub)
+- [ ] W49.8 (luna) search / filter / sort / TSV copy
+- [ ] W49.9 (luna) guard: CSV contents never enter the search index
+- [ ] W49.CA (claude) checkpoint A: review core table code
+- [ ] W49.10 (luna) test: CSV table source (fails first, stub)
+- [ ] W49.11 (luna) CSV table source with safe save
+- [ ] W49.12 (luna) test: note #table source (fails first, stub)
+- [ ] W49.13 (luna) note #table source writes back through the editor
+- [ ] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub)
+- [ ] W49.15 (terra) table screen: list, search, filter chips, sort
+- [ ] W49.16 (terra) test: grid with frozen header + first column (fails first, stub)
+- [ ] W49.17 (terra) grid view + list/grid toggle
+- [ ] W49.18 (terra) test: row page read mode + copy (fails first, stub)
+- [ ] W49.19 (terra) row page: read mode, copy, previous/next
+- [ ] W49.20 (terra) test: edit mode with typed controls + save on leave + undo (fails first)
+- [ ] W49.21 (terra) edit mode: typed controls, save on leaving the row, undo
+- [ ] W49.22 (terra) test: add/delete rows, columns menu, conflict dialog (fails first)
+- [ ] W49.23 (terra) add/delete rows, column menu, conflict dialog
+- [ ] W49.CB (claude) checkpoint B: review sources + screens on macOS
+- [ ] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub)
+- [ ] W49.25 (luna) tapping a CSV attachment opens the table
+- [ ] W49.26 (luna) test: CSV chip shows its row count (fails first)
+- [ ] W49.27 (luna) CSV chip shows its row count
+- [ ] W49.28 (luna) test: tapping a note table opens the table screen (fails first, stub)
+- [ ] W49.29 (luna) tapping a note table opens the table screen
+- [ ] W49.30 (luna) test: New table -> Data table creates a CSV (fails first, stub)
+- [ ] W49.31 (luna) New table: 'In this note' or 'Data table'
+- [ ] W49.32 (luna) opt-in local check on Rui's Notion export (skipped by default)
+- [ ] W49.33 (ornith) USER_MANUAL: Tables section
+- [ ] W49.34 (ornith) CHANGELOG: table view entry
+- [ ] W49.CC (claude) checkpoint C: review entry points + docs
+- [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
+- [ ] W49.36 (claude, user OK) vault: backup, copy test/fixtures/students_fake.csv to the vault assets + a test note with its chip; macOS check via /verify
+- [ ] W49.37 (claude, user OK) release build -> A24 `adb install -r` (firstInstallTime unchanged); user tries the table
+- [ ] W49.38 (claude) graphify update; next wave: entities as a table source

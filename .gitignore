@@ -110,3 +110,4 @@ android/app/*.jks
 .codex-runs/
 graphify-out/GRAPH_REPORT.md
 .w48-logs/
+.w[0-9]*-logs/
