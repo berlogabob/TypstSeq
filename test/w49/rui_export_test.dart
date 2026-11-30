@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print -- this opt-in check reports column types.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
