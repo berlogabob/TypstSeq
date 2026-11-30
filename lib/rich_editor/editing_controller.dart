@@ -87,6 +87,7 @@ class TyLogEditingController extends TextEditingController {
     String? Function(String target)? resolveKind,
     Future<String> Function(String path, Uint8List bytes)? imageWriter,
     String? foldScope,
+    String? Function(String assetPath)? attachmentLabel,
   }) : this._(
          source,
          onSourceChanged,
@@ -99,6 +100,7 @@ class TyLogEditingController extends TextEditingController {
          nextTaskId,
          beforeTaskDoing,
          foldScope,
+         attachmentLabel,
        );
 
   TyLogEditingController._(
@@ -113,6 +115,7 @@ class TyLogEditingController extends TextEditingController {
     this.nextTaskId,
     this.beforeTaskDoing,
     this.foldScope,
+    this.attachmentLabel,
   ) : document = TyLogDocument.parse(source),
       _syntaxErrorLine = _richSyntaxErrorLine(source),
       super() {
@@ -138,6 +141,9 @@ class TyLogEditingController extends TextEditingController {
   /// `kind` (person/place/project/…) so the chip shows a matching icon. Null
   /// (no vault index) falls back to a generic note icon.
   final String? Function(String target)? resolveKind;
+
+  /// Optional chip label for a `#tylog.attachment` atom, by asset path.
+  final String? Function(String assetPath)? attachmentLabel;
 
   /// Resolves a vault-relative asset path to its bytes so `#image(...)` atoms
   /// render as real pictures. Null (e.g. read-only previews without a vault)
