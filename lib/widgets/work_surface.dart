@@ -507,6 +507,8 @@ class LibraryView extends StatelessWidget {
     this.imageResolver,
     this.noteToCluster = const {},
     this.shelfPrefs = const {},
+    this.favoriteIds = const [],
+    this.recentPaths = const [],
     this.onShelfPrefsChanged,
     this.boardStorage,
     this.githubClient,
@@ -534,6 +536,8 @@ class LibraryView extends StatelessWidget {
   final Map<String, double> progressByPath;
   final Map<String, String> noteToCluster;
   final Map<String, String> shelfPrefs;
+  final List<String> favoriteIds;
+  final List<String> recentPaths;
   final ValueChanged<Map<String, String>>? onShelfPrefsChanged;
   final ValueChanged<String> onOpenPath;
   final ValueChanged<DateTime> onOpenDay;
