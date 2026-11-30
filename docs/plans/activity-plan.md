@@ -1485,7 +1485,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.5 (luna) test: table model + settings sidecar (fails first, stubs) (gpt-6-luna, 0 min, attempt 2)
 - [x] W49.6 (ornith) table model + settings sidecar (gpt-6-luna, 0 min, attempt 1)
 - [x] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W49.8 (luna) search / filter / sort / TSV copy
+- [x] W49.8 (luna) search / filter / sort / TSV copy (terra code right; BLOCKED by the W49.7 test: Claude's brief said [3, 12] but row 262 'Ana Lopes Fernandes' also has both words; 3 rows share 19.5 so index 136 was arbitrary; luna's own 'Inactive' status does not exist. Claude fixed the 3 assertions; 8 fail on stub, 8 pass)
 - [ ] W49.9 (luna) guard: CSV contents never enter the search index
 - [ ] W49.CA (claude) checkpoint A: review core table code
 - [ ] W49.10 (luna) test: CSV table source (fails first, stub)
