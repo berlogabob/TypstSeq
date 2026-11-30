@@ -1,5 +1,5 @@
 id	worker	files	brief	gate	expect
-W48.0b	ornith	bash tool/w48_metrics.sh	docs/plans/w48/briefs/W48.0b.md	bash -n tool/w48_metrics.sh && [ "$(bash tool/w48_metrics.sh | grep -c "(target")" = 4 ]	pass
+W48.0b	ornith	tool/w48_metrics.sh	docs/plans/w48/briefs/W48.0b.md	bash -n tool/w48_metrics.sh && [ "$(bash tool/w48_metrics.sh | grep -c "(target")" = 4 ]	pass
 W48.0c	claude	-	docs/plans/w48/briefs/W48.0c.md	true	pass
 W48.0d	claude	-	docs/plans/w48/briefs/W48.0d.md	true	pass
 W48.1	luna	packages/tylog_core/test/safe_file_name_test.dart	docs/plans/w48/briefs/W48.1.md	cd packages/tylog_core && ! dart test test/safe_file_name_test.dart	pass
