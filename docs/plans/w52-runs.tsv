@@ -9,3 +9,4 @@ W52.7	gpt-6.1-terra	23:43	1	lib/app_mobile.dart,lib/app_mobile/reading_flow.dart
 W52.7	gpt-6.1-terra	23:44	0	lib/app_mobile.dart,lib/app_mobile/reading_flow.dart	0	fail	2
 R1	ornith35b	23:47	0	CHANGELOG.md,USER_MANUAL.md	0	pass	1
 W52.9	gpt-6-luna	23:49	1	test/w52/favorites_store_test.dart,test/w52/notes_recent_favorites_test.dart,test/w52/pt_table_plain_test.dart,lib/favorites.dart	0	pass	1
+W52.10	ornith35b	23:51	0	lib/favorites.dart	0	pass	1

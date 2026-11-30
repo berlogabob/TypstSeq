@@ -10,24 +10,26 @@ class FavoritesStore {
   static const _version = 1;
 
   Future<List<String>> load() async {
-    try {
-      if (!await storage.exists(_path)) {
-        return const [];
-      }
-      final text = await storage.readText(_path);
-      final json = jsonDecode(text) as Map<String, Object?>;
-
-      if (json['schema'] != _version) {
-        return const [];
-      }
-
-      final ids = json['ids'] as List?;
-      if (ids == null) return const [];
-
-      return [for (final id in ids) if (id is String) id];
-    } catch (_) {
+    if (!await storage.exists(_path)) {
       return const [];
     }
+
+    final text = await storage.readText(_path);
+    final decoded = jsonDecode(text);
+    if (decoded is! Map<String, Object?>) {
+      throw const FormatException('favorites is not a JSON map');
+    }
+
+    if (decoded['schema'] != _version) {
+      throw const FormatException('unsupported favorites schema');
+    }
+
+    final ids = decoded['ids'] as List?;
+    if (ids is! List) {
+      throw const FormatException('favorites ids is not a list');
+    }
+
+    return [for (final id in ids) if (id is String) id];
   }
 
   Future<void> save(List<String> ids) async {
@@ -55,5 +57,8 @@ List<String> toggleFavorite(List<String> ids, String id) {
   return [id, ...ids];
 }
 
-Future<List<String>> toggleStoredFavorite(FavoritesStore store, String id) =>
-    throw UnimplementedError();
+Future<List<String>> toggleStoredFavorite(FavoritesStore store, String id) async {
+  final ids = toggleFavorite(await store.load(), id);
+  await store.save(ids);
+  return ids;
+}
