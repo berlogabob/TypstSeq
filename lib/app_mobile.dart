@@ -60,6 +60,7 @@ import 'metadata_lines.dart';
 import 'graph.dart';
 import 'knowledge_screen.dart';
 import 'saved_searches.dart';
+import 'favorites.dart';
 import 'markdown_article_import.dart';
 import 'screenshots_ocr.dart';
 import 'widgets/screenshot_strip.dart';
@@ -372,6 +373,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final Future<TyLogDatabase?> database;
   final Map<String, Future<TyLogDatabase?>> _vaultDatabases = {};
+  List<String> _favoriteIds = const [];
 
   /// Recordings whose chip is already in the note but whose file/note are
   /// still being written (startup index and sync can delay SAF writes for
@@ -1237,6 +1239,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final opened = vault;
     if (!identical(opened, _pagedLibraryVault)) {
       _pagedLibraryVault = opened;
+      _favoriteIds = const [];
+      if (opened != null) {
+        final initialIds = _favoriteIds;
+        unawaited(
+          FavoritesStore(opened.storage)
+              .load()
+              .then((ids) {
+                if (mounted &&
+                    identical(vault, opened) &&
+                    identical(_favoriteIds, initialIds)) {
+                  setState(() => _favoriteIds = ids);
+                }
+              })
+              .catchError((_) {}),
+        );
+      }
       _pagedLibraryNotes = null;
       _pagedLibraryRevision = -1;
     }
@@ -2298,6 +2316,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               AppSection(
                 title: 'This note',
                 children: [
+                  if (_currentNoteRef() case final current?)
+                    tile(
+                      _ShellAction.favorite,
+                      _favoriteIds.contains(current.id)
+                          ? Icons.star
+                          : Icons.star_outline,
+                      _favoriteIds.contains(current.id)
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
+                    ),
                   tile(_ShellAction.backlinks, AppIcons.link, 'Context'),
                   if (_currentNoteRef()?.title.contains('/') == true)
                     tile(
@@ -2407,6 +2435,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               body: SafeArea(child: linksPanel),
             ),
           ),
+        );
+      case _ShellAction.favorite:
+        final v = vault;
+        final favoriteNote = _currentNoteRef();
+        if (v == null || favoriteNote == null) return;
+        final ids = toggleFavorite(_favoriteIds, favoriteNote.id);
+        setState(() => _favoriteIds = ids);
+        await FavoritesStore(v.storage).save(ids);
+        if (!mounted) return;
+        showSnack(
+          context,
+          ids.contains(favoriteNote.id)
+              ? 'Added to favorites'
+              : 'Removed from favorites',
         );
       case _ShellAction.namespace:
         final current = _currentNoteRef();
@@ -2613,6 +2655,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         },
       ),
       'library' => LibraryView(
+        favoriteIds: _favoriteIds,
+        recentPaths: _recentPaths(),
         boardStorage: v?.storage,
         githubClient: workspace.githubClient,
         boardDeviceId: vaultRegistry?.deviceId ?? 'unknown',
@@ -3997,6 +4041,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 }
 
 enum _ShellAction {
+  favorite,
   namespace,
   processing,
   vaults,

@@ -777,6 +777,7 @@ void main() {
           'Settings',
           'New page',
           'New entity',
+          'Add to favorites',
           'Context',
           'Share as PDF',
           'Graph',

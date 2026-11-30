@@ -99,6 +99,9 @@ extension _ReadingFlow on _HomeScreenState {
     }
   }
 
+  List<String> _recentPaths() =>
+      [for (final r in _mergedRecent()) r.path].take(30).toList();
+
   List<(NoteRef note, double progress)> _recentNotes() {
     final notesByPath = index?.notesByPath;
     if (notesByPath == null) return const [];
