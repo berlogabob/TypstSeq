@@ -2151,6 +2151,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _queueAutosave();
   }
 
+  void _openEntityKindTable(String kind, {String? partOfId}) {
+    unawaited(
+      openEntityTable(
+        context,
+        kind: kind,
+        partOfId: partOfId,
+        notes: () => index?.notes ?? const [],
+        registry: kindRegistry.value,
+        mutateNote: workspace.mutateNote,
+        createEntity: (name, fields) async {
+          if (findExistingPage(index?.notes ?? const [], name) != null) {
+            if (mounted) {
+              showSnack(context, 'A page named $name already exists');
+            }
+            return null;
+          }
+          return _writeEntityNote(name, kind, fields: fields);
+        },
+      ),
+    );
+  }
+
   Future<void> _openPath(String path) async {
     final v = vault;
     if (v == null) return;
@@ -2674,6 +2696,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         audioShelf: _audioShelf,
         onCreateNote: (kind) => unawaited(_newPage(kind: kind)),
         onCreateEntity: () => unawaited(_createEntity()),
+        onOpenKindTable: (kind) => _openEntityKindTable(kind),
         onImportMarkdownArticles: _importMarkdownArticles,
         onReadPath: _readPath,
         onDeleteArticle: _deleteArticle,
@@ -3125,6 +3148,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 onAdd: _addParent,
                 onRemove: (id) => _updatePartOf(id, remove: true),
                 onOpen: _openPath,
+                onOpenKindTable: (kind) =>
+                    _openEntityKindTable(kind, partOfId: currentNote.id),
               ),
               onOpenBoard: v != null && index != null
                   ? () => Navigator.of(context).push(

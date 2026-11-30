@@ -319,6 +319,24 @@ extension _MagicFlow on _HomeScreenState {
       }
       if (!identical(vault, v)) return null;
     }
+    return _writeEntityNote(
+      name,
+      entityKind,
+      aliases: _csvValues(aliases.text),
+      fields: {
+        for (final field in entityFieldsForKind(entityKind, kindRegistry.value))
+          if (fieldControllers[field]?.text.trim().isNotEmpty ?? false)
+            field: fieldControllers[field]!.text.trim(),
+      },
+    );
+  }
+
+  Future<NoteRef?> _writeEntityNote(
+    String name,
+    String kind, {
+    List<String> aliases = const [],
+    Map<String, String> fields = const {},
+  }) async {
     final file = await workspace.createPage(name, exclusive: true);
     final source = await workspace.readNote(file);
     final created = scanNote(file, source);
@@ -327,18 +345,10 @@ extension _MagicFlow on _HomeScreenState {
       NoteMetadataDraft(
         id: created.id,
         title: created.title,
-        kind: entityKind,
+        kind: kind,
         tags: created.tags,
-        aliases: _csvValues(aliases.text),
-        properties: {
-          ...created.properties,
-          for (final field in entityFieldsForKind(
-            entityKind,
-            kindRegistry.value,
-          ))
-            if (fieldControllers[field]?.text.trim().isNotEmpty ?? false)
-              field: fieldControllers[field]!.text.trim(),
-        },
+        aliases: aliases,
+        properties: {...created.properties, ...fields},
       ),
     );
     if (!await workspace.mutateNote(file, (_) => updated)) {

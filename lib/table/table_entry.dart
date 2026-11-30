@@ -5,10 +5,12 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
+import 'package:tylog_core/tylog_core.dart' show NoteRef;
 
 import '../controlled_editor.dart' show typstTableCells;
 import '../rich_editor.dart';
 import 'csv_table_source.dart';
+import 'entity_table_source.dart';
 import 'note_table_source.dart';
 import 'table_screen.dart';
 
@@ -89,4 +91,31 @@ Future<bool> openNoteTable(
     ),
   );
   return true;
+}
+
+Future<void> openEntityTable(
+  BuildContext context, {
+  required String kind,
+  String? partOfId,
+  required List<NoteRef> Function() notes,
+  Map<String, dynamic>? registry,
+  required Future<bool> Function(String, String Function(String)) mutateNote,
+  required Future<NoteRef?> Function(String, Map<String, String>) createEntity,
+  bool? desktop,
+}) async {
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => TableScreen(
+        source: EntityTableSource(
+          kind: kind,
+          partOfId: partOfId,
+          notes: notes,
+          registry: registry,
+          mutateNote: mutateNote,
+          createEntity: createEntity,
+        ),
+        initialGrid: desktop ?? _isDesktop,
+      ),
+    ),
+  );
 }

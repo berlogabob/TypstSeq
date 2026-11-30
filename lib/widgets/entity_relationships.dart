@@ -114,6 +114,17 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
                   ListTile(
                     dense: true,
                     leading: Icon(iconForKind(kind), size: kIconDense),
+                    trailing: widget.onOpenKindTable == null
+                        ? null
+                        : IconButton(
+                            key: Key('contains-table-$kind'),
+                            tooltip: 'Table',
+                            icon: const Icon(Icons.table_chart_outlined),
+                            onPressed: () {
+                              Navigator.pop(sheetContext);
+                              widget.onOpenKindTable!(kind);
+                            },
+                          ),
                     title: Text(
                       '${labelForKind(kind) == 'Entity' ? kind : labelForKind(kind)} (${groups[kind]!.length})',
                     ),
