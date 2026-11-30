@@ -7,3 +7,6 @@ W52.5	luna	test/w52/notes_recent_favorites_test.dart,lib/widgets/work_surface.da
 W52.6	terra	lib/widgets/work_surface.dart	docs/plans/w52/briefs/W52.6.md	bash tool/w50_gate.sh app test/w52/notes_recent_favorites_test.dart test/unified_notes_test.dart	pass
 W52.7	terra	lib/app_mobile.dart,lib/app_mobile/reading_flow.dart	docs/plans/w52/briefs/W52.7.md	bash tool/w50_gate.sh app test/w52 test/unified_notes_test.dart test/widget_test.dart	pass
 R1	ornith	CHANGELOG.md,USER_MANUAL.md	docs/plans/w52/briefs/R1.md	bash docs/plans/w52/r1_gate.sh	pass
+W52.9	luna	test/w52/favorites_store_test.dart,test/w52/notes_recent_favorites_test.dart,test/w52/pt_table_plain_test.dart,lib/favorites.dart	docs/plans/w52/briefs/W52.9.md	bash tool/w50_gate.sh tf test/w52	pass
+W52.10	ornith	lib/favorites.dart	docs/plans/w52/briefs/W52.10.md	bash tool/w50_gate.sh app test/w52/favorites_store_test.dart	pass
+W52.11	terra	lib/app_mobile.dart,lib/widgets/work_surface.dart,lib/controlled_editor.dart	docs/plans/w52/briefs/W52.11.md	bash tool/w50_gate.sh app test/w52 test/unified_notes_test.dart test/widget_test.dart test/w49	pass
