@@ -1580,7 +1580,7 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.0 (claude) Studio: Ornith 35b loaded, context 262144, smoke reply 'ready' in 3.4 s (23:55)
 - [x] W52.1 (luna) test first: typstTableDisplayCells + read-only NoteTableSource for `table.header` / formatted tables (gpt-6-luna, 1 min, attempt 1)
 - [x] W52.2 (terra) implement; table_entry opens such tables read-only (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W52.3 (luna) test first: FavoritesStore (`_system/favorites.json`) + toggleFavorite
+- [x] W52.3 (luna) test first: FavoritesStore (`_system/favorites.json`) + toggleFavorite (gpt-6-luna, 0 min, attempt 1)
 - [ ] W52.4 (ornith) implement lib/favorites.dart
 - [ ] W52.5 (luna) test first: Favorites + Recent chips in the Library notes list
 - [ ] W52.6 (terra) implement the chips in work_surface.dart
