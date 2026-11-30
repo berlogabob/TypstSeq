@@ -1443,7 +1443,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.9 (luna) test: image in a mixed line takes the full width, text below (fails first) (luna, 0 min, attempt 2)
 - [x] W48.10 (luna) image in a mixed line gets a full-width box (luna BLOCKED: its test measured the whole editor text box and used a corrupt PNG, and its fix enlarged the picture; Claude: full-width line box only, picture keeps its size, `fullLine` only when the block has other text, test measures the 'error' run via RenderEditable boxes; fails before (18 < 82), 149 pass after)
 - [x] W48.CB (Claude) checkpoint B: review group B commits (reviewed with W48.10)
-- [ ] W48.35 (luna, found 2026-11-30 in W48.10) `test/image_block_test.dart:11` `_png` is a corrupt PNG ("Codec failed to produce an image"), so its picture tests run on the fallback chip, never a decoded picture; swap in a valid fixture and check which assertions still hold
+- [x] W48.35 (luna, found 2026-11-30 in W48.10) `test/image_block_test.dart:11` `_png` is a corrupt PNG ("Codec failed to produce an image"), so its picture tests run on the fallback chip, never a decoded picture; swap in a valid fixture and check which assertions still hold (luna, 0 min, attempt 1)
 - [x] W48.11 (luna) test helper `expectTypstCompiles` + Enter-in-list tests (fail first) (luna, 0 min, attempt 2)
 - [x] W48.12 (luna) Enter keeps the level; empty nested item steps out (luna code right 1st try; BLOCKED on the brief's expectation `- a\nc`: the editor joins a list and a following paragraph with a blank line (rich_editor_test.dart:1179), Claude set `- a\n\nc`; 134 pass)
 - [x] W48.13 (luna) test: typed `- ` / `* ` / `1. ` starts a list (fails first) (luna, 1 min, attempt 2)
