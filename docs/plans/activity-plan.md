@@ -1588,7 +1588,8 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.9 (luna) test first: review fixes (Sonnet review 2026-11-30 ~23:45: favorites wipe on read error/early toggle, stale Favorites/Recent selection, in-word `_` stripped in table text) (gpt-6-luna, 1 min, attempt 1)
 - [x] W52.10 (ornith) favorites.dart: load throws unless file missing; toggleStoredFavorite = load, toggle, save (ornith35b, 0 min, attempt 1)
 - [x] W52.11 (terra) app: guarded toggle + error snack, clear stale chip selection, Typst in-word rule in displayText (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W52.8 (claude + sonnet review) review W52.1-7; macOS real-vault check (PT table, star a note, Recent)
+- [ ] W52.12 (luna) `#h(0pt)` cells: real-vault check (test/w52/pt_vault_tables_test.dart, TYLOG_PT_LESSONS) found 171/175 PT tables open; 4 fail on the zero-width spacer
+- [ ] W52.8 (claude + sonnet review) review W52.1-7 done (Sonnet: 4 findings -> W52.9-11); macOS UI clicks skipped (TyLog window on another Space, clicks unsafe) -> real-vault PT test + P30 UI check in R5
 - [x] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites) (ornith35b, 0 min, attempt 1)
 - [ ] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT
 - [ ] R3 (claude) version 0.28.0+185, `SKIP_BUMP=1 make release`
