@@ -1,0 +1,2 @@
+task	model	start	minutes	files	out_of_scope	gate	attempt
+W51.1	gpt-6.1-terra	22:28	1	packages/tylog_core/test/markdown_typst_test.dart,packages/tylog_core/lib/src/markdown_typst.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1

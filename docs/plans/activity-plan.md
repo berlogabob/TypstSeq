@@ -1556,7 +1556,7 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 ## Wave 51: N2 agent chats as notes
 User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Hermes, Unsloth Studio, Ornith) as a formatted note, as the dialog or as a summary only, linked from the daily page. Decisions: Mac first, Windows later; test with Hermes on the OpenAI subscription and with Unsloth Studio running Ornith 9b. Unsloth Studio 2026.11.3 chat accepts local stdio MCP servers; Hermes (MCP SDK 2.0.0) and Studio (2.3.0) still accept the 2025-03-26 handshake that `tylog mcp` speaks. MCP 2026-07-28 upgrade = later.
 - [x] N2.0 (user) design questions answered 2026-11-30 (Hermes + Unsloth Studio on the Mac; Windows later)
-- [ ] W51.1 (terra) test first: markdownToTypst (test/markdown_typst_test.dart + stub)
+- [x] W51.1 (terra) test first: markdownToTypst (test/markdown_typst_test.dart + stub) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W51.2 (terra) implement markdownToTypst
 - [ ] W51.3 (terra) test first: MCP tool save_conversation (dialog / summary, daily link, no overwrite)
 - [ ] W51.4 (terra) implement save_conversation in bin/mcp.dart

@@ -22,6 +22,7 @@ export 'src/knowledge.dart';
 export 'src/index_donor.dart';
 export 'src/import_contacts.dart';
 export 'src/maintenance.dart';
+export 'src/markdown_typst.dart';
 export 'src/models.dart';
 export 'src/module_pack.dart';
 export 'src/ontology.dart';
