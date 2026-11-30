@@ -170,6 +170,19 @@ class TyLogEditingController extends TextEditingController {
   late TextEditingValue _lastValue;
   _Snapshot? _compositionStart;
   bool _updating = false;
+
+  /// Chip text of an atom; [attachmentLabel] may override attachment chips.
+  String _chipLabel(TyLogInline part) {
+    final source = part.source!;
+    if (attachmentLabel != null && source.startsWith('#tylog.attachment(')) {
+      final path = RegExp(r'"((?:\\.|[^"])*)"').firstMatch(source)?.group(1);
+      final custom = path == null
+          ? null
+          : attachmentLabel!(unescapeTypstString(path));
+      if (custom != null) return custom;
+    }
+    return part.label!;
+  }
   int? _syntaxErrorLine;
   TyLogInlineStyle _typingStyle = const TyLogInlineStyle();
 
@@ -2011,7 +2024,7 @@ class TyLogEditingController extends TextEditingController {
                       alignment: PlaceholderAlignment.baseline,
                       baseline: TextBaseline.alphabetic,
                       child: _ProtectedChip(
-                        label: nestedPart.label!,
+                        label: _chipLabel(nestedPart),
                         block: false,
                         onTap: null,
                         unresolved: resolvedKind == 'unresolved',
@@ -2078,7 +2091,7 @@ class TyLogEditingController extends TextEditingController {
                 imagePath != null &&
                 (imageResolver != null || _imageLayout(part.source!) != null);
             final chip = _ProtectedChip(
-              label: part.label!,
+              label: _chipLabel(part),
               block: false,
               onTap: isImage ? null : onTap,
               onLongPress:
