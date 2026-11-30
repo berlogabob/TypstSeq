@@ -1479,7 +1479,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 
 - [x] W49.0 (claude) setup: spec, research, fixture, generic loop `tool/wave_loop.sh`, gate helper, `two_dimensional_scrollables` 0.5.6, tasks + briefs
 - [x] W49.1 (luna) test: CSV codec (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W49.2 (luna) CSV codec keeps untouched rows byte-identical
+- [x] W49.2 (luna) CSV codec keeps untouched rows byte-identical (gpt-6-luna, 1 min, attempt 1)
 - [ ] W49.3 (luna) test: column type detection (fails first, stub)
 - [ ] W49.4 (luna) column type detection
 - [ ] W49.5 (luna) test: table model + settings sidecar (fails first, stubs)
