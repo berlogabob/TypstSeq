@@ -1758,6 +1758,20 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                                     icon: const Icon(Icons.redo),
                                   ),
                                   IconButton(
+                                    tooltip: 'Indent',
+                                    onPressed: widget.controller.indentLine,
+                                    icon: const Icon(
+                                      Icons.format_indent_increase,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Outdent',
+                                    onPressed: widget.controller.outdentLine,
+                                    icon: const Icon(
+                                      Icons.format_indent_decrease,
+                                    ),
+                                  ),
+                                  IconButton(
                                     key: _headingButtonKey,
                                     tooltip: 'Heading 1',
                                     onPressed: widget.controller.setHeading,
@@ -1832,16 +1846,6 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                                           'Numbered list',
                                           widget.controller.setNumberedList,
                                           Icons.format_list_numbered,
-                                        ),
-                                        (
-                                          'Indent',
-                                          widget.controller.indentLine,
-                                          Icons.format_indent_increase,
-                                        ),
-                                        (
-                                          'Outdent',
-                                          widget.controller.outdentLine,
-                                          Icons.format_indent_decrease,
                                         ),
                                         (
                                           'Clear formatting',

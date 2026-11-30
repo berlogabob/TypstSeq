@@ -114,11 +114,6 @@ void main() {
       of: find.byType(ListView),
       matching: find.byType(Scrollable),
     );
-    await tester.scrollUntilVisible(
-      find.byTooltip('Indent'),
-      200,
-      scrollable: toolbar,
-    );
     await tester.tap(find.byTooltip('Indent'));
     await tester.pump();
     expect(sources.last, '- parent\n  - child');
