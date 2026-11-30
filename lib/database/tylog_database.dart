@@ -894,6 +894,7 @@ class TyLogDatabase extends _$TyLogDatabase {
           if (revised != null) continue;
           await (update(nodes)..where((t) => t.id.equals(node.id))).write(
             NodesCompanion(
+              type: Value(node.type),
               title: Value(node.title),
               content: Value(node.content),
               attributesJson: Value(node.attributesJson),

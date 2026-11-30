@@ -13,6 +13,36 @@ NodeData _shot(String content) => NodeData(
 );
 
 void main() {
+  test('projection refreshes the type of a projected note', () async {
+    final db = TyLogDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.projectNodes([
+      const NodeData(
+        id: 'n1',
+        type: 'note',
+        title: 'Ana',
+        content: 'v1',
+        attributesJson: '{}',
+        createdAtMs: 1,
+        updatedAtMs: 1,
+      ),
+    ]);
+    await db.projectNodes([
+      const NodeData(
+        id: 'n1',
+        type: 'person',
+        title: 'Ana',
+        content: 'v2',
+        attributesJson: '{}',
+        createdAtMs: 1,
+        updatedAtMs: 1,
+      ),
+    ]);
+    final node = await (db.select(db.nodes)..where((t) => t.id.equals('n1')))
+        .getSingle();
+    expect(node.type, 'person');
+  });
+
   test('projection refreshes a projected note whose file changed', () async {
     final db = TyLogDatabase(NativeDatabase.memory());
     addTearDown(db.close);
