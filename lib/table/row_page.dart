@@ -6,6 +6,8 @@ import '../widgets/app_icons.dart';
 import '../widgets/constants.dart';
 import '../widgets/snack.dart';
 
+const _newValueItem = '\u0000new';
+
 class TableRowPage extends StatefulWidget {
   const TableRowPage({
     super.key,
@@ -146,10 +148,15 @@ class _TableRowPageState extends State<TableRowPage> {
           items: [
             for (final option in options)
               DropdownMenuItem(value: option, child: Text(option)),
-            const DropdownMenuItem(value: null, child: Text('New value…')),
+            const DropdownMenuItem(
+              value: _newValueItem,
+              child: Text('New value…'),
+            ),
           ],
           onChanged: (selected) async {
-            final next = selected ?? await _newValue();
+            final next = selected == _newValueItem
+                ? await _newValue()
+                : selected;
             if (next != null && next.isNotEmpty && mounted) _change(i, next);
           },
         );

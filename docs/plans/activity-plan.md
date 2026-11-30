@@ -1548,5 +1548,5 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.10 (claude) macOS release check on the real vault: person table, edit one field on a test entity, Contains table (21:20-21:35 macOS release, real vault: organization table 32 rows / person table 89, desktop opens in Grid, search finds 'W50 Table Test Person' (test entity notes/W50 Table Test Person.typ, safe to delete); Edit on -> row page: Title read-only, no Delete; email before->after wrote only that property (key re-quoted "email"), note compiles. Found W50.13-15)
 - [x] W50.13 (terra) Library: List/Tree row grows when the Table button appears (layout shift) [found at W50.10] (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W50.14 (later) Library kind chips count the paged DB notes (person 79, organization 31) while the index/table has 89/32: find which notes the paged list drops (pre-existing) [found at W50.10]
-- [ ] W50.15 (terra) row page: an empty select cell shows 'New value…' as its value (null value collides with the New value item) [found at W50.10]
+- [x] W50.15 (terra) row page: an empty select cell shows 'New value…' as its value (null value collides with the New value item) [found at W50.10] (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W50.11 (claude) A24 release build + adb install -r (firstInstallTime unchanged), no extra OK
