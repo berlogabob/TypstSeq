@@ -273,7 +273,7 @@ void main() {
       final daily = File('${vault.path}/$dailyPath');
       await daily.parent.create(recursive: true);
       await daily.writeAsString(
-        '#import "/tylog.typ" as tylog\n'
+        '#import "/_system/tylog.typ" as tylog\n'
         '#show: tylog.note.with(id: "$today", title: "Today", kind: "daily", date: "$today")\n'
         'Existing\n\n// tylog:auto-entities\n',
       );
@@ -316,6 +316,8 @@ void main() {
         ],
         'tags': ['ssh'],
       };
+      final daily = File('${vault.path}/$dailyPath');
+      final originalDaily = await daily.readAsBytes();
       final result = await call(1, args);
       expect(result['isError'], isNot(true));
       final saved = jsonDecode(result['content'][0]['text'] as String) as Map;
@@ -336,14 +338,20 @@ void main() {
       expect(source, contains('== You'));
       expect(source, contains('== Hermes'));
       expect(source, contains(code));
-      final daily = File('${vault.path}/$dailyPath');
       final dailySource = await daily.readAsString();
       final reference = RegExp(
         '- [0-2][0-9]:[0-5][0-9] #tylog\\.ref-note\\("${RegExp.escape(saved['id'] as String)}"\\)\\[SSH basics\\]',
       ).firstMatch(dailySource);
       expect(reference, isNotNull);
+      expect(dailySource.substring(reference!.end, reference.end + 1), '\n');
       expect(
-        reference!.start,
+        utf8.encode(
+          dailySource.replaceRange(reference.start, reference.end + 1, ''),
+        ),
+        originalDaily,
+      );
+      expect(
+        reference.start,
         lessThan(dailySource.indexOf('// tylog:auto-entities')),
       );
       for (final input in [note, daily]) {
