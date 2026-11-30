@@ -553,11 +553,15 @@ class _TableScreenState extends State<TableScreen> {
                       if (index != null && mounted) _columnMenu(data, index);
                     },
             ),
+            if (!data.readOnly) const Text('Edit'),
             if (!data.readOnly)
-              Switch(
-                key: const Key('table-edit-switch'),
-                value: _editing,
-                onChanged: (value) => setState(() => _editing = value),
+              Tooltip(
+                message: 'Edit',
+                child: Switch(
+                  key: const Key('table-edit-switch'),
+                  value: _editing,
+                  onChanged: (value) => setState(() => _editing = value),
+                ),
               ),
             if (_undo.isNotEmpty)
               IconButton(

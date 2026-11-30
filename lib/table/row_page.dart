@@ -243,6 +243,7 @@ class _TableRowPageState extends State<TableRowPage> {
         return TextFormField(
           key: ValueKey('${widget.isNew ? -1 : widget.order[_position]}-$i'),
           initialValue: value,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
           maxLines: column.type == ColumnType.text ? null : 1,
           keyboardType: switch (column.type) {
             ColumnType.number => const TextInputType.numberWithOptions(
@@ -363,7 +364,16 @@ class _TableRowPageState extends State<TableRowPage> {
                       ),
                   ],
                 ),
-                subtitle: widget.editing ? _control(i) : Text(valueAt(i)),
+                subtitle: widget.editing
+                    ? _control(i)
+                    : valueAt(i).isEmpty
+                    ? Text(
+                        '—',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : Text(valueAt(i)),
                 onTap: widget.editing
                     ? null
                     : () async {
