@@ -9,3 +9,5 @@ W50.8	luna	USER_MANUAL.md,CHANGELOG.md	docs/plans/w50/briefs/W50.8.md	grep -q "E
 W50.9	claude	-	-	phase gates	pass
 W50.13	terra	lib/widgets/work_surface.dart,test/w50/entity_table_entry_test.dart	docs/plans/w50/briefs/W50.13.md	bash tool/w50_gate.sh app test/unified_notes_test.dart	pass
 W50.15	terra	lib/table/row_page.dart,test/w50/select_empty_test.dart	docs/plans/w50/briefs/W50.15.md	bash tool/w50_gate.sh app	pass
+W50.16	terra	lib/database/tylog_database.dart,test/database/projection_refresh_test.dart	docs/plans/w50/briefs/W50.16.md	bash tool/w50_gate.sh app test/database/projection_refresh_test.dart test/database/drop_projected_nodes_test.dart	pass
+W50.17	terra	lib/database/paged_notes.dart,lib/app_mobile/magic_flow.dart,test/w50/paged_notes_test.dart	docs/plans/w50/briefs/W50.17.md	bash tool/w50_gate.sh app test/unified_notes_test.dart	pass
