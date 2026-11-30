@@ -1515,9 +1515,9 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [ ] W49.29 (luna) tapping a note table opens the table screen
 - [ ] W49.30 (luna) test: New table -> Data table creates a CSV (fails first, stub)
 - [ ] W49.31 (luna) New table: 'In this note' or 'Data table'
-- [ ] W49.32 (luna) opt-in local check on Rui's Notion export (skipped by default)
-- [ ] W49.33 (ornith) USER_MANUAL: Tables section
-- [ ] W49.34 (ornith) CHANGELOG: table view entry
+- [x] W49.32 (luna) opt-in local check on Rui's Notion export (skipped by default) (Haiku subagent 89f111c0: skipped without RUI_EXPORT_DIR; with it both Rui CSVs round-trip byte-identical, Researchers Email = email; prints only names/types)
+- [x] W49.33 (ornith) USER_MANUAL: Tables section (Haiku subagent 6661d5c7)
+- [x] W49.34 (ornith) CHANGELOG: table view entry (Haiku subagent 1e384521)
 - [ ] W49.41 (claude) wire attachmentLabel in lib/app_mobile.dart to csvChipLabel + csvRowCount (needs W49.25 and W49.27 merged)
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
