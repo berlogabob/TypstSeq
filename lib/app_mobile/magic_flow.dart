@@ -502,6 +502,11 @@ extension _MagicFlow on _HomeScreenState {
       case MagicAction.table:
         final size = await _askTableSize();
         if (size == null) return;
+        final tableName = size.$3;
+        if (tableName != null) {
+          await _insertDataTable(tableName, size.$2);
+          return;
+        }
         _applyMagic(
           MagicRequest(
             action: MagicAction.table,
@@ -707,11 +712,40 @@ extension _MagicFlow on _HomeScreenState {
     return DateTime.tryParse(value);
   }
 
-  Future<(int, int)?> _askTableSize() async {
+  Future<void> _insertDataTable(String name, int columns) async {
+    final storage = vault?.storage;
+    if (storage == null) return;
+    final String path;
+    try {
+      path = await createDataTable(storage, name, columns);
+    } catch (e) {
+      _magicFeedback('Could not create table: $e');
+      return;
+    }
+    _applyMagic(
+      MagicRequest(
+        action: MagicAction.attachment,
+        value: '/$path',
+        kind: 'file',
+      ),
+    );
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            TableScreen(source: CsvTableSource(storage: storage, path: path)),
+      ),
+    );
+  }
+
+  /// (rows, columns, name): a non-null name means a data table in assets/.
+  Future<(int, int, String?)?> _askTableSize() async {
     final rows = TextEditingController(text: '2');
     final columns = TextEditingController(text: '2');
+    final name = TextEditingController();
+    var dataTable = false;
     String? error;
-    final result = await showDialog<(int, int)>(
+    final result = await showDialog<(int, int, String?)>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -719,17 +753,33 @@ extension _MagicFlow on _HomeScreenState {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('In this note')),
+                  ButtonSegment(value: true, label: Text('Data table')),
+                ],
+                selected: {dataTable},
+                onSelectionChanged: (v) =>
+                    setDialogState(() => dataTable = v.single),
+              ),
+              const SizedBox(height: kSpace12),
+              if (dataTable) ...[
+                _dialogField(name, label: 'Name', autofocus: true),
+                const SizedBox(height: kSpace12),
+              ],
               Row(
                 children: [
-                  Expanded(
-                    child: _dialogField(
-                      rows,
-                      label: 'Rows',
-                      autofocus: true,
-                      keyboardType: TextInputType.number,
+                  if (!dataTable) ...[
+                    Expanded(
+                      child: _dialogField(
+                        rows,
+                        label: 'Rows',
+                        autofocus: true,
+                        keyboardType: TextInputType.number,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: kSpace12),
+                    const SizedBox(width: kSpace12),
+                  ],
                   Expanded(
                     child: _dialogField(
                       columns,
@@ -755,6 +805,10 @@ extension _MagicFlow on _HomeScreenState {
               onPressed: () {
                 final rowCount = int.tryParse(rows.text);
                 final columnCount = int.tryParse(columns.text);
+                if (dataTable && name.text.trim().isEmpty) {
+                  setDialogState(() => error = 'Enter a name');
+                  return;
+                }
                 if (rowCount == null ||
                     columnCount == null ||
                     rowCount < 1 ||
@@ -764,7 +818,11 @@ extension _MagicFlow on _HomeScreenState {
                   setDialogState(() => error = 'Use 1–10');
                   return;
                 }
-                Navigator.pop(context, (rowCount, columnCount));
+                Navigator.pop(context, (
+                  rowCount,
+                  columnCount,
+                  dataTable ? name.text.trim() : null,
+                ));
               },
               child: const Text('Insert'),
             ),
