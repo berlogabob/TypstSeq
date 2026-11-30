@@ -1452,7 +1452,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.16 (luna) test: indent capped at one level deeper than the line above (fails first) (luna, 0 min, attempt 2)
 - [x] W48.17 (luna) indent clamp for typed spaces and `indentLine` (luna logic right; BLOCKED by its W48.16 test demanding a single save (each accepted level saves once) and by W48.15 breaking rich_editor_test's toolbar-order test (W48.15's gate skipped that file); Claude fixed both tests and merged the duplicated previous-line-indent code into `TyLogDocument._previousLineIndent`, which also stops a RangeError when the line above is an empty first line; 144 pass)
 - [x] W48.18 (luna) test: indent a text line under a bullet / under text (fails first) (luna, 1 min, attempt 1)
-- [ ] W48.19 (luna) paragraph indent: continuation under a bullet, sub-bullet under text (WAITING user, 15:05: luna failed 2x; the agreed 'continuation under a bullet' renders on the same line in Typst (`- item\n  more` joins the item paragraph), real nesting needs a blank line + indent the editor model lacks; test skipped via @Skip, row moved after W48.CC)
+- [ ] W48.19 (luna) paragraph indent: a text line always becomes a sub-bullet under the line above (user 15:10, after the Typst join problem; W48.18 test rewritten by Claude)
 - [ ] W48.20 (luna) test: tag at a bullet start lands after the glyph (fails first)
 - [ ] W48.21 (luna) atom insert at a list line start moves after the glyph
 - [ ] W48.22 (luna) test: keyboard-clipboard paste of `- a\n- b` makes a list (fails first)

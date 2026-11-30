@@ -1,8 +1,3 @@
-@Skip('W48.19 waits for the user: Typst joins an unmarked indented line into the bullet paragraph')
-library;
-
-import 'package:flutter/services.dart' show TextSelection;
-import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/rich_editor.dart';
@@ -10,10 +5,12 @@ import 'package:tylog/rich_editor.dart';
 import 'typst_compile.dart';
 
 void main() {
-  testWidgets('indent continues a bullet without adding a marker', (
+  // User 2026-11-30: an indented text line always becomes a sub-bullet
+  // (Typst would join an unmarked indented line into the bullet's paragraph).
+  testWidgets('indent turns text under a bullet into a sub-bullet', (
     tester,
   ) async {
-    const expected = '- item\n  more text';
+    const expected = '- item\n  - more text';
     final saved = <String>[];
     final controller = TyLogEditingController(
       source: '- item\nmore text',
@@ -42,9 +39,9 @@ void main() {
     expect(saved, [expected]);
     expect(controller.document.toSource(), expected);
     expect(controller.text, contains('more text'));
-    final editable = tester.renderObject<RenderEditable>(
-      find.byType(EditableText),
-    );
+    final editable = tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .renderEditable;
     final textStart = controller.text.indexOf('more text');
     final textBoxes = editable.getBoxesForSelection(
       TextSelection(baseOffset: textStart, extentOffset: textStart + 9),
@@ -93,13 +90,13 @@ void main() {
     await expectTypstCompiles(tester, expected);
   });
 
-  testWidgets('outdent removes continuation indentation under a bullet', (
+  testWidgets('outdent moves a sub-bullet back to the top level', (
     tester,
   ) async {
-    const expected = '- item\nmore text';
+    const expected = '- item\n- more text';
     final saved = <String>[];
     final controller = TyLogEditingController(
-      source: '- item\n  more text',
+      source: '- item\n  - more text',
       onSourceChanged: saved.add,
       onError: (error) => fail('$error'),
       onProtectedTap: (_) {},
