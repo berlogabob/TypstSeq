@@ -66,6 +66,19 @@ void main() {
     expect(openedKind, 'person');
   });
 
+  testWidgets('kind table button does not shift the notes list', (tester) async {
+    await tester.pumpWidget(library(onOpenKindTable: (_) {}));
+    await tester.pumpAndSettle();
+    final labelTop = tester.getTopLeft(find.text('List')).dy;
+    final listTop = tester.getTopLeft(find.byType(ListView).first).dy;
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 2'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.text('List')).dy, labelTop);
+    expect(tester.getTopLeft(find.byType(ListView).first).dy, listTop);
+  });
+
   testWidgets('kind table button is hidden without a callback', (tester) async {
     await tester.pumpWidget(library());
     await tester.pumpAndSettle();
