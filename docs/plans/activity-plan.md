@@ -1489,7 +1489,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.9 (luna) guard: CSV contents never enter the search index (gpt-6-luna, 0 min, attempt 1)
 - [x] W49.CA (claude) checkpoint A: review core table code (17:55: core 808 pass, analyze clean; guard test real (note found, CSV word not). Claude fixed 4 real-file gaps with fail-first tests: edited row keeps its own line ending in mixed \r\n/\n files, lenient text after a closing quote (was FormatException = file would not open), short/blank rows padded to header length (would index past the end), >19-digit integer IDs crashed detectColumnType via int.parse)
 - [x] W49.10 (luna) test: CSV table source (fails first, stub) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W49.11 (luna) CSV table source with safe save
+- [x] W49.11 (luna) CSV table source with safe save (gpt-6-luna, 1 min, attempt 1)
 - [ ] W49.12 (luna) test: note #table source (fails first, stub)
 - [ ] W49.13 (luna) note #table source writes back through the editor
 - [ ] W49.14 (terra) test: table screen list / search / filter / sort (fails first, stub)
