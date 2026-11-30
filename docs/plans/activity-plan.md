@@ -1477,6 +1477,8 @@ Spec: `docs/superpowers/specs/2026-11-30-table-view-design.md`. Plan: `docs/supe
 Run: `tool/wave_loop.sh 49` (workers ornith -> luna -> terra, re-reads tasks after each task). Status: `tool/wave_status.sh 49`. Runs: `docs/plans/w49-runs.tsv`. Gates: `tool/w49_gate.sh`.
 New issue found while working: add a `- [ ] W49.<n>` line here and a row in `docs/plans/w49/tasks.tsv` (with a brief) before the next checkpoint; the loop picks it up.
 
+Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faster. split tasks and work in parallel"): codex loop stopped after W49.24; W49.25-W49.34 run as 4 parallel Claude subagents (Sonnet: entry points / chip label / new table; Haiku: Rui test + docs), each in its own git worktree, Flutter runs serialized by a lock; Claude merges, ticks and reviews at W49.CC.
+
 - [x] W49.0 (claude) setup: spec, research, fixture, generic loop `tool/wave_loop.sh`, gate helper, `two_dimensional_scrollables` 0.5.6, tasks + briefs
 - [x] W49.1 (luna) test: CSV codec (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.2 (luna) CSV codec keeps untouched rows byte-identical (gpt-6-luna, 1 min, attempt 1)
@@ -1516,6 +1518,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [ ] W49.32 (luna) opt-in local check on Rui's Notion export (skipped by default)
 - [ ] W49.33 (ornith) USER_MANUAL: Tables section
 - [ ] W49.34 (ornith) CHANGELOG: table view entry
+- [ ] W49.41 (claude) wire attachmentLabel in lib/app_mobile.dart to csvChipLabel + csvRowCount (needs W49.25 and W49.27 merged)
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
 - [ ] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify
