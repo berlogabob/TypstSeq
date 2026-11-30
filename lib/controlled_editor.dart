@@ -826,6 +826,8 @@ List<List<(String, bool)>>? typstTableCells(String source) {
   ];
 }
 
+List<List<(String, bool)>>? typstTableDisplayCells(String source) => throw UnimplementedError();
+
 String typstTableFromRows(List<String> header, List<List<String>> rows) {
   String row(List<String> values, {bool bold = false}) => [
     for (var i = 0; i < header.length; i++)

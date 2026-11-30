@@ -1578,7 +1578,7 @@ User 11:37 daily line: a test vault or file like Logseq's `notes/Feature showcas
 ## Wave 52: PT tables, Recent + Favorites, then release 0.28.0
 User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent + Favorites (users asked); release a fresh update after all tasks. Executors: codex luna/terra, Ornith 35b on Studio via Tailscale (`ornith` worker), Sonnet/Haiku subagents for reviews and drafts. Device checks on the P30 `.profiletest` only; the A24 updates via Obtainium. Finding: all 175 PT lesson tables use `table.header(...)` (12 also `#strong`), which `typstTableCells` rejects, so none opens in the table view today.
 - [x] W52.0 (claude) Studio: Ornith 35b loaded, context 262144, smoke reply 'ready' in 3.4 s (23:55)
-- [ ] W52.1 (luna) test first: typstTableDisplayCells + read-only NoteTableSource for `table.header` / formatted tables
+- [x] W52.1 (luna) test first: typstTableDisplayCells + read-only NoteTableSource for `table.header` / formatted tables (gpt-6-luna, 1 min, attempt 1)
 - [ ] W52.2 (terra) implement; table_entry opens such tables read-only
 - [ ] W52.3 (luna) test first: FavoritesStore (`_system/favorites.json`) + toggleFavorite
 - [ ] W52.4 (ornith) implement lib/favorites.dart
