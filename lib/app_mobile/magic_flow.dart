@@ -336,6 +336,7 @@ extension _MagicFlow on _HomeScreenState {
     String kind, {
     List<String> aliases = const [],
     Map<String, String> fields = const {},
+    List<String> partOf = const [],
   }) async {
     final file = await workspace.createPage(name, exclusive: true);
     final source = await workspace.readNote(file);
@@ -348,7 +349,11 @@ extension _MagicFlow on _HomeScreenState {
         kind: kind,
         tags: created.tags,
         aliases: aliases,
-        properties: {...created.properties, ...fields},
+        properties: {
+          ...created.properties,
+          ...fields,
+          if (partOf.isNotEmpty) 'part_of': partOf,
+        },
       ),
     );
     if (!await workspace.mutateNote(file, (_) => updated)) {

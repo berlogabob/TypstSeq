@@ -1543,6 +1543,7 @@ Execution change 2026-11-30 (user: "use claude simpler model to work faster. spl
 - [x] W50.6 (luna) test: 'Table' button on a selected kind chip (Library) and per kind in Contains (gpt-6-luna, 1 min, attempt 1)
 - [x] W50.7 (terra) wire buttons + openEntityTable + app callbacks (_writeEntityNote extracted from _createEntity) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W50.8 (luna) USER_MANUAL + CHANGELOG (gpt-6-luna, 0 min, attempt 1)
+- [x] W50.12 (claude) a row added from an entity's Contains table did not get part_of, so it vanished from that table on reload: _writeEntityNote(partOf:) [found reviewing W50.7]
 - [ ] W50.9 (claude) phase gates: analyze, full flutter test -j 4, core dart test, AUDIT_VAULT (GATE_TIMEOUT 2700)
 - [ ] W50.10 (claude) macOS release check on the real vault: person table, edit one field on a test entity, Contains table
 - [ ] W50.11 (claude) A24 release build + adb install -r (firstInstallTime unchanged), no extra OK

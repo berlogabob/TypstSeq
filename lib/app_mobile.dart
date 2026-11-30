@@ -2167,7 +2167,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             }
             return null;
           }
-          return _writeEntityNote(name, kind, fields: fields);
+          // A row added from an entity's Contains table belongs to it.
+          return _writeEntityNote(
+            name,
+            kind,
+            fields: fields,
+            partOf: [?partOfId],
+          );
         },
       ),
     );
