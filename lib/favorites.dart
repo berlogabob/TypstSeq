@@ -29,7 +29,10 @@ class FavoritesStore {
       throw const FormatException('favorites ids is not a list');
     }
 
-    return [for (final id in ids) if (id is String) id];
+    return [
+      for (final id in ids)
+        if (id is String) id,
+    ];
   }
 
   Future<void> save(List<String> ids) async {
@@ -41,10 +44,7 @@ class FavoritesStore {
       }
     }
 
-    final data = {
-      'schema': _version,
-      'ids': deduped,
-    };
+    final data = {'schema': _version, 'ids': deduped};
     await storage.writeText(_path, jsonEncode(data));
   }
 }
@@ -57,7 +57,10 @@ List<String> toggleFavorite(List<String> ids, String id) {
   return [id, ...ids];
 }
 
-Future<List<String>> toggleStoredFavorite(FavoritesStore store, String id) async {
+Future<List<String>> toggleStoredFavorite(
+  FavoritesStore store,
+  String id,
+) async {
   final ids = toggleFavorite(await store.load(), id);
   await store.save(ids);
   return ids;

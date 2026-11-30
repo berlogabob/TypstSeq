@@ -48,7 +48,10 @@ void main() {
     addTearDown(() => deleteTempDir(dir));
     await Directory('${dir.path}/_system').create();
     await File('${dir.path}/_system/favorites.json').writeAsString(
-      jsonEncode({'schema': 2, 'ids': ['a']}),
+      jsonEncode({
+        'schema': 2,
+        'ids': ['a'],
+      }),
     );
 
     expect(
@@ -73,8 +76,13 @@ void main() {
 
     expect(await toggleStoredFavorite(store, 'c'), ['c', 'a', 'b']);
     expect(
-      jsonDecode(await File('${dir.path}/_system/favorites.json').readAsString()),
-      {'schema': 1, 'ids': ['c', 'a', 'b']},
+      jsonDecode(
+        await File('${dir.path}/_system/favorites.json').readAsString(),
+      ),
+      {
+        'schema': 1,
+        'ids': ['c', 'a', 'b'],
+      },
     );
   });
 

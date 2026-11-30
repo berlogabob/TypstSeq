@@ -31,33 +31,24 @@ String _tableId(TyLogEditingController controller) => controller.document.blocks
 void main() {
   test('display cells parse PT lesson table formatting', () {
     final cells = typstTableDisplayCells(_ptSource)!;
-    expect(
-      cells.map((row) => row.map((cell) => cell.$1).toList()).toList(),
-      [
-        ['Навык', 'Проверка'],
-        ['Грамматика', '<20/26'],
-        ['Фразы', 'ok'],
-      ],
-    );
-    expect(
-      cells.map((row) => row.map((cell) => cell.$2).toList()).toList(),
-      [
-        [true, true],
-        [false, false],
-        [false, false],
-      ],
-    );
+    expect(cells.map((row) => row.map((cell) => cell.$1).toList()).toList(), [
+      ['Навык', 'Проверка'],
+      ['Грамматика', '<20/26'],
+      ['Фразы', 'ok'],
+    ]);
+    expect(cells.map((row) => row.map((cell) => cell.$2).toList()).toList(), [
+      [true, true],
+      [false, false],
+      [false, false],
+    ]);
   });
 
   test('display cells preserve underscores inside words', () {
-    const source = '#table(columns: 3, table.header([A], [B], [C]), '
+    const source =
+        '#table(columns: 3, table.header([A], [B], [C]), '
         '[snake_case_name], [_note_ x], [#strong[y]])';
     final cells = typstTableDisplayCells(source)!;
-    expect(cells[1].map((cell) => cell.$1), [
-      'snake_case_name',
-      'note x',
-      'y',
-    ]);
+    expect(cells[1].map((cell) => cell.$1), ['snake_case_name', 'note x', 'y']);
   });
 
   test('display cells preserve values for supported plain tables', () {
@@ -79,23 +70,26 @@ void main() {
     );
   });
 
-  test('PT lesson table loads with displayed cells in read-only mode', () async {
-    final controller = _controller(_ptSource);
-    addTearDown(controller.dispose);
-    final table = await NoteTableSource(
-      controller: controller,
-      blockId: _tableId(controller),
-      notePath: 'notes/x.typ',
-    ).load();
+  test(
+    'PT lesson table loads with displayed cells in read-only mode',
+    () async {
+      final controller = _controller(_ptSource);
+      addTearDown(controller.dispose);
+      final table = await NoteTableSource(
+        controller: controller,
+        blockId: _tableId(controller),
+        notePath: 'notes/x.typ',
+      ).load();
 
-    expect(table.columns.map((column) => column.name), ['Навык', 'Проверка']);
-    expect(table.rows, [
-      ['Грамматика', '<20/26'],
-      ['Фразы', 'ok'],
-    ]);
-    expect(table.readOnly, isTrue);
-    expect(table.notice, contains('read-only'));
-  });
+      expect(table.columns.map((column) => column.name), ['Навык', 'Проверка']);
+      expect(table.rows, [
+        ['Грамматика', '<20/26'],
+        ['Фразы', 'ok'],
+      ]);
+      expect(table.readOnly, isTrue);
+      expect(table.notice, contains('read-only'));
+    },
+  );
 
   test('plain note table stays editable', () async {
     final controller = _controller(_plainSource);

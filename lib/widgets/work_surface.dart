@@ -718,7 +718,8 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
   @override
   void didUpdateWidget(covariant _UnifiedNotesView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final source = widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
+    final source =
+        widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
     if (_collection == 'favorites' &&
         !source.any((note) => widget.favoriteIds.contains(note.id))) {
       _collection = null;
@@ -736,7 +737,8 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
 
   @override
   Widget build(BuildContext context) {
-    final source = widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
+    final source =
+        widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
     final all = source.where((note) => note.kind != 'daily').toList();
     final byId = {for (final note in source) note.id: note};
     final byPath = {for (final note in source) note.path: note};

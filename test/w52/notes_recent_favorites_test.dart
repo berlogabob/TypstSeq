@@ -54,11 +54,11 @@ void main() {
       .map((tile) => (tile.title as Text).data)
       .toList();
 
-  bool chipSelected(WidgetTester tester, Key key) =>
-      tester.widget<ChoiceChip>(find.descendant(
-        of: find.byKey(key),
-        matching: find.byType(ChoiceChip),
-      )).selected;
+  bool chipSelected(WidgetTester tester, Key key) => tester
+      .widget<ChoiceChip>(
+        find.descendant(of: find.byKey(key), matching: find.byType(ChoiceChip)),
+      )
+      .selected;
 
   testWidgets('Favorites and Recent chips filter notes in stored order', (
     tester,
@@ -70,13 +70,30 @@ void main() {
     final recent = find.byKey(const Key('notes-recent'));
     expect(favorites, findsOneWidget);
     expect(recent, findsOneWidget);
-    expect(find.descendant(of: favorites, matching: find.textContaining('Favorites')), findsOneWidget);
-    expect(find.descendant(of: favorites, matching: find.textContaining('2')), findsOneWidget);
-    expect(find.descendant(of: recent, matching: find.textContaining('Recent')), findsOneWidget);
-    expect(find.descendant(of: recent, matching: find.textContaining('2')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: favorites,
+        matching: find.textContaining('Favorites'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: favorites, matching: find.textContaining('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: recent, matching: find.textContaining('Recent')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: recent, matching: find.textContaining('2')),
+      findsOneWidget,
+    );
     expect(
       tester.getTopLeft(favorites).dx,
-      lessThan(tester.getTopLeft(find.widgetWithText(ChoiceChip, 'person · 1')).dx),
+      lessThan(
+        tester.getTopLeft(find.widgetWithText(ChoiceChip, 'person · 1')).dx,
+      ),
     );
 
     await tester.tap(favorites);
