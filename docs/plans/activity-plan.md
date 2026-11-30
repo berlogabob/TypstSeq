@@ -1497,7 +1497,7 @@ New issue found while working: add a `- [ ] W49.<n>` line here and a row in `doc
 - [x] W49.16 (terra) test: grid with frozen header + first column (fails first, stub) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W49.17 (terra) grid view + list/grid toggle (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W49.18 (terra) test: row page read mode + copy (fails first, stub) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W49.19 (terra) row page: read mode, copy, previous/next
+- [x] W49.19 (terra) row page: read mode, copy, previous/next (terra code right; BLOCKED by its own W49.18 test disposing the SemanticsHandle in addTearDown (runs after the end-of-test handle check). Claude moved the dispose into the test body; 5 pass)
 - [ ] W49.20 (terra) test: edit mode with typed controls + save on leave + undo (fails first)
 - [ ] W49.21 (terra) edit mode: typed controls, save on leaving the row, undo
 - [ ] W49.22 (terra) test: add/delete rows, columns menu, conflict dialog (fails first)

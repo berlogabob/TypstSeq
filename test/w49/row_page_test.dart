@@ -76,7 +76,6 @@ void main() {
     await showTable(tester);
     await openFirstRow(tester);
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final previous = find.byKey(const Key('row-prev'));
     expect(
       tester
@@ -92,6 +91,8 @@ void main() {
     await tester.tap(previous);
     await tester.pumpAndSettle();
     expect(find.text('Tiago Oliveira Conceição'), findsOneWidget);
+    // Must be disposed inside the test body: teardowns run after the handle check.
+    semantics.dispose();
   });
 
   testWidgets('scrolls to display the complete long note', (tester) async {

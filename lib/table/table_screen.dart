@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
@@ -5,6 +6,7 @@ import '../widgets/constants.dart';
 import '../widgets/ds/app_empty_state.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/library_toolbar.dart';
+import 'row_page.dart';
 import 'table_grid.dart';
 
 class TableScreen extends StatefulWidget {
@@ -173,6 +175,20 @@ class _TableScreenState extends State<TableScreen> {
           )
           .where((index) => index >= 0)
           .toList();
+      void openRow(int position) {
+        Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TableRowPage(
+              data: data,
+              order: rows,
+              position: position,
+              listColumns: names,
+            ),
+          ),
+        );
+      }
+
       return Scaffold(
         appBar: AppBar(
           title: KeyedSubtree(
@@ -223,7 +239,11 @@ class _TableScreenState extends State<TableScreen> {
                       hint: 'Try a different search or filter.',
                     )
                   : _grid
-                  ? TableGrid(data: data, order: rows)
+                  ? TableGrid(
+                      data: data,
+                      order: rows,
+                      onCellTap: (row, _) => openRow(rows.indexOf(row)),
+                    )
                   : ListView.builder(
                       itemCount: rows.length,
                       itemBuilder: (context, index) {
@@ -234,6 +254,23 @@ class _TableScreenState extends State<TableScreen> {
                             .toList();
                         return ListTile(
                           key: Key('table-row-$dataIndex'),
+                          onTap: () => openRow(index),
+                          onLongPress: () async {
+                            await Clipboard.setData(
+                              ClipboardData(
+                                text: rowsToTsv(
+                                  data.columns
+                                      .map((column) => column.name)
+                                      .toList(),
+                                  [row],
+                                ),
+                              ),
+                            );
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Row copied')),
+                            );
+                          },
                           title: Text(
                             values.take(2).join(' '),
                             maxLines: 1,
