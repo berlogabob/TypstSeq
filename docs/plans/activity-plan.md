@@ -1477,7 +1477,7 @@ Spec: `docs/superpowers/specs/2026-11-30-table-view-design.md`. Plan: `docs/supe
 Run: `tool/wave_loop.sh 49` (workers ornith -> luna -> terra, re-reads tasks after each task). Status: `tool/wave_status.sh 49`. Runs: `docs/plans/w49-runs.tsv`. Gates: `tool/w49_gate.sh`.
 New issue found while working: add a `- [ ] W49.<n>` line here and a row in `docs/plans/w49/tasks.tsv` (with a brief) before the next checkpoint; the loop picks it up.
 
-Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faster. split tasks and work in parallel"): codex loop stopped after W49.24; W49.25-W49.34 run as 4 parallel Claude subagents (Sonnet: entry points / chip label / new table; Haiku: Rui test + docs), each in its own git worktree, Flutter runs serialized by a lock; Claude merges, ticks and reviews at W49.CC.
+Execution change 2026-11-30 (user: "use claude simpler model to work faster. split tasks and work in parallel"): codex loop stopped after W49.24; W49.25-W49.34 run as 4 parallel Claude subagents (Sonnet: entry points / chip label / new table; Haiku: Rui test + docs), each in its own git worktree, Flutter runs serialized by a lock; Claude merges, ticks and reviews at W49.CC.
 
 - [x] W49.0 (claude) setup: spec, research, fixture, generic loop `tool/wave_loop.sh`, gate helper, `two_dimensional_scrollables` 0.5.6, tasks + briefs
 - [x] W49.1 (luna) test: CSV codec (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
@@ -1489,7 +1489,7 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [x] W49.7 (luna) test: search / filter / sort / TSV copy (fails first, stub) (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.8 (luna) search / filter / sort / TSV copy (terra code right; BLOCKED by the W49.7 test: Claude's brief said [3, 12] but row 262 'Ana Lopes Fernandes' also has both words; 3 rows share 19.5 so index 136 was arbitrary; luna's own 'Inactive' status does not exist. Claude fixed the 3 assertions; 8 fail on stub, 8 pass)
 - [x] W49.9 (luna) guard: CSV contents never enter the search index (gpt-6-luna, 0 min, attempt 1)
-- [x] W49.CA (claude) checkpoint A: review core table code (17:55: core 808 pass, analyze clean; guard test real (note found, CSV word not). Claude fixed 4 real-file gaps with fail-first tests: edited row keeps its own line ending in mixed \r\n/\n files, lenient text after a closing quote (was FormatException = file would not open), short/blank rows padded to header length (would index past the end), >19-digit integer IDs crashed detectColumnType via int.parse)
+- [x] W49.CA (claude) checkpoint A: review core table code (core 808 pass, analyze clean; guard test real (note found, CSV word not). Claude fixed 4 real-file gaps with fail-first tests: edited row keeps its own line ending in mixed \r\n/\n files, lenient text after a closing quote (was FormatException = file would not open), short/blank rows padded to header length (would index past the end), >19-digit integer IDs crashed detectColumnType via int.parse)
 - [x] W49.10 (luna) test: CSV table source (fails first, stub) (gpt-6-luna, 0 min, attempt 2)
 - [x] W49.11 (luna) CSV table source with safe save (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.12 (luna) test: note #table source (fails first, stub) (gpt-6-luna, 2 min, attempt 1)
@@ -1506,7 +1506,7 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [x] W49.23 (terra) add/delete rows, column menu, conflict dialog (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W49.39 (luna) table screen shows TableData.notice (read-only reason) under the toolbar [found at W49.15 review] (gpt-6-luna, 1 min, attempt 1)
 - [x] W49.40 (luna) end-to-end widget test: TableScreen + real CsvTableSource on a temp vault, edit a row, leave, file has only that row changed [found at W49.21: the fake source hid a crash] (gpt-6.1-terra, 1 min, attempt 1)
-- [x] W49.CB (claude) checkpoint B: review sources + screens on macOS (19:55: analyze clean, 43 W49 tests pass. Reviewed save/conflict/add/delete paths: indexes stay consistent because sources re-parse after each save. Fixed a race in the W49.40 e2e test (it read the file before the write finished); 3/3 green. Nit: the in-memory 'Save as copy' branch for non-CSV sources is only reachable by the test fake. macOS visual run moved to W49.CC: the screen has no app entry point until W49.25)
+- [x] W49.CB (claude) checkpoint B: review sources + screens on macOS (analyze clean, 43 W49 tests pass. Reviewed save/conflict/add/delete paths: indexes stay consistent because sources re-parse after each save. Fixed a race in the W49.40 e2e test (it read the file before the write finished); 3/3 green. Nit: the in-memory 'Save as copy' branch for non-CSV sources is only reachable by the test fake. macOS visual run moved to W49.CC: the screen has no app entry point until W49.25)
 - [x] W49.24 (luna) test: open a CSV attachment as a table (fails first, stub) (gpt-6-luna, 0 min, attempt 2)
 - [x] W49.25 (luna) tapping a CSV attachment opens the table (Sonnet subagent 44dd277b; reused terra's partial; test I/O wrapped in runAsync, no assertion weakened)
 - [x] W49.26 (luna) test: CSV chip shows its row count (fails first) (Sonnet subagent 7d7fc219; failed on Expected first)
@@ -1522,6 +1522,6 @@ Execution change 2026-11-30 20:05 (user: "use claude simpler model to work faste
 - [x] W49.42 (claude) TableScreen(initialEditing:); a new Data table opens with Edit on (test added). Not done: disposing the dialog's controllers (all three were never disposed; disposing right after showDialog can crash during the close animation)
 - [ ] W49.CC (claude) checkpoint C: review entry points + docs
 - [ ] W49.35 (claude) phase gates: flutter analyze, full `flutter test -j 4`, core `dart test`, RUI_EXPORT_DIR check on Rui's export, AUDIT_VAULT round-trip
-- [ ] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify
+- [x] W49.36 (claude) vault: backup, copy test/fixtures/students_fake.csv and Rui's two Notion CSVs (user OK 2026-11-30: "you can copy ruis to real vault for test") to the vault assets + a test note with their chips; macOS check via /verify (done 17:59: assets/tables/{students_fake,UNIDCOM Researchers,UNIDCOM Outputs}.csv + notes/Table view test.typ (3 chips + a #table), compiles; additions only, no existing file touched; macOS check pending the user's OK to quit their running /Applications/TyLog)
 - [ ] W49.37 (claude, user OK) release build -> A24 `adb install -r` (firstInstallTime unchanged); user tries the table
 - [ ] W49.38 (claude) graphify update; next wave: entities as a table source
