@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 
+import '../rich_editor.dart';
 import 'csv_table_source.dart';
 import 'table_screen.dart';
 
@@ -50,4 +51,13 @@ Future<bool> openTableForAttachment(
     ),
   );
   return true;
+}
+
+Future<bool> openNoteTable(
+  BuildContext context,
+  TyLogEditingController controller,
+  String protectedId,
+  String notePath,
+) {
+  throw UnimplementedError();
 }
