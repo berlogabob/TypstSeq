@@ -2,11 +2,19 @@ import 'column_types.dart';
 import 'table_settings.dart';
 
 class TableColumn {
-  const TableColumn(this.name, this.type, {this.options = const []});
+  const TableColumn(
+    this.name,
+    this.type, {
+    this.options = const [],
+    this.readOnly = false,
+  });
 
   final String name;
   final ColumnType type;
   final List<String> options;
+
+  /// Not editable on existing rows; a new row may still fill it in.
+  final bool readOnly;
 }
 
 class TableData {
@@ -16,6 +24,8 @@ class TableData {
     required this.rows,
     this.readOnly = false,
     this.notice,
+    this.canDeleteRows = true,
+    this.fixedColumns = false,
   });
 
   final String title;
@@ -23,6 +33,12 @@ class TableData {
   final List<List<String>> rows;
   final bool readOnly;
   final String? notice;
+
+  /// False hides Delete row: each row is a note, deleted on its own page.
+  final bool canDeleteRows;
+
+  /// True hides Rename / Add / Delete column: columns come from the source.
+  final bool fixedColumns;
 }
 
 class TableChanges {
