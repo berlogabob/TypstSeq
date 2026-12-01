@@ -79,9 +79,14 @@ void main() {
     tester,
   ) async {
     await show(tester);
+    // Title and count are two texts since W55.T97 (the count is never cut).
     expect(
       tester.widget<Text>(find.byKey(const Key('database-title'))).data,
-      'students_fake · 300',
+      'students_fake',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('database-count'))).data,
+      ' · 300',
     );
     final first = find.byKey(const Key('record-card-0'));
     expect(

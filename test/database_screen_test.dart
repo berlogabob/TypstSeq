@@ -114,7 +114,9 @@ void main() {
     final state = await _loaded();
     await _pump(tester, state.controller);
     expect(find.byKey(const Key('database-title')), findsOneWidget);
-    expect(find.text('People · 6'), findsOneWidget);
+    // Title and count are two texts since W55.T97 (the count is never cut).
+    expect(find.text('People'), findsOneWidget);
+    expect(find.text(' · 6'), findsOneWidget);
     expect(find.byKey(const Key('database-search')), findsOneWidget);
     expect(find.byKey(const Key('database-more')), findsOneWidget);
     expect(find.byTooltip('Search'), findsOneWidget);

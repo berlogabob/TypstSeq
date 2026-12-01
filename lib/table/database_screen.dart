@@ -342,13 +342,26 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           SizedBox.square(dimension: kMinTapTarget, child: widget.leading),
         Icon(widget.icon, color: theme.colorScheme.primary),
         const SizedBox(width: kSpace8),
+        // On a narrow phone the title gives way; the count stays whole.
         Expanded(
-          child: Text(
-            '${widget.title} · ${_c.data?.rows.length ?? 0}',
-            key: const Key('database-title'),
-            style: theme.textTheme.titleLarge,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  widget.title,
+                  key: const Key('database-title'),
+                  style: theme.textTheme.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Text(
+                ' · ${_c.data?.rows.length ?? 0}',
+                key: const Key('database-count'),
+                style: theme.textTheme.titleLarge,
+                maxLines: 1,
+              ),
+            ],
           ),
         ),
         IconButton(

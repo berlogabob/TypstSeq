@@ -52,6 +52,9 @@ class TodayDock extends StatelessWidget {
                               widthFactor: 1,
                               child: Container(
                                 height: kMinTapTarget - kSpace8 - kSpace8,
+                                // The tap areas stay edge to edge; the pills
+                                // keep a gap.
+                                margin: const EdgeInsets.only(right: kSpace4),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: kSpace8,
                                 ),

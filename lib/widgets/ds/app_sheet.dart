@@ -27,7 +27,17 @@ Future<T?> showAppSheet<T>(
   isScrollControlled: isScrollControlled,
   isDismissible: isDismissible,
   enableDrag: enableDrag,
-  constraints: constraints,
+  // A full-height sheet would slide under the status bar; `useSafeArea`
+  // would also cut it off above the system navigation, so cap the height.
+  constraints:
+      constraints ??
+      (isScrollControlled && !bare
+          ? BoxConstraints(
+              maxHeight:
+                  MediaQuery.sizeOf(context).height -
+                  MediaQuery.viewPaddingOf(context).top,
+            )
+          : null),
   useSafeArea: bare,
   backgroundColor: bare ? Colors.transparent : null,
   builder: builder,
