@@ -2,3 +2,4 @@ task	model	start	minutes	files	out_of_scope	gate	attempt
 W55.17	gpt-6-luna	10:36	0	packages/tylog_core/test/scanner_note_property_test.dart	0	pass	1
 W55.18	gpt-6.1-terra	10:37	0	packages/tylog_core/lib/src/scanner/header_repair.dart	0	pass	1
 W55.19a	gpt-6-luna	10:39	1	packages/tylog_core/test/ontology_test.dart,packages/tylog_core/lib/src/ontology.dart	0	pass	1
+W55.20a	gpt-6.1-terra	10:40	0	packages/tylog_core/lib/src/ontology.dart	0	pass	1
