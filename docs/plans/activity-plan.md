@@ -1716,7 +1716,7 @@ Lane A, main tree (app, Flutter gates):
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
 - [ ] W55.16c (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
-- [ ] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`)
+- [x] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.18 (terra) `header_repair.dart:465` fallback parser decodes string arrays
 - [ ] W55.19a (luna) test first: ontology `slotFor` (per-class override `article.status` first), `isManaged`, types boolean/url/email in `check()`, `label`, `options`, `exportDomain`
 - [ ] W55.20a (terra) implement 19a in `packages/tylog_core/lib/src/ontology.dart`
