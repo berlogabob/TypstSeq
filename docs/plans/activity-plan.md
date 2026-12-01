@@ -1659,7 +1659,7 @@ Rules for this wave:
 ### Previous work that was not in the plan (user decides)
 - [ ] W55.P1 (user) `tool/vault_junk_articles.py` is modified and uncommitted: stricter `SUMMARY_JUNK` pattern + `len(extracted) < 1000` guard on "generic title with junk summary". Commit or drop?
 - [ ] W55.P2 (user) 11 untracked PNGs in the repo root from 2026-11-28 (A24 paper/PDF checks: `a24_*.png`, `fresh_pdf.png`, `pdf_before_longpress.png`). Move to `~/.tylog/` or delete?
-- [ ] W55.P3 (user) `~/.herdr/worktrees/TypstSeq/design` (branch `design`, base 1af97a21) holds 24 uncommitted files of design-system fixes. Commit and merge before W55.33 (new design-system components), or drop?
+- [x] W55.P3 (user) `~/.herdr/worktrees/TypstSeq/design` (branch `design`, base 1af97a21) holds 24 uncommitted files of design-system fixes. Commit and merge before W55.33 (new design-system components), or drop? (user 10:50: merge it first. Committed as it was, 5b4be26e; merged 79ef855b without conflicts; 460 tests pass, 2 guard tests flag Wave 49 table code -> W55.P3b)
 - [ ] W55.P4 (user) stale registered worktree `/private/tmp/claude-501/-Users-berloga-Documents-GitHub-TypstSeq/a5072ba0-16d7-4657-a00e-b72135ce6eff/scratchpad/w4522-base-wt` (24 MB, detached ae651776). Remove?
 - [ ] W55.P5 (user) Gradle caches 9.1.0 + 8.14 (~7 GB) NOT deleted: Claude said nothing uses them, which was wrong. 8.14: cicla-ecopod-ESP32-MainUnit, flutter_metronome_app, flutter-complete-guide-stuff, flutter-github-issues-todo, pod_dashboard, showcase, simple_camera_snap; 9.1.0: ESP32_Cajon, MotionDraw, Unidcom-IADE. Deleting costs a re-download on their next Android build. Delete anyway?
 
@@ -1686,7 +1686,32 @@ Rules for this wave:
 - [ ] W55.T21 (FigCraft port) `warning` text on `surface` in the light theme has contrast 4.05:1 (`#B26A00` on `#F8FAFC`), below 4.5; check where the app draws warning-coloured text on a plain surface
 - [ ] W55.T22 (briefs agent) `migrateEntityTypeToKind` also quotes dictionary values and other raw Typst text when it rewrites a header (same path as T12, not fixed by W55.18) (later)
 - [ ] W55.T23 (briefs agent) one slot definition per name cannot give article and screenshot different `status` options: the briefs add per-class override slots with dotted names (`article.status`), checked first by `slotFor`; UI suggestions go in a new `options` key because `values` is enforced by `check()` and legacy stored values must stay valid (Claude accepted both; in spec 11b) -> W55.19a/20a
+- [ ] W55.T24 (11:03) Ornith 35b looped on failed edits twice ("Could not find the exact text", 11 min each: W55.26 attempt 2, W55.22 attempt 1); both stopped by PID. W55.22 moved to terra; the loop's Ornith timeout is now `WAVE_PI_TIMEOUT` (300 s in this wave)
+- [ ] W55.T25 (11:03) the test-first gate accepts any failed expectation: W55.25 shipped the whole implementation and its test failed "first" only because one assertion could never pass (`FilterCondition` has no `==`). Check each test-first diff for implementation code; brief value classes with JSON comparison
+- [ ] W55.T26 (briefs agent) `TableScreen` rebuilds `TableData` in four places and drops `rowPaths` and `lockedRows` -> W55.47/48
+- [ ] W55.T27 (audit) Search loses the bottom bar because it is a pushed route with its own `Scaffold` (`lib/app_mobile.dart:2249-2252`, `lib/app_mobile/knowledge_flow.dart:20-22,170`, `lib/knowledge_screen.dart:339-347`); the rail on wide screens is covered the same way -> W55.M1/M2
+- [ ] W55.T28 (audit) main pages do not share one look: every page has its own top area; Library is a 7-tab strip with an always-on search field per tab; rows are `ListTile` in Library, outlined `Card` in Journal and in the entity header; chips are `ChoiceChip` in Search, `LibraryFilterChip` in Library, `Chip` in the entity header; group headers differ between Tasks and Articles; creating a page is hidden in More -> W55.M3-M15
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
+
+### Main pages on one design (user 2026-12-01 10:57)
+User: "new _frames_light.png and _frames_dark.png looks good. check that all main page have same look with new design. search tab before -> loose main nav (on the bottom) its perfect time to fix it and align all to one design system."
+Audit by a Sonnet reader (code read, app not run): findings W55.T27, W55.T28. Decisions: D13 card style B (user 10:48), D14 design branch merged first (user 10:50), D15 all main pages follow the same design and Search keeps the bottom bar (user 10:57).
+Claude's calls: Search stays a pushed route but is built with the shared navigation bar or rail and opens without a page transition, so the bar never moves (smallest change that keeps the back and restore logic); full-screen detail screens (boards, readers) keep hiding the bar; the database screen is shown inside the Library destination with the bar, as in the approved frames; Today and Journal keep their date title.
+- [ ] W55.M1 (luna) test first: Search shows the bottom bar at 400 wide and the rail at 1100 wide, and a tap on Journal leaves Search (`test/mobile_navigation_creation_test.dart`)
+- [ ] W55.M2 (terra) shared `_primaryNav` (bar and rail) used by the shell and by `KnowledgeScreen`; a destination tap from Search removes the route, then selects
+- [ ] W55.M3 (sonnet, FigCraft) frames in style B for the main pages: Today, Journal, Library (two variants: sections as a segmented switcher; Library as the list of databases), Search with the bar, More sheet, note header, entity header; light and dark
+- [ ] W55.M4 (user) approve the main-page frames and pick the Library variant; tasks M5+ wait for this
+- [ ] W55.M5 shared `PageHeader` (icon, title with count, search and more actions) in `lib/widgets/ds/`
+- [ ] W55.M6 shared flat row and group with hairline dividers in `lib/widgets/ds/`
+- [ ] W55.M7 one chip row for Search, Library and the entity header
+- [ ] W55.M8 Search uses `PageHeader` and the shared chip row (`lib/knowledge_screen.dart`)
+- [ ] W55.M9 Library uses `PageHeader` and the approved switcher (`lib/widgets/work_surface.dart`)
+- [ ] W55.M10 Library Notes rows become flat rows (`work_surface.dart:877`)
+- [ ] W55.M11 Articles and Screenshots cards become flat rows (`work_surface.dart:1360,1515`)
+- [ ] W55.M12 Tasks group headers use `AppSection` (`work_surface.dart:417-437`)
+- [ ] W55.M13 Journal day cards become flat groups (`lib/widgets/journal_feed.dart:304`)
+- [ ] W55.M14 entity header on `RecordProperties` and `PropertyPill` (`lib/widgets/entity_header.dart`) (after W55.34, W55.36)
+- [ ] W55.M15 a "New" button where the frames put it
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
 - [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.
@@ -1701,9 +1726,9 @@ Rules for this wave:
 - [x] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader (10:35: Sonnet draft 188fe3a9; Claude rewrote section 5 with the approaches as shown to the user; builder check by a fresh Sonnet reader returned 7 questions, all settled as Claude's calls in spec section 11b; merged ac461425)
 - [x] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json` (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.3b (luna) exporter reads text styles from a pumped `Theme.of(context)`; gate requires size and weight on all 15 styles (gpt-6-luna, 0 min, attempt 1)
-- [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
-- [ ] W55.5 (sonnet, lane B) frames, fake data, light + dark: people cards TyLog-native, people cards Notion-like, peek sheet, Display sheet, desktop grid + side peek, board by organization, add-field dialog, bulk bar, papers cards, locked rows, inline table in a note; PNGs in `design/render/`
-- [ ] W55.6 (user) approve frames and pick the style; UI tasks W55.33+ wait for this
+- [x] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline (Sonnet, bb04d4d4: builder rewritten to about 1,100 lines, `check` and `dryrun` pass; merged 328cf1f8)
+- [x] W55.5 (sonnet, lane B) frames, fake data, light + dark: people cards TyLog-native, people cards Notion-like, peek sheet, Display sheet, desktop grid + side peek, board by organization, add-field dialog, bulk bar, papers cards, locked rows, inline table in a note; PNGs in `design/render/` (Sonnet, three rounds, d9c2883f: 30 frames, light and dark, PNGs in `design/render/`, document `design/figcraft/tylog-screens.figcraft`; FigCraft restored an unsaved "FlowGroove Screens" document at launch, never touched)
+- [x] W55.6 (user) approve frames and pick the style; UI tasks W55.33+ wait for this (user 10:48 "lets go with B, notion like"; 10:57 "new _frames_light.png and _frames_dark.png looks good")
 
 ### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/` and `docs/plans/w55c/briefs/`)
 Lane A, main tree (app, Flutter gates):
@@ -1731,8 +1756,11 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 
 Lane A again, after lane C is merged (app):
 - [ ] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude)
-- [ ] W55.27 (luna) test first: typed `EntityTableSource`: atomic row write, locked rows, row paths, managed fields refused (`test/w50/entity_table_source_test.dart`)
-- [ ] W55.28 (terra) `lib/table/entity_table_source.dart`, `table_data.dart` additions, `magic_flow.dart:326`
+- [ ] W55.P3b (luna) three table fields get `kFieldBorder` (the two guard tests from the design merge)
+- [ ] W55.27a (luna) test first: typed `EntityTableSource`, part a: columns from `columnsForKind` + a read-only Part of column, list properties shown, values through the codec
+- [ ] W55.28a (terra) implement 27a in `lib/table/entity_table_source.dart`
+- [ ] W55.27b (luna) test first: part b: one write per row with every changed cell checked, typed values on disk, locked rows (ext/, pack files, `source: openlabtwin`), row paths, managed fields refused
+- [ ] W55.28b (terra) implement 27b + wiring in `table_entry.dart`, `app_mobile.dart`, `magic_flow.dart`
 - [ ] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`)
 - [ ] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`)
 - [ ] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo)
