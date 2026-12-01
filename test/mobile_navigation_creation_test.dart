@@ -269,6 +269,131 @@ void main() {
     });
   }
 
+  Finder inSearch(Finder finder) => find.descendant(
+    of: find.byType(KnowledgeScreen),
+    matching: finder,
+  );
+
+  testWidgets('Search shows the bottom bar at 400 wide', (tester) async {
+    await _mountToday(tester, const Size(400, 800));
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    expect(inSearch(find.byType(NavigationBar)), findsOneWidget);
+    expect(
+      tester
+          .widget<NavigationBar>(inSearch(find.byType(NavigationBar)))
+          .selectedIndex,
+      3,
+    );
+    expect(inSearch(find.byType(NavigationRail)), findsNothing);
+  });
+
+  testWidgets('Search shows the rail at 1100 wide', (tester) async {
+    await _mountToday(tester, const Size(1100, 800));
+    tester
+        .widget<NavigationRail>(find.byType(NavigationRail))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    expect(inSearch(find.byType(NavigationRail)), findsOneWidget);
+    expect(
+      tester
+          .widget<NavigationRail>(inSearch(find.byType(NavigationRail)))
+          .selectedIndex,
+      3,
+    );
+    expect(inSearch(find.byType(NavigationBar)), findsNothing);
+  });
+
+  testWidgets('Search opens without moving the bar', (tester) async {
+    await _mountToday(tester, const Size(400, 800));
+    final before = tester.getRect(find.byType(NavigationBar));
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(3);
+    await tester.pump();
+    expect(
+      tester.getRect(inSearch(find.byType(NavigationBar))),
+      before,
+    );
+  });
+
+  for (final (destination, mode) in [
+    (1, 'journal'),
+    (2, 'library'),
+    (0, 'normal'),
+  ]) {
+    testWidgets('Search destination $destination returns to its screen', (
+      tester,
+    ) async {
+      final home = await _mountToday(tester, const Size(400, 800));
+      tester
+          .widget<NavigationBar>(find.byType(NavigationBar))
+          .onDestinationSelected!(3);
+      await tester.pumpAndSettle();
+      tester
+          .widget<NavigationBar>(inSearch(find.byType(NavigationBar)))
+          .onDestinationSelected!(destination);
+      await tester.pumpAndSettle();
+      expect(find.byType(KnowledgeScreen), findsNothing);
+      expect(home.primaryDestination, destination);
+      expect(home.mode, mode);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        destination,
+      );
+    });
+  }
+
+  testWidgets('Search rail Journal tap leaves Search', (tester) async {
+    final home = await _mountToday(tester, const Size(1100, 800));
+    tester
+        .widget<NavigationRail>(find.byType(NavigationRail))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    tester
+        .widget<NavigationRail>(inSearch(find.byType(NavigationRail)))
+        .onDestinationSelected!(1);
+    await tester.pumpAndSettle();
+    expect(find.byType(KnowledgeScreen), findsNothing);
+    expect(home.primaryDestination, 1);
+    expect(home.mode, 'journal');
+    expect(
+      tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
+      1,
+    );
+  });
+
+  testWidgets('More keeps Search open', (tester) async {
+    await _mountToday(tester, const Size(400, 800));
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    tester
+        .widget<NavigationBar>(inSearch(find.byType(NavigationBar)))
+        .onDestinationSelected!(4);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSheet), findsOneWidget);
+    expect(find.byType(KnowledgeScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AppSheet))).pop();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Search tap on Search is a no-op', (tester) async {
+    await _mountToday(tester, const Size(400, 800));
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    tester
+        .widget<NavigationBar>(inSearch(find.byType(NavigationBar)))
+        .onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    expect(find.byType(KnowledgeScreen), findsOneWidget);
+  });
+
   for (final tab in [
     'Notes',
     'Articles',
