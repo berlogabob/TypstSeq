@@ -1842,7 +1842,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.46 (terra) implement: `addOntologyField` (gpt-6.1-terra, 4 attempts in two runs: the brief contradicted the tests in two places (an existing slot of the same type; `is_a` on a class without a parent); Claude corrected the brief, then added one rule terra missed (`part_of` always counts as existing). 11:26: core gate 97 pass)
 - [x] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`) (gpt-6-luna, 1 min, attempt 2)
 - [x] W55.46b (terra) implement: add-field dialog and wiring (Sonnet implementer, 4 min, attempt 1: `lib/table/add_field_dialog.dart`; "Add field…" in the database's More menu; after `added` the ontology is reloaded and the database rebuilt with the new column; a message for each of the five outcomes. Test corrections: a taller test surface (nine 48 dp type rows do not fit in 600 px) and pumps after taps and text entry. 13:36: gate 366 pass)
-- [ ] W55.63 (luna) test first: no lock on a relation field that is merely not editable yet (issue W55.T42)
+- [x] W55.63 (luna) test first: no lock on a relation field that is merely not editable yet (issue W55.T42) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.64 (sonnet) implement: no lock on a relation field that is merely not editable yet
 - [x] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch (gpt-6.1-terra, 1 min, attempt 1)

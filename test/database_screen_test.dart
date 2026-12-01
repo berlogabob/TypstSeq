@@ -7,6 +7,7 @@ import 'package:tylog/table/table_grid.dart';
 import 'package:tylog/widgets/ds/app_empty_state.dart';
 import 'package:tylog/widgets/ds/app_search_field.dart';
 import 'package:tylog/widgets/ds/app_sheet.dart';
+import 'package:tylog/widgets/ds/property_field.dart';
 import 'package:tylog/widgets/ds/record_card.dart';
 import 'package:tylog/widgets/loading.dart';
 import 'package:tylog_core/storage.dart';
@@ -246,6 +247,30 @@ void main() {
         [false, false, true, false, false, false]);
     expect(find.descendant(of: find.byKey(const Key('record-card-2')),
         matching: find.byIcon(Icons.lock)), findsWidgets);
+  });
+
+  testWidgets('Part of rows have no lock while locked cards lock their title', (tester) async {
+    final state = await _loaded(data: _people(lockedRows: const {2: 'pack'}));
+    await _pump(tester, state.controller);
+
+    for (var i = 0; i < 6; i++) {
+      final card = find.byKey(Key('record-card-$i'));
+      final partOf = find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is PropertyField && widget.column.name == 'Part of',
+        ),
+      );
+      expect(find.descendant(of: partOf, matching: find.byIcon(Icons.lock)), findsNothing);
+    }
+
+    final lockedCard = find.byKey(const Key('record-card-2'));
+    final titleRow = find.ancestor(
+      of: find.descendant(of: lockedCard, matching: find.text('Cal')),
+      matching: find.byType(Row),
+    ).first;
+    expect(find.descendant(of: titleRow, matching: find.byIcon(Icons.lock)), findsOneWidget);
+    expect(find.descendant(of: lockedCard, matching: find.byIcon(Icons.lock)), findsOneWidget);
   });
 
   testWidgets('loading, empty and failed states have the required content', (tester) async {

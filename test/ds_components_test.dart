@@ -164,6 +164,47 @@ void main() {
   });
 
   group('PropertyField', () {
+    testWidgets('read-only entity values keep the link icon and pill', (
+      tester,
+    ) async {
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('team', ColumnType.entity, readOnly: true),
+        value: '[[Platform team]]',
+        readOnly: true,
+      );
+
+      expect(find.byIcon(Icons.lock), findsNothing);
+      expect(find.byIcon(AppIcons.link), findsOneWidget);
+      expect(find.text('Platform team'), findsOneWidget);
+      expect(find.byType(PropertyPill), findsOneWidget);
+    });
+
+    testWidgets('read-only text values show the lock icon', (tester) async {
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('notes', ColumnType.text, readOnly: true),
+        value: 'Machine owned',
+        readOnly: true,
+      );
+
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+      expect(find.text('Machine owned'), findsOneWidget);
+    });
+
+    testWidgets('read-only empty entity fields have no add placeholder', (
+      tester,
+    ) async {
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('team', ColumnType.entity, readOnly: true),
+        value: '',
+        readOnly: true,
+      );
+
+      expect(find.byKey(const Key('property-add')), findsNothing);
+    });
+
     testWidgets('renders a labeled select row with a typed icon', (
       tester,
     ) async {
