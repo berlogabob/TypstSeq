@@ -1,4 +1,5 @@
 import 'widgets/github_project_board.dart';
+import 'widgets/primary_nav.dart';
 import 'reading_log.dart';
 import 'review_queue.dart';
 import 'namespace_migration.dart';
@@ -3743,8 +3744,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
 
-    final wideNavigation =
-        MediaQuery.sizeOf(context).width >= 900 || compactHeight;
+    final wideNavigation = primaryNavIsWide(context);
     final canGoBack =
         _backViews.isNotEmpty || primaryDestination != 0 || mode != 'normal';
     final desktop =
@@ -3935,76 +3935,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : null,
         bottomNavigationBar: wideNavigation
             ? null
-            : NavigationBar(
+            : PrimaryNavigationBar(
                 selectedIndex: primaryDestination,
-                onDestinationSelected: (destination) {
+                onSelected: (destination) {
                   if (destination == 4) {
                     unawaited(_showMoreMenu(linksPanel));
                   } else {
                     unawaited(_selectDestination(destination));
                   }
                 },
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(AppIcons.today),
-                    label: 'Today',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.daily),
-                    label: 'Journal',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.library),
-                    label: 'Library',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.search),
-                    label: 'Search',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(AppIcons.overflow),
-                    label: 'More',
-                  ),
-                ],
               ),
         body: wideNavigation
             ? Row(
                 children: [
-                  NavigationRail(
+                  PrimaryNavigationRail(
                     selectedIndex: primaryDestination,
-                    onDestinationSelected: (destination) {
+                    onSelected: (destination) {
                       if (destination == 4) {
                         unawaited(_showMoreMenu(linksPanel));
                       } else {
                         unawaited(_selectDestination(destination));
                       }
                     },
-                    scrollable: compactHeight,
-                    labelType: compactHeight
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    destinations: const [
-                      NavigationRailDestination(
-                        icon: Icon(AppIcons.today),
-                        label: Text('Today'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(AppIcons.daily),
-                        label: Text('Journal'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(AppIcons.library),
-                        label: Text('Library'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.search),
-                        label: Text('Search'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(AppIcons.overflow),
-                        label: Text('More'),
-                      ),
-                    ],
+                    compactHeight: compactHeight,
                   ),
                   const VerticalDivider(width: 1),
                   Expanded(child: workArea),
