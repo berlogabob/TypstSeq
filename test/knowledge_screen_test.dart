@@ -668,7 +668,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '#');
+    await tester.enterText(find.byType(TextField).first, 'read');
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     final suggestions = find.byType(LibraryFilterChip);

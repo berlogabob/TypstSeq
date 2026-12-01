@@ -13,6 +13,9 @@ import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
 import 'widgets/constants.dart';
 import 'widgets/ds/app_search_field.dart';
+import 'widgets/ds/app_tile.dart';
+import 'widgets/ds/library_toolbar.dart';
+import 'widgets/ds/page_header.dart';
 import 'widgets/property_select_chip.dart';
 import 'widgets/snack.dart';
 import 'widgets/task_row.dart';
@@ -368,12 +371,11 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
   @override
   Widget build(BuildContext context) {
     final screen = Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        title: Text(switch (view) {
+      appBar: PageHeader(
+        title: switch (view) {
           KnowledgeView.search => 'Search',
           KnowledgeView.problems => 'Problems',
-        }),
+        },
         actions: [
           if (widget.onCaptureTimestamp != null)
             IconButton(
@@ -638,13 +640,11 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               ],
               if (tagSuggestions.isNotEmpty) ...[
                 const SizedBox(height: kSpace8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
+                FilterChipRow(
+                  chips: [
                     for (final tag in tagSuggestions)
-                      ChoiceChip(
-                        label: Text('#$tag'),
+                      LibraryFilterChip(
+                        label: '#$tag',
                         selected: false,
                         onSelected: (_) {
                           setState(() {
@@ -707,30 +707,37 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             i - 1 >= results.length &&
             i - 1 - results.length < citations.length) {
           final citation = citations[i - 1 - results.length];
-          return ListTile(
-            key: ValueKey('citation-${citation.chunkId}'),
-            leading: const Icon(AppIcons.citation),
-            title: Text(citation.sourceTitle ?? citation.sourceLocator),
-            subtitle: Text(
-              '${citation.sourceLocator} · characters ${citation.startOffset}–${citation.endOffset}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          return _flatRow(
+            divider: i > 1,
+            AppTile(
+              flat: true,
+              key: ValueKey('citation-${citation.chunkId}'),
+              icon: AppIcons.citation,
+              title: citation.sourceTitle ?? citation.sourceLocator,
+              subtitle:
+                  '${citation.sourceLocator} · characters ${citation.startOffset}–${citation.endOffset}',
+              onTap:
+                  widget.onOpenCitation == null &&
+                      widget.onOpenSearchCitation == null
+                  ? null
+                  : switch (citation.sourceKind) {
+                      'pdf' =>
+                        () =>
+                            widget.onOpenSearchCitation?.call(
+                              citation,
+                              query,
+                            ) ??
+                            widget.onOpenCitation?.call(citation),
+                      'note' =>
+                        () =>
+                            widget.onOpenSearchCitation?.call(
+                              citation,
+                              query,
+                            ) ??
+                            widget.onOpenCitation?.call(citation),
+                      _ => null,
+                    },
             ),
-            onTap:
-                widget.onOpenCitation == null &&
-                    widget.onOpenSearchCitation == null
-                ? null
-                : switch (citation.sourceKind) {
-                    'pdf' =>
-                      () =>
-                          widget.onOpenSearchCitation?.call(citation, query) ??
-                          widget.onOpenCitation?.call(citation),
-                    'note' =>
-                      () =>
-                          widget.onOpenSearchCitation?.call(citation, query) ??
-                          widget.onOpenCitation?.call(citation),
-                    _ => null,
-                  },
           );
         }
         final resultIndex = i - 1;
@@ -777,24 +784,31 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             },
           );
         }
-        return ListTile(
-          leading: Icon(iconForKind(result.kind)),
-          title: Text(result.title),
-          subtitle: Text(
-            collisionDetail.isEmpty ? subtitle : '$subtitle · $collisionDetail',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        return _flatRow(
+          divider: i > 1,
+          AppTile(
+            flat: true,
+            icon: iconForKind(result.kind),
+            title: result.title,
+            subtitle: collisionDetail.isEmpty
+                ? subtitle
+                : '$subtitle · $collisionDetail',
+            singleLineSubtitle: true,
+            onTap: result.kind == 'file'
+                ? null
+                : () {
+                    widget.onOpenSearchNote?.call(result.path, query) ??
+                        widget.onOpenNote(result.path);
+                  },
           ),
-          onTap: result.kind == 'file'
-              ? null
-              : () {
-                  widget.onOpenSearchNote?.call(result.path, query) ??
-                      widget.onOpenNote(result.path);
-                },
         );
       },
     );
   }
+
+  // Hairline between result rows (no divider above the first one).
+  Widget _flatRow(Widget tile, {required bool divider}) =>
+      divider ? Column(children: [const Divider(height: 1), tile]) : tile;
 
   Widget _problems() {
     final problems = _problemList;
