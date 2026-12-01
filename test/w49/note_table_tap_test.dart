@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/rich_editor.dart';
 import 'package:tylog/table/table_entry.dart';
-import 'package:tylog/table/table_screen.dart';
+import 'package:tylog/table/database_screen.dart';
 
 const _source =
     '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])\n\n'
@@ -46,7 +46,7 @@ Future<bool?> _tap(
 }
 
 void main() {
-  testWidgets('a note table opens the table screen', (tester) async {
+  testWidgets('a note table opens the database screen', (tester) async {
     final controller = _controller();
     addTearDown(controller.dispose);
     final id = controller.document.blocks
@@ -58,8 +58,8 @@ void main() {
         .id;
 
     expect(await _tap(tester, controller, id), isTrue);
-    expect(find.byType(TableScreen), findsOneWidget);
-    expect(find.text('n · 1 row'), findsOneWidget);
+    expect(find.byType(DatabaseScreen), findsOneWidget);
+    expect(find.byKey(const Key('table-title')), findsNothing);
   });
 
   testWidgets('a reference atom does not open a table', (tester) async {
@@ -73,6 +73,6 @@ void main() {
         .id!;
 
     expect(await _tap(tester, controller, id), isFalse);
-    expect(find.byType(TableScreen), findsNothing);
+    expect(find.byType(DatabaseScreen), findsNothing);
   });
 }

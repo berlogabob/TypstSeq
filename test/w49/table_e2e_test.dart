@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tylog/table/csv_table_source.dart';
-import 'package:tylog/table/table_screen.dart';
-import 'package:tylog_core/src/storage.dart';
+import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/table_entry.dart';
+import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 
 void main() {
@@ -15,9 +15,9 @@ void main() {
     root = await Directory.systemTemp.createTemp('table-e2e-');
     storage = LocalVaultStorage(root);
     await Directory('${root.path}/assets').create();
-    await File('test/fixtures/students_fake.csv').copy(
-      '${root.path}/assets/students_fake.csv',
-    );
+    await File(
+      'test/fixtures/students_fake.csv',
+    ).copy('${root.path}/assets/students_fake.csv');
   });
 
   tearDown(() async {
@@ -35,46 +35,51 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        home: TableScreen(
-          source: CsvTableSource(
-            storage: storage,
-            path: 'assets/students_fake.csv',
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => openTableForAttachment(
+                context,
+                storage,
+                'assets/students_fake.csv',
+                desktop: false,
+              ),
+              child: const Text('Open CSV'),
+            ),
           ),
         ),
       ),
     );
-    final title = find.byKey(const Key('table-title'));
-    for (var i = 0; i < 100 && title.evaluate().isEmpty; i++) {
+    await tester.tap(find.text('Open CSV'));
+    await tester.pump();
+    for (
+      var i = 0;
+      i < 100 && find.byType(DatabaseScreen).evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pump();
     }
-    expect(title, findsOneWidget);
+    expect(find.byType(DatabaseScreen), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('table-edit-switch')));
+    await tester.tap(find.text('Tiago'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('table-row-0')));
-    await tester.pumpAndSettle();
-    final status = find.byKey(const Key('row-field-Status'));
+    final dropdown = find.byWidgetPredicate(
+      (widget) => widget is DropdownButton || widget is DropdownButtonFormField,
+    );
     await tester.scrollUntilVisible(
-      status,
+      dropdown,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(
-      find.descendant(
-        of: status,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DropdownButton || widget is DropdownButtonFormField,
-        ),
-      ),
-    );
+    await tester.tap(dropdown.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Suspended').last);
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
     // Wait for the write itself, not just the list reappearing.
     String? saved;
     for (var i = 0; i < 100 && (saved == null || saved == original); i++) {
@@ -87,7 +92,7 @@ void main() {
       );
     }
     await tester.pumpAndSettle();
-    expect(title, findsOneWidget);
+    expect(find.byType(DatabaseScreen), findsOneWidget);
     final before = CsvDocument.parse(original!);
     final after = CsvDocument.parse(saved!);
     expect(after.header, before.header);

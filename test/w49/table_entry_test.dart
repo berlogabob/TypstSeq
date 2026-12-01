@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/table/create_table.dart';
+import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/table/table_entry.dart';
-import 'package:tylog/table/table_screen.dart';
 import 'package:tylog/vault_storage.dart';
 
 void main() {
@@ -14,9 +15,9 @@ void main() {
     root = await Directory.systemTemp.createTemp('table-entry-');
     storage = LocalVaultStorage(root);
     await Directory('${root.path}/assets').create();
-    await File('test/fixtures/students_fake.csv').copy(
-      '${root.path}/assets/students_fake.csv',
-    );
+    await File(
+      'test/fixtures/students_fake.csv',
+    ).copy('${root.path}/assets/students_fake.csv');
   });
 
   tearDown(() async {
@@ -24,7 +25,10 @@ void main() {
   });
 
   test('formats a CSV chip with an optional row count', () {
-    expect(csvChipLabel('students_fake.csv', 300), 'students_fake.csv · 300 rows');
+    expect(
+      csvChipLabel('students_fake.csv', 300),
+      'students_fake.csv · 300 rows',
+    );
     expect(csvChipLabel('students_fake.csv', 1), 'students_fake.csv · 1 row');
     expect(csvChipLabel('students_fake.csv', null), 'students_fake.csv');
   });
@@ -35,7 +39,7 @@ void main() {
     expect(await csvRowCount(storage, 'assets/unparsable.csv'), isNull);
   });
 
-  testWidgets('opens a CSV attachment as a table only for CSV files', (
+  testWidgets('opens a CSV attachment as a database only for CSV files', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -65,7 +69,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(TableScreen), findsOneWidget);
+    expect(find.byType(DatabaseScreen), findsOneWidget);
+    expect(find.byKey(const Key('table-title')), findsNothing);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -89,6 +94,48 @@ void main() {
     );
     await tester.tap(find.text('Open PDF'));
     await tester.pumpAndSettle();
-    expect(find.byType(TableScreen), findsNothing);
+    expect(find.byType(DatabaseScreen), findsNothing);
+  });
+
+  testWidgets('a newly created data table can receive its first row', (
+    tester,
+  ) async {
+    String? path;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                path = await tester.runAsync(
+                  () => createDataTable(storage, 'New table', 2),
+                );
+                await openTableForAttachment(context, storage, path!);
+              },
+              child: const Text('Create table'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Create table'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(DatabaseScreen), findsOneWidget);
+    expect(find.byKey(const Key('database-new')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('database-new')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('property-add')).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-edit')), 'First');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+    final saved = await tester.runAsync(() => storage.readText(path!));
+    expect(saved, contains('First,'));
   });
 }

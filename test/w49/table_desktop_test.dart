@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/rich_editor.dart';
 import 'package:tylog/table/table_entry.dart';
-import 'package:tylog/table/table_screen.dart';
+import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/vault_storage.dart';
+import 'package:tylog_core/table.dart';
 
 Future<void> _open(
   WidgetTester tester,
@@ -41,7 +42,7 @@ void main() {
   tearDown(() => root.delete(recursive: true));
 
   for (final desktop in [true, false]) {
-    testWidgets('CSV opens with initialGrid == $desktop', (tester) async {
+    testWidgets('CSV opens in the expected layout ($desktop)', (tester) async {
       final storage = LocalVaultStorage(root);
       await _open(
         tester,
@@ -52,13 +53,16 @@ void main() {
           desktop: desktop,
         ),
       );
+      expect(find.byType(DatabaseScreen), findsOneWidget);
       expect(
-        tester.widget<TableScreen>(find.byType(TableScreen)).initialGrid,
-        desktop,
+        tester
+            .widget<DatabaseScreen>(find.byType(DatabaseScreen))
+            .initialLayout,
+        desktop ? ViewLayout.table : ViewLayout.cards,
       );
     });
 
-    testWidgets('note table opens with initialGrid == $desktop', (
+    testWidgets('note table opens in the expected layout ($desktop)', (
       tester,
     ) async {
       final controller = TyLogEditingController(
@@ -74,9 +78,12 @@ void main() {
         (c) =>
             openNoteTable(c, controller, id, 'notes/n.typ', desktop: desktop),
       );
+      expect(find.byType(DatabaseScreen), findsOneWidget);
       expect(
-        tester.widget<TableScreen>(find.byType(TableScreen)).initialGrid,
-        desktop,
+        tester
+            .widget<DatabaseScreen>(find.byType(DatabaseScreen))
+            .initialLayout,
+        desktop ? ViewLayout.table : ViewLayout.cards,
       );
     });
   }
