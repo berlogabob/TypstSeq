@@ -150,7 +150,7 @@ $(printf '%s\n' "$prevlog" | tail -n 40)"
 
     local out="$LOGDIR/$id-$curworker-a$attempt.out"
     if [ "$curworker" = ornith ]; then
-      PI_PROVIDER=studio PI_MODEL=ollama/ornith-1.5:35b PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT=1200 PI_TOOLS="$tools" \
+      PI_PROVIDER=studio PI_MODEL=ollama/ornith-1.5:35b PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-1200}" PI_TOOLS="$tools" \
         ~/.claude/skills/pi-delegate/scripts/pi-run.sh "$prompt" < /dev/null > "$out" 2>&1
     else
       perl -e 'alarm shift; exec @ARGV' 1200 codex exec -m "$model" -s workspace-write -C "$PWD" "$prompt" < /dev/null > "$out" 2>&1
