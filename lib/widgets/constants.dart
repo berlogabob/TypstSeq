@@ -137,6 +137,10 @@ const kIconLarge = 48.0;
 /// draw smaller than this must still *hit* at least this big.
 const kMinTapTarget = 48.0;
 
+/// Bottom margin that floats a snack above an extended button (the database
+/// screen's New) instead of over it.
+const kSnackAboveFab = kSpace16 + kMinTapTarget + kSpace16 + kSpace8;
+
 /// Space tokens: 4, 8, 12, 16, 24. [kEditorInset] is the one named exception:
 /// the side inset of writing surfaces.
 const kSpace4 = 4.0;

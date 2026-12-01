@@ -132,6 +132,8 @@ class LibraryFilterChip extends StatelessWidget {
     avatar: icon == null ? null : Icon(icon, size: kIconSmall),
     label: Text(count == null ? label : '$label · $count'),
     selected: selected,
+    // The icon stays readable; the fill shows the selection.
+    showCheckmark: icon == null ? null : false,
     onSelected: onSelected,
     materialTapTargetSize: MediaQuery.sizeOf(context).height < 480
         ? MaterialTapTargetSize.shrinkWrap

@@ -341,6 +341,17 @@ void main() {
     expect(controller.view.group, isNull);
   });
 
+  testWidgets('the Group row says groups show in Cards in the Table layout (T79)', (
+    tester,
+  ) async {
+    final controller = await _controller();
+    await _pump(tester, controller, layout: ViewLayout.table);
+    await _open(tester);
+    expect(_sheetText('Groups show in Cards'), findsOneWidget);
+    await _tap(tester, 'Cards');
+    expect(_sheetText('Groups show in Cards'), findsNothing);
+  });
+
   testWidgets(
     'save dialog copies current configuration and layout with a fresh id',
     (tester) async {
@@ -460,10 +471,8 @@ void main() {
         ['All'],
       );
       expect(controller.view.id, 'all');
-      await tester.longPress(find.byKey(const Key('database-chip-all')));
-      await tester.pumpAndSettle();
-      expect(find.text('Rename'), findsNothing);
-      expect(find.text('Delete'), findsNothing);
+      // With no saved view left, "All" is the only chip and the row is gone.
+      expect(find.byKey(const Key('database-chip-all')), findsNothing);
     },
   );
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
 import '../widgets/app_icons.dart';
+import '../widgets/constants.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/record_properties.dart';
@@ -122,9 +123,17 @@ class _PeekState extends State<_Peek> {
       ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
       switch (added) {
         case SaveResult.saved:
-          showSnack(widget.snackContext, 'Row added');
+          showSnack(
+            widget.snackContext,
+            'Row added',
+            bottomInset: kSnackAboveFab,
+          );
         case SaveResult.failed:
-          showSnack(widget.snackContext, 'Could not save.');
+          showSnack(
+            widget.snackContext,
+            'Could not save.',
+            bottomInset: kSnackAboveFab,
+          );
         case SaveResult.changedOnDisk || SaveResult.readOnly:
           break;
       }
@@ -149,9 +158,14 @@ class _PeekState extends State<_Peek> {
           action: SnackBarAction(label: 'Undo', onPressed: controller.undo),
           persist: false,
           duration: const Duration(seconds: 6),
+          bottomInset: kSnackAboveFab,
         );
       case SaveResult.failed:
-        showSnack(widget.snackContext, 'Could not save.');
+        showSnack(
+          widget.snackContext,
+          'Could not save.',
+          bottomInset: kSnackAboveFab,
+        );
       // The screen's conflict dialog reports a refused save.
       case SaveResult.changedOnDisk || SaveResult.readOnly:
         break;
@@ -181,7 +195,11 @@ class _PeekState extends State<_Peek> {
       Navigator.of(context).pop();
     } else if (result != SaveResult.changedOnDisk &&
         widget.snackContext.mounted) {
-      showSnack(widget.snackContext, 'Could not delete row.');
+      showSnack(
+        widget.snackContext,
+        'Could not delete row.',
+        bottomInset: kSnackAboveFab,
+      );
     }
   }
 
@@ -189,7 +207,7 @@ class _PeekState extends State<_Peek> {
     await Clipboard.setData(ClipboardData(text: value));
     if (!widget.snackContext.mounted) return;
     ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
-    showSnack(widget.snackContext, 'Copied');
+    showSnack(widget.snackContext, 'Copied', bottomInset: kSnackAboveFab);
   }
 
   Future<void> _move(int direction) async {

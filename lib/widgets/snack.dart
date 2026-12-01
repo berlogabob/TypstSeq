@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'constants.dart';
+
 /// Shows a simple text [SnackBar] via the nearest [ScaffoldMessenger].
 ///
 /// [duration] overrides the default display time, for messages the user has to
@@ -11,16 +13,20 @@ void showSnack(
   Duration? duration,
   // Flutter keeps a snack with an action until dismissed; false lets it go.
   bool? persist,
+  // Floats the snack this far above the bottom edge, clear of a button there.
+  double? bottomInset,
 }) {
   ScaffoldMessenger.of(context).showSnackBar(
-    duration == null
-        ? SnackBar(content: Text(message), action: action, persist: persist)
-        : SnackBar(
-            content: Text(message),
-            action: action,
-            duration: duration,
-            persist: persist,
-          ),
+    SnackBar(
+      content: Text(message),
+      action: action,
+      duration: duration ?? const Duration(milliseconds: 4000),
+      persist: persist,
+      behavior: bottomInset == null ? null : SnackBarBehavior.floating,
+      margin: bottomInset == null
+          ? null
+          : EdgeInsets.fromLTRB(kSpace16, 0, kSpace16, bottomInset),
+    ),
   );
 }
 

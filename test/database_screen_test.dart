@@ -307,4 +307,39 @@ void main() {
     await _pump(tester, state.controller);
     expect(find.byKey(const Key('database-new')), findsNothing);
   });
+
+  testWidgets('no saved views: the chip row is not shown (T89)', (tester) async {
+    final state = await _loaded();
+    await _pump(tester, state.controller);
+    expect(find.byKey(const Key('database-chip-all')), findsNothing);
+    expect(find.text('All · 6'), findsNothing);
+    final store = DatabaseViewStore(_Storage(), 'people');
+    await store.load();
+    await _pump(tester, state.controller, store: store);
+    expect(find.byKey(const Key('database-chip-all')), findsNothing);
+  });
+
+  testWidgets('a save snack floats above New and both can be tapped (T84)', (tester) async {
+    final state = await _loaded();
+    var news = 0;
+    await _pump(tester, state.controller, onNew: () => news++);
+    await tester.tap(find.byKey(const Key('record-card-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ana@example.org').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('property-edit')), 'a@x.org');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+    final snack = find.byType(SnackBar);
+    expect(snack, findsOneWidget);
+    final listTop = tester.getTopLeft(find.byKey(const Key('record-card-0'))).dy;
+    expect(tester.getRect(find.text('Saved 1 change')).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(const Key('database-new'))).top));
+    await tester.tap(find.byKey(const Key('database-new')));
+    expect(news, 1);
+    expect(tester.getTopLeft(find.byKey(const Key('record-card-0'))).dy, listTop);
+    await tester.tap(find.text('Undo'));
+  });
 }

@@ -1210,6 +1210,35 @@ void main() {
       expect(picked, isTrue);
     });
 
+    testWidgets('a chip with an icon shows no check mark (T83)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          Row(
+            children: [
+              LibraryFilterChip(
+                label: 'Person',
+                icon: AppIcons.folder,
+                selected: true,
+                onSelected: (_) {},
+              ),
+              LibraryFilterChip(
+                label: 'All',
+                selected: true,
+                onSelected: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      final chips = tester
+          .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+          .toList();
+      expect(chips[0].showCheckmark, isFalse);
+      expect(chips[1].showCheckmark, isNot(isFalse));
+    });
+
     testWidgets('phone landscape drops vertical gaps and shrinks chips', (
       tester,
     ) async {

@@ -384,6 +384,10 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     ),
   );
 
+  /// "All" alone is not worth a row; chips appear with the first saved view.
+  bool get _hasSavedViews =>
+      (widget.store?.views.views ?? [_c.view]).any((v) => v.id != 'all');
+
   Widget _chips() {
     final views = widget.store?.views.views ?? [_c.view];
     final all = views.where((v) => v.id == 'all');
@@ -495,7 +499,11 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
             onSelectionChanged: (s) => setState(() => _layout = s.first),
           ),
         ),
-        _chips(),
+        AnimatedSize(
+          duration: kMotionStatus,
+          alignment: Alignment.topCenter,
+          child: _hasSavedViews ? _chips() : const SizedBox.shrink(),
+        ),
         if (data.notice != null)
           Container(
             margin: const EdgeInsets.all(kSpace16),
