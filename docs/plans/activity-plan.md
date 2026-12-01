@@ -1718,7 +1718,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.M4b (user) pick the Today variant; W55.M16 waits for this (user 11:24: "lets go with B, dock")
 - [ ] W55.M16 Today page built to frame B, dock (`today_b_dock`, `today_b_sheet`): no panel above or below the note, a counter dock above the bottom bar, one sheet with Agenda / Reading / Incoming / Refs (briefs being written)
 - [x] W55.47 (luna) test first: `TodayDock` (Today "B, dock", part 1 of 4) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.48 (terra) implement `TodayDock` (part 1 of 4)
+- [x] W55.48 (terra) implement `TodayDock` (part 1 of 4) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4)
 - [ ] W55.50 (terra) implement `showTodaySheet` (part 2 of 4)
 - [ ] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4)
@@ -1834,6 +1834,6 @@ Lane A again, after lane C is merged (app):
 - [ ] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`)
 - [ ] W55.46b (terra) implement: add-field dialog and wiring
 - [x] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch
+- [x] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database
 - [ ] W55.F1 (later, after phase 1; user D16) full design pipeline as in FlowGroove: `design/tokens/tokens.json` as the source that generates the Dart tokens, a render test per framed screen, structure comparison between frame and screen, ratchets so a passing screen cannot drift
