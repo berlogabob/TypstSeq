@@ -114,6 +114,9 @@ const kCoreOntology = <String, Object?>{
   },
   'slots': {
     'part_of': {'type': 'entity'},
+    // Contact fields of person, organization, place and the like.
+    'email': {'type': 'email'},
+    'link': {'type': 'url'},
     'article.status': {
       'max': 1,
       'options': ['unread', 'skimmed', 'read', 'extracted', 'cited'],

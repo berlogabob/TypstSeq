@@ -213,6 +213,36 @@ void main() {
       expect(columnsForKind(Ontology([]), 'unknown', []), isEmpty);
     });
 
+    // W55.T81 (device pass): contact fields look and behave as typed fields.
+    test('core email and link are typed, an empty value is no problem', () {
+      for (final kind in ['person', 'organization']) {
+        final columns = columnsForKind(Ontology.core, kind, []);
+        expect(
+          columns.firstWhere((c) => c.name == 'email').type,
+          ColumnType.email,
+        );
+        expect(
+          columns.firstWhere((c) => c.name == 'link').type,
+          ColumnType.url,
+        );
+      }
+      String? kindOf(String _) => null;
+      expect(
+        Ontology.core.check('person', {
+          'email': 'a@example.org',
+          'link': 'https://example.org/a',
+        }, kindOf),
+        isEmpty,
+      );
+      expect(
+        Ontology.core.check('person', {'email': '', 'link': ''}, kindOf),
+        isEmpty,
+      );
+      expect(Ontology.core.check('person', {'link': 'see the card'}, kindOf), [
+        '"link": "see the card" is not a URL (http or https)',
+      ]);
+    });
+
     test('uses the core article class fields and metadata', () {
       final columns = columnsForKind(Ontology.core, 'article', []);
       expect(columns.map((column) => column.name), [
