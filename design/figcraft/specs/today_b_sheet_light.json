@@ -1,0 +1,639 @@
+{
+ "name": "Today B sheet \u00b7 Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "design/figcraft frame today_b_sheet",
+ "slot": 22,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Tue, 1 Dec",
+   "actions": [
+    "schedule",
+    "visibility",
+    "sync"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s12",
+    "editorInset",
+    "s16",
+    "editorInset"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Morning notes",
+     "style": "titleMedium",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Planning sync moved to 10:00. Bring the indexing numbers and the open questions about backlinks.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Teo asked whether the reading list can be shared before the review, so the notes stay in one place.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": true
+      },
+      {
+       "t": "text",
+       "v": "Draft agenda for the sync",
+       "style": "bodyLarge",
+       "color": "onSurfaceVariant",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Send the reading list to Teo",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Review indexing notes",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Idea: show how many notes link to a person right on the person page, not only in the graph.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "The rebuild numbers look good. Incremental passes keep the index fresh without a full pass, which matters on the phone.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Open question: should derived links be written into the file or only kept in the index?",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Reminder: ask Mara about the storage pack and whether the rows should stay read-only.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Later: tidy the tags, then read the second half of the paper before dinner.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "name": "Dock",
+   "h": 44,
+   "bg": "surfaceContainer",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s4",
+   "cross": "center",
+   "c": [
+    {
+     "t": "row",
+     "name": "Counter/Agenda 5",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Agenda 5",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Reading 2",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Reading 2",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Incoming 4",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Incoming 4",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Refs 3",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Refs 3",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "bottomnav",
+   "sel": "Today"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "max",
+    "c": [
+     {
+      "t": "sheet",
+      "title": "Today",
+      "gap": 0,
+      "c": [
+       {
+        "t": "segmented",
+        "items": [
+         "Agenda",
+         "Reading",
+         "Incoming",
+         "Refs"
+        ],
+        "sel": 0
+       },
+       {
+        "t": "row",
+        "pad": [
+         "s12",
+         "s16",
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "text",
+          "v": "Schedule",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant",
+          "w": "fill"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 40,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "box",
+            "circle": true,
+            "bg": "primary",
+            "w": 8,
+            "h": 8
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Planning sync",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "text",
+          "v": "10:00",
+          "style": "labelSmall",
+          "color": "onSurfaceVariant",
+          "w": "hug"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 40,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "box",
+            "circle": true,
+            "bg": "primary",
+            "w": 8,
+            "h": 8
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Lunch with Mara",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "text",
+          "v": "12:30",
+          "style": "labelSmall",
+          "color": "onSurfaceVariant",
+          "w": "hug"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "pad": [
+         "s12",
+         "s16",
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "text",
+          "v": "Tasks",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant",
+          "w": "fill"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 44,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "checkbox",
+            "on": false
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Send the reading list to Teo",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "pill",
+          "v": "today",
+          "tone": "tertiary"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 44,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "checkbox",
+            "on": false
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Review indexing notes",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "pill",
+          "v": "today",
+          "tone": "tertiary"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 44,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "checkbox",
+            "on": false
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Book the review room",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "pill",
+          "v": "Thu",
+          "tone": "secondary"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 44,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "icon",
+            "v": "expand_more",
+            "size": "small",
+            "color": "onSurfaceVariant"
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "Overdue \u00b7 2",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       },
+       {
+        "t": "row",
+        "gap": "s12",
+        "cross": "center",
+        "minH": 44,
+        "pad": [
+         "s4",
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "row",
+          "w": 24,
+          "main": "center",
+          "c": [
+           {
+            "t": "icon",
+            "v": "task_alt",
+            "size": "small",
+            "color": "onSurfaceVariant"
+           }
+          ]
+         },
+         {
+          "t": "col",
+          "w": "fill",
+          "c": [
+           {
+            "t": "text",
+            "v": "All tasks",
+            "style": "bodyMedium",
+            "color": "onSurface"
+           }
+          ]
+         },
+         {
+          "t": "icon",
+          "v": "chevron_right",
+          "size": "small",
+          "color": "onSurfaceVariant"
+         }
+        ]
+       },
+       {
+        "t": "divider"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
