@@ -315,6 +315,7 @@ class _TableScreenState extends State<TableScreen> {
             initialValue: name,
             autofocus: true,
             onChanged: (value) => name = value,
+            decoration: const InputDecoration(border: kFieldBorder),
           ),
           actions: [
             TextButton(
