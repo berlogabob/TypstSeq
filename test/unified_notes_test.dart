@@ -109,6 +109,9 @@ void main() {
 
     await tester.pumpWidget(surface(searchOpen: true));
     await tester.pumpAndSettle();
+    // The tab controller keeps the last tab (Screenshots) across the rebuild.
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('notes-search')), findsOneWidget);
     await tester.tap(find.text('Articles'));
     await tester.pumpAndSettle();

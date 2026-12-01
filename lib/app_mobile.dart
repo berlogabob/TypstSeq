@@ -630,6 +630,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _lastSnackedSyncError;
   int _lastSnackedConflictCount = 0;
   bool _newPageInFlight = false;
+  bool _librarySearchOpen = false;
   final _oltClient = OltClient();
   Map<String, List> _oltCache = const {};
   Set<String> _oltDecided = <String>{};
@@ -2359,6 +2360,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ++_openGeneration;
     _backViews.clear();
     _closeDatabase();
+    _librarySearchOpen = false;
     switch (destination) {
       case 1:
         setState(() {
@@ -2766,6 +2768,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         },
       ),
       'library' => LibraryView(
+        searchOpen: _librarySearchOpen,
         favoriteIds: _favoriteIds,
         recentPaths: _recentPaths(),
         boardStorage: v?.storage,
@@ -3894,6 +3897,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: PageHeader(
           compact: compactHeight,
+          onSearch: mode == 'library'
+              ? () => _rebuild(() => _librarySearchOpen = !_librarySearchOpen)
+              : null,
+          searchActive: _librarySearchOpen,
+          onMore: mode == 'library'
+              ? () => unawaited(_showMoreMenu(linksPanel))
+              : null,
           // The slot is always there, so the title never jumps when the
           // back button appears (e.g. stepping from Today to another day).
           leading:
@@ -3965,11 +3975,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               jobs: _processingJobs,
               onOpen: () => unawaited(_showProcessing()),
             ),
-            IconButton(
-              tooltip: 'Timestamped capture',
-              icon: const Icon(Icons.more_time),
-              onPressed: () => unawaited(_captureTimestamp()),
-            ),
+            if (mode != 'library')
+              IconButton(
+                tooltip: 'Timestamped capture',
+                icon: const Icon(Icons.more_time),
+                onPressed: () => unawaited(_captureTimestamp()),
+              ),
             if (mode == 'journal')
               IconButton(
                 tooltip: 'Choose journal date',

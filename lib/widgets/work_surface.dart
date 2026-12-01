@@ -272,8 +272,10 @@ class _PrimaryTasksView extends StatefulWidget {
     required this.onOpenPath,
     required this.onSetStatus,
     this.onSetField,
+    this.searchOpen = false,
   });
 
+  final bool searchOpen;
   final List<TaskRef> tasks;
   final Map<String, NoteRef> notes;
   final bool indexing;
@@ -318,6 +320,10 @@ class _PrimaryTasksViewState extends State<_PrimaryTasksView> {
   @override
   void didUpdateWidget(covariant _PrimaryTasksView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.searchOpen && !widget.searchOpen) {
+      _query.clear();
+      _search = '';
+    }
     _refresh();
   }
 
@@ -340,6 +346,7 @@ class _PrimaryTasksViewState extends State<_PrimaryTasksView> {
     children: [
       LibraryToolbar(
         controller: _query,
+        showSearch: widget.searchOpen,
         searchKey: const Key('tasks-search'),
         hintText: 'Search task text',
         onChanged: (value) => setState(() {
@@ -573,6 +580,7 @@ class LibraryView extends StatelessWidget {
               child: TabBarView(
                 children: [
                   _UnifiedNotesView(
+                    searchOpen: searchOpen,
                     index: index,
                     pagedNotes: pagedNotes,
                     favoriteIds: favoriteIds,
@@ -586,6 +594,7 @@ class LibraryView extends StatelessWidget {
                     onOpenKindTable: onOpenKindTable,
                   ),
                   _ArticlesShelf(
+                    searchOpen: searchOpen,
                     articleJobs: articleJobs,
                     index: index,
                     pagedNotes: pagedNotes,
@@ -601,6 +610,7 @@ class LibraryView extends StatelessWidget {
                     onShelfPrefsChanged: onShelfPrefsChanged,
                   ),
                   _ArticlesShelf(
+                    searchOpen: searchOpen,
                     kind: 'screenshot',
                     imageResolver: imageResolver,
                     index: index,
@@ -617,6 +627,7 @@ class LibraryView extends StatelessWidget {
                     onShelfPrefsChanged: onShelfPrefsChanged,
                   ),
                   _PrimaryTasksView(
+                    searchOpen: searchOpen,
                     tasks: index?.tasks ?? const <TaskRef>[],
                     notes: index?.notesByPath ?? const <String, NoteRef>{},
                     indexing: indexing,
@@ -677,8 +688,10 @@ class _UnifiedNotesView extends StatefulWidget {
     required this.shelfPrefs,
     required this.onShelfPrefsChanged,
     required this.onOpenKindTable,
+    this.searchOpen = false,
   });
 
+  final bool searchOpen;
   final Map<String, String> shelfPrefs;
   final ValueChanged<Map<String, String>>? onShelfPrefsChanged;
   final VaultIndex? index;
@@ -704,6 +717,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
   @override
   void didUpdateWidget(covariant _UnifiedNotesView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.searchOpen && !widget.searchOpen) _query.clear();
     final source =
         widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[];
     if (_collection == 'favorites' &&
@@ -756,6 +770,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
       children: [
         LibraryToolbar(
           controller: _query,
+          showSearch: widget.searchOpen,
           searchKey: const Key('notes-search'),
           hintText: 'Search notes',
           onChanged: (_) => setState(() {}),
@@ -904,8 +919,10 @@ class _ArticlesShelf extends StatefulWidget {
     this.noteToCluster = const {},
     required this.shelfPrefs,
     required this.onShelfPrefsChanged,
+    this.searchOpen = false,
   });
 
+  final bool searchOpen;
   final String kind;
   final Future<Uint8List?> Function(String)? imageResolver;
   final VaultIndex? index;
@@ -933,6 +950,12 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
   String? categoryFilter;
   String sort = 'recent';
   String groupBy = 'none';
+
+  @override
+  void didUpdateWidget(covariant _ArticlesShelf oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.searchOpen && !widget.searchOpen) _query.clear();
+  }
 
   @override
   void initState() {
@@ -1168,6 +1191,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
       children: [
         LibraryToolbar(
           controller: _query,
+          showSearch: widget.searchOpen,
           searchKey: Key('${screenshots ? 'screenshots' : 'articles'}-search'),
           filtersKey: screenshots ? const Key('screenshots-filters') : null,
           hintText: 'Search ${screenshots ? 'screenshots' : 'articles'}',

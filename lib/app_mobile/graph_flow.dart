@@ -200,6 +200,7 @@ extension _GraphFlow on _HomeScreenState {
           builder: (context) => Scaffold(
             appBar: AppBar(title: Text('${ids.length} notes')),
             body: LibraryView(
+              searchOpen: true,
               index: filtered,
               calendar: const [],
               dayMarks: (daily: <String>{}, refs: <String>{}),
