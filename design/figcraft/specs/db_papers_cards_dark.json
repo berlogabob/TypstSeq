@@ -1,0 +1,221 @@
+{
+ "name": "Papers cards \u00b7 Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "source": "design/figcraft frame db_papers_cards",
+ "slot": 11,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "article",
+   "leadingColor": "primary",
+   "v": "Papers \u00b7 214",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Quick filters",
+   "gap": "s8",
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "chip",
+     "v": "All",
+     "count": 89,
+     "sel": true
+    },
+    {
+     "t": "chip",
+     "v": "Recent"
+    },
+    {
+     "t": "chip",
+     "v": "No organization"
+    },
+    {
+     "t": "chip",
+     "v": "Has email"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": "s16",
+   "c": [
+    {
+     "t": "recordcard",
+     "title": "Sparse retrieval revisited",
+     "fields": [
+      {
+       "label": "Citekey",
+       "kind": "text",
+       "v": "voss2024sparse",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Year",
+       "kind": "number",
+       "v": "2024",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Authors",
+       "kind": "text",
+       "v": "Mara Voss, Teo Brandt, Ines Okafor and four more authors",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "DOI",
+       "kind": "url",
+       "v": "10.5555/example.0001",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Status",
+       "kind": "select",
+       "v": "Read",
+       "tone": "primary"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "title": "A very long title about indexing plain text notes without a database",
+     "fields": [
+      {
+       "label": "Citekey",
+       "kind": "text",
+       "v": "park2023plain",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Year",
+       "kind": "number",
+       "v": "2023",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Authors",
+       "kind": "text",
+       "v": "Jun Park",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "DOI",
+       "kind": "url",
+       "v": "10.5555/example.0002",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Status",
+       "kind": "select",
+       "v": "To read",
+       "tone": "primary"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "title": "Links as first-class data",
+     "fields": [
+      {
+       "label": "Citekey",
+       "kind": "text",
+       "v": "okafor2025links",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Year",
+       "kind": "number",
+       "v": "2025",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Authors",
+       "kind": "text",
+       "v": "Ines Okafor, Jun Park",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "DOI",
+       "kind": "url",
+       "v": null,
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "label": "Status",
+       "kind": "select",
+       "v": "Reading",
+       "tone": "primary"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}

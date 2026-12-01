@@ -1,0 +1,270 @@
+{
+ "name": "People board by organization \u00b7 Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "source": "design/figcraft frame db_board",
+ "slot": 7,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People \u00b7 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 2,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Quick filters",
+   "gap": "s8",
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "chip",
+     "v": "All",
+     "count": 89,
+     "sel": true
+    },
+    {
+     "t": "chip",
+     "v": "Recent"
+    },
+    {
+     "t": "chip",
+     "v": "No organization"
+    },
+    {
+     "t": "chip",
+     "v": "Has email"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "Board",
+   "gap": "s12",
+   "pad": "s16",
+   "clip": true,
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "Column/Northwind Labs",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Northwind Labs",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "2",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Mara Voss",
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": "Engineer"
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": "mara.voss@example.org"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Ines Okafor",
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": null
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": "ines@example.org"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Column/Harbor Press",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Harbor Press",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": "Editor in chief"
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": "a.wojciechowska-lindqvist@example.net"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Column/No organization",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "No organization",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Teo Brandt",
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": "Designer"
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}

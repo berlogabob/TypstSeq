@@ -1,0 +1,141 @@
+{
+ "name": "Storage locked rows \u00b7 Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "source": "design/figcraft frame db_locked_rows",
+ "slot": 13,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "inventory_2",
+   "leadingColor": "primary",
+   "v": "Storage \u00b7 12",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": "s16",
+   "c": [
+    {
+     "t": "tile",
+     "lead": "lock",
+     "title": "Installed pack: Lab storage",
+     "sub": "Rows are read-only. Uninstall the pack to edit.",
+     "bg": "surfaceContainerHigh"
+    },
+    {
+     "t": "recordcard",
+     "title": "Reagent fridge A",
+     "lock": true,
+     "fields": [
+      {
+       "label": "Location",
+       "kind": "text",
+       "v": "Cold room 2",
+       "greyed": true
+      },
+      {
+       "label": "Type",
+       "kind": "select",
+       "v": "Fridge",
+       "greyed": true
+      },
+      {
+       "label": "Setpoint",
+       "kind": "text",
+       "v": "4 C",
+       "greyed": true
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "title": "Sample freezer B",
+     "lock": true,
+     "fields": [
+      {
+       "label": "Location",
+       "kind": "text",
+       "v": "Cold room 2",
+       "greyed": true
+      },
+      {
+       "label": "Type",
+       "kind": "select",
+       "v": "Freezer",
+       "greyed": true
+      },
+      {
+       "label": "Setpoint",
+       "kind": "text",
+       "v": "-20 C",
+       "greyed": true
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "title": "Shelf unit C",
+     "lock": true,
+     "fields": [
+      {
+       "label": "Location",
+       "kind": "text",
+       "v": "Prep lab",
+       "greyed": true
+      },
+      {
+       "label": "Type",
+       "kind": "select",
+       "v": "Shelf",
+       "greyed": true
+      },
+      {
+       "label": "Setpoint",
+       "kind": "text",
+       "v": "Ambient",
+       "greyed": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}

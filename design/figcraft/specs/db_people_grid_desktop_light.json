@@ -1,0 +1,311 @@
+{
+ "name": "People grid desktop \u00b7 Light",
+ "page": "Databases",
+ "mode": "light",
+ "size": "desktop",
+ "source": "design/figcraft frame db_people_grid_desktop",
+ "slot": 4,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People \u00b7 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Controls",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "gap": "s16",
+   "cross": "center",
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 1,
+     "w": 330
+    },
+    {
+     "t": "spacer"
+    },
+    {
+     "t": "text",
+     "v": "Row height",
+     "style": "labelMedium",
+     "color": "onSurfaceVariant",
+     "w": "hug"
+    },
+    {
+     "t": "segmented",
+     "items": [
+      "1 line",
+      "2 lines",
+      "3 lines"
+     ],
+     "sel": 1,
+     "w": 300
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "icon": "add",
+     "v": "New"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Quick filters",
+   "gap": "s8",
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "chip",
+     "v": "All",
+     "count": 89,
+     "sel": true
+    },
+    {
+     "t": "chip",
+     "v": "Recent"
+    },
+    {
+     "t": "chip",
+     "v": "No organization"
+    },
+    {
+     "t": "chip",
+     "v": "Has email"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "Grid and panel",
+   "h": "fill",
+   "c": [
+    {
+     "t": "col",
+     "w": "fill",
+     "pad": "s16",
+     "c": [
+      {
+       "t": "gridtable",
+       "cols": [
+        {
+         "title": "Name",
+         "w": 200,
+         "pin": true
+        },
+        {
+         "title": "Organization",
+         "w": 170
+        },
+        {
+         "title": "Email",
+         "w": 210
+        },
+        {
+         "title": "Role",
+         "w": "fill"
+        },
+        {
+         "title": "Created",
+         "w": 130,
+         "greyed": true,
+         "lock": true
+        }
+       ],
+       "rows": [
+        [
+         "Mara Voss",
+         [
+          {
+           "t": "pill",
+           "v": "Northwind Labs",
+           "tone": "tertiary"
+          }
+         ],
+         "mara.voss@example.org",
+         [
+          {
+           "t": "pill",
+           "v": "Engineer",
+           "tone": "secondary"
+          }
+         ],
+         "2 Feb 2026"
+        ],
+        [
+         "Dr. Alexandra Wojciechowska-Lindqvist",
+         [
+          {
+           "t": "pill",
+           "v": "Harbor Press",
+           "tone": "tertiary"
+          }
+         ],
+         "a.wojciechowska-lindqvist@example.net",
+         [
+          {
+           "t": "pill",
+           "v": "Editor in chief",
+           "tone": "secondary"
+          }
+         ],
+         "9 Feb 2026"
+        ],
+        [
+         "Teo Brandt",
+         "+ add",
+         "teo.brandt@example.org",
+         [
+          {
+           "t": "pill",
+           "v": "Designer",
+           "tone": "secondary"
+          }
+         ],
+         "17 Feb 2026"
+        ],
+        [
+         "Ines Okafor",
+         [
+          {
+           "t": "pill",
+           "v": "Northwind Labs",
+           "tone": "tertiary"
+          }
+         ],
+         "+ add",
+         "+ add",
+         "3 Mar 2026"
+        ],
+        [
+         "Jun Park",
+         [
+          {
+           "t": "pill",
+           "v": "Harbor Press",
+           "tone": "tertiary"
+          },
+          {
+           "t": "pill",
+           "v": "Quill Guild",
+           "tone": "tertiary"
+          }
+         ],
+         "jun.park@example.net",
+         [
+          {
+           "t": "pill",
+           "v": "Advisor",
+           "tone": "secondary"
+          }
+         ],
+         "11 Mar 2026"
+        ]
+       ],
+       "lines": 2
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Side panel",
+     "w": 360,
+     "h": "fill",
+     "bg": "surfaceContainerLow",
+     "pad": "s16",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "Mara Voss",
+         "style": "titleLarge",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "iconbtn",
+         "v": "close"
+        }
+       ]
+      },
+      {
+       "t": "field",
+       "label": "Organization",
+       "kind": "relation",
+       "v": [
+        "Northwind Labs"
+       ]
+      },
+      {
+       "t": "field",
+       "label": "Email",
+       "kind": "email",
+       "v": "mara.voss@example.org"
+      },
+      {
+       "t": "field",
+       "label": "Role",
+       "kind": "select",
+       "v": "Engineer"
+      },
+      {
+       "t": "field",
+       "label": "Part of",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "t": "field",
+       "label": "Created",
+       "kind": "date",
+       "v": "2 Feb 2026",
+       "lock": true,
+       "greyed": true
+      },
+      {
+       "t": "spacer",
+       "size": "s8"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Open page",
+       "w": "fill"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

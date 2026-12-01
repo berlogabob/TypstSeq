@@ -1,0 +1,123 @@
+# TyLog screen spec format
+
+One JSON file per frame in `design/figcraft/specs/`. `build.py` turns it into an auto-layout frame in FigCraft.
+Tokens come from `design/tokens/tokens.json`; any top-level key that is empty there (the type scale today) falls
+back to `design/tokens/tokens.provisional.json`.
+
+## How to run
+
+Offline (anyone):
+
+```
+uv run --no-project python design/figcraft/build.py check [spec.json ...]
+uv run --no-project python design/figcraft/build.py dryrun
+uv run --no-project python design/figcraft/contrast.py
+```
+
+`check` expands every spec and reports unknown pages, icons, sizes, link targets, colours that are not palette
+tokens, and gap/pad/radius values that are not on the scale. `dryrun` runs the whole build against simulated
+FigCraft responses and validates command ids and parameter names against `fc_commands.json`.
+
+Live (run only by the session owner, FigCraft must run with its control channel, see the `build.py` docstring):
+
+```
+uv run --no-project python design/figcraft/build.py screen design/figcraft/specs/x.json [--png out.png]
+uv run --no-project python design/figcraft/build.py all
+```
+
+`all` builds a NEW scratch document ("TyLog Screens") with the `TyLog` variable collection (modes Light, Dark;
+Light is the default), the 15 text styles, number collections Spacing, Radius, Icon and Size, the pages, a
+Foundations page and every spec. It never saves or publishes, and re-activates the previous document.
+
+## Screen
+
+```json
+{
+  "name": "People cards · Light",   // frame name, unique
+  "page": "Databases",              // Databases | Notes | Sheets & Dialogs | Components | Foundations
+  "mode": "light",                  // optional: light | dark, selects the TyLog variable mode
+  "size": "phone",                  // optional: phone (360x800, default) | desktop (1280x800)
+  "source": "lib/...dart",          // optional: what it recreates
+  "slot": 0,                        // position on the page (unique per page); light/dark take 2k and 2k+1
+  "links": [{"from": "Back", "to": "Other frame name"}],   // optional prototype links (node name -> frame)
+  "bg": "surface",                  // optional background token
+  "top": [ ... ],                   // fixed header nodes (appbar, view switcher, chips)
+  "body": [ ... ],                  // the ONE scroll region, clipped at the bottom
+  "bottom": [ ... ],                // fixed footer: bottomnav or an action bar
+  "overlay": [ {"x": 240, "y": 648, "node": {"t": "fab", "icon": "add", "v": "New"}} ]  // absolute layers
+}
+```
+
+A 24 px status bar is added on top of phone frames. For a sheet or dialog over a screen, put the modal in
+`overlay`: first a scrim `box` (`bg: scrim`, `opacity: .32`), then a full-frame `col` with `main: max` (sheet)
+or `main: center` (dialog) holding the node. `"modal": "sheet" | "dialog"` also exists for a bare scrim body.
+
+## Rules
+
+- Colours only by palette name (`primary`, `onSurface`, ...). `#hex` is rejected by `check` outside `raw` nodes.
+- `gap`, `pad`, `crossGap` take spacing tokens (`s4 s8 s12 s16 s24 editorInset`) and `radius` takes `small`,
+  `medium`, `large` or `full`; plain numbers must equal a token value (0 is allowed).
+- `w`/`h` accept numbers, `fill`, `hug` or `tap` (= `size.minTapTarget`, 48). Icon `size` takes `inline dense small base large`.
+- Tap targets are at least 48. Buttons, icon buttons, chips, tabs, segments and field rows are 48 tall (chips draw a 32 px
+  pill inside a 48 px area).
+- One scroll region per screen: `body`. Everything in `top` and `bottom` stays fixed. Rows that must wrap use
+  `w: fill` on the text.
+- Stable layout: selection changes colour, never size (selected cards keep their 1 px outline).
+- Fake data only.
+
+## Nodes
+
+Common container keys: `gap`, `pad` (n, [v,h] or [t,r,b,l]), `bg`, `border`, `borderW`, `radius`, `main`
+(min|center|max|spaceBetween), `cross` (min|center|max), `w`/`h`, `minH`, `wrap`, `clip`, `opacity`, `name`, `c`
+(children). Defaults: in a column children fill the width; in a row they hug. A bare string is a bodyMedium text.
+
+| t | keys | what |
+|---|---|---|
+| `col` / `row` | container keys | vertical / horizontal auto layout |
+| `card` | container keys, `dir: "h"` | outlined card: surfaceContainerLow, outlineVariant, radius medium, pad s12 |
+| `text` | `v`, `style` (Material text style), `color`, `align`, `maxLines`, `w` | text |
+| `icon` | `v` (Material icon name), `size`, `color` | icon |
+| `iconbtn` | `v`, `size`, `color`, `bg` | IconButton, 48x48 |
+| `button` | `v`, `kind` (filled/primary, tonal, outlined/secondary, text, danger), `icon`, `w`, `state` | FilledButton, FilledButton.tonal, OutlinedButton, TextButton |
+| `fab` | `icon`, `v` | FloatingActionButton (56) or extended with `v` |
+| `chip` | `v`, `count`, `sel`, `icon` | LibraryFilterChip |
+| `pill` | `v`, `tone` (secondary, tertiary, primary, error, neutral), `icon` | select or relation value: small rounded tonal label (radius small) |
+| `badge` | `v`, `bg`, `color` | count badge |
+| `input` | `label` (above), `hint`, `v`, `icon`, `trail`, `state` | outlined text field, radius medium; `trail: arrow_drop_down` makes a dropdown |
+| `tile` | `lead`, `title`, `sub`, `trail` (icon, text, node or list), `selected`, `enabled`, `bg` | AppTile / ListTile |
+| `switchrow` | tile keys, `on` | tile with a switch |
+| `switch` / `checkbox` | `on` | controls |
+| `tabs` | `items`, `sel` | TabBar |
+| `segmented` | `items`, `sel`, `icons`, `w` | SegmentedButton |
+| `section` | `v`, `action`, `divider` | AppSection header |
+| `searchfield` | `hint`, `v`, `w` | AppSearchField |
+| `toolbar` | `hint`, `trailing` (icons), `chips` | LibraryToolbar |
+| `emptystate` | `icon`, `title`, `hint`, `action` | AppEmptyState |
+| `avatar` | `v` or `icon`, `size`, `bg` | avatar |
+| `divider` / `spacer` / `box` | `color` / `size` or nothing (flex) / `w h bg radius circle border opacity abs` | line, gap, rectangle |
+| `appbar` | `v`, `sub`, `leading` (icon button), `leadingColor`, `actions` | AppBar, 64 tall, titleLarge |
+| `bottomnav` | `sel` (Today, Journal, Library, Search, More) | Material 3 NavigationBar, 80 tall |
+| `sheet` | `title`, `sub`, `trailing`, `c`, `gap` | AppSheet: handle, titleLarge, content |
+| `dialog` | `title`, `icon`, `c`, `action`, `cancel` (default "Cancel", `""` hides it), `destructive` | AlertDialog: Cancel (TextButton) first, then a FilledButton named for its action |
+| `snackbar` | `v`, `action` | snackbar with an action such as Undo |
+| `raw` | `type`, `props`, `v` | escape hatch (FigCraft node.set keys) |
+
+### Database nodes (new)
+
+Each is used in three or more frames (light and dark count separately).
+
+| t | keys | what |
+|---|---|---|
+| `pill` | see above | used in every database frame |
+| `field` | `label`, `v`, `kind` (text, email, url, number, date, checkbox, select, multi, relation), `lock`, `greyed`, `tone`, `style` (`notion`), `icon` | one record field row, 48 tall. Label left (112 px), value right. Empty `v` shows "+ add". `select`/`multi`/`relation` draw pills (`v` is a string or a list). `lock` appends a lock icon, `greyed` dims the row (read-only or machine-owned). `style: notion` shows a grey label with a type icon in a 40 px row |
+| `recordcard` | `title`, `fields` (field keys), `style` (`notion`), `selected`, `check`, `lock` | title plus fields. Native: card with hairline outline (selected: primary outline, secondaryContainer fill). Notion: no outline, hairline divider below. `check` adds a checkbox before the title (bulk selection) |
+| `gridtable` | `cols` ([{title, w, pin, lock, greyed}]), `rows` (lists of cells: text, a node, or a list of nodes), `lines` (1, 2, 3 or `auto`) | header row plus rows. `lines` fixes the row height (min 48) and clips text to that many lines; `auto` lets cells wrap and grow. `pin: true` closes the first column with a hairline. A last column with `w: fill` takes the rest, so cells wrap inside the page width |
+
+## Components
+
+Pages: Databases, Notes, Sheets & Dialogs, Components, Foundations. There is no component-instance library: the
+Components page is drawn by `specs/components_core_*.json` from the same nodes. Dimensions follow
+`lib/widgets/ds/*.dart` and `docs/design-system.md`: AppTile (24 icon, 56 min, pad s8), AppSection (labelMedium,
+onSurfaceVariant), AppSheet (large top radius, handle, titleLarge), AppEmptyState (48 icon), AppSearchField
+(outlined, radius medium, 20 icon), LibraryToolbar and LibraryFilterChip, NavigationBar with Today, Journal,
+Library, Search, More.
