@@ -1,1 +1,2 @@
 id	worker	files	brief	gate	expect
+W55.3	luna	tool/export_design_tokens_test.dart	docs/plans/w55/briefs/W55.3.md	bash docs/plans/w55/w55_3_gate.sh	pass

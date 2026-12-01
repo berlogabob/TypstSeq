@@ -1682,7 +1682,7 @@ Rules for this wave:
 ### Setup
 - [x] W55.0a (claude) disk first (user OK 10:15): 9.7 -> 25 GB free at 10:20. Deleted `build/app` 2.7 GB, `build/macos` 2.5 GB, Mac copy of Ornith 9B 10 GB (`~/.cache/huggingface/hub/models--ornith-ai--Ornith-1.5-9B-GGUF`; no process had it open). Bonsai 27B kept at the user's word. Gradle held, see W55.P5.
 - [x] W55.0 (claude) previous work saved: this section, CI check, handoff run id fixed, memory notes
-- [ ] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv`
+- [x] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv` (10:35: guard exits 0/1/2 checked with forced thresholds; free 24 GB)
 - [ ] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader
 - [ ] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json`
 - [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
