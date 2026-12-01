@@ -1726,7 +1726,7 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [ ] W55.22 (ornith) `packages/tylog_core/lib/src/table/kind_columns.dart`
 - [x] W55.23 (luna) test first: typed filters, nested and/or, multi-key sort, group-by (`packages/tylog_core/test/table/table_query_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`)
+- [x] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2
 
 Lane A again, after lane C is merged (app):
