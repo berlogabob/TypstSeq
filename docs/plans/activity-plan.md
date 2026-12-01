@@ -1666,26 +1666,37 @@ Rules for this wave:
 ### Issues found 2026-12-01 (code read, app not run)
 - [ ] W55.T1 phone table opens a row list: first 2 values on one line, the rest on one cut line; only the first 3 text columns + first select column listed (`lib/table/table_screen.dart:733`, `table_data.dart:78`) -> W55.37/38, W55.47/48
 - [ ] W55.T2 grid: one line per cell, 48 px rows, width capped at 280 (`lib/table/table_grid.dart:32-91`) -> W55.39/40
-- [ ] W55.T3 inline table in a note never wraps; wide tables run off the screen (`lib/rich_editor/editor_widgets.dart:2336`) -> W55.13/14
+- [x] W55.T3 inline table in a note never wraps; wide tables run off the screen (`lib/rich_editor/editor_widgets.dart:2336`) -> W55.13/14 (fixed by W55.14, a592951b; phone check at phase end)
 - [ ] W55.T4 entity table drops list and map properties (`lib/table/entity_table_source.dart:57-62`) -> W55.27/28
 - [ ] W55.T5 a `#table` with colspan/rowspan, non-integer `columns:`, `stroke:`/`align:`, `table.footer`, `$` or other `#` calls stays a "Custom Typst" chip (later, not in P1)
 - [ ] W55.T6 no grouping; filter chips only for select/multi-select/checkbox; one-column sort -> W55.23/24, W55.41/42
 - [ ] W55.T7 saving a plain note table drops bold in body cells (`lib/table/note_table_source.dart:29-34`) (later, with W55.47/48)
-- [ ] W55.T8 Journal: a table is a dead zone, tap does nothing and blocks the card's open-day tap (`lib/app_mobile/navigation_flow.dart:86-192`, `lib/widgets/journal_feed.dart:308,384`); no test covers it -> W55.11/12
+- [x] W55.T8 Journal: a table is a dead zone, tap does nothing and blocks the card's open-day tap (`lib/app_mobile/navigation_flow.dart:86-192`, `lib/widgets/journal_feed.dart:308,384`); no test covers it -> W55.11/12 (fixed by W55.12, 78744e27; test added in W55.11)
 - [ ] W55.T9 entity table writes every value as a quoted string (numbers, checkboxes) (`lib/table/entity_table_source.dart:149`) -> W55.15/16, W55.27/28
 - [ ] W55.T10 entity row save is cell by cell: a late conflict leaves earlier cells saved while the UI says nothing was saved (`entity_table_source.dart:135-153`, `row_page.dart:87`) -> W55.27/28
 - [ ] W55.T11 conflict check uses the fallback parser, which decodes lists only for `part_of` (`packages/tylog_core/lib/src/scanner/header_repair.dart:465`): a list cell would always report "changed on another device" -> W55.17/18
 - [ ] W55.T12 `migrateEntityTypeToKind` (`header_repair.dart:281-297`) rewrites the header from fallback properties and turns list values into quoted strings (reported by the plan agent, not verified) -> check in W55.17
 - [ ] W55.T13 `TableGrid` measures every cell with a `TextPainter` on every build (`table_grid.dart:39-48`): too slow for 4,992 articles -> W55.39/40
 - [ ] W55.T14 one daily note holds login/password keys as properties: automatic columns must skip secret-looking keys -> W55.21/22
-- [ ] W55.T15 (found 10:28 reviewing W55.3) `design/tokens/tokens.json` has 15 empty `type` entries: `ThemeData.textTheme` carries no sizes until `Theme.of` merges the typography; Claude's gate checked only the count, and Claude's brief named `package:flutter/material.dart` while the project uses `package:material_ui/material_ui.dart` (cost attempt 1) -> W55.3b
+- [x] W55.T15 (found 10:28 reviewing W55.3) `design/tokens/tokens.json` has 15 empty `type` entries: `ThemeData.textTheme` carries no sizes until `Theme.of` merges the typography; Claude's gate checked only the count, and Claude's brief named `package:flutter/material.dart` while the project uses `package:material_ui/material_ui.dart` (cost attempt 1) -> W55.3b (fixed by W55.3b, edb15960 + 4d5d0373; gate now requires size and weight)
+- [ ] W55.T17 (spec research) articles and screenshots carry a user-set `relevance` property (high/medium/low; `lib/widgets/property_select_chip.dart:23`) that the plan's field list missed -> W55.19/20
+- [ ] W55.T18 (spec research) `source` has two meanings: the pipeline's domain name on articles and an origin marker (`openlabtwin`, `lab`, `contacts`; `packages/tylog_core/lib/src/origin.dart:10-13`). The row lock reads the origin meaning; the slot is `managed` for every kind -> W55.19/20, W55.27/28
+- [ ] W55.T19 (spec research) `donorSafeProperties` names `citation-key` while the app writes `citekey` (`packages/tylog_core/lib/src/index_donor.dart:44`, `lib/thesis/paper_pages.dart:79`): a paper's citekey is never published to peers (P2P is a debug harness; later)
+- [ ] W55.T20 (found 10:31) agent worktrees start from 43aefcdb (release 0.26.4), not from the current head: every worktree brief must begin with `git reset --hard <hash>`; `git stash` is shared between worktrees and must not be used
+- [ ] W55.T21 (FigCraft port) `warning` text on `surface` in the light theme has contrast 4.05:1 (`#B26A00` on `#F8FAFC`), below 4.5; check where the app draws warning-coloured text on a plain surface
 - [ ] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16
+
+### Questions for the user (not blocking; Claude's default applies until answered)
+- [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.
+- [ ] W55.Q2 (user) screenshot `category`, `secondary`, `tag_candidates` are rewritten when the screenshot pipeline reprocesses a note: lock them, or allow edits that a reprocess can overwrite? Default: locked.
+- [ ] W55.Q3 (user) article `finished` (set by the app when reading completes): editable or locked? Default: editable.
+- [ ] W55.Q4 (user) spec section 11b holds Claude's calls after the builder check: "All entities" = entity kinds only (about 300 rows); relation cells are read-only pills in phase 1; unknown fields are not declared as slots. Say if any is wrong.
 
 ### Setup
 - [x] W55.0a (claude) disk first (user OK 10:15): 9.7 -> 25 GB free at 10:20. Deleted `build/app` 2.7 GB, `build/macos` 2.5 GB, Mac copy of Ornith 9B 10 GB (`~/.cache/huggingface/hub/models--ornith-ai--Ornith-1.5-9B-GGUF`; no process had it open). Bonsai 27B kept at the user's word. Gradle held, see W55.P5.
 - [x] W55.0 (claude) previous work saved: this section, CI check, handoff run id fixed, memory notes
 - [x] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv` (10:24: guard exits 0/1/2 checked with forced thresholds; free 24 GB)
-- [ ] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader
+- [x] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader (10:35: Sonnet draft 188fe3a9; Claude rewrote section 5 with the approaches as shown to the user; builder check by a fresh Sonnet reader returned 7 questions, all settled as Claude's calls in spec section 11b; merged ac461425)
 - [x] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json` (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.3b (luna) exporter reads text styles from a pumped `Theme.of(context)`; gate requires size and weight on all 15 styles (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
@@ -1698,8 +1709,7 @@ Lane A, main tree (app, Flutter gates):
 - [x] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)` (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.15 (luna) test first: table model additions: `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16)
-- [ ] W55.16 (terra) implement the model additions in core + the app cases
+- [ ] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task.
 
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
