@@ -55,16 +55,16 @@ void main() {
     addTearDown(() => SchedulerBinding.instance.removeTimingsCallback(collect));
 
     await tester.pumpWidget(const TyLogApp());
-    final openMore = find.byKey(const ValueKey('daily-more'));
+    final openDock = find.byKey(const ValueKey('today-dock-incoming'));
     final deadline = DateTime.now().add(const Duration(minutes: 2));
-    while (openMore.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+    while (openDock.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump();
     }
-    expect(openMore, findsWidgets, reason: 'home did not load profile vault');
-    await tester.tap(openMore.first);
+    expect(openDock, findsWidgets, reason: 'home did not load profile vault');
+    await tester.tap(openDock.first);
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     final incomingOpen = find.byKey(const ValueKey('incoming-open'));
     expect(incomingOpen, findsOneWidget);

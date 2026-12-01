@@ -45,3 +45,6 @@ W55.50	gpt-6.1-terra	12:00	0	lib/widgets/today_sheet.dart	0	fail	2
 W55.51	gpt-6-luna	12:02	2	lib/widgets/work_surface.dart,test/today_page_test.dart,test/task_row_test.dart,test/journal_feed_test.dart	0	pass	1
 W55.52	gpt-6.1-terra	12:04	1	lib/widgets/work_surface.dart	0	fail	1
 W55.52	gpt-6.1-terra	12:05	0	lib/widgets/work_surface.dart	0	fail	2
+W55.53	gpt-6-luna	12:07	2	test/mobile_navigation_creation_test.dart,test/enrich_flow_test.dart,integration_test/pf2_incoming_sheet_profile_test.dart	0	fail	1
+W55.53	gpt-6-luna	12:10	2	test/mobile_navigation_creation_test.dart,test/enrich_flow_test.dart,integration_test/pf2_incoming_sheet_profile_test.dart	0	fail	2
+W55.53	gpt-6.1-terra	12:12	2	test/mobile_navigation_creation_test.dart,test/enrich_flow_test.dart,integration_test/pf2_incoming_sheet_profile_test.dart	0	pass	1

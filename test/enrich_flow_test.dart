@@ -138,11 +138,13 @@ Future<(dynamic, _MemoryStorage)> _mount(
   await _pump(tester);
   expect(find.byType(EnrichReview), findsNothing);
   expect(find.byKey(const ValueKey('enrich-day-chip')), findsNothing);
-  expect(find.text('1 line to review'), findsOneWidget);
+  expect(find.text('1 line to review'), findsNothing);
+  expect(find.byKey(const ValueKey('review-lines')), findsNothing);
+  expect(find.byKey(const ValueKey('format-fixes')), findsNothing);
   expect(
     find.descendant(
-      of: find.byKey(const ValueKey('daily-more')),
-      matching: find.text('More'),
+      of: find.byKey(const ValueKey('today-dock-incoming')),
+      matching: find.text(health == null ? '1' : '2'),
     ),
     findsOneWidget,
   );
@@ -200,29 +202,20 @@ Future<void> _openChooser(WidgetTester tester, String surface) async {
 }
 
 Future<void> _openIncoming(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('today-dock-incoming')));
+  await tester.pumpAndSettle();
   final review = find.byKey(const ValueKey('review-lines'));
-  if (review.evaluate().isNotEmpty) {
-    await tester.tap(review);
-  } else {
-    if (find.byKey(const ValueKey('incoming-open')).evaluate().isEmpty) {
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const ValueKey('daily-more')),
-          matching: find.textContaining('More'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-    await tester.tap(find.byKey(const ValueKey('incoming-open')));
-  }
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(
+    review.evaluate().isNotEmpty
+        ? review
+        : find.byKey(const ValueKey('incoming-open')),
+  );
+  await tester.pumpAndSettle();
   await _pump(tester);
 }
 
 void main() {
-  testWidgets('daily suggestions live in More and hide while typing', (
+  testWidgets('daily suggestions live in the dock and hide while typing', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -233,10 +226,15 @@ void main() {
     Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
     await _pump(tester);
     expect(find.byKey(const ValueKey('enrich-day-chip')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('today-dock-incoming')));
+    await tester.pumpAndSettle();
     expect(find.text('1 line to review'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pump();
-    expect(find.byKey(const ValueKey('daily-more')), findsNothing);
+    expect(find.byKey(const ValueKey('today-dock')), findsNothing);
+    expect(find.byKey(const ValueKey('format-fixes')), findsNothing);
     expect(find.byKey(const ValueKey('review-lines')), findsNothing);
     expect(find.byKey(const ValueKey('enrich-day-chip')), findsNothing);
     expect(
@@ -465,6 +463,28 @@ void main() {
     );
     Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
     await _pump(tester);
+    final chip = find.byKey(const ValueKey('today-dock-incoming'));
+    expect(find.descendant(of: chip, matching: find.text('2')), findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    final fixes = find.byKey(const ValueKey('format-fixes'));
+    final review = find.byKey(const ValueKey('review-lines'));
+    final incoming = find.byKey(const ValueKey('incoming-open'));
+    expect(tester.getTopLeft(fixes).dy, lessThan(tester.getTopLeft(review).dy));
+    expect(
+      tester.getTopLeft(review).dy,
+      lessThan(tester.getTopLeft(incoming).dy),
+    );
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+    await _openIncoming(tester);
+    await tester.tap(find.byKey(const ValueKey('enrich-skip-7')));
+    await _pump(tester);
+    Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
+    await _pump(tester);
+    expect(find.descendant(of: chip, matching: find.text('1')), findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
     final row = find.text('1 formatting fix');
     expect(row, findsOneWidget);
     await tester.tap(row);
@@ -476,6 +496,10 @@ void main() {
       await storage.readText(_dayPath),
       contains('Катя приехала, обсудили *IADE*.'),
     );
+    if (chip.evaluate().isNotEmpty) {
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
     expect(find.text('1 formatting fix'), findsNothing);
     expect(home.workspace.note, _dayPath);
     await tester.pumpWidget(const SizedBox());

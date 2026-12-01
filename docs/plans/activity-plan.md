@@ -1723,7 +1723,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.50 (terra) implement `showTodaySheet` (part 2 of 4) (gpt-6.1-terra, 2 attempts; terra reported correctly that the code was done and one test contradicted the brief: it passed a `ListView` as the section body and expected a single scrollable. Claude changed that body to a `Column`. 12:02: gate 264 pass)
 - [x] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4) (gpt-6-luna, 2 min, attempt 1)
 - [x] W55.52 (terra) implement TodayPage with the dock (part 3 of 4) (gpt-6.1-terra, 2 attempts; its code was complete. The one failing test was in `test/journal_feed_test.dart`: the W55.51 brief had wrongly told the test writer to tap the dock there, but the Journal feed has its own Agenda tile, which this work does not touch. Claude restored that test file to its state before W55.51. 12:07: gate 276 pass)
-- [ ] W55.53 (luna) test first: shell wiring of the dock, panel removed (part 4 of 4)
+- [x] W55.53 (luna) test first: shell wiring of the dock, panel removed (part 4 of 4) (gpt-6.1-terra, 2 min, attempt 1)
 - [ ] W55.54 (terra) implement shell wiring of the dock (part 4 of 4)
 - [ ] W55.M17 the "N line(s) to review" and "N formatting fix(es)" rows no longer appear above the More row (W55.T32): done as part of the Today dock, W55.53/54
 - [ ] W55.55 (luna) test first: reading log line goes into the Reading list (issue W55.T29, part a)
