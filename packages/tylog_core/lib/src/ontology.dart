@@ -140,6 +140,10 @@ class Ontology {
     return fields.toList();
   }
 
+  Map<String, Object?>? slotFor(String kind, String key) =>
+      throw UnimplementedError();
+  bool isManaged(String kind, String key) => throw UnimplementedError();
+
   static final _wikiLink = RegExp(r'\[\[([^\]|]+)');
 
   /// A property's values as trimmed strings. For an [entity] slot, `[[x]]`

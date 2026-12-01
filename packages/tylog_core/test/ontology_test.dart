@@ -112,6 +112,149 @@ void main() {
     );
   });
 
+  test('slotFor resolves class overrides and inherited domains', () {
+    expect(ontology.slotFor('equipment', 'status')?['values'], [
+      'ok',
+      'broken',
+    ]);
+    expect(ontology.slotFor('person', 'status'), isNull);
+    expect(ontology.slotFor('lab', 'capacity')?['type'], 'number');
+    expect(ontology.slotFor('lab', 'nothing'), isNull);
+    final inherited = Ontology([
+      kCoreOntology,
+      _techlab,
+      {
+        'classes': {
+          'laptop': {'is_a': 'equipment'},
+        },
+      },
+    ]);
+    expect(inherited.slotFor('laptop', 'location'), isNotNull);
+
+    final overrides = Ontology([
+      kCoreOntology,
+      {
+        'slots': {
+          'status': {
+            'values': ['x'],
+          },
+          'gizmo.status': {
+            'options': ['a', 'b'],
+            'max': 1,
+          },
+        },
+        'classes': {
+          'gizmo': {},
+          'gizmo2': {'is_a': 'gizmo'},
+          'other': {},
+        },
+      },
+    ]);
+    expect(overrides.slotFor('gizmo', 'status')?['options'], ['a', 'b']);
+    expect(overrides.slotFor('gizmo2', 'status')?['options'], ['a', 'b']);
+    expect(overrides.slotFor('other', 'status')?['values'], ['x']);
+  });
+
+  test('boolean, URL, email, and suggestion facets', () {
+    final typed = Ontology([
+      kCoreOntology,
+      {
+        'slots': {
+          'flag': {'type': 'boolean'},
+          'site': {'type': 'url'},
+          'mail': {'type': 'email'},
+          'odd': {'type': 'weird'},
+        },
+      },
+    ]);
+    expect(
+      typed.check('x', {
+        'flag': 'true',
+        'site': 'https://a.org/x',
+        'mail': 'a@b.co',
+      }, kindOf),
+      isEmpty,
+    );
+    expect(typed.check('x', {'flag': false}, kindOf), isEmpty);
+    expect(typed.check('x', {'flag': 'yes'}, kindOf), [
+      '"flag": "yes" is not a boolean (true or false)',
+    ]);
+    expect(typed.check('x', {'site': 'ftp://a'}, kindOf), [
+      '"site": "ftp://a" is not a URL (http or https)',
+    ]);
+    expect(typed.check('x', {'site': 'not a url'}, kindOf), [
+      '"site": "not a url" is not a URL (http or https)',
+    ]);
+    expect(typed.check('x', {'mail': 'a@b'}, kindOf), [
+      '"mail": "a@b" is not an email address',
+    ]);
+    expect(typed.check('x', {'odd': 'anything'}, kindOf), isEmpty);
+
+    final suggestions = Ontology([
+      kCoreOntology,
+      {
+        'slots': {
+          'gizmo.status': {
+            'options': ['a'],
+            'max': 1,
+          },
+        },
+      },
+    ]);
+    expect(suggestions.check('gizmo', {'status': 'zzz'}, kindOf), isEmpty);
+    expect(
+      suggestions.check('gizmo', {
+        'status': ['a', 'b'],
+      }, kindOf),
+      ['"status" has 2 values, at most 1'],
+    );
+  });
+
+  test('slot labels and managed flags', () {
+    final marked = Ontology([
+      kCoreOntology,
+      {
+        'slots': {
+          'url': {'type': 'url', 'label': 'Source link', 'managed': true},
+          'status': {},
+          'gizmo.id': {'managed': true},
+        },
+        'classes': {'x': {}, 'gizmo': {}, 'other': {}},
+      },
+    ]);
+    expect(marked.slotFor('x', 'url')?['label'], 'Source link');
+    expect(marked.isManaged('x', 'url'), isTrue);
+    expect(marked.isManaged('x', 'status'), isFalse);
+    expect(marked.isManaged('x', 'missing'), isFalse);
+    expect(marked.isManaged('gizmo', 'id'), isTrue);
+    expect(marked.isManaged('other', 'id'), isFalse);
+  });
+
+  test('exportDomain writes slot types and labels to Turtle', () async {
+    final root = await Directory.systemTemp.createTemp('tylog-export-');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+    await storage.writeText(
+      '$ontologyDir/demo.json',
+      jsonEncode({
+        'schema': 1,
+        'id': 'demo',
+        'slots': {
+          'flag': {'type': 'boolean'},
+          'site': {'type': 'url', 'label': 'Home page'},
+          'n': {'type': 'number'},
+        },
+      }),
+    );
+    final index = await scanVaultStorage(storage);
+    final files = await exportDomain(storage, index, 'demo');
+    final ttl = files['demo.ttl']!;
+    expect(ttl, contains('<urn:tylog:slot#flag> rdfs:range xsd:boolean .'));
+    expect(ttl, contains('<urn:tylog:slot#site> rdfs:range xsd:anyURI .'));
+    expect(ttl, contains('<urn:tylog:slot#site> rdfs:label "Home page" .'));
+    expect(ttl, contains('<urn:tylog:slot#n> rdfs:range xsd:decimal .'));
+  });
+
   test('the shipped TechLAB domain extends the core', () {
     final techlab = Ontology([
       kCoreOntology,
