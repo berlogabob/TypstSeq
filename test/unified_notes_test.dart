@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/widgets/ds/app_tile.dart';
 import 'package:tylog/widgets/work_surface.dart';
 import 'package:tylog_core/models.dart';
 
@@ -21,7 +22,11 @@ void main() {
     _note('a-screenshot', 'screenshot'),
   ];
 
-  Widget surface({bool empty = false, bool searchOpen = false}) => MaterialApp(
+  Widget surface({
+    bool empty = false,
+    bool searchOpen = false,
+    ValueChanged<String>? onOpenPath,
+  }) => MaterialApp(
     home: Scaffold(
       body: LibraryView(
         searchOpen: searchOpen,
@@ -36,7 +41,7 @@ void main() {
           tasks: const [],
         ),
         progressByPath: const {},
-        onOpenPath: (_) {},
+        onOpenPath: onOpenPath ?? (_) {},
         onOpenDay: (_) {},
         onSetTaskStatus: (_, _) async {},
         onSetReadStatus: (_, _) async {},
@@ -70,6 +75,24 @@ void main() {
     expect(find.text('a-screenshot'), findsNothing);
     expect(find.widgetWithText(ChoiceChip, 'screenshot'), findsNothing);
     expect(find.text('Screenshots'), findsOneWidget);
+  });
+
+  testWidgets('Notes rows are flat AppTiles with chevrons and separators', (
+    tester,
+  ) async {
+    String? openedPath;
+    await tester.pumpWidget(surface(onOpenPath: (path) => openedPath = path));
+    await tester.pumpAndSettle();
+
+    final tiles = tester.widgetList<AppTile>(find.byType(AppTile)).toList();
+    expect(tiles, hasLength(4));
+    expect(tiles.every((tile) => tile.flat), isTrue);
+    expect(tiles.every((tile) => tile.chevron), isTrue);
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byType(Divider), findsNWidgets(tiles.length - 1));
+
+    await tester.tap(find.text('ilya'));
+    expect(openedPath, 'notes/ilya.typ');
   });
 
   testWidgets('empty Notes keeps note and entity creation', (tester) async {

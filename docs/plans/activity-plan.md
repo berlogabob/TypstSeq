@@ -1758,7 +1758,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M8 (terra) implement Search on the shared header, chip and flat rows (Search uses PageHeader, FilterChipRow of LibraryFilterChip and flat AppTile rows with hairlines; test fix: tag-suggestion test typed '#' which matches no tag (suggestions use tag.contains(query)), now types 'read'; gate 537 pass. 14:07)
 - [x] W55.M9t (luna) test first: Library header with search behind the icon (frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M9 (terra) implement Library header and search behind the icon (Library header gets search and More, search fields behind the icon (searchOpen, cleared on close), timestamp button dropped in Library; test fix: the new unified_notes test now taps Notes first because the tab controller keeps Screenshots; graph_flow pushed LibraryView gets searchOpen: true (no header icon there); gate 369 pass. 14:10)
-- [ ] W55.M10t (luna) test first: Notes rows are flat rows (frame `main_library_sections`)
+- [x] W55.M10t (luna) test first: Notes rows are flat rows (frame `main_library_sections`) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.M10 (terra) implement flat Notes rows
 - [ ] W55.M11t (luna) test first: Articles rows and headers are flat (no frame for Articles: follows the Library frame `main_library_sections`)
 - [ ] W55.M11 (terra) implement flat Articles rows and headers
