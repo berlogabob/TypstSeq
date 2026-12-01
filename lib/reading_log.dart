@@ -51,15 +51,18 @@ firstSeenArticles(Iterable<NoteRef> notes, Set<String>? seen) {
           )
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
+  final fresh = [
+    if (seen != null)
+      for (final article in articles)
+        if (!seen.contains(article.id)) article.title.trim(),
+  ];
+  final bulk = fresh.length > kAddedBulkLimit ? fresh.length : 0;
+  final all = {...?seen, for (final article in articles) article.id};
   return (
-    titles: [
-      if (seen != null)
-        for (final article in articles)
-          if (!seen.contains(article.id)) article.title.trim(),
-    ],
-    seen: {...?seen, for (final article in articles) article.id},
-    changed: true,
-    bulk: 0,
+    titles: bulk > 0 ? const [] : fresh,
+    seen: all,
+    changed: seen == null || all.length > seen.length,
+    bulk: bulk,
   );
 }
 
@@ -91,17 +94,23 @@ String applyReadingLog(
 
   final listStart = cursor;
   var alreadyLogged = false;
-  final separator = line.indexOf(' — ');
-  final key = separator == -1 ? line : line.substring(0, separator);
+  final verb = RegExp(r'^- ([^:]+): ').firstMatch(line)?.group(1) ?? 'Read';
+  final ownLine = RegExp(
+    '^- ${RegExp.escape(verb)}: ${RegExp.escape(safeTitle)}'
+    r'(?: — (?:[★☆]{5}|🗑(?: #link\(".*"\))?))?$',
+  );
   while (cursor < source.length) {
     final end = source.indexOf('\n', cursor);
     final lineEnd = end == -1 ? source.length : end;
     final existing = source.substring(cursor, lineEnd);
-    if (!existing.startsWith('- ')) break;
-    if (rated && existing == '- Read: $safeTitle') {
-      return source.replaceRange(cursor, lineEnd, line);
+    // A line indented after a list item belongs to that item.
+    if (!existing.startsWith('- ') &&
+        !(cursor > listStart &&
+            (existing.startsWith(' ') || existing.startsWith('\t')))) {
+      break;
     }
-    if (existing == key || existing.startsWith('$key — ')) {
+    if (existing.startsWith('- ') && ownLine.hasMatch(existing)) {
+      if (rated) return source.replaceRange(cursor, lineEnd, line);
       alreadyLogged = true;
     }
     cursor = end == -1 ? source.length : end + 1;

@@ -3,27 +3,43 @@ part of '../app_mobile.dart';
 extension _ReadingFlow on _HomeScreenState {
   Future<void> _logNewArticles() async {
     final entry = _activeRegistryEntry;
-    if (vault == null ||
+    final scanned = vault;
+    if (scanned == null ||
         index == null ||
         workspace.awaitingIndex ||
         entry == null ||
         _loggingArticles) {
       return;
     }
+    final stamp = (scanned, entry.id, workspace.indexRevision);
+    // Same vault and index revision as the last finished scan: nothing to do.
+    if (_articlesLoggedAt == stamp) return;
     _loggingArticles = true;
     try {
       final result = firstSeenArticles(
         index!.notesByPath.values,
         entry.seenArticles?.toSet(),
       );
-      await vaultRegistry!.recordSeenArticles(entry, result.seen);
-      // Only desktops write "Added". A new article reaches every device, and
-      // two devices writing the same daily between syncs make a conflict that
-      // suspends auto-sync. Phones just remember what they have seen.
-      if (Platform.isAndroid || Platform.isIOS) return;
-      for (final title in result.titles) {
-        await _logReading(title, verb: 'Added');
+      if (result.changed) {
+        // The vault may have been switched while this scan ran.
+        if (!identical(vault, scanned) ||
+            _activeRegistryEntry?.id != entry.id) {
+          return;
+        }
+        await vaultRegistry!.recordSeenArticles(entry, result.seen);
+        // Only desktops write "Added". A new article reaches every device, and
+        // two devices writing the same daily between syncs make a conflict that
+        // suspends auto-sync. Phones just remember what they have seen.
+        if (!(Platform.isAndroid || Platform.isIOS)) {
+          if (result.bulk > 0) {
+            await _logReading('${result.bulk} articles', verb: 'Added');
+          }
+          for (final title in result.titles) {
+            await _logReading(title, verb: 'Added');
+          }
+        }
       }
+      _articlesLoggedAt = stamp;
     } finally {
       _loggingArticles = false;
     }

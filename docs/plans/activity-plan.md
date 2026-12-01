@@ -1875,7 +1875,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.75 (luna) test first (core): ontology writer, grouping, list codec (review findings 10, 12, 13) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.76 (terra) implement (core): the ontology writer keeps other kinds intact and refuses secret-looking keys; grouping splits multi-value links; lists keep their item type (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.77 (luna) test first: reading-log lines match on the exact title, nested lines kept, the "Added" scan reports no change (review findings 3, 6, 7, 8) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.78 (sonnet) implement: exact reading-log matching, re-rating replaces the line, no `vaults.json` write when nothing is new, one line for a bulk arrival
+- [x] W55.78 (sonnet) implement: exact reading-log matching, re-rating replaces the line, no `vaults.json` write when nothing is new, one line for a bulk arrival (Exact-title regex matching with nested lines kept, firstSeenArticles changed/bulk, _logNewArticles guarded by revision stamp and vault check (one field added in lib/app_mobile.dart); no test corrections; gate 378 pass. 15:43)
 - [ ] W55.79 (luna) test first: review findings on the database screen, peek, entity header and table host (findings 1, 2, 4, 5, 9, 14; issues T58a, T59, T60)
 - [ ] W55.80 (sonnet) implement: ISO dates for kinds, locked notes refused in the header, peek saves text still being typed and closes on reload, add field keeps the view, back button in the title row
 - [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database
