@@ -48,6 +48,22 @@ Future<void> _writeSearchJson(
 );
 
 void main() {
+  test('T38 a result shows the note title; only a note without any title '
+      'falls back to its file name', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_search_t38_');
+    addTearDown(() => root.delete(recursive: true));
+    final index = await _buildIndex(root, {
+      'file-name-one': _note(id: 'one', title: 'Real Title Words'),
+      'current': 'Original words only',
+    });
+    final titled = index.search('Real Title Words').single;
+    expect(titled.path, 'notes/file-name-one.typ');
+    expect(titled.title, 'Real Title Words');
+    // The fixture of the reported tile: no title anywhere in the file, so
+    // the index holds no title but the file name.
+    expect(index.search('Original').single.title, 'current');
+  });
+
   test('an exact alias ranks first and every row says why it matched '
       '(1197)', () async {
     final root = await Directory.systemTemp.createTemp('tylog_search_why_');
