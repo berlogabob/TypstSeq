@@ -62,7 +62,10 @@ extension _NavigationFlow on _HomeScreenState {
           initialValue: currentTitle,
           onChanged: (value) => draftTitle = value,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Title'),
+          decoration: const InputDecoration(
+            border: kFieldBorder,
+            labelText: 'Title',
+          ),
           onFieldSubmitted: (value) => Navigator.pop(context, value),
         ),
         actions: [
@@ -274,7 +277,10 @@ extension _NavigationFlow on _HomeScreenState {
             children: [
               TextFormField(
                 initialValue: name,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(
+                  border: kFieldBorder,
+                  labelText: 'Name',
+                ),
                 onChanged: (value) => name = value,
               ),
               DropdownButton<String>(
@@ -368,6 +374,7 @@ extension _NavigationFlow on _HomeScreenState {
             minLines: 5,
             maxLines: 16,
             style: const TextStyle(fontFamily: 'monospace'),
+            decoration: const InputDecoration(border: kFieldBorder),
           ),
         ),
         actions: [
@@ -833,6 +840,7 @@ extension _NavigationFlow on _HomeScreenState {
                 minLines: 4,
                 maxLines: 12,
                 decoration: const InputDecoration(
+                  border: kFieldBorder,
                   labelText: 'Details',
                   helperText:
                       'One per line, key:: value. alias::, tags:: and '

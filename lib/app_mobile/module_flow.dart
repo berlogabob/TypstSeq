@@ -317,7 +317,10 @@ extension _ModuleFlow on _HomeScreenState {
         title: Text(title),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: 'owner/repo'),
+          decoration: const InputDecoration(
+            border: kFieldBorder,
+            labelText: 'owner/repo',
+          ),
         ),
         actions: [
           TextButton(

@@ -413,6 +413,7 @@ class _VoronoiViewState extends State<VoronoiView>
           key: const Key('voronoi-rename-field'),
           initialValue: text,
           decoration: const InputDecoration(
+            border: kFieldBorder,
             helperText: 'Leave empty to restore the automatic name',
             helperMaxLines: 2,
           ),

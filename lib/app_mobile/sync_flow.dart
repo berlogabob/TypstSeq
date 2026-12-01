@@ -358,9 +358,7 @@ extension _SyncFlow on _HomeScreenState {
                   minLines: 12,
                   maxLines: null,
                   style: const TextStyle(fontFamily: 'monospace'),
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(border: kFieldBorder),
                   onChanged: (_) =>
                       selected.value = SyncConflictResolution.merge,
                 ),

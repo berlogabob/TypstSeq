@@ -431,7 +431,7 @@ extension _MarkdownImportFlow on _HomeScreenState {
                     context,
                   ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
                   decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+                    border: kFieldBorder,
                     labelText: 'Manual merged Typst source',
                     alignLabelWithHint: true,
                   ),

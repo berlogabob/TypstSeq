@@ -58,9 +58,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
             isDense: true,
             hintText: widget.hintText,
             prefixIcon: const Icon(Icons.search, size: kIconSmall),
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(kRadiusMedium)),
-            ),
+            border: kFieldBorder,
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(

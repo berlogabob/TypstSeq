@@ -185,6 +185,8 @@ void main() {
         const EdgeInsets.symmetric(horizontal: kSpace16),
       );
       expect(theme.dividerTheme.space, kSpace16);
+      expect(theme.popupMenuTheme.shape, isNotNull);
+      expect(theme.menuTheme.style?.shape?.resolve({}), isNotNull);
       expect(
         theme.hintColor,
         brightness == Brightness.light
@@ -349,6 +351,76 @@ void main() {
       reason:
           'for yes/no questions use showConfirmDialog; dialogs that collect '
           'input follow the same order (docs/design-system.md)',
+    );
+  });
+
+  test('text fields in dialogs have a visible border', () {
+    final problems = <String>{};
+    for (final path in sources.keys) {
+      final source = File(path).readAsStringSync();
+      for (final dialog in RegExp(r'\bAlertDialog\(').allMatches(source)) {
+        final body = _balanced(source, dialog.end - 1);
+        for (final field in RegExp(
+          r'\b(?:TextField|TextFormField)\(',
+        ).allMatches(body)) {
+          if (!_balanced(body, field.end - 1).contains('border:')) {
+            problems.add('$path:${_line(source, dialog.start + field.start)}');
+          }
+        }
+      }
+    }
+    expect(
+      problems,
+      isEmpty,
+      reason:
+          'the theme draws fields borderless for the editor, so a dialog '
+          'field without border: kFieldBorder shows as bare text',
+    );
+  });
+
+  test('outlined fields use kFieldBorder', () {
+    expect(
+      offenders(
+        RegExp(r'\bOutlineInputBorder\('),
+        where: (path) => !isFile(path, 'lib/widgets/constants.dart'),
+      ),
+      isEmpty,
+      reason: 'OutlineInputBorder() defaults to radius 4, off the scale',
+    );
+  });
+
+  test('buttons are Filled, Outlined or Text buttons', () {
+    expect(
+      offenders(RegExp(r'\bElevatedButton\b')),
+      isEmpty,
+      reason: 'the theme shapes Filled/Outlined/Text buttons only',
+    );
+  });
+
+  test('icon buttons and menu buttons have a tooltip', () {
+    final problems = <String>[];
+    for (final path in sources.keys) {
+      final source = File(path).readAsStringSync();
+      // A button inside a Tooltip( is labelled by it (task row status).
+      final wrapped = [
+        for (final t in RegExp(r'\bTooltip\(').allMatches(source))
+          (t.start, t.start + _balanced(source, t.end - 1).length),
+      ];
+      for (final button in RegExp(
+        r'\b(?:IconButton(?:\.(?!styleFrom)\w+)?|PopupMenuButton(?:<[^>]*>)?)\(',
+      ).allMatches(source)) {
+        if (wrapped.any((t) => t.$1 < button.start && button.start < t.$2)) {
+          continue;
+        }
+        if (!_balanced(source, button.end - 1).contains('tooltip:')) {
+          problems.add('$path:${_line(source, button.start)}');
+        }
+      }
+    }
+    expect(
+      problems,
+      isEmpty,
+      reason: 'an icon-only button needs tooltip: for its screen-reader label',
     );
   });
 

@@ -6,7 +6,8 @@ in `lib/widgets/ds/`. Import everything with `widgets/ds/ds.dart`.
 
 `test/design_tokens_test.dart` scans every file under `lib/` and fails when a
 rule below is broken: spacing, radii, icon sizes, type sizes, motion, palette
-colours, `AppIcons` glyphs, sheets, snackbars, dialog buttons, surface messages,
+colours, `AppIcons` glyphs, sheets, snackbars, dialog buttons, dialog field
+borders, button types, tooltips on icon and menu buttons, surface messages,
 spinners, and that every component here is exported and documented.
 `test/contrast_test.dart` checks colour contrast: 4.5:1 for every text colour
 (including the error red) on the app, dialog and sheet surfaces, and 3:1 for
@@ -22,7 +23,7 @@ Decisions behind these rules: `docs/plans/2026-10-14-design-system-and-menus.md`
 | Colour | `tyLogColorScheme(brightness)`, `warningColor(scheme)`, `kOnImage`, `kImageGradientScrim`, `kImageControlScrim`, `kSearchRevealFill` | Use `ColorScheme` roles. No `Colors.*` except `transparent`, `black`, `white` for compositing. Data palettes (graph edges, highlights) stay next to their data. |
 | Type | Material `textTheme` | No `fontSize:` literals. Body text `bodyLarge`, rows `bodyMedium`, secondary `bodySmall`, pills `labelMedium`, section headers `titleSmall`, sheet titles `titleLarge`. |
 | Spacing | `kSpace4`, `kSpace8`, `kSpace12`, `kSpace16`, `kSpace24`, `kEditorInset` (18) | A padding, gap or `spacing:` equal to a token value must use the token. Other values are allowed only for optical or structural offsets (an indent that lines up with an icon, canvas margins). |
-| Radius | `kRadiusSmall` (6), `kRadiusMedium` (12), `kRadiusLarge` (20), `kRadiusListTile` | Chips and cells small; rows, cards, buttons, inputs medium; dialogs and sheets large. |
+| Radius | `kRadiusSmall` (6), `kRadiusMedium` (12), `kRadiusLarge` (20), `kRadiusListTile`, `kFieldBorder` | Chips and cells small; rows, cards, buttons, inputs, menus medium; dialogs and sheets large. |
 | Icon size | `kIconInline` (16), `kIconDense` (18), `kIconSmall` (20), `kIcon` (24), `kIconLarge` (48) | Inline in chips and badges; dense rows; compact controls; standard tiles; the focal icon of an empty or error state. |
 | Target | `kMinTapTarget` (48) | Anything tappable hits at least 48dp, even if it draws smaller. |
 | Motion | `kMotionDock` (150ms), `kMotionStatus` (200ms), `kMotionGraphZoom` (260ms) | Animation only. Debounce, autosave and network timeouts are behaviour and are named where they are used. |
@@ -163,6 +164,34 @@ The one dialog with three actions is the article merge (`Keep existing` ·
 dialog. The guard allows it by name.
 
 "Later" and "Back to setup" are kept where the meaning is not cancel.
+
+### Text fields
+The theme draws fields borderless, because the editor and inline inputs are
+bare text. Every other field sets `border: kFieldBorder`: dialog and form
+fields, outlined, medium radius. Search is always `AppSearchField`. Never
+`OutlineInputBorder()`; its default radius is off the scale.
+
+### Buttons
+`FilledButton` for the one primary action, `OutlinedButton` for secondary
+actions next to it, `TextButton` for dismiss and low-weight actions. No
+`ElevatedButton`: the theme does not shape it. Every `IconButton` and
+`PopupMenuButton` sets `tooltip:`, which is also its screen-reader label,
+unless an enclosing `Tooltip` already labels it.
+
+### Menus
+Overflow and pick-one menus are `PopupMenuButton` (`AppIcons.overflow` for
+overflow). The theme gives menus and `MenuAnchor` the medium radius.
+
+### Chips
+| Chip | Use |
+|---|---|
+| `FilterChip` | Toggles a filter on and off (graph legend, orphans). |
+| `ChoiceChip` | Picks one of a small set. |
+| `InputChip` | A value the user added and can remove (tags, aliases). |
+| `ActionChip` | Runs a one-off action. |
+| `Chip` | A read-only label. |
+| `LibraryFilterChip` | The filter row of a Library tab. |
+| `PropertySelectChip` | A single-value property picked from a menu (article status). |
 
 ### `LoadingIndicator`
 The only spinner. `size: kIconSmall` and `strokeWidth: 2` in rows and buttons;

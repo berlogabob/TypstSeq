@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../app_icons.dart';
+import '../constants.dart';
 import '../../calendar_feeds.dart' show isValidFeedUrl;
 import '../date_format.dart' show shortStamp;
 import '../settings_sheet.dart';
@@ -45,12 +46,14 @@ class _CalendarsPageState extends State<CalendarsPage> {
           title: Text(feed['name']?.toString() ?? ''),
           subtitle: Text(_status(feed)),
           trailing: IconButton(
+            tooltip: 'Remove calendar',
             icon: const Icon(AppIcons.delete),
             onPressed: () => setState(() => feeds.removeAt(index)),
           ),
           onTap: () => _edit(index),
         ),
       PopupMenuButton<String>(
+        tooltip: 'Add calendar',
         onSelected: _add,
         itemBuilder: (_) => const [
           PopupMenuItem(value: 'google', child: Text('Google Calendar')),
@@ -149,11 +152,15 @@ class _CalendarEditorState extends State<_CalendarEditor> {
         children: [
           TextField(
             controller: name,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: const InputDecoration(
+              border: kFieldBorder,
+              labelText: 'Name',
+            ),
           ),
           TextField(
             controller: url,
             decoration: InputDecoration(
+              border: kFieldBorder,
               labelText: 'ICS URL',
               helperText: widget.preset == 'google'
                   ? 'Google Calendar > Settings > your calendar > Integrate calendar > Secret address in iCal format'
@@ -164,7 +171,10 @@ class _CalendarEditorState extends State<_CalendarEditor> {
           ),
           TextField(
             controller: hours,
-            decoration: const InputDecoration(labelText: 'Refresh hours'),
+            decoration: const InputDecoration(
+              border: kFieldBorder,
+              labelText: 'Refresh hours',
+            ),
             keyboardType: TextInputType.number,
           ),
         ],
@@ -236,17 +246,24 @@ class _IadeCalendarDialogState extends State<_IadeCalendarDialog> {
           if (classes) ...[
             TextField(
               controller: group,
-              decoration: const InputDecoration(labelText: 'Group'),
+              decoration: const InputDecoration(
+                border: kFieldBorder,
+                labelText: 'Group',
+              ),
             ),
             TextField(
               controller: programme,
               decoration: const InputDecoration(
+                border: kFieldBorder,
                 labelText: 'Programme (optional)',
               ),
             ),
             TextField(
               controller: degree,
-              decoration: const InputDecoration(labelText: 'Degree (optional)'),
+              decoration: const InputDecoration(
+                border: kFieldBorder,
+                labelText: 'Degree (optional)',
+              ),
             ),
           ],
           CheckboxListTile(

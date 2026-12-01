@@ -66,17 +66,17 @@ class _P2pScratchPageState extends State<P2pScratchPage> {
           maxLines: 4,
           decoration: const InputDecoration(labelText: 'Scratch text to share'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: busy ? null : () => run(() => widget.start(text.text)),
           child: const Text('Create ticket'),
         ),
         if (widget.startSnapshot != null)
-          ElevatedButton(
+          OutlinedButton(
             onPressed: busy ? null : () => run(widget.startSnapshot!),
             child: const Text('Create synthetic folder ticket'),
           ),
         if (widget.startDelta != null)
-          ElevatedButton(
+          OutlinedButton(
             onPressed: busy ? null : () => run(widget.startDelta!),
             child: const Text('Create changed scratch ticket'),
           ),
@@ -86,19 +86,19 @@ class _P2pScratchPageState extends State<P2pScratchPage> {
           maxLines: 3,
           decoration: const InputDecoration(labelText: 'Peer ticket'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: busy ? null : () => run(() => widget.receive(ticket.text)),
           child: const Text('Receive'),
         ),
         if (widget.receiveSnapshot != null)
-          ElevatedButton(
+          OutlinedButton(
             onPressed: busy
                 ? null
                 : () => run(() => widget.receiveSnapshot!(ticket.text)),
             child: const Text('Receive synthetic folder'),
           ),
         if (widget.receiveDelta != null)
-          ElevatedButton(
+          OutlinedButton(
             onPressed: busy
                 ? null
                 : () => run(() => widget.receiveDelta!(ticket.text)),

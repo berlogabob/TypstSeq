@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../nextcloud_sync.dart';
 import '../nextcloud_sync/login_flow.dart';
+import 'constants.dart';
 
 class NextcloudConnectDialog extends StatefulWidget {
   const NextcloudConnectDialog({
@@ -132,7 +133,7 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
     textInputAction: textInputAction,
     onChanged: (_) => setState(() {}),
     decoration: InputDecoration(
-      border: const OutlineInputBorder(),
+      border: kFieldBorder,
       labelText: label,
       hintText: hint,
       helperText: helper,
@@ -157,7 +158,7 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
             DropdownButtonFormField<String>(
               initialValue: kind,
               decoration: const InputDecoration(
-                border: OutlineInputBorder(),
+                border: kFieldBorder,
                 labelText: 'Backend',
               ),
               items: const [
