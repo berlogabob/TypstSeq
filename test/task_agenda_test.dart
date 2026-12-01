@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/models.dart';
+import 'package:tylog/widgets/ds/app_section.dart';
 import 'package:tylog/widgets/task_agenda.dart';
 import 'package:tylog/widgets/work_surface.dart';
 
@@ -284,6 +285,20 @@ void main() {
       final tasks = [
         task('hidden', project: 'Work'),
         task('journal', path: 'daily/2020/10/2020-10-03.typ'),
+        task(
+          'overdue-header',
+          due: DateTime.now().subtract(const Duration(days: 1))
+              .toIso8601String()
+              .split('T')
+              .first,
+        ),
+        task(
+          'upcoming-header',
+          due: DateTime.now().add(const Duration(days: 1))
+              .toIso8601String()
+              .split('T')
+              .first,
+        ),
       ];
       String? opened;
       String? status;
@@ -318,6 +333,30 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byType(AppSectionHeader), findsAtLeastNWidgets(3));
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Upcoming'),
+          matching: find.byType(AppSectionHeader),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Overdue · 1'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Overdue · 1'),
+          matching: find.byType(AppSectionHeader),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.text('Overdue · 1'),
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
       expect(find.text('Task hidden'), findsNothing);
       expect(find.text('Task journal'), findsNothing);
       expect(find.byKey(const Key('tasks-search')), findsOneWidget);
@@ -342,6 +381,13 @@ void main() {
       await tester.tap(find.text('Work · 1'));
       await tester.pumpAndSettle();
       expect(find.text('Task hidden'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Work · 1'),
+          matching: find.byType(InkWell),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Task hidden'));
       expect(opened, 'notes/a.typ');
       await tester.tap(find.byTooltip('Task status'));
