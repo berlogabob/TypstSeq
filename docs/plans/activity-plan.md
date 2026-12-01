@@ -1766,7 +1766,7 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [x] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2 (11:00: the implementation already came with W55.25; Ornith attempt 1 changed whitespace only and failed on one assertion that could never pass (`FilterCondition` has no `==`), attempt 2 looped on failed edits for 11 min and was stopped; Claude changed that assertion to compare JSON; core gate 64 pass)
 
 Lane A again, after lane C is merged (app):
-- [ ] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude)
+- [x] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.P3b (luna) three table fields get `kFieldBorder` (the two guard tests from the design merge) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.27a (luna) test first: typed `EntityTableSource`, part a: columns from `columnsForKind` + a read-only Part of column, list properties shown, values through the codec
 - [ ] W55.28a (terra) implement 27a in `lib/table/entity_table_source.dart`

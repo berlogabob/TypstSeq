@@ -567,7 +567,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 25: cached project-file entries re-derive titles and partOf relationships.
 /// 26: a `source::` value already written as `#tylog.ref-note(…)` links is not
 ///    also one page name (derive-only).
-const kVaultIndexVersion = 26;
+/// 27: the fallback property parser decodes string arrays for every key, not only part_of (derive-only).
+const kVaultIndexVersion = 27;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.
