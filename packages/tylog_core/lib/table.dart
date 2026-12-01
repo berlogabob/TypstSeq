@@ -3,3 +3,4 @@ export 'src/table/column_types.dart';
 export 'src/table/table_data.dart';
 export 'src/table/table_settings.dart';
 export 'src/table/table_query.dart';
+export 'src/table/kind_columns.dart';

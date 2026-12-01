@@ -1722,7 +1722,7 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [x] W55.20a (terra) implement 19a in `packages/tylog_core/lib/src/ontology.dart` (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W55.19b (luna) test first: core classes article/screenshot/note with their slots (spec 11b table), `user.json` merged last (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.20b (terra) implement 19b (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`)
+- [x] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.22 (ornith) `packages/tylog_core/lib/src/table/kind_columns.dart`
 - [ ] W55.23 (luna) test first: typed filters, nested and/or, multi-key sort, group-by (`packages/tylog_core/test/table/table_query_test.dart`)
 - [ ] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper
