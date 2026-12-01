@@ -1,7 +1,72 @@
 import 'package:test/test.dart';
 import 'package:tylog_core/tylog_core.dart';
 
+String _headerWith(String properties) =>
+    '#show: tylog.note.with(\n'
+    '  id: "a",\n'
+    '  title: "A",\n'
+    '  kind: "person",\n'
+    '  properties: $properties,\n'
+    ')\n\nBody\n';
+
 void main() {
+  group('T91 separator before an appended property', () {
+    final cases = <String, (String, String)>{
+      'one property with a trailing comma': (
+        '("status": "unread",)',
+        '("status": "unread", "email": "x",)',
+      ),
+      'one property without a trailing comma': (
+        '("status": "unread")',
+        '("status": "unread", "email": "x",)',
+      ),
+      'a list value before it': (
+        '("part_of": ("Blue Kiln Works",),)',
+        '("part_of": ("Blue Kiln Works",), "email": "x",)',
+      ),
+      'two properties, trailing comma': (
+        '("a": "1", "b": "2",)',
+        '("a": "1", "b": "2", "email": "x",)',
+      ),
+    };
+    cases.forEach((name, pair) {
+      test('$name: only the separator, then read back', () {
+        final updated = replaceNoteProperty(_headerWith(pair.$1), 'email', 'x');
+        // Everything outside the dictionary is byte for byte the same.
+        expect(updated, _headerWith(pair.$2));
+        final scanned = scanNote('notes/a.typ', updated).properties;
+        final before = scanNote('notes/a.typ', _headerWith(pair.$1)).properties;
+        expect(scanned['email'], 'x');
+        before.forEach((key, value) => expect(scanned[key], value));
+      });
+    });
+
+    test('a list value appended after a trailing comma reads back', () {
+      final updated = replaceNoteProperty(
+        _headerWith('("status": "unread",)'),
+        'aliases2',
+        ['a', 'b'],
+      );
+      expect(updated, contains('("status": "unread", "aliases2": ('));
+      expect(scanNote('notes/a.typ', updated).properties['aliases2'], [
+        'a',
+        'b',
+      ]);
+      expect(scanNote('notes/a.typ', updated).properties['status'], 'unread');
+    });
+
+    test('an empty dictionary and replacing an existing key are unchanged', () {
+      expect(
+        replaceNoteProperty(_headerWith('(:)'), 'email', 'x'),
+        _headerWith('("email": "x",)'),
+      );
+      expect(
+        replaceNoteProperty(_headerWith('("a": "1", "b": "2",)'), 'a', 'z'),
+        _headerWith('("a": "z", "b": "2",)'),
+      );
+    });
+  });
+
   group('replaceNoteProperty', () {
     test('overwrites an existing key without touching other fields', () {
       const source = '''

@@ -252,7 +252,11 @@ String _appendDictEntry(String dict, String key, String rawValue) {
     before--;
   }
   if (before < 0) return dict;
-  final separator = dict[before] == ',' || dict[before] == '(' ? '' : ', ';
+  final separator = dict[before] == '('
+      ? ''
+      : dict[before] == ','
+      ? ' '
+      : ', ';
   return dict.replaceRange(before + 1, close, '$separator$entry');
 }
 
