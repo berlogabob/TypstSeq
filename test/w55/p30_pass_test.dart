@@ -89,19 +89,25 @@ void main() {
       MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => showAppSheet<void>(
-                context,
-                isScrollControlled: true,
-                builder: (_) => AppSheet(
-                  title: 'Record',
-                  children: [
-                    for (var i = 0; i < 40; i++)
-                      SizedBox(height: 48, child: Text('Field $i')),
-                  ],
+            // As on the database screen: under a SafeArea the padding the
+            // context reports is already zero.
+            body: SafeArea(
+              child: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showAppSheet<void>(
+                    context,
+                    isScrollControlled: true,
+                    builder: (_) => AppSheet(
+                      title: 'Record',
+                      children: [
+                        for (var i = 0; i < 40; i++)
+                          SizedBox(height: 48, child: Text('Field $i')),
+                      ],
+                    ),
+                  ),
+                  child: const Text('open'),
                 ),
               ),
-              child: const Text('open'),
             ),
           ),
         ),

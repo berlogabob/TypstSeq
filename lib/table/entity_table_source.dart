@@ -116,7 +116,14 @@ class EntityTableSource implements TableSource {
     _rows = [
       for (var i = 0; i < matching.length; i++)
         [
-          matching[i].title,
+          // A note with no title is still a row the user must be able to
+          // tell apart: show its file name.
+          matching[i].title.trim().isEmpty
+              ? matching[i].path
+                    .split('/')
+                    .last
+                    .replaceFirst(RegExp(r'\.typ$'), '')
+              : matching[i].title,
           for (final column in _columns.skip(1).take(classColumns.length))
             cellText(_stored[i][column.name], column),
           matching[i].partOf.join(', '),

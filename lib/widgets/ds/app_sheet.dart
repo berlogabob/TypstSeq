@@ -35,7 +35,10 @@ Future<T?> showAppSheet<T>(
           ? BoxConstraints(
               maxHeight:
                   MediaQuery.sizeOf(context).height -
-                  MediaQuery.viewPaddingOf(context).top,
+                  // The view's own inset: under a SafeArea the padding the
+                  // context reports is already zero.
+                  View.of(context).viewPadding.top /
+                      View.of(context).devicePixelRatio,
             )
           : null),
   useSafeArea: bare,

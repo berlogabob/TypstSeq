@@ -74,6 +74,17 @@ void main() {
     source = makeSource();
   });
 
+  // W55.T98 (P30 pass): a note with an empty title showed a blank card.
+  test('a note without a title is listed by its file name', () async {
+    files['notes/no-title-here.typ'] = replaceNoteHeader(
+      '',
+      const NoteMetadataDraft(id: 'blank', title: '', kind: 'person'),
+    );
+    final data = await makeSource().load();
+    expect(data.rows.map((row) => row[0]), contains('no-title-here'));
+    expect(data.rows.map((row) => row[0]), isNot(contains('')));
+  });
+
   test('loads entity fields, scalar properties and tags', () async {
     final table = await source.load();
     expect(table.title, 'person');
@@ -451,10 +462,7 @@ void main() {
       ]) {
         row[table.columns.indexWhere((c) => c.name == name)] = value;
       }
-      expect(
-        await s.save(TableChanges(edited: {0: row})),
-        SaveResult.saved,
-      );
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
       final text = files['notes/a.typ']!;
       expect(text, contains('"price": 13'));
       expect(text, isNot(contains('"price": "13"')));
@@ -502,10 +510,7 @@ void main() {
       row[table.columns.indexWhere((c) => c.name == 'owner')] = 'Acme';
       row[table.columns.indexWhere((c) => c.name == 'members')] = 'Ana, Bo';
       row[table.columns.indexWhere((c) => c.name == 'email')] = '';
-      expect(
-        await s.save(TableChanges(edited: {0: row})),
-        SaveResult.saved,
-      );
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
       expect(files['notes/g.typ'], contains('"owner": "[[Acme]]"'));
       expect(
         files['notes/g.typ'],
@@ -536,54 +541,82 @@ void main() {
       },
     );
 
-    test('calls mutate once for each changed row and skips unchanged rows', () async {
-      final table = await source.load();
-      final ana = List<String>.of(table.rows[0]);
-      ana[table.columns.indexWhere((c) => c.name == 'email')] = 'a@x';
-      ana[table.columns.indexWhere((c) => c.name == 'role')] = 'new role';
-      ana[table.columns.indexWhere((c) => c.name == 'link')] = 'https://a';
-      final bruno = List<String>.of(table.rows[1]);
-      bruno[table.columns.indexWhere((c) => c.name == 'email')] = 'b@x';
-      calls = 0;
-      expect(await source.save(TableChanges(edited: {0: ana, 1: bruno})), SaveResult.saved);
-      expect(calls, 2);
-      calls = 0;
-      expect(await source.save(TableChanges(edited: {0: ana})), SaveResult.saved);
-      expect(calls, 0);
-    });
+    test(
+      'calls mutate once for each changed row and skips unchanged rows',
+      () async {
+        final table = await source.load();
+        final ana = List<String>.of(table.rows[0]);
+        ana[table.columns.indexWhere((c) => c.name == 'email')] = 'a@x';
+        ana[table.columns.indexWhere((c) => c.name == 'role')] = 'new role';
+        ana[table.columns.indexWhere((c) => c.name == 'link')] = 'https://a';
+        final bruno = List<String>.of(table.rows[1]);
+        bruno[table.columns.indexWhere((c) => c.name == 'email')] = 'b@x';
+        calls = 0;
+        expect(
+          await source.save(TableChanges(edited: {0: ana, 1: bruno})),
+          SaveResult.saved,
+        );
+        expect(calls, 2);
+        calls = 0;
+        expect(
+          await source.save(TableChanges(edited: {0: ana})),
+          SaveResult.saved,
+        );
+        expect(calls, 0);
+      },
+    );
 
-    test('does not conflict on an unchanged list when editing another field', () async {
-      files = {
-        'notes/a.typ': replaceNoteHeader(
-          '',
-          const NoteMetadataDraft(
-            id: 'a', title: 'A', kind: 'person',
-            properties: {'keywords': ['a', 'b'], 'email': 'old'},
+    test(
+      'does not conflict on an unchanged list when editing another field',
+      () async {
+        files = {
+          'notes/a.typ': replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(
+              id: 'a',
+              title: 'A',
+              kind: 'person',
+              properties: {
+                'keywords': ['a', 'b'],
+                'email': 'old',
+              },
+            ),
           ),
-        ),
-      };
-      final s = makeSource();
-      final table = await s.load();
-      final row = edit(table, 0, 'email', 'new');
-      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
-    });
+        };
+        final s = makeSource();
+        final table = await s.load();
+        final row = edit(table, 0, 'email', 'new');
+        expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
+      },
+    );
 
     test('detects a conflict on an edited list property', () async {
       files = {
         'notes/a.typ': replaceNoteHeader(
           '',
           const NoteMetadataDraft(
-            id: 'a', title: 'A', kind: 'person',
-            properties: {'keywords': ['a', 'b']},
+            id: 'a',
+            title: 'A',
+            kind: 'person',
+            properties: {
+              'keywords': ['a', 'b'],
+            },
           ),
         ),
       };
       final s = makeSource();
       final table = await s.load();
       final row = edit(table, 0, 'keywords', 'a, b, c');
-      files['notes/a.typ'] = replaceNoteProperty(files['notes/a.typ']!, 'keywords', ['external']);
+      files['notes/a.typ'] = replaceNoteProperty(
+        files['notes/a.typ']!,
+        'keywords',
+        ['external'],
+      );
       final changed = files['notes/a.typ'];
-      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.changedOnDisk);
+      expect(
+        await s.save(TableChanges(edited: {0: row})),
+        SaveResult.changedOnDisk,
+      );
       expect(files['notes/a.typ'], changed);
     });
 
@@ -603,17 +636,11 @@ void main() {
       final table = await s.load();
       final before = files['articles/a.typ'];
       final row = edit(table, 0, 'url', 'https://new.org');
-      expect(
-        await s.save(TableChanges(edited: {0: row})),
-        SaveResult.saved,
-      );
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
       expect(calls, 0);
       expect(files['articles/a.typ'], before);
       row[table.columns.indexWhere((c) => c.name == 'status')] = 'read';
-      expect(
-        await s.save(TableChanges(edited: {0: row})),
-        SaveResult.saved,
-      );
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
       expect(calls, 1);
       expect(files['articles/a.typ'], contains('"status": "read"'));
       expect(files['articles/a.typ'], contains('"url": "https://a.org"'));
@@ -630,30 +657,48 @@ void main() {
       expect(table.lockedRows, {0: 'ext'});
     });
 
-    test('locks external, installed pack, and openlabtwin rows before saving', () async {
-      files = {
-        'ext/x.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'x', title: 'A', kind: 'person')),
-        'notes/p.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'p', title: 'B', kind: 'person')),
-        'notes/o.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'o', title: 'C', kind: 'person', properties: {'source': 'openlabtwin'})),
-        'notes/u.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'u', title: 'D', kind: 'person')),
-      };
-      final s = makeSource(packPaths: {'notes/p.typ'});
-      final table = await s.load();
-      expect(table.lockedRows, {0: 'ext', 1: 'pack', 2: 'openlabtwin'});
-      expect(table.isLocked(0), isTrue);
-      expect(table.isLocked(3), isFalse);
-      final lockedEdit = edit(table, 0, 'email', 'blocked@x');
-      final unlockedEdit = edit(table, 3, 'email', 'also-blocked@x');
-      final before = Map<String, String>.of(files);
-      expect(
-        await s.save(
-          TableChanges(edited: {0: lockedEdit, 3: unlockedEdit}),
-        ),
-        SaveResult.readOnly,
-      );
-      expect(calls, 0);
-      expect(files, before);
-    });
+    test(
+      'locks external, installed pack, and openlabtwin rows before saving',
+      () async {
+        files = {
+          'ext/x.typ': replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'x', title: 'A', kind: 'person'),
+          ),
+          'notes/p.typ': replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'p', title: 'B', kind: 'person'),
+          ),
+          'notes/o.typ': replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(
+              id: 'o',
+              title: 'C',
+              kind: 'person',
+              properties: {'source': 'openlabtwin'},
+            ),
+          ),
+          'notes/u.typ': replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'u', title: 'D', kind: 'person'),
+          ),
+        };
+        final s = makeSource(packPaths: {'notes/p.typ'});
+        final table = await s.load();
+        expect(table.lockedRows, {0: 'ext', 1: 'pack', 2: 'openlabtwin'});
+        expect(table.isLocked(0), isTrue);
+        expect(table.isLocked(3), isFalse);
+        final lockedEdit = edit(table, 0, 'email', 'blocked@x');
+        final unlockedEdit = edit(table, 3, 'email', 'also-blocked@x');
+        final before = Map<String, String>.of(files);
+        expect(
+          await s.save(TableChanges(edited: {0: lockedEdit, 3: unlockedEdit})),
+          SaveResult.readOnly,
+        );
+        expect(calls, 0);
+        expect(files, before);
+      },
+    );
 
     test('installedPackPaths reads installed module files', () async {
       final root = await Directory.systemTemp.createTemp('pack_paths_');
@@ -673,13 +718,17 @@ void main() {
       });
     });
 
-    test('installedPackPaths tolerates missing folder and corrupt records', () async {
-      final root = await Directory.systemTemp.createTemp('pack_paths_empty_');
-      addTearDown(() => deleteTempDir(root));
-      expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
-      final modules = Directory('${root.path}/_system/modules')..createSync(recursive: true);
-      File('${modules.path}/broken.json').writeAsStringSync('{broken');
-      expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
-    });
+    test(
+      'installedPackPaths tolerates missing folder and corrupt records',
+      () async {
+        final root = await Directory.systemTemp.createTemp('pack_paths_empty_');
+        addTearDown(() => deleteTempDir(root));
+        expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
+        final modules = Directory('${root.path}/_system/modules')
+          ..createSync(recursive: true);
+        File('${modules.path}/broken.json').writeAsStringSync('{broken');
+        expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
+      },
+    );
   });
 }
