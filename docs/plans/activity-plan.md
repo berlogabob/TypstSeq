@@ -1617,7 +1617,7 @@ User 2026-12-01: "wait for new model [for audio]. lets test translation comparis
 
 ## Next session (handoff 2026-12-01 09:20; details: docs/plans/2026-12-01-session-handoff.md)
 State: 0.28.1+186 published (A24 runs it, P30 .profiletest on 0.28.0); 9 local commits on w48-journal-fixes NOT pushed (W53.3 CI fix, W54 bench, plan/doc updates). User has not decided the items below.
-- [ ] N1 (user decision) push w48-journal-fixes: brings W53.3 (tool/prefetch_pdfium.sh, curl retries for the PDFium download in release.yml android/windows) to CI before the next release; no app change
+- [x] N1 (user decision) push w48-journal-fixes: brings W53.3 (tool/prefetch_pdfium.sh, curl retries for the PDFium download in release.yml android/windows) to CI before the next release; no app change (pushed 2026-12-01 09:2x at the user's word, a3788137; CI run 46616099349 started; verify it green next session)
 - [ ] U3 gemma-4-26B-A4B for `phrases`: re-run lang_bench with a pt-PT word list in the prompt (telemóvel, pequeno-almoço, casa de banho, estar a + infinitive, tu); it scored 0.85/0.83/1 Brazilian at 0.15 s/line vs champion Muse-Glimmer 0.86/0.82/0 at 7.81 s/line (~30 min)
 - [ ] U4 Hy-MT3 with its model-card terminology prompt (glossary pairs) to stop Brazilian drift; 30B-A3B already best on pt->ru 0.88 (~20 min)
 - [ ] U5 untested Unsloth GGUFs: Inkling-2-Small, MiniMax-M3.1-Flash, Nemotron-3.5-Bolt-E4B; check sizes vs the Studio GPU first, then tool/championship/run.sh
