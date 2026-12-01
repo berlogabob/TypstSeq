@@ -1769,7 +1769,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [ ] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`)
 - [ ] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill`
 - [x] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.M15 (terra) implement the extended "New" button on Library
+- [x] W55.M15 (terra) implement the extended "New" button on Library (Library gets FloatingActionButton.extended 'New' (key library-new) calling _newPage; Notes, Articles, Tasks lists get bottom padding; Audio shelf wrapped in a bottom Padding (AudioShelf file not touched). No test corrections. Gate 530 pass. 14:32)
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
 - [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.

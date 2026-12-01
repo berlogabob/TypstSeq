@@ -467,6 +467,9 @@ class _PrimaryTasksViewState extends State<_PrimaryTasksView> {
                   ),
                 ),
             ],
+            const SliverToBoxAdapter(
+              child: SizedBox(height: kMinTapTarget + kSpace16),
+            ),
           ],
         ),
       ),
@@ -650,8 +653,14 @@ class LibraryView extends StatelessWidget {
                     onOpenDay: onOpenDay,
                   ),
                   if (audioShelf != null)
-                    audioShelf!(
-                      pagedNotes ?? index?.notes ?? const <NoteRef>[],
+                    Padding(
+                      // shortcut: a fixed gap above New, not an in-list padding.
+                      padding: const EdgeInsets.only(
+                        bottom: kMinTapTarget + kSpace16,
+                      ),
+                      child: audioShelf!(
+                        pagedNotes ?? index?.notes ?? const <NoteRef>[],
+                      ),
                     ),
                   if (boardStorage != null)
                     BoardsTab(
@@ -862,6 +871,9 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                 )
               : _tree && _collection == null
               ? ListView(
+                  padding: const EdgeInsets.only(
+                    bottom: kMinTapTarget + kSpace16,
+                  ),
                   children: [
                     EntityTree(
                       nodes: buildEntityTree(
@@ -874,6 +886,9 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                   ],
                 )
               : ListView.separated(
+                  padding: const EdgeInsets.only(
+                    bottom: kMinTapTarget + kSpace16,
+                  ),
                   itemCount: notes.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
@@ -1299,7 +1314,9 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                     ];
                     if (filtered.isEmpty) return _emptyState(all);
                     return ListView.builder(
-                      padding: const EdgeInsets.all(kSpace4),
+                      padding: const EdgeInsets.all(
+                        kSpace4,
+                      ).copyWith(bottom: kMinTapTarget + kSpace16),
                       itemCount: rows.length,
                       itemBuilder: (context, i) => switch (rows[i]) {
                         final String header => AppSectionHeader(title: header),
@@ -1329,6 +1346,9 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                   },
                 )
               : ListView(
+                  padding: const EdgeInsets.only(
+                    bottom: kMinTapTarget + kSpace16,
+                  ),
                   children: [
                     if (!screenshots)
                       ListTile(

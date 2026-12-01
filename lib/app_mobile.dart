@@ -4079,6 +4079,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   label: const Text('Add to note'),
                 ),
               )
+            : primaryDestination == 2 && mode == 'library' && !keyboardUp
+            ? FloatingActionButton.extended(
+                key: const ValueKey('library-new'),
+                onPressed: () => unawaited(_newPage()),
+                icon: const Icon(Icons.add),
+                label: const Text('New'),
+              )
             : null,
         bottomNavigationBar: wideNavigation
             ? null
