@@ -12,3 +12,6 @@ Pitfalls seen in this wave (apply to every task):
 - An empty editable field shows its "+ add" placeholder whether or not a change callback is set; only `readOnly` hides it.
 - When a widget wraps its content in the screen's one scrollable, a test must pass it a non-scrolling body (a `Column` of rows), never a `ListView`.
 - The Journal feed (`lib/widgets/journal_feed.dart`) has its own collapsed "Agenda · n" tile on each day card. The Today dock replaces only the Today page's agenda and the panel under a daily note; leave the Journal feed and `test/journal_feed_test.dart` alone unless the task names them.
+- The dock shows the labels Agenda, Reading, Incoming, Refs on the page. A test that looks for one of those words inside a sheet must search within the sheet (`find.descendant(of: find.byType(BottomSheet), ...)`), or it finds two widgets.
+- Do not `pumpAndSettle()` while a progress spinner is on screen (it never settles): use `pump()` and `pump(const Duration(milliseconds: 400))`.
+- Never move the editor to a different place in the widget tree when something around it appears or disappears: it is rebuilt and loses keyboard focus.

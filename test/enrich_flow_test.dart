@@ -168,10 +168,16 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 /// The Incoming sheet is one lazy list: build the row before asking for it.
+/// The dock label also reads "Incoming"; the Incoming sheet's title is the one in a bottom sheet.
+Finder _reviewTitle() => find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.text('Incoming'),
+);
+
 Future<void> _reveal(WidgetTester tester, Finder finder) async {
   // Expand to full height first: dragging the list would otherwise move the
   // sheet before it scrolls.
-  final title = find.text('Incoming');
+  final title = _reviewTitle();
   if (title.hitTestable().evaluate().isNotEmpty) {
     await tester.drag(title, const Offset(0, -800));
     await tester.pump();
@@ -210,7 +216,9 @@ Future<void> _openIncoming(WidgetTester tester) async {
         ? review
         : find.byKey(const ValueKey('incoming-open')),
   );
-  await tester.pumpAndSettle();
+  // The review may show a progress spinner, which never settles.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
   await _pump(tester);
 }
 
@@ -268,7 +276,7 @@ void main() {
     final body = find.byKey(const ValueKey('enrich-sheet-scroll'));
     final before = tester.getTopLeft(body).dy;
     expect(before, closeTo(800 * .25, 1));
-    await tester.drag(find.text('Incoming'), const Offset(0, -600));
+    await tester.drag(_reviewTitle(), const Offset(0, -600));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     // Full height, below the status bar (useSafeArea).
@@ -982,14 +990,15 @@ void main() {
     Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
     await _pump(tester);
     expect(find.byKey(const ValueKey('review-lines')), findsNothing);
-    await _openIncoming(tester);
+    // The skipped line was the last count, so the dock is gone with it.
+    expect(find.byKey(const ValueKey('today-dock-incoming')), findsNothing);
     expect(find.byKey(const ValueKey('enrich-row-7-Катя')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   }, variant: desktop);
 
   testWidgets('day chip opens Incoming filtered to that day', (tester) async {
     await _mount(tester);
-    expect(find.text('Incoming'), findsOneWidget);
+    expect(_reviewTitle(), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(EnrichReview),

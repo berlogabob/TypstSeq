@@ -157,6 +157,8 @@ import 'widgets/sync_status.dart';
 import 'widgets/idea_hub.dart';
 import 'widgets/vaults_sheet.dart';
 import 'widgets/work_surface.dart';
+import 'widgets/today_dock.dart';
+import 'widgets/today_sheet.dart';
 import 'widgets/task_clock.dart';
 import 'widgets/task_fields.dart' show setOneTaskField;
 import 'widgets/virtual_plain_editor.dart';
@@ -720,7 +722,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _taskClockBounds = GlobalKey();
   final _captureFocus = FocusNode();
   final _todayStorage = PageStorageBucket();
-  bool _dailyMoreExpanded = false;
   String? _timestampCapturePath;
   (Vault?, String?)? _editorNote;
   bool _plainLongEditor = false;
@@ -3125,7 +3126,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // references and mentions step aside. Placeholders keep every child's slot,
     // so the editor is not rebuilt (and the keyboard not dropped) on the switch.
     final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final dailyMore = <Widget>[];
+    Widget? dailyReferences;
+    Widget? incomingView;
+    Widget? referencesView;
+    var incomingTotal = 0;
+    var referenceTotal = 0;
     Widget documentContent = content;
     final citeKey = currentNote?.kind == 'paper'
         ? currentNote?.properties['citekey']
@@ -3161,8 +3166,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               citedIn: citedIn,
               citeKey: citeKey is String ? citeKey : null,
             );
+      final plainContent = documentContent;
       if (currentDaily != null && references != null) {
-        dailyMore.add(references);
+        dailyReferences = references;
       }
       documentContent = Column(
         children: [
@@ -3298,6 +3304,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ],
       );
+      // A daily has no header: keep the editor's slot so it is not rebuilt
+      // when its references appear.
+      if (currentDaily != null && !isEntity) documentContent = plainContent;
     }
     if (workspace.extensionName case final name?) {
       documentContent = Column(
@@ -3430,126 +3439,146 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           botMountIds,
         ).where((note) => !_botDecidedItems.contains(note.id)),
       );
-      final incomingCount = incomingOnDay(index, day).length + external.length;
-      final referenceCount = dailyMore.isEmpty ? 0 : backlinks.length;
+      incomingTotal =
+          incomingOnDay(index, day).length +
+          external.length +
+          reviewCount +
+          formatFixes.length;
       final loans = index == null ? <TaskRef>[] : openLoanTasks(index!);
-      if (loans.isNotEmpty) {
-        dailyMore.insert(
-          0,
-          ListTile(
-            key: const ValueKey('loans-out-now'),
-            title: const Text('Out now'),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${loans.length}'),
-                const Icon(Icons.chevron_right),
-              ],
+      referenceTotal =
+          (dailyReferences == null ? 0 : backlinks.length) +
+          (loans.isEmpty ? 0 : 1);
+      if (incomingTotal > 0) {
+        incomingView = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (formatFixes.isNotEmpty)
+              Builder(
+                builder: (context) => ListTile(
+                  key: const ValueKey('format-fixes'),
+                  dense: true,
+                  minTileHeight: 48,
+                  title: Text(
+                    '${formatFixes.length} formatting ${formatFixes.length == 1 ? 'fix' : 'fixes'}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _fixDayFormat(current!, formatFixes);
+                  },
+                ),
+              ),
+            if (reviewCount > 0)
+              Builder(
+                builder: (context) => ListTile(
+                  key: const ValueKey('review-lines'),
+                  dense: true,
+                  minTileHeight: 48,
+                  title: Text(
+                    '$reviewCount ${reviewCount == 1 ? 'line' : 'lines'} to review',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _showEnrichIncoming(
+                      day: current?.startsWith('daily/') == true
+                          ? null
+                          : current,
+                    );
+                  },
+                ),
+              ),
+            ScreenshotStrip(
+              index: index,
+              day: day,
+              onOpenPath: _openPath,
+              imageResolver: _readAsset,
+              incoming: true,
+              external: external,
+              onDecide: (note, action) =>
+                  unawaited(_decideIncoming(note, action)),
             ),
-            onTap: () => showLoanSheet(
-              context,
-              title: 'Out now',
-              loans: loans,
-              titleOf: loanTitle,
-              onOpen: openLoan,
+            Builder(
+              builder: (context) => ListTile(
+                key: const ValueKey('incoming-open'),
+                title: const Text('Incoming suggestions'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _showEnrichIncoming();
+                },
+              ),
             ),
-          ),
+          ],
         );
       }
-      dailyMore.insert(
-        0,
-        ListTile(
-          key: const ValueKey('incoming-open'),
-          title: const Text('Incoming suggestions'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showEnrichIncoming(),
-        ),
-      );
-      dailyMore.insert(
-        0,
-        ScreenshotStrip(
-          index: index,
-          day: day,
-          onOpenPath: _openPath,
-          imageResolver: _readAsset,
-          incoming: true,
-          external: external,
-          onDecide: (note, action) => unawaited(_decideIncoming(note, action)),
-        ),
-      );
-      final dailyEditor = documentContent;
-      documentContent = LayoutBuilder(
-        builder: (context, constraints) => Column(
+      if (referenceTotal > 0) {
+        referencesView = Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(child: dailyEditor),
-            if (keyboardUp)
-              const SizedBox.shrink()
-            else
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight * 0.5,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
+            if (loans.isNotEmpty)
+              Builder(
+                builder: (context) => ListTile(
+                  key: const ValueKey('loans-out-now'),
+                  title: const Text('Out now'),
+                  trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (formatFixes.isNotEmpty)
-                        ListTile(
-                          key: const ValueKey('format-fixes'),
-                          dense: true,
-                          minTileHeight: 48,
-                          title: Text(
-                            '${formatFixes.length} formatting ${formatFixes.length == 1 ? 'fix' : 'fixes'}',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _fixDayFormat(current!, formatFixes),
-                        ),
-                      if (reviewCount > 0)
-                        ListTile(
-                          key: const ValueKey('review-lines'),
-                          dense: true,
-                          minTileHeight: 48,
-                          title: Text(
-                            '$reviewCount ${reviewCount == 1 ? 'line' : 'lines'} to review',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _showEnrichIncoming(
-                            day: current?.startsWith('daily/') == true
-                                ? null
-                                : current,
-                          ),
-                        ),
-                      ExpansionTile(
-                        key: const ValueKey('daily-more'),
-                        initiallyExpanded: _dailyMoreExpanded,
-                        onExpansionChanged: (value) =>
-                            _dailyMoreExpanded = value,
-                        title: Text(
-                          [
-                            'More',
-                            if (incomingCount > 0) '$incomingCount incoming',
-                            if (referenceCount > 0)
-                              '$referenceCount reference${referenceCount == 1 ? '' : 's'}',
-                          ].join(' · '),
-                          style: Theme.of(context).textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        children: dailyMore,
-                      ),
+                      Text('${loans.length}'),
+                      const Icon(Icons.chevron_right),
                     ],
                   ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    showLoanSheet(
+                      this.context,
+                      title: 'Out now',
+                      loans: loans,
+                      titleOf: loanTitle,
+                      onOpen: openLoan,
+                    );
+                  },
+                ),
+              ),
+            ?dailyReferences,
+          ],
+        );
+      }
+      if (!isTodayDocument) {
+        final dailyEditor = documentContent;
+        documentContent = Column(
+          children: [
+            Expanded(child: dailyEditor),
+            if (!keyboardUp)
+              TodayDock(
+                counts: {
+                  TodaySection.incoming: incomingTotal,
+                  TodaySection.refs: referenceTotal,
+                },
+                onOpen: (section) => showTodaySheet(
+                  context,
+                  initial: section,
+                  sections: {
+                    if (incomingTotal > 0)
+                      TodaySection.incoming: (_) => incomingView!,
+                    if (referenceTotal > 0)
+                      TodaySection.refs: (_) => referencesView!,
+                  },
                 ),
               ),
           ],
-        ),
-      );
+        );
+      }
     }
     final bodyContent = isTodayDocument
         ? PageStorage(
             bucket: _todayStorage,
             child: TodayPage(
               typing: keyboardUp,
+              incomingView: incomingView,
+              incomingCount: incomingTotal,
+              referencesView: referencesView,
+              referenceCount: referenceTotal,
               indexing: workspace.awaitingIndex,
               shownDay: currentDaily,
               onOpenDay: (day) => _stepDay(0, target: day),
