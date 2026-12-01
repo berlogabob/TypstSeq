@@ -34,7 +34,7 @@ Foundations page and every spec. It never saves or publishes, and re-activates t
 ```json
 {
   "name": "People cards · Light",   // frame name, unique
-  "page": "Databases",              // Databases | Notes | Sheets & Dialogs | Components | Foundations
+  "page": "Databases",              // Databases | Main pages | Notes | Sheets & Dialogs | Components | Foundations | Alternatives
   "mode": "light",                  // optional: light | dark, selects the TyLog variable mode
   "size": "phone",                  // optional: phone (360x800, default) | desktop (1280x800)
   "source": "lib/...dart",          // optional: what it recreates
@@ -115,7 +115,7 @@ Each is used in three or more frames (light and dark count separately).
 
 ## Components
 
-Pages: Databases, Notes, Sheets & Dialogs, Components, Foundations. There is no component-instance library: the
+Pages: Databases, Main pages, Notes, Sheets & Dialogs, Components, Foundations. There is no component-instance library: the
 Components page is drawn by `specs/components_core_*.json` from the same nodes. Dimensions follow
 `lib/widgets/ds/*.dart` and `docs/design-system.md`: AppTile (24 icon, 56 min, pad s8), AppSection (labelMedium,
 onSurfaceVariant), AppSheet (large top radius, handle, titleLarge), AppEmptyState (48 icon), AppSearchField

@@ -1,0 +1,126 @@
+{
+ "name": "Note page \u00b7 Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "design/figcraft frame main_note_page",
+ "slot": 13,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Reading list",
+   "dot": true,
+   "actions": [
+    "visibility",
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s8",
+    "editorInset",
+    "s24",
+    "editorInset"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Reading list",
+     "style": "headlineSmall",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Three papers to read before the indexing review. Notes on each are below.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Papers",
+     "style": "titleMedium",
+     "color": "onSurface"
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": true
+      },
+      {
+       "t": "text",
+       "v": "Sparse retrieval revisited",
+       "style": "bodyLarge",
+       "color": "onSurfaceVariant",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Links as first-class data",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Plain text at scale",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Questions for the review: how large can a vault grow before a full rebuild hurts, and which links should be derived instead of written?",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Next",
+     "style": "titleMedium",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Book the review room and send the agenda to Teo and Mara.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    }
+   ]
+  }
+ ]
+}

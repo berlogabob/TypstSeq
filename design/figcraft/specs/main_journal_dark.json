@@ -1,0 +1,272 @@
+{
+ "name": "Journal \u00b7 Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "design/figcraft frame main_journal",
+ "slot": 3,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Journal",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "c": [
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s12",
+        "editorInset",
+        "s12",
+        "editorInset"
+       ],
+       "gap": "s8",
+       "c": [
+        {
+         "t": "row",
+         "cross": "center",
+         "gap": "s8",
+         "c": [
+          {
+           "t": "text",
+           "v": "Mon, 30 Nov",
+           "style": "titleSmall",
+           "color": "onSurface",
+           "w": "fill"
+          },
+          {
+           "t": "icon",
+           "v": "chevron_right",
+           "size": "small",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "2 tasks \u00b7 1 event",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        },
+        {
+         "t": "text",
+         "v": "Spent the morning on the vault rebuild. The incremental pass is fast enough now.",
+         "style": "bodyLarge",
+         "color": "onSurface"
+        },
+        {
+         "t": "row",
+         "gap": "s12",
+         "cross": "center",
+         "minH": 32,
+         "c": [
+          {
+           "t": "checkbox",
+           "on": true
+          },
+          {
+           "t": "text",
+           "v": "Check rebuild time",
+           "style": "bodyLarge",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "row",
+         "gap": "s12",
+         "cross": "center",
+         "minH": 32,
+         "c": [
+          {
+           "t": "checkbox",
+           "on": false
+          },
+          {
+           "t": "text",
+           "v": "Write up the numbers",
+           "style": "bodyLarge",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s12",
+        "editorInset",
+        "s12",
+        "editorInset"
+       ],
+       "gap": "s8",
+       "c": [
+        {
+         "t": "row",
+         "cross": "center",
+         "gap": "s8",
+         "c": [
+          {
+           "t": "text",
+           "v": "Sun, 29 Nov",
+           "style": "titleSmall",
+           "color": "onSurface",
+           "w": "fill"
+          },
+          {
+           "t": "icon",
+           "v": "chevron_right",
+           "size": "small",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "No agenda",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        },
+        {
+         "t": "text",
+         "v": "Read two papers on indexing. Notes are linked from the reading list.",
+         "style": "bodyLarge",
+         "color": "onSurface"
+        },
+        {
+         "t": "gridtable",
+         "lines": "auto",
+         "cols": [
+          {
+           "title": "Paper",
+           "w": 100
+          },
+          {
+           "title": "Status",
+           "w": 90
+          },
+          {
+           "title": "Next step",
+           "w": "fill"
+          }
+         ],
+         "rows": [
+          [
+           "Sparse retrieval",
+           [
+            {
+             "t": "pill",
+             "v": "Read",
+             "tone": "primary"
+            }
+           ],
+           "Write summary"
+          ],
+          [
+           "Plain text at scale",
+           [
+            {
+             "t": "pill",
+             "v": "Reading",
+             "tone": "tertiary"
+            }
+           ],
+           "Finish chapter 3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s12",
+        "editorInset",
+        "s12",
+        "editorInset"
+       ],
+       "gap": "s8",
+       "c": [
+        {
+         "t": "row",
+         "cross": "center",
+         "gap": "s8",
+         "c": [
+          {
+           "t": "text",
+           "v": "Sat, 28 Nov",
+           "style": "titleSmall",
+           "color": "onSurface",
+           "w": "fill"
+          },
+          {
+           "t": "icon",
+           "v": "chevron_right",
+           "size": "small",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "1 event",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        },
+        {
+         "t": "text",
+         "v": "Walk by the harbour. Thought about how to name the new kinds.",
+         "style": "bodyLarge",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Harbor Press replied about the draft.",
+         "style": "bodyLarge",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Journal"
+  }
+ ]
+}

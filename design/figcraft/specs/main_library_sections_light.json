@@ -1,0 +1,420 @@
+{
+ "name": "Library sections \u00b7 Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "design/figcraft frame main_library_sections",
+ "slot": 4,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Library",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Section tabs",
+   "clip": true,
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "Tab/Notes",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Notes",
+       "style": "titleSmall",
+       "color": "primary",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "primary",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Articles",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Articles",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Screenshots",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Screenshots",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Tasks",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Tasks",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Calendar",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Calendar",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Audio",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Audio",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Tab/Boards",
+     "h": "tap",
+     "main": "center",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Boards",
+       "style": "titleSmall",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "box",
+       "bg": "none",
+       "w": "fill",
+       "h": 3,
+       "name": "Indicator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Chips and view",
+   "cross": "center",
+   "c": [
+    {
+     "t": "row",
+     "w": "fill",
+     "clip": true,
+     "gap": "s8",
+     "pad": [
+      0,
+      "s16"
+     ],
+     "c": [
+      {
+       "t": "chip",
+       "v": "Favorites",
+       "sel": false,
+       "icon": "star_border"
+      },
+      {
+       "t": "chip",
+       "v": "Recent",
+       "sel": false,
+       "icon": "history"
+      },
+      {
+       "t": "chip",
+       "v": "person",
+       "sel": true,
+       "icon": "person",
+       "count": 89
+      },
+      {
+       "t": "chip",
+       "v": "organization",
+       "sel": false,
+       "icon": "business",
+       "count": 32
+      },
+      {
+       "t": "chip",
+       "v": "place",
+       "sel": false,
+       "icon": "place",
+       "count": 20
+      },
+      {
+       "t": "chip",
+       "v": "paper",
+       "sel": false,
+       "icon": "article",
+       "count": 105
+      }
+     ]
+    },
+    {
+     "t": "iconbtn",
+     "v": "account_tree"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "c": [
+    {
+     "t": "tile",
+     "lead": "person",
+     "title": "Mara Voss",
+     "sub": "person \u00b7 edited today",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "article",
+     "title": "Sparse retrieval revisited",
+     "sub": "paper \u00b7 edited yesterday",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "business",
+     "title": "Northwind Labs",
+     "sub": "organization \u00b7 edited 3 days ago",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "place",
+     "title": "Cold room 2",
+     "sub": "place \u00b7 edited last week",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "description",
+     "title": "Reading list",
+     "sub": "note \u00b7 edited last week",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "person",
+     "title": "Teo Brandt",
+     "sub": "person \u00b7 edited 2 weeks ago",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "article",
+     "title": "Plain text at scale",
+     "sub": "paper \u00b7 edited 2 weeks ago",
+     "trail": [
+      "chevron_right"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}

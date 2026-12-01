@@ -1,0 +1,506 @@
+{
+ "name": "Library databases \u00b7 Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "design/figcraft frame main_library_databases",
+ "slot": 6,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Library",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Chips",
+   "gap": "s8",
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "chip",
+     "v": "Favorites",
+     "sel": false,
+     "icon": "star_border"
+    },
+    {
+     "t": "chip",
+     "v": "Recent",
+     "sel": false,
+     "icon": "history"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "c": [
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "row",
+       "pad": [
+        "s16",
+        "s16",
+        "s4",
+        "s16"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Knowledge",
+         "style": "labelMedium",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "people",
+       "title": "People",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "89",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "business",
+       "title": "Organizations",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "32",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "place",
+       "title": "Places",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "20",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "folder_special",
+       "title": "Projects",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "5",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "row",
+       "pad": [
+        "s16",
+        "s16",
+        "s4",
+        "s16"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Reading",
+         "style": "labelMedium",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "article",
+       "title": "Articles",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "4,992",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "school",
+       "title": "Papers",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "105",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "row",
+       "pad": [
+        "s16",
+        "s16",
+        "s4",
+        "s16"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Media",
+         "style": "labelMedium",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "image",
+       "title": "Screenshots",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "2,702",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "mic",
+       "title": "Audio",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "37",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "c": [
+      {
+       "t": "row",
+       "pad": [
+        "s16",
+        "s16",
+        "s4",
+        "s16"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Work",
+         "style": "labelMedium",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "description",
+       "title": "Notes",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "2,197",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "task_alt",
+       "title": "Tasks",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "41",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "calendar_month",
+       "title": "Calendar",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "18",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "tile",
+       "lead": "dashboard",
+       "title": "Boards",
+       "sub": null,
+       "trail": [
+        {
+         "t": "text",
+         "v": "6",
+         "style": "bodyMedium",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "icon",
+         "v": "chevron_right",
+         "color": "onSurfaceVariant"
+        }
+       ],
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "radius": 0
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}
