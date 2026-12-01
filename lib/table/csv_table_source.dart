@@ -3,6 +3,13 @@ import 'dart:convert';
 import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
+/// `utf8.decode` drops a leading BOM; keep it so the file round-trips.
+String _decode(List<int> bytes) {
+  final text = utf8.decode(bytes);
+  final bom = bytes.length > 2 && bytes[0] == 0xEF && bytes[1] == 0xBB;
+  return bom && bytes[2] == 0xBF ? '\uFEFF$text' : text;
+}
+
 class CsvTableSource implements TableSource {
   CsvTableSource({required this.storage, required this.path});
 
@@ -22,7 +29,7 @@ class CsvTableSource implements TableSource {
     String? notice;
     String text;
     try {
-      text = utf8.decode(bytes);
+      text = _decode(bytes);
     } on FormatException {
       text = latin1.decode(bytes);
       notice = 'Not UTF-8: opened read-only';
@@ -82,17 +89,23 @@ class CsvTableSource implements TableSource {
     if (document == null || loadedText == null) return SaveResult.failed;
     String diskText;
     try {
-      diskText = utf8.decode(await storage.readBytes(path));
+      diskText = _decode(await storage.readBytes(path));
     } on FormatException {
       return SaveResult.changedOnDisk;
     }
     if (diskText != loadedText) return SaveResult.changedOnDisk;
     final text = changes.allRows != null
-        ? CsvDocument.encode(
-            changes.header ?? document.header,
-            changes.allRows!,
-            document.dialect,
-          )
+        ? (changes.header == null
+                  ? null
+                  : document.columnChangeText(
+                      changes.header!,
+                      changes.allRows!,
+                    )) ??
+              CsvDocument.encode(
+                changes.header ?? document.header,
+                changes.allRows!,
+                document.dialect,
+              )
         : changes.header != null
         ? CsvDocument.encode(changes.header!, document.rows, document.dialect)
         : document.toText(
@@ -121,11 +134,17 @@ class CsvTableSource implements TableSource {
       candidate = '$directory$name (conflict) $n.csv';
     }
     final text = changes.allRows != null
-        ? CsvDocument.encode(
-            changes.header ?? document.header,
-            changes.allRows!,
-            document.dialect,
-          )
+        ? (changes.header == null
+                  ? null
+                  : document.columnChangeText(
+                      changes.header!,
+                      changes.allRows!,
+                    )) ??
+              CsvDocument.encode(
+                changes.header ?? document.header,
+                changes.allRows!,
+                document.dialect,
+              )
         : changes.header != null
         ? CsvDocument.encode(changes.header!, document.rows, document.dialect)
         : document.toText(

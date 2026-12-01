@@ -7,11 +7,25 @@ class CsvDialect {
 }
 
 class _CsvRecord {
-  const _CsvRecord(this.cells, this.start, this.end);
+  const _CsvRecord(
+    this.cells,
+    this.start,
+    this.end,
+    this.fields,
+    this.contentEnd,
+  );
 
   final List<String> cells;
   final int start;
   final int end;
+
+  /// Raw `[start, end)` of each field (quotes included), and where the record
+  /// ends before its line ending.
+  final List<(int, int)> fields;
+  final int contentEnd;
+
+  /// A blank line: one empty, unquoted field.
+  bool get isBlank => fields.length == 1 && fields[0].$1 == fields[0].$2;
 }
 
 class CsvDocument {
@@ -20,6 +34,7 @@ class CsvDocument {
     this._dialect,
     this._header,
     this._headerEnd,
+    this._headerRecord,
     this._records,
   );
 
@@ -59,6 +74,7 @@ class CsvDocument {
       CsvDialect(delimiter: delimiter, eol: eol, bom: bom),
       header,
       records.isEmpty ? 0 : records.first.end,
+      records.isEmpty ? null : records.first,
       records.length < 2 ? <_CsvRecord>[] : records.sublist(1),
     );
   }
@@ -67,6 +83,7 @@ class CsvDocument {
   final CsvDialect _dialect;
   final List<String> _header;
   final int _headerEnd;
+  final _CsvRecord? _headerRecord;
   final List<_CsvRecord> _records;
 
   String get text => _text;
@@ -126,6 +143,102 @@ class CsvDocument {
     return out.toString();
   }
 
+  /// The text after one column was renamed, added or deleted, or null when
+  /// [header] and [rows] are not exactly one such change of this document.
+  /// Only the touched field changes: rename replaces that header field, add
+  /// appends an empty field to the header and every record, delete removes the
+  /// field and one adjacent separator. Everything else is copied as written.
+  String? columnChangeText(List<String> header, List<List<String>> rows) {
+    final old = _header;
+    final current = this.rows;
+    if (rows.length != current.length) return null;
+    bool sameRows(List<String> Function(List<String> row) map) {
+      for (var r = 0; r < rows.length; r++) {
+        final want = map(current[r]);
+        if (rows[r].length != want.length) return false;
+        for (var c = 0; c < want.length; c++) {
+          if (rows[r][c] != want[c]) return false;
+        }
+      }
+      return true;
+    }
+
+    final edits = <int, (int, int, String)>{}; // record -> splice
+    final headerRecord = _headerRecord;
+    if (headerRecord == null) return null;
+    (int, int, String)? headerEdit;
+    final delimiter = _dialect.delimiter;
+    if (header.length == old.length) {
+      final changed = [
+        for (var i = 0; i < old.length; i++)
+          if (header[i] != old[i]) i,
+      ];
+      if (changed.length != 1 || !sameRows((row) => row)) return null;
+      final field = headerRecord.fields[changed.single];
+      headerEdit = (
+        field.$1,
+        field.$2,
+        encodeCsvRow([header[changed.single]], _dialect),
+      );
+    } else if (header.length == old.length + 1) {
+      for (var i = 0; i < old.length; i++) {
+        if (header[i] != old[i]) return null;
+      }
+      if (!sameRows((row) => [...row, ''])) return null;
+      headerEdit = (
+        headerRecord.contentEnd,
+        headerRecord.contentEnd,
+        '$delimiter${encodeCsvRow([header.last], _dialect)}',
+      );
+      for (var r = 0; r < _records.length; r++) {
+        if (_records[r].isBlank) continue;
+        edits[r] = (_records[r].contentEnd, _records[r].contentEnd, delimiter);
+      }
+    } else if (header.length == old.length - 1) {
+      int? index;
+      for (var i = 0; i < old.length && index == null; i++) {
+        final without = [...old]..removeAt(i);
+        var same = true;
+        for (var c = 0; c < without.length; c++) {
+          if (without[c] != header[c]) same = false;
+        }
+        if (same && sameRows((row) => [...row]..removeAt(i))) index = i;
+      }
+      if (index == null) return null;
+      final col = index;
+      (int, int, String) cut(_CsvRecord record) {
+        final f = record.fields;
+        if (col < f.length - 1) return (f[col].$1, f[col + 1].$1, '');
+        if (col > 0) return (f[col - 1].$2, f[col].$2, '');
+        return (f[0].$1, f[0].$2, '');
+      }
+
+      headerEdit = cut(headerRecord);
+      for (var r = 0; r < _records.length; r++) {
+        if (_records[r].isBlank || col >= _records[r].fields.length) continue;
+        edits[r] = cut(_records[r]);
+      }
+    } else {
+      return null;
+    }
+    final splices = [
+      headerEdit,
+      for (var r = 0; r < _records.length; r++)
+        if (edits[r] != null) edits[r]!,
+    ];
+    final out = StringBuffer();
+    if (_dialect.bom) out.write('\uFEFF');
+    var at = 0;
+    for (final (from, to, text) in splices) {
+      out
+        ..write(_text.substring(at, from))
+        ..write(text);
+      at = to;
+    }
+    out.write(_text.substring(at));
+    return out.toString();
+  }
+
   static String encode(
     List<String> header,
     List<List<String>> rows,
@@ -147,18 +260,26 @@ List<_CsvRecord> _parseRecords(String source, String delimiter) {
   var afterQuote = false;
   var field = StringBuffer();
   final cells = <String>[];
+  final spans = <(int, int)>[];
+  var fieldStart = 0;
 
   void finishField() {
     cells.add(field.toString());
+    spans.add((fieldStart, i));
+    fieldStart = i + 1;
     field = StringBuffer();
     afterQuote = false;
   }
 
   void finishRecord(int end) {
     finishField();
-    records.add(_CsvRecord(List.unmodifiable(cells), rowStart, end));
+    records.add(
+      _CsvRecord(List.unmodifiable(cells), rowStart, end, List.of(spans), i),
+    );
     cells.clear();
+    spans.clear();
     rowStart = end;
+    fieldStart = end;
   }
 
   while (i < source.length) {
