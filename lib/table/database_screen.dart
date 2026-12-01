@@ -92,6 +92,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     if (old.controller != widget.controller) {
       old.controller.removeListener(_onController);
       widget.controller.addListener(_onController);
+      // The replacement shows what the user had chosen.
+      widget.controller.setView(old.controller.view);
+      widget.controller.setSearch(old.controller.search);
     }
   }
 
@@ -335,6 +338,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     padding: const EdgeInsets.symmetric(horizontal: kSpace16),
     child: Row(
       children: [
+        if (widget.leading != null)
+          SizedBox.square(dimension: kMinTapTarget, child: widget.leading),
         Icon(widget.icon, color: theme.colorScheme.primary),
         const SizedBox(width: kSpace8),
         Expanded(

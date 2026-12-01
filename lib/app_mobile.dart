@@ -15,7 +15,7 @@ import 'dart:isolate';
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, compute, defaultTargetPlatform, listEquals;
+    show TargetPlatform, compute, defaultTargetPlatform, listEquals, setEquals;
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:crypto/crypto.dart';
@@ -2198,6 +2198,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _queueAutosave();
   }
 
+  Set<String> _packPaths = const {};
+  String? _packPathsFor;
+
+  /// Installed-pack paths for the entity header's lock, read once per page.
+  Set<String> _headerPackPaths(String path) {
+    final v = vault;
+    if (v != null && _packPathsFor != path) {
+      _packPathsFor = path;
+      unawaited(
+        installedPackPaths(v.storage).then((packs) {
+          if (mounted && !setEquals(packs, _packPaths)) {
+            setState(() => _packPaths = packs);
+          }
+        }),
+      );
+    }
+    return _packPaths;
+  }
+
   ({String kind, String? partOfId})? _databaseTarget;
   DatabaseController? _databaseController;
   DatabaseViewStore? _databaseViews;
@@ -2280,6 +2299,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       packs,
       ontology,
     );
+    // The screen hands the old view and search to the new controller.
     unawaited(controller.load());
     setState(() => _databaseController = controller);
     if (old != null) {
@@ -3288,13 +3308,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (isEntity)
           ...columnsForKind(kindOntology, currentNote.kind, [currentNote]),
       ];
+      final headerLock = isEntity
+          ? noteLockReason(currentNote, _headerPackPaths(currentNote.path))
+          : null;
       documentContent = Column(
         children: [
           if (isEntity)
             EntityHeader(
               note: currentNote,
               columns: headerColumns,
+              lockedReason: headerLock,
               onPropertyChanged: (key, text) {
+                if (headerLock != null) {
+                  showSnack(context, 'This record is locked.');
+                  return;
+                }
                 final column = headerColumns
                     .where((column) => column.name == key)
                     .firstOrNull;

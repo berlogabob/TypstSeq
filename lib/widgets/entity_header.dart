@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../table/record_peek.dart' show lockReasonText;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
@@ -277,6 +278,9 @@ class _EntityHeaderState extends State<EntityHeader> {
                       cellText(note.properties[column.name], column),
                   ],
                   onOpenUrl: onOpenUrl,
+                  lockedReason: widget.lockedReason == null
+                      ? null
+                      : lockReasonText(widget.lockedReason!),
                   onChanged: (index, text) =>
                       widget.onPropertyChanged?.call(columns[index].name, text),
                 )

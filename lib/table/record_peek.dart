@@ -62,6 +62,8 @@ class _PeekState extends State<_Peek> {
   late int _loadedRow;
   late List<String> _draft;
   late List<String> _loaded; // values as opened or last saved
+  late final TableData
+  _opened; // a reload makes the controller's data another instance
   bool _closingCommitted = false;
   bool _busy = false;
   Future<void>? _pendingCommit;
@@ -71,7 +73,7 @@ class _PeekState extends State<_Peek> {
     super.initState();
     _row = widget.controller.rows.indexOf(widget.row);
     _loadedRow = widget.row;
-    final data = widget.controller.data!;
+    final data = _opened = widget.controller.data!;
     // A negative row is a new, empty draft that is added on close.
     _draft = _loadedRow < 0
         ? List.filled(data.columns.length, '')
@@ -88,16 +90,26 @@ class _PeekState extends State<_Peek> {
     return future.whenComplete(() => _pendingCommit = null);
   }
 
+  /// Unfocusing hands the focused field's text over in a microtask.
+  Future<void> _unfocus() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await Future<void>.microtask(() {});
+  }
+
+  bool get _stale => !identical(widget.controller.data, _opened);
+
   Future<void> _save() async {
     final controller = widget.controller;
     final data = controller.data!;
+    if (_stale) return;
+    final sent = List<String>.of(_draft);
     if (data.readOnly || (_loadedRow >= 0 && data.isLocked(_loadedRow))) return;
     if (_loadedRow < 0) {
-      if (_draft.every((v) => v.isEmpty)) return;
-      final added = await controller.addRow(_draft);
+      if (sent.every((v) => v.isEmpty)) return;
+      final added = await controller.addRow(sent);
       if (added == SaveResult.saved) {
         _loadedRow = controller.data!.rows.length - 1;
-        _loaded = List.of(_draft);
+        _loaded = sent;
       }
       if (!widget.snackContext.mounted) return;
       ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
@@ -115,10 +127,10 @@ class _PeekState extends State<_Peek> {
     final count = List.generate(
       _draft.length,
       (i) => i,
-    ).where((i) => i >= original.length || _draft[i] != original[i]).length;
-    if (count == 0 && _draft.length == original.length) return;
-    final result = await controller.commitRow(_loadedRow, _draft);
-    if (result == SaveResult.saved) _loaded = List.of(_draft);
+    ).where((i) => i >= original.length || sent[i] != original[i]).length;
+    if (count == 0 && sent.length == original.length) return;
+    final result = await controller.commitRow(_loadedRow, sent);
+    if (result == SaveResult.saved) _loaded = sent;
     if (!widget.snackContext.mounted) return;
     // A new message replaces the old one instead of queueing behind it.
     ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
@@ -141,7 +153,7 @@ class _PeekState extends State<_Peek> {
 
   Future<void> _commitOnClose() async {
     if (!_closingCommitted) {
-      FocusManager.instance.primaryFocus?.unfocus();
+      await _unfocus();
       await _commit();
     }
   }
@@ -176,9 +188,12 @@ class _PeekState extends State<_Peek> {
   Future<void> _move(int direction) async {
     if (_busy) return;
     _busy = true;
-    FocusManager.instance.primaryFocus?.unfocus();
+    await _unfocus();
     await _commit();
-    if (!mounted) return;
+    if (!mounted || _stale) {
+      _busy = false;
+      return;
+    }
     final rows = widget.controller.rows;
     final position = rows.indexOf(_loadedRow);
     final next = position + direction;
@@ -196,10 +211,10 @@ class _PeekState extends State<_Peek> {
   Future<void> _openPage() async {
     if (_busy) return;
     _busy = true;
-    FocusManager.instance.primaryFocus?.unfocus();
+    await _unfocus();
     await _commit();
-    _closingCommitted = true;
-    if (mounted) {
+    if (mounted && !_stale) {
+      _closingCommitted = true;
       Navigator.of(context).pop(widget.controller.data!.rowPaths[_loadedRow]);
     }
   }
@@ -208,6 +223,16 @@ class _PeekState extends State<_Peek> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
     builder: (context, _) {
+      if (_stale) {
+        // The rows were reloaded under the sheet: drop the draft unsaved.
+        if (!_closingCommitted) {
+          _closingCommitted = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.of(context).pop();
+          });
+        }
+        return const SizedBox.shrink();
+      }
       final data = widget.controller.data!;
       final rows = widget.controller.rows;
       final position = rows.indexOf(_loadedRow);

@@ -4,8 +4,15 @@ import 'package:tylog_core/tylog_core.dart'
 
 import '../models.dart';
 
+/// Why [note] cannot be edited (`ext`, `pack`, `openlabtwin`), or null.
 String? noteLockReason(NoteRef note, Set<String> packPaths) =>
-    throw UnimplementedError();
+    note.path.startsWith('ext/')
+    ? 'ext'
+    : packPaths.contains(note.path)
+    ? 'pack'
+    : note.properties['source'] == 'openlabtwin'
+    ? 'openlabtwin'
+    : null;
 
 /// [source] with [column]'s property set from the edited [text], stored with
 /// the column's type; an empty text removes the property.

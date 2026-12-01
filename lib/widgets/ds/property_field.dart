@@ -191,7 +191,12 @@ class _PropertyFieldState extends State<PropertyField> {
           lastDate: DateTime(9999),
         );
         if (mounted && date != null && _editable) {
-          _change(formatTableDate(date, [_value]));
+          final others = widget.columnValues;
+          _change(
+            others == null
+                ? date.toIso8601String().substring(0, 10)
+                : formatTableDate(date, others.toList()),
+          );
         }
       case ColumnType.select:
       case ColumnType.multiSelect:

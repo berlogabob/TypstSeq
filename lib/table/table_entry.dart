@@ -132,7 +132,8 @@ class _TableHostState extends State<TableHost> {
   void _viewChanged(DatabaseView view) {
     final next = settingsWithView(_source.settings, view);
     if (jsonEncode(next.toJson()) != jsonEncode(_source.settings.toJson())) {
-      _source.saveSettings(next);
+      // A sidecar that cannot be written must not surface as an unhandled error.
+      unawaited(_source.saveSettings(next).catchError((Object _) {}));
     }
   }
 
@@ -157,15 +158,17 @@ class _TableHostState extends State<TableHost> {
   Widget build(BuildContext context) {
     final data = _controller.data;
     return Scaffold(
-      appBar: AppBar(),
-      body: DatabaseScreen(
-        key: ValueKey(_controller),
-        controller: _controller,
-        title: data?.title ?? '',
-        icon: AppIcons.table,
-        initialLayout: widget.desktop ? ViewLayout.table : ViewLayout.cards,
-        onViewChanged: _viewChanged,
-        onCopySaved: widget.storage == null ? null : _copySaved,
+      body: SafeArea(
+        child: DatabaseScreen(
+          key: ValueKey(_controller),
+          controller: _controller,
+          title: data?.title ?? '',
+          icon: AppIcons.table,
+          initialLayout: widget.desktop ? ViewLayout.table : ViewLayout.cards,
+          onViewChanged: _viewChanged,
+          onCopySaved: widget.storage == null ? null : _copySaved,
+          leading: const BackButton(),
+        ),
       ),
     );
   }

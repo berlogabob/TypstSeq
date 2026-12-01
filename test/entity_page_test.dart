@@ -229,9 +229,7 @@ void main() {
     await tester.tap(find.text('Writer'));
     await tester.pump();
     expect(find.byKey(const Key('property-edit')), findsNothing);
-    await tester.tap(find.byKey(const Key('property-add')));
-    await tester.pump();
-    expect(find.byKey(const Key('property-edit')), findsNothing);
+    // A locked, empty field offers no "+ add" to tap.
     expect(find.byKey(const Key('property-add')), findsNothing);
     expect(changed, isEmpty);
   });

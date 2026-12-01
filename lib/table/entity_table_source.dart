@@ -12,6 +12,8 @@ import 'package:tylog_core/tylog_core.dart'
         replaceNoteProperty,
         removeNoteProperty;
 
+import 'typed_property.dart' show noteLockReason;
+
 class EntityTableSource implements TableSource {
   EntityTableSource({
     required this.kind,
@@ -71,12 +73,7 @@ class EntityTableSource implements TableSource {
     _paths = [for (final note in matching) note.path];
     _lockedRows = {
       for (var i = 0; i < matching.length; i++)
-        if (matching[i].path.startsWith('ext/'))
-          i: 'ext'
-        else if (packPaths.contains(matching[i].path))
-          i: 'pack'
-        else if (matching[i].properties['source'] == 'openlabtwin')
-          i: 'openlabtwin',
+        i: ?noteLockReason(matching[i], packPaths),
     };
     _stored = [for (final note in matching) Map.of(note.properties)];
     _columns = [

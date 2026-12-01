@@ -6,6 +6,7 @@ import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/table/table_entry.dart';
 import 'package:tylog/vault_storage.dart';
+import 'package:tylog/widgets/ds/record_card.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog/table/typed_property.dart';
 import 'package:tylog/models.dart';
@@ -321,7 +322,13 @@ void main() {
     );
     expect(second.search, 'Second');
     expect(find.text('First'), findsNothing);
-    expect(find.text('Second'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(RecordCard),
+        matching: find.text('Second'),
+      ),
+      findsOneWidget,
+    );
     expect(second.view.fields, ['name']);
   });
 

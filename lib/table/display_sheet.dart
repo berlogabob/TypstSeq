@@ -369,7 +369,10 @@ class _DisplayBodyState extends State<_DisplayBody> {
               secondary: Icon(fieldTypeIcon(c.type), size: kIcon),
               title: Text(c.title),
               value: shown.contains(c.name),
-              onChanged: (on) => _toggleField(data, c.name, on),
+              // Hiding the last field would bring every field back.
+              onChanged: shown.length == 1 && shown.contains(c.name)
+                  ? null
+                  : (on) => _toggleField(data, c.name, on),
             ),
           _heading('Filter'),
           if (custom)

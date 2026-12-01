@@ -198,22 +198,26 @@ class DatabaseController extends ChangeNotifier {
           for (final entry in map.entries)
             (entry.key == oldName ? name : entry.key): entry.value,
         };
-        await source.saveSettings(
-          TableSettings(
-            types: rename(settings.types),
-            options: rename(settings.options),
-            listColumns: [
-              for (final value in settings.listColumns)
-                value == oldName ? name : value,
-            ],
-            sortColumn: settings.sortColumn == oldName
-                ? name
-                : settings.sortColumn,
-            sortAscending: settings.sortAscending,
-            filters: rename(settings.filters),
-            views: settings.views,
-          ),
-        );
+        // The file is already renamed: a failing sidecar write must not turn
+        // the saved rename into a failure.
+        try {
+          await source.saveSettings(
+            TableSettings(
+              types: rename(settings.types),
+              options: rename(settings.options),
+              listColumns: [
+                for (final value in settings.listColumns)
+                  value == oldName ? name : value,
+              ],
+              sortColumn: settings.sortColumn == oldName
+                  ? name
+                  : settings.sortColumn,
+              sortAscending: settings.sortAscending,
+              filters: rename(settings.filters),
+              views: settings.views,
+            ),
+          );
+        } catch (_) {}
       }
     });
   }
