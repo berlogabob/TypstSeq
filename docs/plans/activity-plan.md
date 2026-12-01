@@ -1721,7 +1721,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.48 (terra) implement `TodayDock` (part 1 of 4) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4) (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.50 (terra) implement `showTodaySheet` (part 2 of 4) (gpt-6.1-terra, 2 attempts; terra reported correctly that the code was done and one test contradicted the brief: it passed a `ListView` as the section body and expected a single scrollable. Claude changed that body to a `Column`. 12:02: gate 264 pass)
-- [ ] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4)
+- [x] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.52 (terra) implement TodayPage with the dock (part 3 of 4)
 - [ ] W55.53 (luna) test first: shell wiring of the dock, panel removed (part 4 of 4)
 - [ ] W55.54 (terra) implement shell wiring of the dock (part 4 of 4)

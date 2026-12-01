@@ -13,6 +13,11 @@ import 'package:tylog/widgets/work_surface.dart';
 import 'package:tylog_core/search_index.dart';
 
 void main() {
+  Future<void> openDock(WidgetTester t, String name) async {
+    await t.tap(find.byKey(ValueKey('today-dock-$name')));
+    await t.pumpAndSettle();
+  }
+
   testWidgets('open loan shows coarse time, overdue due date, and Returned', (
     tester,
   ) async {
@@ -537,8 +542,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       if (surface == 'Today' || surface == 'Overdue') {
-        await tester.tap(find.text('Agenda · 1'));
-        await tester.pumpAndSettle();
+        await openDock(tester, 'agenda');
         if (surface == 'Overdue') {
           await tester.tap(find.text('Overdue · 1'));
           await tester.pumpAndSettle();

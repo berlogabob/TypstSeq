@@ -188,6 +188,11 @@ Future<void> openJournal(WidgetTester tester) async {
 }
 
 void main() {
+  Future<void> openDock(WidgetTester t, String name) async {
+    await t.tap(find.byKey(ValueKey('today-dock-$name')));
+    await t.pumpAndSettle();
+  }
+
   LiveTestWidgetsFlutterBinding.ensureInitialized();
   FlutterLocalNotificationsPlatform.instance = _FakeNotificationsPlatform();
 
@@ -405,8 +410,7 @@ void main() {
     expect(find.text('Tomorrow lab'), findsNothing);
     expect(find.text(humanDate(DateTime.parse(twoDaysAgo))), findsNothing);
     expect(find.text('Yesterday class'), findsNothing);
-    await tester.tap(find.text('Agenda · 1'));
-    await tester.pumpAndSettle();
+    await openDock(tester, 'agenda');
     await tester.tap(find.text('Yesterday class'));
     expect(opened, ['events/Yesterday class.typ']);
 
@@ -417,7 +421,7 @@ void main() {
     await tester.pumpWidget(app(const ValueKey(2)));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Agenda · 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('today-dock-agenda')), findsOneWidget);
   });
 
   testWidgets('journal card atom tap wins while its background still opens', (

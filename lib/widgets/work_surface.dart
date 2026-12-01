@@ -62,6 +62,10 @@ class TodayPage extends StatelessWidget {
     this.notes = const {},
     this.indexing = false,
     this.typing = false,
+    this.incomingView,
+    this.incomingCount = 0,
+    this.referencesView,
+    this.referenceCount = 0,
   });
 
   final bool indexing;
@@ -81,6 +85,10 @@ class TodayPage extends StatelessWidget {
   final Future<void> Function(TaskRef task, String status) onSetStatus;
   final Future<void> Function(TaskRef, String, String)? onSetField;
   final ValueChanged<String>? onReadPath;
+  final Widget? incomingView;
+  final int incomingCount;
+  final Widget? referencesView;
+  final int referenceCount;
 
   @override
   Widget build(BuildContext context) {

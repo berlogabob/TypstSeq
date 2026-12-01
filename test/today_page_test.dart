@@ -22,7 +22,12 @@ TaskRef _task(String id, {String? due}) => TaskRef(
 );
 
 void main() {
-  testWidgets('Today agenda shows indexing before tasks arrive', (
+  Future<void> openDock(WidgetTester t, String name) async {
+    await t.tap(find.byKey(ValueKey('today-dock-$name')));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('indexing', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -39,8 +44,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Indexing…'), findsOneWidget);
-    expect(find.text('Agenda · 0'), findsNothing);
+    expect(find.byKey(const ValueKey('today-dock-agenda')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('timed events show on the agenda timeline with time and room', (
@@ -79,13 +84,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
-    final agenda = find.text('Agenda · 2');
-    if (agenda.evaluate().isNotEmpty) {
-      await tester.tap(agenda);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    await openDock(tester, 'agenda');
     expect(find.byType(AgendaTimeline), findsOneWidget);
     expect(find.text('09:00'), findsOneWidget);
     expect(find.text('15:30'), findsOneWidget);
@@ -134,17 +133,16 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Agenda · 2'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('Shown class'), findsNothing);
-    await tester.tap(find.text('Agenda · 2'));
-    await tester.pumpAndSettle();
+    await openDock(tester, 'agenda');
     expect(find.text('Shown class'), findsOneWidget);
     expect(find.text('Task shown'), findsOneWidget);
     expect(find.text('Other class'), findsNothing);
     expect(find.text('Task other'), findsNothing);
   });
 
-  testWidgets('Empty shown day links to the earliest next feed event', (
+  testWidgets('Empty shown day links to the next event', (
     tester,
   ) async {
     var day = DateTime(2001, 1, 2);
@@ -195,16 +193,19 @@ void main() {
         ),
       ),
     );
+    expect(find.text('Next: Wed'), findsOneWidget);
+    expect(find.text('2'), findsNothing);
+    await openDock(tester, 'agenda');
     final next = find.text('No classes · Next: Wed 3 Jan 08:00 Lab');
     expect(next, findsOneWidget);
     expect(find.text('Lab'), findsNothing);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(day, DateTime(2001, 1, 3));
-    expect(find.text('Agenda · 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('today-dock-agenda')), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('Consultation'), findsNothing);
-    await tester.tap(find.text('Agenda · 2'));
-    await tester.pumpAndSettle();
+    await openDock(tester, 'agenda');
     expect(find.text('Consultation'), findsOneWidget);
     expect(find.text('Lab'), findsOneWidget);
     expect(
@@ -213,43 +214,27 @@ void main() {
     );
   });
 
-  testWidgets('Agenda and Overdue start collapsed and remember expansion', (
+  testWidgets('Overdue starts collapsed', (
     tester,
   ) async {
-    final bucket = PageStorageBucket();
-    Widget page({bool show = true}) => MaterialApp(
-      home: Scaffold(
-        body: PageStorage(
-          bucket: bucket,
-          child: show
-              ? TodayPage(
-                  tasks: [
-                    _task('due', due: '2000-01-01'),
-                    _task('undated'),
-                  ],
-                  recent: const [],
-                  editor: const SizedBox(),
-                  onOpenPath: (_) {},
-                  onSetStatus: (_, _) async {},
-                )
-              : const SizedBox(),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayPage(
+            tasks: [_task('due', due: '2000-01-01'), _task('undated')],
+            recent: const [],
+            editor: const SizedBox(),
+            onOpenPath: (_) {},
+            onSetStatus: (_, _) async {},
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(page());
-    expect(find.text('Agenda · 1'), findsOneWidget);
-    expect(find.text('Tasks · 1'), findsNothing);
+    expect(find.byKey(const ValueKey('today-dock-agenda')), findsOneWidget);
+    await openDock(tester, 'agenda');
     expect(find.text('Task due'), findsNothing);
     expect(find.text('Task undated'), findsNothing);
-    await tester.tap(find.text('Agenda · 1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Task due'), findsNothing);
     await tester.tap(find.text('Overdue · 1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Task due'), findsOneWidget);
-    expect(find.text('Task undated'), findsNothing);
-    await tester.pumpWidget(page(show: false));
-    await tester.pumpWidget(page());
     await tester.pumpAndSettle();
     expect(find.text('Task due'), findsOneWidget);
     expect(find.text('Task undated'), findsNothing);
@@ -316,10 +301,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Agenda · 5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('today-dock-agenda')), findsOneWidget);
     expect(find.text('All tasks →'), findsNothing);
-    await tester.tap(find.text('Agenda · 5'));
-    await tester.pumpAndSettle();
+    await openDock(tester, 'agenda');
     expect(
       tester.getTopLeft(find.text('Class')).dy,
       lessThan(tester.getTopLeft(find.text('Lab')).dy),
@@ -354,15 +338,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(Card), findsNothing);
-    expect(find.text('Continue reading'), findsNothing);
-    expect(find.byType(ExpansionTile), findsOneWidget);
-    await tester.tap(find.text('Agenda · 0'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue reading'));
-    await tester.pumpAndSettle();
+    await openDock(tester, 'reading');
     expect(find.byType(Card), findsNWidgets(2));
     expect(find.text('40%'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
@@ -375,6 +351,7 @@ void main() {
     );
 
     await tester.tap(find.text('Article a'));
+    await tester.pumpAndSettle();
     expect(opened, ['articles/a.typ']);
   });
 
@@ -402,30 +379,41 @@ void main() {
     expect(find.text('Nothing actionable today'), findsNothing);
   });
 
-  testWidgets('a populated agenda never takes more than half the page', (
+  testWidgets('the dock takes exactly 48 dp, however many items', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: TodayPage(
-            tasks: [
-              for (var i = 0; i < 8; i++)
-                _task('t$i', due: '2000-01-0${i + 1}'),
-            ],
-            recent: [for (var i = 0; i < 8; i++) (_article('a$i'), 0.1 * i)],
-            editor: Container(key: const Key('editor')),
-            onOpenPath: (_) {},
-            onSetStatus: (task, status) async {},
-          ),
+    Widget page({
+      List<TaskRef> tasks = const [],
+      List<(NoteRef, double)> recent = const [],
+    }) => MaterialApp(
+      home: Scaffold(
+        body: TodayPage(
+          tasks: tasks,
+          recent: recent,
+          editor: Container(key: const Key('editor')),
+          onOpenPath: (_) {},
+          onSetStatus: (task, status) async {},
         ),
       ),
     );
+    await tester.pumpWidget(page());
     await tester.pumpAndSettle();
-
-    final editorSize = tester.getSize(find.byKey(const Key('editor')));
-    final pageSize = tester.getSize(find.byType(TodayPage));
-    expect(editorSize.height, greaterThanOrEqualTo(pageSize.height * 0.5));
+    final emptyHeight = tester.getSize(find.byKey(const Key('editor'))).height;
+    await tester.pumpWidget(
+      page(
+        tasks: [
+          for (var i = 0; i < 8; i++) _task('t$i', due: '2000-01-0${i + 1}'),
+        ],
+        recent: [for (var i = 0; i < 8; i++) (_article('a$i'), 0.1 * i)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fullHeight = tester.getSize(find.byType(TodayPage)).height;
+    expect(emptyHeight, fullHeight);
+    expect(tester.getSize(find.byKey(const Key('editor'))).height, fullHeight - 48);
+    await tester.pumpWidget(page(tasks: [_task('one', due: '2000-01-01')]));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byKey(const Key('editor'))).height, fullHeight - 48);
   });
 
   testWidgets(
@@ -453,8 +441,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Task t1'), findsNothing);
-      await tester.tap(find.text('Agenda · 1'));
-      await tester.pumpAndSettle();
+      await openDock(tester, 'agenda');
       await tester.tap(find.text('Overdue · 1'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Task t1'));
@@ -462,4 +449,44 @@ void main() {
       expect(setStatusCalls, 0);
     },
   );
+
+  testWidgets('incoming chip opens its sheet', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayPage(
+            tasks: const [],
+            recent: const [],
+            editor: const SizedBox(),
+            onOpenPath: (_) {},
+            onSetStatus: (_, _) async {},
+            incomingCount: 3,
+            incomingView: const Text('inc'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('3'), findsOneWidget);
+    await openDock(tester, 'incoming');
+    expect(find.text('inc'), findsOneWidget);
+  });
+
+  testWidgets('typing hides the dock', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayPage(
+            tasks: const [],
+            recent: const [],
+            editor: const SizedBox(),
+            typing: true,
+            onOpenPath: (_) {},
+            onSetStatus: (_, _) async {},
+            incomingCount: 3,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('today-dock')), findsNothing);
+  });
 }
