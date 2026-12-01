@@ -229,6 +229,23 @@ void main() {
       );
     });
 
+    test('re-rating keeps the position among other lines and nested lines', () {
+      const source =
+          '== Reading\n- Read: S\n- Read: T — ★★★☆☆\n  - note on T\n- Added: T\n- Read: U\n';
+      expect(
+        applyReadingLog(source, 'T', '- Read: T — ★★★★★', rated: true),
+        '== Reading\n- Read: S\n- Read: T — ★★★★★\n  - note on T\n- Added: T\n- Read: U\n',
+      );
+    });
+
+    test('rating one title leaves a title that extends it alone', () {
+      const source = '== Reading\n- Read: Foo — Bar — ★★★☆☆\n';
+      expect(
+        applyReadingLog(source, 'Foo', '- Read: Foo — ★★★★★', rated: true),
+        '$source- Read: Foo — ★★★★★\n',
+      );
+    });
+
     test('same title twice with the same line is unchanged', () {
       const source = '== Reading\n- Read: T\n';
       expect(applyReadingLog(source, 'T', '- Read: T', rated: false), source);
