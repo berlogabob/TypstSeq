@@ -242,7 +242,7 @@ void main() {
           'jsonrpc': '2.0',
           'id': id,
           'method': method,
-          if (params != null) 'params': params,
+          'params': ?params,
         }),
       );
       expect(await responses.moveNext(), true);

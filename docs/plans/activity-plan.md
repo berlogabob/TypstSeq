@@ -1591,7 +1591,7 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.12 (luna) `#h(0pt)` cells: real-vault check (test/w52/pt_vault_tables_test.dart, TYLOG_PT_LESSONS) found 171/175 PT tables open; 4 fail on the zero-width spacer (gpt-6-luna, 0 min, attempt 1)
 - [x] W52.8 (claude + sonnet review) review W52.1-7 done (Sonnet: 4 findings -> W52.9-11); macOS UI clicks skipped (TyLog window on another Space, clicks unsafe) -> real-vault PT test + P30 UI check in R5; W52.12 fixed the last 4: all 175 PT tables open
 - [x] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites) (ornith35b, 0 min, attempt 1)
-- [ ] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT
+- [x] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT (2026-11-30 23:57 - 12-01 00:20: analyze clean after a lint fix in mcp_cli_test; flutter test -j 4 2571 pass; core 838 pass; AUDIT_VAULT identity 0/11550, edit-safety 111/51825 = baseline)
 - [ ] R3 (claude) version 0.28.0+185, `SKIP_BUMP=1 make release`
 - [ ] R4 (claude) CI release green, assets, APK .so source-built
 - [ ] R5 (claude) P30 `.profiletest` profile build check; A24 via Obtainium (user)
