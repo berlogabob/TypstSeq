@@ -1825,7 +1825,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.38 (terra) implement: `RecordCard` (Sonnet implementer, 1 min, attempt 1, no test changes; 12:39: gate pass)
 - [x] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out) (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.38b (terra) implement: `DatabaseScreen` (Sonnet implementer, 2 min, attempt 1; 3 test corrections: the lazy list built only 2 of 6 cards on the default test surface; a name was found both on the card and in the sheet; one lock assertion counted the locks of read-only fields. 12:44: gate 272 pass)
-- [ ] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`)
+- [x] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.40 (terra) implement: grid upgrade
 - [ ] W55.41 (luna) test first: filter helpers for the Display sheet (pure Dart; after W55.24)
 - [ ] W55.42 (terra) implement: filter helpers

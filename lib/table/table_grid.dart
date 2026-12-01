@@ -11,12 +11,14 @@ class TableGrid extends StatelessWidget {
     required this.order,
     this.onCellTap,
     this.onHeaderLongPress,
+    this.rowLines = 1,
   });
 
   final TableData data;
   final List<int> order;
   final void Function(int row, int column)? onCellTap;
   final void Function(int column)? onHeaderLongPress;
+  final int rowLines;
 
   @override
   Widget build(BuildContext context) {
