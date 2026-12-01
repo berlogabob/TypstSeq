@@ -740,6 +740,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       note != _timestampCapturePath && _plainLongEditor;
   static const _shareChannel = MethodChannel('org.tylog.tylog/share');
   bool _handlingShare = false;
+  bool _loggingArticles = false;
   List<ArticleJob> _articleJobs = const [];
   final _processingJobs = ProcessingJobs();
   int _articleJobsGeneration = 0;
@@ -1213,6 +1214,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (index != null) {
       _queueEnrichRefresh();
       _queueArticleRelink();
+      unawaited(_logNewArticles());
     }
     if (Platform.isAndroid) unawaited(_handlePendingShares());
     _maybeSnackNewSyncTrouble();

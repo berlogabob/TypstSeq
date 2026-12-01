@@ -112,6 +112,7 @@ class VaultEntry {
     if (backupPath != null) 'backupPath': backupPath,
     if (cloud != null) 'nextcloud': cloud!.toJson(),
     if (recent.isNotEmpty) 'recent': recent.map((r) => r.toJson()).toList(),
+    if (seenArticles != null) 'seenArticles': seenArticles,
   };
 
   factory VaultEntry.fromJson(Map<String, Object?> json) {
@@ -145,6 +146,9 @@ class VaultEntry {
                 )
                 .toList()
           : const [],
+      seenArticles: json['seenArticles'] is List
+          ? [for (final x in json['seenArticles'] as List) '$x']
+          : null,
     );
   }
 }
@@ -665,6 +669,15 @@ class VaultRegistry {
                 )
               : r,
       ],
+    );
+    await save();
+  }
+
+  Future<void> recordSeenArticles(VaultEntry entry, Set<String> ids) async {
+    final index = entries.indexWhere((item) => item.id == entry.id);
+    if (index == -1) return;
+    entries[index] = entries[index].copyWith(
+      seenArticles: ids.toList()..sort(),
     );
     await save();
   }

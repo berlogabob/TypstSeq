@@ -30,12 +30,35 @@ String readingLogLine(
   return line;
 }
 
+String addedLogLine(String safeTitle) =>
+    readingLogLine(safeTitle, verb: 'Added');
+
 /// Returns titles for newly seen article notes and the updated device-local set.
 ({List<String> titles, Set<String> seen}) firstSeenArticles(
   Iterable<NoteRef> notes,
   Set<String>? seen,
 ) {
-  throw UnimplementedError();
+  final articles =
+      notes
+          .where(
+            (note) =>
+                note.kind == 'article' &&
+                note.path.startsWith('articles/') &&
+                note.id.isNotEmpty &&
+                // An article without a title yet is not recorded, so it is
+                // logged once its title arrives.
+                note.title.trim().isNotEmpty,
+          )
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return (
+    titles: [
+      if (seen != null)
+        for (final article in articles)
+          if (!seen.contains(article.id)) article.title.trim(),
+    ],
+    seen: {...?seen, for (final article in articles) article.id},
+  );
 }
 
 /// Applies today's reading-log [line] for [safeTitle] to the day note [source].

@@ -1,6 +1,34 @@
 part of '../app_mobile.dart';
 
 extension _ReadingFlow on _HomeScreenState {
+  Future<void> _logNewArticles() async {
+    final entry = _activeRegistryEntry;
+    if (vault == null ||
+        index == null ||
+        workspace.awaitingIndex ||
+        entry == null ||
+        _loggingArticles) {
+      return;
+    }
+    _loggingArticles = true;
+    try {
+      final result = firstSeenArticles(
+        index!.notesByPath.values,
+        entry.seenArticles?.toSet(),
+      );
+      await vaultRegistry!.recordSeenArticles(entry, result.seen);
+      // Only desktops write "Added". A new article reaches every device, and
+      // two devices writing the same daily between syncs make a conflict that
+      // suspends auto-sync. Phones just remember what they have seen.
+      if (Platform.isAndroid || Platform.isIOS) return;
+      for (final title in result.titles) {
+        await _logReading(title, verb: 'Added');
+      }
+    } finally {
+      _loggingArticles = false;
+    }
+  }
+
   Future<void> _updateReadingPreferences(
     double fontScale,
     bool nightMode,
