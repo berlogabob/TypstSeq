@@ -17,6 +17,6 @@ W55.28a	terra	lib/table/entity_table_source.dart	docs/plans/w55/briefs/W55.28a.m
 W55.27b	luna	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	docs/plans/w55/briefs/W55.27b.md	bash tool/w55_gate.sh tf test/w50/entity_table_source_test.dart	pass
 W55.28b	terra	lib/table/entity_table_source.dart,lib/table/table_entry.dart,lib/app_mobile.dart	docs/plans/w55/briefs/W55.28b.md	bash tool/w55_gate.sh app test/w50/entity_table_source_test.dart	pass
 W55.29	luna	test/table/database_view_store_test.dart,lib/table/database_view_store.dart	docs/plans/w55/briefs/W55.29.md	bash tool/w55_gate.sh tf test/table/database_view_store_test.dart	pass
-W55.30	ornith	lib/table/database_view_store.dart	docs/plans/w55/briefs/W55.30.md	bash tool/w55_gate.sh app test/table/database_view_store_test.dart	pass
+W55.30	terra	lib/table/database_view_store.dart	docs/plans/w55/briefs/W55.30.md	bash tool/w55_gate.sh app test/table/database_view_store_test.dart	pass
 W55.31	luna	test/table/database_controller_test.dart,lib/table/database_controller.dart	docs/plans/w55/briefs/W55.31.md	bash tool/w55_gate.sh tf test/table/database_controller_test.dart	pass
 W55.32	terra	lib/table/database_controller.dart	docs/plans/w55/briefs/W55.32.md	bash tool/w55_gate.sh app test/table/database_controller_test.dart	pass
