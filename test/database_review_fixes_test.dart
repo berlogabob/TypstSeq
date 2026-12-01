@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/table_entry.dart';
+import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog/table/typed_property.dart';
 import 'package:tylog/models.dart';
@@ -39,6 +43,31 @@ class _MemorySource implements TableSource {
   TableSettings get settings => const TableSettings();
   @override
   Future<void> saveSettings(TableSettings settings) async {}
+}
+
+class _HostSource extends _MemorySource {
+  _HostSource() : super(_data());
+  SaveResult next = SaveResult.saved;
+  bool throwOnSettings = false;
+  int settingsCalls = 0;
+  @override
+  Future<SaveResult> save(TableChanges changes) async =>
+      next == SaveResult.saved ? super.save(changes) : next;
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => 'work/copy.csv';
+  @override
+  Future<void> saveSettings(TableSettings settings) async {
+    settingsCalls++;
+    if (throwOnSettings) throw StateError('settings failed');
+  }
+}
+
+class _CsvStorage extends Fake implements VaultStorage {
+  @override
+  Future<Uint8List> readBytes(String path) async =>
+      Uint8List.fromList('Title,name\nCopied,x\n'.codeUnits);
+  @override
+  Future<bool> exists(String path) async => false;
 }
 
 TableData _data({bool fixed = false}) => TableData(
@@ -100,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('old'));
+    await tester.tap(find.text('old').last);
     await tester.pump();
     await tester.enterText(find.byKey(const Key('property-edit')), 'typed');
     await tester.tap(find.byTooltip('Next record'));
@@ -125,7 +154,7 @@ void main() {
     );
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('old'));
+    await tester.tap(find.text('old').last);
     await tester.pump();
     await tester.enterText(find.byKey(const Key('property-edit')), 'typed');
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
@@ -152,7 +181,7 @@ void main() {
     );
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('old'));
+    await tester.tap(find.text('old').last);
     await tester.pump();
     await tester.enterText(find.byKey(const Key('property-edit')), 'stale');
     await controller.reload();
@@ -196,7 +225,7 @@ void main() {
       );
       await tester.tap(find.text('Entry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(existing.isEmpty ? '+ add' : existing));
+      await tester.tap(find.text(existing.isEmpty ? '+ add' : existing).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('20').last);
       await tester.tap(find.text('OK'));
@@ -294,5 +323,82 @@ void main() {
     expect(find.text('First'), findsNothing);
     expect(find.text('Second'), findsOneWidget);
     expect(second.view.fields, ['name']);
+  });
+
+  testWidgets('table host has a back button instead of an AppBar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) =>
+                    TableHost(source: _HostSource(), desktop: false),
+              ),
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TableHost), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TableHost), findsNothing);
+  });
+
+  testWidgets('table host shows the copy after Save as copy', (tester) async {
+    final source = _HostSource();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TableHost(source: source, desktop: false, storage: _CsvStorage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    source.next = SaveResult.changedOnDisk;
+    await tester.tap(find.text('First'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('old').last);
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('property-edit')), 'new');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    Navigator.of(tester.element(find.byType(BottomSheet).last)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save as copy'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('database-title'))).data,
+      startsWith('copy'),
+    );
+  });
+
+  testWidgets('a failing sidecar write does not escape on a view change', (
+    tester,
+  ) async {
+    final source = _HostSource()..throwOnSettings = true;
+    await tester.pumpWidget(
+      MaterialApp(home: TableHost(source: source, desktop: false)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('database-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Display…').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sort: none'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sort: none').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('name').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descending').last);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(BottomSheet).last)).pop();
+    await tester.pumpAndSettle();
+    expect(source.settingsCalls, greaterThan(0));
   });
 }
