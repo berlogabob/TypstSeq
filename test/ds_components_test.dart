@@ -81,7 +81,11 @@ void main() {
       var mores = 0;
       await pumpHeader(
         tester,
-        PageHeader(title: 'T', onSearch: () => searches++, onMore: () => mores++),
+        PageHeader(
+          title: 'T',
+          onSearch: () => searches++,
+          onMore: () => mores++,
+        ),
       );
       final search = find.byKey(const ValueKey('page-header-search'));
       final more = find.byKey(const ValueKey('page-header-more'));
@@ -144,7 +148,10 @@ void main() {
       for (final (compact, height) in [(false, 56.0), (true, 48.0)]) {
         final header = PageHeader(title: 'T', compact: compact);
         await pumpHeader(tester, header);
-        expect(tester.widget<AppBar>(find.byType(AppBar)).toolbarHeight, height);
+        expect(
+          tester.widget<AppBar>(find.byType(AppBar)).toolbarHeight,
+          height,
+        );
         expect(header.preferredSize.height, height);
       }
     });
@@ -154,7 +161,10 @@ void main() {
     ) async {
       await pumpHeader(
         tester,
-        const PageHeader(title: 'T', leading: SizedBox(key: Key('lead'))),
+        const PageHeader(
+          title: 'T',
+          leading: SizedBox(key: Key('lead')),
+        ),
       );
       expect(find.byKey(const Key('lead')), findsOneWidget);
       expect(
@@ -757,11 +767,7 @@ void main() {
     testWidgets('flat mode keeps one edge-to-edge ListTile', (tester) async {
       await tester.pumpWidget(
         _app(
-          const AppTile(
-            icon: AppIcons.folder,
-            title: 'Knowledge',
-            flat: true,
-          ),
+          const AppTile(icon: AppIcons.folder, title: 'Knowledge', flat: true),
         ),
       );
       expect(find.byType(ListTile), findsOneWidget);
@@ -791,11 +797,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          const AppTile(
-            icon: AppIcons.folder,
-            title: 'Chevron',
-            chevron: true,
-          ),
+          const AppTile(icon: AppIcons.folder, title: 'Chevron', chevron: true),
         ),
       );
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
@@ -848,7 +850,9 @@ void main() {
               AppSection(
                 title: 'General',
                 divider: false,
-                children: [AppTile(icon: AppIcons.settings, title: 'Appearance')],
+                children: [
+                  AppTile(icon: AppIcons.settings, title: 'Appearance'),
+                ],
               ),
               AppSection(
                 title: 'About',
@@ -869,64 +873,72 @@ void main() {
       handle.dispose();
     });
 
-  testWidgets('flat section has a heading and one-pixel row separators', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const AppSection(
-          title: 'Knowledge',
-          flat: true,
-          divider: true,
-          children: [Text('a'), Text('b')],
+    testWidgets('flat section has a heading and one-pixel row separators', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const AppSection(
+            title: 'Knowledge',
+            flat: true,
+            divider: true,
+            children: [Text('a'), Text('b')],
+          ),
         ),
-      ),
-    );
-    expect(find.text('Knowledge'), findsOneWidget);
-    final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
-    expect(dividers, hasLength(3));
-    expect(dividers.every((divider) => divider.height == 1), isTrue);
-  });
+      );
+      expect(find.text('Knowledge'), findsOneWidget);
+      final dividers = tester
+          .widgetList<Divider>(find.byType(Divider))
+          .toList();
+      expect(dividers, hasLength(3));
+      expect(dividers.every((divider) => divider.height == 1), isTrue);
+    });
 
-  testWidgets('section header supports count, trailing and accessible taps', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(const AppSectionHeader(title: 'Overdue', count: 2)),
-    );
-    expect(find.text('Overdue · 2'), findsOneWidget);
-    expect(find.text('Overdue'), findsNothing);
+    testWidgets('section header supports count, trailing and accessible taps', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const AppSectionHeader(title: 'Overdue', count: 2)),
+      );
+      expect(find.text('Overdue · 2'), findsOneWidget);
+      expect(find.text('Overdue'), findsNothing);
 
-    await tester.pumpWidget(_app(const AppSectionHeader(title: 'Overdue')));
-    expect(find.text('Overdue'), findsOneWidget);
-    expect(find.byType(InkWell), findsNothing);
+      await tester.pumpWidget(_app(const AppSectionHeader(title: 'Overdue')));
+      expect(find.text('Overdue'), findsOneWidget);
+      expect(find.byType(InkWell), findsNothing);
 
-    await tester.pumpWidget(
-      _app(
-        const AppSectionHeader(
-          title: 'Overdue',
-          trailing: Icon(Icons.more_horiz),
+      await tester.pumpWidget(
+        _app(
+          const AppSectionHeader(
+            title: 'Overdue',
+            trailing: Icon(Icons.more_horiz),
+          ),
         ),
-      ),
-    );
-    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+      );
+      expect(find.byIcon(Icons.more_horiz), findsOneWidget);
 
-    var taps = 0;
-    await tester.pumpWidget(
-      _app(AppSectionHeader(title: 'Overdue', onTap: () => taps++)),
-    );
-    expect(find.byType(InkWell), findsOneWidget);
-    final semantics = tester.ensureSemantics();
-    expect(
-      tester.getSemantics(find.text('Overdue')),
-      matchesSemantics(isHeader: true),
-    );
-    final header = find.byType(AppSectionHeader);
-    expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
-    await tester.tap(find.text('Overdue'));
-    expect(taps, 1);
-    semantics.dispose();
-  });
+      var taps = 0;
+      await tester.pumpWidget(
+        _app(AppSectionHeader(title: 'Overdue', onTap: () => taps++)),
+      );
+      expect(find.byType(InkWell), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text('Overdue')),
+        matchesSemantics(
+          isHeader: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          label: 'Overdue',
+        ),
+      );
+      final header = find.byType(AppSectionHeader);
+      expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
+      await tester.tap(find.text('Overdue'));
+      expect(taps, 1);
+      semantics.dispose();
+    });
   });
 
   group('AppSheet', () {

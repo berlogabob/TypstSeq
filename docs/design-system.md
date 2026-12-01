@@ -247,6 +247,15 @@ to show `Icons.lock` instead.
 The only spinner. `size: kIconSmall` and `strokeWidth: 2` in rows and buttons;
 no size when it fills a pane.
 
+### Flat rows: `AppTile.flat`, `AppSection.flat`, `AppSectionHeader`
+`AppTile(flat: true)` is the edge-to-edge row (`kSpace16` inset, no rounded
+shape) for library and search lists; `count`, `chevron` and `meta` add a count,
+a chevron and a line under the subtitle (an explicit `trailing` wins).
+`AppSection(flat: true)` draws hairlines before, between and after its rows and
+ignores `divider`. `AppSectionHeader` is the one group heading (`Title · n`,
+optional `trailing` and `onTap`) for Tasks, Articles and Library groups; use it
+directly in lazy lists.
+
 ### `PageHeader`
 The top bar of every main page: optional icon, title with an optional ` · count`
 (or a `titleWidget`), then `actions`, an optional search icon and an optional

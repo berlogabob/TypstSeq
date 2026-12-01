@@ -25,25 +25,31 @@ class AppSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (divider) const Divider(height: kSpace16),
-      Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: kSpace8,
-          vertical: kSpace4,
-        ),
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+    children: flat
+        ? [
+            AppSectionHeader(title: title),
+            for (final child in children) ...[const Divider(height: 1), child],
+            const Divider(height: 1),
+          ]
+        : [
+            if (divider) const Divider(height: kSpace16),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: kSpace8,
+                vertical: kSpace4,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
-      ...children,
-    ],
+            ...children,
+          ],
   );
 }
 
@@ -63,5 +69,38 @@ class AppSectionHeader extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: kSpace16,
+        vertical: kSpace4,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              count == null ? title : '$title · $count',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+    return Semantics(
+      header: true,
+      child: onTap == null
+          ? label
+          : InkWell(
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinTapTarget),
+                child: Align(alignment: Alignment.centerLeft, child: label),
+              ),
+            ),
+    );
+  }
 }

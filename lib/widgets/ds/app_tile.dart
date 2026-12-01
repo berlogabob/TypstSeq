@@ -53,22 +53,54 @@ class AppTile extends StatelessWidget {
   final Widget? meta;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: kSpace8),
-    shape: const RoundedRectangleBorder(borderRadius: kRadiusListTile),
-    enabled: enabled,
-    selected: selected,
-    leading: Icon(icon, size: kIcon),
-    title: Text(title),
-    subtitle: subtitle == null
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final subtitleText = subtitle == null
         ? null
         : Text(
             subtitle!,
             softWrap: !singleLineSubtitle,
             maxLines: singleLineSubtitle ? 1 : 2,
             overflow: TextOverflow.ellipsis,
-          ),
-    trailing: trailing,
-    onTap: onTap,
-  );
+          );
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: flat ? kSpace16 : kSpace8,
+      ),
+      shape: flat
+          ? null
+          : const RoundedRectangleBorder(borderRadius: kRadiusListTile),
+      enabled: enabled,
+      selected: selected,
+      leading: Icon(icon, size: kIcon),
+      title: Text(title),
+      subtitle: meta == null
+          ? subtitleText
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [?subtitleText, meta!],
+            ),
+      trailing:
+          trailing ??
+          (count == null && !chevron
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (count != null)
+                      Text(
+                        '$count',
+                        style: text.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    if (count != null && chevron)
+                      const SizedBox(width: kSpace8),
+                    if (chevron) const Icon(Icons.chevron_right, size: kIcon),
+                  ],
+                )),
+      onTap: onTap,
+    );
+  }
 }
