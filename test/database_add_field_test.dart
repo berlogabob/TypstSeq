@@ -71,6 +71,20 @@ Future<AddFieldStatus> _added({
 }) async => AddFieldStatus.added;
 
 void main() {
+  testWidgets('the floating Name label has room above the field (T88)', (
+    tester,
+  ) async {
+    await _pumpDialog(tester);
+    final scroll = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final room =
+        tester.getTopLeft(find.byType(TextField).first).dy -
+        tester.getTopLeft(scroll).dy;
+    expect(room, greaterThanOrEqualTo(kSpace8));
+  });
+
   testWidgets('dialog lists field types and starts with Text selected', (
     tester,
   ) async {

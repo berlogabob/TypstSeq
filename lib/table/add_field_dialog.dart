@@ -137,6 +137,9 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
     return AlertDialog(
       title: const Text('Add field'),
       content: SingleChildScrollView(
+        // The floating label rises above the first field; the scroll area
+        // would clip it without this room.
+        padding: const EdgeInsets.only(top: kSpace8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

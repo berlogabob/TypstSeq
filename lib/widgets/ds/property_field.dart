@@ -72,6 +72,7 @@ class _PropertyFieldState extends State<PropertyField> {
   late String _value = widget.value;
   final _controller = TextEditingController();
   final _focus = FocusNode();
+  final _valueKey = GlobalKey();
   bool _editing = false;
 
   bool get _editable =>
@@ -147,7 +148,9 @@ class _PropertyFieldState extends State<PropertyField> {
   }
 
   Future<void> _selectValue() async {
-    final box = context.findRenderObject()! as RenderBox;
+    // The menu opens at the value, not over the field names at the left edge.
+    final box =
+        (_valueKey.currentContext ?? context).findRenderObject()! as RenderBox;
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
     final position = RelativeRect.fromRect(
@@ -368,7 +371,7 @@ class _PropertyFieldState extends State<PropertyField> {
                 ),
               ),
             ),
-            Expanded(flex: 3, child: value),
+            Expanded(key: _valueKey, flex: 3, child: value),
             if (widget.onOpen != null &&
                 (widget.column.type == ColumnType.url ||
                     widget.column.type == ColumnType.email) &&

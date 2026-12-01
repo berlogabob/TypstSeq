@@ -562,6 +562,26 @@ void main() {
       expect(changes, hasLength(1));
     });
 
+    testWidgets('the select menu opens at the value, not over the names (T85)', (
+      tester,
+    ) async {
+      await _pumpPropertyField(
+        tester,
+        column: TableColumn(
+          'role',
+          ColumnType.select,
+          options: ['Engineer', 'Designer'],
+        ),
+        value: 'Engineer',
+        onChanged: (_) {},
+      );
+      final valueLeft = tester.getTopLeft(find.byType(PropertyPill)).dx;
+      await tester.tap(find.text('Engineer'));
+      await tester.pumpAndSettle();
+      final menuLeft = tester.getTopLeft(find.byType(PopupMenuItem<int>).first).dx;
+      expect(menuLeft, greaterThanOrEqualTo(valueLeft));
+    });
+
     testWidgets('select menus choose existing and new values', (tester) async {
       final changes = <String>[];
       await _pumpPropertyField(

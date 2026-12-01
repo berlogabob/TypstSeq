@@ -139,8 +139,8 @@ to this day"). Recently used items go under a `titleSmall` label in the primary
 colour ("Recent").
 
 ### `showSnack`
-`showSnack(context, message, action:, duration:)` is the only way to show a
-snackbar. Pass `duration` only when the user must act elsewhere before it goes.
+`showSnack(context, message, action:, duration:, bottomInset:)` is the only way to show a
+snackbar. `bottomInset` floats it clear of a button at the bottom edge (`kSnackAboveFab`). Pass `duration` only when the user must act elsewhere before it goes.
 
 ### `showConfirmDialog`
 Every yes/no question. Dismiss is "Cancel" on the left; the primary is a filled
