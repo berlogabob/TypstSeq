@@ -1761,7 +1761,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M10t (luna) test first: Notes rows are flat rows (frame `main_library_sections`) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.M10 (terra) implement flat Notes rows (Notes list is ListView.separated of flat AppTile rows with chevron and Divider(height 1); added app_tile import; no test corrections; gate 264 tests pass. 14:12)
 - [x] W55.M11t (luna) test first: Articles rows and headers are flat (no frame for Articles: follows the Library frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.M11 (terra) implement flat Articles rows and headers
+- [x] W55.M11 (terra) implement flat Articles rows and headers (Continue-reading is a flat AppTile, group headers use AppSectionHeader, article rows get Divider(height 1) between them (lazy list kept); no test corrections; gate 283 tests pass. 14:14)
 - [ ] W55.M12t (luna) test first: Tasks group headers use the shared heading
 - [ ] W55.M12 (terra) implement Tasks headers on `AppSectionHeader`
 - [ ] W55.M13t (luna) test first: Journal days are flat groups (frame `main_journal`)

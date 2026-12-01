@@ -16,6 +16,7 @@ import '../controlled_editor.dart' show localTime;
 import '../article_jobs.dart';
 import 'calendar_tab.dart';
 import 'constants.dart';
+import 'ds/app_section.dart';
 import 'ds/app_tile.dart';
 import 'ds/library_toolbar.dart';
 import 'ds/app_empty_state.dart';
@@ -1300,18 +1301,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                       padding: const EdgeInsets.all(kSpace4),
                       itemCount: rows.length,
                       itemBuilder: (context, i) => switch (rows[i]) {
-                        final String header => Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            kSpace4,
-                            kSpace12,
-                            kSpace4,
-                            kSpace4,
-                          ),
-                          child: Text(
-                            header,
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
+                        final String header => AppSectionHeader(title: header),
                         final List<NoteRef> row => Padding(
                           padding: EdgeInsets.only(
                             bottom: i + 1 < rows.length ? spacing : 0,
@@ -1369,42 +1359,27 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                           ),
                         ),
                     if (!screenshots && continueNote != null)
-                      Card(
+                      AppTile(
                         key: Key(
                           '${screenshots ? 'screenshots' : 'articles'}-continue-reading',
                         ),
-                        child: ListTile(
-                          leading: const Icon(AppIcons.read),
-                          title: Text(
-                            'Continue reading · ${continueNote.title}',
-                          ),
-                          subtitle: LinearProgressIndicator(
-                            value: continueProgress,
-                          ),
-                          trailing: Text(
-                            '${(continueProgress * 100).round()}%',
-                          ),
-                          onTap: () => widget.onReadPath(continueNote!.path),
-                        ),
+                        flat: true,
+                        icon: AppIcons.read,
+                        title: 'Continue reading · ${continueNote.title}',
+                        meta: LinearProgressIndicator(value: continueProgress),
+                        trailing: Text('${(continueProgress * 100).round()}%'),
+                        onTap: () => widget.onReadPath(continueNote!.path),
                       ),
                     if (filtered.isEmpty &&
                         (screenshots || widget.articleJobs.isEmpty))
                       _emptyState(all),
                     for (final (header, notes) in groups) ...[
                       if (header.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            kSpace16,
-                            kSpace12,
-                            kSpace16,
-                            kSpace4,
-                          ),
-                          child: Text(
-                            '$header · ${notes.length}',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                      for (final note in notes) _row(note),
+                        AppSectionHeader(title: header, count: notes.length),
+                      for (final (i, note) in notes.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        _row(note),
+                      ],
                     ],
                   ],
                 ),
