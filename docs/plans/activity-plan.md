@@ -1717,7 +1717,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.M3b (sonnet, FigCraft) Today rethought: two or three variants that keep the note as the main area and move the agenda out of the top (user: the top expandable is clutter, hard to read when everything is expanded); light and dark (Sonnet, 2a4ba313: A summary line, B dock, C switch, each closed and opened, light and dark; `design/render/_today_light.png`; merged dc2f3620)
 - [x] W55.M4b (user) pick the Today variant; W55.M16 waits for this (user 11:24: "lets go with B, dock")
 - [ ] W55.M16 Today page built to frame B, dock (`today_b_dock`, `today_b_sheet`): no panel above or below the note, a counter dock above the bottom bar, one sheet with Agenda / Reading / Incoming / Refs (briefs being written)
-- [ ] W55.47 (luna) test first: `TodayDock` (Today "B, dock", part 1 of 4)
+- [x] W55.47 (luna) test first: `TodayDock` (Today "B, dock", part 1 of 4) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.48 (terra) implement `TodayDock` (part 1 of 4)
 - [ ] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4)
 - [ ] W55.50 (terra) implement `showTodaySheet` (part 2 of 4)
@@ -1833,7 +1833,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.46 (terra) implement: `addOntologyField` (gpt-6.1-terra, 4 attempts in two runs: the brief contradicted the tests in two places (an existing slot of the same type; `is_a` on a class without a parent); Claude corrected the brief, then added one rule terra missed (`part_of` always counts as existing). 11:26: core gate 97 pass)
 - [ ] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`)
 - [ ] W55.46b (terra) implement: add-field dialog and wiring
-- [ ] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`)
+- [x] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch
 - [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database
 - [ ] W55.F1 (later, after phase 1; user D16) full design pipeline as in FlowGroove: `design/tokens/tokens.json` as the source that generates the Dart tokens, a render test per framed screen, structure comparison between frame and screen, ratchets so a passing screen cannot drift
