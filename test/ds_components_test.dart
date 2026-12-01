@@ -1116,4 +1116,173 @@ void main() {
       expect(find.byTooltip('Clear search'), findsOneWidget);
     });
   });
+
+  group('RecordCard', () {
+    final columns = <TableColumn>[
+      const TableColumn(
+        'organization',
+        ColumnType.entity,
+        label: 'Organization',
+      ),
+      const TableColumn('email', ColumnType.email, label: 'Email'),
+      TableColumn(
+        'role',
+        ColumnType.select,
+        label: 'Role',
+        options: ['Engineer'],
+      ),
+      const TableColumn(
+        'part_of',
+        ColumnType.entity,
+        label: 'Part of',
+        readOnly: true,
+      ),
+    ];
+
+    List<({TableColumn column, String value})> fields({
+      bool roleEmpty = false,
+    }) => [
+      (column: columns[0], value: 'Northwind Labs'),
+      (column: columns[1], value: 'mara@x.org'),
+      (column: columns[2], value: roleEmpty ? '' : 'Engineer'),
+      (column: columns[3], value: ''),
+    ];
+
+    testWidgets('shows title, fields, pills and editable empty placeholder', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(RecordCard(title: 'Mara Voss', fields: fields(roleEmpty: true))),
+      );
+
+      expect(find.text('Mara Voss'), findsOneWidget);
+      expect(find.text('Organization'), findsOneWidget);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Role'), findsOneWidget);
+      expect(find.text('Part of'), findsOneWidget);
+      expect(find.text('Northwind Labs'), findsOneWidget);
+      expect(find.text('mara@x.org'), findsOneWidget);
+      expect(find.text('+ add'), findsOneWidget);
+      expect(find.text('Engineer'), findsNothing);
+      expect(find.byType(PropertyPill), findsOneWidget);
+    });
+
+    testWidgets('card and field taps bubble, and tap target meets minimum', (
+      tester,
+    ) async {
+      var taps = 0;
+      var longPresses = 0;
+      await tester.pumpWidget(
+        _app(
+          RecordCard(
+            title: 'Mara Voss',
+            fields: fields(),
+            onTap: () => taps++,
+            onLongPress: () => longPresses++,
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(RecordCard)).height,
+        greaterThanOrEqualTo(kMinTapTarget),
+      );
+      await tester.tap(find.text('Mara Voss'));
+      expect(taps, 1);
+      await tester.longPress(find.text('Mara Voss'));
+      expect(longPresses, 1);
+      await tester.tap(find.byType(PropertyField).first);
+      expect(taps, 2);
+    });
+
+    testWidgets('long title wraps at 320 dp without overflow', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const SizedBox(
+            width: 320,
+            child: RecordCard(
+              title: 'Dr. Alexandra Wojciechowska-Lindqvist',
+              fields: [],
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('Dr. Alexandra Wojciechowska-Lindqvist'))
+            .maxLines,
+        2,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('locked cards show lock icons and variant text colors', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(RecordCard(title: 'Mara Voss', fields: fields(), locked: true)),
+      );
+      expect(find.byIcon(Icons.lock), findsNWidgets(5));
+      expect(find.byIcon(Icons.mail), findsNothing);
+      final expected = Theme.of(
+        tester.element(find.text('Mara Voss')),
+      ).colorScheme.onSurfaceVariant;
+      for (final label in [
+        'Mara Voss',
+        'Organization',
+        'Email',
+        'Role',
+        'Part of',
+      ]) {
+        final text = tester.widget<Text>(find.text(label));
+        expect(text.style?.color, expected, reason: label);
+      }
+    });
+
+    testWidgets('selected state has tinted background and checked checkbox', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(RecordCard(title: 'Mara Voss', fields: fields(), selected: true)),
+      );
+      final scheme = Theme.of(
+        tester.element(find.text('Mara Voss')),
+      ).colorScheme;
+      final colors = <Color>[];
+      for (final finder in [
+        find.byType(ColoredBox),
+        find.byType(DecoratedBox),
+      ]) {
+        for (final element in finder.evaluate()) {
+          final widget = element.widget;
+          if (widget is ColoredBox) colors.add(widget.color);
+          if (widget is DecoratedBox && widget.decoration is BoxDecoration) {
+            final color = (widget.decoration as BoxDecoration).color;
+            if (color != null) colors.add(color);
+          }
+        }
+      }
+      expect(colors, contains(scheme.primaryContainer));
+      final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
+      expect(checkbox.value, isTrue);
+
+      await tester.pumpWidget(
+        _app(RecordCard(title: 'Mara Voss', fields: fields())),
+      );
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('uses token left inset and title to field spacing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(RecordCard(title: 'Mara Voss', fields: fields())),
+      );
+      final title = tester.getTopLeft(find.text('Mara Voss'));
+      final card = tester.getTopLeft(find.byType(RecordCard));
+      expect(title.dx - card.dx, kSpace16);
+      final titleRect = tester.getRect(find.text('Mara Voss'));
+      final firstFieldRect = tester.getRect(find.byType(PropertyField).first);
+      expect(firstFieldRect.top - titleRect.bottom, kSpace16);
+    });
+  });
 }

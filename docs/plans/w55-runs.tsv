@@ -54,3 +54,4 @@ W55.35	gpt-6-luna	12:26	2	test/database_peek_test.dart,lib/widgets/ds/record_pro
 W55.35	gpt-6-luna	12:28	1	test/database_peek_test.dart,lib/widgets/ds/record_properties.dart,lib/widgets/ds/ds.dart,lib/table/record_peek.dart	0	pass	2
 W55.36	gpt-6.1-terra	12:30	1	lib/widgets/ds/record_properties.dart,lib/table/record_peek.dart,docs/design-system.md	0	fail	1
 W55.36	gpt-6.1-terra	12:32	0	lib/widgets/ds/record_properties.dart,lib/table/record_peek.dart,docs/design-system.md	0	fail	2
+W55.37	gpt-6-luna	12:35	2	test/ds_components_test.dart,lib/widgets/ds/record_card.dart,lib/widgets/ds/ds.dart	0	pass	1

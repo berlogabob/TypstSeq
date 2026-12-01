@@ -47,3 +47,4 @@ export 'library_toolbar.dart';
 export 'property_pill.dart';
 export 'property_field.dart';
 export 'record_properties.dart';
+export 'record_card.dart';
