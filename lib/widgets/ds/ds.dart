@@ -41,4 +41,6 @@ export 'app_search_field.dart';
 export 'app_section.dart';
 export 'app_sheet.dart';
 export 'app_tile.dart';
+export 'field_type_icons.dart';
 export 'library_toolbar.dart';
+export 'property_pill.dart';

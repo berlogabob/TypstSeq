@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart';
 import 'package:tylog/widgets/ds/ds.dart';
 
 Widget _app(Widget body) => MaterialApp(
@@ -8,6 +9,122 @@ Widget _app(Widget body) => MaterialApp(
 );
 
 void main() {
+  group('fieldTypeIcon', () {
+    test('maps column types to their icons', () {
+      expect(fieldTypeIcon(ColumnType.text), Icons.notes);
+      expect(fieldTypeIcon(ColumnType.number), Icons.tag);
+      expect(fieldTypeIcon(ColumnType.date), Icons.event);
+      expect(fieldTypeIcon(ColumnType.checkbox), Icons.check_box);
+      expect(fieldTypeIcon(ColumnType.select), Icons.arrow_drop_down_circle);
+      expect(fieldTypeIcon(ColumnType.multiSelect), Icons.checklist);
+      expect(fieldTypeIcon(ColumnType.entity), AppIcons.link);
+      expect(fieldTypeIcon(ColumnType.relation), AppIcons.link);
+      expect(fieldTypeIcon(ColumnType.url), Icons.language);
+      expect(fieldTypeIcon(ColumnType.email), Icons.mail);
+    });
+
+    test('locked columns use the lock icon', () {
+      for (final type in ColumnType.values) {
+        expect(fieldTypeIcon(type, locked: true), Icons.lock);
+      }
+    });
+  });
+
+  group('PropertyPill', () {
+    testWidgets('shows its label once and uses tone colors and radius', (
+      tester,
+    ) async {
+      for (final entry in <(PropertyPillTone, Color, Color)>[
+        (
+          PropertyPillTone.neutral,
+          tyLogTheme(Brightness.light).colorScheme.surfaceContainerHighest,
+          tyLogTheme(Brightness.light).colorScheme.onSurface,
+        ),
+        (
+          PropertyPillTone.primary,
+          tyLogTheme(Brightness.light).colorScheme.primaryContainer,
+          tyLogTheme(Brightness.light).colorScheme.onPrimaryContainer,
+        ),
+        (
+          PropertyPillTone.tertiary,
+          tyLogTheme(Brightness.light).colorScheme.tertiaryContainer,
+          tyLogTheme(Brightness.light).colorScheme.onTertiaryContainer,
+        ),
+      ]) {
+        await tester.pumpWidget(_app(PropertyPill('Northwind Labs', tone: entry.$1)));
+        expect(find.text('Northwind Labs'), findsOneWidget);
+        final decoration = tester.widget<DecoratedBox>(
+          find.byType(DecoratedBox),
+        ).decoration as BoxDecoration;
+        expect(decoration.color, entry.$2);
+        expect(decoration.borderRadius, BorderRadius.circular(kRadiusSmall));
+        expect(tester.widget<Text>(find.text('Northwind Labs')).style?.color,
+            entry.$3);
+      }
+    });
+
+    testWidgets('only tappable pills have an InkWell and meet the target', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const PropertyPill('Northwind Labs')));
+      expect(find.byType(InkWell), findsNothing);
+
+      var taps = 0;
+      await tester.pumpWidget(
+        _app(PropertyPill('Northwind Labs', onTap: () => taps++)),
+      );
+      final hit = find.byKey(const Key('property-pill-hit'));
+      expect(find.byType(InkWell), findsOneWidget);
+      expect(tester.getSize(hit).height, greaterThanOrEqualTo(kMinTapTarget));
+      expect(tester.getSize(find.byType(DecoratedBox)).height,
+          lessThan(kMinTapTarget));
+      await tester.tap(hit);
+      expect(taps, 1);
+    });
+
+    testWidgets('long labels ellipsize without layout exceptions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const SizedBox(
+            width: 100,
+            child: PropertyPill('A very long organization name'),
+          ),
+        ),
+      );
+      final label = tester.widget<Text>(
+        find.text('A very long organization name'),
+      );
+      expect(label.maxLines, 1);
+      expect(label.overflow, TextOverflow.ellipsis);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('uses labelMedium and adapts neutral fill to dark theme', (
+      tester,
+    ) async {
+      final light = tyLogTheme(Brightness.light);
+      await tester.pumpWidget(_app(const PropertyPill('Light')));
+      final text = tester.widget<Text>(find.text('Light'));
+      expect(text.style, light.textTheme.labelMedium);
+      final lightDecoration = tester.widget<DecoratedBox>(
+        find.byType(DecoratedBox),
+      ).decoration as BoxDecoration;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.dark),
+          home: const Scaffold(body: PropertyPill('Dark')),
+        ),
+      );
+      final darkDecoration = tester.widget<DecoratedBox>(
+        find.byType(DecoratedBox),
+      ).decoration as BoxDecoration;
+      expect(darkDecoration.color, isNot(lightDecoration.color));
+    });
+  });
+
   group('AppTile', () {
     testWidgets('tappable tile calls onTap and meets the 48dp target', (
       tester,

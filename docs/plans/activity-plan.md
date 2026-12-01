@@ -1797,7 +1797,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.32 (terra) `lib/table/database_controller.dart` (gpt-6.1-terra, 2 attempts, both failed one test whose expectation was inconsistent: the grouped view had no sort but expected sorted groups. 11:12: Claude gave that view the sort it implied; app gate 230 pass)
-- [ ] W55.33 (luna) test first: field-type icons and `PropertyPill` (style B; frames `design/figcraft/specs/components_core_light.json` "Pills and fields", `db_people_cards_light.json`)
+- [x] W55.33 (luna) test first: field-type icons and `PropertyPill` (style B; frames `design/figcraft/specs/components_core_light.json` "Pills and fields", `db_people_cards_light.json`) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W55.34 (terra) implement: field-type icons and `PropertyPill`
 - [ ] W55.33b (luna) test first: `PropertyField` typed editor row (after W55.34; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`)
 - [ ] W55.34b (terra) implement: `PropertyField`
