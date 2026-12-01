@@ -76,4 +76,43 @@ void main() {
     expect(find.text('Qty', findRichText: true), findsOneWidget);
     expect(find.text('Custom Typst', findRichText: true), findsNothing);
   });
+
+  testWidgets('wide inline table wraps inside the note width', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const longSentence =
+        'The research team carefully reviewed every observation from the field '
+        'before preparing a clear summary for colleagues who could not attend '
+        'the meeting and needed enough detail to understand the decisions made '
+        'during the discussion.';
+    final controller = _controller(
+      '#table(columns: 3, [*Name*], [*Role*], [*Notes*], [Ana], [PhD], '
+      '[$longSentence])',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(Table)).width, lessThanOrEqualTo(360));
+    expect(
+      find.ancestor(
+        of: find.byType(Table),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+        ),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.textContaining(
+        'The research team carefully reviewed every',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+  });
 }
