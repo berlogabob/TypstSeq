@@ -210,7 +210,8 @@ menu with a dialog for adding a new value; multi-select choices toggle
 membership. Checkbox changes preserve the existing true/false, yes/no or
 Yes/No spelling. Entity values are displayed as neutral, non-interactive pills.
 
-An empty editable value shows `+ add`. Set `readOnly` to show a lock icon and
+An empty editable value shows `+ add`. Set `readOnly` to show a lock icon in place of the type icon (not on
+`entity` fields, which keep their link icon: they are only not editable yet) and
 optionally provide `lockedReason` for a tooltip. Set `interactive: false` to
 leave taps to a parent; omitting `onChanged` also disables editing.
 
@@ -220,7 +221,7 @@ one non-interactive `PropertyField` per field, with no outline or elevation.
 The list draws the hairline between records. Taps and long presses go to the
 whole card. `selected` fills the background with `primaryContainer` and shows a
 checked checkbox before the title; `locked` shows a lock beside the title,
-lock icons on every row and `onSurfaceVariant` text.
+one lock (rows set `showLock: false`) and `onSurfaceVariant` text.
 
 ### `RecordProperties`
 `RecordProperties` is the property list of one record, used by the peek sheet

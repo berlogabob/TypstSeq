@@ -73,6 +73,7 @@ class RecordCard extends StatelessWidget {
                     value: f.value,
                     interactive: false,
                     readOnly: locked || f.column.readOnly,
+                    showLock: !locked,
                   ),
               ],
             ),

@@ -15,6 +15,7 @@ class PropertyField extends StatefulWidget {
     this.readOnly = false,
     this.lockedReason,
     this.interactive = true,
+    this.showLock = true,
   });
 
   final TableColumn column;
@@ -24,9 +25,15 @@ class PropertyField extends StatefulWidget {
   final String? lockedReason;
   final bool interactive;
 
+  /// False when a parent already shows one lock, as a locked record card does.
+  final bool showLock;
+
   @override
   State<PropertyField> createState() => _PropertyFieldState();
 }
+
+String _stripLink(String v) =>
+    v.startsWith('[[') && v.endsWith(']]') ? v.substring(2, v.length - 2) : v;
 
 class _PropertyFieldState extends State<PropertyField> {
   late String _value = widget.value;
@@ -239,7 +246,7 @@ class _PropertyFieldState extends State<PropertyField> {
         children: [
           for (final value in values.where((value) => value.isNotEmpty))
             PropertyPill(
-              value,
+              type == ColumnType.entity ? _stripLink(value) : value,
               tone: type == ColumnType.select || type == ColumnType.multiSelect
                   ? PropertyPillTone.tertiary
                   : PropertyPillTone.neutral,
@@ -279,7 +286,14 @@ class _PropertyFieldState extends State<PropertyField> {
         child: Row(
           children: [
             Icon(
-              fieldTypeIcon(widget.column.type, locked: widget.readOnly),
+              fieldTypeIcon(
+                widget.column.type,
+                // A relation that is only not editable yet is not machine-owned.
+                locked:
+                    widget.showLock &&
+                    widget.readOnly &&
+                    widget.column.type != ColumnType.entity,
+              ),
               size: kIconSmall,
               color: theme.colorScheme.onSurfaceVariant,
             ),

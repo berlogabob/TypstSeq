@@ -1262,8 +1262,8 @@ void main() {
       await tester.pumpWidget(
         _app(RecordCard(title: 'Mara Voss', fields: fields(), locked: true)),
       );
-      expect(find.byIcon(Icons.lock), findsNWidgets(5));
-      expect(find.byIcon(Icons.mail), findsNothing);
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+      expect(find.byIcon(Icons.mail), findsOneWidget);
       final expected = Theme.of(
         tester.element(find.text('Mara Voss')),
       ).colorScheme.onSurfaceVariant;
