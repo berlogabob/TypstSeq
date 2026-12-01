@@ -411,6 +411,55 @@ void main() {
       expect(await controller.saveCopy(), isNull);
     });
 
+    test('missing brief cases: empty add, kept column type, no-call guards', () async {
+      final empty = _Source(initial: _twoColumnData());
+      final emptyController = DatabaseController(empty);
+      await emptyController.load();
+      expect(await emptyController.addRow(['', '']), SaveResult.saved);
+      expect(emptyController.data!.rows, hasLength(2));
+      expect(await emptyController.addRow(['wrong']), SaveResult.failed);
+      expect(empty.saveCalls, isEmpty);
+
+      final typed = _Source(
+        initial: TableData(
+          title: 'typed',
+          columns: const [
+            TableColumn('A', ColumnType.select, options: ['x']),
+            TableColumn('B', ColumnType.text),
+          ],
+          rows: const [['x', 'b1']],
+        ),
+      );
+      final typedController = DatabaseController(typed);
+      await typedController.load();
+      expect(await typedController.renameColumn(0, 'X'), SaveResult.saved);
+      final column = typedController.data!.columns.first;
+      expect(column.name, 'X');
+      expect(column.type, ColumnType.select);
+      expect(column.options, ['x']);
+
+      final only = _Source(
+        initial: TableData(
+          title: 'one',
+          columns: const [TableColumn('A', ColumnType.text)],
+          rows: const [['x']],
+        ),
+      );
+      final onlyController = DatabaseController(only);
+      await onlyController.load();
+      expect(await onlyController.deleteColumn(0), SaveResult.failed);
+      expect(only.saveCalls, isEmpty);
+
+      final readOnly = _Source(initial: _twoColumnData(readOnly: true));
+      final readOnlyController = DatabaseController(readOnly);
+      await readOnlyController.load();
+      expect(await readOnlyController.renameColumn(0, 'X'), SaveResult.readOnly);
+      expect(await readOnlyController.addColumn('C'), SaveResult.readOnly);
+      expect(await readOnlyController.deleteColumn(0), SaveResult.readOnly);
+      expect(readOnly.saveCalls, isEmpty);
+      expect(readOnly.settingsCalls, isEmpty);
+    });
+
     test('rejects concurrent structural saves while busy', () async {
       final source = _Source(initial: _twoColumnData());
       final controller = DatabaseController(source);
