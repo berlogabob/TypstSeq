@@ -1014,12 +1014,16 @@ class TyLogEditingController extends TextEditingController {
       r'^== Reading[ \t]*$',
       multiLine: true,
     ).firstMatch(source);
-    final head = (reading == null ? source : source.substring(0, reading.start))
+    var head = (reading == null ? source : source.substring(0, reading.start))
         .trimRight();
     final tail = reading == null
         ? '\n'
         : '\n\n${source.substring(reading.start)}';
-    final lastLine = head.substring(head.lastIndexOf('\n') + 1);
+    var lastLine = head.substring(head.lastIndexOf('\n') + 1);
+    if (RegExp(r'^-([ \t]+\d{1,2}:\d{2})?[ \t]*$').hasMatch(lastLine)) {
+      head = head.substring(0, head.lastIndexOf('\n') + 1).trimRight();
+      lastLine = head.substring(head.lastIndexOf('\n') + 1);
+    }
     final gap = lastLine.startsWith('- ') ? '\n' : '\n\n';
     loadSource('$head$gap- $time $tail');
     // Caret at the end of the new item: the last bullet with this time before

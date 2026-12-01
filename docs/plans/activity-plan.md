@@ -1743,7 +1743,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.59 (luna) test first: "Added" for articles that appear from outside (issue W55.T30, part c) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.60 (terra) implement: "Added" log for articles from outside (part c) (gpt-6.1-terra, 2 attempts; its code followed the brief, and one test expected an article without a title not to be recorded at all. Claude took the test's rule, which is better for the user: such an article is ignored until it has a title, then logged; code and brief changed to match. Claude also limited the automatic write to desktops, see W55.T49. 13:51: gate 369 pass)
 - [x] W55.61 (luna) test first: the timestamp shortcut reuses an empty last item (issue W55.T31) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item
+- [x] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item (gpt-6.1-terra, 0 min, attempt 1)
 Main-page calls by Claude where the frames show what the app lacks (2026-12-01): Journal keeps its date title; the Library header keeps the processing badge and the sync icon and drops the timestamp button; a header gets a more-button only where the page has its own actions; saved searches stay chips; the "edited" subtitle on Library rows and the "Matched in" line on Search results are not built now (check `modifiedMillis` in the index and the search index's match reasons before W55.M10 and W55.M8).
 - [ ] W55.M5t (luna) test first: `PageHeader` (frames `main_library_sections`, `main_search`, `main_note_page`, `main_entity_page`)
 - [ ] W55.M5 (terra) implement `PageHeader`
