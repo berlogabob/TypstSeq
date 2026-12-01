@@ -4,6 +4,52 @@ import 'package:test/test.dart';
 import 'package:tylog_core/table.dart';
 
 void main() {
+  group('table model', () {
+    test('column metadata defaults and title', () {
+      const column = TableColumn('org', ColumnType.entity);
+      expect(column.label, isNull);
+      expect(column.multiple, isFalse);
+      expect(column.range, isNull);
+      expect(column.title, 'org');
+    });
+
+    test('column metadata can be set', () {
+      const column = TableColumn(
+        'org',
+        ColumnType.entity,
+        label: 'Organization',
+        multiple: true,
+        range: 'organization',
+      );
+      expect(column.title, 'Organization');
+      expect(column.multiple, isTrue);
+      expect(column.range, 'organization');
+    });
+
+    test('row metadata defaults and locks', () {
+      const data = TableData(title: '', columns: [], rows: []);
+      expect(data.rowPaths, isEmpty);
+      expect(data.lockedRows, isEmpty);
+      expect(data.isLocked(0), isFalse);
+      const locked = TableData(
+        title: '',
+        columns: [],
+        rows: [],
+        lockedRows: {1: 'pack'},
+      );
+      expect(locked.isLocked(1), isTrue);
+      expect(locked.isLocked(0), isFalse);
+    });
+
+    test('entity type survives settings JSON round trip', () {
+      final settings = TableSettings(types: {'org': ColumnType.entity});
+      final decoded = TableSettings.fromJson(
+        jsonDecode(jsonEncode(settings.toJson())),
+      );
+      expect(decoded.types, settings.types);
+    });
+  });
+
   group('TableSettings', () {
     test('uses the table settings sidecar path', () {
       expect(TableSettings.sidecarPath('assets/a.csv'), 'assets/a.csv.table.json');

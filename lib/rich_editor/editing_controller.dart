@@ -1956,11 +1956,14 @@ class TyLogEditingController extends TextEditingController {
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: EdgeInsets.only(top: stripHeight),
-              child: _TypstTableView(
-                rows: rows,
-                onTap: interactive || tappable
-                    ? () => onProtectedTap(block.id)
-                    : null,
+              child: SizedBox(
+                width: imageContentWidth,
+                child: _TypstTableView(
+                  rows: rows,
+                  onTap: interactive || tappable
+                      ? () => onProtectedTap(block.id)
+                      : null,
+                ),
               ),
             ),
           ),

@@ -8,6 +8,7 @@ enum ColumnType {
   email,
   url,
   relation,
+  entity,
 }
 
 const _months = [

@@ -7,11 +7,19 @@ class TableColumn {
     this.type, {
     this.options = const [],
     this.readOnly = false,
+    this.label,
+    this.multiple = false,
+    this.range,
   });
 
   final String name;
   final ColumnType type;
   final List<String> options;
+  final String? label;
+  final bool multiple;
+  final String? range;
+
+  String get title => label ?? name;
 
   /// Not editable on existing rows; a new row may still fill it in.
   final bool readOnly;
@@ -26,11 +34,17 @@ class TableData {
     this.notice,
     this.canDeleteRows = true,
     this.fixedColumns = false,
+    this.rowPaths = const [],
+    this.lockedRows = const {},
   });
 
   final String title;
   final List<TableColumn> columns;
   final List<List<String>> rows;
+  final List<String> rowPaths;
+  final Map<int, String> lockedRows;
+
+  bool isLocked(int row) => lockedRows.containsKey(row);
   final bool readOnly;
   final String? notice;
 

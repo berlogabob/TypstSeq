@@ -246,7 +246,9 @@ class _TableScreenState extends State<TableScreen> {
         builder: (context) => SimpleDialog(
           title: const Text('Change type'),
           children: [
-            for (final type in ColumnType.values)
+            for (final type in ColumnType.values.where(
+              (type) => type != ColumnType.entity,
+            ))
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context, type),
                 child: Text(switch (type) {

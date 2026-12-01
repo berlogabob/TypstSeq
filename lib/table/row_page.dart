@@ -134,6 +134,8 @@ class _TableRowPageState extends State<TableRowPage> {
         .map((row) => i < row.length ? row[i] : '')
         .toList();
     switch (column.type) {
+      case ColumnType.entity:
+        return Text(value);
       case ColumnType.relation:
         return Text(parseRelation(value).name);
       case ColumnType.select:
