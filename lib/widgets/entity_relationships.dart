@@ -118,7 +118,7 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
                         ? null
                         : IconButton(
                             key: Key('contains-table-$kind'),
-                            tooltip: 'Table',
+                            tooltip: 'Open database',
                             icon: const Icon(Icons.table_chart_outlined),
                             onPressed: () {
                               Navigator.pop(sheetContext);

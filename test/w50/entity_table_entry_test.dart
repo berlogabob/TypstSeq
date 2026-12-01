@@ -64,7 +64,10 @@ void main() {
     final tableButton = find.byKey(const Key('notes-kind-table'));
     expect(tableButton, findsOneWidget);
     expect(find.text('Open database'), findsOneWidget);
-    expect(tester.widget<TextButton>(tableButton).child, isA<Text>());
+    expect(
+      find.descendant(of: tableButton, matching: find.text('Open database')),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Table'), findsNothing);
     await tester.tap(tableButton);
     expect(openedKind, 'person');

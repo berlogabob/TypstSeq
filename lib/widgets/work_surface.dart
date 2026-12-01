@@ -809,10 +809,10 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                 },
               ),
               if (selected != null && widget.onOpenKindTable != null)
-                IconButton(
+                TextButton.icon(
                   key: const Key('notes-kind-table'),
-                  tooltip: 'Table',
                   icon: const Icon(Icons.table_chart_outlined),
+                  label: const Text('Open database'),
                   onPressed: () => widget.onOpenKindTable!(selected),
                 ),
             ],

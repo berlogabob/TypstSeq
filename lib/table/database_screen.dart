@@ -100,7 +100,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   /// Writes [next] through the store and reports the outcome; true when saved.
   Future<bool> _writeViews(List<DatabaseView> next) async {
     final store = widget.store!;
-    final result = await store.save(DatabaseViews(next, extra: store.views.extra));
+    final result = await store.save(
+      DatabaseViews(next, extra: store.views.extra),
+    );
     if (!mounted) return false;
     switch (result) {
       case ViewSaveResult.saved:
@@ -133,10 +135,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   }
 
   Future<void> _chipMenu(DatabaseView v, Offset at) async {
-    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
     final choice = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromRect(at & Size.zero, Offset.zero & overlay.size),
+      position: RelativeRect.fromRect(
+        at & Size.zero,
+        Offset.zero & overlay.size,
+      ),
       items: const [
         PopupMenuItem(value: 'rename', child: Text('Rename')),
         PopupMenuItem(value: 'delete', child: Text('Delete')),
@@ -171,7 +177,10 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       confirmLabel: 'Delete',
       destructive: true,
     )) {
-      final rest = [for (final w in views) if (w.id != v.id) w];
+      final rest = [
+        for (final w in views)
+          if (w.id != v.id) w,
+      ];
       if (await _writeViews(rest) && _c.view.id == v.id) _select(rest.first);
     }
   }
@@ -195,12 +204,15 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       children: [
         Icon(widget.icon, color: theme.colorScheme.primary),
         const SizedBox(width: kSpace8),
-        Text(
-          '${widget.title} · ${_c.data?.rows.length ?? 0}',
-          key: const Key('database-title'),
-          style: theme.textTheme.titleLarge,
+        Expanded(
+          child: Text(
+            '${widget.title} · ${_c.data?.rows.length ?? 0}',
+            key: const Key('database-title'),
+            style: theme.textTheme.titleLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
-        const Spacer(),
         IconButton(
           key: const Key('database-search'),
           tooltip: 'Search',
@@ -224,7 +236,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   Widget _chips() {
     final views = widget.store?.views.views ?? [_c.view];
     final all = views.where((v) => v.id == 'all');
-    final allView = all.isEmpty ? const DatabaseView(id: 'all', name: 'All') : all.first;
+    final allView = all.isEmpty
+        ? const DatabaseView(id: 'all', name: 'All')
+        : all.first;
     return SizedBox(
       height: kMinTapTarget,
       child: ListView(
@@ -349,7 +363,11 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                   hint: 'Nothing matches here yet.',
                 )
               : _layout == _table
-              ? TableGrid(data: data, order: _c.rows, onCellTap: (row, _) => _peek(row))
+              ? TableGrid(
+                  data: data,
+                  order: _c.rows,
+                  onCellTap: (row, _) => _peek(row),
+                )
               : _list(data),
         ),
       ],

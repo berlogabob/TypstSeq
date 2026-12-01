@@ -93,6 +93,7 @@ Future<bool> openNoteTable(
   return true;
 }
 
+// Replaced by the database mode; removed in W55.48.
 Future<void> openEntityTable(
   BuildContext context, {
   required String kind,

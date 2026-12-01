@@ -91,8 +91,12 @@ import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
 import 'table/csv_table_source.dart';
 import 'table/create_table.dart';
-import 'table/entity_table_source.dart' show installedPackPaths;
+import 'table/entity_table_source.dart'
+    show EntityTableSource, installedPackPaths;
 import 'table/table_entry.dart';
+import 'table/database_controller.dart';
+import 'table/database_screen.dart';
+import 'table/database_view_store.dart';
 import 'table/table_screen.dart';
 import 'task_scheduler.dart';
 import 'database/tylog_database.dart';
@@ -536,7 +540,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @visibleForTesting
   Future<void> openEntityKindTableForTesting(String kind, {String? partOfId}) =>
-      throw UnimplementedError();
+      _openEntityKindTable(kind, partOfId: partOfId);
 
   @visibleForTesting
   Future<void> saveLinksAsArticlesForTesting() => _saveLinksAsArticles();
@@ -583,6 +587,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (mode == 'source' || mode == 'split') {
       richController.loadSource(sourceController.text);
     }
+    if (mode == 'database') _closeDatabase();
     final previous = _backViews.removeLast();
     if (previous.mode == 'today') {
       unawaited(_showToday());
@@ -1039,6 +1044,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     _screenshotsApplyTimer?.cancel();
     _openGeneration++;
+    _databaseController?.dispose();
     _captureFocus.dispose();
     _plainHistoryRevision.dispose();
     _shareChannel.setMethodCallHandler(null);
@@ -2178,15 +2184,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _queueAutosave();
   }
 
-  void _openEntityKindTable(String kind, {String? partOfId}) {
-    unawaited(() async {
-      final opened = vault;
-      final packs = opened == null
-          ? <String>{}
-          : await installedPackPaths(opened.storage);
-      if (!mounted) return;
-      await openEntityTable(
-        context,
+  ({String kind, String? partOfId})? _databaseTarget;
+  DatabaseController? _databaseController;
+  DatabaseViewStore? _databaseViews;
+
+  // Disposed after the frame: the screen still listens until it is removed.
+  void _closeDatabase() {
+    final controller = _databaseController;
+    _databaseController = null;
+    _databaseViews = null;
+    _databaseTarget = null;
+    if (controller != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    }
+  }
+
+  Future<void> _openEntityKindTable(String kind, {String? partOfId}) async {
+    final v = vault;
+    if (v == null) return;
+    final packs = await installedPackPaths(v.storage);
+    if (!mounted) return;
+    _closeDatabase();
+    final controller = DatabaseController(
+      EntityTableSource(
         kind: kind,
         partOfId: partOfId,
         notes: () => index?.notes ?? const [],
@@ -2209,8 +2229,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             partOf: [?partOfId],
           );
         },
-      );
-    }());
+      ),
+    );
+    unawaited(controller.load());
+    final views = DatabaseViewStore(v.storage, kind);
+    unawaited(views.load());
+    _databaseTarget = (kind: kind, partOfId: partOfId);
+    _databaseController = controller;
+    _databaseViews = views;
+    primaryDestination = 2;
+    _enterView('database');
   }
 
   Future<void> _openPath(String path) async {
@@ -2275,6 +2303,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final generation = ++_destinationGeneration;
     ++_openGeneration;
     _backViews.clear();
+    _closeDatabase();
     switch (destination) {
       case 1:
         setState(() {
@@ -2607,7 +2636,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // because each rebuild re-derived the whole vault. Null until the first
     // derivation lands; every consumer below already handles that.
     final resolver = workspace.linkResolver;
-    if (mode == 'graph' || mode == 'library') {
+    if (mode == 'graph' || mode == 'library' || mode == 'database') {
       unawaited(workspace.refreshDerived());
     }
     final communities = workspace.communities;
@@ -2774,12 +2803,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         audioShelf: _audioShelf,
         onCreateNote: (kind) => unawaited(_newPage(kind: kind)),
         onCreateEntity: () => unawaited(_createEntity()),
-        onOpenKindTable: (kind) => _openEntityKindTable(kind),
+        onOpenKindTable: (kind) => unawaited(_openEntityKindTable(kind)),
         onImportMarkdownArticles: _importMarkdownArticles,
         onReadPath: _readPath,
         onDeleteArticle: _deleteArticle,
       ),
       'graph' => _graphPane(index, current),
+      'database' when _databaseController != null => DatabaseScreen(
+        controller: _databaseController!,
+        title: labelForKind(_databaseTarget!.kind) == 'Entity'
+            ? _databaseTarget!.kind
+            : labelForKind(_databaseTarget!.kind),
+        icon: iconForKind(_databaseTarget!.kind),
+        store: _databaseViews,
+        onOpenPath: _openPath,
+        onNew: () => unawaited(
+          _createEntity().then((_) => _databaseController?.reload()),
+        ),
+      ),
       'preview' when !workspace.typstPackagesReady => const Center(
         child: LoadingIndicator(),
       ),
@@ -3231,8 +3272,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 onAdd: _addParent,
                 onRemove: (id) => _updatePartOf(id, remove: true),
                 onOpen: _openPath,
-                onOpenKindTable: (kind) =>
-                    _openEntityKindTable(kind, partOfId: currentNote.id),
+                onOpenKindTable: (kind) => unawaited(
+                  _openEntityKindTable(kind, partOfId: currentNote.id),
+                ),
               ),
               onOpenBoard: v != null && index != null
                   ? () => Navigator.of(context).push(
@@ -3800,7 +3842,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           // back button appears (e.g. stepping from Today to another day).
           leading:
               canGoBack &&
-                  (!desktop || _backViews.isNotEmpty || mode == 'graph')
+                  (!desktop ||
+                      _backViews.isNotEmpty ||
+                      mode == 'graph' ||
+                      mode == 'database')
               ? BackButton(onPressed: _back)
               : const SizedBox.shrink(),
           centerTitle: false,
@@ -3819,7 +3864,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                   ),
                 )
-              : mode == 'library'
+              : mode == 'library' || mode == 'database'
               ? const Text('Library')
               : mode == 'graph'
               ? const Text('Graph')

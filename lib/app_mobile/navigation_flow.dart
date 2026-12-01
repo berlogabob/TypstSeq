@@ -455,7 +455,10 @@ extension _NavigationFlow on _HomeScreenState {
         path != note;
     if (!workspace.adoptNoteRead(path, snapshot)) return false;
     if (rememberView &&
-        (mode == 'library' || mode == 'journal' || mode == 'graph')) {
+        (mode == 'library' ||
+            mode == 'journal' ||
+            mode == 'graph' ||
+            mode == 'database')) {
       _rememberView();
     } else if (rememberView && fromToday) {
       _rememberView(today: true);
