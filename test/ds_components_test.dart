@@ -8,6 +8,29 @@ Widget _app(Widget body) => MaterialApp(
   home: Scaffold(body: body),
 );
 
+Future<void> _pumpPropertyField(
+  WidgetTester tester, {
+  required TableColumn column,
+  required String value,
+  ValueChanged<String>? onChanged,
+  bool readOnly = false,
+  String? lockedReason,
+  bool interactive = true,
+}) async {
+  await tester.pumpWidget(
+    _app(
+      PropertyField(
+        column: column,
+        value: value,
+        onChanged: onChanged,
+        readOnly: readOnly,
+        lockedReason: lockedReason,
+        interactive: interactive,
+      ),
+    ),
+  );
+}
+
 void main() {
   group('fieldTypeIcon', () {
     test('maps column types to their icons', () {
@@ -51,15 +74,19 @@ void main() {
           tyLogTheme(Brightness.light).colorScheme.onTertiaryContainer,
         ),
       ]) {
-        await tester.pumpWidget(_app(PropertyPill('Northwind Labs', tone: entry.$1)));
+        await tester.pumpWidget(
+          _app(PropertyPill('Northwind Labs', tone: entry.$1)),
+        );
         expect(find.text('Northwind Labs'), findsOneWidget);
-        final decoration = tester.widget<DecoratedBox>(
-          find.byType(DecoratedBox),
-        ).decoration as BoxDecoration;
+        final decoration =
+            tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+                as BoxDecoration;
         expect(decoration.color, entry.$2);
         expect(decoration.borderRadius, BorderRadius.circular(kRadiusSmall));
-        expect(tester.widget<Text>(find.text('Northwind Labs')).style?.color,
-            entry.$3);
+        expect(
+          tester.widget<Text>(find.text('Northwind Labs')).style?.color,
+          entry.$3,
+        );
       }
     });
 
@@ -76,8 +103,10 @@ void main() {
       final hit = find.byKey(const Key('property-pill-hit'));
       expect(find.byType(InkWell), findsOneWidget);
       expect(tester.getSize(hit).height, greaterThanOrEqualTo(kMinTapTarget));
-      expect(tester.getSize(find.byType(DecoratedBox)).height,
-          lessThan(kMinTapTarget));
+      expect(
+        tester.getSize(find.byType(DecoratedBox)).height,
+        lessThan(kMinTapTarget),
+      );
       await tester.tap(hit);
       expect(taps, 1);
     });
@@ -115,9 +144,9 @@ void main() {
       expect(text.style?.fontSize, themed.fontSize);
       expect(text.style?.fontWeight, themed.fontWeight);
       expect(text.style?.color, light.textTheme.labelMedium?.color);
-      final lightDecoration = tester.widget<DecoratedBox>(
-        find.byType(DecoratedBox),
-      ).decoration as BoxDecoration;
+      final lightDecoration =
+          tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+              as BoxDecoration;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -127,10 +156,349 @@ void main() {
       );
       // The theme change animates: settle before reading the dark colors.
       await tester.pumpAndSettle();
-      final darkDecoration = tester.widget<DecoratedBox>(
-        find.byType(DecoratedBox),
-      ).decoration as BoxDecoration;
+      final darkDecoration =
+          tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+              as BoxDecoration;
       expect(darkDecoration.color, isNot(lightDecoration.color));
+    });
+  });
+
+  group('PropertyField', () {
+    testWidgets('renders a labeled select row with a typed icon', (
+      tester,
+    ) async {
+      await _pumpPropertyField(
+        tester,
+        column: TableColumn(
+          'role',
+          ColumnType.select,
+          label: 'Role',
+          options: ['Engineer', 'Designer'],
+        ),
+        value: 'Engineer',
+      );
+      expect(find.text('Role'), findsOneWidget);
+      expect(find.byType(PropertyPill), findsOneWidget);
+      expect(find.text('Engineer'), findsOneWidget);
+      final icon = tester.widget<Icon>(
+        find.byIcon(Icons.arrow_drop_down_circle),
+      );
+      expect(icon.size, kIconSmall);
+      expect(
+        tester.getSize(find.byType(PropertyField)).height,
+        greaterThanOrEqualTo(kMinTapTarget),
+      );
+    });
+
+    testWidgets('shows add only for an empty editable field', (tester) async {
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('name', ColumnType.text),
+        value: '',
+      );
+      expect(find.byKey(const Key('property-add')), findsOneWidget);
+      final add = tester.widget<Text>(find.byKey(const Key('property-add')));
+      expect(
+        add.style?.color,
+        Theme.of(
+          tester.element(find.byKey(const Key('property-add'))),
+        ).colorScheme.onSurfaceVariant,
+      );
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('name', ColumnType.text),
+        value: '',
+        readOnly: true,
+      );
+      expect(find.byKey(const Key('property-add')), findsNothing);
+    });
+
+    testWidgets('renders multi, entity, email and URL values appropriately', (
+      tester,
+    ) async {
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('tags', ColumnType.multiSelect),
+        value: 'a, b',
+      );
+      expect(find.byType(PropertyPill), findsNWidgets(2));
+
+      var changes = 0;
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('people', ColumnType.entity),
+        value: 'Ana, Bo',
+        onChanged: (_) => changes++,
+      );
+      expect(find.byType(PropertyPill), findsNWidgets(2));
+      await tester.tap(find.text('Ana'));
+      expect(changes, 0);
+
+      for (final (type, value) in <(ColumnType, String)>[
+        (ColumnType.email, 'a@x.org'),
+        (ColumnType.url, 'https://x.org'),
+      ]) {
+        await _pumpPropertyField(
+          tester,
+          column: TableColumn('contact', type),
+          value: value,
+        );
+        final text = tester.widget<Text>(find.text(value));
+        expect(
+          text.style?.color,
+          Theme.of(tester.element(find.text(value))).colorScheme.primary,
+        );
+      }
+    });
+
+    testWidgets('text edit submits changed text once and ignores unchanged', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('name', ColumnType.text),
+        value: 'old',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('old'));
+      await tester.pump();
+      final field = find.byKey(const Key('property-edit'));
+      expect(find.byType(TextField), findsOneWidget);
+      expect(tester.widget<TextField>(field).controller?.text, 'old');
+      expect(tester.widget<TextField>(field).decoration?.border, kFieldBorder);
+      await tester.enterText(field, 'new');
+      tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(changes, ['new']);
+
+      await tester.tap(find.text('new'));
+      await tester.pump();
+      tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(changes, ['new']);
+    });
+
+    testWidgets('commits changed text on blur', (tester) async {
+      final changes = <String>[];
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('name', ColumnType.text),
+        value: 'old',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('old'));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('property-edit')), 'new');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(changes, ['new']);
+    });
+
+    testWidgets('uses number and email keyboards', (tester) async {
+      for (final (type, value, keyboard)
+          in <(ColumnType, String, TextInputType)>[
+            (
+              ColumnType.number,
+              '12.5',
+              const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+            ),
+            (ColumnType.email, 'a@x.org', TextInputType.emailAddress),
+          ]) {
+        final changes = <String>[];
+        await _pumpPropertyField(
+          tester,
+          column: TableColumn('value', type),
+          value: value,
+          onChanged: changes.add,
+        );
+        await tester.tap(find.text(value));
+        await tester.pump();
+        final field = tester.widget<TextField>(
+          find.byKey(const Key('property-edit')),
+        );
+        expect(field.keyboardType, keyboard);
+        await tester.enterText(find.byKey(const Key('property-edit')), 'new');
+        tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        expect(changes, ['new']);
+      }
+    });
+
+    testWidgets('checkbox values preserve their spelling', (tester) async {
+      for (final (value, expected) in <(String, String)>[
+        ('true', 'false'),
+        ('yes', 'no'),
+        ('', 'true'),
+        ('No', 'Yes'),
+      ]) {
+        final changes = <String>[];
+        await _pumpPropertyField(
+          tester,
+          column: const TableColumn('done', ColumnType.checkbox),
+          value: value,
+          onChanged: changes.add,
+        );
+        expect(tester.getSize(find.byType(Checkbox)).height, kMinTapTarget);
+        await tester.tap(find.byType(Checkbox));
+        expect(changes, [expected]);
+      }
+    });
+
+    testWidgets('date picker commits selection and cancel does nothing', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('date', ColumnType.date),
+        value: '2026-03-12',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('2026-03-12'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('20').last);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final picked = parseTableDate(changes.single);
+      expect(picked, DateTime(2026, 3, 20));
+
+      await tester.tap(find.text(changes.single));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CANCEL'));
+      await tester.pumpAndSettle();
+      expect(changes, hasLength(1));
+    });
+
+    testWidgets('select menus choose existing and new values', (tester) async {
+      final changes = <String>[];
+      await _pumpPropertyField(
+        tester,
+        column: TableColumn(
+          'role',
+          ColumnType.select,
+          options: ['Engineer', 'Designer'],
+        ),
+        value: 'Engineer',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('Engineer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Designer'), findsOneWidget);
+      expect(find.text('New value…'), findsOneWidget);
+      await tester.tap(find.text('Designer'));
+      expect(changes, ['Designer']);
+
+      await _pumpPropertyField(
+        tester,
+        column: TableColumn(
+          'tags',
+          ColumnType.multiSelect,
+          options: ['a', 'b'],
+        ),
+        value: 'a',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('a'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('b'));
+      expect(changes.last, 'a, b');
+
+      await _pumpPropertyField(
+        tester,
+        column: TableColumn(
+          'tags',
+          ColumnType.multiSelect,
+          options: ['a', 'b'],
+        ),
+        value: 'a, b',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('a'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('a'));
+      expect(changes.last, 'b');
+
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('role', ColumnType.select),
+        value: 'Engineer',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('Engineer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New value…'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).decoration?.border,
+        kFieldBorder,
+      );
+      expect(find.text('Cancel').evaluate().length, 1);
+      expect(find.text('Add').evaluate().length, 1);
+      await tester.enterText(find.byType(TextField), 'Advisor');
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      expect(changes.last, 'Advisor');
+
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('tags', ColumnType.multiSelect),
+        value: 'a',
+        onChanged: changes.add,
+      );
+      await tester.tap(find.text('a'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New value…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'c');
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      expect(changes.last, 'a, c');
+    });
+
+    testWidgets('locked rows show reason and ignore taps', (tester) async {
+      final changes = <String>[];
+      await _pumpPropertyField(
+        tester,
+        column: const TableColumn('role', ColumnType.select),
+        value: 'Engineer',
+        readOnly: true,
+        lockedReason: 'Installed pack',
+        onChanged: changes.add,
+      );
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+      expect(find.byTooltip('Installed pack'), findsOneWidget);
+      await tester.tap(find.text('Engineer'));
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('noninteractive row lets its parent receive the tap', (
+      tester,
+    ) async {
+      var parentTaps = 0;
+      final changes = <String>[];
+      await tester.pumpWidget(
+        _app(
+          InkWell(
+            onTap: () => parentTaps++,
+            child: PropertyField(
+              column: const TableColumn('name', ColumnType.text),
+              value: 'Ada',
+              interactive: false,
+              onChanged: changes.add,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Ada'));
+      expect(parentTaps, 1);
+      expect(changes, isEmpty);
     });
   });
 

@@ -1813,7 +1813,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.32 (terra) `lib/table/database_controller.dart` (gpt-6.1-terra, 2 attempts, both failed one test whose expectation was inconsistent: the grouped view had no sort but expected sorted groups. 11:12: Claude gave that view the sort it implied; app gate 230 pass)
 - [x] W55.33 (luna) test first: field-type icons and `PropertyPill` (style B; frames `design/figcraft/specs/components_core_light.json` "Pills and fields", `db_people_cards_light.json`) (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.34 (terra) implement: field-type icons and `PropertyPill` (gpt-6.1-terra, 2 attempts, both blocked by things outside its code: the test compared a themed text style with the raw theme style and read dark colours before the theme change settled, and the brief's icon for text fields, `Icons.notes`, is reserved for note kinds by a design guard. Claude corrected the two test lines and changed the text icon to `Icons.short_text` in code, test and briefs. 11:46: gate 294 pass)
-- [ ] W55.33b (luna) test first: `PropertyField` typed editor row (after W55.34; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`)
+- [x] W55.33b (luna) test first: `PropertyField` typed editor row (after W55.34; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.34b (terra) implement: `PropertyField`
 - [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (after W55.34b and W55.32; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`, `db_saved_undo_light.json`)
 - [ ] W55.36 (terra) implement: `RecordProperties` and the peek sheet

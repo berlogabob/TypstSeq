@@ -7,6 +7,7 @@ export '../app_icons.dart';
 export '../constants.dart'
     show
         kEditorInset,
+        kFieldBorder,
         kIcon,
         kIconDense,
         kIconInline,
@@ -44,3 +45,4 @@ export 'app_tile.dart';
 export 'field_type_icons.dart';
 export 'library_toolbar.dart';
 export 'property_pill.dart';
+export 'property_field.dart';
