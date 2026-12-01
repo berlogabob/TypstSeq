@@ -1,6 +1,13 @@
 import 'package:tylog_core/table.dart';
+import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show Ontology, NoteRef, kCoreOntology, normalizeTag, scanNote, replaceNoteProperty;
+    show
+        Ontology,
+        NoteRef,
+        kCoreOntology,
+        normalizeTag,
+        scanNote,
+        replaceNoteProperty;
 
 class EntityTableSource implements TableSource {
   EntityTableSource({
@@ -11,8 +18,13 @@ class EntityTableSource implements TableSource {
     Ontology? ontology,
     required this.mutateNote,
     required this.createEntity,
+    this.packPaths = const {},
   }) : ontology =
-           ontology ?? Ontology([kCoreOntology, {'classes': registry}]);
+           ontology ??
+           Ontology([
+             kCoreOntology,
+             {'classes': registry},
+           ]);
 
   final String kind;
   final String? partOfId;
@@ -26,6 +38,7 @@ class EntityTableSource implements TableSource {
   mutateNote;
   final Future<NoteRef?> Function(String name, Map<String, String> fields)
   createEntity;
+  final Set<String> packPaths;
 
   TableSettings _settings = const TableSettings();
   List<String>? _paths;
@@ -180,3 +193,6 @@ class EntityTableSource implements TableSource {
     _settings = settings;
   }
 }
+
+Future<Set<String>> installedPackPaths(VaultStorage storage) =>
+    throw UnimplementedError();

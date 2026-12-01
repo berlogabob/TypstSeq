@@ -1770,7 +1770,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.P3b (luna) three table fields get `kFieldBorder` (the two guard tests from the design merge) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.27a (luna) test first: typed `EntityTableSource`, part a: columns from `columnsForKind` + a read-only Part of column, list properties shown, values through the codec (gpt-6-luna, 2 min, attempt 1)
 - [x] W55.28a (terra) implement 27a in `lib/table/entity_table_source.dart` (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.27b (luna) test first: part b: one write per row with every changed cell checked, typed values on disk, locked rows (ext/, pack files, `source: openlabtwin`), row paths, managed fields refused
+- [x] W55.27b (luna) test first: part b: one write per row with every changed cell checked, typed values on disk, locked rows (ext/, pack files, `source: openlabtwin`), row paths, managed fields refused (gpt-6-luna, 1 min, attempt 2)
 - [ ] W55.28b (terra) implement 27b + wiring in `table_entry.dart`, `app_mobile.dart`, `magic_flow.dart`
 - [x] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`) (gpt-6.1-terra, 1 min, attempt 1)

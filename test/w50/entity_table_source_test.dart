@@ -1,26 +1,34 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/table/entity_table_source.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
+import '../w48/typst_compile.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late Map<String, String> files;
   late EntityTableSource source;
   late List<(String, Map<String, String>)> created;
   late NoteRef? creationResult;
+  var calls = 0;
 
   EntityTableSource makeSource({
     String kind = 'person',
     String? partOfId,
     Ontology? ontology,
+    Set<String> packPaths = const {},
   }) => EntityTableSource(
     kind: kind,
     partOfId: partOfId,
     ontology: ontology,
+    packPaths: packPaths,
     notes: () => [
       for (final entry in files.entries) scanNote(entry.key, entry.value),
     ],
     mutateNote: (path, mutate) async {
+      calls++;
       files[path] = mutate(files[path]!);
       return true;
     },
@@ -62,6 +70,7 @@ void main() {
     };
     created = [];
     creationResult = null;
+    calls = 0;
     source = makeSource();
   });
 
@@ -255,12 +264,16 @@ void main() {
           id: 'keywords',
           title: 'Keywords',
           kind: 'person',
-          properties: {'keywords': ['a', 'b']},
+          properties: {
+            'keywords': ['a', 'b'],
+          },
         ),
       ),
     };
     final table = await makeSource().load();
-    final index = table.columns.indexWhere((column) => column.name == 'keywords');
+    final index = table.columns.indexWhere(
+      (column) => column.name == 'keywords',
+    );
     expect(table.columns[index].type, ColumnType.multiSelect);
     expect(table.columns[index].multiple, isTrue);
     expect(table.rows.single[index], 'a, b');
@@ -287,53 +300,61 @@ void main() {
     expect(table.rows.single[ok], 'true');
   });
 
-  test('uses ontology slots for types, links, options, and managed fields', () async {
-    final ontology = Ontology([
-      kCoreOntology,
-      {
-        'classes': {
-          'gadget': {
-            'is_a': 'thing',
-            'fields': ['tier', 'owner', 'members', 'id_tag'],
+  test(
+    'uses ontology slots for types, links, options, and managed fields',
+    () async {
+      final ontology = Ontology([
+        kCoreOntology,
+        {
+          'classes': {
+            'gadget': {
+              'is_a': 'thing',
+              'fields': ['tier', 'owner', 'members', 'id_tag'],
+            },
+          },
+          'slots': {
+            'tier': {
+              'options': ['a', 'b'],
+              'max': 1,
+            },
+            'owner': {'type': 'entity', 'range': 'organization', 'max': 1},
+            'members': {'type': 'entity', 'range': 'person'},
+            'id_tag': {'managed': true},
           },
         },
-        'slots': {
-          'tier': {'options': ['a', 'b'], 'max': 1},
-          'owner': {'type': 'entity', 'range': 'organization', 'max': 1},
-          'members': {'type': 'entity', 'range': 'person'},
-          'id_tag': {'managed': true},
-        },
-      },
-    ]);
-    files = {
-      'notes/gadget.typ': replaceNoteHeader(
-        '',
-        const NoteMetadataDraft(
-          id: 'gadget',
-          title: 'Gadget',
-          kind: 'gadget',
-          properties: {
-            'tier': 'a',
-            'owner': '[[Acme]]',
-            'members': ['[[Ana]]', '[[Bo]]'],
-          },
+      ]);
+      files = {
+        'notes/gadget.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'gadget',
+            title: 'Gadget',
+            kind: 'gadget',
+            properties: {
+              'tier': 'a',
+              'owner': '[[Acme]]',
+              'members': ['[[Ana]]', '[[Bo]]'],
+            },
+          ),
         ),
-      ),
-    };
-    final table = await makeSource(kind: 'gadget', ontology: ontology).load();
-    TableColumn column(String name) => table.columns.singleWhere((c) => c.name == name);
-    String cell(String name) => table.rows.single[table.columns.indexOf(column(name))];
-    expect(column('tier').type, ColumnType.select);
-    expect(column('tier').options, containsAll(['a', 'b']));
-    expect(column('owner').type, ColumnType.entity);
-    expect(column('owner').range, 'organization');
-    expect(column('owner').multiple, isFalse);
-    expect(cell('owner'), 'Acme');
-    expect(column('members').type, ColumnType.entity);
-    expect(column('members').multiple, isTrue);
-    expect(cell('members'), 'Ana, Bo');
-    expect(column('id_tag').readOnly, isTrue);
-  });
+      };
+      final table = await makeSource(kind: 'gadget', ontology: ontology).load();
+      TableColumn column(String name) =>
+          table.columns.singleWhere((c) => c.name == name);
+      String cell(String name) =>
+          table.rows.single[table.columns.indexOf(column(name))];
+      expect(column('tier').type, ColumnType.select);
+      expect(column('tier').options, containsAll(['a', 'b']));
+      expect(column('owner').type, ColumnType.entity);
+      expect(column('owner').range, 'organization');
+      expect(column('owner').multiple, isFalse);
+      expect(cell('owner'), 'Acme');
+      expect(column('members').type, ColumnType.entity);
+      expect(column('members').multiple, isTrue);
+      expect(cell('members'), 'Ana, Bo');
+      expect(column('id_tag').readOnly, isTrue);
+    },
+  );
 
   test('returns source paths and no locked rows', () async {
     final table = await source.load();
@@ -355,9 +376,16 @@ void main() {
     };
     final table = await makeSource(kind: 'article').load();
     expect(table.columns.map((column) => column.name).take(6), [
-      'Title', 'status', 'relevance', 'rating', 'finished', 'url',
+      'Title',
+      'status',
+      'relevance',
+      'rating',
+      'finished',
+      'url',
     ]);
-    final status = table.columns.singleWhere((column) => column.name == 'status');
+    final status = table.columns.singleWhere(
+      (column) => column.name == 'status',
+    );
     final url = table.columns.singleWhere((column) => column.name == 'url');
     expect(status.type, ColumnType.select);
     expect(url.type, ColumnType.url);
@@ -374,11 +402,7 @@ void main() {
           id: 'secrets',
           title: 'Secrets',
           kind: 'person',
-          properties: {
-            'password': 'x',
-            'login_name': 'y',
-            'role': 'z',
-          },
+          properties: {'password': 'x', 'login_name': 'y', 'role': 'z'},
         ),
       ),
     };
@@ -387,5 +411,272 @@ void main() {
     expect(names, contains('role'));
     expect(names, isNot(contains('password')));
     expect(names, isNot(contains('login_name')));
+  });
+
+  group('typed writes', () {
+    List<String> edit(TableData table, int row, String name, String value) {
+      final values = List<String>.of(table.rows[row]);
+      values[table.columns.indexWhere((column) => column.name == name)] = value;
+      return values;
+    }
+
+    testWidgets('writes scalar types and lists in stored form', (tester) async {
+      files = {
+        'notes/a.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'a',
+            title: 'A',
+            kind: 'person',
+            properties: {
+              'price': 12.5,
+              'rating': '4',
+              'ok': true,
+              'yes': 'yes',
+              'keywords': ['a', 'b'],
+              'email': 'a@x',
+            },
+          ),
+        ),
+      };
+      final table = await makeSource().load();
+      final row = List<String>.of(table.rows.single);
+      for (final (name, value) in [
+        ('price', '13'),
+        ('rating', '5'),
+        ('ok', 'false'),
+        ('yes', 'no'),
+        ('keywords', 'a, b, c'),
+      ]) {
+        row[table.columns.indexWhere((c) => c.name == name)] = value;
+      }
+      expect(
+        await makeSource().save(TableChanges(edited: {0: row})),
+        SaveResult.saved,
+      );
+      final text = files['notes/a.typ']!;
+      expect(text, contains('"price": 13'));
+      expect(text, isNot(contains('"price": "13"')));
+      expect(text, contains('"rating": "5"'));
+      expect(text, contains('"ok": false'));
+      expect(text, contains('"yes": "no"'));
+      expect(text, contains('"keywords": ("a", "b", "c",)'));
+      await expectTypstCompiles(tester, text);
+    });
+
+    test('clears a property and encodes entity links', () async {
+      final ontology = Ontology([
+        kCoreOntology,
+        {
+          'classes': {
+            'gadget': {
+              'is_a': 'thing',
+              'fields': ['owner', 'members', 'email'],
+            },
+          },
+          'slots': {
+            'owner': {'type': 'entity', 'range': 'organization', 'max': 1},
+            'members': {'type': 'entity', 'range': 'person'},
+          },
+        },
+      ]);
+      files = {
+        'notes/g.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'g',
+            title: 'G',
+            kind: 'gadget',
+            properties: {
+              'owner': '[[Old]]',
+              'members': ['[[Old]]'],
+              'email': 'x',
+            },
+          ),
+        ),
+      };
+      final table = await makeSource(kind: 'gadget', ontology: ontology).load();
+      final row = List<String>.of(table.rows.single);
+      row[table.columns.indexWhere((c) => c.name == 'owner')] = 'Acme';
+      row[table.columns.indexWhere((c) => c.name == 'members')] = 'Ana, Bo';
+      row[table.columns.indexWhere((c) => c.name == 'email')] = '';
+      expect(
+        await makeSource(
+          kind: 'gadget',
+          ontology: ontology,
+        ).save(TableChanges(edited: {0: row})),
+        SaveResult.saved,
+      );
+      expect(files['notes/g.typ'], contains('"owner": "[[Acme]]"'));
+      expect(
+        files['notes/g.typ'],
+        contains('"members": ("[[Ana]]", "[[Bo]]",)'),
+      );
+      expect(files['notes/g.typ'], isNot(contains('"email"')));
+    });
+
+    test(
+      'uses one mutate per changed row and detects row conflicts atomically',
+      () async {
+        final table = await source.load();
+        final row = List<String>.of(table.rows[0]);
+        row[table.columns.indexWhere((c) => c.name == 'email')] = 'new@x';
+        row[table.columns.indexWhere((c) => c.name == 'role')] = 'new role';
+        final changed = replaceNoteProperty(
+          files['notes/ana.typ']!,
+          'role',
+          'external',
+        );
+        files['notes/ana.typ'] = changed;
+        expect(
+          await source.save(TableChanges(edited: {0: row})),
+          SaveResult.changedOnDisk,
+        );
+        expect(files['notes/ana.typ'], changed);
+        expect(calls, 1);
+      },
+    );
+
+    test('calls mutate once for each changed row and skips unchanged rows', () async {
+      final table = await source.load();
+      final ana = List<String>.of(table.rows[0]);
+      ana[table.columns.indexWhere((c) => c.name == 'email')] = 'a@x';
+      ana[table.columns.indexWhere((c) => c.name == 'role')] = 'new role';
+      ana[table.columns.indexWhere((c) => c.name == 'link')] = 'https://a';
+      final bruno = List<String>.of(table.rows[1]);
+      bruno[table.columns.indexWhere((c) => c.name == 'email')] = 'b@x';
+      calls = 0;
+      expect(await source.save(TableChanges(edited: {0: ana, 1: bruno})), SaveResult.saved);
+      expect(calls, 2);
+      calls = 0;
+      expect(await source.save(TableChanges(edited: {0: ana})), SaveResult.saved);
+      expect(calls, 0);
+    });
+
+    test('does not conflict on an unchanged list when editing another field', () async {
+      files = {
+        'notes/a.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'a', title: 'A', kind: 'person',
+            properties: {'keywords': ['a', 'b'], 'email': 'old'},
+          ),
+        ),
+      };
+      final table = await makeSource().load();
+      final row = edit(table, 0, 'email', 'new');
+      expect(await makeSource().save(TableChanges(edited: {0: row})), SaveResult.saved);
+    });
+
+    test('detects a conflict on an edited list property', () async {
+      files = {
+        'notes/a.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'a', title: 'A', kind: 'person',
+            properties: {'keywords': ['a', 'b']},
+          ),
+        ),
+      };
+      final table = await makeSource().load();
+      final row = edit(table, 0, 'keywords', 'a, b, c');
+      files['notes/a.typ'] = replaceNoteProperty(files['notes/a.typ']!, 'keywords', ['external']);
+      final changed = files['notes/a.typ'];
+      expect(await makeSource().save(TableChanges(edited: {0: row})), SaveResult.changedOnDisk);
+      expect(files['notes/a.typ'], changed);
+    });
+
+    test('articles allow editable fields and ignore managed fields', () async {
+      files = {
+        'articles/a.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'a',
+            title: 'A',
+            kind: 'article',
+            properties: {'status': 'unread', 'url': 'https://a.org'},
+          ),
+        ),
+      };
+      final table = await makeSource(kind: 'article').load();
+      final before = files['articles/a.typ'];
+      final row = edit(table, 0, 'url', 'https://new.org');
+      expect(
+        await makeSource(kind: 'article').save(TableChanges(edited: {0: row})),
+        SaveResult.saved,
+      );
+      expect(calls, 0);
+      expect(files['articles/a.typ'], before);
+      row[table.columns.indexWhere((c) => c.name == 'status')] = 'read';
+      expect(
+        await makeSource(kind: 'article').save(TableChanges(edited: {0: row})),
+        SaveResult.saved,
+      );
+      expect(calls, 1);
+      expect(files['articles/a.typ'], contains('"status": "read"'));
+      expect(files['articles/a.typ'], contains('"url": "https://a.org"'));
+    });
+
+    test('reports locked rows', () async {
+      files = {
+        'ext/x.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(id: 'x', title: 'X', kind: 'person'),
+        ),
+      };
+      final table = await makeSource().load();
+      expect(table.lockedRows, {0: 'ext'});
+    });
+
+    test('locks external, installed pack, and openlabtwin rows before saving', () async {
+      files = {
+        'ext/x.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'x', title: 'X', kind: 'person')),
+        'notes/p.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'p', title: 'P', kind: 'person')),
+        'notes/o.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'o', title: 'O', kind: 'person', properties: {'source': 'openlabtwin'})),
+        'notes/u.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'u', title: 'U', kind: 'person')),
+      };
+      final table = await makeSource(packPaths: {'notes/p.typ'}).load();
+      expect(table.lockedRows, {0: 'ext', 1: 'pack', 2: 'openlabtwin'});
+      expect(table.isLocked(0), isTrue);
+      expect(table.isLocked(3), isFalse);
+      final lockedEdit = edit(table, 0, 'email', 'blocked@x');
+      final unlockedEdit = edit(table, 3, 'email', 'also-blocked@x');
+      final before = Map<String, String>.of(files);
+      expect(
+        await makeSource(packPaths: {'notes/p.typ'}).save(
+          TableChanges(edited: {0: lockedEdit, 3: unlockedEdit}),
+        ),
+        SaveResult.readOnly,
+      );
+      expect(calls, 0);
+      expect(files, before);
+    });
+
+    test('installedPackPaths reads installed module files', () async {
+      final root = await Directory.systemTemp.createTemp('pack_paths_');
+      addTearDown(() => deleteTempDir(root));
+      final modules = Directory('${root.path}/_system/modules')
+        ..createSync(recursive: true);
+      File(
+        '${modules.path}/p1.json',
+      ).writeAsStringSync('{"files":{"notes/a.typ":"h1","notes/b.typ":"h2"}}');
+      File(
+        '${modules.path}/p2.json',
+      ).writeAsStringSync('{"files":{"notes/c.typ":"h3"}}');
+      expect(await installedPackPaths(LocalVaultStorage(root)), {
+        'notes/a.typ',
+        'notes/b.typ',
+        'notes/c.typ',
+      });
+    });
+
+    test('installedPackPaths tolerates missing folder and corrupt records', () async {
+      final root = await Directory.systemTemp.createTemp('pack_paths_empty_');
+      addTearDown(() => deleteTempDir(root));
+      expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
+      final modules = Directory('${root.path}/_system/modules')..createSync(recursive: true);
+      File('${modules.path}/broken.json').writeAsStringSync('{broken');
+      expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
+    });
   });
 }

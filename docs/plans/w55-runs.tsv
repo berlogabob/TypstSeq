@@ -17,3 +17,5 @@ W55.31	gpt-6-luna	11:06	1	test/table/database_controller_test.dart,lib/table/dat
 W55.18b	gpt-6-luna	11:16	1	packages/tylog_core/lib/src/models.dart,packages/tylog_core/test/index_version_test.dart	0	pass	1
 W55.27a	gpt-6-luna	11:17	2	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	pass	1
 W55.28a	gpt-6.1-terra	11:19	1	lib/table/entity_table_source.dart	0	pass	1
+W55.27b	gpt-6-luna	11:20	1	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	fail	1
+W55.27b	gpt-6-luna	11:22	1	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	pass	2
