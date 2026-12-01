@@ -1686,7 +1686,7 @@ Rules for this wave:
 - [ ] W55.T21 (FigCraft port) `warning` text on `surface` in the light theme has contrast 4.05:1 (`#B26A00` on `#F8FAFC`), below 4.5; check where the app draws warning-coloured text on a plain surface
 - [ ] W55.T22 (briefs agent) `migrateEntityTypeToKind` also quotes dictionary values and other raw Typst text when it rewrites a header (same path as T12, not fixed by W55.18) (later)
 - [ ] W55.T23 (briefs agent) one slot definition per name cannot give article and screenshot different `status` options: the briefs add per-class override slots with dotted names (`article.status`), checked first by `slotFor`; UI suggestions go in a new `options` key because `values` is enforced by `check()` and legacy stored values must stay valid (Claude accepted both; in spec 11b) -> W55.19a/20a
-- [ ] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16
+- [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
 - [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.

@@ -266,6 +266,7 @@ A fresh reader was asked what a builder would still have to guess (2026-12-01). 
    | every kind | source | string | | yes |
 5. **Fields marked unknown in section 8** are not declared as slots: they stay ordinary properties, hidden by default, editable when shown (`share_url`, person `org`, note `type` and `status`).
 6. **Row locks** are computed once per database load from the installed pack records and refreshed on reload. A file that sync changes under an open table is caught by the per-row conflict check on save, as today.
+8. **Per-kind slots and option lists** (found while briefing the ontology tasks). A slot name has one definition for all kinds, but article and screenshot need different `status` options. A slot may therefore be overridden for one kind with a dotted name (`article.status`), which `slotFor(kind, key)` checks first. Choices offered in the UI go in a new `options` list, which is not enforced; `values` stays the enforced list checked by `check()`. Legacy stored values (`processed`, `reading`, `summarized`) therefore stay valid.
 7. **One index bump.** `kVaultIndexVersion` goes to 27 once, in W55.18b. The `citekey` / `citation-key` mismatch is in `donorSafeProperties` (`packages/tylog_core/lib/src/index_donor.dart:36-58`), the list of properties that may be published to peers; it does not touch the index version and is logged as its own issue.
 
 ## 12. Open questions for the user
