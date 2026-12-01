@@ -2198,20 +2198,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _queueAutosave();
   }
 
-  Set<String> _packPaths = const {};
+  Set<String>? _packPaths;
   String? _packPathsFor;
 
-  /// Installed-pack paths for the entity header's lock, read once per page.
-  Set<String> _headerPackPaths(String path) {
+  /// Installed-pack paths for the entity header's lock, read once per page;
+  /// null until the first read has finished.
+  Set<String>? _headerPackPaths(String path) {
     final v = vault;
     if (v != null && _packPathsFor != path) {
       _packPathsFor = path;
       unawaited(
-        installedPackPaths(v.storage).then((packs) {
-          if (mounted && !setEquals(packs, _packPaths)) {
-            setState(() => _packPaths = packs);
-          }
-        }),
+        installedPackPaths(v.storage).then(
+          (packs) {
+            final known = _packPaths;
+            if (mounted && (known == null || !setEquals(packs, known))) {
+              setState(() => _packPaths = packs);
+            }
+          },
+          // Unreadable pack records: the path and source rules still apply.
+          onError: (Object _) {
+            if (mounted && _packPaths == null) {
+              setState(() => _packPaths = const {});
+            }
+          },
+        ),
       );
     }
     return _packPaths;
@@ -3308,9 +3318,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (isEntity)
           ...columnsForKind(kindOntology, currentNote.kind, [currentNote]),
       ];
-      final headerLock = isEntity
-          ? noteLockReason(currentNote, _headerPackPaths(currentNote.path))
-          : null;
+      final headerPacks = isEntity ? _headerPackPaths(currentNote.path) : null;
+      // Until the pack list has been read the header stays read-only, so a
+      // pack note cannot be edited in the moment before its lock is known.
+      final headerLock = !isEntity
+          ? null
+          : headerPacks == null
+          ? 'checking'
+          : noteLockReason(currentNote, headerPacks);
       documentContent = Column(
         children: [
           if (isEntity)
