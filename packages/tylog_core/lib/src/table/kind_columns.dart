@@ -1,11 +1,108 @@
 import '../models.dart';
 import '../ontology.dart';
+import 'column_types.dart';
 import 'table_data.dart';
 
-bool looksSecretKey(String key) => throw UnimplementedError();
+bool looksSecretKey(String key) {
+  final lower = key.toLowerCase();
+  return lower.startsWith('login') ||
+      [
+        'password',
+        'passwd',
+        'pswrd',
+        'secret',
+        'token',
+        'api_key',
+        'apikey',
+      ].any(lower.contains);
+}
 
 List<TableColumn> columnsForKind(
   Ontology ontology,
   String kind,
   Iterable<NoteRef> notes,
-) => throw UnimplementedError();
+) {
+  final columns = <TableColumn>[];
+  bool allowed(String key) => key != 'part_of' && !looksSecretKey(key);
+
+  for (final key in ontology.fieldsFor(kind).where(allowed)) {
+    final slot = ontology.slotFor(kind, key);
+    final rawOptions = slot?['options'] is List
+        ? (slot?['options'])
+        : (slot?['values']);
+    final options = rawOptions is List
+        ? rawOptions.whereType<String>().toList()
+        : <String>[];
+    final type = switch (slot?['type']) {
+      'entity' => ColumnType.entity,
+      'number' => ColumnType.number,
+      'date' => ColumnType.date,
+      'boolean' => ColumnType.checkbox,
+      'url' => ColumnType.url,
+      'email' => ColumnType.email,
+      _ when rawOptions is List =>
+        slot?['max'] == 1 ? ColumnType.select : ColumnType.multiSelect,
+      _ => ColumnType.text,
+    };
+    columns.add(
+      TableColumn(
+        key,
+        type,
+        options: options,
+        label: slot?['label'] is String ? slot!['label'] as String : null,
+        range: type == ColumnType.entity && slot?['range'] is String
+            ? slot!['range'] as String
+            : null,
+        multiple:
+            type == ColumnType.multiSelect ||
+            (type == ColumnType.entity && slot?['max'] != 1),
+        readOnly: ontology.isManaged(kind, key),
+      ),
+    );
+  }
+
+  final values = <String, List<Object>>{};
+  final listed = columns.map((column) => column.name).toSet();
+  for (final note in notes) {
+    for (final entry in note.properties.entries) {
+      final value = entry.value;
+      if (!allowed(entry.key) || listed.contains(entry.key)) continue;
+      if (value is String ||
+          value is num ||
+          value is bool ||
+          (value is List && value.every((item) => item is String))) {
+        (values[entry.key] ??= []).add(value as Object);
+      }
+    }
+  }
+  for (final key in values.keys.toList()..sort()) {
+    final items = values[key]!;
+    final multiple = items.any((value) => value is List);
+    var type = multiple
+        ? ColumnType.multiSelect
+        : detectColumnType(items.map((value) => value.toString()).toList());
+    if (!multiple &&
+        type == ColumnType.text &&
+        items.length == 1 &&
+        num.tryParse(items.single.toString()) != null) {
+      type = ColumnType.number;
+    }
+    if (!multiple &&
+        {
+          ColumnType.select,
+          ColumnType.multiSelect,
+          ColumnType.relation,
+        }.contains(type)) {
+      type = ColumnType.text;
+    }
+    columns.add(
+      TableColumn(
+        key,
+        type,
+        multiple: multiple,
+        readOnly: ontology.isManaged(kind, key),
+      ),
+    );
+  }
+  return columns;
+}
