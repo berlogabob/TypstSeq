@@ -1252,6 +1252,165 @@ void main() {
       await pump(tester, size: const Size(400, 800));
       expect(find.byType(SingleChildScrollView), findsNothing);
     });
+
+    testWidgets('can hide search and place actions in the chip row', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _app(
+          LibraryToolbar(
+            controller: controller,
+            hintText: 'Search notes',
+            onChanged: (_) {},
+            showSearch: false,
+            filtersKey: const Key('filters'),
+            chips: [
+              LibraryFilterChip(
+                label: 'All',
+                selected: true,
+                onSelected: (_) {},
+              ),
+            ],
+            trailing: [
+              IconButton(
+                tooltip: 'Sort',
+                icon: const Icon(Icons.sort),
+                onPressed: () {},
+              ),
+              IconButton(
+                tooltip: 'Group',
+                icon: const Icon(Icons.grid_view),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(AppSearchField), findsNothing);
+      expect(find.byKey(const Key('filters')), findsOneWidget);
+      final row = find.byKey(const Key('filters'));
+      expect(find.descendant(of: row, matching: find.byTooltip('Sort')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byTooltip('Group')), findsOneWidget);
+    });
+
+    testWidgets('hidden search with no filters has zero height', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _app(
+          LibraryToolbar(
+            controller: controller,
+            hintText: 'Search notes',
+            onChanged: (_) {},
+            showSearch: false,
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(LibraryToolbar)).height, 0);
+    });
+
+    testWidgets('search remains visible by default', (tester) async {
+      await pump(tester, size: const Size(400, 800));
+      expect(find.byType(AppSearchField), findsOneWidget);
+    });
+  });
+
+  group('FilterChipRow', () {
+    List<Widget> chips() => [
+      for (var index = 0; index < 10; index++)
+        LibraryFilterChip(
+          label: 'Filter $index',
+          selected: false,
+          onSelected: (_) {},
+        ),
+    ];
+
+    testWidgets('scrolls ten chips horizontally and preserves their order', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: 360,
+            child: FilterChipRow(
+              chips: chips(),
+              rowKey: const Key('filter-row'),
+            ),
+          ),
+        ),
+      );
+      final row = find.byKey(const Key('filter-row'));
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(LibraryFilterChip), findsNWidgets(10));
+      expect(
+        tester.getSize(row).width,
+        lessThan(
+          tester.getSize(
+            find.byType(Row).last,
+          ).width,
+        ),
+      );
+      await tester.drag(row, const Offset(-240, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Filter 0').hitTestable(), findsNothing);
+      expect(find.text('Filter 9'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<Text>(find.byType(Text))
+            .map((text) => text.data)
+            .toList(),
+        orderedEquals([
+          'Filter 0',
+          'Filter 1',
+          'Filter 2',
+          'Filter 3',
+          'Filter 4',
+          'Filter 5',
+          'Filter 6',
+          'Filter 7',
+          'Filter 8',
+          'Filter 9',
+        ]),
+      );
+    });
+
+    testWidgets('keeps trailing action pinned while chips scroll', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: 360,
+            child: FilterChipRow(
+              chips: chips(),
+              trailing: const SizedBox(
+                key: Key('pinned-action'),
+                width: 48,
+                height: 48,
+              ),
+              rowKey: const Key('filter-row'),
+            ),
+          ),
+        ),
+      );
+      final action = find.byKey(const Key('pinned-action'));
+      final before = tester.getCenter(action).dx;
+      await tester.drag(
+        find.byKey(const Key('filter-row')),
+        const Offset(-240, 0),
+      );
+      await tester.pumpAndSettle();
+      final after = tester.getCenter(action).dx;
+      expect(after, before);
+    });
   });
 
   testWidgets('AppEmptyState.error shows the reason and a retry', (

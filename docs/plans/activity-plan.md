@@ -1750,7 +1750,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [ ] W55.M5b (terra) refactor: the shell's one top bar becomes a `PageHeader`
 - [x] W55.M6t (luna) test first: flat rows and groups (all main frames: `main_library_sections`, `main_search`, `main_entity_page`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M6 (terra) implement flat `AppTile`, flat `AppSection`, `AppSectionHeader` (Flat AppTile (count/chevron/meta), flat AppSection, AppSectionHeader built. Test correction: header semantics test expected no tap/focus actions, but the brief's InkWell-inside-Semantics merges them; it now expects isHeader+focusable+tap+label. Gate 337 pass. 13:58)
-- [ ] W55.M7t (luna) test first: one chip row (`main_library_sections`, `main_search`)
+- [x] W55.M7t (luna) test first: one chip row (`main_library_sections`, `main_search`) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.M7 (terra) implement `FilterChipRow` and `showSearch`
 - [ ] W55.M8t (luna) test first: Search on the shared header, chip and flat rows (frame `main_search`)
 - [ ] W55.M8 (terra) implement Search on the shared header, chip and flat rows

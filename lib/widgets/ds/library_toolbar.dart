@@ -19,6 +19,7 @@ class LibraryToolbar extends StatelessWidget {
     this.filtersKey,
     this.trailing = const [],
     this.chips = const [],
+    this.showSearch = true,
   });
 
   final TextEditingController controller;
@@ -28,6 +29,7 @@ class LibraryToolbar extends StatelessWidget {
   final Key? filtersKey;
   final List<Widget> trailing;
   final List<Widget> chips;
+  final bool showSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +74,23 @@ class LibraryToolbar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A horizontally scrolling row of filter chips with an optional pinned action.
+class FilterChipRow extends StatelessWidget {
+  const FilterChipRow({
+    super.key,
+    required this.chips,
+    this.trailing,
+    this.rowKey,
+  });
+
+  final List<Widget> chips;
+  final Widget? trailing;
+  final Key? rowKey;
+
+  @override
+  Widget build(BuildContext context) => throw UnimplementedError();
 }
 
 /// One choice in a [LibraryToolbar] chip row. [count] appends "· n" to the
