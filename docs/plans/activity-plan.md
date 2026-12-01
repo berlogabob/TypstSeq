@@ -1691,16 +1691,27 @@ Rules for this wave:
 - [ ] W55.T26 (briefs agent) `TableScreen` rebuilds `TableData` in four places and drops `rowPaths` and `lockedRows` -> W55.47/48
 - [ ] W55.T27 (audit) Search loses the bottom bar because it is a pushed route with its own `Scaffold` (`lib/app_mobile.dart:2249-2252`, `lib/app_mobile/knowledge_flow.dart:20-22,170`, `lib/knowledge_screen.dart:339-347`); the rail on wide screens is covered the same way -> W55.M1/M2
 - [ ] W55.T28 (audit) main pages do not share one look: every page has its own top area; Library is a 7-tab strip with an always-on search field per tab; rows are `ListTile` in Library, outlined `Card` in Journal and in the entity header; chips are `ChoiceChip` in Search, `LibraryFilterChip` in Library, `Chip` in the entity header; group headers differ between Tasks and Articles; creating a page is hidden in More -> W55.M3-M15
+- [ ] W55.T29 (user 11:13, from the daily note in the screenshot, tagged fixit) text typed by hand after the Reading list in a daily: check that auto-heal handles it; "список чтения надо наверное передвинуть в футер страницы ?" (maybe the reading list belongs in the page footer)
+- [ ] W55.T30 (user, same note) an article added by Hermes through the chat pipeline and then read shows in the daily only as read; the user expected a line when it is added too ("+ прочитана + удалена": added, read, deleted)
+- [ ] W55.T31 (Claude, seen in the same screenshot, not said by the user) the daily shows empty bullet lines and a lone `00:27` timestamp line followed by a second `00:27` line with text: check whether the timestamp shortcut leaves empty list items
+- [ ] W55.T32 (user 11:13) on the phone an extra line sometimes appears at the top, from More > Suggestions: "its wrong. remember, we trying to be compact and maiximize content (journal / reading )zone, and this extra line should be under , not below" -> find what draws it; it must not take space above the content -> W55.M17
+- [ ] W55.T33 (user 11:13) "top expantable menu now become clutter, hard to read, aspasially if expand all. now is goot time to rethink it too? whole today layout?" -> W55.M3b, W55.M4b, W55.M16
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
 User: "new _frames_light.png and _frames_dark.png looks good. check that all main page have same look with new design. search tab before -> loose main nav (on the bottom) its perfect time to fix it and align all to one design system."
 Audit by a Sonnet reader (code read, app not run): findings W55.T27, W55.T28. Decisions: D13 card style B (user 10:48), D14 design branch merged first (user 10:50), D15 all main pages follow the same design and Search keeps the bottom bar (user 10:57).
+Decisions 11:13 (user): D16 "first - do what planned, after improved version with full pipline": the code-to-mockup checks (FlowGroove-style pipeline) come after the planned work, see W55.F1. D17 Library variant = `main_library_sections`; dark set approved. Rule restated by the user: be compact and give the journal and reading area the most room; status lines do not sit at the top.
 Claude's calls: Search stays a pushed route but is built with the shared navigation bar or rail and opens without a page transition, so the bar never moves (smallest change that keeps the back and restore logic); full-screen detail screens (boards, readers) keep hiding the bar; the database screen is shown inside the Library destination with the bar, as in the approved frames; Today and Journal keep their date title.
-- [ ] W55.M1 (luna) test first: Search shows the bottom bar at 400 wide and the rail at 1100 wide, and a tap on Journal leaves Search (`test/mobile_navigation_creation_test.dart`)
-- [ ] W55.M2 (terra) shared `_primaryNav` (bar and rail) used by the shell and by `KnowledgeScreen`; a destination tap from Search removes the route, then selects
-- [ ] W55.M3 (sonnet, FigCraft) frames in style B for the main pages: Today, Journal, Library (two variants: sections as a segmented switcher; Library as the list of databases), Search with the bar, More sheet, note header, entity header; light and dark
-- [ ] W55.M4 (user) approve the main-page frames and pick the Library variant; tasks M5+ wait for this
+- [ ] W55.M2a (terra) refactor: one shared builder for the bottom bar and the rail
+- [ ] W55.M1 (luna) test first: Search keeps the navigation (after W55.M2a)
+- [ ] W55.M2b (terra) implement: Search shows the shared navigation (after W55.M1)
+- [x] W55.M3 (sonnet, FigCraft) frames in style B for the main pages: Today, Journal, Library (two variants: sections as a segmented switcher; Library as the list of databases), Search with the bar, More sheet, note header, entity header; light and dark (Sonnet, 89d24e4c: 8 pages, light and dark, `design/render/_main_light.png`, `_main_dark.png`; merged d1e77ff3)
+- [x] W55.M4 (user) approve the main-page frames and pick the Library variant; tasks M5+ wait for this (user 11:13: "main_library_sections and dark -> looks good": Library keeps its sections as one scrollable row. No objection to Journal, Search, More, note and entity pages. Today is reopened, see W55.M3b)
+- [ ] W55.M3b (sonnet, FigCraft) Today rethought: two or three variants that keep the note as the main area and move the agenda out of the top (user: the top expandable is clutter, hard to read when everything is expanded); light and dark
+- [ ] W55.M4b (user) pick the Today variant; W55.M16 waits for this
+- [ ] W55.M16 Today page built to the picked frame (`lib/widgets/work_surface.dart` `TodayPage`)
+- [ ] W55.M17 the Suggestions line no longer takes space at the top of a page (W55.T32)
 - [ ] W55.M5 shared `PageHeader` (icon, title with count, search and more actions) in `lib/widgets/ds/`
 - [ ] W55.M6 shared flat row and group with hairline dividers in `lib/widgets/ds/`
 - [ ] W55.M7 one chip row for Search, Library and the entity header
@@ -1765,20 +1776,29 @@ Lane A again, after lane C is merged (app):
 - [x] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.32 (terra) `lib/table/database_controller.dart` (gpt-6.1-terra, 2 attempts, both failed one test whose expectation was inconsistent: the grouped view had no sort but expected sorted groups. 11:12: Claude gave that view the sort it implied; app gate 230 pass)
-- [ ] W55.33 (luna) test first: `PropertyField`, `PropertyPill` (`test/ds_components_test.dart`) (after W55.6)
-- [ ] W55.34 (terra) `lib/widgets/ds/` components + `docs/design-system.md`
-- [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (`test/database_peek_test.dart`)
-- [ ] W55.36 (terra) peek sheet + desktop side panel (`RecordProperties`)
-- [ ] W55.37 (luna) test first: cards + screen shell, one Scrollable (`test/database_screen_test.dart`)
-- [ ] W55.38 (terra) `lib/table/database_screen.dart`, `RecordCard`
-- [ ] W55.39 (luna) test first: grid upgrade incl. 5,000-row build-time check (`test/w49/table_grid_test.dart`)
-- [ ] W55.40 (terra) `lib/table/table_grid.dart`: cached widths, pills, locked rows, row height 1/2/3, desktop in-place edit
-- [ ] W55.41 (luna) test first: filter/sort/group + saved views (`test/database_views_test.dart`)
-- [ ] W55.42 (terra) `DisplaySheet` + view switcher
-- [ ] W55.43 (luna) test first: entry points (`test/w50/entity_table_entry_test.dart`)
-- [ ] W55.44 (terra) `lib/widgets/work_surface.dart:827`, `lib/app_mobile.dart`, `entity_relationships.dart`
-- [ ] W55.45 (luna) test first: add field (core `ontology_edit` + UI)
-- [ ] W55.46 (terra) `packages/tylog_core/lib/src/ontology_edit.dart` + add-field dialog
+- [ ] W55.33 (luna) test first: field-type icons and `PropertyPill` (style B; frames `design/figcraft/specs/components_core_light.json` "Pills and fields", `db_people_cards_light.json`)
+- [ ] W55.34 (terra) implement: field-type icons and `PropertyPill`
+- [ ] W55.33b (luna) test first: `PropertyField` typed editor row (after W55.34; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`)
+- [ ] W55.34b (terra) implement: `PropertyField`
+- [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (after W55.34b and W55.32; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`, `db_saved_undo_light.json`)
+- [ ] W55.36 (terra) implement: `RecordProperties` and the peek sheet
+- [ ] W55.37 (luna) test first: `RecordCard` (flat card of style B; frames `db_people_cards_light.json`, `db_locked_rows_light.json`, `db_bulk_bar_light.json`; after W55.34b)
+- [ ] W55.38 (terra) implement: `RecordCard`
+- [ ] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out)
+- [ ] W55.38b (terra) implement: `DatabaseScreen`
+- [ ] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`)
+- [ ] W55.40 (terra) implement: grid upgrade
+- [ ] W55.41 (luna) test first: filter helpers for the Display sheet (pure Dart; after W55.24)
+- [ ] W55.42 (terra) implement: filter helpers
+- [ ] W55.41b (luna) test first: Display sheet and saved-view wiring (after W55.42, W55.38b, W55.30; frame `db_display_sheet_light.json`)
+- [ ] W55.42b (terra) implement: Display sheet and saved views
+- [ ] W55.43 (luna) test first: entry points open the database inside the Library (after W55.38b; decision K2 and "Main pages on one design")
+- [ ] W55.44 (terra) implement: entry points and the database mode
+- [ ] W55.45 (luna) test first: add a field to a class, written to the vault's own ontology document (core; after W55.20b)
+- [ ] W55.46 (terra) implement: `addOntologyField`
+- [ ] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`)
+- [ ] W55.46b (terra) implement: add-field dialog and wiring
 - [ ] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`)
 - [ ] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch
 - [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database
+- [ ] W55.F1 (later, after phase 1; user D16) full design pipeline as in FlowGroove: `design/tokens/tokens.json` as the source that generates the Dart tokens, a render test per framed screen, structure comparison between frame and screen, ratchets so a passing screen cannot drift
