@@ -1491,6 +1491,33 @@ void main() {
     expect(await storage.readText(path), 'base\nfirst\nsecond');
   });
 
+  // W55.T63: a writer that decides to change nothing (a refused row, a
+  // no-op) must not touch the file: no new file time, no sync.
+  test('mutateNote with an unchanged result writes nothing', () async {
+    final storage = _MemoryStorage();
+    final controller = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      inspector: _FakeInspector(),
+      reconcileTasks: (_) async {},
+    );
+    addTearDown(controller.dispose);
+    await controller.openVault(
+      const VaultEntry(id: 'mutate-noop', name: 'Noop', path: '/noop'),
+      storage: storage,
+    );
+    await _waitUntil(() => controller.index != null);
+    const path = 'notes/closed.typ';
+    await storage.writeText(path, 'base');
+    storage.writes.clear();
+
+    expect(await controller.mutateNote(path, (value) => value), isTrue);
+    expect(storage.writes.where((written) => written == path), isEmpty);
+
+    expect(await controller.mutateNote(path, (value) => '$value!'), isTrue);
+    expect(storage.writes.where((written) => written == path), hasLength(1));
+    expect(await storage.readText(path), 'base!');
+  });
+
   test(
     'queued old-vault mutation cannot write the replacement vault',
     () async {
@@ -3144,7 +3171,12 @@ void main() {
         path,
         '#show: tylog.note.with(id: "paper", title: "Paper")\nBody',
       );
-      expect(await controller.mutateNote(path, (source) => source), isTrue);
+      // A real change: an unchanged result writes nothing since W55.T63,
+      // and this setup needs the note recorded in the database.
+      expect(
+        await controller.mutateNote(path, (source) => '$source\n'),
+        isTrue,
+      );
       await storage.delete(path);
 
       expect(await controller.deleteNote(path), isTrue);

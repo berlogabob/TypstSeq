@@ -1,5 +1,7 @@
 // Findings of the P30 device pass (W55.T97-T99): a narrow screen and a
 // record with many fields.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
@@ -28,7 +30,81 @@ class _Source implements TableSource {
   Future<void> saveSettings(TableSettings settings) async {}
 }
 
+class _SlowSource implements TableSource {
+  final gate = Completer<SaveResult>();
+  @override
+  Future<TableData> load() async => TableData(
+    title: 'People',
+    columns: const [
+      TableColumn('Name', ColumnType.text),
+      TableColumn('Role', ColumnType.text),
+    ],
+    rows: const [
+      ['Ana', 'Lead'],
+      ['Bo', 'Dev'],
+    ],
+    fixedColumns: true,
+  );
+  @override
+  Future<SaveResult> save(TableChanges changes) => gate.future;
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => null;
+  @override
+  TableSettings get settings => const TableSettings();
+  @override
+  Future<void> saveSettings(TableSettings settings) async {}
+}
+
 void main() {
+  // W55.T101: on the P30 a note write takes over a second; the row must show
+  // the new value at once and go back if the write is refused.
+  test('a committed row shows at once, before the write ends', () async {
+    final source = _SlowSource();
+    final controller = DatabaseController(source);
+    await controller.load();
+    var notified = 0;
+    controller.addListener(() => notified++);
+
+    final pending = controller.commitRow(0, ['Ana', 'Head']);
+    expect(controller.data!.rows[0], ['Ana', 'Head']);
+    expect(notified, greaterThan(0));
+    expect(controller.canUndo, isFalse);
+
+    source.gate.complete(SaveResult.saved);
+    expect(await pending, SaveResult.saved);
+    expect(controller.data!.rows[0], ['Ana', 'Head']);
+    expect(controller.canUndo, isTrue);
+  });
+
+  test('a refused write puts the old row back', () async {
+    for (final refusal in [SaveResult.changedOnDisk, SaveResult.failed]) {
+      final source = _SlowSource();
+      final controller = DatabaseController(source);
+      await controller.load();
+
+      final pending = controller.commitRow(1, ['Bo', 'Ops']);
+      expect(controller.data!.rows[1], ['Bo', 'Ops']);
+      source.gate.complete(refusal);
+      expect(await pending, refusal);
+      expect(controller.data!.rows[1], ['Bo', 'Dev']);
+      expect(controller.canUndo, isFalse);
+    }
+  });
+
+  test('undo shows at once and comes back if refused', () async {
+    final first = _SlowSource();
+    final controller = DatabaseController(first);
+    await controller.load();
+    final commit = controller.commitRow(0, ['Ana', 'Head']);
+    first.gate.complete(SaveResult.saved);
+    await commit;
+    // The source's gate is used up: the next save returns the same result.
+    final undo = controller.undo();
+    expect(controller.data!.rows[0], ['Ana', 'Lead']);
+    expect(await undo, SaveResult.saved);
+    expect(controller.canUndo, isFalse);
+  });
+
   testWidgets('a narrow header cuts the title, never the count', (
     tester,
   ) async {

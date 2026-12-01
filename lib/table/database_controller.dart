@@ -122,10 +122,21 @@ class DatabaseController extends ChangeNotifier {
     if (listEquals(values, data.rows[row])) return SaveResult.saved;
     final previous = List<String>.of(data.rows[row]);
     final savedValues = List<String>.of(values);
-    return _save(TableChanges(edited: {row: savedValues}), () {
-      data.rows[row] = List.of(savedValues);
+    // Shown at once: on a slow phone the note write takes over a second.
+    _show(data, row, savedValues);
+    final result = await _save(TableChanges(edited: {row: savedValues}), () {
       _undoStack.add((row, previous));
     });
+    if (result != SaveResult.saved) _show(data, row, previous);
+    return result;
+  }
+
+  /// Puts [values] in [row] of [data] if that data is still the one on screen.
+  void _show(TableData data, int row, List<String> values) {
+    if (!identical(_data, data) || row >= data.rows.length) return;
+    data.rows[row] = List.of(values);
+    _dataVersion++;
+    notifyListeners();
   }
 
   TableChanges? get pendingChanges => _pendingChanges;
@@ -331,10 +342,16 @@ class DatabaseController extends ChangeNotifier {
       return SaveResult.failed;
     }
     if (data.readOnly || data.isLocked(row)) return SaveResult.readOnly;
-    return _save(TableChanges(edited: {row: List.of(values)}), () {
-      data.rows[row] = List.of(values);
-      _undoStack.removeLast();
-    });
+    final current = List<String>.of(data.rows[row]);
+    _show(data, row, values);
+    final result = await _save(
+      TableChanges(edited: {row: List.of(values)}),
+      () {
+        _undoStack.removeLast();
+      },
+    );
+    if (result != SaveResult.saved) _show(data, row, current);
+    return result;
   }
 
   Future<SaveResult> _save(

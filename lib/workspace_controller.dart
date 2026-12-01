@@ -1913,7 +1913,11 @@ class WorkspaceController extends ChangeNotifier {
     }
     final current = await opened.readText(path);
     if (!_owns(opened, generation)) return false;
-    await _persistNote(opened, path, transform(current));
+    final next = transform(current);
+    // A writer that changes nothing (a refused row, a no-op) must not touch
+    // the file: a rewrite gives it a new time and starts a sync.
+    if (next == current) return true;
+    await _persistNote(opened, path, next);
     if (!_owns(opened, generation)) return false;
     opened.markLocallyWritten(path);
     _queueMutationRefresh();
