@@ -1704,6 +1704,8 @@ Rules for this wave:
 - [ ] W55.T39 (11:46) five of the first twelve test-first tasks produced tests that could not pass (W55.25, 27b, 31, 33, 45 with its brief), each costing two implement attempts. From now on `tool/wave_loop.sh` appends `docs/plans/w55/pitfalls.md` to every worker prompt; the frames still draw the text-field icon as `notes` and must switch to `short_text`
 - [ ] W55.T40 (12:35) routing change: codex terra was blocked on 8 of 12 widget implement tasks (it cannot run Flutter tests in its sandbox) while pure-Dart tasks passed first time. From now: tests by codex luna; pure-Dart implementation by codex terra; widget implementation by a Sonnet implementer in the main tree that runs the gate itself
 - [ ] W55.T41 (12:39) `RecordCard` tints a selected record with `primaryContainer` (its test pins that colour); the approved frame `db_bulk_bar` uses a `secondaryContainer` band. Align code and test with the frame at the phase review
+- [ ] W55.T42 (12:44) every record card draws a lock on its "Part of" row: the field is read-only in phase 1 only because the relation picker comes in phase 2, but a lock should mean machine-owned or pack-locked. Relation fields that are merely not editable yet must show without a lock (the approved frames show Part of as plain pills)
+- [ ] W55.T43 (12:44) `DatabaseScreen` gives `RecordCard` an empty long-press handler so a long press does not open the peek; long press is the natural start of bulk selection (phase 3). The error state's wording was chosen by the implementer; the briefs gave none
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1822,7 +1824,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.37 (luna) test first: `RecordCard` (flat card of style B; frames `db_people_cards_light.json`, `db_locked_rows_light.json`, `db_bulk_bar_light.json`; after W55.34b) (gpt-6-luna, 2 min, attempt 1)
 - [x] W55.38 (terra) implement: `RecordCard` (Sonnet implementer, 1 min, attempt 1, no test changes; 12:39: gate pass)
 - [x] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W55.38b (terra) implement: `DatabaseScreen`
+- [x] W55.38b (terra) implement: `DatabaseScreen` (Sonnet implementer, 2 min, attempt 1; 3 test corrections: the lazy list built only 2 of 6 cards on the default test surface; a name was found both on the card and in the sheet; one lock assertion counted the locks of read-only fields. 12:44: gate 272 pass)
 - [ ] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`)
 - [ ] W55.40 (terra) implement: grid upgrade
 - [ ] W55.41 (luna) test first: filter helpers for the Display sheet (pure Dart; after W55.24)

@@ -90,6 +90,10 @@ Future<void> _pump(WidgetTester tester, DatabaseController controller, {
   DatabaseViewStore? store,
   VoidCallback? onNew,
 }) async {
+  // Cards are tall and the list is lazy: a tall surface builds all six.
+  tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
       body: DatabaseScreen(
@@ -213,7 +217,8 @@ void main() {
     await tester.tap(find.byKey(const Key('record-card-0')));
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsOneWidget);
-    expect(find.text('Ana'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppSheet), matching: find.text('Ana')),
+        findsOneWidget);
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
     await tester.longPress(find.byKey(const Key('record-card-0')));
@@ -235,7 +240,12 @@ void main() {
     final state = await _loaded(data: _people(lockedRows: const {2: 'pack'}, notice: notice));
     await _pump(tester, state.controller);
     expect(find.text(notice), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsOneWidget);
+    // Read-only columns draw their own lock, so check the flag per card.
+    expect([for (var i = 0; i < 6; i++)
+      tester.widget<RecordCard>(find.byKey(Key('record-card-$i'))).locked],
+        [false, false, true, false, false, false]);
+    expect(find.descendant(of: find.byKey(const Key('record-card-2')),
+        matching: find.byIcon(Icons.lock)), findsWidgets);
   });
 
   testWidgets('loading, empty and failed states have the required content', (tester) async {
