@@ -247,6 +247,12 @@ to show `Icons.lock` instead.
 The only spinner. `size: kIconSmall` and `strokeWidth: 2` in rows and buttons;
 no size when it fills a pane.
 
+### `PageHeader`
+The top bar of every main page: optional icon, title with an optional ` · count`
+(or a `titleWidget`), then `actions`, an optional search icon and an optional
+more icon. The shell passes its existing action widgets in `actions`. It wraps
+one `AppBar`, so a page never builds a second top bar.
+
 ## Adding something new
 
 1. Look for an existing component first.

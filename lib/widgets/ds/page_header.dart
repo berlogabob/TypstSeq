@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_icons.dart';
+import '../constants.dart';
+
 /// A shared top bar for main pages.
 class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   const PageHeader({
@@ -27,9 +30,51 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
   final bool compact;
 
-  @override
-  Size get preferredSize => Size.fromHeight(compact ? 48 : 56);
+  double get _height => compact ? kMinTapTarget : kToolbarHeight;
 
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Size get preferredSize => Size.fromHeight(_height);
+
+  @override
+  Widget build(BuildContext context) {
+    assert((title == null) != (titleWidget == null),
+        'set exactly one of title and titleWidget');
+    return AppBar(
+      toolbarHeight: _height,
+      automaticallyImplyLeading: false,
+      leading: leading,
+      centerTitle: false,
+      title: titleWidget ??
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[
+              Icon(icon, size: kIcon),
+              const SizedBox(width: kSpace8),
+            ],
+            Flexible(
+              child: Text(
+                count == null ? title! : '$title · $count',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ]),
+      actions: [
+        ...actions,
+        if (onSearch != null)
+          IconButton(
+            key: const ValueKey('page-header-search'),
+            tooltip: 'Search',
+            icon: Icon(searchActive ? AppIcons.close : Icons.search),
+            onPressed: onSearch,
+          ),
+        if (onMore != null)
+          IconButton(
+            key: const ValueKey('page-header-more'),
+            tooltip: 'More',
+            icon: const Icon(AppIcons.overflow),
+            onPressed: onMore,
+          ),
+      ],
+    );
+  }
 }

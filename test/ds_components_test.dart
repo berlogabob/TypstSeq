@@ -58,7 +58,7 @@ void main() {
     ) async {
       await pumpHeader(
         tester,
-        const PageHeader(title: 'Ignored', titleWidget: Text('Tue, 1 Dec')),
+        const PageHeader(titleWidget: Text('Tue, 1 Dec')),
       );
       expect(find.text('Tue, 1 Dec'), findsOneWidget);
       expect(find.text('Ignored'), findsNothing);
@@ -81,7 +81,7 @@ void main() {
       var mores = 0;
       await pumpHeader(
         tester,
-        PageHeader(onSearch: () => searches++, onMore: () => mores++),
+        PageHeader(title: 'T', onSearch: () => searches++, onMore: () => mores++),
       );
       final search = find.byKey(const ValueKey('page-header-search'));
       final more = find.byKey(const ValueKey('page-header-more'));
@@ -96,7 +96,7 @@ void main() {
       expect(searches, 1);
       expect(mores, 1);
 
-      await pumpHeader(tester, const PageHeader());
+      await pumpHeader(tester, const PageHeader(title: 'T'));
       expect(find.byKey(const ValueKey('page-header-search')), findsNothing);
       expect(find.byKey(const ValueKey('page-header-more')), findsNothing);
     });
@@ -105,6 +105,7 @@ void main() {
       await pumpHeader(
         tester,
         PageHeader(
+          title: 'T',
           actions: const [
             SizedBox(key: ValueKey('action-one'), width: 10, height: 10),
             SizedBox(key: ValueKey('action-two'), width: 10, height: 10),
@@ -129,19 +130,19 @@ void main() {
     ) async {
       await pumpHeader(
         tester,
-        PageHeader(onSearch: () {}, searchActive: false),
+        PageHeader(title: 'T', onSearch: () {}, searchActive: false),
       );
       expect(find.byIcon(Icons.search), findsOneWidget);
       await pumpHeader(
         tester,
-        PageHeader(onSearch: () {}, searchActive: true),
+        PageHeader(title: 'T', onSearch: () {}, searchActive: true),
       );
       expect(find.byIcon(Icons.close), findsOneWidget);
     });
 
     testWidgets('uses regular and compact toolbar heights', (tester) async {
       for (final (compact, height) in [(false, 56.0), (true, 48.0)]) {
-        final header = PageHeader(compact: compact);
+        final header = PageHeader(title: 'T', compact: compact);
         await pumpHeader(tester, header);
         expect(tester.widget<AppBar>(find.byType(AppBar)).toolbarHeight, height);
         expect(header.preferredSize.height, height);
@@ -153,7 +154,7 @@ void main() {
     ) async {
       await pumpHeader(
         tester,
-        const PageHeader(leading: SizedBox(key: Key('lead'))),
+        const PageHeader(title: 'T', leading: SizedBox(key: Key('lead'))),
       );
       expect(find.byKey(const Key('lead')), findsOneWidget);
       expect(
