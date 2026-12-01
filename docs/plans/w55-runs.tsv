@@ -66,3 +66,5 @@ W55.41	gpt-6-luna	12:49	1	test/table/filter_ops_test.dart,lib/table/filter_ops.d
 W55.42	gpt-6.1-terra	12:50	1	lib/table/filter_ops.dart	0	fail	1
 W55.42	gpt-6.1-terra	12:52	0	lib/table/filter_ops.dart	0	fail	2
 W55.40	sonnet-implementer	12:56	2	lib/table/table_grid.dart,test/w49/table_grid_test.dart	0	pass	1
+W55.41b	gpt-6-luna	12:56	1	test/database_views_test.dart,lib/table/display_sheet.dart	0	fail	1
+W55.41b	gpt-6-luna	12:57	1	test/database_views_test.dart,lib/table/display_sheet.dart	0	fail	2

@@ -15,6 +15,9 @@ log="$PWD/.w55-logs/_gate.txt"
 mode="${1:?mode}"
 shift
 
+# A hung test must not stall the lane: every test run is cut after GATE_TIMEOUT seconds.
+limit() { perl -e 'alarm shift; exec @ARGV' "${GATE_TIMEOUT:-600}" "$@"; }
+
 fails_first() {
   if "$@" > "$log" 2>&1; then
     echo "FAIL: the new test passes before the fix (it proves nothing)"
@@ -37,15 +40,15 @@ fails_first() {
 case "$mode" in
   tf-core)
     (cd packages/tylog_core && dart analyze lib test) || exit 1
-    (cd packages/tylog_core && fails_first dart test "$@") ;;
+    (cd packages/tylog_core && fails_first limit dart test "$@") ;;
   core)
-    (cd packages/tylog_core && dart analyze lib test && dart test "$@" test/table) ;;
+    (cd packages/tylog_core && dart analyze lib test && limit dart test "$@" test/table) ;;
   tf)
     flutter analyze lib test || exit 1
-    fails_first flutter test "$@" ;;
+    fails_first limit flutter test "$@" ;;
   app)
     flutter analyze lib test &&
-      flutter test "$@" test/w49 test/w50 test/w52 test/w53 test/rich_editor_test.dart ;;
+      limit flutter test "$@" test/w49 test/w50 test/w52 test/w53 test/rich_editor_test.dart ;;
   *)
     echo "unknown mode $mode" >&2
     exit 1 ;;

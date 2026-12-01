@@ -1708,6 +1708,7 @@ Rules for this wave:
 - [ ] W55.T43 (12:44) `DatabaseScreen` gives `RecordCard` an empty long-press handler so a long press does not open the peek; long press is the natural start of bulk selection (phase 3). The error state's wording was chosen by the implementer; the briefs gave none
 - [ ] W55.T44 (12:53) Claude's ordering error: W55.41 and W55.42 were queued between a test-first task and its implement task whose tests sit in a folder every app gate runs (`test/w49`). Rule: a test-first task is followed at once by its implement task
 - [ ] W55.T45 (12:56) grid: a theme change does not invalidate the cached column widths (same text metrics in both themes, so low risk); the pre-built area around the visible cells was cut from 560 px to 96 px to keep the 5,000-row build small: check scrolling smoothness on the P30 at the phase end
+- [ ] W55.T46 (13:12) the gate for W55.41b hung for 11 minutes: one new test in `test/database_views_test.dart` never finishes and the gate had no time limit. Stopped by PID. `tool/w55_gate.sh` now cuts every test run after `GATE_TIMEOUT` (600 s); the hanging test goes to the Sonnet implementer together with W55.42b
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
