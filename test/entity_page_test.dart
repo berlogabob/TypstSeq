@@ -205,6 +205,40 @@ void main() {
     expect(changed, [('email', 'new@example.com')]);
   });
 
+  testWidgets('typed URL and email properties open, empty values have no button', (tester) async {
+    final opened = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: _note(
+              id: 'typed-links',
+              title: 'Typed links',
+              properties: {'website': 'https://example.com', 'email': 'a@example.com'},
+            ),
+            onOpenUrl: opened.add,
+            columns: const [
+              TableColumn('Title', ColumnType.text, readOnly: true),
+              TableColumn('website', ColumnType.url),
+              TableColumn('email', ColumnType.email),
+              TableColumn('empty', ColumnType.url),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details (4)'));
+    await tester.pump();
+    final website = find.byKey(const Key('property-open-website'));
+    final email = find.byKey(const Key('property-open-email'));
+    expect(website, findsOneWidget);
+    expect(email, findsOneWidget);
+    expect(find.byKey(const Key('property-open-empty')), findsNothing);
+    await tester.tap(website);
+    await tester.tap(email);
+    expect(opened, ['https://example.com', 'mailto:a@example.com']);
+  });
+
   testWidgets('columns null preserves legacy property rows', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

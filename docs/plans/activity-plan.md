@@ -1853,7 +1853,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.46b (terra) implement: add-field dialog and wiring (Sonnet implementer, 4 min, attempt 1: `lib/table/add_field_dialog.dart`; "Add field…" in the database's More menu; after `added` the ontology is reloaded and the database rebuilt with the new column; a message for each of the five outcomes. Test corrections: a taller test surface (nine 48 dp type rows do not fit in 600 px) and pumps after taps and text entry. 13:36: gate 366 pass)
 - [x] W55.63 (luna) test first: no lock on a relation field that is merely not editable yet (issue W55.T42) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.64 (sonnet) implement: no lock on a relation field that is merely not editable yet (Sonnet implementer, 3 min, attempt 1: a lock replaces the type icon only on a read-only field that is not a link; link pills show the name without `[[ ]]`; a locked record shows one lock by its title and greyed values, no lock per field (one extra file, `lib/widgets/ds/record_card.dart`). Two older assertions that counted per-field locks updated. 13:41: gate 330 pass)
-- [ ] W55.73 (luna) test first: the entity page header writes a field with its type (issue W55.T55)
+- [x] W55.73 (luna) test first: the entity page header writes a field with its type (issue W55.T55) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.74 (sonnet) implement: typed writes and link buttons in the entity page header
 - [ ] W55.67 (luna) test first: a note table keeps its bold cells when it is saved (issue W55.T7)
 - [ ] W55.68 (terra) implement: a note table keeps its bold cells when it is saved

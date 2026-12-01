@@ -16,6 +16,7 @@ class PropertyField extends StatefulWidget {
     this.lockedReason,
     this.interactive = true,
     this.showLock = true,
+    this.onOpen,
   });
 
   final TableColumn column;
@@ -27,6 +28,7 @@ class PropertyField extends StatefulWidget {
 
   /// False when a parent already shows one lock, as a locked record card does.
   final bool showLock;
+  final VoidCallback? onOpen;
 
   @override
   State<PropertyField> createState() => _PropertyFieldState();
