@@ -38,9 +38,12 @@ if [[ -z "$cache" ]]; then
     cache="$HOME/.pub-cache"
   fi
 fi
+# Git Bash on Windows: PUB_CACHE/LOCALAPPDATA come with backslashes.
+if command -v cygpath >/dev/null 2>&1; then cache=$(cygpath -u "$cache"); fi
 hook="$cache/hosted/pub.dev/pdfium_dart-$lock_version/hook/build.dart"
+[[ -f "$hook" ]] || flutter pub get
 if [[ ! -f "$hook" ]]; then
-  echo "Missing $hook; run flutter pub get first" >&2
+  echo "Missing $hook after flutter pub get" >&2
   exit 1
 fi
 release=$(sed -n "s/^const _pdfiumRelease = '\([^']*\)';$/\1/p" "$hook" | head -n 1)
