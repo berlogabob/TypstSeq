@@ -1,9 +1,9 @@
 {
- "name": "People cards compact \u00b7 Dark",
- "page": "Databases",
+ "name": "People cards compact (alt) \u00b7 Dark",
+ "page": "Alternatives",
  "mode": "dark",
- "source": "design/figcraft frame db_people_cards_compact",
- "slot": 17,
+ "source": "design/figcraft frame alt_people_cards_compact",
+ "slot": 3,
  "top": [
   {
    "t": "appbar",
@@ -96,28 +96,24 @@
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "mara.voss@example.org",
-       "stack": null
+       "v": "mara.voss@example.org"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Engineer",
-       "stack": null
+       "v": "Engineer"
       },
       {
        "label": "Part of",
        "kind": "relation",
        "v": [
         "Platform team"
-       ],
-       "stack": null
+       ]
       }
      ]
     },
@@ -131,26 +127,22 @@
        "kind": "relation",
        "v": [
         "Harbor Press"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "a.wojciechowska-lindqvist@example.net",
-       "stack": null
+       "v": "a.wojciechowska-lindqvist@example.net"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Editor in chief",
-       "stack": null
+       "v": "Editor in chief"
       },
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       }
      ]
     },
@@ -162,28 +154,24 @@
       {
        "label": "Organization",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Designer",
-       "stack": null
+       "v": "Designer"
       },
       {
        "label": "Part of",
        "kind": "relation",
        "v": [
         "Platform team"
-       ],
-       "stack": null
+       ]
       }
      ]
     },
@@ -197,26 +185,22 @@
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "ines@example.org",
-       "stack": null
+       "v": "ines@example.org"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       }
      ]
     }

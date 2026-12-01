@@ -3,7 +3,7 @@
  "page": "Databases",
  "mode": "light",
  "source": "design/figcraft frame db_papers_cards",
- "slot": 10,
+ "slot": 6,
  "top": [
   {
    "t": "appbar",
@@ -77,12 +77,12 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "gap": 0,
    "c": [
     {
      "t": "recordcard",
      "title": "Sparse retrieval revisited",
+     "style": "notion",
      "fields": [
       {
        "label": "Citekey",
@@ -119,6 +119,7 @@
     {
      "t": "recordcard",
      "title": "A very long title about indexing plain text notes without a database",
+     "style": "notion",
      "fields": [
       {
        "label": "Citekey",
@@ -155,6 +156,7 @@
     {
      "t": "recordcard",
      "title": "Links as first-class data",
+     "style": "notion",
      "fields": [
       {
        "label": "Citekey",

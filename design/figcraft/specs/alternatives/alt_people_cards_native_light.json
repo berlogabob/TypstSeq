@@ -1,46 +1,45 @@
 {
- "name": "People cards compact \u00b7 Light",
- "page": "Databases",
+ "name": "People cards TyLog native (alt) \u00b7 Light",
+ "page": "Alternatives",
  "mode": "light",
- "source": "design/figcraft frame db_people_cards_compact",
- "slot": 16,
+ "source": "design/figcraft frame alt_people_cards_native",
+ "slot": 0,
  "top": [
   {
    "t": "appbar",
    "leading": "people",
    "leadingColor": "primary",
    "v": "People \u00b7 89",
-   "titleStyle": "titleMedium",
    "actions": [
-    {
-     "t": "row",
-     "name": "View menu",
-     "h": "tap",
-     "bg": "secondaryContainer",
-     "radius": "full",
-     "pad": [
-      0,
-      "s12"
-     ],
-     "gap": "s4",
-     "cross": "center",
-     "c": [
-      {
-       "t": "text",
-       "v": "Cards",
-       "style": "labelLarge",
-       "color": "onSecondaryContainer",
-       "w": "hug"
-      },
-      {
-       "t": "icon",
-       "v": "arrow_drop_down",
-       "color": "onSecondaryContainer"
-      }
-     ]
-    },
     "search",
     "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
    ]
   },
   {
@@ -78,145 +77,124 @@
  "body": [
   {
    "t": "col",
-   "gap": "s8",
-   "pad": [
-    "s8",
-    "s16",
-    "s16",
-    "s16"
-   ],
+   "gap": "s12",
+   "pad": "s16",
    "c": [
     {
      "t": "recordcard",
      "title": "Mara Voss",
-     "style": "compact",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "mara.voss@example.org",
-       "stack": null
+       "v": "mara.voss@example.org"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Engineer",
-       "stack": null
+       "v": "Engineer"
       },
       {
        "label": "Part of",
        "kind": "relation",
        "v": [
         "Platform team"
-       ],
-       "stack": null
+       ]
       }
      ]
     },
     {
      "t": "recordcard",
      "title": "Dr. Alexandra Wojciechowska-Lindqvist",
-     "style": "compact",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
        "kind": "relation",
        "v": [
         "Harbor Press"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "a.wojciechowska-lindqvist@example.net",
-       "stack": null
+       "v": "a.wojciechowska-lindqvist@example.net"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Editor in chief",
-       "stack": null
+       "v": "Editor in chief"
       },
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       }
      ]
     },
     {
      "t": "recordcard",
      "title": "Teo Brandt",
-     "style": "compact",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": "Designer",
-       "stack": null
+       "v": "Designer"
       },
       {
        "label": "Part of",
        "kind": "relation",
        "v": [
         "Platform team"
-       ],
-       "stack": null
+       ]
       }
      ]
     },
     {
      "t": "recordcard",
      "title": "Ines Okafor",
-     "style": "compact",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ],
-       "stack": null
+       ]
       },
       {
        "label": "Email",
        "kind": "email",
-       "v": "ines@example.org",
-       "stack": null
+       "v": "ines@example.org"
       },
       {
        "label": "Role",
        "kind": "select",
-       "v": null,
-       "stack": null
+       "v": null
       },
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null,
-       "stack": null
+       "v": null
       }
      ]
     }

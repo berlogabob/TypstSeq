@@ -3,7 +3,7 @@
  "page": "Sheets & Dialogs",
  "mode": "light",
  "source": "design/figcraft frame db_peek_edit",
- "slot": 6,
+ "slot": 2,
  "top": [
   {
    "t": "appbar",
@@ -77,8 +77,7 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "gap": 0,
    "c": [
     {
      "t": "recordcard",
@@ -109,7 +108,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -138,7 +137,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -167,7 +166,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -196,7 +195,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     }
    ]
   }
@@ -254,6 +253,7 @@
       "c": [
        {
         "t": "field",
+        "style": "notion",
         "label": "Nickname",
         "kind": "text",
         "v": "Mara"
@@ -262,17 +262,20 @@
         "t": "input",
         "label": "Email",
         "v": "mara.voss@example.org",
+        "icon": "mail",
         "state": "focus",
         "cursor": true
        },
        {
         "t": "field",
+        "style": "notion",
         "label": "Role",
         "kind": "select",
         "v": "Engineer"
        },
        {
         "t": "field",
+        "style": "notion",
         "label": "Organization",
         "kind": "relation",
         "v": [
@@ -281,18 +284,21 @@
        },
        {
         "t": "field",
+        "style": "notion",
         "label": "Phone",
         "kind": "text",
         "v": null
        },
        {
         "t": "field",
+        "style": "notion",
         "label": "Last contact",
         "kind": "date",
         "v": "12 Mar 2026"
        },
        {
         "t": "field",
+        "style": "notion",
         "label": "Newsletter",
         "kind": "checkbox",
         "v": true
@@ -315,7 +321,7 @@
   },
   {
    "x": 136,
-   "y": 528,
+   "y": 560,
    "node": {
     "t": "col",
     "name": "Role menu",

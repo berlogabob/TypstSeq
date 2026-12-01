@@ -2,7 +2,7 @@
  "name": "People cards \u00b7 Dark",
  "page": "Databases",
  "mode": "dark",
- "source": "Database view Cards, kind People",
+ "source": "design/figcraft frame db_people_cards",
  "slot": 1,
  "top": [
   {
@@ -77,8 +77,7 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "gap": 0,
    "c": [
     {
      "t": "recordcard",
@@ -109,7 +108,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -138,7 +137,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -167,7 +166,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -196,7 +195,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     }
    ]
   }

@@ -4,7 +4,7 @@
  "mode": "dark",
  "size": "desktop",
  "source": "design/figcraft frame db_people_grid_desktop",
- "slot": 5,
+ "slot": 13,
  "top": [
   {
    "t": "appbar",
@@ -117,23 +117,28 @@
        "cols": [
         {
          "title": "Name",
+         "kind": "text",
          "w": 200,
          "pin": true
         },
         {
          "title": "Organization",
+         "kind": "relation",
          "w": 170
         },
         {
          "title": "Email",
+         "kind": "email",
          "w": 210
         },
         {
          "title": "Role",
+         "kind": "select",
          "w": "fill"
         },
         {
          "title": "Created",
+         "kind": "date",
          "w": 130,
          "greyed": true,
          "lock": true
@@ -146,7 +151,7 @@
           {
            "t": "pill",
            "v": "Northwind Labs",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "mara.voss@example.org",
@@ -154,7 +159,7 @@
           {
            "t": "pill",
            "v": "Engineer",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "2 Feb 2026"
@@ -165,7 +170,7 @@
           {
            "t": "pill",
            "v": "Harbor Press",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "a.wojciechowska-lindqvist@example.net",
@@ -173,7 +178,7 @@
           {
            "t": "pill",
            "v": "Editor in chief",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "9 Feb 2026"
@@ -186,7 +191,7 @@
           {
            "t": "pill",
            "v": "Designer",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "17 Feb 2026"
@@ -197,7 +202,7 @@
           {
            "t": "pill",
            "v": "Northwind Labs",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "+ add",
@@ -210,12 +215,12 @@
           {
            "t": "pill",
            "v": "Harbor Press",
-           "tone": "tertiary"
+           "tone": "neutral"
           },
           {
            "t": "pill",
            "v": "Quill Guild",
-           "tone": "tertiary"
+           "tone": "secondary"
           }
          ],
          "jun.park@example.net",
@@ -234,7 +239,7 @@
           {
            "t": "pill",
            "v": "Quill Guild",
-           "tone": "tertiary"
+           "tone": "secondary"
           }
          ],
          "lena.haugen@example.org",
@@ -242,7 +247,7 @@
           {
            "t": "pill",
            "v": "Engineer",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "14 Mar 2026"
@@ -253,7 +258,7 @@
           {
            "t": "pill",
            "v": "Northwind Labs",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "omar.reyes@example.net",
@@ -279,7 +284,7 @@
           {
            "t": "pill",
            "v": "Harbor Press",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "sven.l@example.net",
@@ -287,7 +292,7 @@
           {
            "t": "pill",
            "v": "Editor",
-           "tone": "secondary"
+           "tone": "neutral"
           }
          ],
          "2 Apr 2026"
@@ -298,7 +303,7 @@
           {
            "t": "pill",
            "v": "Quill Guild",
-           "tone": "tertiary"
+           "tone": "secondary"
           }
          ],
          "yuki.tanaka@example.org",
@@ -306,7 +311,7 @@
           {
            "t": "pill",
            "v": "Designer",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "9 Apr 2026"
@@ -317,7 +322,7 @@
           {
            "t": "pill",
            "v": "Northwind Labs",
-           "tone": "tertiary"
+           "tone": "neutral"
           }
          ],
          "+ add",
@@ -325,7 +330,7 @@
           {
            "t": "pill",
            "v": "Engineer",
-           "tone": "secondary"
+           "tone": "tertiary"
           }
          ],
          "15 Apr 2026"
@@ -344,7 +349,8 @@
          "22 Apr 2026"
         ]
        ],
-       "lines": 2
+       "lines": 2,
+       "vlines": true
       }
      ]
     },
@@ -376,6 +382,7 @@
       },
       {
        "t": "field",
+       "style": "notion",
        "label": "Organization",
        "kind": "relation",
        "v": [
@@ -384,24 +391,28 @@
       },
       {
        "t": "field",
+       "style": "notion",
        "label": "Email",
        "kind": "email",
        "v": "mara.voss@example.org"
       },
       {
        "t": "field",
+       "style": "notion",
        "label": "Role",
        "kind": "select",
        "v": "Engineer"
       },
       {
        "t": "field",
+       "style": "notion",
        "label": "Part of",
        "kind": "relation",
        "v": null
       },
       {
        "t": "field",
+       "style": "notion",
        "label": "Created",
        "kind": "date",
        "v": "2 Feb 2026",

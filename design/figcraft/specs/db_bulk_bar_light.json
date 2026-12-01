@@ -3,7 +3,7 @@
  "page": "Databases",
  "mode": "light",
  "source": "design/figcraft frame db_bulk_bar",
- "slot": 8,
+ "slot": 4,
  "top": [
   {
    "t": "appbar",
@@ -77,8 +77,7 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "gap": 0,
    "c": [
     {
      "t": "recordcard",
@@ -109,7 +108,7 @@
        ]
       }
      ],
-     "style": null,
+     "style": "notion",
      "check": true,
      "selected": true
     },
@@ -140,7 +139,7 @@
        "v": null
       }
      ],
-     "style": null,
+     "style": "notion",
      "check": false,
      "selected": false
     },
@@ -171,7 +170,7 @@
        ]
       }
      ],
-     "style": null,
+     "style": "notion",
      "check": true,
      "selected": true
     },
@@ -202,7 +201,7 @@
        "v": null
       }
      ],
-     "style": null,
+     "style": "notion",
      "check": true,
      "selected": true
     }

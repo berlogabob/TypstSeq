@@ -1,9 +1,9 @@
 {
- "name": "People cards Notion style \u00b7 Light",
- "page": "Databases",
- "mode": "light",
- "source": "design/figcraft frame db_people_cards_notion",
- "slot": 2,
+ "name": "People cards TyLog native (alt) \u00b7 Dark",
+ "page": "Alternatives",
+ "mode": "dark",
+ "source": "design/figcraft frame alt_people_cards_native",
+ "slot": 1,
  "top": [
   {
    "t": "appbar",
@@ -77,15 +77,13 @@
  "body": [
   {
    "t": "col",
-   "gap": 0,
-   "pad": [
-    0,
-    "s16"
-   ],
+   "gap": "s12",
+   "pad": "s16",
    "c": [
     {
      "t": "recordcard",
      "title": "Mara Voss",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
@@ -111,12 +109,12 @@
         "Platform team"
        ]
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
@@ -140,12 +138,12 @@
        "kind": "relation",
        "v": null
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Teo Brandt",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
@@ -169,12 +167,12 @@
         "Platform team"
        ]
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Ines Okafor",
+     "style": null,
      "fields": [
       {
        "label": "Organization",
@@ -198,8 +196,7 @@
        "kind": "relation",
        "v": null
       }
-     ],
-     "style": "notion"
+     ]
     }
    ]
   }

@@ -3,7 +3,7 @@
  "page": "Databases",
  "mode": "dark",
  "source": "design/figcraft frame db_board",
- "slot": 7,
+ "slot": 11,
  "top": [
   {
    "t": "appbar",
@@ -118,6 +118,8 @@
       {
        "t": "recordcard",
        "title": "Mara Voss",
+       "style": "notion",
+       "box": true,
        "stack": true,
        "fields": [
         {
@@ -135,6 +137,8 @@
       {
        "t": "recordcard",
        "title": "Ines Okafor",
+       "style": "notion",
+       "box": true,
        "stack": true,
        "fields": [
         {
@@ -186,6 +190,8 @@
       {
        "t": "recordcard",
        "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+       "style": "notion",
+       "box": true,
        "stack": true,
        "fields": [
         {
@@ -237,6 +243,8 @@
       {
        "t": "recordcard",
        "title": "Teo Brandt",
+       "style": "notion",
+       "box": true,
        "stack": true,
        "fields": [
         {

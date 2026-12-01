@@ -3,7 +3,7 @@
  "page": "Sheets & Dialogs",
  "mode": "dark",
  "source": "design/figcraft frame db_add_field",
- "slot": 5,
+ "slot": 7,
  "top": [
   {
    "t": "appbar",
@@ -77,8 +77,7 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "gap": 0,
    "c": [
     {
      "t": "recordcard",
@@ -109,7 +108,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -138,7 +137,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -167,7 +166,7 @@
        ]
       }
      ],
-     "style": null
+     "style": "notion"
     },
     {
      "t": "recordcard",
@@ -196,7 +195,7 @@
        "v": null
       }
      ],
-     "style": null
+     "style": "notion"
     }
    ]
   }
@@ -245,7 +244,8 @@
        {
         "t": "input",
         "label": "Type",
-        "v": "Text",
+        "v": "Select",
+        "icon": "arrow_drop_down_circle",
         "trail": "arrow_drop_down"
        },
        {
@@ -259,6 +259,272 @@
         "v": "Options apply to Select and Multi-select.",
         "style": "bodySmall",
         "color": "onSurfaceVariant"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "x": 36,
+   "y": 332,
+   "node": {
+    "t": "col",
+    "name": "Type menu",
+    "w": 288,
+    "bg": "surfaceContainerHigh",
+    "radius": "medium",
+    "pad": "s4",
+    "c": [
+     {
+      "t": "row",
+      "name": "Type/Text",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "notes",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Text",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Number",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "tag",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Number",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Date",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "event",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Date",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Checkbox",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "check_box",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Checkbox",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Select",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "secondaryContainer",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "arrow_drop_down_circle",
+        "size": "base",
+        "color": "onSecondaryContainer"
+       },
+       {
+        "t": "text",
+        "v": "Select",
+        "style": "bodyLarge",
+        "color": "onSecondaryContainer",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Multi-select",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "checklist",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Multi-select",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Link to",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "link",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Link to",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/URL",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "language",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "URL",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Email",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "mail",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Email",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
        }
       ]
      }

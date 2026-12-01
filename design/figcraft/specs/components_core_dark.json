@@ -119,12 +119,14 @@
     },
     {
      "t": "field",
+     "style": "notion",
      "label": "Email",
      "kind": "email",
      "v": "mara.voss@example.org"
     },
     {
      "t": "field",
+     "style": "notion",
      "label": "Part of",
      "kind": "relation",
      "v": null

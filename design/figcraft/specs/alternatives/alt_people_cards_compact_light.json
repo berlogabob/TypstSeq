@@ -1,45 +1,46 @@
 {
- "name": "People cards Notion style \u00b7 Dark",
- "page": "Databases",
- "mode": "dark",
- "source": "design/figcraft frame db_people_cards_notion",
- "slot": 3,
+ "name": "People cards compact (alt) \u00b7 Light",
+ "page": "Alternatives",
+ "mode": "light",
+ "source": "design/figcraft frame alt_people_cards_compact",
+ "slot": 2,
  "top": [
   {
    "t": "appbar",
    "leading": "people",
    "leadingColor": "primary",
    "v": "People \u00b7 89",
+   "titleStyle": "titleMedium",
    "actions": [
+    {
+     "t": "row",
+     "name": "View menu",
+     "h": "tap",
+     "bg": "secondaryContainer",
+     "radius": "full",
+     "pad": [
+      0,
+      "s12"
+     ],
+     "gap": "s4",
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Cards",
+       "style": "labelLarge",
+       "color": "onSecondaryContainer",
+       "w": "hug"
+      },
+      {
+       "t": "icon",
+       "v": "arrow_drop_down",
+       "color": "onSecondaryContainer"
+      }
+     ]
+    },
     "search",
     "more_vert"
-   ]
-  },
-  {
-   "t": "row",
-   "name": "View switcher",
-   "pad": [
-    "s8",
-    "s16",
-    "s8",
-    "s16"
-   ],
-   "c": [
-    {
-     "t": "segmented",
-     "items": [
-      "Cards",
-      "Table",
-      "Board"
-     ],
-     "icons": [
-      "view_agenda",
-      "table_chart",
-      "view_column"
-     ],
-     "sel": 0,
-     "w": "fill"
-    }
    ]
   },
   {
@@ -77,15 +78,18 @@
  "body": [
   {
    "t": "col",
-   "gap": 0,
+   "gap": "s8",
    "pad": [
-    0,
+    "s8",
+    "s16",
+    "s16",
     "s16"
    ],
    "c": [
     {
      "t": "recordcard",
      "title": "Mara Voss",
+     "style": "compact",
      "fields": [
       {
        "label": "Organization",
@@ -111,12 +115,12 @@
         "Platform team"
        ]
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+     "style": "compact",
      "fields": [
       {
        "label": "Organization",
@@ -140,12 +144,12 @@
        "kind": "relation",
        "v": null
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Teo Brandt",
+     "style": "compact",
      "fields": [
       {
        "label": "Organization",
@@ -169,12 +173,12 @@
         "Platform team"
        ]
       }
-     ],
-     "style": "notion"
+     ]
     },
     {
      "t": "recordcard",
      "title": "Ines Okafor",
+     "style": "compact",
      "fields": [
       {
        "label": "Organization",
@@ -198,8 +202,7 @@
        "kind": "relation",
        "v": null
       }
-     ],
-     "style": "notion"
+     ]
     }
    ]
   }

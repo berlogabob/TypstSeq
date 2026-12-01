@@ -22,7 +22,7 @@ SIZES = {"phone": (360, 800), "desktop": (1280, 800)}
 COL = "TyLog"
 DOC_NAME = "TyLog Screens"
 MODES = {"light": "Light", "dark": "Dark"}  # Light first: it is the collection's default mode
-PAGES = ["Databases", "Notes", "Sheets & Dialogs", "Components", "Foundations"]
+PAGES = ["Databases", "Notes", "Sheets & Dialogs", "Components", "Foundations", "Alternatives"]
 
 # ---------------------------------------------------------------- transport
 _sock = _rf = None
@@ -874,9 +874,9 @@ def m_raw(e, n, parent, pdir):
 
 
 # ---------------------------------------------------------------- database nodes
-FIELD_ICON = {"text": "short_text", "email": "mail_outline", "select": "arrow_drop_down_circle",
-              "multi": "list", "relation": "link", "date": "calendar_today", "checkbox": "check_box_outline_blank",
-              "number": "tag", "url": "language"}
+# One glyph per field type, the same in every frame.
+FIELD_ICON = {"text": "notes", "email": "mail", "select": "arrow_drop_down_circle", "multi": "checklist",
+              "relation": "link", "date": "event", "checkbox": "check_box", "number": "tag", "url": "language"}
 KIND_TONE = {"select": "secondary", "multi": "secondary", "relation": "tertiary"}
 NOTION_TONES = ["secondary", "tertiary", "primary", "neutral"]
 LABEL_W = 112  # label column of a field row (px)
@@ -893,7 +893,8 @@ def m_field(e, n, parent, pdir):
     elif kind in KIND_TONE:
         vals = v if isinstance(v, list) else [v]
         def tone(x):  # notion style colours each value; the native style keeps one tone per kind
-            return "neutral" if n.get("greyed") else n.get("tone") or (NOTION_TONES[sum(map(ord, x)) % 4] if notion else KIND_TONE[kind])
+            t_ = "neutral" if n.get("greyed") else n.get("tone") or (NOTION_TONES[sum(map(ord, x)) % 4] if notion else KIND_TONE[kind])
+            return "neutral" if n.get("onband") and t_ == "secondary" else t_  # keep pills visible on a selected band
         val = {"t": "row", "name": "Pills", "wrap": True, "gap": "s4", "w": "fill",
                "c": [{"t": "pill", "v": x, "tone": tone(x)} for x in vals]}
     elif kind == "checkbox":
@@ -904,7 +905,9 @@ def m_field(e, n, parent, pdir):
     label = [tx(n.get("label", ""), "bodyMedium" if notion else "labelMedium", "onSurfaceVariant", w="fill",
                 name="Label")]
     if notion:
-        label.insert(0, ic(n.get("icon", FIELD_ICON.get(kind, "short_text")), "inline", "onSurfaceVariant"))
+        # a locked field shows a lock in place of its type icon
+        label.insert(0, ic("lock" if n.get("lock") else n.get("icon", FIELD_ICON.get(kind, "notes")), "inline",
+                           "onSurfaceVariant"))
     stack = n.get("stack")  # label above the value, for narrow cards (board columns)
     kids = [{"t": "row", "name": "Label", "w": "fill" if stack else 88 if compact else LABEL_W, "gap": "s8", "cross": "center", "c": label},
             {"t": "col", "name": "Value", "w": "fill", "c": [val]}]
@@ -913,11 +916,11 @@ def m_field(e, n, parent, pdir):
                 *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock", n.get("greyed")) else [])]
         return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "pad": ["s8", 0], "gap": "s12",
                                     "cross": "center", "c": kids}, parent, pdir)
-    if n.get("lock", n.get("greyed")):
+    if n.get("lock", n.get("greyed")) and not notion:
         kids.append(ic("lock", "inline", "onSurfaceVariant", layer="Lock"))
     return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "minH": 32 if compact else 40 if notion else "tap",
                                 "pad": ["s4" if notion or compact else "s8", 0], "gap": "s8" if compact else "s12", "cross": "center", "c": kids,
-                                "bg": "surfaceContainerLow" if n.get("greyed") else "none"}, parent, pdir)
+                                "bg": "surfaceContainerLow" if n.get("greyed") and not notion else "none"}, parent, pdir)
 
 
 def m_recordcard(e, n, parent, pdir):
@@ -928,10 +931,15 @@ def m_recordcard(e, n, parent, pdir):
             *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock") else [])]
     kids = [{"t": "row", "name": "Title row", "gap": "s12", "cross": "center", "minH": "tap" if "check" in n else 0,
              "c": head},
-            {"t": "col", "name": "Fields", "gap": 0, "c": [dict(f, t="field", style=n.get("style"), stack=n.get("stack")) for f in n.get("fields", [])]}]
+            {"t": "col", "name": "Fields", "gap": 0, "c": [dict(f, t="field", style=n.get("style"), stack=n.get("stack"), onband=bool(n.get("selected"))) for f in n.get("fields", [])]}]
     sel = n.get("selected")
     if notion:
-        d = {"name": "Record", "pad": ["s8", 0], "gap": "s4", "c": kids}
+        if n.get("box"):  # board cards: B's rows inside a hairline outline
+            return m_container("v")(e, {"name": "Record", "border": "outlineVariant", "radius": "medium",
+                                        "bg": "surface", "pad": "s12", "gap": "s4", "c": kids}, parent, pdir)
+        # flat group, full width; a selected record gets a full-width secondaryContainer band
+        d = {"name": "Record", "pad": ["s8", "s16"], "gap": "s4", "c": kids,
+             "bg": "secondaryContainer" if sel else "none"}
         return m_container("v")(e, {"name": "Record", "c": [d, {"t": "divider"}]}, parent, pdir)
     d = {"name": "Record", "bg": "surfaceContainerLow",  # selection: 2 px inside outline, geometry unchanged
          "border": "primary" if sel else "outlineVariant", "borderW": 2 if sel else 1, "radius": "medium", "pad": "s12", "gap": "s4", "c": kids,
@@ -950,8 +958,9 @@ def m_gridtable(e, n, parent, pdir):
         w = col.get("w", "fill")
         grey = col.get("greyed") and not head
         if head:
-            inner = [tx(c, "labelMedium", "onSurfaceVariant", w="fill", name="Header"),
-                     *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if col.get("lock") else [])]
+            glyph = "lock" if col.get("lock") else FIELD_ICON.get(col.get("kind", ""))
+            inner = [*([ic(glyph, "inline", "onSurfaceVariant", layer="Type")] if glyph else []),
+                     tx(c, "labelMedium", "onSurfaceVariant", w="fill", name="Header")]
         elif isinstance(c, dict):
             inner = [c]
         elif isinstance(c, list):
@@ -959,8 +968,6 @@ def m_gridtable(e, n, parent, pdir):
         else:
             inner = [tx(c, "bodyMedium", "onSurfaceVariant" if grey else "onSurface", w="fill",
                         **({"maxLines": lines} if row_h else {}), name="Cell")]
-        if grey:
-            inner = inner + [ic("lock", "inline", "onSurfaceVariant", layer="Lock")]
         d = {"t": "row", "name": "Cell", "w": w, "pad": ["s12", "s12"], "gap": "s8", "cross": "center", "c": inner,
              "bg": "surfaceContainerLow" if grey else "none"}
         if head:
@@ -975,6 +982,8 @@ def m_gridtable(e, n, parent, pdir):
         out = [cell(col, c, head)]
         if col.get("pin"):
             out.append({"t": "divider", "color": "outline"})
+        elif n.get("vlines") and col is not cols[-1]:
+            out.append({"t": "divider"})
         return out
 
     def row(vals, head=False, name="Row"):
@@ -1312,7 +1321,8 @@ def dryrun(path):
 
 
 def spec_paths():
-    return sorted(glob.glob(os.path.join(HERE, "specs", "*.json")))
+    return sorted(glob.glob(os.path.join(HERE, "specs", "*.json")) +
+                  glob.glob(os.path.join(HERE, "specs", "alternatives", "*.json")))
 
 
 def main(a=None, dry_dir=None):

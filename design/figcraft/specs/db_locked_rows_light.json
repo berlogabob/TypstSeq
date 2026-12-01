@@ -3,7 +3,7 @@
  "page": "Databases",
  "mode": "light",
  "source": "design/figcraft frame db_locked_rows",
- "slot": 12,
+ "slot": 8,
  "top": [
   {
    "t": "appbar",
@@ -46,19 +46,31 @@
  "body": [
   {
    "t": "col",
-   "gap": "s12",
-   "pad": "s16",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
    "c": [
     {
      "t": "tile",
      "lead": "lock",
      "title": "Installed pack: Lab storage. These rows are read-only; the pack updates them.",
-     "bg": "surfaceContainerHigh"
-    },
+     "bg": "surfaceContainerHigh",
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
     {
      "t": "recordcard",
      "title": "Reagent fridge A",
      "lock": true,
+     "style": "notion",
      "fields": [
       {
        "label": "Location",
@@ -87,6 +99,7 @@
      "t": "recordcard",
      "title": "Sample freezer B",
      "lock": true,
+     "style": "notion",
      "fields": [
       {
        "label": "Location",
@@ -115,6 +128,7 @@
      "t": "recordcard",
      "title": "Shelf unit C",
      "lock": true,
+     "style": "notion",
      "fields": [
       {
        "label": "Location",
