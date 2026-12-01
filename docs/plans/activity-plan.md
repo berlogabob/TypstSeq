@@ -1622,3 +1622,110 @@ State: 0.28.1+186 published (A24 runs it, P30 .profiletest on 0.28.0); 9 local c
 - [ ] U4 Hy-MT3 with its model-card terminology prompt (glossary pairs) to stop Brazilian drift; 30B-A3B already best on pt->ru 0.88 (~20 min)
 - [ ] U5 untested Unsloth GGUFs: Inkling-2-Small, MiniMax-M3.1-Flash, Nemotron-3.5-Bolt-E4B; check sizes vs the Studio GPU first, then tool/championship/run.sh
 - Still open from before: U2 PT audio accent (deferred: wait for a new TTS model), W51.9 Windows CLI + MCP 2026-07-28, W51.13 trailing space, N3 showcase, W48.36 (user) Windows sync check, W47.* link-status/rerank items
+- N1 follow-up: CI run 46616176329 (head 289b86aa) green, 15m47s, checked 2026-12-01 10:21 (46616099349 was cancelled by the newer push).
+
+## Wave 55: tables → Notion-style databases over all entities (user 2026-12-01)
+User 2026-12-01 ~09:30, on 0.28.1: "table are strange, not showing all data. in journal tab i cant do anything with table ( maby its ok, journal page for reading, but its goot to have option to "go to the page and edit" or what, no need to redo it now, only check how is build and behaivor. lets focus on tables now. lets maximise "steel look on notion" basicly notion as data base, and we need data base for our archive - atlas - onthology. all entities. notion way good for easy manipulation of this data. les focus and investigate this. lets do web research. and go step by step with desigions before code. dont use ponytail for now. and we defenetly need UXUI redisign to fit better. so lets be creative. save all previos work to file, to iur active plan." The three screenshots did not arrive; symptoms were read from the code.
+User at plan review ~10:15: "work with simpler claude models and windows unsloth studio models + codex cli (luna terra). work in parralel, keep in mind free sdd space to prevent rebboot. work in loop with activity plan. add new issues there."
+Approved plan (full text, findings, sources): `~/.claude/plans/pasted-content-id-41af-table-snazzy-hopper-of-0f8a3e28-9fcb-4187-a1cd-018304778715.md`; it becomes the spec in W55.2. Branch `w55-databases` from 289b86aa. No release until phase 1 ends and the user asks.
+
+Decisions (user, 2026-12-01 09:55-10:15):
+- D1 jobs, all four: fill empty fields, slice and save views, link records, bulk changes.
+- D2 every kind is a database automatically (columns from the ontology class) + an "All entities" table; custom filtered databases later, same format.
+- D3 peek to edit: phone row tap opens a sheet with typed fields, saves on close, Undo; desktop click-a-cell. No Edit switch.
+- D4 phone opens property cards; Table and Board are other views; desktop opens the grid.
+- D5 one typed table interface for CSV files, inline note tables and kinds; UI built once.
+- D6 a new field is defined in the vault's ontology document (`_system/settings/ontology/user.json`).
+- D8 entry from Library > Notes kind chip ("Open database" replaces the Table button) and entity page "Contains".
+- D11 mockups in FigCraft as for FlowGroove, scope "database mockups" (about 8 frames, light and dark, key phone screen in two styles); code follows approved frames.
+- D12 lock by field: machine-written fields greyed, the user's fields editable in every database (articles, screenshots, papers too); pack and mount rows fully locked; the ontology marks machine-owned fields (`managed`).
+
+Claude's calls: phases P1 see and fill, P2 relations + reverse side + board, P3 bulk, P4 gallery/calendar/Atlas hand-off/embedded view printed as a Typst table. Locked row = under `ext/`, listed in `_system/modules/<id>.json`, or `source: openlabtwin`. Secret-looking keys never become columns. `daily` is not a database. The table never deletes a note.
+
+Corrections from the code check (Opus plan agent + own verification):
+- K1 cells keep exact text; the type sits on the column and a codec converts at the storage edge (CSV byte safety).
+- K2 a kind chip tap keeps filtering the Notes list; the button next to the tree toggle (`lib/widgets/work_surface.dart:827`) becomes "Open database".
+- K3 the grid cannot size rows to content (`two_dimensional_scrollables` 0.5.6): row height choice 1/2/3 lines; cards wrap fully.
+- K5 the app has no slot-aware ontology (`Ontology._slots` private); `article`, `screenshot`, `note` have no class.
+- K6 `lib/atlas_views.dart` does not exist (planned only); `EntityBoard` ignores `columns.field`; `ColumnType.relation` is the CSV "Name (url)" type, note links need a new `entity` type.
+- K8 `_system/` files have no undo snapshot on sync: write view files only on explicit view changes; active view and search stay device-local.
+
+Rules for this wave:
+- Executors: codex luna (tests, small edits), codex terra (implementation), Ornith 35b on the Studio (small new files, docs), Sonnet subagents (FigCraft lane, reviews, implementer when codex quota ends), Haiku (drafts). Claude plans, briefs, gates, reviews, merges.
+- Lanes: A main tree (wave loop, every Flutter gate, one at a time); B worktree without Flutter (FigCraft); C worktree without Flutter (core-only tasks, `dart test`); D no tree (reviews, drafts). Never a second Flutter tree.
+- `tool/wave_loop.sh` reverts files outside the running task's list: edit this plan only between tasks.
+- Disk: `tool/disk_guard.sh` at the start of each loop turn and in the gate: below 15 GB free start nothing heavy, below 10 GB stop and tell the user.
+
+### Previous work that was not in the plan (user decides)
+- [ ] W55.P1 (user) `tool/vault_junk_articles.py` is modified and uncommitted: stricter `SUMMARY_JUNK` pattern + `len(extracted) < 1000` guard on "generic title with junk summary". Commit or drop?
+- [ ] W55.P2 (user) 11 untracked PNGs in the repo root from 2026-11-28 (A24 paper/PDF checks: `a24_*.png`, `fresh_pdf.png`, `pdf_before_longpress.png`). Move to `~/.tylog/` or delete?
+- [ ] W55.P3 (user) `~/.herdr/worktrees/TypstSeq/design` (branch `design`, base 1af97a21) holds 24 uncommitted files of design-system fixes. Commit and merge before W55.33 (new design-system components), or drop?
+- [ ] W55.P4 (user) stale registered worktree `/private/tmp/claude-501/-Users-berloga-Documents-GitHub-TypstSeq/a5072ba0-16d7-4657-a00e-b72135ce6eff/scratchpad/w4522-base-wt` (24 MB, detached ae651776). Remove?
+- [ ] W55.P5 (user) Gradle caches 9.1.0 + 8.14 (~7 GB) NOT deleted: Claude said nothing uses them, which was wrong. 8.14: cicla-ecopod-ESP32-MainUnit, flutter_metronome_app, flutter-complete-guide-stuff, flutter-github-issues-todo, pod_dashboard, showcase, simple_camera_snap; 9.1.0: ESP32_Cajon, MotionDraw, Unidcom-IADE. Deleting costs a re-download on their next Android build. Delete anyway?
+
+### Issues found 2026-12-01 (code read, app not run)
+- [ ] W55.T1 phone table opens a row list: first 2 values on one line, the rest on one cut line; only the first 3 text columns + first select column listed (`lib/table/table_screen.dart:733`, `table_data.dart:78`) -> W55.37/38, W55.47/48
+- [ ] W55.T2 grid: one line per cell, 48 px rows, width capped at 280 (`lib/table/table_grid.dart:32-91`) -> W55.39/40
+- [ ] W55.T3 inline table in a note never wraps; wide tables run off the screen (`lib/rich_editor/editor_widgets.dart:2336`) -> W55.13/14
+- [ ] W55.T4 entity table drops list and map properties (`lib/table/entity_table_source.dart:57-62`) -> W55.27/28
+- [ ] W55.T5 a `#table` with colspan/rowspan, non-integer `columns:`, `stroke:`/`align:`, `table.footer`, `$` or other `#` calls stays a "Custom Typst" chip (later, not in P1)
+- [ ] W55.T6 no grouping; filter chips only for select/multi-select/checkbox; one-column sort -> W55.23/24, W55.41/42
+- [ ] W55.T7 saving a plain note table drops bold in body cells (`lib/table/note_table_source.dart:29-34`) (later, with W55.47/48)
+- [ ] W55.T8 Journal: a table is a dead zone, tap does nothing and blocks the card's open-day tap (`lib/app_mobile/navigation_flow.dart:86-192`, `lib/widgets/journal_feed.dart:308,384`); no test covers it -> W55.11/12
+- [ ] W55.T9 entity table writes every value as a quoted string (numbers, checkboxes) (`lib/table/entity_table_source.dart:149`) -> W55.15/16, W55.27/28
+- [ ] W55.T10 entity row save is cell by cell: a late conflict leaves earlier cells saved while the UI says nothing was saved (`entity_table_source.dart:135-153`, `row_page.dart:87`) -> W55.27/28
+- [ ] W55.T11 conflict check uses the fallback parser, which decodes lists only for `part_of` (`packages/tylog_core/lib/src/scanner/header_repair.dart:465`): a list cell would always report "changed on another device" -> W55.17/18
+- [ ] W55.T12 `migrateEntityTypeToKind` (`header_repair.dart:281-297`) rewrites the header from fallback properties and turns list values into quoted strings (reported by the plan agent, not verified) -> check in W55.17
+- [ ] W55.T13 `TableGrid` measures every cell with a `TextPainter` on every build (`table_grid.dart:39-48`): too slow for 4,992 articles -> W55.39/40
+- [ ] W55.T14 one daily note holds login/password keys as properties: automatic columns must skip secret-looking keys -> W55.21/22
+
+### Setup
+- [x] W55.0a (claude) disk first (user OK 10:15): 9.7 -> 25 GB free at 10:20. Deleted `build/app` 2.7 GB, `build/macos` 2.5 GB, Mac copy of Ornith 9B 10 GB (`~/.cache/huggingface/hub/models--ornith-ai--Ornith-1.5-9B-GGUF`; no process had it open). Bonsai 27B kept at the user's word. Gradle held, see W55.P5.
+- [x] W55.0 (claude) previous work saved: this section, CI check, handoff run id fixed, memory notes
+- [ ] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv`
+- [ ] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader
+- [ ] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json`
+- [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
+- [ ] W55.5 (sonnet, lane B) frames, fake data, light + dark: people cards TyLog-native, people cards Notion-like, peek sheet, Display sheet, desktop grid + side peek, board by organization, add-field dialog, bulk bar, papers cards, locked rows, inline table in a note; PNGs in `design/render/`
+- [ ] W55.6 (user) approve frames and pick the style; UI tasks W55.33+ wait for this
+
+### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/`)
+- [ ] W55.11 (luna) test first: Journal table tap opens the day page (`test/journal_feed_test.dart`)
+- [ ] W55.12 (terra) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)`
+- [ ] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`)
+- [ ] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll
+- [ ] W55.15 (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`)
+- [ ] W55.16 (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
+- [ ] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`)
+- [ ] W55.18 (terra) `header_repair.dart:465` + `kVaultIndexVersion` 27; then `make install-indexer` (claude)
+- [ ] W55.19 (luna) test first: ontology `slotFor`, types boolean/url/email, `label`, `managed`, `user.json` merged last, core classes article/screenshot/note/paper
+- [ ] W55.20 (terra) `packages/tylog_core/lib/src/ontology.dart` + `check()` + `exportDomain`
+- [ ] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`)
+- [ ] W55.22 (ornith) `packages/tylog_core/lib/src/table/kind_columns.dart`
+- [ ] W55.23 (luna) test first: typed filters, nested and/or, multi-key sort, group-by (`packages/tylog_core/test/table/table_query_test.dart`)
+- [ ] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper
+- [ ] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`)
+- [ ] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2
+- [ ] W55.27 (luna) test first: typed `EntityTableSource`: atomic row write, locked rows, row paths, managed fields refused (`test/w50/entity_table_source_test.dart`)
+- [ ] W55.28 (terra) `lib/table/entity_table_source.dart`, `table_data.dart` additions, `magic_flow.dart:326`
+- [ ] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`)
+- [ ] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`)
+- [ ] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo)
+- [ ] W55.32 (terra) `lib/table/database_controller.dart`
+- [ ] W55.33 (luna) test first: `PropertyField`, `PropertyPill` (`test/ds_components_test.dart`) (after W55.6)
+- [ ] W55.34 (terra) `lib/widgets/ds/` components + `docs/design-system.md`
+- [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (`test/database_peek_test.dart`)
+- [ ] W55.36 (terra) peek sheet + desktop side panel (`RecordProperties`)
+- [ ] W55.37 (luna) test first: cards + screen shell, one Scrollable (`test/database_screen_test.dart`)
+- [ ] W55.38 (terra) `lib/table/database_screen.dart`, `RecordCard`
+- [ ] W55.39 (luna) test first: grid upgrade incl. 5,000-row build-time check (`test/w49/table_grid_test.dart`)
+- [ ] W55.40 (terra) `lib/table/table_grid.dart`: cached widths, pills, locked rows, row height 1/2/3, desktop in-place edit
+- [ ] W55.41 (luna) test first: filter/sort/group + saved views (`test/database_views_test.dart`)
+- [ ] W55.42 (terra) `DisplaySheet` + view switcher
+- [ ] W55.43 (luna) test first: entry points (`test/w50/entity_table_entry_test.dart`)
+- [ ] W55.44 (terra) `lib/widgets/work_surface.dart:827`, `lib/app_mobile.dart`, `entity_relationships.dart`
+- [ ] W55.45 (luna) test first: add field (core `ontology_edit` + UI)
+- [ ] W55.46 (terra) `packages/tylog_core/lib/src/ontology_edit.dart` + add-field dialog
+- [ ] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`)
+- [ ] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch
+- [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database

@@ -12,7 +12,7 @@
 - **Studio PC:** Ornith 35b loaded at 262144. Mac LaunchAgent jobs running.
 
 ## Pending (user decisions)
-1. **Pushed** 2026-12-01 at the user's word (a3788137); check CI run 46616099349 is green. Was: 9 local commits. They include W53.3 (`tool/prefetch_pdfium.sh`, called before `flutter build apk` / `flutter build windows` in `.github/workflows/release.yml`). No app change; the push triggers CI only.
+1. **Pushed** 2026-12-01 at the user's word (a3788137, then 289b86aa); CI run 46616176329 green (checked 10:21; 46616099349 was cancelled by the newer push). Was: 9 local commits. They include W53.3 (`tool/prefetch_pdfium.sh`, called before `flutter build apk` / `flutter build windows` in `.github/workflows/release.yml`). No app change; the push triggers CI only.
 2. **U3 / U4 / U5** model investigations (see the activity plan "Next session").
 3. **U2** PT course audio sounds Brazilian (Chatterbox). Deferred by the user until a new TTS model. Qwen-Audio-3.1 is a cloud API with no open weights. Qwen3-TTS is the open candidate.
 
