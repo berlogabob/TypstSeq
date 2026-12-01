@@ -11,7 +11,7 @@ Widget _app(Widget body) => MaterialApp(
 void main() {
   group('fieldTypeIcon', () {
     test('maps column types to their icons', () {
-      expect(fieldTypeIcon(ColumnType.text), Icons.notes);
+      expect(fieldTypeIcon(ColumnType.text), Icons.short_text);
       expect(fieldTypeIcon(ColumnType.number), Icons.tag);
       expect(fieldTypeIcon(ColumnType.date), Icons.event);
       expect(fieldTypeIcon(ColumnType.checkbox), Icons.check_box);
@@ -107,7 +107,14 @@ void main() {
       final light = tyLogTheme(Brightness.light);
       await tester.pumpWidget(_app(const PropertyPill('Light')));
       final text = tester.widget<Text>(find.text('Light'));
-      expect(text.style, light.textTheme.labelMedium);
+      // Compare with the themed style: the raw theme has no sizes until
+      // `Theme.of` merges the typography.
+      final themed = Theme.of(
+        tester.element(find.text('Light')),
+      ).textTheme.labelMedium!;
+      expect(text.style?.fontSize, themed.fontSize);
+      expect(text.style?.fontWeight, themed.fontWeight);
+      expect(text.style?.color, light.textTheme.labelMedium?.color);
       final lightDecoration = tester.widget<DecoratedBox>(
         find.byType(DecoratedBox),
       ).decoration as BoxDecoration;
@@ -118,6 +125,8 @@ void main() {
           home: const Scaffold(body: PropertyPill('Dark')),
         ),
       );
+      // The theme change animates: settle before reading the dark colors.
+      await tester.pumpAndSettle();
       final darkDecoration = tester.widget<DecoratedBox>(
         find.byType(DecoratedBox),
       ).decoration as BoxDecoration;

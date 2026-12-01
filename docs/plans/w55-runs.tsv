@@ -31,3 +31,5 @@ W55.M2b	gpt-6.1-terra	11:31	1	lib/knowledge_screen.dart,lib/app_mobile/knowledge
 W55.M2b	gpt-6.1-terra	11:32	0	lib/knowledge_screen.dart,lib/app_mobile/knowledge_flow.dart	0	fail	2
 W55.33	gpt-6-luna	11:40	1	test/ds_components_test.dart,lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,lib/widgets/ds/ds.dart	0	fail	1
 W55.33	gpt-6-luna	11:41	0	test/ds_components_test.dart,lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,lib/widgets/ds/ds.dart	0	pass	2
+W55.34	gpt-6.1-terra	11:42	1	lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,docs/design-system.md	0	fail	1
+W55.34	gpt-6.1-terra	11:44	0	lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,docs/design-system.md	0	fail	2

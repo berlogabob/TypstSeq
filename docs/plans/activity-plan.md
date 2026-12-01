@@ -1701,6 +1701,7 @@ Rules for this wave:
 - [ ] W55.T36 (11:20-11:25) two tasks were blocked because the test brief and the implement brief disagreed (W55.45 vs W55.46: an existing slot of the same type; `is_a` on a class without a parent); one test expectation in W55.31 contradicted itself. Brief writers are now told to word a rule identically in both briefs
 - [ ] W55.T37 (11:28) twice today a plan-update script of Claude's stopped on a failed assertion while the next shell line still committed, so a commit message claimed plan changes that were not written (7013215e, e7cfd33c). Such command chains now start with `set -e`
 - [ ] W55.T38 (11:39, seen by the Sonnet implementer, not investigated) while a rebuild is gated, a Search result tile shows the file name (`current`) instead of the note title; it was the same before W55.M2b
+- [ ] W55.T39 (11:46) five of the first twelve test-first tasks produced tests that could not pass (W55.25, 27b, 31, 33, 45 with its brief), each costing two implement attempts. From now on `tool/wave_loop.sh` appends `docs/plans/w55/pitfalls.md` to every worker prompt; the frames still draw the text-field icon as `notes` and must switch to `short_text`
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1798,7 +1799,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.32 (terra) `lib/table/database_controller.dart` (gpt-6.1-terra, 2 attempts, both failed one test whose expectation was inconsistent: the grouped view had no sort but expected sorted groups. 11:12: Claude gave that view the sort it implied; app gate 230 pass)
 - [x] W55.33 (luna) test first: field-type icons and `PropertyPill` (style B; frames `design/figcraft/specs/components_core_light.json` "Pills and fields", `db_people_cards_light.json`) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W55.34 (terra) implement: field-type icons and `PropertyPill`
+- [x] W55.34 (terra) implement: field-type icons and `PropertyPill` (gpt-6.1-terra, 2 attempts, both blocked by things outside its code: the test compared a themed text style with the raw theme style and read dark colours before the theme change settled, and the brief's icon for text fields, `Icons.notes`, is reserved for note kinds by a design guard. Claude corrected the two test lines and changed the text icon to `Icons.short_text` in code, test and briefs. 11:46: gate 294 pass)
 - [ ] W55.33b (luna) test first: `PropertyField` typed editor row (after W55.34; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`)
 - [ ] W55.34b (terra) implement: `PropertyField`
 - [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (after W55.34b and W55.32; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`, `db_saved_undo_light.json`)

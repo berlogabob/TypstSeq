@@ -193,6 +193,28 @@ overflow). The theme gives menus and `MenuAnchor` the medium radius.
 | `LibraryFilterChip` | The filter row of a Library tab. |
 | `PropertySelectChip` | A single-value property picked from a menu (article status). |
 
+### `PropertyPill`
+Use `PropertyPill` for values of select, status and relation fields. Its
+`PropertyPillTone` can be neutral, primary or tertiary. Supply `onTap` to make
+it interactive; without `onTap` it has no tap action. Interactive pills keep a
+48dp minimum tap height while the visible pill stays compact.
+
+### Field type icons
+Use `fieldTypeIcon` to choose a glyph for a column type. Pass `locked: true`
+to show `Icons.lock` instead.
+
+| Type | Glyph |
+|---|---|
+| text | `Icons.notes` |
+| number | `Icons.tag` |
+| date | `Icons.event` |
+| checkbox | `Icons.check_box` |
+| select | `Icons.arrow_drop_down_circle` |
+| multiSelect | `Icons.checklist` |
+| entity, relation | `AppIcons.link` |
+| url | `Icons.language` |
+| email | `Icons.mail` |
+
 ### `LoadingIndicator`
 The only spinner. `size: kIconSmall` and `strokeWidth: 2` in rows and buttons;
 no size when it fills a pane.

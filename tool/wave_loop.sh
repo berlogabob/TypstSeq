@@ -135,7 +135,10 @@ process_task() {
     if [ "$newfile" -eq 1 ]; then tools="read,edit,write,ls,grep"; else tools="read,edit,ls,grep"; fi
 
     local prompt
+    local pitfalls=""
+    [ -f "docs/plans/w$WAVE/pitfalls.md" ] && pitfalls="$(cat -- "docs/plans/w$WAVE/pitfalls.md")"
     prompt="$(cat -- "$brief")
+$pitfalls
 Only change these files: $files. Create no other files. Do not commit. Do not run flutter."
     if [ "$attempt" -eq 2 ]; then
       local prevlog=""
