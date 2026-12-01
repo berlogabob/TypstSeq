@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -20,23 +21,32 @@ class DatabaseController extends ChangeNotifier {
   final _undoStack = <(int, List<String>)>[];
   bool _hasConflict = false;
   bool _busy = false;
+  TableChanges? _pendingChanges;
 
   TableData? get data => _data;
   Object? get loadError => _loadError;
 
   Future<void> load() async {
+    _pendingChanges = null;
     try {
       final loaded = await source.load();
       _data = TableData(
         title: loaded.title,
         columns: List.of(loaded.columns),
-        rows: loaded.rows.map(List<String>.of).toList(),
+        rows: loaded.rows
+            .map(
+              (row) => [
+                ...row,
+                for (var i = row.length; i < loaded.columns.length; i++) '',
+              ],
+            )
+            .toList(),
         readOnly: loaded.readOnly,
         notice: loaded.notice,
         canDeleteRows: loaded.canDeleteRows,
         fixedColumns: loaded.fixedColumns,
-        rowPaths: loaded.rowPaths,
-        lockedRows: loaded.lockedRows,
+        rowPaths: List.of(loaded.rowPaths),
+        lockedRows: Map.of(loaded.lockedRows),
       );
       _loadError = null;
       _undoStack.clear();
@@ -107,61 +117,236 @@ class DatabaseController extends ChangeNotifier {
         values.length != data.columns.length) {
       return SaveResult.failed;
     }
-    if (data.isLocked(row)) return SaveResult.readOnly;
     if (_busy) return SaveResult.failed;
+    if (data.readOnly || data.isLocked(row)) return SaveResult.readOnly;
     if (listEquals(values, data.rows[row])) return SaveResult.saved;
     final previous = List<String>.of(data.rows[row]);
-    return _save(row, values, () => _undoStack.add((row, previous)));
+    final savedValues = List<String>.of(values);
+    return _save(TableChanges(edited: {row: savedValues}), () {
+      data.rows[row] = List.of(savedValues);
+      _undoStack.add((row, previous));
+    });
   }
 
-  /// Pending changes refused by the source after a disk conflict.
-  TableChanges? get pendingChanges => throw UnimplementedError();
+  TableChanges? get pendingChanges => _pendingChanges;
 
-  /// Adds a row to the table.
-  Future<SaveResult> addRow(List<String> values) => throw UnimplementedError();
+  Future<SaveResult> addRow(List<String> values) async {
+    final data = _data;
+    if (data == null || _busy || values.length != data.columns.length) {
+      return SaveResult.failed;
+    }
+    if (data.readOnly) return SaveResult.readOnly;
+    if (values.every((value) => value.isEmpty)) return SaveResult.saved;
+    final row = List<String>.of(values);
+    return _save(TableChanges(added: [row]), () => data.rows.add(List.of(row)));
+  }
 
-  /// Deletes a row from the table.
-  Future<SaveResult> deleteRow(int row) => throw UnimplementedError();
+  Future<SaveResult> deleteRow(int row) async {
+    final data = _data;
+    if (data == null || _busy || row < 0 || row >= data.rows.length) {
+      return SaveResult.failed;
+    }
+    if (data.readOnly || !data.canDeleteRows || data.isLocked(row)) {
+      return SaveResult.readOnly;
+    }
+    return _save(TableChanges(deleted: {row}), () {
+      data.rows.removeAt(row);
+      if (row < data.rowPaths.length) data.rowPaths.removeAt(row);
+      final locks = Map<int, String>.of(data.lockedRows);
+      data.lockedRows.clear();
+      for (final entry in locks.entries) {
+        if (entry.key != row) {
+          data.lockedRows[entry.key > row ? entry.key - 1 : entry.key] =
+              entry.value;
+        }
+      }
+      _undoStack.clear();
+    });
+  }
 
-  /// Renames a column.
-  Future<SaveResult> renameColumn(int index, String name) => throw UnimplementedError();
+  Future<SaveResult> renameColumn(int index, String name) async {
+    final data = _data;
+    if (data == null || _busy || index < 0 || index >= data.columns.length) {
+      return SaveResult.failed;
+    }
+    if (data.readOnly || data.fixedColumns) return SaveResult.readOnly;
+    name = name.trim();
+    final old = data.columns[index];
+    if (name.isEmpty ||
+        data.columns.asMap().entries.any(
+          (e) => e.key != index && e.value.name == name,
+        )) {
+      return SaveResult.failed;
+    }
+    if (name == old.name) return SaveResult.saved;
+    final header = data.columns.map((c) => c.name).toList()..[index] = name;
+    final rows = data.rows.map(List<String>.of).toList();
+    return _save(TableChanges(header: header, allRows: rows), () async {
+      data.columns[index] = _column(old, name, old.type);
+      data.rows
+        ..clear()
+        ..addAll(rows);
+      _undoStack.clear();
+      final settings = source.settings;
+      final oldName = old.name;
+      if (settings.types.containsKey(oldName) ||
+          settings.options.containsKey(oldName) ||
+          settings.listColumns.contains(oldName) ||
+          settings.sortColumn == oldName ||
+          settings.filters.containsKey(oldName)) {
+        Map<String, T> rename<T>(Map<String, T> map) => {
+          for (final entry in map.entries)
+            (entry.key == oldName ? name : entry.key): entry.value,
+        };
+        await source.saveSettings(
+          TableSettings(
+            types: rename(settings.types),
+            options: rename(settings.options),
+            listColumns: [
+              for (final value in settings.listColumns)
+                value == oldName ? name : value,
+            ],
+            sortColumn: settings.sortColumn == oldName
+                ? name
+                : settings.sortColumn,
+            sortAscending: settings.sortAscending,
+            filters: rename(settings.filters),
+            views: settings.views,
+          ),
+        );
+      }
+    });
+  }
 
-  /// Adds a column.
-  Future<SaveResult> addColumn(String name) => throw UnimplementedError();
+  Future<SaveResult> addColumn(String name) async {
+    final data = _data;
+    if (data == null || _busy) return SaveResult.failed;
+    if (data.readOnly || data.fixedColumns) return SaveResult.readOnly;
+    name = name.trim();
+    if (name.isEmpty || data.columns.any((c) => c.name == name)) {
+      return SaveResult.failed;
+    }
+    final header = [...data.columns.map((c) => c.name), name];
+    final rows = _paddedRows(data);
+    for (final row in rows) {
+      row.insert(data.columns.length, '');
+    }
+    return _save(TableChanges(header: header, allRows: rows), () {
+      data.columns.add(TableColumn(name, ColumnType.text));
+      data.rows
+        ..clear()
+        ..addAll(rows);
+      _undoStack.clear();
+    });
+  }
 
-  /// Deletes a column.
-  Future<SaveResult> deleteColumn(int index) => throw UnimplementedError();
+  Future<SaveResult> deleteColumn(int index) async {
+    final data = _data;
+    if (data == null || _busy || index < 0 || index >= data.columns.length) {
+      return SaveResult.failed;
+    }
+    if (data.readOnly || data.fixedColumns) return SaveResult.readOnly;
+    if (data.columns.length == 1) return SaveResult.failed;
+    final header = data.columns.map((c) => c.name).toList()..removeAt(index);
+    final rows = _paddedRows(data);
+    for (final row in rows) {
+      row.removeAt(index);
+    }
+    return _save(TableChanges(header: header, allRows: rows), () {
+      data.columns.removeAt(index);
+      data.rows
+        ..clear()
+        ..addAll(rows);
+      _undoStack.clear();
+    });
+  }
 
-  /// Changes a column's type in its settings.
-  Future<bool> setColumnType(int index, ColumnType type) => throw UnimplementedError();
+  List<List<String>> _paddedRows(TableData data) => [
+    for (final row in data.rows)
+      [...row, for (var i = row.length; i < data.columns.length; i++) ''],
+  ];
 
-  /// Saves refused changes as a copy.
-  Future<String?> saveCopy() => throw UnimplementedError();
+  TableColumn _column(TableColumn old, String name, ColumnType type) =>
+      TableColumn(
+        name,
+        type,
+        options: old.options,
+        readOnly: old.readOnly,
+        label: old.label,
+        multiple: old.multiple,
+        range: old.range,
+      );
+
+  Future<bool> setColumnType(int index, ColumnType type) async {
+    final data = _data;
+    if (data == null ||
+        _busy ||
+        data.readOnly ||
+        data.fixedColumns ||
+        index < 0 ||
+        index >= data.columns.length) {
+      return false;
+    }
+    _busy = true;
+    try {
+      final old = data.columns[index];
+      final settings = source.settings;
+      await source.saveSettings(
+        settings.copyWith(types: {...settings.types, old.name: type}),
+      );
+      data.columns[index] = _column(old, old.name, type);
+      _dataVersion++;
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> saveCopy() async {
+    final changes = _pendingChanges;
+    if (changes == null) return null;
+    try {
+      final path = await source.saveCopy(changes);
+      if (path != null && identical(_pendingChanges, changes)) clearConflict();
+      return path;
+    } catch (_) {
+      return null;
+    }
+  }
 
   bool get canUndo => _undoStack.isNotEmpty;
 
   Future<SaveResult> undo() async {
     if (_undoStack.isEmpty || _busy) return SaveResult.failed;
     final (row, values) = _undoStack.last;
-    return _save(row, values, () => _undoStack.removeLast());
+    final data = _data;
+    if (data == null || row < 0 || row >= data.rows.length) {
+      return SaveResult.failed;
+    }
+    if (data.readOnly || data.isLocked(row)) return SaveResult.readOnly;
+    return _save(TableChanges(edited: {row: List.of(values)}), () {
+      data.rows[row] = List.of(values);
+      _undoStack.removeLast();
+    });
   }
 
   Future<SaveResult> _save(
-    int row,
-    List<String> values,
-    void Function() onSaved,
+    TableChanges changes,
+    FutureOr<void> Function() onSaved,
   ) async {
     _busy = true;
-    final savedValues = List<String>.of(values);
     SaveResult result;
     try {
-      result = await source.save(TableChanges(edited: {row: savedValues}));
+      result = await source.save(changes);
       if (result == SaveResult.saved) {
-        _data!.rows[row] = List.of(savedValues);
         _dataVersion++;
-        onSaved();
+        await onSaved();
       } else if (result == SaveResult.changedOnDisk) {
         _hasConflict = true;
+        _pendingChanges = changes;
       }
     } catch (_) {
       result = SaveResult.failed;
@@ -175,8 +360,9 @@ class DatabaseController extends ChangeNotifier {
   bool get hasConflict => _hasConflict;
 
   void clearConflict() {
-    if (!_hasConflict) return;
+    if (!_hasConflict && _pendingChanges == null) return;
     _hasConflict = false;
+    _pendingChanges = null;
     notifyListeners();
   }
 

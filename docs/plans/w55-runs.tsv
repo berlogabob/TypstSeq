@@ -118,3 +118,6 @@ W55.67	gpt-6-luna	14:41	1	test/w49/note_table_source_test.dart	0	pass	1
 W55.68	gpt-6.1-terra	14:42	1	lib/controlled_editor.dart,lib/table/note_table_source.dart	0	pass	1
 W55.69	gpt-6-luna	14:44	2	lib/table/database_controller.dart,lib/table/sidecar_view.dart,test/table/database_controller_test.dart,test/table/sidecar_view_test.dart	0	fail	1
 W55.69	gpt-6-luna	14:46	1	lib/table/database_controller.dart,lib/table/sidecar_view.dart,test/table/database_controller_test.dart,test/table/sidecar_view_test.dart	0	pass	2
+W55.70	gpt-6.1-terra	14:48	1	lib/table/database_controller.dart,lib/table/sidecar_view.dart	0	fail	1
+W55.70	gpt-6.1-terra	14:50	0	lib/table/database_controller.dart,lib/table/sidecar_view.dart	0	fail	2
+W55.70	sonnet-implementer	14:51	8	lib/table/database_controller.dart,lib/table/sidecar_view.dart,test/table/sidecar_view_test.dart	0	pass	1

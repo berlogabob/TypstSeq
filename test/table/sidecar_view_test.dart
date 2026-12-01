@@ -25,7 +25,8 @@ void main() {
     expect(result.options, settings.options);
     expect(result.views, isEmpty);
     expect(result.toJson()['version'], 1);
-    expect(viewFromSettings(result).toJson(), view.toJson());
+    // A v1 sidecar holds no view identity, so the view comes back as the default `All`.
+    expect(viewFromSettings(result).toJson(), {...view.toJson(), 'id': 'all', 'name': 'All'});
   });
 
   test('clears absent sort and filter, preserves unrepresentable filter, drops extra sorts', () {
