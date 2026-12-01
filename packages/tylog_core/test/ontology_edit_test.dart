@@ -364,6 +364,40 @@ void main() {
     },
   );
 
+  test('a slot of other kinds lends a new field nothing', () async {
+    await storage.writeText(
+      '$ontologyDir/pack.json',
+      jsonEncode({
+        'schema': 1,
+        'id': 'pack',
+        'classes': {
+          'article': {'is_a': 'thing', 'fields': ['url']},
+        },
+        'slots': {
+          'url': {
+            'type': 'url',
+            'managed': true,
+            'label': 'Source',
+            'domain': ['article'],
+          },
+        },
+      }),
+    );
+    expect(
+      await addOntologyField(storage, kind: 'person', key: 'url'),
+      AddFieldStatus.added,
+    );
+    final user = await readUser();
+    expect(user['slots'].containsKey('url'), isFalse);
+    expect(user['slots']['person.url'], <String, dynamic>{});
+    final ontology = (await loadOntology(storage)).ontology;
+    expect(ontology.isManaged('person', 'url'), isFalse);
+    expect(ontology.slotFor('person', 'url')?['type'], isNull);
+    expect(ontology.isManaged('article', 'url'), isTrue);
+    expect(ontology.slotFor('article', 'url')?['type'], 'url');
+    expect(ontology.fieldsFor('person'), contains('url'));
+  });
+
   test('user slot labels override labels from pack documents', () async {
     await storage.writeText(
       '$ontologyDir/pack.json',

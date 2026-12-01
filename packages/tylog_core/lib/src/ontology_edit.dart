@@ -75,7 +75,9 @@ Future<AddFieldStatus> addOntologyField(
       };
     } else if (label != null || options.isNotEmpty || !globalApplies) {
       slots['$kind.$key'] = {
-        ...?global,
+        // A slot that does not apply to this kind lends it nothing: its type,
+        // options or `managed` mark belong to the other kinds.
+        if (globalApplies) ...?global,
         if (type != 'string') 'type': type,
         'label': ?label,
         if (options.isNotEmpty) 'options': options,
