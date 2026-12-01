@@ -1745,7 +1745,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.61 (luna) test first: the timestamp shortcut reuses an empty last item (issue W55.T31) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item (gpt-6.1-terra, 0 min, attempt 1)
 Main-page calls by Claude where the frames show what the app lacks (2026-12-01): Journal keeps its date title; the Library header keeps the processing badge and the sync icon and drops the timestamp button; a header gets a more-button only where the page has its own actions; saved searches stay chips; the "edited" subtitle on Library rows and the "Matched in" line on Search results are not built now (check `modifiedMillis` in the index and the search index's match reasons before W55.M10 and W55.M8).
-- [ ] W55.M5t (luna) test first: `PageHeader` (frames `main_library_sections`, `main_search`, `main_note_page`, `main_entity_page`)
+- [x] W55.M5t (luna) test first: `PageHeader` (frames `main_library_sections`, `main_search`, `main_note_page`, `main_entity_page`) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.M5 (terra) implement `PageHeader`
 - [ ] W55.M5b (terra) refactor: the shell's one top bar becomes a `PageHeader`
 - [ ] W55.M6t (luna) test first: flat rows and groups (all main frames: `main_library_sections`, `main_search`, `main_entity_page`)

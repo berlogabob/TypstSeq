@@ -44,6 +44,7 @@ export 'app_sheet.dart';
 export 'app_tile.dart';
 export 'field_type_icons.dart';
 export 'library_toolbar.dart';
+export 'page_header.dart';
 export 'property_pill.dart';
 export 'property_field.dart';
 export 'record_properties.dart';

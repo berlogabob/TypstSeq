@@ -32,6 +32,137 @@ Future<void> _pumpPropertyField(
 }
 
 void main() {
+  group('PageHeader', () {
+    Future<void> pumpHeader(WidgetTester tester, PageHeader header) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.light),
+          home: Scaffold(appBar: header),
+        ),
+      );
+    }
+
+    testWidgets('shows a title inside one AppBar', (tester) async {
+      await pumpHeader(tester, const PageHeader(title: 'Library'));
+      expect(find.text('Library'), findsOneWidget);
+      expect(find.byType(AppBar), findsOneWidget);
+    });
+
+    testWidgets('appends a count to the title', (tester) async {
+      await pumpHeader(tester, const PageHeader(title: 'Library', count: 12));
+      expect(find.text('Library · 12'), findsOneWidget);
+    });
+
+    testWidgets('uses titleWidget and places its icon before the title', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        const PageHeader(title: 'Ignored', titleWidget: Text('Tue, 1 Dec')),
+      );
+      expect(find.text('Tue, 1 Dec'), findsOneWidget);
+      expect(find.text('Ignored'), findsNothing);
+
+      await pumpHeader(
+        tester,
+        const PageHeader(title: 'Library', icon: Icons.folder),
+      );
+      expect(find.byIcon(Icons.folder), findsOneWidget);
+      expect(
+        tester.getCenter(find.byIcon(Icons.folder)).dx,
+        lessThan(tester.getCenter(find.text('Library')).dx),
+      );
+    });
+
+    testWidgets('search and more buttons call back and meet the tap target', (
+      tester,
+    ) async {
+      var searches = 0;
+      var mores = 0;
+      await pumpHeader(
+        tester,
+        PageHeader(onSearch: () => searches++, onMore: () => mores++),
+      );
+      final search = find.byKey(const ValueKey('page-header-search'));
+      final more = find.byKey(const ValueKey('page-header-more'));
+      expect(search, findsOneWidget);
+      expect(more, findsOneWidget);
+      for (final button in [search, more]) {
+        expect(tester.getSize(button).width, greaterThanOrEqualTo(48));
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      }
+      await tester.tap(search);
+      await tester.tap(more);
+      expect(searches, 1);
+      expect(mores, 1);
+
+      await pumpHeader(tester, const PageHeader());
+      expect(find.byKey(const ValueKey('page-header-search')), findsNothing);
+      expect(find.byKey(const ValueKey('page-header-more')), findsNothing);
+    });
+
+    testWidgets('places actions before search and more', (tester) async {
+      await pumpHeader(
+        tester,
+        PageHeader(
+          actions: const [
+            SizedBox(key: ValueKey('action-one'), width: 10, height: 10),
+            SizedBox(key: ValueKey('action-two'), width: 10, height: 10),
+          ],
+          onSearch: () {},
+          onMore: () {},
+        ),
+      );
+      final xs = [
+        'action-one',
+        'action-two',
+        'page-header-search',
+        'page-header-more',
+      ].map((key) => tester.getCenter(find.byKey(ValueKey(key))).dx).toList();
+      for (var index = 1; index < xs.length; index++) {
+        expect(xs[index - 1], lessThan(xs[index]));
+      }
+    });
+
+    testWidgets('shows the appropriate search icon for each state', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        PageHeader(onSearch: () {}, searchActive: false),
+      );
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      await pumpHeader(
+        tester,
+        PageHeader(onSearch: () {}, searchActive: true),
+      );
+      expect(find.byIcon(Icons.close), findsOneWidget);
+    });
+
+    testWidgets('uses regular and compact toolbar heights', (tester) async {
+      for (final (compact, height) in [(false, 56.0), (true, 48.0)]) {
+        final header = PageHeader(compact: compact);
+        await pumpHeader(tester, header);
+        expect(tester.widget<AppBar>(find.byType(AppBar)).toolbarHeight, height);
+        expect(header.preferredSize.height, height);
+      }
+    });
+
+    testWidgets('passes leading through and disables implied leading', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        const PageHeader(leading: SizedBox(key: Key('lead'))),
+      );
+      expect(find.byKey(const Key('lead')), findsOneWidget);
+      expect(
+        tester.widget<AppBar>(find.byType(AppBar)).automaticallyImplyLeading,
+        isFalse,
+      );
+    });
+  });
+
   group('fieldTypeIcon', () {
     test('maps column types to their icons', () {
       expect(fieldTypeIcon(ColumnType.text), Icons.short_text);
