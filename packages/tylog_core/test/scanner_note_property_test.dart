@@ -145,4 +145,54 @@ Body text here.
     // parse-based test passes on output Typst rejects. It lives in
     // writer_compiles_test.dart, which compiles the writer's output.
   });
+
+  group('property arrays', () {
+    test('decodes string arrays for every property key', () {
+      const cases = <(String, Object)>[
+        ('"keywords": ("a", "b",)', ['a', 'b']),
+        ('"one": ("a",)', ['a']),
+        ('"none": ()', <String>[]),
+        ('"q": ("a, b", "c\\"d",)', ['a, b', 'c"d']),
+        ('"d": ("k": "v",)', '("k": "v",)'),
+        ('"m": ("a", 1,)', '("a", 1,)'),
+        ('"e": (:)', '(:)'),
+        ('"p": ("a")', '("a")'),
+        ('"part_of": ("x",)', ['x']),
+        ('"s": "plain"', 'plain'),
+        ('"n": 3', 3),
+      ];
+
+      for (final (property, expected) in cases) {
+        final source =
+            '''
+#show: tylog.note.with(id: "a", title: "A", kind: "article", properties: ($property,),)
+''';
+
+        expect(
+          scanNote('notes/a.typ', source).properties.values.single,
+          expected,
+          reason: property,
+        );
+      }
+    });
+
+    test('migration preserves array properties as arrays', () {
+      const source = '''
+#show: tylog.note.with(
+  id: "a",
+  title: "A",
+  kind: "note",
+  properties: ("type": "person", "keywords": ("a", "b",), "role": "friend",),
+)
+''';
+
+      final migrated = migrateEntityTypeToKind(source);
+
+      expect(migrated, contains('kind: "person"'));
+      expect(migrated, contains('"keywords": ("a", "b",)'));
+      expect(migrated, isNot(contains(r'\"a\"')));
+      expect(migrated, contains('"role": "friend"'));
+      expect(migrated, isNot(contains('"type"')));
+    });
+  });
 }

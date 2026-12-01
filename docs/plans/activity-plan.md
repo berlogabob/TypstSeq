@@ -1739,16 +1739,16 @@ Lane A, main tree (app, Flutter gates):
 - [x] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task. (gpt-6.1-terra, 1 min, attempt 1)
 
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
-- [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
-- [ ] W55.16c (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
-- [ ] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`)
-- [ ] W55.18 (terra) `header_repair.dart:465` fallback parser decodes string arrays
-- [ ] W55.19a (luna) test first: ontology `slotFor` (per-class override `article.status` first), `isManaged`, types boolean/url/email in `check()`, `label`, `options`, `exportDomain`
-- [ ] W55.20a (terra) implement 19a in `packages/tylog_core/lib/src/ontology.dart`
-- [ ] W55.19b (luna) test first: core classes article/screenshot/note with their slots (spec 11b table), `user.json` merged last
-- [ ] W55.20b (terra) implement 19b
-- [ ] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`)
-- [ ] W55.22 (ornith) `packages/tylog_core/lib/src/table/kind_columns.dart`
+- [x] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged) (gpt-6-luna, 1 min, attempt 1)
+- [x] W55.16c (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue` (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`) (gpt-6-luna, 0 min, attempt 1)
+- [x] W55.18 (terra) `header_repair.dart:465` fallback parser decodes string arrays (gpt-6.1-terra, 0 min, attempt 1)
+- [x] W55.19a (luna) test first: ontology `slotFor` (per-class override `article.status` first), `isManaged`, types boolean/url/email in `check()`, `label`, `options`, `exportDomain` (gpt-6-luna, 1 min, attempt 1)
+- [x] W55.20a (terra) implement 19a in `packages/tylog_core/lib/src/ontology.dart` (gpt-6.1-terra, 0 min, attempt 1)
+- [x] W55.19b (luna) test first: core classes article/screenshot/note with their slots (spec 11b table), `user.json` merged last (gpt-6-luna, 1 min, attempt 1)
+- [x] W55.20b (terra) implement 19b (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`) (gpt-6-luna, 1 min, attempt 1)
+- [x] W55.22 (ornith) `packages/tylog_core/lib/src/table/kind_columns.dart` (gpt-6.1-terra, 4 min, attempt 1)
 - [x] W55.23 (luna) test first: typed filters, nested and/or, multi-key sort, group-by (`packages/tylog_core/test/table/table_query_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`) (gpt-6-luna, 2 min, attempt 1)

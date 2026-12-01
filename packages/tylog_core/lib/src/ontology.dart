@@ -15,8 +15,11 @@
 ///            "status":   {"values": ["ok", "broken"], "domain": ["equipment"]}}}
 /// ```
 ///
-/// Slot `type` is `string` (default), `number`, `date` or `entity`. A slot with
-/// a `domain` applies only to those classes and their subclasses.
+/// Slot `type` is `string` (default), `number`, `date`, `entity`, `boolean`,
+/// `url` or `email`. A `domain` limits a slot to those classes and subclasses.
+/// A dotted `class.slot` overrides the global slot for that class and its
+/// descendants. `label` supplies a display name, `managed` marks managed
+/// fields, and `options` suggests values without restricting them.
 library;
 
 import 'dart:convert';
@@ -53,6 +56,44 @@ const kCoreOntology = <String, Object?>{
       'is_a': 'thing',
       'fields': ['link'],
     },
+    'article': {
+      'is_a': 'thing',
+      'label': 'Article',
+      'fields': [
+        'status',
+        'relevance',
+        'rating',
+        'finished',
+        'url',
+        'source',
+        'author',
+        'processed',
+        'llm_provider',
+        'llm_model',
+        'extraction',
+      ],
+    },
+    'screenshot': {
+      'is_a': 'thing',
+      'label': 'Screenshot',
+      'fields': [
+        'status',
+        'relevance',
+        'captured_at',
+        'source_app',
+        'original',
+        'keywords',
+        'duplicates',
+        'category',
+        'secondary',
+        'tag_candidates',
+        'artists',
+        'city',
+        'venue',
+        'event_date',
+      ],
+    },
+    'note': {'is_a': 'thing', 'label': 'Note'},
     'paper': {
       'is_a': 'thing',
       'label': 'Paper',
@@ -73,6 +114,130 @@ const kCoreOntology = <String, Object?>{
   },
   'slots': {
     'part_of': {'type': 'entity'},
+    'article.status': {
+      'max': 1,
+      'options': ['unread', 'skimmed', 'read', 'extracted', 'cited'],
+    },
+    'screenshot.status': {
+      'max': 1,
+      'options': ['inbox', 'kept', 'acted', 'archived'],
+    },
+    'relevance': {
+      'domain': ['article', 'screenshot'],
+      'max': 1,
+      'options': ['high', 'medium', 'low'],
+    },
+    'rating': {
+      'domain': ['article'],
+    },
+    'finished': {
+      'domain': ['article'],
+      'type': 'date',
+    },
+    'year': {
+      'domain': ['paper'],
+    },
+    'authors': {
+      'domain': ['paper'],
+    },
+    'article.url': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'url',
+      'label': 'Source link',
+    },
+    'source_url': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'url',
+    },
+    'author': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'llm_provider': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'llm_model': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'extraction': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'processed': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'date',
+    },
+    'captured_at': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'source_app': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'original': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'keywords': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'duplicates': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'category': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'secondary': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'tag_candidates': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'artists': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'city': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'venue': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'event_date': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'citekey': {
+      'domain': ['paper'],
+      'managed': true,
+    },
+    'doi': {
+      'domain': ['paper'],
+      'managed': true,
+    },
+    'duration_ms': {
+      'domain': ['audio'],
+      'managed': true,
+      'type': 'number',
+    },
+    'source': {'managed': true},
+    'import_format': {'managed': true},
+    'import_source_name': {'managed': true},
+    'import_source_path': {'managed': true},
+    'import_sha256': {'managed': true},
   },
 };
 
@@ -140,6 +305,22 @@ class Ontology {
     return fields.toList();
   }
 
+  Map<String, Object?>? slotFor(String kind, String key) {
+    for (final name in lineage(kind)) {
+      final override = _slots['$name.$key'];
+      if (override != null) return override;
+    }
+    final slot = _slots[key];
+    final domain = slot?['domain'];
+    if (domain is List && !domain.any((d) => d is String && isA(kind, d))) {
+      return null;
+    }
+    return slot;
+  }
+
+  bool isManaged(String kind, String key) =>
+      slotFor(kind, key)?['managed'] == true;
+
   static final _wikiLink = RegExp(r'\[\[([^\]|]+)');
 
   /// A property's values as trimmed strings. For an [entity] slot, `[[x]]`
@@ -157,8 +338,6 @@ class Ontology {
   /// Facet violations of one note's [properties]; empty when it conforms.
   /// [kindOf] gives the kind of the note an entity reference resolves to, or
   /// null when it does not resolve.
-  // ponytail: one definition per slot name; add per-class slot overrides when
-  // two classes need different ranges for the same property.
   List<String> check(
     String kind,
     Map<String, Object?> properties,
@@ -166,12 +345,8 @@ class Ontology {
   ) {
     final violations = <String>[];
     properties.forEach((key, raw) {
-      final slot = _slots[key];
+      final slot = slotFor(kind, key);
       if (slot == null) return;
-      final domain = slot['domain'];
-      if (domain is List && !domain.any((d) => d is String && isA(kind, d))) {
-        return;
-      }
       final type = slot['type'];
       final values = slotValues(raw, entity: type == 'entity');
       final max = slot['max'];
@@ -197,6 +372,14 @@ class Ontology {
           if (target != null && !isA(target, range)) {
             violations.add('"$key": "$value" is a $target, expected $range');
           }
+        } else if (type == 'boolean' && value != 'true' && value != 'false') {
+          violations.add('"$key": "$value" is not a boolean (true or false)');
+        } else if (type == 'url' &&
+            !RegExp(r'^https?://\S+$', caseSensitive: false).hasMatch(value)) {
+          violations.add('"$key": "$value" is not a URL (http or https)');
+        } else if (type == 'email' &&
+            !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value)) {
+          violations.add('"$key": "$value" is not an email address');
         }
       }
     });
@@ -217,6 +400,8 @@ loadOntology(VaultStorage storage) async {
       for (final entry in entries)
         if (!entry.isDirectory && entry.path.endsWith('.json')) entry.path,
     ]..sort();
+    final userPath = '$ontologyDir/user.json';
+    if (paths.remove(userPath)) paths.add(userPath);
     for (final path in paths) {
       try {
         final document = jsonDecode(await storage.readText(path));
@@ -342,11 +527,17 @@ Future<Map<String, String>> exportDomain(
     ttl.writeln(
       '$subject a ${entity ? 'owl:ObjectProperty' : 'owl:DatatypeProperty'} .',
     );
+    final label = slot['label'];
+    if (label is String && label.isNotEmpty) {
+      ttl.writeln('$subject rdfs:label ${jsonEncode(label)} .');
+    }
     if (slot['max'] == 1) ttl.writeln('$subject a owl:FunctionalProperty .');
     final range = entity
         ? (slot['range'] is String ? iri('class', '${slot['range']}') : null)
         : switch (slot['type']) {
             'number' => 'xsd:decimal',
+            'boolean' => 'xsd:boolean',
+            'url' => 'xsd:anyURI',
             'date' => 'xsd:dateTime',
             _ => 'xsd:string',
           };

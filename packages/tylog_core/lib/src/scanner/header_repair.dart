@@ -433,8 +433,8 @@ String removeNoteProperty(String source, String key) {
 /// Parses the `properties: (...)` dictionary out of a `tylog.note.with(...)`
 /// header's source text. Keys are always quoted strings (see
 /// [_typstDictionary]); values are decoded when they're strings, numbers,
-/// booleans, or `none`; `part_of` also decodes string arrays. Other values
-/// are kept as their raw Typst source text.
+/// booleans, `none`, or unambiguous string arrays. Other values are kept as
+/// their raw Typst source text.
 Map<String, Object?> _parseProperties(String callSource) {
   final field = _locateTopLevelField(callSource, 'properties');
   if (field == null) return const {};
@@ -469,6 +469,19 @@ Map<String, Object?> _parseProperties(String callSource) {
           .whereType<String>()
           .toList();
     } else {
+      if (raw.startsWith('(') && raw.endsWith(')')) {
+        final inside = raw.substring(1, raw.length - 1).trim();
+        final items = _splitTopLevel(inside)
+            .where((item) => item.trim().isNotEmpty)
+            .toList();
+        final stringLiteral = RegExp(r'^"(?:\\.|[^"\\])*"$');
+        if (inside.isEmpty ||
+            ((items.length >= 2 || inside.endsWith(',')) &&
+                items.every((item) => stringLiteral.hasMatch(item.trim())))) {
+          result[key] = items.map(_parsePropertyValue).cast<String>().toList();
+          continue;
+        }
+      }
       result[key] = _parsePropertyValue(raw);
     }
   }

@@ -1,0 +1,47 @@
+import 'column_types.dart';
+import 'table_data.dart';
+
+final class RemoveProperty {
+  const RemoveProperty();
+}
+
+/// Returned by [storedValue] for empty text: delete the property.
+const removeProperty = RemoveProperty();
+
+String cellText(Object? stored, TableColumn column) {
+  if (stored == null) return '';
+  if (stored is List) return stored.map((v) => cellText(v, column)).join(', ');
+  if (stored is String && column.type == ColumnType.entity) {
+    final matches = RegExp(
+      r'\[\[([^\]|]+)(?:\|[^\]]*)?\]\]',
+    ).allMatches(stored);
+    if (matches.isNotEmpty) return matches.map((m) => m[1]!).join(', ');
+  }
+  return stored.toString();
+}
+
+Object? storedValue(String text, TableColumn column, {Object? previous}) {
+  if (text.trim().isEmpty) return removeProperty;
+  final multiple = column.multiple || previous is List;
+  if (column.type == ColumnType.entity) {
+    final names = multiple ? splitMultiSelect(text) : [text.trim()];
+    final links = names
+        .map((name) => name.startsWith('[[') ? name : '[[$name]]')
+        .toList();
+    return multiple ? links : links.single;
+  }
+  if (multiple || column.type == ColumnType.multiSelect) {
+    return splitMultiSelect(text);
+  }
+  if (column.type == ColumnType.number &&
+      (previous == null || previous is num)) {
+    final n = num.tryParse(text);
+    if (n != null && '$n' == text) return n;
+  }
+  if (column.type == ColumnType.checkbox &&
+      (previous == null || previous is bool)) {
+    if (text == 'true') return true;
+    if (text == 'false') return false;
+  }
+  return text;
+}
