@@ -523,6 +523,97 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Library New creates a note page', (tester) async {
+    final home = await _mountToday(tester, const Size(400, 800));
+    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    nav.onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('library-new'));
+    expect(button, findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.text('New')),
+      findsOneWidget,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.enterText(_entityField('Title'), 'Created from Library');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(home.workspace.note, 'notes/Created from Library.typ');
+    expect(
+      await (home.workspace.vault.storage as _GatedStorage).exists(
+        'notes/Created from Library.typ',
+      ),
+      isTrue,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Library New is hidden outside the Library and with keyboard', (
+    tester,
+  ) async {
+    final home = await _mountToday(tester, const Size(400, 800));
+    final button = find.byKey(const ValueKey('library-new'));
+    expect(button, findsNothing);
+    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    nav.onDestinationSelected!(1);
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    nav.onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    expect(button, findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    tester.view.resetViewInsets();
+    nav.onDestinationSelected!(3);
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    expect(home.primaryDestination, 3);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Library Notes leave room to scroll the last row above New', (
+    tester,
+  ) async {
+    final home = await _mountToday(tester, const Size(400, 800));
+    final storage = home.workspace.vault.storage as _GatedStorage;
+    final notes = <String, NoteRef>{};
+    for (var i = 0; i < 30; i++) {
+      final title = 'Library row ${i.toString().padLeft(2, '0')}';
+      final path = 'notes/$title.typ';
+      await storage.writeText(path, title);
+      notes[path] = NoteRef(
+        id: title,
+        path: path,
+        title: title,
+        outgoingLinks: const [],
+      );
+    }
+    home.workspace.index = VaultIndex(
+      notesByPath: notes,
+      backlinksByTarget: const {},
+    );
+    home.workspace.notifyListeners();
+    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    nav.onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    final last = find.text('Library row 29');
+    await tester.scrollUntilVisible(
+      last,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    final rowBottom = tester.getRect(last).bottom;
+    final buttonTop = tester
+        .getRect(find.byKey(const ValueKey('library-new')))
+        .top;
+    expect(rowBottom, lessThan(buttonTop));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Search tap on Search is a no-op', (tester) async {
     await _mountToday(tester, const Size(400, 800));
     tester

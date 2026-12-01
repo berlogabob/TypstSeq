@@ -1768,7 +1768,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M13 (terra) implement flat Journal day groups (Journal days are flat groups (keyed InkWell in a transparent Material, chevron title row, hairline). Test corrections: divider count 2->built*2 (brief keeps inner Divider), agenda-key check dropped (fixture has no events), only built days checked (feed pages). Gate 349 pass. 14:29)
 - [ ] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`)
 - [ ] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill`
-- [ ] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`)
+- [x] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.M15 (terra) implement the extended "New" button on Library
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
