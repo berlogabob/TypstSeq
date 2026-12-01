@@ -33,6 +33,16 @@ class RecordProperties extends StatelessWidget {
           onChanged: (text) => onChanged(index, text),
           readOnly: readOnly || columns[index].readOnly || lockedReason != null,
           lockedReason: lockedReason,
+          onOpen: onOpenUrl == null
+              ? null
+              : () {
+                  final value = index < values.length ? values[index] : '';
+                  onOpenUrl!(
+                    columns[index].type == ColumnType.email
+                        ? 'mailto:$value'
+                        : value,
+                  );
+                },
         ),
     ],
   );

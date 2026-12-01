@@ -39,7 +39,7 @@ void main() {
     final changed = applyTypedProperty(
       source, path, const TableColumn('year', ColumnType.number), '2025',
     );
-    expect(changed, source.replaceFirst('year: 2024', 'year: 2025'));
+    expect(changed, source.replaceFirst('"year": 2024', '"year": 2025'));
     expect(scanNote(path, changed).properties['year'], 2025);
     await expectValidTypst(changed);
   });

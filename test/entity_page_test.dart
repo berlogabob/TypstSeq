@@ -227,7 +227,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Details (4)'));
+    await tester.tap(find.text('Details (2)'));
     await tester.pump();
     final website = find.byKey(const Key('property-open-website'));
     final email = find.byKey(const Key('property-open-email'));

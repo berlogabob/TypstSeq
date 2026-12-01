@@ -27,6 +27,7 @@ import 'package:tylog_audio/tylog_audio.dart'
 import 'package:tylog_core/enrich.dart';
 import 'package:tylog_core/table.dart'
     show ColumnType, TableColumn, columnsForKind;
+import 'table/typed_property.dart';
 import 'package:tylog_core/tylog_core.dart'
     show
         Decision,
@@ -1785,13 +1786,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _setNoteProperty(NoteRef note, String name, String value) async {
-    if (vault == null) return;
-    try {
-      final updated = await workspace.mutateNote(
-        note.path,
+  Future<void> _setNoteProperty(NoteRef note, String name, String value) =>
+      _mutateNoteHeader(
+        note,
         (source) => replaceNoteProperty(source, name, value),
       );
+
+  Future<void> _mutateNoteHeader(
+    NoteRef note,
+    String Function(String source) transform,
+  ) async {
+    if (vault == null) return;
+    try {
+      final updated = await workspace.mutateNote(note.path, transform);
       if (!updated && mounted) {
         showSnack(context, 'Could not update that note: the vault changed.');
       }
@@ -3277,19 +3284,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (currentDaily != null && references != null) {
         dailyReferences = references;
       }
+      final headerColumns = [
+        const TableColumn('Title', ColumnType.text, readOnly: true),
+        if (isEntity)
+          ...columnsForKind(kindOntology, currentNote.kind, [currentNote]),
+      ];
       documentContent = Column(
         children: [
           if (isEntity)
             EntityHeader(
               note: currentNote,
-              columns: [
-                const TableColumn('Title', ColumnType.text, readOnly: true),
-                ...columnsForKind(kindOntology, currentNote.kind, [
-                  currentNote,
-                ]),
-              ],
-              onPropertyChanged: (key, text) =>
-                  unawaited(_setNoteProperty(currentNote, key, text)),
+              columns: headerColumns,
+              onPropertyChanged: (key, text) {
+                final column = headerColumns
+                    .where((column) => column.name == key)
+                    .firstOrNull;
+                if (column == null) return;
+                unawaited(
+                  _mutateNoteHeader(
+                    currentNote,
+                    (source) => applyTypedProperty(
+                      source,
+                      currentNote.path,
+                      column,
+                      text,
+                    ),
+                  ),
+                );
+              },
               onOpenLoans: currentNote.kind == 'equipment' && index != null
                   ? () => showLoanSheet(
                       context,

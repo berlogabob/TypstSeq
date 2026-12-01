@@ -274,6 +274,7 @@ class _EntityHeaderState extends State<EntityHeader> {
                     for (final column in columns.skip(1))
                       cellText(note.properties[column.name], column),
                   ],
+                  onOpenUrl: onOpenUrl,
                   onChanged: (index, text) =>
                       widget.onPropertyChanged?.call(columns[index].name, text),
                 )

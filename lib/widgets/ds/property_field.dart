@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
+import '../app_icons.dart';
 import '../constants.dart';
 import 'field_type_icons.dart';
 import 'property_pill.dart';
@@ -312,6 +313,20 @@ class _PropertyFieldState extends State<PropertyField> {
               ),
             ),
             Expanded(flex: 3, child: value),
+            if (widget.onOpen != null &&
+                (widget.column.type == ColumnType.url ||
+                    widget.column.type == ColumnType.email) &&
+                _value.isNotEmpty)
+              IconButton(
+                key: Key('property-open-${widget.column.name}'),
+                tooltip: 'Open link',
+                constraints: const BoxConstraints.tightFor(
+                  width: kMinTapTarget,
+                  height: kMinTapTarget,
+                ),
+                icon: const Icon(AppIcons.link),
+                onPressed: widget.onOpen,
+              ),
           ],
         ),
       ),
