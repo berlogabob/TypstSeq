@@ -1,0 +1,518 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/table/database_controller.dart';
+import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/database_view_store.dart';
+import 'package:tylog/table/display_sheet.dart';
+import 'package:tylog/table/table_grid.dart';
+import 'package:tylog/widgets/app_icons.dart';
+import 'package:tylog/widgets/constants.dart';
+import 'package:tylog/widgets/ds/app_sheet.dart';
+import 'package:tylog/widgets/ds/field_type_icons.dart';
+import 'package:tylog/widgets/ds/record_card.dart';
+import 'package:tylog_core/storage.dart';
+import 'package:tylog_core/table.dart';
+
+class _Source implements TableSource {
+  _Source({this.checkbox = false});
+  final bool checkbox;
+
+  @override
+  Future<TableData> load() async => TableData(
+    title: 'People',
+    columns: [
+      const TableColumn('Name', ColumnType.text),
+      const TableColumn('Email', ColumnType.email),
+      const TableColumn(
+        'Role',
+        ColumnType.select,
+        options: ['Engineer', 'Designer'],
+      ),
+      const TableColumn('Age', ColumnType.number),
+      if (checkbox) const TableColumn('Active', ColumnType.checkbox),
+    ],
+    rows: [
+      for (final row in const [
+        ['Ana', 'ana@example.org', 'Engineer', '25'],
+        ['Bo', 'bo@example.org', 'Designer', '30'],
+        ['Cal', 'cal@example.org', 'Engineer', '40'],
+        ['Dee', 'dee@example.org', '', '35'],
+        ['Eli', 'eli@example.org', '', '9'],
+        ['Flo', 'flo@example.org', '', '50'],
+      ])
+        [...row, if (checkbox) row.first == 'Ana' ? 'true' : 'false'],
+    ],
+  );
+  @override
+  Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => null;
+  @override
+  TableSettings get settings => const TableSettings();
+  @override
+  Future<void> saveSettings(TableSettings settings) async {}
+}
+
+class _OutcomeStore extends DatabaseViewStore {
+  _OutcomeStore(VaultStorage storage, this.result) : super(storage, 'people');
+  final ViewSaveResult result;
+  int reloads = 0;
+  @override
+  Future<DatabaseViews> load() {
+    reloads++;
+    return super.load();
+  }
+
+  @override
+  Future<ViewSaveResult> save(DatabaseViews next) async => result;
+}
+
+Future<DatabaseController> _controller({bool checkbox = false}) async {
+  final controller = DatabaseController(_Source(checkbox: checkbox));
+  await controller.load();
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+// Real file I/O never completes under the test's fake clock, so the store
+// runs on an in-memory storage with the same file semantics.
+class _MemStorage extends Fake implements VaultStorage {
+  final files = <String, String>{};
+  @override
+  Future<bool> exists(String path) async => files.containsKey(path);
+  @override
+  Future<String> readText(String path) async => files[path]!;
+  @override
+  Future<void> createDirectory(String path) async {}
+  @override
+  Future<void> writeText(String path, String value) async =>
+      files[path] = value;
+}
+
+Future<_MemStorage> _storage() async => _MemStorage();
+
+Future<void> _pump(
+  WidgetTester tester,
+  DatabaseController controller, {
+  DatabaseViewStore? store,
+  ViewLayout layout = ViewLayout.cards,
+  ValueChanged<ViewLayout>? onLayout,
+  Future<void> Function(DatabaseView)? onSave,
+}) async {
+  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDisplaySheet(
+                  context,
+                  controller: controller,
+                  layout: layout,
+                  onLayout: onLayout ?? (_) {},
+                  onSaveAsView: onSave,
+                ),
+                child: const Text('Open display'),
+              ),
+            ),
+            Expanded(
+              child: DatabaseScreen(
+                controller: controller,
+                title: 'People',
+                icon: Icons.people,
+                store: store,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _open(WidgetTester tester) => _tap(tester, 'Open display');
+
+Future<void> _openScreenDisplay(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('database-more')));
+  await tester.pumpAndSettle();
+  await _tap(tester, 'Display…');
+}
+
+Future<void> _saveName(WidgetTester tester, String name) async {
+  await _tap(tester, 'Save as view');
+  await tester.enterText(
+    find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    ),
+    name,
+  );
+  await _tap(tester, 'Save');
+}
+
+Finder _sheetText(String text) =>
+    find.descendant(of: find.byType(AppSheet), matching: find.text(text));
+
+void main() {
+  testWidgets('display content, fields, layout and optional save', (
+    tester,
+  ) async {
+    final controller = await _controller();
+    ViewLayout? selected;
+    await _pump(
+      tester,
+      controller,
+      layout: ViewLayout.cards,
+      onLayout: (value) => selected = value,
+      onSave: (_) async {},
+    );
+    await _open(tester);
+    expect(_sheetText('Display'), findsOneWidget);
+    final segmented = tester.widget<SegmentedButton<ViewLayout>>(
+      find.descendant(
+        of: find.byType(AppSheet),
+        matching: find.byType(SegmentedButton<ViewLayout>),
+      ),
+    );
+    expect(segmented.selected, {ViewLayout.cards});
+    expect(segmented.segments.map((s) => (s.label as Text).data), [
+      'Cards',
+      'Table',
+    ]);
+    expect(_sheetText('Board'), findsNothing);
+    expect(_sheetText('Fields'), findsOneWidget);
+    expect(_sheetText('Name'), findsNothing);
+    for (final entry in {
+      'Email': ColumnType.email,
+      'Role': ColumnType.select,
+      'Age': ColumnType.number,
+    }.entries) {
+      final row = find.ancestor(
+        of: _sheetText(entry.key),
+        matching: find.byType(SwitchListTile),
+      );
+      expect(row, findsOneWidget);
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.byIcon(fieldTypeIcon(entry.value)),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(_sheetText('Filter'), findsOneWidget);
+    expect(_sheetText('Add filter'), findsOneWidget);
+    expect(_sheetText('Sort and group'), findsOneWidget);
+    expect(_sheetText('Sort: none'), findsOneWidget);
+    expect(_sheetText('Group by: None'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: _sheetText('Save as view'),
+        matching: find.byType(FilledButton),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, 'Table');
+    expect(selected, ViewLayout.table);
+    await tester.tap(_sheetText('Email'));
+    await tester.pumpAndSettle();
+    expect(controller.view.fields, ['Role', 'Age']);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+    final card = tester.widget<RecordCard>(
+      find.byKey(const Key('record-card-0')),
+    );
+    expect(card.fields.map((field) => field.column.name), ['Role', 'Age']);
+  });
+
+  testWidgets('save button is absent without callback', (tester) async {
+    final controller = await _controller();
+    await _pump(tester, controller);
+    await _open(tester);
+    expect(_sheetText('Save as view'), findsNothing);
+  });
+
+  testWidgets('select filter can be added and removed', (tester) async {
+    final controller = await _controller();
+    await _pump(tester, controller);
+    await _open(tester);
+    await _tap(tester, 'Add filter');
+    await _tap(tester, 'Role');
+    await _tap(tester, 'is any of');
+    await _tap(tester, 'Engineer');
+    expect(_sheetText('Role is any of Engineer'), findsOneWidget);
+    expect(controller.rows, [0, 2]);
+    final row = find.ancestor(
+      of: _sheetText('Role is any of Engineer'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(
+      find.descendant(of: row, matching: find.byIcon(AppIcons.close)),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.rows, [0, 1, 2, 3, 4, 5]);
+    expect(_sheetText('Role is any of Engineer'), findsNothing);
+  });
+
+  testWidgets('number filter compares numerically', (tester) async {
+    final controller = await _controller();
+    await _pump(tester, controller);
+    await _open(tester);
+    await _tap(tester, 'Add filter');
+    await _tap(tester, 'Age');
+    await _tap(tester, '>');
+    await tester.enterText(find.byType(TextField).last, '30');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(controller.rows, [2, 3, 5]);
+  });
+
+  testWidgets('checkbox filter requires no value', (tester) async {
+    final controller = await _controller(checkbox: true);
+    await _pump(tester, controller);
+    await _open(tester);
+    await _tap(tester, 'Add filter');
+    await _tap(tester, 'Active');
+    await _tap(tester, 'is checked');
+    expect(controller.rows, [0]);
+    expect(_sheetText('Active is checked'), findsOneWidget);
+  });
+
+  for (final filter in <RowFilter>[
+    const FilterGroup([
+      FilterCondition('Role', FilterOp.equals, 'Engineer'),
+    ], any: true),
+    const FilterGroup([
+      FilterGroup([FilterCondition('Age', FilterOp.gt, 30)]),
+    ]),
+  ]) {
+    testWidgets('complex filter is displayed as custom: ${filter.toJson()}', (
+      tester,
+    ) async {
+      final controller = await _controller();
+      controller.setView(
+        DatabaseView(id: 'complex', name: 'Complex', filter: filter),
+      );
+      await _pump(tester, controller);
+      await _open(tester);
+      expect(_sheetText('Custom filter'), findsOneWidget);
+      expect(_sheetText('Add filter'), findsNothing);
+      final row = find.ancestor(
+        of: _sheetText('Custom filter'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: row, matching: find.byIcon(AppIcons.close)),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.view.filter, isNull);
+    });
+  }
+
+  testWidgets('sort and group can be chosen and group cleared', (tester) async {
+    final controller = await _controller();
+    await _pump(tester, controller);
+    await _open(tester);
+    await _tap(tester, 'Sort: none');
+    expect(find.text('None'), findsWidgets);
+    await _tap(tester, 'Age');
+    await _tap(tester, 'Descending');
+    expect(controller.view.sort.map((s) => s.toJson()).toList(), [
+      const SortKey('Age', ascending: false).toJson(),
+    ]);
+    expect(_sheetText('Sort: Age, 9 to 1'), findsOneWidget);
+    await _tap(tester, 'Group by: None');
+    await _tap(tester, 'Role');
+    expect(controller.view.group, 'Role');
+    expect(_sheetText('Group by: Role'), findsOneWidget);
+    await _tap(tester, 'Group by: Role');
+    await _tap(tester, 'None');
+    expect(controller.view.group, isNull);
+  });
+
+  testWidgets(
+    'save dialog copies current configuration and layout with a fresh id',
+    (tester) async {
+      final controller = await _controller();
+      controller.setView(
+        const DatabaseView(
+          id: 'all',
+          name: 'All',
+          filter: FilterCondition('Role', FilterOp.anyOf, ['Engineer']),
+          sort: [SortKey('Age', ascending: false)],
+          group: 'Role',
+          fields: ['Age'],
+        ),
+      );
+      final saved = <DatabaseView>[];
+      await _pump(
+        tester,
+        controller,
+        layout: ViewLayout.table,
+        onSave: (v) async => saved.add(v),
+      );
+      await _open(tester);
+      await _tap(tester, 'Save as view');
+      final dialog = find.byType(AlertDialog);
+      final field = tester.widget<TextField>(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+      );
+      expect(field.controller!.text, 'View 2');
+      expect(field.decoration!.border, kFieldBorder);
+      final buttons = tester
+          .widgetList<ButtonStyleButton>(
+            find.descendant(
+              of: dialog,
+              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            ),
+          )
+          .toList();
+      expect((buttons.first.child as Text).data, 'Cancel');
+      expect(
+        find.descendant(of: dialog, matching: find.byType(FilledButton)),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+        'Engineers',
+      );
+      await _tap(tester, 'Save');
+      expect(saved, hasLength(1));
+      expect(saved.single.id, isNot('all'));
+      final expected = controller.view.toJson()..remove('id');
+      expected['name'] = 'Engineers';
+      expected['layout'] = 'table';
+      expect(saved.single.toJson()..remove('id'), expected);
+    },
+  );
+
+  testWidgets(
+    'screen saves, renames and deletes views while preserving unknown keys',
+    (tester) async {
+      final controller = await _controller();
+      final storage = await _storage();
+      await storage.createDirectory('_system/databases');
+      final path = DatabaseViewStore.pathFor('people');
+      await storage.writeText(
+        path,
+        '{"schema":1,"future":42,"views":[{"id":"all","name":"All","color":"blue"}]}',
+      );
+      final store = DatabaseViewStore(storage, 'people');
+      await store.load();
+      await _pump(tester, controller, store: store);
+      await _openScreenDisplay(tester);
+      await _saveName(tester, 'Engineers');
+      final saved = DatabaseViews.parse(await storage.readText(path));
+      expect(saved.extra['future'], 42);
+      expect(saved.views.first.extra['color'], 'blue');
+      expect(saved.views.map((v) => v.name), ['All', 'Engineers']);
+      expect(saved.views.last.id, isNot('all'));
+      expect(controller.view.id, saved.views.last.id);
+      expect(find.text('Engineers'), findsOneWidget);
+      await tester.longPress(
+        find.byKey(Key('database-chip-${saved.views.last.id}')),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Rename');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'Team',
+      );
+      await _tap(tester, 'Save');
+      expect(
+        DatabaseViews.parse(await storage.readText(path)).views.last.name,
+        'Team',
+      );
+      await tester.longPress(
+        find.byKey(Key('database-chip-${saved.views.last.id}')),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Delete');
+      final dialog = find.byType(AlertDialog);
+      final buttons = tester
+          .widgetList<ButtonStyleButton>(
+            find.descendant(
+              of: dialog,
+              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            ),
+          )
+          .toList();
+      expect((buttons.first.child as Text).data, 'Cancel');
+      await _tap(tester, 'Delete');
+      expect(
+        DatabaseViews.parse(
+          await storage.readText(path),
+        ).views.map((v) => v.name),
+        ['All'],
+      );
+      expect(controller.view.id, 'all');
+      await tester.longPress(find.byKey(const Key('database-chip-all')));
+      await tester.pumpAndSettle();
+      expect(find.text('Rename'), findsNothing);
+      expect(find.text('Delete'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'selecting saved views applies layout, with board shown as cards',
+    (tester) async {
+      final controller = await _controller();
+      final store = DatabaseViewStore(await _storage(), 'people');
+      await store.load();
+      expect(
+        await store.save(
+          const DatabaseViews([
+            DatabaseView(id: 'all', name: 'All'),
+            DatabaseView(id: 'table', name: 'Grid', layout: ViewLayout.table),
+            DatabaseView(
+              id: 'board',
+              name: 'Board view',
+              layout: ViewLayout.board,
+            ),
+          ]),
+        ),
+        ViewSaveResult.saved,
+      );
+      await _pump(tester, controller, store: store);
+      await _tap(tester, 'Grid');
+      expect(find.byType(TableGrid), findsOneWidget);
+      await _tap(tester, 'Board view');
+      expect(find.byType(RecordCard), findsWidgets);
+      expect(find.byType(TableGrid), findsNothing);
+    },
+  );
+
+  for (final entry in <ViewSaveResult, String>{
+    ViewSaveResult.blocked: 'Views file is unreadable. Not saved.',
+    ViewSaveResult.changedOnDisk: 'Views changed on another device. Reloaded.',
+    ViewSaveResult.failed: 'Could not save views.',
+  }.entries) {
+    testWidgets('save outcome ${entry.key} shows its message', (tester) async {
+      final controller = await _controller();
+      final store = _OutcomeStore(await _storage(), entry.key);
+      await store.load();
+      final before = store.reloads;
+      await _pump(tester, controller, store: store);
+      await _openScreenDisplay(tester);
+      await _saveName(tester, 'Engineers');
+      expect(find.text(entry.value), findsOneWidget);
+      if (entry.key == ViewSaveResult.changedOnDisk) {
+        expect(store.reloads, greaterThan(before));
+      }
+    });
+  }
+}

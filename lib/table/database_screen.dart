@@ -7,9 +7,12 @@ import '../widgets/ds/app_empty_state.dart';
 import '../widgets/ds/app_search_field.dart';
 import '../widgets/ds/library_toolbar.dart';
 import '../widgets/ds/record_card.dart';
+import '../widgets/dialogs.dart';
+import '../widgets/snack.dart';
 import '../widgets/loading.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
+import 'display_sheet.dart';
 import 'record_peek.dart';
 import 'table_grid.dart';
 
@@ -84,6 +87,95 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         .toList();
   }
 
+  void _display() => showDisplaySheet(
+    context,
+    controller: _c,
+    layout: _layout == _table ? ViewLayout.table : ViewLayout.cards,
+    onLayout: (l) =>
+        setState(() => _layout = l == ViewLayout.table ? _table : _cards),
+    onSaveAsView: widget.store == null ? null : _saveAsView,
+    viewCount: widget.store?.views.views.length ?? 1,
+  );
+
+  /// Writes [next] through the store and reports the outcome; true when saved.
+  Future<bool> _writeViews(List<DatabaseView> next) async {
+    final store = widget.store!;
+    final result = await store.save(DatabaseViews(next, extra: store.views.extra));
+    if (!mounted) return false;
+    switch (result) {
+      case ViewSaveResult.saved:
+        setState(() {});
+        return true;
+      case ViewSaveResult.unchanged:
+        return false;
+      case ViewSaveResult.blocked:
+        showSnack(context, 'Views file is unreadable. Not saved.');
+      case ViewSaveResult.changedOnDisk:
+        await store.load();
+        if (!mounted) return false;
+        setState(() {});
+        showSnack(context, 'Views changed on another device. Reloaded.');
+      case ViewSaveResult.failed:
+        showSnack(context, 'Could not save views.');
+    }
+    return false;
+  }
+
+  Future<void> _saveAsView(DatabaseView view) async {
+    if (await _writeViews([...widget.store!.views.views, view])) {
+      _c.setView(view);
+    }
+  }
+
+  void _select(DatabaseView v) {
+    setState(() => _layout = v.layout == ViewLayout.table ? _table : _cards);
+    _c.setView(v);
+  }
+
+  Future<void> _chipMenu(DatabaseView v, Offset at) async {
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(at & Size.zero, Offset.zero & overlay.size),
+      items: const [
+        PopupMenuItem(value: 'rename', child: Text('Rename')),
+        PopupMenuItem(value: 'delete', child: Text('Delete')),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    final views = widget.store!.views.views;
+    if (choice == 'rename') {
+      final name = await askViewName(context, initial: v.name);
+      if (name == null) return;
+      await _writeViews([
+        for (final w in views)
+          if (w.id == v.id)
+            DatabaseView(
+              id: w.id,
+              name: name,
+              layout: w.layout,
+              filter: w.filter,
+              sort: w.sort,
+              group: w.group,
+              fields: w.fields,
+              widths: w.widths,
+              extra: w.extra,
+            )
+          else
+            w,
+      ]);
+    } else if (await showConfirmDialog(
+      context,
+      title: 'Delete view?',
+      message: 'View "${v.name}" is removed. Records are not affected.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    )) {
+      final rest = [for (final w in views) if (w.id != v.id) w];
+      if (await _writeViews(rest) && _c.view.id == v.id) _select(rest.first);
+    }
+  }
+
   Widget _card(TableData data, List<TableColumn> cols, int row) => RecordCard(
     key: Key('record-card-$row'),
     title: data.rows[row].first,
@@ -119,9 +211,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           key: const Key('database-more'),
           tooltip: 'More',
           icon: const Icon(AppIcons.overflow),
-          onSelected: (_) => _c.reload(),
+          onSelected: (v) => v == 'display' ? _display() : _c.reload(),
           itemBuilder: (_) => const [
-            PopupMenuItem(enabled: false, child: Text('Display…')),
+            PopupMenuItem(value: 'display', child: Text('Display…')),
             PopupMenuItem(value: 'refresh', child: Text('Refresh')),
           ],
         ),
@@ -142,12 +234,17 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           for (final v in [allView, ...views.where((v) => v.id != 'all')])
             Padding(
               padding: const EdgeInsets.only(right: kSpace8),
-              child: LibraryFilterChip(
-                key: Key('database-chip-${v.id}'),
-                label: v.name,
-                count: v.id == 'all' ? _c.data?.rows.length : null,
-                selected: _c.view.id == v.id,
-                onSelected: (_) => _c.setView(v),
+              child: GestureDetector(
+                onLongPressStart: widget.store == null || v.id == 'all'
+                    ? null
+                    : (d) => _chipMenu(v, d.globalPosition),
+                child: LibraryFilterChip(
+                  key: Key('database-chip-${v.id}'),
+                  label: v.name,
+                  count: v.id == 'all' ? _c.data?.rows.length : null,
+                  selected: _c.view.id == v.id,
+                  onSelected: (_) => _select(v),
+                ),
               ),
             ),
         ],

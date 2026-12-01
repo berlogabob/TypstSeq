@@ -1,0 +1,428 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart';
+
+import '../widgets/app_icons.dart';
+import '../widgets/constants.dart';
+import '../widgets/ds/app_sheet.dart';
+import '../widgets/ds/field_type_icons.dart';
+import 'database_controller.dart';
+import 'filter_ops.dart';
+
+DatabaseView _viewWith(
+  DatabaseView v, {
+  ViewLayout? layout,
+  RowFilter? filter,
+  bool clearFilter = false,
+  List<SortKey>? sort,
+  String? group,
+  bool clearGroup = false,
+  List<String>? fields,
+  String? name,
+  String? id,
+}) => DatabaseView(
+  id: id ?? v.id,
+  name: name ?? v.name,
+  layout: layout ?? v.layout,
+  filter: clearFilter ? null : (filter ?? v.filter),
+  sort: sort ?? v.sort,
+  group: clearGroup ? null : (group ?? v.group),
+  fields: fields ?? v.fields,
+  widths: v.widths,
+  extra: v.extra,
+);
+
+/// Asks for a view name (Cancel, filled Save); null when cancelled or blank.
+Future<String?> askViewName(BuildContext context, {required String initial}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _NameDialog(initial: initial),
+    );
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initial});
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final name = _text.text.trim();
+    Navigator.pop(context, name.isEmpty ? null : name);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('View name'),
+    content: TextField(
+      controller: _text,
+      autofocus: true,
+      decoration: const InputDecoration(
+        labelText: 'Name',
+        border: kFieldBorder,
+      ),
+      onSubmitted: (_) => _done(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: _done, child: const Text('Save')),
+    ],
+  );
+}
+
+/// Opens the database display settings sheet. [viewCount] is the number of
+/// saved views, for the default name of a new one.
+Future<void> showDisplaySheet(
+  BuildContext context, {
+  required DatabaseController controller,
+  required ViewLayout layout,
+  required ValueChanged<ViewLayout> onLayout,
+  Future<void> Function(DatabaseView view)? onSaveAsView,
+  int viewCount = 1,
+}) => showAppSheet<void>(
+  context,
+  isScrollControlled: true,
+  builder: (_) => _DisplayBody(
+    controller: controller,
+    layout: layout,
+    onLayout: onLayout,
+    onSaveAsView: onSaveAsView,
+    viewCount: viewCount,
+  ),
+);
+
+/// A list sheet that marks [current]; returns the chosen index.
+Future<int?> _choose(
+  BuildContext context,
+  String title,
+  List<String> labels, {
+  List<IconData?>? icons,
+  int? current,
+}) => showAppSheet<int>(
+  context,
+  isScrollControlled: true,
+  builder: (sheet) => AppSheet(
+    title: title,
+    children: [
+      for (var i = 0; i < labels.length; i++)
+        ListTile(
+          leading: icons?[i] == null ? null : Icon(icons![i], size: kIcon),
+          title: Text(labels[i]),
+          selected: i == current,
+          trailing: i == current ? const Icon(Icons.check) : null,
+          onTap: () => Navigator.pop(sheet, i),
+        ),
+    ],
+  ),
+);
+
+Future<String?> _askText(
+  BuildContext context,
+  String title, {
+  required bool numeric,
+}) => showAppSheet<String>(
+  context,
+  isScrollControlled: true,
+  builder: (sheet) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
+    child: AppSheet(
+      title: title,
+      children: [
+        TextField(
+          autofocus: true,
+          keyboardType: numeric ? TextInputType.number : TextInputType.text,
+          textInputAction: TextInputAction.done,
+          decoration: const InputDecoration(
+            labelText: 'Value',
+            border: kFieldBorder,
+          ),
+          onSubmitted: (value) => Navigator.pop(sheet, value.trim()),
+        ),
+      ],
+    ),
+  ),
+);
+
+class _DisplayBody extends StatefulWidget {
+  const _DisplayBody({
+    required this.controller,
+    required this.layout,
+    required this.onLayout,
+    required this.onSaveAsView,
+    required this.viewCount,
+  });
+
+  final DatabaseController controller;
+  final ViewLayout layout;
+  final ValueChanged<ViewLayout> onLayout;
+  final Future<void> Function(DatabaseView view)? onSaveAsView;
+  final int viewCount;
+
+  @override
+  State<_DisplayBody> createState() => _DisplayBodyState();
+}
+
+class _DisplayBodyState extends State<_DisplayBody> {
+  late ViewLayout _layout = widget.layout;
+
+  DatabaseController get _c => widget.controller;
+
+  void _update(DatabaseView view) => _c.setView(view);
+
+  void _setFilter(List<FilterCondition> conditions) {
+    final filter = filterFrom(conditions);
+    _update(_viewWith(_c.view, filter: filter, clearFilter: filter == null));
+  }
+
+  Future<void> _addFilter(TableData data) async {
+    final cols = data.columns;
+    final ci = await _choose(
+      context,
+      'Filter field',
+      [for (final c in cols) c.title],
+      icons: [for (final c in cols) fieldTypeIcon(c.type)],
+    );
+    if (ci == null || !mounted) return;
+    final col = cols[ci];
+    final ops = filterOpsFor(col.type);
+    final oi = await _choose(context, col.title, [
+      for (final op in ops) filterOpLabel(op),
+    ]);
+    if (oi == null || !mounted) return;
+    final op = ops[oi];
+    Object? value;
+    if (filterOpNeedsValue(op)) {
+      value = await _value(data, col, ci, op);
+      if (value == null) return;
+    }
+    _setFilter([
+      ...conditionsOf(_c.view.filter),
+      FilterCondition(col.name, op, value),
+    ]);
+  }
+
+  Future<Object?> _value(
+    TableData data,
+    TableColumn col,
+    int ci,
+    FilterOp op,
+  ) async {
+    if (op == FilterOp.anyOf) {
+      // shortcut: one option per filter, several options need a multi-pick.
+      final i = await _choose(context, col.title, col.options);
+      return i == null ? null : [col.options[i]];
+    }
+    if (col.type == ColumnType.date && op != FilterOp.withinDays) {
+      final date = await showDatePicker(
+        context: context,
+        initialDate: DateTime.now(),
+        firstDate: DateTime(1900),
+        lastDate: DateTime(2200),
+      );
+      if (date == null) return null;
+      return formatTableDate(date, [for (final r in data.rows) r[ci]]);
+    }
+    final text = await _askText(
+      context,
+      col.title,
+      numeric: col.type == ColumnType.number || op == FilterOp.withinDays,
+    );
+    if (text == null || text.isEmpty) return null;
+    if (op == FilterOp.withinDays) return int.tryParse(text);
+    if (col.type == ColumnType.number) return num.tryParse(text);
+    return text;
+  }
+
+  Future<void> _pickSort(TableData data) async {
+    final cols = data.columns;
+    final current = _c.view.sort.isEmpty
+        ? 0
+        : cols.indexWhere((c) => c.name == _c.view.sort.first.field) + 1;
+    final i = await _choose(context, 'Sort by', [
+      'None',
+      for (final c in cols) c.title,
+    ], current: current);
+    if (i == null || !mounted) return;
+    if (i == 0) return _update(_viewWith(_c.view, sort: const []));
+    final d = await _choose(context, cols[i - 1].title, const [
+      'Ascending',
+      'Descending',
+    ], current: _c.view.sort.isEmpty || _c.view.sort.first.ascending ? 0 : 1);
+    if (d == null) return;
+    _update(
+      _viewWith(_c.view, sort: [SortKey(cols[i - 1].name, ascending: d == 0)]),
+    );
+  }
+
+  Future<void> _pickGroup(TableData data) async {
+    final cols = data.columns;
+    final current = _c.view.group == null
+        ? 0
+        : cols.indexWhere((c) => c.name == _c.view.group) + 1;
+    final i = await _choose(context, 'Group by', [
+      'None',
+      for (final c in cols) c.title,
+    ], current: current);
+    if (i == null) return;
+    _update(
+      i == 0
+          ? _viewWith(_c.view, clearGroup: true)
+          : _viewWith(_c.view, group: cols[i - 1].name),
+    );
+  }
+
+  void _toggleField(TableData data, String name, bool on) {
+    final shown = _c.view.fields.isEmpty
+        ? {for (final c in data.columns.skip(1)) c.name}
+        : _c.view.fields.toSet();
+    on ? shown.add(name) : shown.remove(name);
+    final names = [
+      for (final c in data.columns.skip(1))
+        if (shown.contains(c.name)) c.name,
+    ];
+    _update(
+      _viewWith(
+        _c.view,
+        fields: names.length == data.columns.length - 1 ? const [] : names,
+      ),
+    );
+  }
+
+  Future<void> _saveAsView() async {
+    final name = await askViewName(
+      context,
+      initial: 'View ${widget.viewCount + 1}',
+    );
+    if (name == null || !mounted) return;
+    final view = _viewWith(
+      _c.view,
+      id: 'v${DateTime.now().microsecondsSinceEpoch}',
+      name: name,
+      layout: _layout,
+    );
+    Navigator.pop(context);
+    await widget.onSaveAsView!(view);
+  }
+
+  Widget _heading(String text) => Padding(
+    padding: const EdgeInsets.only(top: kSpace16, bottom: kSpace4),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _c,
+    builder: (context, _) {
+      final data = _c.data;
+      final view = _c.view;
+      if (data == null) return const AppSheet(title: 'Display', children: []);
+      final shown = view.fields.isEmpty
+          ? {for (final c in data.columns.skip(1)) c.name}
+          : view.fields.toSet();
+      final conditions = conditionsOf(view.filter);
+      final custom = !isEditableFilter(view.filter);
+      Widget removeFilter(VoidCallback onPressed) => IconButton(
+        tooltip: 'Remove filter',
+        icon: const Icon(AppIcons.close),
+        onPressed: onPressed,
+      );
+      return AppSheet(
+        title: 'Display',
+        children: [
+          SegmentedButton<ViewLayout>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: ViewLayout.cards,
+                icon: Icon(Icons.view_agenda),
+                label: Text('Cards'),
+              ),
+              ButtonSegment(
+                value: ViewLayout.table,
+                icon: Icon(Icons.table_chart),
+                label: Text('Table'),
+              ),
+            ],
+            selected: {
+              _layout == ViewLayout.table ? _layout : ViewLayout.cards,
+            },
+            onSelectionChanged: (s) {
+              setState(() => _layout = s.first);
+              widget.onLayout(s.first);
+            },
+          ),
+          _heading('Fields'),
+          for (final c in data.columns.skip(1))
+            SwitchListTile(
+              secondary: Icon(fieldTypeIcon(c.type), size: kIcon),
+              title: Text(c.title),
+              value: shown.contains(c.name),
+              onChanged: (on) => _toggleField(data, c.name, on),
+            ),
+          _heading('Filter'),
+          if (custom)
+            ListTile(
+              title: const Text('Custom filter'),
+              trailing: removeFilter(
+                () => _update(_viewWith(view, clearFilter: true)),
+              ),
+            )
+          else ...[
+            for (final (i, cond) in conditions.indexed)
+              ListTile(
+                title: Text(describeCondition(cond, data)),
+                trailing: removeFilter(
+                  () => _setFilter([...conditions]..removeAt(i)),
+                ),
+              ),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, kMinTapTarget),
+                alignment: Alignment.centerLeft,
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Add filter'),
+              onPressed: () => _addFilter(data),
+            ),
+          ],
+          _heading('Sort and group'),
+          ListTile(
+            title: Text(describeSort(view.sort, data)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _pickSort(data),
+          ),
+          ListTile(
+            title: Text(
+              'Group by: ${[for (final c in data.columns)
+                    if (c.name == view.group) c.title].firstOrNull ?? 'None'}',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _pickGroup(data),
+          ),
+          if (widget.onSaveAsView != null) ...[
+            const SizedBox(height: kSpace16),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(kMinTapTarget),
+              ),
+              onPressed: _saveAsView,
+              child: const Text('Save as view'),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}

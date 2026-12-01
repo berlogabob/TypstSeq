@@ -68,3 +68,5 @@ W55.42	gpt-6.1-terra	12:52	0	lib/table/filter_ops.dart	0	fail	2
 W55.40	sonnet-implementer	12:56	2	lib/table/table_grid.dart,test/w49/table_grid_test.dart	0	pass	1
 W55.41b	gpt-6-luna	12:56	1	test/database_views_test.dart,lib/table/display_sheet.dart	0	fail	1
 W55.41b	gpt-6-luna	12:57	1	test/database_views_test.dart,lib/table/display_sheet.dart	0	fail	2
+W55.41b	gpt-6.1-terra	13:00	1	test/database_views_test.dart,lib/table/display_sheet.dart	0	hung: stopped after 11 min	1
+W55.42b	sonnet-implementer	13:21	8	lib/table/display_sheet.dart,lib/table/database_screen.dart,test/database_views_test.dart	0	pass	1
