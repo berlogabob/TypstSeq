@@ -65,6 +65,7 @@ class VaultEntry {
     this.backupPath,
     this.cloud,
     this.recent = const [],
+    this.seenArticles,
   });
 
   final String id;
@@ -75,6 +76,7 @@ class VaultEntry {
   final String? backupPath;
   final NextcloudConfig? cloud;
   final List<RecentNote> recent;
+  final List<String>? seenArticles;
 
   VaultStorage get storage => storageKind == 'android-tree'
       ? AndroidTreeVaultStorage(uri: treeUri!, name: name)
@@ -88,6 +90,7 @@ class VaultEntry {
     String? backupPath,
     NextcloudConfig? cloud,
     List<RecentNote>? recent,
+    List<String>? seenArticles,
   }) => VaultEntry(
     id: id,
     name: name ?? this.name,
@@ -97,6 +100,7 @@ class VaultEntry {
     backupPath: backupPath ?? this.backupPath,
     cloud: cloud ?? this.cloud,
     recent: recent ?? this.recent,
+    seenArticles: seenArticles ?? this.seenArticles,
   );
 
   Map<String, Object?> toJson() => {

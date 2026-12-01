@@ -41,6 +41,30 @@ void main() {
           },
         );
   });
+  test('seenArticles round trips while preserving null and empty', () {
+    const entry = VaultEntry(
+      id: 'vault',
+      name: 'Vault',
+      path: '/vault',
+      seenArticles: ['a', 'b'],
+    );
+    VaultEntry restore(VaultEntry value) => VaultEntry.fromJson(
+      (jsonDecode(jsonEncode(value.toJson())) as Map).cast<String, Object?>(),
+    );
+
+    expect(restore(entry).seenArticles, ['a', 'b']);
+    expect(restore(const VaultEntry(id: 'null', name: 'Vault', path: '/vault')).seenArticles, isNull);
+    expect(
+      restore(const VaultEntry(
+        id: 'empty',
+        name: 'Vault',
+        path: '/vault',
+        seenArticles: [],
+      )).seenArticles,
+      [],
+    );
+  });
+
   test('app-local round trips and bypasses Android tree migration', () {
     const entry = VaultEntry(
       id: 'app',

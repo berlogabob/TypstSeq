@@ -1739,7 +1739,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.56 (terra) implement: reading log line goes into the Reading list (part a) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.57 (luna) test first: deleting an article logs "Deleted" (issue W55.T30, part b) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.58 (terra) implement: deleting an article logs "Deleted" (part b) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W55.59 (luna) test first: "Added" for articles that appear from outside (issue W55.T30, part c)
+- [x] W55.59 (luna) test first: "Added" for articles that appear from outside (issue W55.T30, part c) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.60 (terra) implement: "Added" log for articles from outside (part c)
 - [ ] W55.61 (luna) test first: the timestamp shortcut reuses an empty last item (issue W55.T31)
 - [ ] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item

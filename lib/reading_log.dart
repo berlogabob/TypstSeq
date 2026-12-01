@@ -1,3 +1,5 @@
+import 'package:tylog_core/models.dart';
+
 /// The daily-note reading-log line for [safeTitle] (already Typst-escaped).
 /// [rating] null = finished, a number string '1'..'5' = stars, anything else
 /// = trashed (deleted) — then [url], when non-empty, is appended as
@@ -26,6 +28,14 @@ String readingLogLine(
     line += ' #link("$escaped")';
   }
   return line;
+}
+
+/// Returns titles for newly seen article notes and the updated device-local set.
+({List<String> titles, Set<String> seen}) firstSeenArticles(
+  Iterable<NoteRef> notes,
+  Set<String>? seen,
+) {
+  throw UnimplementedError();
 }
 
 /// Applies today's reading-log [line] for [safeTitle] to the day note [source].

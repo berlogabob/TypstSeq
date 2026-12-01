@@ -1,7 +1,68 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog_core/models.dart';
 import 'package:tylog/reading_log.dart';
 
 void main() {
+  group('firstSeenArticles', () {
+    NoteRef article(String id, String path, String title, {String kind = 'article'}) =>
+        NoteRef(
+          id: id,
+          path: path,
+          title: title,
+          kind: kind,
+          outgoingLinks: const [],
+          tags: const [],
+        );
+
+    test('seeds all current article ids without logging', () {
+      final result = firstSeenArticles([
+        article('a', 'articles/a.typ', 'Alpha'),
+        article('b', 'articles/b.typ', 'Beta'),
+      ], null);
+      expect(result.titles, isEmpty);
+      expect(result.seen, {'a', 'b'});
+    });
+
+    test('returns unseen article titles sorted by path', () {
+      final result = firstSeenArticles([
+        article('c', 'articles/c.typ', 'Gamma'),
+        article('a', 'articles/a.typ', 'Alpha'),
+        article('b', 'articles/b.typ', 'Beta'),
+      ], {'a'});
+      expect(result.titles, ['Beta', 'Gamma']);
+      expect(result.seen, {'a', 'b', 'c'});
+    });
+
+    test('ignores non-articles and articles outside articles directory', () {
+      final result = firstSeenArticles([
+        article('note', 'notes/n.typ', 'Note', kind: 'note'),
+        article('elsewhere', 'archive/x.typ', 'Elsewhere'),
+      ], <String>{});
+      expect(result.titles, isEmpty);
+      expect(result.seen, isEmpty);
+    });
+
+    test('returned seen set makes the next scan empty', () {
+      final first = firstSeenArticles([
+        article('a', 'articles/a.typ', 'Alpha'),
+      ], <String>{});
+      final second = firstSeenArticles([
+        article('a', 'articles/a.typ', 'Alpha'),
+      ], first.seen);
+      expect(second.titles, isEmpty);
+      expect(second.seen, {'a'});
+    });
+
+    test('never logs an article with an empty id or title', () {
+      final result = firstSeenArticles([
+        article('', 'articles/a.typ', 'Alpha'),
+        article('b', 'articles/b.typ', ''),
+      ], <String>{});
+      expect(result.titles, isEmpty);
+      expect(result.seen, isEmpty);
+    });
+  });
+
   test('finished', () {
     expect(readingLogLine('A'), '- Read: A');
   });
