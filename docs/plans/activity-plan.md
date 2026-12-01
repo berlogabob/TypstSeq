@@ -1686,7 +1686,7 @@ Rules for this wave:
 - [ ] W55.T21 (FigCraft port) `warning` text on `surface` in the light theme has contrast 4.05:1 (`#B26A00` on `#F8FAFC`), below 4.5; check where the app draws warning-coloured text on a plain surface
 - [ ] W55.T22 (briefs agent) `migrateEntityTypeToKind` also quotes dictionary values and other raw Typst text when it rewrites a header (same path as T12, not fixed by W55.18) (later)
 - [ ] W55.T23 (briefs agent) one slot definition per name cannot give article and screenshot different `status` options: the briefs add per-class override slots with dotted names (`article.status`), checked first by `slotFor`; UI suggestions go in a new `options` key because `values` is enforced by `check()` and legacy stored values must stay valid (Claude accepted both; in spec 11b) -> W55.19a/20a
-- [ ] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16
+- [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
 - [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.
@@ -1711,7 +1711,7 @@ Lane A, main tree (app, Flutter gates):
 - [x] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)` (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task.
+- [x] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task. (gpt-6.1-terra, 1 min, attempt 1)
 
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
