@@ -1687,17 +1687,17 @@ Rules for this wave:
 - [x] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv` (10:24: guard exits 0/1/2 checked with forced thresholds; free 24 GB)
 - [ ] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader
 - [x] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json` (gpt-6-luna, 0 min, attempt 2)
-- [ ] W55.3b (luna) exporter reads text styles from a pumped `Theme.of(context)`; gate requires size and weight on all 15 styles
+- [x] W55.3b (luna) exporter reads text styles from a pumped `Theme.of(context)`; gate requires size and weight on all 15 styles (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
 - [ ] W55.5 (sonnet, lane B) frames, fake data, light + dark: people cards TyLog-native, people cards Notion-like, peek sheet, Display sheet, desktop grid + side peek, board by organization, add-field dialog, bulk bar, papers cards, locked rows, inline table in a note; PNGs in `design/render/`
 - [ ] W55.6 (user) approve frames and pick the style; UI tasks W55.33+ wait for this
 
 ### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/` and `docs/plans/w55c/briefs/`)
 Lane A, main tree (app, Flutter gates):
-- [ ] W55.11 (luna) test first: Journal table tap opens the day page (`test/journal_feed_test.dart`)
-- [ ] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)`
-- [ ] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`)
-- [ ] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll
+- [x] W55.11 (luna) test first: Journal table tap opens the day page (`test/journal_feed_test.dart`) (gpt-6-luna, 0 min, attempt 1)
+- [x] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)` (gpt-6-luna, 0 min, attempt 1)
+- [x] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`) (gpt-6-luna, 0 min, attempt 1)
+- [x] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.15 (luna) test first: table model additions: `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16)
 - [ ] W55.16 (terra) implement the model additions in core + the app cases
 

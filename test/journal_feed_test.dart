@@ -464,6 +464,48 @@ void main() {
     expect(opened, [path]);
   });
 
+  testWidgets('journal table tap opens the day page', (tester) async {
+    final base = await Directory.systemTemp.createTemp('tylog_journal_card_');
+    addTearDown(() => deleteTempDir(base));
+    final vault = Vault(Directory('${base.path}/vault'));
+    final day = DateTime(2026, 8, 4);
+    final path = await vault.todayNote(day);
+    await vault.storage.writeText(
+      path,
+      'intro\n\n#table(columns: 2, [*Name*], [*Qty*], [apples], [3])\n\nend',
+    );
+    final opened = <String>[];
+    final tapped = <String>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: JournalFeed(
+          vault: vault,
+          index: VaultIndex(
+            notesByPath: {
+              path: NoteRef(
+                id: '2026-08-04',
+                path: path,
+                title: '2026-08-04',
+                kind: 'daily',
+                date: '2026-08-04',
+                outgoingLinks: const [],
+              ),
+            },
+            backlinksByTarget: const {},
+          ),
+          onOpenPath: opened.add,
+          onAtomTap: tapped.add,
+        ),
+      ),
+    );
+    await pumpUntilFound(tester, find.byType(Table));
+
+    await tester.tap(find.byType(Table));
+    expect(opened, [path]);
+    expect(tapped, isEmpty);
+  });
+
   testWidgets('journal feed shows only the newest day at first', (
     tester,
   ) async {
