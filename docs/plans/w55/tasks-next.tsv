@@ -1,0 +1,25 @@
+W55.M2a	terra	lib/widgets/primary_nav.dart,lib/app_mobile.dart	docs/plans/w55/briefs/W55.M2a.md	bash tool/w55_gate.sh app test/mobile_navigation_creation_test.dart test/widget_test.dart	pass
+W55.M1	luna	test/mobile_navigation_creation_test.dart	docs/plans/w55/briefs/W55.M1.md	bash tool/w55_gate.sh tf test/mobile_navigation_creation_test.dart	pass
+W55.M2b	terra	lib/knowledge_screen.dart,lib/app_mobile/knowledge_flow.dart	docs/plans/w55/briefs/W55.M2b.md	bash tool/w55_gate.sh app test/mobile_navigation_creation_test.dart test/widget_test.dart	pass
+W55.33	luna	test/ds_components_test.dart,lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,lib/widgets/ds/ds.dart	docs/plans/w55/briefs/W55.33.md	bash tool/w55_gate.sh tf test/ds_components_test.dart	pass
+W55.34	terra	lib/widgets/ds/field_type_icons.dart,lib/widgets/ds/property_pill.dart,docs/design-system.md	docs/plans/w55/briefs/W55.34.md	bash tool/w55_gate.sh app test/ds_components_test.dart test/design_tokens_test.dart test/contrast_test.dart	pass
+W55.33b	luna	test/ds_components_test.dart,lib/widgets/ds/property_field.dart,lib/widgets/ds/ds.dart	docs/plans/w55/briefs/W55.33b.md	bash tool/w55_gate.sh tf test/ds_components_test.dart	pass
+W55.34b	terra	lib/widgets/ds/property_field.dart,docs/design-system.md	docs/plans/w55/briefs/W55.34b.md	bash tool/w55_gate.sh app test/ds_components_test.dart test/design_tokens_test.dart test/contrast_test.dart	pass
+W55.35	luna	test/database_peek_test.dart,lib/widgets/ds/record_properties.dart,lib/widgets/ds/ds.dart,lib/table/record_peek.dart	docs/plans/w55/briefs/W55.35.md	bash tool/w55_gate.sh tf test/database_peek_test.dart	pass
+W55.36	terra	lib/widgets/ds/record_properties.dart,lib/table/record_peek.dart,docs/design-system.md	docs/plans/w55/briefs/W55.36.md	bash tool/w55_gate.sh app test/database_peek_test.dart test/design_tokens_test.dart	pass
+W55.37	luna	test/ds_components_test.dart,lib/widgets/ds/record_card.dart,lib/widgets/ds/ds.dart	docs/plans/w55/briefs/W55.37.md	bash tool/w55_gate.sh tf test/ds_components_test.dart	pass
+W55.38	terra	lib/widgets/ds/record_card.dart,docs/design-system.md	docs/plans/w55/briefs/W55.38.md	bash tool/w55_gate.sh app test/ds_components_test.dart test/design_tokens_test.dart test/contrast_test.dart	pass
+W55.37b	luna	test/database_screen_test.dart,lib/table/database_screen.dart	docs/plans/w55/briefs/W55.37b.md	bash tool/w55_gate.sh tf test/database_screen_test.dart	pass
+W55.38b	terra	lib/table/database_screen.dart	docs/plans/w55/briefs/W55.38b.md	bash tool/w55_gate.sh app test/database_screen_test.dart test/design_tokens_test.dart	pass
+W55.39	luna	test/w49/table_grid_test.dart,lib/table/table_grid.dart	docs/plans/w55/briefs/W55.39.md	bash tool/w55_gate.sh tf test/w49/table_grid_test.dart	pass
+W55.40	terra	lib/table/table_grid.dart	docs/plans/w55/briefs/W55.40.md	bash tool/w55_gate.sh app test/w49/table_grid_test.dart	pass
+W55.41	luna	test/table/filter_ops_test.dart,lib/table/filter_ops.dart	docs/plans/w55/briefs/W55.41.md	bash tool/w55_gate.sh tf test/table/filter_ops_test.dart	pass
+W55.42	terra	lib/table/filter_ops.dart	docs/plans/w55/briefs/W55.42.md	bash tool/w55_gate.sh app test/table/filter_ops_test.dart	pass
+W55.41b	luna	test/database_views_test.dart,lib/table/display_sheet.dart,lib/table/database_screen.dart	docs/plans/w55/briefs/W55.41b.md	bash tool/w55_gate.sh tf test/database_views_test.dart	pass
+W55.42b	terra	lib/table/display_sheet.dart,lib/table/database_screen.dart	docs/plans/w55/briefs/W55.42b.md	bash tool/w55_gate.sh app test/database_views_test.dart test/database_screen_test.dart test/design_tokens_test.dart	pass
+W55.43	luna	test/w50/entity_table_entry_test.dart,test/mobile_navigation_creation_test.dart,lib/app_mobile.dart	docs/plans/w55/briefs/W55.43.md	bash tool/w55_gate.sh tf test/w50/entity_table_entry_test.dart test/mobile_navigation_creation_test.dart	pass
+W55.44	terra	lib/widgets/work_surface.dart,lib/widgets/entity_relationships.dart,lib/app_mobile.dart,lib/table/table_entry.dart	docs/plans/w55/briefs/W55.44.md	bash tool/w55_gate.sh app test/w50/entity_table_entry_test.dart test/mobile_navigation_creation_test.dart test/widget_test.dart	pass
+W55.45	luna	packages/tylog_core/test/ontology_edit_test.dart,packages/tylog_core/lib/src/ontology_edit.dart,packages/tylog_core/lib/tylog_core.dart	docs/plans/w55/briefs/W55.45.md	bash tool/w55_gate.sh tf-core test/ontology_edit_test.dart	pass
+W55.46	terra	packages/tylog_core/lib/src/ontology_edit.dart	docs/plans/w55/briefs/W55.46.md	bash tool/w55_gate.sh core test/ontology_edit_test.dart	pass
+W55.45b	luna	test/database_add_field_test.dart,lib/table/add_field_dialog.dart,lib/table/database_screen.dart	docs/plans/w55/briefs/W55.45b.md	bash tool/w55_gate.sh tf test/database_add_field_test.dart	pass
+W55.46b	terra	lib/table/add_field_dialog.dart,lib/table/database_screen.dart,lib/app_mobile.dart	docs/plans/w55/briefs/W55.46b.md	bash tool/w55_gate.sh app test/database_add_field_test.dart test/database_screen_test.dart test/design_tokens_test.dart test/mobile_navigation_creation_test.dart	pass
