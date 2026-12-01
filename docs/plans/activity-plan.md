@@ -1821,7 +1821,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.36 (terra) implement: `RecordProperties` and the peek sheet (gpt-6.1-terra, 2 attempts, 5 tests failing. A Sonnet implementer finished it: 2 real bugs (the sheet compared its draft with the controller's current row, so a change made behind the open sheet could be overwritten on close; a second snack queued behind the first, so "Could not save." never showed) and 4 test defects (Previous expected disabled on row 1; a tooltip finder used as a button; an edit after the sheet had closed; snack timing). 12:35: gate 270 pass. Risk noted: the failed-save path is covered only by the test's own source stub)
 - [x] W55.37 (luna) test first: `RecordCard` (flat card of style B; frames `db_people_cards_light.json`, `db_locked_rows_light.json`, `db_bulk_bar_light.json`; after W55.34b) (gpt-6-luna, 2 min, attempt 1)
 - [x] W55.38 (terra) implement: `RecordCard` (Sonnet implementer, 1 min, attempt 1, no test changes; 12:39: gate pass)
-- [ ] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out)
+- [x] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W55.38b (terra) implement: `DatabaseScreen`
 - [ ] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`)
 - [ ] W55.40 (terra) implement: grid upgrade
