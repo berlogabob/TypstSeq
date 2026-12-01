@@ -19,3 +19,9 @@ W55.27a	gpt-6-luna	11:17	2	test/w50/entity_table_source_test.dart,lib/table/enti
 W55.28a	gpt-6.1-terra	11:19	1	lib/table/entity_table_source.dart	0	pass	1
 W55.27b	gpt-6-luna	11:20	1	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	fail	1
 W55.27b	gpt-6-luna	11:22	1	test/w50/entity_table_source_test.dart,lib/table/entity_table_source.dart	0	pass	2
+W55.28b	gpt-6.1-terra	11:23	1	lib/table/entity_table_source.dart,lib/table/table_entry.dart,lib/app_mobile.dart	0	fail	1
+W55.28b	gpt-6.1-terra	11:25	0	lib/table/entity_table_source.dart,lib/table/table_entry.dart,lib/app_mobile.dart	0	fail	2
+W55.26	ornith35b	10:46	2	packages/tylog_core/lib/src/table/database_view.dart	0	fail (row restored by Claude)	1
+W55.26	ornith35b	10:48	11		0	stopped: edit loop (row restored by Claude)	2
+W55.32	gpt-6.1-terra	11:09	2	lib/table/database_controller.dart	0	fail (row restored by Claude)	1
+W55.32	gpt-6.1-terra	11:11	0	lib/table/database_controller.dart	0	fail (row restored by Claude)	2

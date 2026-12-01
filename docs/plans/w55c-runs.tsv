@@ -12,3 +12,6 @@ W55.16c	gpt-6.1-terra	11:05	1	packages/tylog_core/lib/src/table/cell_codec.dart	
 W55.45	gpt-6-luna	11:16	2	packages/tylog_core/test/ontology_edit_test.dart,packages/tylog_core/lib/src/ontology_edit.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W55.46	gpt-6.1-terra	11:21	1	packages/tylog_core/lib/src/ontology_edit.dart	0	fail	1
 W55.46	gpt-6.1-terra	11:22	1	packages/tylog_core/lib/src/ontology_edit.dart	0	fail	2
+W55.22	ornith35b	10:47	11		0	stopped: edit loop (row restored by Claude)	1
+W55.46	gpt-6.1-terra	11:17	1	packages/tylog_core/lib/src/ontology_edit.dart	0	fail, first run (row restored by Claude)	1
+W55.46	gpt-6.1-terra	11:18	1	packages/tylog_core/lib/src/ontology_edit.dart	0	fail, first run (row restored by Claude)	2
