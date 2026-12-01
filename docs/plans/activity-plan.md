@@ -1727,7 +1727,7 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [x] W55.23 (luna) test first: typed filters, nested and/or, multi-key sort, group-by (`packages/tylog_core/test/table/table_query_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`) (gpt-6-luna, 2 min, attempt 1)
-- [ ] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2
+- [x] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2 (11:00: the implementation already came with W55.25; Ornith attempt 1 changed whitespace only and failed on one assertion that could never pass (`FilterCondition` has no `==`), attempt 2 looped on failed edits for 11 min and was stopped; Claude changed that assertion to compare JSON; core gate 64 pass)
 
 Lane A again, after lane C is merged (app):
 - [ ] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude)

@@ -124,8 +124,9 @@ void main() {
       expect(view.sort.single.ascending, isFalse);
       expect(view.filter, isA<FilterGroup>());
       final group = view.filter! as FilterGroup;
-      expect(group.items, [
-        const FilterCondition('S', FilterOp.anyOf, ['x', 'y']),
+      // Filters have no value equality: compare their JSON form.
+      expect(group.items.map((item) => item.toJson()).toList(), [
+        const FilterCondition('S', FilterOp.anyOf, ['x', 'y']).toJson(),
       ]);
       expect(
         TableSettings.fromJson({'version': 1, 'views': []}).toJson()['version'],
