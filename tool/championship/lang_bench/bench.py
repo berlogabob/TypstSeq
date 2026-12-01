@@ -12,7 +12,7 @@ worker's own calls: phrase_notes.to_portuguese / correct and transcribe_worker.t
 - from_pt sim to the reference translation (characters for ru, words for en).
 A window whose reply is not usable JSON is counted (bad) and its lines are asked again one by one.
 """
-import difflib, json, re, subprocess, sys, time, unicodedata
+import difflib, json, os, re, subprocess, sys, time, unicodedata, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +51,39 @@ def score(item, out):
     return {"sim": sim(out, item["ref"], chars=item["target"] == "ru")}
 
 
+def hy_mt_prompt(text, target):
+    target_name = {"pt": "European Portuguese", "ru": "Russian", "en": "English"}[target]
+    return (f"Translate the following text into {target_name}. Note that you should only output the translated result "
+            f"without any additional explanation:\n\n{text}")
+
+
+def hy_mt_chat(model):
+    provider = json.load(open(os.path.expanduser("~/.pi/agent/models.json"), encoding="utf-8"))["providers"]["studio"]
+    base = provider["baseUrl"].rstrip("/")
+    headers = {"Authorization": "Bearer " + provider["apiKey"], "Content-Type": "application/json"}
+    is_30b = "30b-a3b" in model.lower()
+
+    def call(lines, target):
+        outputs = []
+        for line in lines:
+            body = {"model": model, "messages": [{"role": "user", "content": hy_mt_prompt(line, target)}],
+                    "max_tokens": 512, "temperature": 0.7,
+                    "top_p": 1.0 if is_30b else 0.6,
+                    "repetition_penalty": 1.0 if is_30b else 1.05}
+            if not is_30b:
+                body["top_k"] = 20
+            request = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode("utf-8"),
+                                             headers=headers)
+            response = json.load(urllib.request.urlopen(request, timeout=900))
+            output = response["choices"][0]["message"]["content"].strip()
+            if not output:
+                raise ValueError("empty Hy-MT reply")
+            outputs.append(output)
+        return outputs
+
+    return call
+
+
 def run_window(call, items):
     """[(item, output or None, seconds per line, error)]; a failed window is retried line by line."""
     started = time.monotonic()
@@ -75,15 +108,29 @@ def run_model(model, data):
     if load.returncode != 0:
         return [{**meta, "load_error": (load.stderr or load.stdout).strip()[:300]}]
     settings = {"tasks": {"translate": {"model": model}}}
-    _, chat = worker.llm_chat(settings)
+    is_hy_mt = "hy-mt" in model.lower()
+    if is_hy_mt:
+        hy_call = hy_mt_chat(model)
+    else:
+        _, chat = worker.llm_chat(settings)
     groups = {}
     for item in data:
         groups.setdefault((item["task"], item.get("src_lang") or item.get("target")), []).append(item)
     rows = []
     for (task, lang), items in groups.items():
-        call = {"to_pt": lambda lines: phrase_notes.to_portuguese(lines, lang, chat),
-                "fix": lambda lines: phrase_notes.correct(lines, chat)[0],
-                "from_pt": lambda lines: worker.translate(lines, "pt", lang, settings=settings)}[task]
+        if is_hy_mt and task == "fix":
+            for item in items:
+                rows.append({"model": model, "id": item["id"], "task": task, "lang": lang,
+                             "out": None, "sec": 0.0, "error": "n/a"})
+            print(model, task, lang, len(items), "/", len(items), flush=True)
+            continue
+        if is_hy_mt:
+            target = "pt" if task == "to_pt" else lang
+            call = lambda lines, target=target: hy_call(lines, target)
+        else:
+            call = {"to_pt": lambda lines: phrase_notes.to_portuguese(lines, lang, chat),
+                    "fix": lambda lines: phrase_notes.correct(lines, chat)[0],
+                    "from_pt": lambda lines: worker.translate(lines, "pt", lang, settings=settings)}[task]
         for first in range(0, len(items), WINDOW):
             done, bad = run_window(call, items[first:first + WINDOW])
             meta["bad_windows"] += bad
@@ -117,11 +164,17 @@ def report():
         print(f"| {model} | {pick('to_pt', 'sim')} | {pick('to_pt', 'must')} "
               f"| {sum(row.get('br') or 0 for row in items)} | {pick('fix', 'fixed')} | {pick('fix', 'kept')} "
               f"| {pick('from_pt', 'sim', 'ru')} | {pick('from_pt', 'sim', 'en')} "
-              f"| {sum(row['error'] is not None for row in items)} | {meta['bad_windows']} "
+              f"| {sum(row['error'] is not None and row['error'] != 'n/a' for row in items)} | {meta['bad_windows']} "
               f"| {mean(row['sec'] for row in items)} | {meta['load_s']} |")
 
 
 def selfcheck():
+    assert hy_mt_prompt("Hello.", "pt") == ("Translate the following text into European Portuguese. Note that you should only output the translated result "
+                                               "without any additional explanation:\n\nHello.")
+    assert hy_mt_prompt("Olá.", "ru") == ("Translate the following text into Russian. Note that you should only output the translated result "
+                                             "without any additional explanation:\n\nOlá.")
+    assert hy_mt_prompt("Olá.", "en") == ("Translate the following text into English. Note that you should only output the translated result "
+                                             "without any additional explanation:\n\nOlá.")
     item = {"task": "to_pt", "ref": "Estou a trabalhar num projeto novo.", "must": ["a trabalhar"]}
     assert score(item, item["ref"]) == {"sim": 1.0, "br": 0, "must": 1.0}
     assert score(item, "Estou trabalhando em um projeto novo.")["br"] == 1

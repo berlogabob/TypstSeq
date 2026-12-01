@@ -1611,6 +1611,6 @@ User on the A24, 0.28.1: "audio in brazilian!!! igualmetchi, studanchi" (palatal
 
 ## Wave 54: Hy-MT3 translation models vs the PT champion (U1)
 User 2026-12-01: "wait for new model [for audio]. lets test translation comparison with unsloth new hy 3 models on windows. check all 3 models". Hy-MT3 (Tencent, 2026-11-17): 1.8B, 7B, 30B-A3B, 102 languages, `pt` only (no pt-PT/pt-BR split). Weights from the official tencent/*-GGUF repos (the `unslothai` org hosting copies is not Unsloth's `unsloth` org). Bench: tool/championship/lang_bench (134 items; Hy-MT runs to_pt + from_pt, `fix` = n/a), champion unsloth/Muse-Glimmer-30B-GGUF.
-- [ ] W54.1 (luna) bench.py plain-MT mode: model-card prompt + sampling, one line per request
+- [x] W54.1 (luna) bench.py plain-MT mode: model-card prompt + sampling, one line per request (gpt-6-luna, 0 min, attempt 1)
 - [ ] W54.2 (claude) smoke: run.sh --limit 2 tencent/Hy-MT3-1.8B-GGUF (load + quant pick on Studio)
 - [ ] W54.3 (claude) full run: tencent/Hy-MT3-1.8B-GGUF, -7B-GGUF, -30B-A3B-GGUF; report vs champion
