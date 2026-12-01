@@ -73,6 +73,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/tylog-release.jks
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=tylog-release.jks\n' \
             "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+      - run: ./tool/prefetch_pdfium.sh android arm64
       - run: flutter build apk --release --target-platform android-arm64
       - run: cp build/app/outputs/flutter-apk/app-release.apk tylog-android.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -167,6 +168,8 @@ jobs:
       - name: Refuse to ship a downloaded native library
         shell: bash
         run: ./tool/assert_source_built.sh windows
+      - run: ./tool/prefetch_pdfium.sh win x64
+        shell: bash
       - run: flutter build windows --release
       # One file: the Rust launcher (tool/windows_launcher) with the app
       # bundle appended; it unpacks once per version and self-updates.
