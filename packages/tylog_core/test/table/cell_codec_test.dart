@@ -74,6 +74,16 @@ void main() {
     expect(storedValue('x, y', text, previous: 'p'), 'x, y');
   });
 
+  test('preserves previous item types when editing a list', () {
+    expect(storedValue('1, 2, 4', text, previous: [1, 2, 3]), [1, 2, 4]);
+    expect(storedValue('true, true', text, previous: [true, false]), [
+      true,
+      true,
+    ]);
+    expect(storedValue('a, b', text, previous: ['a', 'b']), ['a', 'b']);
+    expect(storedValue('1, x', text, previous: [1, 2]), [1, 'x']);
+  });
+
   test('entities are wrapped and preserve scalar or list shape', () {
     expect(storedValue('Ana', ent), '[[Ana]]');
     expect(storedValue('Ana', ent, previous: '[[Old]]'), '[[Ana]]');

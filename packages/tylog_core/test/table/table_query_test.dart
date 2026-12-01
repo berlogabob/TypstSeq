@@ -131,76 +131,292 @@ void main() {
 
   group('queryRows', () {
     test('supports empty, text, exact, and multi-select filters', () {
-      expect(queryRows(queryData, filter: const FilterCondition('Qty', FilterOp.isEmpty)), [2]);
-      expect(queryRows(queryData, filter: const FilterCondition('Tags', FilterOp.isNotEmpty)), [0, 1, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Name', FilterOp.contains, 'an')), [0]);
-      expect(queryRows(queryData, filter: const FilterCondition('Name', FilterOp.contains, 'AN')), [0]);
-      expect(queryRows(queryData, filter: const FilterCondition('Status', FilterOp.equals, 'open')), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Tags', FilterOp.equals, 'b')), [0, 1]);
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Qty', FilterOp.isEmpty),
+        ),
+        [2],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Tags', FilterOp.isNotEmpty),
+        ),
+        [0, 1, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Name', FilterOp.contains, 'an'),
+        ),
+        [0],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Name', FilterOp.contains, 'AN'),
+        ),
+        [0],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Status', FilterOp.equals, 'open'),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Tags', FilterOp.equals, 'b'),
+        ),
+        [0, 1],
+      );
     });
 
     test('supports anyOf, including empty anyOf', () {
-      expect(queryRows(queryData, filter: const FilterCondition('Status', FilterOp.anyOf, ['done', 'open'])), [0, 1, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Tags', FilterOp.anyOf, ['a', 'c'])), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Status', FilterOp.anyOf, [])), [0, 1, 2, 3]);
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Status', FilterOp.anyOf, [
+            'done',
+            'open',
+          ]),
+        ),
+        [0, 1, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Tags', FilterOp.anyOf, ['a', 'c']),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Status', FilterOp.anyOf, []),
+        ),
+        [0, 1, 2, 3],
+      );
     });
 
     test('compares numbers', () {
-      expect(queryRows(queryData, filter: const FilterCondition('Qty', FilterOp.gt, '5')), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Qty', FilterOp.gte, '10')), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Qty', FilterOp.lt, '10')), [1]);
-      expect(queryRows(queryData, filter: const FilterCondition('Qty', FilterOp.lte, '10')), [0, 1]);
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Qty', FilterOp.gt, '5'),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Qty', FilterOp.gte, '10'),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Qty', FilterOp.lt, '10'),
+        ),
+        [1],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Qty', FilterOp.lte, '10'),
+        ),
+        [0, 1],
+      );
     });
 
     test('compares dates and uses today for withinDays', () {
-      expect(queryRows(queryData, filter: const FilterCondition('Due', FilterOp.before, '2026-12-02')), [0, 2, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Due', FilterOp.after, '2026-12-01')), [1]);
-      expect(queryRows(queryData, filter: const FilterCondition('Due', FilterOp.on, '2026-12-01')), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Due', FilterOp.withinDays, 7), today: today), [0, 1, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Due', FilterOp.withinDays, -30), today: today), [0, 2, 3]);
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Due', FilterOp.before, '2026-12-02'),
+        ),
+        [0, 2, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Due', FilterOp.after, '2026-12-01'),
+        ),
+        [1],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Due', FilterOp.on, '2026-12-01'),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Due', FilterOp.withinDays, 7),
+          today: today,
+        ),
+        [0, 1, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Due', FilterOp.withinDays, -30),
+          today: today,
+        ),
+        [0, 2, 3],
+      );
     });
 
     test('matches checkbox truth values', () {
-      expect(queryRows(queryData, filter: const FilterCondition('Done', FilterOp.isTrue)), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Done', FilterOp.isFalse)), [1, 2]);
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Done', FilterOp.isTrue),
+        ),
+        [0, 3],
+      );
+      expect(
+        queryRows(
+          queryData,
+          filter: const FilterCondition('Done', FilterOp.isFalse),
+        ),
+        [1, 2],
+      );
     });
 
-    test('combines groups, nested groups, empty groups, and unknown fields', () {
-      const a = FilterCondition('Status', FilterOp.equals, 'open');
-      const b = FilterCondition('Qty', FilterOp.gt, '20');
-      expect(queryRows(queryData, filter: const FilterGroup([a, b])), [3]);
-      expect(queryRows(queryData, filter: const FilterGroup([a, b], any: true)), [0, 3]);
-      expect(queryRows(queryData, filter: const FilterGroup([a, FilterGroup([b], any: true)])), [3]);
-      expect(queryRows(queryData, filter: const FilterGroup([])), [0, 1, 2, 3]);
-      expect(queryRows(queryData, filter: const FilterCondition('Missing', FilterOp.equals, 'x')), [0, 1, 2, 3]);
-    });
+    test(
+      'combines groups, nested groups, empty groups, and unknown fields',
+      () {
+        const a = FilterCondition('Status', FilterOp.equals, 'open');
+        const b = FilterCondition('Qty', FilterOp.gt, '20');
+        expect(queryRows(queryData, filter: const FilterGroup([a, b])), [3]);
+        expect(
+          queryRows(queryData, filter: const FilterGroup([a, b], any: true)),
+          [0, 3],
+        );
+        expect(
+          queryRows(
+            queryData,
+            filter: const FilterGroup([
+              a,
+              FilterGroup([b], any: true),
+            ]),
+          ),
+          [3],
+        );
+        expect(queryRows(queryData, filter: const FilterGroup([])), [
+          0,
+          1,
+          2,
+          3,
+        ]);
+        expect(
+          queryRows(
+            queryData,
+            filter: const FilterCondition('Missing', FilterOp.equals, 'x'),
+          ),
+          [0, 1, 2, 3],
+        );
+      },
+    );
 
-    test('sorts by multiple typed keys, leaves empty values last, and is stable', () {
-      expect(queryRows(queryData, sort: const [SortKey('Status'), SortKey('Qty', ascending: false)]), [1, 3, 0, 2]);
-      expect(queryRows(queryData, sort: const [SortKey('Qty', ascending: false)]), [3, 0, 1, 2]);
-      expect(queryRows(queryData, sort: const [SortKey('Due')]), [2, 0, 3, 1]);
-    });
+    test(
+      'sorts by multiple typed keys, leaves empty values last, and is stable',
+      () {
+        expect(
+          queryRows(
+            queryData,
+            sort: const [SortKey('Status'), SortKey('Qty', ascending: false)],
+          ),
+          [1, 3, 0, 2],
+        );
+        expect(
+          queryRows(queryData, sort: const [SortKey('Qty', ascending: false)]),
+          [3, 0, 1, 2],
+        );
+        expect(queryRows(queryData, sort: const [SortKey('Due')]), [
+          2,
+          0,
+          3,
+          1,
+        ]);
+      },
+    );
 
     test('combines search and filter before sorting', () {
       expect(
-        queryRows(queryData, search: 'bob', filter: const FilterCondition('Qty', FilterOp.gt, '1'), sort: const [SortKey('Qty', ascending: false)]),
+        queryRows(
+          queryData,
+          search: 'bob',
+          filter: const FilterCondition('Qty', FilterOp.gt, '1'),
+          sort: const [SortKey('Qty', ascending: false)],
+        ),
         [1],
       );
     });
   });
 
   group('groupRows', () {
+    test('splits multiple entity values into separate groups', () {
+      final entityData = TableData(
+        title: 'Entity grouping',
+        columns: const [TableColumn('Part', ColumnType.entity, multiple: true)],
+        rows: const [
+          ['Lab, Uni'],
+          ['Lab'],
+          [''],
+        ],
+      );
+
+      final groups = groupRows(entityData, [0, 1, 2], 'Part');
+      expect(groups.map((group) => group.name), ['Lab', 'Uni', '']);
+      expect(groups.map((group) => group.rows), [
+        [0, 1],
+        [0],
+        [2],
+      ]);
+
+      final singleEntityData = TableData(
+        title: 'Single entity grouping',
+        columns: const [TableColumn('Part', ColumnType.entity)],
+        rows: const [
+          ['Lab, Uni'],
+        ],
+      );
+      final singleGroup = groupRows(singleEntityData, [0], 'Part');
+      expect(singleGroup.map((group) => group.name), ['Lab, Uni']);
+      expect(singleGroup.single.rows, [0]);
+    });
+
     test('groups multi-select and select values in sorted order', () {
       final tags = groupRows(queryData, [0, 1, 2, 3], 'Tags');
       expect(tags.map((g) => g.name), ['a', 'b', 'c', '']);
-      expect(tags.map((g) => g.rows), [[0], [0, 1], [3], [2]]);
+      expect(tags.map((g) => g.rows), [
+        [0],
+        [0, 1],
+        [3],
+        [2],
+      ]);
       final statuses = groupRows(queryData, [0, 1, 2, 3], 'Status');
       expect(statuses.map((g) => g.name), ['done', 'open', '']);
-      expect(statuses.map((g) => g.rows), [[1], [0, 3], [2]]);
+      expect(statuses.map((g) => g.rows), [
+        [1],
+        [0, 3],
+        [2],
+      ]);
     });
 
     test('respects row subsets and puts unknown fields in one empty group', () {
-      expect(groupRows(queryData, [3, 2], 'Status').map((g) => g.rows), [[3], [2]]);
+      expect(groupRows(queryData, [3, 2], 'Status').map((g) => g.rows), [
+        [3],
+        [2],
+      ]);
       final unknown = groupRows(queryData, [3, 1], 'Missing');
       expect(unknown.map((g) => g.name), ['']);
       expect(unknown.single.rows, [3, 1]);
@@ -216,11 +432,20 @@ void main() {
       ], any: true);
       const sort = SortKey('Qty', ascending: false);
 
-      expect(RowFilter.fromJson(condition.toJson())!.toJson(), condition.toJson());
+      expect(
+        RowFilter.fromJson(condition.toJson())!.toJson(),
+        condition.toJson(),
+      );
       expect(RowFilter.fromJson(group.toJson())!.toJson(), group.toJson());
       expect(SortKey.fromJson(sort.toJson())!.toJson(), sort.toJson());
-      expect(jsonEncode(condition.toJson()), '{"field":"Qty","op":"gt","value":"5"}');
-      expect(jsonEncode(group.toJson()), '{"any":true,"items":[{"field":"Qty","op":"gt","value":"5"},{"any":false,"items":[{"field":"Status","op":"equals","value":"open"}]}]}');
+      expect(
+        jsonEncode(condition.toJson()),
+        '{"field":"Qty","op":"gt","value":"5"}',
+      );
+      expect(
+        jsonEncode(group.toJson()),
+        '{"any":true,"items":[{"field":"Qty","op":"gt","value":"5"},{"any":false,"items":[{"field":"Status","op":"equals","value":"open"}]}]}',
+      );
       expect(RowFilter.fromJson({'op': 'nope', 'field': 'x'}), isNull);
       expect(RowFilter.fromJson('junk'), isNull);
     });

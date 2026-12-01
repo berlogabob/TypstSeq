@@ -124,38 +124,41 @@ void main() {
     });
   });
 
-  test('is idempotent and reports conflicts without changing the file', () async {
-    await addOntologyField(storage, kind: 'person', key: 'phone');
-    final original = await storage.readText(userPath);
-    expect(
-      await addOntologyField(storage, kind: 'person', key: 'phone'),
-      AddFieldStatus.exists,
-    );
-    expect(await storage.readText(userPath), original);
-    expect(
-      await addOntologyField(
-        storage,
-        kind: 'person',
-        key: 'phone',
-        type: 'number',
-      ),
-      AddFieldStatus.conflict,
-    );
-    expect(await storage.readText(userPath), original);
-    expect(
-      await addOntologyField(storage, kind: 'person', key: 'part_of'),
-      AddFieldStatus.conflict,
-    );
-    expect(
-      await addOntologyField(
-        storage,
-        kind: 'person',
-        key: 'part_of',
-        type: 'entity',
-      ),
-      AddFieldStatus.exists,
-    );
-  });
+  test(
+    'is idempotent and reports conflicts without changing the file',
+    () async {
+      await addOntologyField(storage, kind: 'person', key: 'phone');
+      final original = await storage.readText(userPath);
+      expect(
+        await addOntologyField(storage, kind: 'person', key: 'phone'),
+        AddFieldStatus.exists,
+      );
+      expect(await storage.readText(userPath), original);
+      expect(
+        await addOntologyField(
+          storage,
+          kind: 'person',
+          key: 'phone',
+          type: 'number',
+        ),
+        AddFieldStatus.conflict,
+      );
+      expect(await storage.readText(userPath), original);
+      expect(
+        await addOntologyField(storage, kind: 'person', key: 'part_of'),
+        AddFieldStatus.conflict,
+      );
+      expect(
+        await addOntologyField(
+          storage,
+          kind: 'person',
+          key: 'part_of',
+          type: 'entity',
+        ),
+        AddFieldStatus.exists,
+      );
+    },
+  );
 
   test('validates field keys', () async {
     for (final key in ['Phone', 'my field', '1x', '', 'a-b']) {
@@ -171,55 +174,195 @@ void main() {
     );
   });
 
-  test('creates unknown kinds and merges existing user ontology data', () async {
-    await storage.writeText(
-      userPath,
-      jsonEncode({
-        'schema': 1,
-        'id': 'user',
-        'extra': {'kept': true},
-        'classes': {
-          'club': {'label': 'Club', 'fields': ['old']},
-          'other': {'is_a': 'place', 'fields': ['address']},
-        },
-        'slots': {
-          'old': {'type': 'date'},
-          'other_field': {'options': ['a']},
-        },
-      }),
-    );
-    await addOntologyField(storage, kind: 'club', key: 'x');
-    final user = await readUser();
-    expect(user['classes']['club'], {
-      'label': 'Club',
-      'is_a': 'thing',
-      'fields': ['old', 'x'],
-    });
-    expect(user['classes']['other'], {
-      'is_a': 'place',
-      'fields': ['address'],
-    });
-    expect(user['slots']['old'], {'type': 'date'});
-    expect(user['slots']['other_field'], {'options': ['a']});
-    expect(user['extra'], {'kept': true});
+  test('rejects secret-looking field keys without writing a file', () async {
+    for (final key in [
+      'password',
+      'api_key',
+      'token',
+      'login_name',
+      'pswrd1',
+    ]) {
+      expect(
+        await addOntologyField(storage, kind: 'person', key: key),
+        AddFieldStatus.invalidKey,
+        reason: key,
+      );
+    }
+    expect(await storage.exists(userPath), isFalse);
   });
 
-  test('does not overwrite malformed or unsupported user ontology files', () async {
-    await storage.writeText(userPath, 'not json');
-    expect(
-      await addOntologyField(storage, kind: 'person', key: 'phone'),
-      AddFieldStatus.failed,
-    );
-    expect(await storage.readText(userPath), 'not json');
+  test(
+    'writes a kind-specific override when a slot is scoped to another kind',
+    () async {
+      await storage.writeText(
+        '$ontologyDir/pack.json',
+        jsonEncode({
+          'schema': 1,
+          'id': 'pack',
+          'classes': {
+            'project': {
+              'fields': ['status'],
+            },
+          },
+          'slots': {
+            'status': {
+              'label': 'Status',
+              'options': ['a', 'b'],
+              'max': 1,
+              'domain': ['project'],
+            },
+          },
+        }),
+      );
 
-    const schemaTwo = '{"schema":2}';
-    await storage.writeText(userPath, schemaTwo);
-    expect(
-      await addOntologyField(storage, kind: 'person', key: 'phone'),
-      AddFieldStatus.failed,
-    );
-    expect(await storage.readText(userPath), schemaTwo);
-  });
+      expect(
+        await addOntologyField(
+          storage,
+          kind: 'person',
+          key: 'status',
+          label: 'Mood',
+          options: ['x', 'y'],
+        ),
+        AddFieldStatus.added,
+      );
+      final user = await readUser();
+      expect(user['slots'].containsKey('status'), isFalse);
+      expect(user['slots']['person.status'], {
+        'label': 'Mood',
+        'options': ['x', 'y'],
+        'max': 1,
+      });
+      final ontology = (await loadOntology(storage)).ontology;
+      expect(ontology.slotFor('project', 'status'), {
+        'label': 'Status',
+        'options': ['a', 'b'],
+        'max': 1,
+        'domain': ['project'],
+      });
+      expect(ontology.slotFor('person', 'status'), {
+        'label': 'Mood',
+        'options': ['x', 'y'],
+        'max': 1,
+      });
+      expect(ontology.fieldsFor('person'), contains('status'));
+    },
+  );
+
+  test(
+    'leaves unscoped pack slots global unless adding a kind label override',
+    () async {
+      await storage.writeText(
+        '$ontologyDir/pack.json',
+        jsonEncode({
+          'schema': 1,
+          'id': 'pack',
+          'classes': {
+            'project': {
+              'fields': ['status'],
+            },
+          },
+          'slots': {
+            'status': {
+              'options': ['a', 'b'],
+              'max': 1,
+            },
+          },
+        }),
+      );
+
+      expect(
+        await addOntologyField(storage, kind: 'person', key: 'status'),
+        AddFieldStatus.added,
+      );
+      var user = await readUser();
+      expect(user['classes']['person']['fields'], contains('status'));
+      expect(user['slots'], isEmpty);
+
+      await storage.delete(userPath);
+      expect(
+        await addOntologyField(
+          storage,
+          kind: 'person',
+          key: 'status',
+          label: 'Mood',
+        ),
+        AddFieldStatus.added,
+      );
+      user = await readUser();
+      expect(user['slots'].containsKey('status'), isFalse);
+      expect(user['slots']['person.status'], {
+        'label': 'Mood',
+        'options': ['a', 'b'],
+        'max': 1,
+      });
+    },
+  );
+
+  test(
+    'creates unknown kinds and merges existing user ontology data',
+    () async {
+      await storage.writeText(
+        userPath,
+        jsonEncode({
+          'schema': 1,
+          'id': 'user',
+          'extra': {'kept': true},
+          'classes': {
+            'club': {
+              'label': 'Club',
+              'fields': ['old'],
+            },
+            'other': {
+              'is_a': 'place',
+              'fields': ['address'],
+            },
+          },
+          'slots': {
+            'old': {'type': 'date'},
+            'other_field': {
+              'options': ['a'],
+            },
+          },
+        }),
+      );
+      await addOntologyField(storage, kind: 'club', key: 'x');
+      final user = await readUser();
+      expect(user['classes']['club'], {
+        'label': 'Club',
+        'is_a': 'thing',
+        'fields': ['old', 'x'],
+      });
+      expect(user['classes']['other'], {
+        'is_a': 'place',
+        'fields': ['address'],
+      });
+      expect(user['slots']['old'], {'type': 'date'});
+      expect(user['slots']['other_field'], {
+        'options': ['a'],
+      });
+      expect(user['extra'], {'kept': true});
+    },
+  );
+
+  test(
+    'does not overwrite malformed or unsupported user ontology files',
+    () async {
+      await storage.writeText(userPath, 'not json');
+      expect(
+        await addOntologyField(storage, kind: 'person', key: 'phone'),
+        AddFieldStatus.failed,
+      );
+      expect(await storage.readText(userPath), 'not json');
+
+      const schemaTwo = '{"schema":2}';
+      await storage.writeText(userPath, schemaTwo);
+      expect(
+        await addOntologyField(storage, kind: 'person', key: 'phone'),
+        AddFieldStatus.failed,
+      );
+      expect(await storage.readText(userPath), schemaTwo);
+    },
+  );
 
   test('user slot labels override labels from pack documents', () async {
     await storage.writeText(
