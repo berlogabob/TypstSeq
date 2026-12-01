@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
+import 'package:tylog_core/tylog_core.dart' show AddFieldStatus;
 
 import '../widgets/app_icons.dart';
 import '../widgets/constants.dart';
@@ -22,18 +23,29 @@ class DatabaseScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.title,
+    this.kind = '',
     required this.icon,
     this.store,
     this.onOpenPath,
     this.onNew,
+    this.onAddField,
   });
 
   final DatabaseController controller;
   final String title;
+  final String kind;
   final IconData icon;
   final DatabaseViewStore? store;
   final void Function(String path)? onOpenPath;
   final VoidCallback? onNew;
+  final Future<AddFieldStatus> Function({
+    required String key,
+    required String type,
+    String? label,
+    List<String> options,
+    bool multiple,
+    String? range,
+  })? onAddField;
 
   @override
   State<DatabaseScreen> createState() => _DatabaseScreenState();
@@ -223,9 +235,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           key: const Key('database-more'),
           tooltip: 'More',
           icon: const Icon(AppIcons.overflow),
-          onSelected: (v) => v == 'display' ? _display() : _c.reload(),
+          onSelected: (v) => switch (v) {
+            'display' => _display(),
+            'refresh' => _c.reload(),
+            _ => null,
+          },
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'display', child: Text('Display…')),
+            PopupMenuItem(value: 'add-field', child: Text('Add field…')),
             PopupMenuItem(value: 'refresh', child: Text('Refresh')),
           ],
         ),
