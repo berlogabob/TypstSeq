@@ -1714,7 +1714,7 @@ Lane A, main tree (app, Flutter gates):
 - [x] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task. (gpt-6.1-terra, 1 min, attempt 1)
 
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
-- [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
+- [x] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W55.16c (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
 - [x] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.18 (terra) `header_repair.dart:465` fallback parser decodes string arrays (gpt-6.1-terra, 0 min, attempt 1)
