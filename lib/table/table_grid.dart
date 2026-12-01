@@ -3,8 +3,31 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'package:tylog_core/table.dart';
 
 import '../widgets/constants.dart';
+import '../widgets/ds/field_type_icons.dart';
+import '../widgets/ds/property_pill.dart';
 
-class TableGrid extends StatelessWidget {
+const _kMinColumnWidth = 96.0;
+const _kMaxColumnWidth = 280.0;
+const _kSampleRows = 50;
+
+/// Pill text of a select-like cell; a plain select holds one value.
+List<String> _pillLabels(ColumnType type, String value) {
+  if (type == ColumnType.select) {
+    return value.trim().isEmpty ? const [] : [value.trim()];
+  }
+  return value
+      .split(',')
+      .map((part) => part.trim())
+      .where((part) => part.isNotEmpty)
+      .toList();
+}
+
+bool _isPills(ColumnType type) =>
+    type == ColumnType.select ||
+    type == ColumnType.multiSelect ||
+    type == ColumnType.entity;
+
+class TableGrid extends StatefulWidget {
   const TableGrid({
     super.key,
     required this.data,
@@ -12,7 +35,7 @@ class TableGrid extends StatelessWidget {
     this.onCellTap,
     this.onHeaderLongPress,
     this.rowLines = 1,
-  });
+  }) : assert(rowLines >= 1 && rowLines <= 3);
 
   final TableData data;
   final List<int> order;
@@ -21,16 +44,29 @@ class TableGrid extends StatelessWidget {
   final int rowLines;
 
   @override
-  Widget build(BuildContext context) {
-    if (data.columns.isEmpty) return const SizedBox.shrink();
+  State<TableGrid> createState() => _TableGridState();
+}
 
-    final style = DefaultTextStyle.of(context).style;
-    final headerStyle = style.copyWith(fontWeight: FontWeight.bold);
-    double width(String text, TextStyle textStyle) {
+class _TableGridState extends State<TableGrid> {
+  List<double>? _widths;
+  TextScaler? _scaler;
+
+  // Widths come from the header and the first rows only, so a late long cell
+  // never widens a column (shortcut: theme changes do not invalidate them).
+  List<double> _columnWidths(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final cached = _widths;
+    if (cached != null && scaler == _scaler) return cached;
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium ?? const TextStyle();
+    final bold = body.copyWith(fontWeight: FontWeight.bold);
+    final pill = theme.textTheme.labelMedium ?? const TextStyle();
+    final direction = Directionality.of(context);
+    double measure(String text, TextStyle style) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: textStyle),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
         maxLines: 1,
       )..layout();
       final result = painter.width;
@@ -38,60 +74,155 @@ class TableGrid extends StatelessWidget {
       return result;
     }
 
-    final widths = List<double>.generate(data.columns.length, (column) {
-      var maxWidth = width(data.columns[column].name, headerStyle);
-      for (final index in order) {
+    final data = widget.data;
+    final sample = widget.order.take(_kSampleRows);
+    _scaler = scaler;
+    return _widths = List<double>.generate(data.columns.length, (column) {
+      final type = data.columns[column].type;
+      var maxWidth =
+          kIconSmall + kSpace4 + measure(data.columns[column].title, bold);
+      for (final index in sample) {
         final row = data.rows[index];
-        if (column < row.length) {
-          final cellWidth = width(row[column], style);
-          if (cellWidth > maxWidth) maxWidth = cellWidth;
-        }
+        if (column >= row.length) continue;
+        final width = _isPills(type)
+            ? _pillLabels(type, row[column]).fold<double>(
+                0,
+                (sum, label) =>
+                    sum + measure(label, pill) + 2 * kSpace8 + kSpace4,
+              )
+            : measure(row[column], body);
+        if (width > maxWidth) maxWidth = width;
       }
-      return (maxWidth + 24).clamp(96.0, 280.0);
+      return (maxWidth + kSpace24).clamp(_kMinColumnWidth, _kMaxColumnWidth);
     });
+  }
+
+  @override
+  void didUpdateWidget(TableGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.data.columns, widget.data.columns) ||
+        !identical(oldWidget.data.rows, widget.data.rows) ||
+        !identical(oldWidget.order, widget.order)) {
+      _widths = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
+    final order = widget.order;
+    if (data.columns.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final body = theme.textTheme.bodyMedium ?? const TextStyle();
+    final headerStyle = body.copyWith(fontWeight: FontWeight.bold);
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(body.fontSize ?? 0) *
+        (body.height ?? 1);
+    final rowExtent = kMinTapTarget + (widget.rowLines - 1) * lineHeight;
+    final widths = _columnWidths(context);
+
+    Widget content(int column, int? rowIndex) {
+      final col = data.columns[column];
+      if (rowIndex == null) {
+        return Row(
+          children: [
+            Icon(
+              fieldTypeIcon(col.type, locked: col.readOnly),
+              size: kIconSmall,
+            ),
+            const SizedBox(width: kSpace4),
+            Expanded(
+              child: Text(
+                col.title,
+                style: headerStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        );
+      }
+      final row = data.rows[rowIndex];
+      final value = column < row.length ? row[column] : '';
+      final locked = data.isLocked(rowIndex);
+      final muted = locked ? scheme.onSurfaceVariant : null;
+      final Widget main;
+      if (col.type == ColumnType.checkbox) {
+        final on = const {'true', 'yes'}.contains(value.trim().toLowerCase());
+        main = Icon(
+          on ? Icons.check_box : Icons.check_box_outline_blank,
+          size: kIconSmall,
+          color: on ? scheme.primary : muted ?? scheme.onSurfaceVariant,
+        );
+      } else if (_isPills(col.type)) {
+        main = ClipRect(
+          child: Row(
+            children: [
+              for (final label in _pillLabels(col.type, value))
+                Padding(
+                  padding: const EdgeInsets.only(right: kSpace4),
+                  child: PropertyPill(label),
+                ),
+            ],
+          ),
+        );
+      } else {
+        main = Text(
+          value,
+          style: body.copyWith(
+            color:
+                muted ??
+                (col.type == ColumnType.email || col.type == ColumnType.url
+                    ? scheme.primary
+                    : null),
+          ),
+          maxLines: widget.rowLines,
+          overflow: TextOverflow.ellipsis,
+        );
+      }
+      if (!(locked && column == 0)) return main;
+      return Row(
+        children: [
+          Icon(Icons.lock, size: kIconInline, color: muted),
+          const SizedBox(width: kSpace4),
+          Expanded(child: main),
+        ],
+      );
+    }
 
     return TableView.builder(
       // TableView.builder does not yet expose scrollCacheExtent.
       // ignore: deprecated_member_use
-      cacheExtent: 560,
+      cacheExtent: kMinTapTarget * 2,
       pinnedRowCount: 1,
       pinnedColumnCount: 1,
       columnCount: data.columns.length,
       rowCount: order.length + 1,
       columnBuilder: (column) =>
           TableSpan(extent: FixedTableSpanExtent(widths[column])),
-      rowBuilder: (_) => const TableSpan(extent: FixedTableSpanExtent(48)),
+      rowBuilder: (_) => TableSpan(extent: FixedTableSpanExtent(rowExtent)),
       cellBuilder: (context, vicinity) {
         final column = vicinity.column;
         final header = vicinity.row == 0;
         final rowIndex = header ? null : order[vicinity.row - 1];
-        final row = rowIndex == null ? null : data.rows[rowIndex];
-        final value = header
-            ? data.columns[column].name
-            : column < row!.length
-            ? row[column]
-            : '';
         return TableViewCell(
           child: InkWell(
             key: header
                 ? Key('grid-header-${data.columns[column].name}')
                 : Key('grid-cell-$rowIndex-$column'),
-            onTap: header || onCellTap == null
+            onTap: header || widget.onCellTap == null
                 ? null
-                : () => onCellTap!(rowIndex!, column),
-            onLongPress: header && onHeaderLongPress != null
-                ? () => onHeaderLongPress!(column)
+                : () => widget.onCellTap!(rowIndex!, column),
+            onLongPress: header && widget.onHeaderLongPress != null
+                ? () => widget.onHeaderLongPress!(column)
                 : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: kSpace12),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: header ? headerStyle : style,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: content(column, rowIndex),
               ),
             ),
           ),

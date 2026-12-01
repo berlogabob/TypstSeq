@@ -211,6 +211,8 @@ void main() {
       );
       expect(text.maxLines, lines);
       expect(text.overflow, TextOverflow.ellipsis);
+      await tester.drag(find.byType(TableView), const Offset(0, 5000));
+      await tester.pumpAndSettle();
     }
   });
 
@@ -297,7 +299,7 @@ void main() {
   testWidgets('shows headers and cell values', (tester) async {
     await showGrid(tester);
 
-    expect(find.byKey(const Key('grid-header-Email')), findsOneWidget);
+    expect(find.byKey(const Key('grid-header-Last name')), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const Key('grid-cell-0-0')),

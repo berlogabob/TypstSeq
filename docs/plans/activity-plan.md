@@ -1665,7 +1665,7 @@ Rules for this wave:
 
 ### Issues found 2026-12-01 (code read, app not run)
 - [ ] W55.T1 phone table opens a row list: first 2 values on one line, the rest on one cut line; only the first 3 text columns + first select column listed (`lib/table/table_screen.dart:733`, `table_data.dart:78`) -> W55.37/38, W55.47/48
-- [ ] W55.T2 grid: one line per cell, 48 px rows, width capped at 280 (`lib/table/table_grid.dart:32-91`) -> W55.39/40
+- [x] W55.T2 grid: one line per cell, 48 px rows, width capped at 280 (`lib/table/table_grid.dart:32-91`) -> W55.39/40 (W55.40, 12:56: rows of 1, 2 or 3 lines, pills, type icons; the 280 px width cap stays; the grid cannot size rows to content)
 - [x] W55.T3 inline table in a note never wraps; wide tables run off the screen (`lib/rich_editor/editor_widgets.dart:2336`) -> W55.13/14 (fixed by W55.14, a592951b; phone check at phase end)
 - [ ] W55.T4 entity table drops list and map properties (`lib/table/entity_table_source.dart:57-62`) -> W55.27/28
 - [ ] W55.T5 a `#table` with colspan/rowspan, non-integer `columns:`, `stroke:`/`align:`, `table.footer`, `$` or other `#` calls stays a "Custom Typst" chip (later, not in P1)
@@ -1676,7 +1676,7 @@ Rules for this wave:
 - [ ] W55.T10 entity row save is cell by cell: a late conflict leaves earlier cells saved while the UI says nothing was saved (`entity_table_source.dart:135-153`, `row_page.dart:87`) -> W55.27/28
 - [ ] W55.T11 conflict check uses the fallback parser, which decodes lists only for `part_of` (`packages/tylog_core/lib/src/scanner/header_repair.dart:465`): a list cell would always report "changed on another device" -> W55.17/18
 - [ ] W55.T12 `migrateEntityTypeToKind` (`header_repair.dart:281-297`) rewrites the header from fallback properties and turns list values into quoted strings (reported by the plan agent, not verified) -> check in W55.17
-- [ ] W55.T13 `TableGrid` measures every cell with a `TextPainter` on every build (`table_grid.dart:39-48`): too slow for 4,992 articles -> W55.39/40
+- [x] W55.T13 `TableGrid` measures every cell with a `TextPainter` on every build (`table_grid.dart:39-48`): too slow for 4,992 articles -> W55.39/40 (fixed by W55.40, 12:56)
 - [ ] W55.T14 one daily note holds login/password keys as properties: automatic columns must skip secret-looking keys -> W55.21/22
 - [x] W55.T15 (found 10:28 reviewing W55.3) `design/tokens/tokens.json` has 15 empty `type` entries: `ThemeData.textTheme` carries no sizes until `Theme.of` merges the typography; Claude's gate checked only the count, and Claude's brief named `package:flutter/material.dart` while the project uses `package:material_ui/material_ui.dart` (cost attempt 1) -> W55.3b (fixed by W55.3b, edb15960 + 4d5d0373; gate now requires size and weight)
 - [ ] W55.T17 (spec research) articles and screenshots carry a user-set `relevance` property (high/medium/low; `lib/widgets/property_select_chip.dart:23`) that the plan's field list missed -> W55.19/20
@@ -1707,6 +1707,7 @@ Rules for this wave:
 - [ ] W55.T42 (12:44) every record card draws a lock on its "Part of" row: the field is read-only in phase 1 only because the relation picker comes in phase 2, but a lock should mean machine-owned or pack-locked. Relation fields that are merely not editable yet must show without a lock (the approved frames show Part of as plain pills)
 - [ ] W55.T43 (12:44) `DatabaseScreen` gives `RecordCard` an empty long-press handler so a long press does not open the peek; long press is the natural start of bulk selection (phase 3). The error state's wording was chosen by the implementer; the briefs gave none
 - [ ] W55.T44 (12:53) Claude's ordering error: W55.41 and W55.42 were queued between a test-first task and its implement task whose tests sit in a folder every app gate runs (`test/w49`). Rule: a test-first task is followed at once by its implement task
+- [ ] W55.T45 (12:56) grid: a theme change does not invalidate the cached column widths (same text metrics in both themes, so low risk); the pre-built area around the visible cells was cut from 560 px to 96 px to keep the 5,000-row build small: check scrolling smoothness on the P30 at the phase end
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1827,7 +1828,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out) (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.38b (terra) implement: `DatabaseScreen` (Sonnet implementer, 2 min, attempt 1; 3 test corrections: the lazy list built only 2 of 6 cards on the default test surface; a name was found both on the card and in the sheet; one lock assertion counted the locks of read-only fields. 12:44: gate 272 pass)
 - [x] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.40 (terra) implement: grid upgrade
+- [x] W55.40 (terra) implement: grid upgrade (Sonnet implementer, 2 min, attempt 1; 2 test corrections: a header finder moved to a column that is still built now that fewer cells are pre-built, and a scroll reset between loop rounds. Widths come from the header plus the first 50 rows and are cached; the 5,000-row test passes its bounds (3 s build, 1.5 s for five rebuilds; times not printed). 12:56: gate 246 pass, which also clears W55.42's gate)
 - [x] W55.41 (luna) test first: filter helpers for the Display sheet (pure Dart; after W55.24) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.42 (terra) implement: filter helpers (gpt-6.1-terra, attempt 1 code; the gate failed twice only because Claude had queued this task between the grid's test task (W55.39) and its implementation (W55.40), and the gate also runs the grid tests, which are meant to fail until W55.40. 12:53: its own analysis and tests pass (5); the full gate is re-run with W55.40)
 - [ ] W55.41b (luna) test first: Display sheet and saved-view wiring (after W55.42, W55.38b, W55.30; frame `db_display_sheet_light.json`)
