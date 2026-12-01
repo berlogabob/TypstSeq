@@ -67,3 +67,20 @@ Score = word accuracy of the Studio transcript against the text. Raw rows: `tool
 
 Decision: Chatterbox stays, on the GPU (unload the language model for the audio batch). CPU works with the same
 score but is 27 times slower; usable only for a handful of clips without unloading the language model.
+
+## Hy-MT3 translation models (2026-12-01)
+
+Tencent Hy-MT3 (released 2026-11-17), official `tencent/Hy-MT3-*-GGUF` repos, loaded on the Studio at 65536 context.
+Translation-only models: model-card prompt ("Translate the following text into European Portuguese ...") and model-card
+sampling, one line per request; the 34 correction items are n/a. Same 134-item set as above.
+
+| model | to_pt sim | pt-PT forms | Brazilian | ->ru | ->en | s/line | load s |
+|---|---|---|---|---|---|---|---|
+| tencent/Hy-MT3-1.8B-GGUF | 0.64 | 0.27 | 25 | 0.79 | 0.81 | 0.12 | 4.2 |
+| tencent/Hy-MT3-7B-GGUF | 0.81 | 0.80 | 1 | 0.84 | 0.83 | 0.16 | 71.1 |
+| tencent/Hy-MT3-30B-A3B-GGUF | 0.74 | 0.59 | 14 | 0.88 | 0.78 | 0.41 | 223.7 |
+
+Verdict: no change of champion. Hy-MT3 has one `pt` and drifts to Brazilian forms: the 30B writes `você`, `estou trabalhando`,
+`café da manhã`, `banheiro`; the 1.8B is unusable for pt-PT. The 7B is the best of the three (one `você`), at the level of
+Ornith 35b, and behind Muse-Glimmer-30B (0.86, no Brazilian forms) and gemma-4-26B-A4B (0.85, one, 0.15 s/line). It cannot
+correct text, which the `phrases` task needs. The 30B is the best of all models on pt -> ru (0.88, tied with Muse-Glimmer).
