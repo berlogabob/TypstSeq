@@ -10,3 +10,4 @@ Pitfalls seen in this wave (apply to every task):
 - Tap targets are at least 48 dp; one scrollable per screen; a bar that appears and disappears sits in an `AnimatedSize` or floats, so content never jumps.
 - Widget tests: `await tester.testTextInput.receiveAction(...)` (without `await` the harness throws "Guarded function conflict"); Material dialog and picker buttons are sentence case here (`Cancel`, `OK`), not upper case; after choosing a menu item `await tester.pumpAndSettle()` before the next finder, and when a value is visible both on the page and in an open menu, tap `find.text(x).last`.
 - An empty editable field shows its "+ add" placeholder whether or not a change callback is set; only `readOnly` hides it.
+- When a widget wraps its content in the screen's one scrollable, a test must pass it a non-scrolling body (a `Column` of rows), never a `ListView`.

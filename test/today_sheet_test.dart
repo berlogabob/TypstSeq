@@ -111,7 +111,8 @@ void main() {
       tester,
       initial: TodaySection.incoming,
       sections: {
-        TodaySection.incoming: (_) => ListView(
+        // A plain column: the sheet itself is the one scrollable.
+        TodaySection.incoming: (_) => Column(
           children: [
             for (var index = 0; index < 40; index++)
               ListTile(title: Text('Row $index')),
