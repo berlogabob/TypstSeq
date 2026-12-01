@@ -31,11 +31,48 @@ String applyReadingLog(
   String line, {
   required bool rated,
 }) {
-  if (rated && source.contains('- Read: $safeTitle\n')) {
-    // Finish-then-rate upgrades the existing line instead of duplicating.
-    return source.replaceFirst('- Read: $safeTitle\n', '$line\n');
+  final heading = RegExp(
+    r'^== Reading[ \t]*$',
+    multiLine: true,
+  ).firstMatch(source);
+  if (heading == null) {
+    return '${source.trimRight()}\n\n== Reading\n$line\n';
   }
-  if (source.contains(': $safeTitle')) return source; // already logged today
-  final header = source.contains('== Reading') ? '' : '\n\n== Reading';
-  return '${source.trimRight()}$header\n$line\n';
+
+  final headingEnd = heading.end;
+  var cursor = headingEnd < source.length ? headingEnd + 1 : headingEnd;
+  while (cursor < source.length) {
+    final end = source.indexOf('\n', cursor);
+    final lineEnd = end == -1 ? source.length : end;
+    if (source.substring(cursor, lineEnd).trim().isNotEmpty) break;
+    cursor = end == -1 ? source.length : end + 1;
+  }
+
+  final listStart = cursor;
+  var alreadyLogged = false;
+  final separator = line.indexOf(' — ');
+  final key = separator == -1 ? line : line.substring(0, separator);
+  while (cursor < source.length) {
+    final end = source.indexOf('\n', cursor);
+    final lineEnd = end == -1 ? source.length : end;
+    final existing = source.substring(cursor, lineEnd);
+    if (!existing.startsWith('- ')) break;
+    if (rated && existing == '- Read: $safeTitle') {
+      return source.replaceRange(cursor, lineEnd, line);
+    }
+    if (existing == key || existing.startsWith('$key — ')) {
+      alreadyLogged = true;
+    }
+    cursor = end == -1 ? source.length : end + 1;
+  }
+  if (alreadyLogged) return source;
+
+  final insertAt = cursor == listStart && headingEnd < source.length
+      ? headingEnd + 1
+      : cursor == listStart
+      ? headingEnd
+      : cursor;
+  final before = source.substring(0, insertAt);
+  final newline = before.endsWith('\n') ? '' : '\n';
+  return '$before$newline$line\n${source.substring(insertAt)}';
 }
