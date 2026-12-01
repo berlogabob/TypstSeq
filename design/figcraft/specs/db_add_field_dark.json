@@ -291,7 +291,7 @@
       "c": [
        {
         "t": "icon",
-        "v": "notes",
+        "v": "short_text",
         "size": "base",
         "color": "onSurfaceVariant"
        },

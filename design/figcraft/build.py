@@ -878,7 +878,7 @@ def m_raw(e, n, parent, pdir):
 
 # ---------------------------------------------------------------- database nodes
 # One glyph per field type, the same in every frame.
-FIELD_ICON = {"text": "notes", "email": "mail", "select": "arrow_drop_down_circle", "multi": "checklist",
+FIELD_ICON = {"text": "short_text", "email": "mail", "select": "arrow_drop_down_circle", "multi": "checklist",
               "relation": "link", "date": "event", "checkbox": "check_box", "number": "tag", "url": "language"}
 KIND_TONE = {"select": "secondary", "multi": "secondary", "relation": "tertiary"}
 NOTION_TONES = ["secondary", "tertiary", "primary", "neutral"]
@@ -909,7 +909,7 @@ def m_field(e, n, parent, pdir):
                 name="Label")]
     if notion:
         # a locked field shows a lock in place of its type icon
-        label.insert(0, ic("lock" if n.get("lock") else n.get("icon", FIELD_ICON.get(kind, "notes")), "inline",
+        label.insert(0, ic("lock" if n.get("lock") else n.get("icon", FIELD_ICON.get(kind, "short_text")), "inline",
                            "onSurfaceVariant"))
     stack = n.get("stack")  # label above the value, for narrow cards (board columns)
     kids = [{"t": "row", "name": "Label", "w": "fill" if stack else 88 if compact else LABEL_W, "gap": "s8", "cross": "center", "c": label},
