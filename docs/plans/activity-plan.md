@@ -1695,7 +1695,7 @@ Rules for this wave:
 ### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/` and `docs/plans/w55c/briefs/`)
 Lane A, main tree (app, Flutter gates):
 - [x] W55.11 (luna) test first: Journal table tap opens the day page (`test/journal_feed_test.dart`) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)`
+- [x] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)` (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`)
 - [ ] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll
 - [ ] W55.15 (luna) test first: table model additions: `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16)

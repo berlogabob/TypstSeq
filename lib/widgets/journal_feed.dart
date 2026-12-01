@@ -381,7 +381,13 @@ class _JournalFeedState extends State<JournalFeed> {
                         },
                         imageResolver: _readAsset,
                         resolveKind: widget.resolveKind,
-                        onAtomTap: widget.onAtomTap,
+                        onAtomTap: (source) {
+                          if (source.trimLeft().startsWith('#table(')) {
+                            widget.onOpenPath(day.path);
+                          } else {
+                            widget.onAtomTap?.call(source);
+                          }
+                        },
                       );
                     },
                   ),
