@@ -439,7 +439,8 @@ void main() {
           ),
         ),
       };
-      final table = await makeSource().load();
+      final s = makeSource();
+      final table = await s.load();
       final row = List<String>.of(table.rows.single);
       for (final (name, value) in [
         ('price', '13'),
@@ -451,7 +452,7 @@ void main() {
         row[table.columns.indexWhere((c) => c.name == name)] = value;
       }
       expect(
-        await makeSource().save(TableChanges(edited: {0: row})),
+        await s.save(TableChanges(edited: {0: row})),
         SaveResult.saved,
       );
       final text = files['notes/a.typ']!;
@@ -495,16 +496,14 @@ void main() {
           ),
         ),
       };
-      final table = await makeSource(kind: 'gadget', ontology: ontology).load();
+      final s = makeSource(kind: 'gadget', ontology: ontology);
+      final table = await s.load();
       final row = List<String>.of(table.rows.single);
       row[table.columns.indexWhere((c) => c.name == 'owner')] = 'Acme';
       row[table.columns.indexWhere((c) => c.name == 'members')] = 'Ana, Bo';
       row[table.columns.indexWhere((c) => c.name == 'email')] = '';
       expect(
-        await makeSource(
-          kind: 'gadget',
-          ontology: ontology,
-        ).save(TableChanges(edited: {0: row})),
+        await s.save(TableChanges(edited: {0: row})),
         SaveResult.saved,
       );
       expect(files['notes/g.typ'], contains('"owner": "[[Acme]]"'));
@@ -563,9 +562,10 @@ void main() {
           ),
         ),
       };
-      final table = await makeSource().load();
+      final s = makeSource();
+      final table = await s.load();
       final row = edit(table, 0, 'email', 'new');
-      expect(await makeSource().save(TableChanges(edited: {0: row})), SaveResult.saved);
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
     });
 
     test('detects a conflict on an edited list property', () async {
@@ -578,11 +578,12 @@ void main() {
           ),
         ),
       };
-      final table = await makeSource().load();
+      final s = makeSource();
+      final table = await s.load();
       final row = edit(table, 0, 'keywords', 'a, b, c');
       files['notes/a.typ'] = replaceNoteProperty(files['notes/a.typ']!, 'keywords', ['external']);
       final changed = files['notes/a.typ'];
-      expect(await makeSource().save(TableChanges(edited: {0: row})), SaveResult.changedOnDisk);
+      expect(await s.save(TableChanges(edited: {0: row})), SaveResult.changedOnDisk);
       expect(files['notes/a.typ'], changed);
     });
 
@@ -598,18 +599,19 @@ void main() {
           ),
         ),
       };
-      final table = await makeSource(kind: 'article').load();
+      final s = makeSource(kind: 'article');
+      final table = await s.load();
       final before = files['articles/a.typ'];
       final row = edit(table, 0, 'url', 'https://new.org');
       expect(
-        await makeSource(kind: 'article').save(TableChanges(edited: {0: row})),
+        await s.save(TableChanges(edited: {0: row})),
         SaveResult.saved,
       );
       expect(calls, 0);
       expect(files['articles/a.typ'], before);
       row[table.columns.indexWhere((c) => c.name == 'status')] = 'read';
       expect(
-        await makeSource(kind: 'article').save(TableChanges(edited: {0: row})),
+        await s.save(TableChanges(edited: {0: row})),
         SaveResult.saved,
       );
       expect(calls, 1);
@@ -630,12 +632,13 @@ void main() {
 
     test('locks external, installed pack, and openlabtwin rows before saving', () async {
       files = {
-        'ext/x.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'x', title: 'X', kind: 'person')),
-        'notes/p.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'p', title: 'P', kind: 'person')),
-        'notes/o.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'o', title: 'O', kind: 'person', properties: {'source': 'openlabtwin'})),
-        'notes/u.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'u', title: 'U', kind: 'person')),
+        'ext/x.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'x', title: 'A', kind: 'person')),
+        'notes/p.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'p', title: 'B', kind: 'person')),
+        'notes/o.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'o', title: 'C', kind: 'person', properties: {'source': 'openlabtwin'})),
+        'notes/u.typ': replaceNoteHeader('', const NoteMetadataDraft(id: 'u', title: 'D', kind: 'person')),
       };
-      final table = await makeSource(packPaths: {'notes/p.typ'}).load();
+      final s = makeSource(packPaths: {'notes/p.typ'});
+      final table = await s.load();
       expect(table.lockedRows, {0: 'ext', 1: 'pack', 2: 'openlabtwin'});
       expect(table.isLocked(0), isTrue);
       expect(table.isLocked(3), isFalse);
@@ -643,7 +646,7 @@ void main() {
       final unlockedEdit = edit(table, 3, 'email', 'also-blocked@x');
       final before = Map<String, String>.of(files);
       expect(
-        await makeSource(packPaths: {'notes/p.typ'}).save(
+        await s.save(
           TableChanges(edited: {0: lockedEdit, 3: unlockedEdit}),
         ),
         SaveResult.readOnly,

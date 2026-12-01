@@ -5,7 +5,7 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
-import 'package:tylog_core/tylog_core.dart' show NoteRef;
+import 'package:tylog_core/tylog_core.dart' show NoteRef, Ontology;
 
 import '../controlled_editor.dart' show typstTableDisplayCells;
 import '../rich_editor.dart';
@@ -99,6 +99,8 @@ Future<void> openEntityTable(
   String? partOfId,
   required List<NoteRef> Function() notes,
   Map<String, dynamic>? registry,
+  Ontology? ontology,
+  Set<String> packPaths = const {},
   required Future<bool> Function(String, String Function(String)) mutateNote,
   required Future<NoteRef?> Function(String, Map<String, String>) createEntity,
   bool? desktop,
@@ -111,6 +113,8 @@ Future<void> openEntityTable(
           partOfId: partOfId,
           notes: notes,
           registry: registry,
+          ontology: ontology,
+          packPaths: packPaths,
           mutateNote: mutateNote,
           createEntity: createEntity,
         ),

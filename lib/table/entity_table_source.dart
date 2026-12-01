@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/tylog_core.dart'
@@ -7,7 +9,8 @@ import 'package:tylog_core/tylog_core.dart'
         kCoreOntology,
         normalizeTag,
         scanNote,
-        replaceNoteProperty;
+        replaceNoteProperty,
+        removeNoteProperty;
 
 class EntityTableSource implements TableSource {
   EntityTableSource({
@@ -45,6 +48,7 @@ class EntityTableSource implements TableSource {
   List<List<String>> _rows = [];
   List<Map<String, Object?>> _stored = [];
   List<TableColumn> _columns = [];
+  Map<int, String> _lockedRows = {};
 
   @override
   Future<TableData> load() async {
@@ -65,6 +69,15 @@ class EntityTableSource implements TableSource {
       classColumns.insert(0, const TableColumn('link', ColumnType.text));
     }
     _paths = [for (final note in matching) note.path];
+    _lockedRows = {
+      for (var i = 0; i < matching.length; i++)
+        if (matching[i].path.startsWith('ext/'))
+          i: 'ext'
+        else if (packPaths.contains(matching[i].path))
+          i: 'pack'
+        else if (matching[i].properties['source'] == 'openlabtwin')
+          i: 'openlabtwin',
+    };
     _stored = [for (final note in matching) Map.of(note.properties)];
     _columns = [
       const TableColumn('Title', ColumnType.text, readOnly: true),
@@ -119,6 +132,7 @@ class EntityTableSource implements TableSource {
       columns: _columns,
       rows: [for (final row in _rows) List<String>.of(row)],
       rowPaths: [for (final note in matching) note.path],
+      lockedRows: Map.of(_lockedRows),
       canDeleteRows: false,
       fixedColumns: true,
     );
@@ -139,7 +153,7 @@ class EntityTableSource implements TableSource {
           entry.value.length != _columns.length) {
         return SaveResult.failed;
       }
-      if (tableReadOnlyPath(paths[entry.key])) return SaveResult.readOnly;
+      if (_lockedRows.containsKey(entry.key)) return SaveResult.readOnly;
     }
     for (final row in changes.added) {
       if (row.length != _columns.length || row.first.trim().isEmpty) {
@@ -149,21 +163,40 @@ class EntityTableSource implements TableSource {
     for (final entry in changes.edited.entries) {
       final path = paths[entry.key];
       final loaded = _rows[entry.key];
-      for (var i = 0; i < _columns.length; i++) {
-        final column = _columns[i];
-        final value = entry.value[i];
-        if (column.readOnly || value == loaded[i]) continue;
-        var conflict = false;
-        final success = await mutateNote(path, (source) {
-          if ('${scanNote(path, source).properties[column.name] ?? ''}' !=
-              loaded[i]) {
+      final changed = <int>[
+        for (var i = 0; i < _columns.length; i++)
+          if (!_columns[i].readOnly && entry.value[i] != loaded[i]) i,
+      ];
+      if (changed.isEmpty) continue;
+      var conflict = false;
+      final values = <String, Object?>{};
+      final success = await mutateNote(path, (source) {
+        final current = scanNote(path, source).properties;
+        for (final i in changed) {
+          final key = _columns[i].name;
+          if (!_sameStored(current[key], _stored[entry.key][key])) {
             conflict = true;
             return source;
           }
-          return replaceNoteProperty(source, column.name, value);
-        });
-        if (conflict || !success) return SaveResult.changedOnDisk;
-        loaded[i] = value;
+        }
+        for (final i in changed) {
+          final column = _columns[i];
+          final value = storedValue(
+            entry.value[i],
+            column,
+            previous: current[column.name],
+          );
+          values[column.name] = value == removeProperty ? null : value;
+          source = value == removeProperty
+              ? removeNoteProperty(source, column.name)
+              : replaceNoteProperty(source, column.name, value);
+        }
+        return source;
+      });
+      if (conflict || !success) return SaveResult.changedOnDisk;
+      for (final i in changed) {
+        loaded[i] = entry.value[i];
+        _stored[entry.key][_columns[i].name] = values[_columns[i].name];
       }
     }
     for (final row in changes.added) {
@@ -177,6 +210,7 @@ class EntityTableSource implements TableSource {
       if (created == null) return SaveResult.failed;
       paths.add(created.path);
       _rows.add(List<String>.of(row));
+      _stored.add(Map.of(created.properties));
     }
     return SaveResult.saved;
   }
@@ -194,5 +228,31 @@ class EntityTableSource implements TableSource {
   }
 }
 
-Future<Set<String>> installedPackPaths(VaultStorage storage) =>
-    throw UnimplementedError();
+bool _sameStored(Object? a, Object? b) {
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+Future<Set<String>> installedPackPaths(VaultStorage storage) async {
+  const directory = '_system/modules';
+  if (!await storage.exists(directory)) return {};
+  final paths = <String>{};
+  for (final entry in await storage.list(path: directory)) {
+    if (entry.isDirectory || !entry.path.endsWith('.json')) continue;
+    try {
+      final record = jsonDecode(await storage.readText(entry.path));
+      if (record is Map && record['files'] is Map) {
+        paths.addAll((record['files'] as Map).keys.whereType<String>());
+      }
+    } catch (_) {
+      continue;
+    }
+  }
+  return paths;
+}

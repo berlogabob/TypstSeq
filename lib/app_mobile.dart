@@ -90,6 +90,7 @@ import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
 import 'table/csv_table_source.dart';
 import 'table/create_table.dart';
+import 'table/entity_table_source.dart' show installedPackPaths;
 import 'table/table_entry.dart';
 import 'table/table_screen.dart';
 import 'task_scheduler.dart';
@@ -2172,13 +2173,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _openEntityKindTable(String kind, {String? partOfId}) {
-    unawaited(
-      openEntityTable(
+    unawaited(() async {
+      final opened = vault;
+      final packs = opened == null
+          ? <String>{}
+          : await installedPackPaths(opened.storage);
+      if (!mounted) return;
+      await openEntityTable(
         context,
         kind: kind,
         partOfId: partOfId,
         notes: () => index?.notes ?? const [],
         registry: kindRegistry.value,
+        ontology: kindOntology,
+        packPaths: packs,
         mutateNote: workspace.mutateNote,
         createEntity: (name, fields) async {
           if (findExistingPage(index?.notes ?? const [], name) != null) {
@@ -2195,8 +2203,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             partOf: [?partOfId],
           );
         },
-      ),
-    );
+      );
+    }());
   }
 
   Future<void> _openPath(String path) async {
