@@ -6,11 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/widgets/constants.dart';
 
 void main() {
-  test('design tokens match the app theme', () {
+  testWidgets('design tokens match the app theme', (tester) async {
+    late TextTheme captured;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: tyLogTheme(Brightness.light),
+        home: Builder(
+          builder: (context) {
+            captured = Theme.of(context).textTheme;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     final tokens = <String, Object>{
       r'$schema': 'tylog-tokens/1',
       'palette': _palette(),
-      'type': _type(),
+      'type': _type(captured),
       'spacing': <String, Object>{
         's4': _number(kSpace4),
         's8': _number(kSpace8),
@@ -108,8 +120,7 @@ Map<String, Object> _palette() {
   return palette;
 }
 
-Map<String, Object> _type() {
-  final theme = tyLogTheme(Brightness.light).textTheme;
+Map<String, Object> _type(TextTheme theme) {
   final styles = <String, TextStyle?>{
     'displayLarge': theme.displayLarge,
     'displayMedium': theme.displayMedium,
