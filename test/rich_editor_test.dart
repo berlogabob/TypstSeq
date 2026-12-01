@@ -361,7 +361,7 @@ void main() {
       expect(controller.selection.baseOffset, controller.text.length - 1);
       expect(controller.document.toSource(), contains('id: "today"'));
       controller.appendTimestamp(DateTime(2026, 10, 5, 9, 8));
-      expect(controller.text, endsWith('\n• 09:07\n• 09:08 \n'));
+      expect(controller.text, 'Unsaved\n\n• 09:08 \n');
     },
   );
 
@@ -410,6 +410,34 @@ void main() {
 
     test('without a Reading log it is a list item at the end', () {
       expect(stamp('Text para.\n'), '\n\nText para.\n\n- 09:38 \n');
+    });
+
+    test('replaces a bare stamp before Reading', () {
+      expect(
+        stamp('- 09:00 run\n- 09:30\n\n== Reading\n- Read: A\n'),
+        '\n\n- 09:00 run\n- 09:38 \n\n== Reading\n- Read: A\n',
+      );
+    });
+
+    test('replaces a bare stamp at the end', () {
+      expect(
+        stamp('Text para.\n\n- 09:30\n'),
+        '\n\nText para.\n\n- 09:38 \n',
+      );
+    });
+
+    test('does not replace a stamp with text', () {
+      expect(
+        stamp('- 09:00 run\n- 09:30 call\n\n== Reading\n- Read: A\n'),
+        '\n\n- 09:00 run\n- 09:30 call\n- 09:38 \n\n== Reading\n- Read: A\n',
+      );
+    });
+
+    test('replaces an empty bullet before Reading', () {
+      expect(
+        stamp('- 09:00 run\n-\n\n== Reading\n- Read: A\n'),
+        '\n\n- 09:00 run\n- 09:38 \n\n== Reading\n- Read: A\n',
+      );
     });
   });
 
