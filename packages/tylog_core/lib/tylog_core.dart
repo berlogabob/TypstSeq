@@ -26,6 +26,7 @@ export 'src/markdown_typst.dart';
 export 'src/models.dart';
 export 'src/module_pack.dart';
 export 'src/ontology.dart';
+export 'src/ontology_edit.dart';
 export 'src/report.dart';
 export 'src/scanner.dart';
 export 'src/search_index.dart';
