@@ -56,6 +56,44 @@ const kCoreOntology = <String, Object?>{
       'is_a': 'thing',
       'fields': ['link'],
     },
+    'article': {
+      'is_a': 'thing',
+      'label': 'Article',
+      'fields': [
+        'status',
+        'relevance',
+        'rating',
+        'finished',
+        'url',
+        'source',
+        'author',
+        'processed',
+        'llm_provider',
+        'llm_model',
+        'extraction',
+      ],
+    },
+    'screenshot': {
+      'is_a': 'thing',
+      'label': 'Screenshot',
+      'fields': [
+        'status',
+        'relevance',
+        'captured_at',
+        'source_app',
+        'original',
+        'keywords',
+        'duplicates',
+        'category',
+        'secondary',
+        'tag_candidates',
+        'artists',
+        'city',
+        'venue',
+        'event_date',
+      ],
+    },
+    'note': {'is_a': 'thing', 'label': 'Note'},
     'paper': {
       'is_a': 'thing',
       'label': 'Paper',
@@ -76,6 +114,130 @@ const kCoreOntology = <String, Object?>{
   },
   'slots': {
     'part_of': {'type': 'entity'},
+    'article.status': {
+      'max': 1,
+      'options': ['unread', 'skimmed', 'read', 'extracted', 'cited'],
+    },
+    'screenshot.status': {
+      'max': 1,
+      'options': ['inbox', 'kept', 'acted', 'archived'],
+    },
+    'relevance': {
+      'domain': ['article', 'screenshot'],
+      'max': 1,
+      'options': ['high', 'medium', 'low'],
+    },
+    'rating': {
+      'domain': ['article'],
+    },
+    'finished': {
+      'domain': ['article'],
+      'type': 'date',
+    },
+    'year': {
+      'domain': ['paper'],
+    },
+    'authors': {
+      'domain': ['paper'],
+    },
+    'article.url': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'url',
+      'label': 'Source link',
+    },
+    'source_url': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'url',
+    },
+    'author': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'llm_provider': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'llm_model': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'extraction': {
+      'domain': ['article'],
+      'managed': true,
+    },
+    'processed': {
+      'domain': ['article'],
+      'managed': true,
+      'type': 'date',
+    },
+    'captured_at': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'source_app': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'original': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'keywords': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'duplicates': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'category': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'secondary': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'tag_candidates': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'artists': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'city': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'venue': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'event_date': {
+      'domain': ['screenshot'],
+      'managed': true,
+    },
+    'citekey': {
+      'domain': ['paper'],
+      'managed': true,
+    },
+    'doi': {
+      'domain': ['paper'],
+      'managed': true,
+    },
+    'duration_ms': {
+      'domain': ['audio'],
+      'managed': true,
+      'type': 'number',
+    },
+    'source': {'managed': true},
+    'import_format': {'managed': true},
+    'import_source_name': {'managed': true},
+    'import_source_path': {'managed': true},
+    'import_sha256': {'managed': true},
   },
 };
 
@@ -238,6 +400,8 @@ loadOntology(VaultStorage storage) async {
       for (final entry in entries)
         if (!entry.isDirectory && entry.path.endsWith('.json')) entry.path,
     ]..sort();
+    final userPath = '$ontologyDir/user.json';
+    if (paths.remove(userPath)) paths.add(userPath);
     for (final path in paths) {
       try {
         final document = jsonDecode(await storage.readText(path));

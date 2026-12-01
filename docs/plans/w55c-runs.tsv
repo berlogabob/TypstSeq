@@ -4,3 +4,4 @@ W55.18	gpt-6.1-terra	10:37	0	packages/tylog_core/lib/src/scanner/header_repair.d
 W55.19a	gpt-6-luna	10:39	1	packages/tylog_core/test/ontology_test.dart,packages/tylog_core/lib/src/ontology.dart	0	pass	1
 W55.20a	gpt-6.1-terra	10:40	0	packages/tylog_core/lib/src/ontology.dart	0	pass	1
 W55.19b	gpt-6-luna	10:41	1	packages/tylog_core/test/ontology_core_classes_test.dart	0	pass	1
+W55.20b	gpt-6.1-terra	10:42	1	packages/tylog_core/lib/src/ontology.dart	0	pass	1
