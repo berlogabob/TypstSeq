@@ -17,58 +17,71 @@ List<int> visibleRows(
   String? sortColumn,
   bool ascending = true,
 }) {
-  final words = _fold(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final indexedFilters = <int, List<String>>{};
-  for (final entry in filters.entries) {
-    final index = data.columns.indexWhere((column) => column.name == entry.key);
-    if (index >= 0 && entry.value.isNotEmpty) {
-      indexedFilters[index] = entry.value;
-    }
-  }
-
-  final result = <int>[];
-  for (var i = 0; i < data.rows.length; i++) {
-    final row = data.rows[i];
-    final text = _fold(row.join(' '));
-    if (!words.every(text.contains)) continue;
-    if (!indexedFilters.entries.every((entry) {
-      final value = row[entry.key];
-      final values = data.columns[entry.key].type == ColumnType.multiSelect
-          ? splitMultiSelect(value)
-          : [value];
-      return entry.value.any(values.contains);
-    })) {
-      continue;
-    }
-    result.add(i);
-  }
-
-  final sortIndex = data.columns.indexWhere(
-    (column) => column.name == sortColumn,
+  return queryRows(
+    data,
+    search: query,
+    filter: FilterGroup([
+      for (final entry in filters.entries)
+        if (entry.value.isNotEmpty)
+          FilterCondition(entry.key, FilterOp.anyOf, entry.value),
+    ]),
+    sort: [if (sortColumn != null) SortKey(sortColumn, ascending: ascending)],
   );
-  if (sortIndex >= 0) {
-    result.sort((a, b) {
-      final left = data.rows[a][sortIndex];
-      final right = data.rows[b][sortIndex];
-      final comparison = compareCells(
-        left,
-        right,
-        data.columns[sortIndex].type,
-      );
-      if (comparison == 0) return a.compareTo(b);
-      if (left.isEmpty || right.isEmpty || ascending) return comparison;
-      return -comparison;
-    });
-  }
-  return result;
 }
 
-enum FilterOp { isEmpty, isNotEmpty, contains, equals, anyOf, gt, gte, lt, lte, before, after, on, withinDays, isTrue, isFalse }
+enum FilterOp {
+  isEmpty,
+  isNotEmpty,
+  contains,
+  equals,
+  anyOf,
+  gt,
+  gte,
+  lt,
+  lte,
+  before,
+  after,
+  on,
+  withinDays,
+  isTrue,
+  isFalse,
+}
 
 sealed class RowFilter {
   const RowFilter();
-  Map<String, Object?> toJson() => throw UnimplementedError();
-  static RowFilter? fromJson(Object? json) => throw UnimplementedError();
+  Map<String, Object?> toJson() => switch (this) {
+    FilterCondition(:final field, :final op, :final value) => {
+      'field': field,
+      'op': op.name,
+      'value': ?value,
+    },
+    FilterGroup(:final any, :final items) => {
+      'any': any,
+      'items': items.map((item) => item.toJson()).toList(),
+    },
+  };
+
+  static RowFilter? fromJson(Object? json) {
+    if (json is! Map) return null;
+    if (json.containsKey('items')) {
+      final items = json['items'];
+      final any = json['any'];
+      if (items is! List || any is! bool) return null;
+      return FilterGroup(
+        items.map(fromJson).whereType<RowFilter>().toList(),
+        any: any,
+      );
+    }
+    final field = json['field'];
+    final op = json['op'];
+    if (field is! String || op is! String) return null;
+    for (final candidate in FilterOp.values) {
+      if (candidate.name == op) {
+        return FilterCondition(field, candidate, json['value']);
+      }
+    }
+    return null;
+  }
 }
 
 class FilterCondition extends RowFilter {
@@ -88,8 +101,18 @@ class SortKey {
   const SortKey(this.field, {this.ascending = true});
   final String field;
   final bool ascending;
-  Map<String, Object?> toJson() => throw UnimplementedError();
-  static SortKey? fromJson(Object? json) => throw UnimplementedError();
+  Map<String, Object?> toJson() => {'field': field, 'ascending': ascending};
+  static SortKey? fromJson(Object? json) {
+    if (json is! Map ||
+        json['field'] is! String ||
+        json['ascending'] is! bool) {
+      return null;
+    }
+    return SortKey(
+      json['field'] as String,
+      ascending: json['ascending'] as bool,
+    );
+  }
 }
 
 class RowGroup {
@@ -104,10 +127,156 @@ List<int> queryRows(
   RowFilter? filter,
   List<SortKey> sort = const [],
   DateTime? today,
-}) => throw UnimplementedError();
+}) {
+  // shortcut: parses cells per call, add a per-load cache if 5,000-row builds are slow
+  final words = _fold(search).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  final day = today ?? DateTime.now();
+  final todayDay = DateTime.utc(day.year, day.month, day.day);
 
-List<RowGroup> groupRows(TableData data, List<int> rows, String field) =>
-    throw UnimplementedError();
+  bool matches(RowFilter current, List<String> row) {
+    if (current is FilterGroup) {
+      if (current.items.isEmpty) return true;
+      return current.any
+          ? current.items.any((item) => matches(item, row))
+          : current.items.every((item) => matches(item, row));
+    }
+    final condition = current as FilterCondition;
+    final index = data.columns.indexWhere((c) => c.name == condition.field);
+    if (index < 0) return true;
+    final cell = row[index];
+    final type = data.columns[index].type;
+    final value = condition.value;
+    switch (condition.op) {
+      case FilterOp.isEmpty:
+        return cell.trim().isEmpty;
+      case FilterOp.isNotEmpty:
+        return cell.trim().isNotEmpty;
+      case FilterOp.contains:
+        return value is String && _fold(cell).contains(_fold(value));
+      case FilterOp.equals:
+        if (type == ColumnType.multiSelect) {
+          return splitMultiSelect(cell).contains(value);
+        }
+        if (type == ColumnType.number) {
+          final left = num.tryParse(cell);
+          final right = num.tryParse(value?.toString() ?? '');
+          return left != null && right != null && left == right;
+        }
+        return cell == value;
+      case FilterOp.anyOf:
+        if (value is! List || value.isEmpty) return true;
+        final values = type == ColumnType.multiSelect
+            ? splitMultiSelect(cell)
+            : [cell];
+        return values.any(value.contains);
+      case FilterOp.gt:
+      case FilterOp.gte:
+      case FilterOp.lt:
+      case FilterOp.lte:
+        final right = num.tryParse(value?.toString() ?? '');
+        if (right == null) return true;
+        final left = num.tryParse(cell);
+        if (left == null) return false;
+        return switch (condition.op) {
+          FilterOp.gt => left > right,
+          FilterOp.gte => left >= right,
+          FilterOp.lt => left < right,
+          FilterOp.lte => left <= right,
+          _ => false,
+        };
+      case FilterOp.before:
+      case FilterOp.after:
+      case FilterOp.on:
+      case FilterOp.withinDays:
+        final date = parseTableDate(cell);
+        if (date == null) return false;
+        final cellDay = DateTime.utc(date.year, date.month, date.day);
+        if (condition.op == FilterOp.withinDays) {
+          final days = value is int
+              ? value
+              : int.tryParse(value?.toString() ?? '');
+          if (days == null) return true;
+          final end = todayDay.add(Duration(days: days));
+          return days >= 0
+              ? !cellDay.isBefore(todayDay) && !cellDay.isAfter(end)
+              : !cellDay.isBefore(end) && !cellDay.isAfter(todayDay);
+        }
+        final target = value is String ? parseTableDate(value) : null;
+        if (target == null) return true;
+        final targetDay = DateTime.utc(target.year, target.month, target.day);
+        return switch (condition.op) {
+          FilterOp.before => cellDay.isBefore(targetDay),
+          FilterOp.after => cellDay.isAfter(targetDay),
+          FilterOp.on => cellDay == targetDay,
+          _ => false,
+        };
+      case FilterOp.isTrue:
+        return cell.toLowerCase() == 'yes' || cell.toLowerCase() == 'true';
+      case FilterOp.isFalse:
+        return cell.toLowerCase() != 'yes' && cell.toLowerCase() != 'true';
+    }
+  }
+
+  final result = <int>[];
+  for (var i = 0; i < data.rows.length; i++) {
+    final row = data.rows[i];
+    if (words.every(_fold(row.join(' ')).contains) &&
+        (filter == null || matches(filter, row))) {
+      result.add(i);
+    }
+  }
+  final keys = [
+    for (final key in sort)
+      (key, data.columns.indexWhere((column) => column.name == key.field)),
+  ];
+  if (keys.isNotEmpty) {
+    result.sort((a, b) {
+      for (final (key, index) in keys) {
+        if (index < 0) continue;
+        final left = data.rows[a][index];
+        final right = data.rows[b][index];
+        final comparison = compareCells(left, right, data.columns[index].type);
+        if (comparison != 0) {
+          return left.isEmpty || right.isEmpty || key.ascending
+              ? comparison
+              : -comparison;
+        }
+      }
+      return a.compareTo(b);
+    });
+  }
+  return result;
+}
+
+List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
+  final index = data.columns.indexWhere((column) => column.name == field);
+  if (index < 0) return [RowGroup('', List.of(rows))];
+  final column = data.columns[index];
+  final groups = <String, List<int>>{};
+  for (final row in rows) {
+    final cell = data.rows[row][index];
+    final values = column.type == ColumnType.multiSelect
+        ? splitMultiSelect(cell).toSet()
+        : {cell};
+    if (values.isEmpty) values.add('');
+    for (final value in values) {
+      (groups[value] ??= []).add(row);
+    }
+  }
+  final names = groups.keys.toList()
+    ..sort((a, b) {
+      if (a.isEmpty || b.isEmpty) return a.isEmpty ? (b.isEmpty ? 0 : 1) : -1;
+      if (column.options.isNotEmpty) {
+        final left = column.options.indexOf(a);
+        final right = column.options.indexOf(b);
+        if (left >= 0 && right >= 0) return left.compareTo(right);
+        if (left >= 0) return -1;
+        if (right >= 0) return 1;
+      }
+      return compareCells(a, b, column.type);
+    });
+  return [for (final name in names) RowGroup(name, groups[name]!)];
+}
 
 String rowsToTsv(List<String> header, List<List<String>> rows) {
   String cell(String value) => value.contains(RegExp(r'[\t\r\n"]'))
