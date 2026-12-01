@@ -1,0 +1,241 @@
+{
+ "name": "Today B dock \u00b7 Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "design/figcraft frame today_b_dock",
+ "slot": 20,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Tue, 1 Dec",
+   "actions": [
+    "schedule",
+    "visibility",
+    "sync"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s12",
+    "editorInset",
+    "s16",
+    "editorInset"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Morning notes",
+     "style": "titleMedium",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Planning sync moved to 10:00. Bring the indexing numbers and the open questions about backlinks.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Teo asked whether the reading list can be shared before the review, so the notes stay in one place.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": true
+      },
+      {
+       "t": "text",
+       "v": "Draft agenda for the sync",
+       "style": "bodyLarge",
+       "color": "onSurfaceVariant",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Send the reading list to Teo",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "cross": "center",
+     "minH": 32,
+     "c": [
+      {
+       "t": "checkbox",
+       "on": false
+      },
+      {
+       "t": "text",
+       "v": "Review indexing notes",
+       "style": "bodyLarge",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Idea: show how many notes link to a person right on the person page, not only in the graph.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "The rebuild numbers look good. Incremental passes keep the index fresh without a full pass, which matters on the phone.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Open question: should derived links be written into the file or only kept in the index?",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Reminder: ask Mara about the storage pack and whether the rows should stay read-only.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Later: tidy the tags, then read the second half of the paper before dinner.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "name": "Dock",
+   "h": 44,
+   "bg": "surfaceContainer",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s4",
+   "cross": "center",
+   "c": [
+    {
+     "t": "row",
+     "name": "Counter/Agenda 5",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Agenda 5",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Reading 2",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Reading 2",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Incoming 4",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Incoming 4",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Counter/Refs 3",
+     "h": 32,
+     "radius": "small",
+     "border": "outlineVariant",
+     "pad": [
+      0,
+      "s8"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Refs 3",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "bottomnav",
+   "sel": "Today"
+  }
+ ]
+}
