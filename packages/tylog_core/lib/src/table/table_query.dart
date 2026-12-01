@@ -63,6 +63,52 @@ List<int> visibleRows(
   return result;
 }
 
+enum FilterOp { isEmpty, isNotEmpty, contains, equals, anyOf, gt, gte, lt, lte, before, after, on, withinDays, isTrue, isFalse }
+
+sealed class RowFilter {
+  const RowFilter();
+  Map<String, Object?> toJson() => throw UnimplementedError();
+  static RowFilter? fromJson(Object? json) => throw UnimplementedError();
+}
+
+class FilterCondition extends RowFilter {
+  const FilterCondition(this.field, this.op, [this.value]);
+  final String field;
+  final FilterOp op;
+  final Object? value;
+}
+
+class FilterGroup extends RowFilter {
+  const FilterGroup(this.items, {this.any = false});
+  final bool any;
+  final List<RowFilter> items;
+}
+
+class SortKey {
+  const SortKey(this.field, {this.ascending = true});
+  final String field;
+  final bool ascending;
+  Map<String, Object?> toJson() => throw UnimplementedError();
+  static SortKey? fromJson(Object? json) => throw UnimplementedError();
+}
+
+class RowGroup {
+  const RowGroup(this.name, this.rows);
+  final String name;
+  final List<int> rows;
+}
+
+List<int> queryRows(
+  TableData data, {
+  String search = '',
+  RowFilter? filter,
+  List<SortKey> sort = const [],
+  DateTime? today,
+}) => throw UnimplementedError();
+
+List<RowGroup> groupRows(TableData data, List<int> rows, String field) =>
+    throw UnimplementedError();
+
 String rowsToTsv(List<String> header, List<List<String>> rows) {
   String cell(String value) => value.contains(RegExp(r'[\t\r\n"]'))
       ? '"${value.replaceAll('"', '""')}"'
