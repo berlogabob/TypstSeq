@@ -146,3 +146,36 @@ Third-party
 
 ## Gaps (not verified)
 Reddit threads for r/Notion mobile 2025, r/logseq, r/Anytype; Google Sheets official mobile docs (edit/copy/selection); Excel Android freeze panes; Notion mobile database editing doc; app-store reviews; Airtable mobile in-line editing matrix (column mapping ambiguous).
+
+## 2026-12-01 addendum: databases over notes
+
+Question: what should a Notion-style database over all note kinds (articles, screenshots, papers, people, and more) look like, phone first? Source: the approved plan for Wave 55; spec `docs/superpowers/specs/2026-12-01-databases-design.md`.
+
+### Research lines (2026-12-01)
+- Notion: rows are pages; a database holds data sources (API 2025-09-03); 23 property types; views table, board, list, calendar, timeline, gallery, form, chart, map, dashboard, each with its own layout, visible properties, nested filters, sort, group, and "open pages in" side peek, center peek or full page; row layout with pinned properties and a property panel; offline keeps only 50 rows; deep formula and rollup chains slow large tables.
+  - https://developers.notion.com/docs/upgrade-guide-2025-09-03
+  - https://developers.notion.com/reference/property-object
+  - https://developers.notion.com/guides/data-apis/working-with-views
+  - https://www.notion.com/help/views-filters-and-sorts
+  - https://www.notion.com/help/layouts
+  - https://www.notion.com/help/use-pages-offline
+- Obsidian Bases (closest model): values stay in note headers; a `.base` YAML file holds filters, formulas, display properties and views (table, cards, list, kanban, map); embeddable; desktop cell selection, copy/paste, undo; uneditable cells greyed; the phone folds controls into one Display menu.
+  - https://obsidian.md/help/bases/syntax
+  - https://obsidian.md/help/bases/views
+  - https://obsidian.md/changelog/2025-10-01-desktop-v1.10.0/
+- Anytype (type is the schema, a set is a live query, views include graph), Tana supertags, Logseq DB beta (tags as classes), AppFlowy (one row set, several views), Airtable phone (computed fields view-only).
+  - https://doc.anytype.io/anytype/organize/views
+  - https://tana.inc/docs/supertags
+  - https://github.com/logseq/logseq
+  - https://docs.appflowy.io/docs/documentation/software-contributions/architecture/frontend/database-view
+  - https://support.airtable.com/articles/9609457174-airtable-desktop-and-mobile-feature-differences
+
+### Not verified
+Notion's phone table layout; table calculations footer; Bases cell editing on phones.
+
+### What this changes versus the 2026-11-30 recommendations
+1. Recommendation 4 ("phone = row list with 2-3 columns") is replaced by property cards: labelled, wrapped fields, "+ add" on empty ones; Table and Board become other views.
+2. Recommendation 2 ("read-only by default with an Edit switch") is replaced by peek-to-edit: a row tap opens a typed sheet that saves on close with Undo; desktop edits a cell in place; locks apply per field, not per table.
+3. Recommendation 3 stands in spirit (typed pickers on a row sheet), now as the peek sheet; Previous/Next can stay.
+4. Recommendation 5 changes only in storage: saved views live in `_system/databases/*.views.json`, written on explicit view changes; the active view and search text stay device-local.
+5. Recommendations 1, 6, 7, 8, 9 and 10 stand; recommendation 9 (entity collections on the same screen) is now the main goal.
