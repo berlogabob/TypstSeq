@@ -1,0 +1,535 @@
+{
+ "name": "Add field dialog \u00b7 Light",
+ "page": "Sheets & Dialogs",
+ "mode": "light",
+ "source": "design/figcraft frame db_add_field",
+ "slot": 6,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People \u00b7 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Quick filters",
+   "gap": "s8",
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "chip",
+     "v": "All",
+     "count": 89,
+     "sel": true
+    },
+    {
+     "t": "chip",
+     "v": "Recent"
+    },
+    {
+     "t": "chip",
+     "v": "No organization"
+    },
+    {
+     "t": "chip",
+     "v": "Has email"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
+    {
+     "t": "recordcard",
+     "title": "Mara Voss",
+     "fields": [
+      {
+       "label": "Organization",
+       "kind": "relation",
+       "v": [
+        "Northwind Labs"
+       ]
+      },
+      {
+       "label": "Email",
+       "kind": "email",
+       "v": "mara.voss@example.org"
+      },
+      {
+       "label": "Role",
+       "kind": "select",
+       "v": "Engineer"
+      },
+      {
+       "label": "Part of",
+       "kind": "relation",
+       "v": [
+        "Platform team"
+       ]
+      }
+     ],
+     "style": "notion"
+    },
+    {
+     "t": "recordcard",
+     "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+     "fields": [
+      {
+       "label": "Organization",
+       "kind": "relation",
+       "v": [
+        "Harbor Press"
+       ]
+      },
+      {
+       "label": "Email",
+       "kind": "email",
+       "v": "a.wojciechowska-lindqvist@example.net"
+      },
+      {
+       "label": "Role",
+       "kind": "select",
+       "v": "Editor in chief"
+      },
+      {
+       "label": "Part of",
+       "kind": "relation",
+       "v": null
+      }
+     ],
+     "style": "notion"
+    },
+    {
+     "t": "recordcard",
+     "title": "Teo Brandt",
+     "fields": [
+      {
+       "label": "Organization",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "label": "Email",
+       "kind": "email",
+       "v": null
+      },
+      {
+       "label": "Role",
+       "kind": "select",
+       "v": "Designer"
+      },
+      {
+       "label": "Part of",
+       "kind": "relation",
+       "v": [
+        "Platform team"
+       ]
+      }
+     ],
+     "style": "notion"
+    },
+    {
+     "t": "recordcard",
+     "title": "Ines Okafor",
+     "fields": [
+      {
+       "label": "Organization",
+       "kind": "relation",
+       "v": [
+        "Northwind Labs"
+       ]
+      },
+      {
+       "label": "Email",
+       "kind": "email",
+       "v": "ines@example.org"
+      },
+      {
+       "label": "Role",
+       "kind": "select",
+       "v": null
+      },
+      {
+       "label": "Part of",
+       "kind": "relation",
+       "v": null
+      }
+     ],
+     "style": "notion"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "center",
+    "pad": "s24",
+    "c": [
+     {
+      "t": "dialog",
+      "title": "Add field",
+      "action": "Add field",
+      "c": [
+       {
+        "t": "input",
+        "label": "Name",
+        "v": "Phone"
+       },
+       {
+        "t": "input",
+        "label": "Type",
+        "v": "Select",
+        "icon": "arrow_drop_down_circle",
+        "trail": "arrow_drop_down"
+       },
+       {
+        "t": "input",
+        "label": "Options",
+        "hint": "One option per line",
+        "state": "disabled"
+       },
+       {
+        "t": "text",
+        "v": "Options apply to Select and Multi-select.",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "x": 36,
+   "y": 332,
+   "node": {
+    "t": "col",
+    "name": "Type menu",
+    "w": 288,
+    "bg": "surfaceContainerHigh",
+    "radius": "medium",
+    "pad": "s4",
+    "c": [
+     {
+      "t": "row",
+      "name": "Type/Text",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "notes",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Text",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Number",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "tag",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Number",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Date",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "event",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Date",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Checkbox",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "check_box",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Checkbox",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Select",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "secondaryContainer",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "arrow_drop_down_circle",
+        "size": "base",
+        "color": "onSecondaryContainer"
+       },
+       {
+        "t": "text",
+        "v": "Select",
+        "style": "bodyLarge",
+        "color": "onSecondaryContainer",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Multi-select",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "checklist",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Multi-select",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Link to",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "link",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Link to",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/URL",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "language",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "URL",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "name": "Type/Email",
+      "h": "tap",
+      "pad": [
+       0,
+       "s12"
+      ],
+      "gap": "s12",
+      "cross": "center",
+      "bg": "none",
+      "radius": "small",
+      "c": [
+       {
+        "t": "icon",
+        "v": "mail",
+        "size": "base",
+        "color": "onSurfaceVariant"
+       },
+       {
+        "t": "text",
+        "v": "Email",
+        "style": "bodyLarge",
+        "color": "onSurface",
+        "w": "fill"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

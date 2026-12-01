@@ -1,0 +1,150 @@
+{
+ "name": "Core components \u00b7 Light",
+ "page": "Components",
+ "mode": "light",
+ "source": "design/figcraft frame components_core",
+ "slot": 0,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Components"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": "s16",
+   "c": [
+    {
+     "t": "section",
+     "v": "Buttons",
+     "divider": false
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "wrap": true,
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Filled"
+      },
+      {
+       "t": "button",
+       "kind": "tonal",
+       "v": "Tonal"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Outlined"
+      },
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Text"
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "v": "AppSearchField and chips"
+    },
+    {
+     "t": "searchfield",
+     "hint": "Filter notes"
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "chip",
+       "v": "All",
+       "count": 12,
+       "sel": true
+      },
+      {
+       "t": "chip",
+       "v": "Tasks",
+       "icon": "check_circle_outline"
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "v": "AppSection and AppTile"
+    },
+    {
+     "t": "tile",
+     "lead": "sync",
+     "title": "Sync",
+     "sub": "Last run 2 minutes ago",
+     "trail": [
+      "chevron_right"
+     ]
+    },
+    {
+     "t": "tile",
+     "lead": "folder_open",
+     "title": "Vault folder",
+     "sub": "Read-only",
+     "enabled": false
+    },
+    {
+     "t": "section",
+     "v": "Pills and fields"
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "pill",
+       "v": "Select"
+      },
+      {
+       "t": "pill",
+       "v": "Relation",
+       "tone": "tertiary"
+      },
+      {
+       "t": "pill",
+       "v": "Status",
+       "tone": "primary"
+      }
+     ]
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Email",
+     "kind": "email",
+     "v": "mara.voss@example.org"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Part of",
+     "kind": "relation",
+     "v": null
+    },
+    {
+     "t": "emptystate",
+     "icon": "inbox",
+     "title": "No people yet",
+     "hint": "Add a person to get started.",
+     "action": "New person"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}
