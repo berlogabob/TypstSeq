@@ -33,11 +33,11 @@ String readingLogLine(
 String addedLogLine(String safeTitle) =>
     readingLogLine(safeTitle, verb: 'Added');
 
+const kAddedBulkLimit = 10;
+
 /// Returns titles for newly seen article notes and the updated device-local set.
-({List<String> titles, Set<String> seen}) firstSeenArticles(
-  Iterable<NoteRef> notes,
-  Set<String>? seen,
-) {
+({List<String> titles, Set<String> seen, bool changed, int bulk})
+firstSeenArticles(Iterable<NoteRef> notes, Set<String>? seen) {
   final articles =
       notes
           .where(
@@ -58,6 +58,8 @@ String addedLogLine(String safeTitle) =>
           if (!seen.contains(article.id)) article.title.trim(),
     ],
     seen: {...?seen, for (final article in articles) article.id},
+    changed: true,
+    bulk: 0,
   );
 }
 

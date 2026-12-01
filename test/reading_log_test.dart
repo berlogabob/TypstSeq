@@ -4,15 +4,19 @@ import 'package:tylog/reading_log.dart';
 
 void main() {
   group('firstSeenArticles', () {
-    NoteRef article(String id, String path, String title, {String kind = 'article'}) =>
-        NoteRef(
-          id: id,
-          path: path,
-          title: title,
-          kind: kind,
-          outgoingLinks: const [],
-          tags: const [],
-        );
+    NoteRef article(
+      String id,
+      String path,
+      String title, {
+      String kind = 'article',
+    }) => NoteRef(
+      id: id,
+      path: path,
+      title: title,
+      kind: kind,
+      outgoingLinks: const [],
+      tags: const [],
+    );
 
     test('seeds all current article ids without logging', () {
       final result = firstSeenArticles([
@@ -21,14 +25,52 @@ void main() {
       ], null);
       expect(result.titles, isEmpty);
       expect(result.seen, {'a', 'b'});
+      expect(result.changed, true);
+      expect(result.bulk, 0);
+    });
+
+    test('unchanged scan reports no change', () {
+      final result = firstSeenArticles(
+        [article('a', 'articles/a.typ', 'Alpha')],
+        {'a'},
+      );
+      expect(result.changed, false);
+      expect(result.titles, isEmpty);
+    });
+
+    test('new article reports a change', () {
+      final result = firstSeenArticles([
+        article('a', 'articles/a.typ', 'Alpha'),
+      ], <String>{});
+      expect(result.changed, true);
+      expect(result.titles, ['Alpha']);
+      expect(result.bulk, 0);
+    });
+
+    test('bulk scans suppress titles above the limit but retain ids', () {
+      List<NoteRef> batch(int count) => [
+        for (var i = 0; i < count; i++)
+          article('$i', 'articles/$i.typ', 'Title $i'),
+      ];
+      final eleven = firstSeenArticles(batch(11), <String>{});
+      expect(eleven.titles, isEmpty);
+      expect(eleven.bulk, 11);
+      expect(eleven.seen, {for (var i = 0; i < 11; i++) '$i'});
+      expect(eleven.changed, true);
+      final ten = firstSeenArticles(batch(10), <String>{});
+      expect(ten.titles, hasLength(10));
+      expect(ten.bulk, 0);
     });
 
     test('returns unseen article titles sorted by path', () {
-      final result = firstSeenArticles([
-        article('c', 'articles/c.typ', 'Gamma'),
-        article('a', 'articles/a.typ', 'Alpha'),
-        article('b', 'articles/b.typ', 'Beta'),
-      ], {'a'});
+      final result = firstSeenArticles(
+        [
+          article('c', 'articles/c.typ', 'Gamma'),
+          article('a', 'articles/a.typ', 'Alpha'),
+          article('b', 'articles/b.typ', 'Beta'),
+        ],
+        {'a'},
+      );
       expect(result.titles, ['Beta', 'Gamma']);
       expect(result.seen, {'a', 'b', 'c'});
     });
@@ -125,6 +167,71 @@ void main() {
         ),
         '== Reading\n- Read: A — ★★★☆☆\n',
       );
+    });
+
+    test('rating replaces an existing rating and trash replaces stars', () {
+      const source = '== Reading\n- Read: T — ★★★☆☆\n';
+      final rated = applyReadingLog(
+        source,
+        'T',
+        '- Read: T — ★★★★★',
+        rated: true,
+      );
+      expect(rated, '== Reading\n- Read: T — ★★★★★\n');
+      expect(
+        applyReadingLog(
+          rated,
+          'T',
+          '- Read: T — 🗑 #link("https://x.io")',
+          rated: true,
+        ),
+        '== Reading\n- Read: T — 🗑 #link("https://x.io")\n',
+      );
+    });
+
+    test('ratings count as logged, but a rated call replaces the rating', () {
+      const source = '== Reading\n- Read: T — ★★★☆☆\n';
+      expect(applyReadingLog(source, 'T', '- Read: T', rated: false), source);
+    });
+
+    test('titles containing em dash are matched exactly for each verb', () {
+      for (final verb in ['Read', 'Added', 'Deleted']) {
+        final source = '== Reading\n- $verb: Foo — Bar\n';
+        expect(
+          applyReadingLog(
+            source,
+            'Foo — Baz',
+            '- $verb: Foo — Baz',
+            rated: false,
+          ),
+          '$source- $verb: Foo — Baz\n',
+        );
+      }
+    });
+
+    test('a shorter title is distinct from a title with a suffix', () {
+      const source = '== Reading\n- Read: Foo — Bar\n';
+      expect(
+        applyReadingLog(source, 'Foo', '- Read: Foo', rated: false),
+        '$source- Read: Foo\n',
+      );
+    });
+
+    test('nested lines stay with their item before the appended line', () {
+      expect(
+        applyReadingLog(
+          '== Reading\n- Read: A\n  - my note on A\n',
+          'B',
+          '- Read: B',
+          rated: false,
+        ),
+        '== Reading\n- Read: A\n  - my note on A\n- Read: B\n',
+      );
+    });
+
+    test('same title twice with the same line is unchanged', () {
+      const source = '== Reading\n- Read: T\n';
+      expect(applyReadingLog(source, 'T', '- Read: T', rated: false), source);
     });
 
     test('already logged today is left unchanged', () {
