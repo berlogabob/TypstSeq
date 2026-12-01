@@ -2333,39 +2333,48 @@ class _TypstTableView extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(kRadiusSmall),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Table(
-              defaultColumnWidth: const IntrinsicColumnWidth(),
-              border: TableBorder(
-                top: border,
-                bottom: border,
-                left: border,
-                right: border,
-                horizontalInside: border,
-                verticalInside: border,
-              ),
-              children: [
-                for (final row in rows)
-                  TableRow(
-                    children: [
-                      for (final (text, bold) in row)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: kSpace8,
-                            vertical: kSpace4,
-                          ),
-                          child: Text(
-                            text,
-                            style: bold
-                                ? style?.copyWith(fontWeight: FontWeight.w600)
-                                : style,
-                          ),
-                        ),
-                    ],
-                  ),
-              ],
+          child: Table(
+            columnWidths: {
+              for (final column in rows.first.asMap().keys)
+                column: FlexColumnWidth(
+                  rows
+                      .fold<int>(
+                        4,
+                        (longest, row) =>
+                            math.max(longest, row[column].$1.length),
+                      )
+                      .clamp(4, 30)
+                      .toDouble(),
+                ),
+            },
+            border: TableBorder(
+              top: border,
+              bottom: border,
+              left: border,
+              right: border,
+              horizontalInside: border,
+              verticalInside: border,
             ),
+            children: [
+              for (final row in rows)
+                TableRow(
+                  children: [
+                    for (final (text, bold) in row)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: kSpace8,
+                          vertical: kSpace4,
+                        ),
+                        child: Text(
+                          text,
+                          style: bold
+                              ? style?.copyWith(fontWeight: FontWeight.w600)
+                              : style,
+                        ),
+                      ),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
