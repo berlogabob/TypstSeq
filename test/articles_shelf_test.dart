@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/models.dart';
 import 'package:tylog/article_jobs.dart';
 import 'package:tylog/widgets/property_select_chip.dart';
+import 'package:tylog/widgets/ds/app_tile.dart';
+import 'package:tylog/widgets/ds/app_section.dart';
 import 'package:tylog/widgets/work_surface.dart';
 
 void main() {
@@ -27,7 +29,7 @@ void main() {
     title: 'Fresh',
     kind: 'article',
     outgoingLinks: [],
-    tags: ['ai'],
+    tags: ['Inbox'],
     properties: {'status': 'processed', 'relevance': 'high'},
     modifiedMillis: 3000,
   );
@@ -37,7 +39,7 @@ void main() {
     title: 'Halfway',
     kind: 'article',
     outgoingLinks: [],
-    tags: ['ai'],
+    tags: ['Inbox'],
     properties: {'status': 'reading'},
     modifiedMillis: 2000,
   );
@@ -62,6 +64,7 @@ void main() {
   Widget shelf({
     Future<void> Function(NoteRef note)? onDeleteArticle,
     List<ArticleJob> articleJobs = const [],
+    Map<String, String> shelfPrefs = const {},
   }) => MaterialApp(
     home: Scaffold(
       body: LibraryView(
@@ -76,6 +79,7 @@ void main() {
           tasks: const [],
         ),
         progressByPath: const {'articles/Halfway.typ': 0.4},
+        shelfPrefs: shelfPrefs,
         onOpenPath: (_) {},
         onOpenDay: (_) {},
         onSetTaskStatus: (_, _) async {},
@@ -153,12 +157,31 @@ void main() {
     // In-progress article gets the resume card with its percentage.
     expect(find.text('Continue reading · Halfway'), findsOneWidget);
     expect(find.text('40%'), findsWidgets);
+    expect(find.byType(Card), findsNothing);
+    final continueTile = tester.widget<AppTile>(
+      find.byKey(const ValueKey('articles-continue-reading')),
+    );
+    expect(continueTile.flat, isTrue);
+    expect(continueTile.chevron, isFalse);
 
     // Unread filter hides everything but the unread article.
     await tester.tap(find.text('Unread · 1'));
     await tester.pumpAndSettle();
     expect(find.text('Fresh'), findsOneWidget);
     expect(find.text('Done'), findsNothing);
+  });
+
+  testWidgets('article group headers use AppSectionHeader', (tester) async {
+    await tester.pumpWidget(shelf(shelfPrefs: const {'group': 'tag'}));
+    await tester.tap(find.text('Articles'));
+    await tester.pumpAndSettle();
+
+    final header = find.text('Inbox · 2');
+    expect(header, findsOneWidget);
+    expect(
+      find.ancestor(of: header, matching: find.byType(AppSectionHeader)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('article rows leave room for titles at 360 dp', (tester) async {
