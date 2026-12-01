@@ -50,3 +50,5 @@ W55.53	gpt-6-luna	12:10	2	test/mobile_navigation_creation_test.dart,test/enrich_
 W55.53	gpt-6.1-terra	12:12	2	test/mobile_navigation_creation_test.dart,test/enrich_flow_test.dart,integration_test/pf2_incoming_sheet_profile_test.dart	0	pass	1
 W55.54	gpt-6.1-terra	12:14	1	lib/app_mobile.dart	0	fail	1
 W55.54	gpt-6.1-terra	12:15	1	lib/app_mobile.dart	0	fail	2
+W55.35	gpt-6-luna	12:26	2	test/database_peek_test.dart,lib/widgets/ds/record_properties.dart,lib/widgets/ds/ds.dart,lib/table/record_peek.dart	0	fail	1
+W55.35	gpt-6-luna	12:28	1	test/database_peek_test.dart,lib/widgets/ds/record_properties.dart,lib/widgets/ds/ds.dart,lib/table/record_peek.dart	0	pass	2
