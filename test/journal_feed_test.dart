@@ -410,17 +410,18 @@ void main() {
     await tester.tap(find.text('Yesterday class'));
     expect(opened, ['events/Yesterday class.typ']);
 
-    // A scroll offset saved in the card's storage slot must not reach the
+    // A scroll offset saved in the day's storage slot must not reach the
     // tile: unkeyed, it cast the double to bool and every day went grey.
-    final card = tester.element(find.byType(Card).first);
-    PageStorage.of(card).writeState(card, 120.0);
+    final dayGroup = find.byKey(ValueKey('journal-day-$yesterday')).first;
+    final dayElement = tester.element(dayGroup);
+    PageStorage.of(dayElement).writeState(dayElement, 120.0);
     await tester.pumpWidget(app(const ValueKey(2)));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Agenda · 1'), findsOneWidget);
   });
 
-  testWidgets('journal card atom tap wins while its background still opens', (
+  testWidgets('journal atom tap wins while its background still opens', (
     tester,
   ) async {
     final base = await Directory.systemTemp.createTemp('tylog_journal_card_');
@@ -462,6 +463,69 @@ void main() {
 
     await tester.tap(find.text(humanDate(day)));
     expect(opened, [path]);
+  });
+
+  testWidgets('journal days are flat groups with an opening title row', (
+    tester,
+  ) async {
+    final root = await Directory.systemTemp.createTemp('journal_flat_days_');
+    addTearDown(() => deleteTempDir(root));
+    final vault = Vault(root);
+    const firstPath = 'daily/2026-08-04.typ';
+    const secondPath = 'daily/2026-08-03.typ';
+    await vault.storage.writeText(firstPath, 'First day');
+    await vault.storage.writeText(secondPath, 'Second day');
+    final first = NoteRef(
+      id: '2026-08-04',
+      path: firstPath,
+      title: '2026-08-04',
+      date: '2026-08-04',
+      kind: 'daily',
+      outgoingLinks: const [],
+    );
+    final second = NoteRef(
+      id: '2026-08-03',
+      path: secondPath,
+      title: '2026-08-03',
+      date: '2026-08-03',
+      kind: 'daily',
+      outgoingLinks: const [],
+    );
+    final opened = <String>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: JournalFeed(
+          vault: vault,
+          index: VaultIndex(
+            notesByPath: {firstPath: first, secondPath: second},
+            backlinksByTarget: const {},
+          ),
+          onOpenPath: opened.add,
+        ),
+      ),
+    );
+    await pumpUntilFound(tester, find.text('First day'));
+
+    expect(find.byType(Card), findsNothing);
+    for (final day in [first, second]) {
+      expect(find.byKey(ValueKey('journal-day-${day.date}')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('journal-agenda-${day.date}')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('journal-day-${day.date}')),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.byType(Divider), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const ValueKey('journal-day-2026-08-04')));
+    expect(opened, [firstPath]);
   });
 
   testWidgets('journal table tap opens the day page', (tester) async {
