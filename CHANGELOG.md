@@ -3,6 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.28.1+186
+
+### Fixed
+
+- PT lesson tables are drawn as tables inside the note instead of a chip. They stay read-only; tap one to open the table view.
+
 ## 0.28.0+185
 
 ### New
