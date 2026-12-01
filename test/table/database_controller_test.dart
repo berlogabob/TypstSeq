@@ -94,7 +94,13 @@ void main() {
         sort: [SortKey('Qty', ascending: false)],
       ));
       expect(controller.rows, [2, 0]);
-      controller.setView(const DatabaseView(id: 'g', name: 'G', group: 'Status'));
+      // Groups keep the order of the view's own sort (Qty, high to low).
+      controller.setView(const DatabaseView(
+        id: 'g',
+        name: 'G',
+        group: 'Status',
+        sort: [SortKey('Qty', ascending: false)],
+      ));
       expect(controller.groups.map((group) => group.name), ['done', 'open']);
       expect(controller.groups.map((group) => group.rows).toList(), [
         [1],

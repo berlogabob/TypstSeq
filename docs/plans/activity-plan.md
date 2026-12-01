@@ -1764,7 +1764,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.32 (terra) `lib/table/database_controller.dart`
+- [x] W55.32 (terra) `lib/table/database_controller.dart` (gpt-6.1-terra, 2 attempts, both failed one test whose expectation was inconsistent: the grouped view had no sort but expected sorted groups. 11:12: Claude gave that view the sort it implied; app gate 230 pass)
 - [ ] W55.33 (luna) test first: `PropertyField`, `PropertyPill` (`test/ds_components_test.dart`) (after W55.6)
 - [ ] W55.34 (terra) `lib/widgets/ds/` components + `docs/design-system.md`
 - [ ] W55.35 (luna) test first: peek sheet with Undo and Open page (`test/database_peek_test.dart`)
