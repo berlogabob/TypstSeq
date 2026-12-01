@@ -14,11 +14,13 @@ class AppSection extends StatelessWidget {
     required this.title,
     required this.children,
     this.divider = true,
+    this.flat = false,
   });
 
   final String title;
   final List<Widget> children;
   final bool divider;
+  final bool flat;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -43,4 +45,23 @@ class AppSection extends StatelessWidget {
       ...children,
     ],
   );
+}
+
+/// A section heading that can be used independently in a lazy list.
+class AppSectionHeader extends StatelessWidget {
+  const AppSectionHeader({
+    super.key,
+    required this.title,
+    this.count,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final int? count;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => throw UnimplementedError();
 }

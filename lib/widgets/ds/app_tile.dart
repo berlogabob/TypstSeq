@@ -24,6 +24,10 @@ class AppTile extends StatelessWidget {
     this.enabled = true,
     this.selected = false,
     this.singleLineSubtitle = false,
+    this.flat = false,
+    this.count,
+    this.chevron = false,
+    this.meta,
   });
 
   final IconData icon;
@@ -42,6 +46,11 @@ class AppTile extends StatelessWidget {
 
   /// Keeps long values such as paths on one ellipsised line.
   final bool singleLineSubtitle;
+
+  final bool flat;
+  final int? count;
+  final bool chevron;
+  final Widget? meta;
 
   @override
   Widget build(BuildContext context) => ListTile(

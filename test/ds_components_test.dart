@@ -753,37 +753,180 @@ void main() {
       expect(subtitle.maxLines, 1);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('flat mode keeps one edge-to-edge ListTile', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const AppTile(
+            icon: AppIcons.folder,
+            title: 'Knowledge',
+            flat: true,
+          ),
+        ),
+      );
+      expect(find.byType(ListTile), findsOneWidget);
+      final tile = tester.widget<ListTile>(find.byType(ListTile));
+      expect(
+        tile.contentPadding,
+        const EdgeInsets.symmetric(horizontal: kSpace16),
+      );
+      expect(tile.shape, isNull);
+    });
+
+    testWidgets('count and chevron are defaults overridden by trailing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const AppTile(
+            icon: AppIcons.folder,
+            title: 'Counted',
+            count: 89,
+            chevron: true,
+          ),
+        ),
+      );
+      expect(find.text('89'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+
+      await tester.pumpWidget(
+        _app(
+          const AppTile(
+            icon: AppIcons.folder,
+            title: 'Chevron',
+            chevron: true,
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.text('89'), findsNothing);
+
+      await tester.pumpWidget(
+        _app(
+          const AppTile(
+            icon: AppIcons.folder,
+            title: 'Explicit',
+            count: 89,
+            chevron: true,
+            trailing: Icon(Icons.star),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.star), findsOneWidget);
+      expect(find.text('89'), findsNothing);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
+    testWidgets('meta appears below subtitle', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const AppTile(
+            icon: AppIcons.folder,
+            title: 'Result',
+            subtitle: 'x',
+            meta: Text('Matched in text'),
+          ),
+        ),
+      );
+      expect(find.text('x'), findsOneWidget);
+      expect(find.text('Matched in text'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Matched in text')).dy,
+        greaterThan(tester.getTopLeft(find.text('x')).dy),
+      );
+    });
   });
 
-  testWidgets('AppSection shows a heading, tiles and an optional divider', (
+  group('AppSection', () {
+    testWidgets('AppSection shows a heading, tiles and an optional divider', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            children: [
+              AppSection(
+                title: 'General',
+                divider: false,
+                children: [AppTile(icon: AppIcons.settings, title: 'Appearance')],
+              ),
+              AppSection(
+                title: 'About',
+                children: [AppTile(icon: AppIcons.cloud, title: 'Version')],
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('General'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(find.byType(Divider), findsOneWidget);
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text('About')),
+        matchesSemantics(label: 'About', isHeader: true),
+      );
+      handle.dispose();
+    });
+
+  testWidgets('flat section has a heading and one-pixel row separators', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(
-        const Column(
-          children: [
-            AppSection(
-              title: 'General',
-              divider: false,
-              children: [AppTile(icon: AppIcons.settings, title: 'Appearance')],
-            ),
-            AppSection(
-              title: 'About',
-              children: [AppTile(icon: AppIcons.cloud, title: 'Version')],
-            ),
-          ],
+        const AppSection(
+          title: 'Knowledge',
+          flat: true,
+          divider: true,
+          children: [Text('a'), Text('b')],
         ),
       ),
     );
-    expect(find.text('General'), findsOneWidget);
-    expect(find.text('Appearance'), findsOneWidget);
-    expect(find.byType(Divider), findsOneWidget);
-    final handle = tester.ensureSemantics();
-    expect(
-      tester.getSemantics(find.text('About')),
-      matchesSemantics(label: 'About', isHeader: true),
+    expect(find.text('Knowledge'), findsOneWidget);
+    final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
+    expect(dividers, hasLength(3));
+    expect(dividers.every((divider) => divider.height == 1), isTrue);
+  });
+
+  testWidgets('section header supports count, trailing and accessible taps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const AppSectionHeader(title: 'Overdue', count: 2)),
     );
-    handle.dispose();
+    expect(find.text('Overdue · 2'), findsOneWidget);
+    expect(find.text('Overdue'), findsNothing);
+
+    await tester.pumpWidget(_app(const AppSectionHeader(title: 'Overdue')));
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.byType(InkWell), findsNothing);
+
+    await tester.pumpWidget(
+      _app(
+        const AppSectionHeader(
+          title: 'Overdue',
+          trailing: Icon(Icons.more_horiz),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(AppSectionHeader(title: 'Overdue', onTap: () => taps++)),
+    );
+    expect(find.byType(InkWell), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.text('Overdue')),
+      matchesSemantics(isHeader: true),
+    );
+    final header = find.byType(AppSectionHeader);
+    expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
+    await tester.tap(find.text('Overdue'));
+    expect(taps, 1);
+    semantics.dispose();
+  });
   });
 
   group('AppSheet', () {
