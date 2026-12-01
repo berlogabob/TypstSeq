@@ -52,12 +52,14 @@ Wanted: every kind of note (article, screenshot, paper, person, organization, pl
 - Real-device checks only on `org.tylog.tylog.profiletest` (`AGENTS.md`).
 
 ## 5. Approaches considered
-The plan does not list approaches by name. The list below is rebuilt from the 11-30 spec and the plan's decisions; treat the "why" lines as inferred except where cited.
+These are the three ways shown to the user on 2026-12-01, and the fourth idea that was set aside.
 
-1. One typed table interface over the existing sources, ontology-driven columns, values stay in headers (chosen). Reuses `TableSource` and the CSV byte-safe codec (`docs/superpowers/specs/2026-11-30-table-view-design.md`, Approaches), the ontology, `mutateNote`. D5 asks for one UI; K1 keeps cells as exact text.
-2. A separate store (SQLite or an index file) that holds the database and exports back. Rejected on 11-30 for CSV: two copies, the DB does not sync (11-30 spec, Approaches 3). The same holds for kinds: the index is a cache, notes are the truth.
-3. A new UI per source (list for CSV, another for kinds, another for inline tables). This is today's state: three sources behind `TableSource`, one screen (plan:133). Rejected by D5.
-4. "Database as a Typst block" (a query or view embedded in a note that renders as a table). The plan puts it in P4 as a printed saved view (C1), not as the storage model. Inferred reason: the Obsidian Bases model (values in notes, view in a file) is the closest proven design (plan:137) and keeps one source of truth.
+1. Restyle what exists. Keep the text matrix (`TableData.rows` is `List<List<String>>`) and put new cards and a new grid on top. Fastest first result. Rejected: relations, typed fields, groups and bulk edits would become text conventions inside strings, and list properties such as `part_of` stay awkward.
+2. One typed table interface, one new UI for everything (chosen by the user, D5). CSV files, inline note tables and kinds are three adapters behind one interface; cards, grid, peek sheet, filter bar and saved views are built once and all three get them. It fits the project rule "one primitive, many consumers"; boards and the Atlas can read the same saved views later.
+3. Separate engines. A new typed database screen for kinds only; CSV and note tables keep the old screen with a light restyle. Less risk for CSV. Rejected: two table UIs to maintain, and the table the user called strange stays for files.
+4. Set aside: the database as a Typst block inside a note. View settings would rewrite notes on every sort (sync churn). Kept as a later layer (P4): a note embeds a saved view by name and prints it as a real Typst table.
+
+Also rejected earlier, in the 2026-11-30 spec and still valid: a separate store (SQLite) that holds the data and exports back. Two copies, and the store does not sync; notes stay the only source of truth.
 
 K1 refinement of approach 1: cells keep exact text; the type lives on the column; a codec converts at the storage edge (number, boolean, list, `[[link]]`). Verified: `TableData.rows` is `List<List<String>>`; CSV writes splice raw row spans (plan:34).
 
@@ -95,7 +97,6 @@ K1 refinement of approach 1: cells keep exact text; the type lives on the column
 
 ### Deviations found (facts that contradict or extend the plan)
 - The plan lists no D7, D9 or D10 (numbering runs D6, D8, D11); the spec keeps the user's labels and invents none.
-- The plan names no "three build approaches" or a fourth "database as a Typst block" idea; section 5 rebuilds them and marks the reasons as inferred.
 - `ColumnType` lives in `packages/tylog_core/lib/src/table/column_types.dart:10`, not `table_data.dart`; `ColumnType.entity` is added there.
 - `tableReadOnlyPath` is in the core, `packages/tylog_core/lib/src/table/table_data.dart:73-76`; it also covers `projects/`, where papers and 76 notes live.
 - Articles carry a user-set `relevance` property (high, medium, low; `lib/widgets/property_select_chip.dart:23`, written by `lib/app_mobile.dart:1795`, chip at `lib/widgets/work_surface.dart:1472`). The plan's findings list only `rating`.
