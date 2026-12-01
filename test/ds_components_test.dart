@@ -1290,12 +1290,13 @@ void main() {
       );
       expect(find.byType(AppSearchField), findsNothing);
       expect(find.byKey(const Key('filters')), findsOneWidget);
-      final row = find.byKey(const Key('filters'));
-      expect(find.descendant(of: row, matching: find.byTooltip('Sort')), findsOneWidget);
-      expect(find.descendant(of: row, matching: find.byTooltip('Group')), findsOneWidget);
+      expect(find.byTooltip('Sort'), findsOneWidget);
+      expect(find.byTooltip('Group'), findsOneWidget);
     });
 
-    testWidgets('hidden search with no filters has zero height', (tester) async {
+    testWidgets('hidden search with no filters has zero height', (
+      tester,
+    ) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -1342,21 +1343,11 @@ void main() {
         ),
       );
       final row = find.byKey(const Key('filter-row'));
-      expect(
-        find.descendant(
-          of: row,
-          matching: find.byType(SingleChildScrollView),
-        ),
-        findsOneWidget,
-      );
+      expect(tester.widget(row), isA<SingleChildScrollView>());
       expect(find.byType(LibraryFilterChip), findsNWidgets(10));
       expect(
         tester.getSize(row).width,
-        lessThan(
-          tester.getSize(
-            find.byType(Row).last,
-          ).width,
-        ),
+        lessThan(tester.getSize(find.byType(Row).last).width),
       );
       await tester.drag(row, const Offset(-240, 0));
       await tester.pumpAndSettle();

@@ -256,6 +256,13 @@ ignores `divider`. `AppSectionHeader` is the one group heading (`Title · n`,
 optional `trailing` and `onTap`) for Tasks, Articles and Library groups; use it
 directly in lazy lists.
 
+### `FilterChipRow`
+The one chip row: a horizontally scrolling row of `LibraryFilterChip`s (one chip
+= `LibraryFilterChip`, everywhere) with an optional `trailing` pinned at the
+right. `LibraryToolbar` uses it; `LibraryToolbar(showSearch: false)` drops the
+search field (it lives behind the `PageHeader` search icon) and moves its sort
+and group buttons into the row's trailing slot.
+
 ### `PageHeader`
 The top bar of every main page: optional icon, title with an optional ` · count`
 (or a `titleWidget`), then `actions`, an optional search icon and an optional

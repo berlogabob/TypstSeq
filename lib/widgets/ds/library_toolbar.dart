@@ -36,40 +36,37 @@ class LibraryToolbar extends StatelessWidget {
     // Phone landscape (< 480 dp tall) has no room for the roomy layout.
     final compact = MediaQuery.sizeOf(context).height < 480;
     final gap = compact ? 0.0 : kSpace8;
+    if (!showSearch && chips.isEmpty && trailing.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: kSpace16, vertical: gap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: AppSearchField(
-                  controller: controller,
-                  fieldKey: searchKey,
-                  hintText: hintText,
-                  onChanged: onChanged,
+          if (showSearch)
+            Row(
+              children: [
+                Expanded(
+                  child: AppSearchField(
+                    controller: controller,
+                    fieldKey: searchKey,
+                    hintText: hintText,
+                    onChanged: onChanged,
+                  ),
                 ),
-              ),
-              ...trailing,
-            ],
-          ),
-          if (chips.isNotEmpty) ...[
-            SizedBox(height: gap),
-            SingleChildScrollView(
-              key: filtersKey,
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final chip in chips)
-                    Padding(
-                      padding: const EdgeInsets.only(right: kSpace8),
-                      child: chip,
-                    ),
-                ],
-              ),
+                ...trailing,
+              ],
             ),
-          ],
+          if (showSearch && chips.isNotEmpty) SizedBox(height: gap),
+          if (chips.isNotEmpty || !showSearch)
+            FilterChipRow(
+              chips: chips,
+              rowKey: filtersKey,
+              trailing: showSearch || trailing.isEmpty
+                  ? null
+                  : Row(mainAxisSize: MainAxisSize.min, children: trailing),
+            ),
         ],
       ),
     );
@@ -90,7 +87,26 @@ class FilterChipRow extends StatelessWidget {
   final Key? rowKey;
 
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: SingleChildScrollView(
+          key: rowKey,
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final chip in chips)
+                Padding(
+                  padding: const EdgeInsets.only(right: kSpace8),
+                  child: chip,
+                ),
+            ],
+          ),
+        ),
+      ),
+      ?trailing,
+    ],
+  );
 }
 
 /// One choice in a [LibraryToolbar] chip row. [count] appends "· n" to the
