@@ -500,6 +500,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: LibraryView(
+            searchOpen: true,
             index: index,
             calendar: const [],
             dayMarks: (daily: <String>{}, refs: <String>{}),
@@ -590,6 +591,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: LibraryView(
+            searchOpen: true,
             initialTab: 2,
             index: null,
             pagedNotes: notes,

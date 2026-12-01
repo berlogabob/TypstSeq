@@ -21,9 +21,10 @@ void main() {
     _note('a-screenshot', 'screenshot'),
   ];
 
-  Widget surface({bool empty = false}) => MaterialApp(
+  Widget surface({bool empty = false, bool searchOpen = false}) => MaterialApp(
     home: Scaffold(
       body: LibraryView(
+        searchOpen: searchOpen,
         calendar: const [],
         dayMarks: (daily: <String>{}, refs: <String>{}),
         index: VaultIndex(
@@ -81,13 +82,52 @@ void main() {
   testWidgets('Notes search filters titles without case and clears', (
     tester,
   ) async {
-    await tester.pumpWidget(surface());
+    await tester.pumpWidget(surface(searchOpen: true));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('notes-search')), 'PLAIN');
     await tester.pumpAndSettle();
     expect(find.text('plain-note'), findsOneWidget);
     expect(find.text('the-project'), findsNothing);
     await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('the-project'), findsOneWidget);
+  });
+
+  testWidgets('library search fields follow the header search state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(surface());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-search')), findsNothing);
+    expect(find.byKey(const Key('tasks-search')), findsNothing);
+    await tester.tap(find.text('Articles'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('articles-search')), findsNothing);
+    await tester.tap(find.text('Screenshots'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('screenshots-search')), findsNothing);
+
+    await tester.pumpWidget(surface(searchOpen: true));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-search')), findsOneWidget);
+    await tester.tap(find.text('Articles'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('articles-search')), findsOneWidget);
+    await tester.tap(find.text('Screenshots'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('screenshots-search')), findsOneWidget);
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tasks-search')), findsOneWidget);
+  });
+
+  testWidgets('closing header search clears Notes query', (tester) async {
+    await tester.pumpWidget(surface(searchOpen: true));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('notes-search')), 'PLAIN');
+    await tester.pumpAndSettle();
+    expect(find.text('the-project'), findsNothing);
+    await tester.pumpWidget(surface(searchOpen: false));
     await tester.pumpAndSettle();
     expect(find.text('the-project'), findsOneWidget);
   });

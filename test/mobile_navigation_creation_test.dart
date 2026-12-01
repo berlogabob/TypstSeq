@@ -499,6 +499,30 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Library header search toggles and More opens its sheet', (
+    tester,
+  ) async {
+    await _mountToday(tester, const Size(400, 800));
+    tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('page-header-search')), findsOneWidget);
+    expect(find.byKey(const Key('page-header-more')), findsOneWidget);
+    expect(find.byKey(const Key('notes-search')), findsNothing);
+    await tester.tap(find.byKey(const Key('page-header-search')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-search')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('page-header-search')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-search')), findsNothing);
+    await tester.tap(find.byKey(const Key('page-header-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('New page'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AppSheet))).pop();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Search tap on Search is a no-op', (tester) async {
     await _mountToday(tester, const Size(400, 800));
     tester

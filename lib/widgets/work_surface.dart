@@ -470,6 +470,7 @@ class LibraryView extends StatelessWidget {
     required this.index,
     this.pagedNotes,
     this.initialTab = 0,
+    this.searchOpen = false,
     this.onTabChanged,
     this.articleJobs = const [],
     required this.calendar,
@@ -502,6 +503,7 @@ class LibraryView extends StatelessWidget {
   });
 
   final Future<GitHubClient> Function()? githubClient;
+  final bool searchOpen;
   final VaultStorage? boardStorage;
   final void Function(BuildContext, Board)? onOpenColumns;
   final ValueChanged<String>? onOpenKindTable;

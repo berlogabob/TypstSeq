@@ -291,6 +291,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: LibraryView(
+              searchOpen: true,
               initialTab: 3,
               index: VaultIndex(
                 notesByPath: notes,
