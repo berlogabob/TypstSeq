@@ -70,13 +70,23 @@ extension _ReadingFlow on _HomeScreenState {
   /// Appends a reading-log line to today's daily note so "what I read"
   /// survives even after the article file itself is deleted. Plain text on
   /// purpose — a link would dangle once the article is gone.
-  Future<void> _logReading(String title, {String? rating, String? url}) async {
+  Future<void> _logReading(
+    String title, {
+    String? rating,
+    String? url,
+    String verb = 'Read',
+  }) async {
     final v = vault;
     if (v == null || title.trim().isEmpty) return;
     try {
       final dayPath = await workspace.ensureTodayNote();
       final safeTitle = escapeMarkup(title.trim());
-      final line = readingLogLine(safeTitle, rating: rating, url: url);
+      final line = readingLogLine(
+        safeTitle,
+        rating: rating,
+        url: url,
+        verb: verb,
+      );
       // The daily note may be the currently-open (possibly dirty) document;
       // writing to disk behind the editor's back would be clobbered by the
       // next autosave, so route through the editor buffer in that case.
@@ -137,7 +147,7 @@ extension _ReadingFlow on _HomeScreenState {
     );
   }
 
-  Future<void> _deleteArticle(NoteRef ref) async {
+  Future<void> _deleteArticle(NoteRef ref, {bool logDeleted = true}) async {
     final v = vault;
     if (v == null) return;
     final confirmed = await showConfirmDialog(
@@ -172,6 +182,9 @@ extension _ReadingFlow on _HomeScreenState {
     } catch (error) {
       if (mounted) showSnack(context, 'Could not delete ${ref.title}: $error');
       return;
+    }
+    if (logDeleted && ref.kind == 'article') {
+      await _logReading(ref.title, verb: 'Deleted');
     }
     await workspace.refreshIndex(always: true);
     if (mounted) showSnack(context, 'Deleted ${ref.title}');
@@ -208,6 +221,6 @@ extension _ReadingFlow on _HomeScreenState {
       );
     }
     if (value != 'shit' || !mounted) return;
-    if (rated != null) await _deleteArticle(rated);
+    if (rated != null) await _deleteArticle(rated, logDeleted: false);
   }
 }

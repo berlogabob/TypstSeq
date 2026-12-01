@@ -8,6 +8,7 @@ String readingLogLine(
   String? url,
   String verb = 'Read',
 }) {
+  if (verb != 'Read') return '- $verb: $safeTitle';
   final base = '- Read: $safeTitle';
   if (rating == null) return base;
 
