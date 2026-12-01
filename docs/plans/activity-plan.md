@@ -1737,7 +1737,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.M17 the "N line(s) to review" and "N formatting fix(es)" rows no longer appear above the More row (W55.T32): done as part of the Today dock, W55.53/54 (done by W55.54, 12:26: neither row exists on the page; their counts are in the Incoming counter)
 - [x] W55.55 (luna) test first: reading log line goes into the Reading list (issue W55.T29, part a) (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.56 (terra) implement: reading log line goes into the Reading list (part a) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.57 (luna) test first: deleting an article logs "Deleted" (issue W55.T30, part b)
+- [x] W55.57 (luna) test first: deleting an article logs "Deleted" (issue W55.T30, part b) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W55.58 (terra) implement: deleting an article logs "Deleted" (part b)
 - [ ] W55.59 (luna) test first: "Added" for articles that appear from outside (issue W55.T30, part c)
 - [ ] W55.60 (terra) implement: "Added" log for articles from outside (part c)

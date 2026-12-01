@@ -2,7 +2,12 @@
 /// [rating] null = finished, a number string '1'..'5' = stars, anything else
 /// = trashed (deleted) — then [url], when non-empty, is appended as
 /// #link("...") so a deleted article can still be found again.
-String readingLogLine(String safeTitle, {String? rating, String? url}) {
+String readingLogLine(
+  String safeTitle, {
+  String? rating,
+  String? url,
+  String verb = 'Read',
+}) {
   final base = '- Read: $safeTitle';
   if (rating == null) return base;
 

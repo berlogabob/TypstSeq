@@ -6,6 +6,17 @@ void main() {
     expect(readingLogLine('A'), '- Read: A');
   });
 
+  test('deleted line', () {
+    expect(readingLogLine('A', verb: 'Deleted'), '- Deleted: A');
+  });
+
+  test('deleted line ignores rating and url', () {
+    expect(
+      readingLogLine('A', rating: 'shit', url: 'https://x.io', verb: 'Deleted'),
+      '- Deleted: A',
+    );
+  });
+
   test('stars', () {
     expect(readingLogLine('A', rating: '3'), '- Read: A — ★★★☆☆');
   });
@@ -58,6 +69,26 @@ void main() {
     test('already logged today is left unchanged', () {
       const source = '== Reading\n- Read: A — ★★★☆☆\n';
       expect(applyReadingLog(source, 'A', '- Read: A', rated: false), source);
+    });
+
+    test('deleted line does not collide with the read line', () {
+      expect(
+        applyReadingLog(
+          '== Reading\n- Read: A\n',
+          'A',
+          '- Deleted: A',
+          rated: false,
+        ),
+        '== Reading\n- Read: A\n- Deleted: A\n',
+      );
+    });
+
+    test('same deleted line is deduplicated', () {
+      const source = '== Reading\n- Deleted: A\n';
+      expect(
+        applyReadingLog(source, 'A', '- Deleted: A', rated: false),
+        source,
+      );
     });
 
     test('inserts before text typed after the reading list', () {
