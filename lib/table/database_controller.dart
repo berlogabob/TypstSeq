@@ -114,6 +114,30 @@ class DatabaseController extends ChangeNotifier {
     return _save(row, values, () => _undoStack.add((row, previous)));
   }
 
+  /// Pending changes refused by the source after a disk conflict.
+  TableChanges? get pendingChanges => throw UnimplementedError();
+
+  /// Adds a row to the table.
+  Future<SaveResult> addRow(List<String> values) => throw UnimplementedError();
+
+  /// Deletes a row from the table.
+  Future<SaveResult> deleteRow(int row) => throw UnimplementedError();
+
+  /// Renames a column.
+  Future<SaveResult> renameColumn(int index, String name) => throw UnimplementedError();
+
+  /// Adds a column.
+  Future<SaveResult> addColumn(String name) => throw UnimplementedError();
+
+  /// Deletes a column.
+  Future<SaveResult> deleteColumn(int index) => throw UnimplementedError();
+
+  /// Changes a column's type in its settings.
+  Future<bool> setColumnType(int index, ColumnType type) => throw UnimplementedError();
+
+  /// Saves refused changes as a copy.
+  Future<String?> saveCopy() => throw UnimplementedError();
+
   bool get canUndo => _undoStack.isNotEmpty;
 
   Future<SaveResult> undo() async {

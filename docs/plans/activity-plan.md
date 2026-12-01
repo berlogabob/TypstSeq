@@ -1857,7 +1857,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.74 (sonnet) implement: typed writes and link buttons in the entity page header (applyTypedProperty, header routed through it with shared _mutateNoteHeader, url/email open button; test fixes: number test replaced 'year: 2024' with the quoted-key form, entity page test used Details (2) (non-empty count); gate 364 pass 14:41)
 - [x] W55.67 (luna) test first: a note table keeps its bold cells when it is saved (issue W55.T7) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.68 (terra) implement: a note table keeps its bold cells when it is saved (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.69 (luna) test first: the database controller adds and deletes rows, changes columns, keeps a refused save for "Save as copy"
+- [x] W55.69 (luna) test first: the database controller adds and deletes rows, changes columns, keeps a refused save for "Save as copy" (gpt-6-luna, 1 min, attempt 2)
 - [ ] W55.70 (terra) implement: rows, columns, types and the kept refused save in the database controller; version 1 sidecar view
 - [ ] W55.71 (luna) test first: the database screen can do for a file table what the old table screen did
 - [ ] W55.72 (sonnet) implement: file-table capabilities on the database screen (first column, new row, delete row, columns, conflict dialog, checkbox spelling, copy)

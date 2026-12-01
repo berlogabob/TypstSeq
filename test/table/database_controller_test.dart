@@ -5,14 +5,30 @@ import 'package:tylog_core/table.dart';
 import 'package:tylog/table/database_controller.dart';
 
 class _Source implements TableSource {
-  _Source({TableData? initial}) : _data = initial ?? _initialData();
+  _Source({TableData? initial, this._settings = const TableSettings()})
+    : _data = initial ?? _initialData();
 
   TableData _data;
   SaveResult nextResult = SaveResult.saved;
   final saveCalls = <TableChanges>[];
   int loadCalls = 0;
   bool throwOnSave = false;
+  bool throwOnCopy = false;
   Completer<SaveResult>? pendingSave;
+  TableSettings _settings;
+  set settings(TableSettings value) => _settings = value;
+  bool? _readOnly;
+  bool get readOnly => _readOnly ?? _data.readOnly;
+  set readOnly(bool value) => _readOnly = value;
+  bool? _canDeleteRows;
+  bool get canDeleteRows => _canDeleteRows ?? _data.canDeleteRows;
+  set canDeleteRows(bool value) => _canDeleteRows = value;
+  bool? _fixedColumns;
+  bool get fixedColumns => _fixedColumns ?? _data.fixedColumns;
+  set fixedColumns(bool value) => _fixedColumns = value;
+  String? copyPath = '/copy.csv';
+  final copyCalls = <TableChanges>[];
+  final settingsCalls = <TableSettings>[];
 
   @override
   Future<TableData> load() async {
@@ -30,9 +46,22 @@ class _Source implements TableSource {
       for (final entry in changes.edited.entries) {
         rows[entry.key] = List<String>.of(entry.value);
       }
+      var columns = List<TableColumn>.of(_data.columns);
+      if (changes.header != null) {
+        columns = [for (final name in changes.header!) TableColumn(name, ColumnType.text)];
+      }
+      for (final index in changes.deleted.toList()..sort((a, b) => b.compareTo(a))) {
+        rows.removeAt(index);
+      }
+      rows.addAll(changes.added.map(List<String>.of));
+      if (changes.allRows != null) {
+        rows
+          ..clear()
+          ..addAll(changes.allRows!.map(List<String>.of));
+      }
       _data = TableData(
         title: _data.title,
-        columns: _data.columns,
+        columns: columns,
         rows: rows,
         lockedRows: _data.lockedRows,
       );
@@ -41,13 +70,20 @@ class _Source implements TableSource {
   }
 
   @override
-  Future<String?> saveCopy(TableChanges changes) async => null;
+  Future<String?> saveCopy(TableChanges changes) async {
+    copyCalls.add(changes);
+    if (throwOnCopy) throw StateError('copy failed');
+    return copyPath;
+  }
 
   @override
-  TableSettings get settings => const TableSettings();
+  TableSettings get settings => _settings;
 
   @override
-  Future<void> saveSettings(TableSettings settings) async {}
+  Future<void> saveSettings(TableSettings settings) async {
+    settingsCalls.add(settings);
+    _settings = settings;
+  }
 }
 
 TableData _initialData({Map<int, String> lockedRows = const {}}) => TableData(
@@ -213,5 +249,198 @@ void main() {
       expect(await first, SaveResult.saved);
       expect(controller.busy, isFalse);
     });
+
+    test('adds rows, skips empty rows, and rejects invalid or read-only adds', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      expect(await controller.addRow(['a3', 'b3']), SaveResult.saved);
+      expect(source.saveCalls.single.added, [['a3', 'b3']]);
+      expect(controller.data!.rows, hasLength(3));
+      expect(controller.rows, [0, 1, 2]);
+      expect(await controller.addRow(['', '']), SaveResult.saved);
+      expect(source.saveCalls, hasLength(1));
+      expect(await controller.addRow(['wrong']), SaveResult.failed);
+      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
+      await ro.load();
+      expect(await ro.addRow(['x', 'y']), SaveResult.readOnly);
+    });
+
+    test('deletes rows and clears undo history', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      await controller.commitRow(0, ['changed', 'b1']);
+      expect(await controller.deleteRow(0), SaveResult.saved);
+      expect(source.saveCalls.last.deleted, {0});
+      expect(controller.data!.rows, [['a2', 'b2']]);
+      expect(controller.canUndo, isFalse);
+      expect(await controller.deleteRow(2), SaveResult.failed);
+      expect(source.saveCalls, hasLength(2));
+      final forbidden = DatabaseController(_Source(initial: _twoColumnData(canDeleteRows: false)));
+      await forbidden.load();
+      expect(await forbidden.deleteRow(0), SaveResult.readOnly);
+      final locked = DatabaseController(_Source(initial: _twoColumnData(lockedRows: const {0: 'locked'})));
+      await locked.load();
+      expect(await locked.deleteRow(0), SaveResult.readOnly);
+      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
+      await ro.load();
+      expect(await ro.deleteRow(0), SaveResult.readOnly);
+    });
+
+    test('renames columns with all rows and migrates sidecar keys', () async {
+      final source = _Source(initial: _twoColumnData(), settings: const TableSettings(
+        types: {'A': ColumnType.number}, options: {'A': ['x']},
+        listColumns: ['A'], sortColumn: 'A', filters: {'A': ['x']},
+      ));
+      final controller = DatabaseController(source);
+      await controller.load();
+      expect(await controller.renameColumn(0, ' X '), SaveResult.saved);
+      expect(source.saveCalls.single.header, ['X', 'B']);
+      expect(source.saveCalls.single.allRows, [['a1', 'b1'], ['a2', 'b2']]);
+      expect(controller.data!.columns.first.name, 'X');
+      expect(source.settingsCalls, hasLength(1));
+      expect(source.settingsCalls.single.types, {'X': ColumnType.number});
+      expect(source.settingsCalls.single.options, {'X': ['x']});
+      expect(source.settingsCalls.single.listColumns, ['X']);
+      expect(source.settingsCalls.single.sortColumn, 'X');
+      expect(source.settingsCalls.single.filters, {'X': ['x']});
+      expect(await controller.renameColumn(0, 'X'), SaveResult.saved);
+      expect(await controller.renameColumn(0, '  '), SaveResult.failed);
+      expect(await controller.renameColumn(0, 'B'), SaveResult.failed);
+      expect(source.saveCalls, hasLength(1));
+    });
+
+    test('adds and deletes columns and clears undo history', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      await controller.commitRow(0, ['changed', 'b1']);
+      expect(await controller.addColumn('C'), SaveResult.saved);
+      expect(source.saveCalls.last.header, ['A', 'B', 'C']);
+      expect(source.saveCalls.last.allRows, [['changed', 'b1', ''], ['a2', 'b2', '']]);
+      expect(controller.data!.columns.last.type, ColumnType.text);
+      expect(controller.canUndo, isFalse);
+      expect(await controller.addColumn('C'), SaveResult.failed);
+      expect(await controller.addColumn(''), SaveResult.failed);
+      expect(await controller.deleteColumn(0), SaveResult.saved);
+      expect(source.saveCalls.last.header, ['B', 'C']);
+      expect(controller.data!.columns, hasLength(2));
+      expect(controller.canUndo, isFalse);
+      final only = DatabaseController(_Source(initial: TableData(title: 'one', columns: const [TableColumn('A', ColumnType.text)], rows: const [['x']])));
+      await only.load();
+      expect(await only.deleteColumn(0), SaveResult.failed);
+    });
+
+    test('deletes a column and saves the remaining rows', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      await controller.commitRow(0, ['changed', 'b1']);
+      expect(await controller.deleteColumn(0), SaveResult.saved);
+      expect(source.saveCalls.last.header, ['B']);
+      expect(source.saveCalls.last.allRows, [['b1'], ['b2']]);
+      expect(controller.data!.columns, hasLength(1));
+      expect(controller.data!.rows, [['b1'], ['b2']]);
+      expect(controller.canUndo, isFalse);
+    });
+
+    test('guards fixed and read-only columns and changes types in settings', () async {
+      final fixedSource = _Source(initial: _twoColumnData(fixedColumns: true));
+      final fixed = DatabaseController(fixedSource);
+      await fixed.load();
+      expect(await fixed.renameColumn(0, 'X'), SaveResult.readOnly);
+      expect(await fixed.addColumn('C'), SaveResult.readOnly);
+      expect(await fixed.deleteColumn(0), SaveResult.readOnly);
+      expect(await fixed.setColumnType(0, ColumnType.number), isFalse);
+      expect(fixedSource.saveCalls, isEmpty);
+      expect(fixedSource.settingsCalls, isEmpty);
+      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
+      await ro.load();
+      expect(await ro.renameColumn(0, 'X'), SaveResult.readOnly);
+      expect(await ro.addColumn('C'), SaveResult.readOnly);
+      expect(await ro.deleteColumn(0), SaveResult.readOnly);
+      final typedSource = _Source(initial: _twoColumnData(), settings: const TableSettings(types: {'A': ColumnType.text}));
+      final typed = DatabaseController(typedSource);
+      await typed.load();
+      expect(await typed.setColumnType(1, ColumnType.number), isTrue);
+      expect(typedSource.settingsCalls.single.types, {'A': ColumnType.text, 'B': ColumnType.number});
+      expect(typed.data!.columns[1].type, ColumnType.number);
+    });
+
+    test('loads short rows padded and commits the padded shape', () async {
+      final controller = DatabaseController(_Source(initial: _twoColumnData(rows: const [['a1', 'b1'], ['a2']])));
+      await controller.load();
+      expect(controller.data!.rows[1], ['a2', '']);
+      expect(await controller.commitRow(1, ['a2', 'x']), SaveResult.saved);
+    });
+
+    test('retains refused changes for Save as copy and clears them on resolution', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      source.nextResult = SaveResult.changedOnDisk;
+      expect(await controller.addRow(['a3', 'b3']), SaveResult.changedOnDisk);
+      expect(controller.hasConflict, isTrue);
+      expect(controller.pendingChanges!.added, [['a3', 'b3']]);
+      expect(controller.data!.rows, [['a1', 'b1'], ['a2', 'b2']]);
+      expect(await controller.saveCopy(), '/copy.csv');
+      expect(source.copyCalls.single.added, [['a3', 'b3']]);
+      expect(controller.hasConflict, isFalse);
+      expect(controller.pendingChanges, isNull);
+      expect(await controller.saveCopy(), isNull);
+      expect(source.copyCalls, hasLength(1));
+
+      source.nextResult = SaveResult.changedOnDisk;
+      await controller.commitRow(0, ['changed', 'b1']);
+      expect(controller.pendingChanges!.edited, {0: ['changed', 'b1']});
+      controller.clearConflict();
+      expect(controller.pendingChanges, isNull);
+      source.nextResult = SaveResult.changedOnDisk;
+      await controller.renameColumn(0, 'X');
+      expect(controller.pendingChanges!.header, ['X', 'B']);
+      await controller.reload();
+      expect(controller.pendingChanges, isNull);
+      source.nextResult = SaveResult.changedOnDisk;
+      await controller.deleteRow(0);
+      expect(controller.pendingChanges!.deleted, {0});
+      source.copyPath = null;
+      expect(await controller.saveCopy(), isNull);
+      expect(controller.pendingChanges!.deleted, {0});
+      source.throwOnCopy = true;
+      expect(await controller.saveCopy(), isNull);
+    });
+
+    test('rejects concurrent structural saves while busy', () async {
+      final source = _Source(initial: _twoColumnData());
+      final controller = DatabaseController(source);
+      await controller.load();
+      source.pendingSave = Completer<SaveResult>();
+      final first = controller.addRow(['a3', 'b3']);
+      expect(await controller.deleteRow(0), SaveResult.failed);
+      expect(await controller.renameColumn(0, 'X'), SaveResult.failed);
+      expect(await controller.addColumn('C'), SaveResult.failed);
+      expect(await controller.deleteColumn(0), SaveResult.failed);
+      expect(await controller.setColumnType(0, ColumnType.number), isFalse);
+      expect(source.saveCalls, hasLength(1));
+      source.pendingSave!.complete(SaveResult.saved);
+      await first;
+    });
   });
 }
+
+TableData _twoColumnData({
+  List<List<String>> rows = const [['a1', 'b1'], ['a2', 'b2']],
+  bool readOnly = false,
+  bool canDeleteRows = true,
+  bool fixedColumns = false,
+  Map<int, String> lockedRows = const {},
+}) => TableData(
+  title: 'Two',
+  columns: const [TableColumn('A', ColumnType.text), TableColumn('B', ColumnType.text)],
+  rows: rows,
+  readOnly: readOnly,
+  canDeleteRows: canDeleteRows,
+  fixedColumns: fixedColumns,
+  lockedRows: lockedRows,
+);
