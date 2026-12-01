@@ -214,6 +214,14 @@ An empty editable value shows `+ add`. Set `readOnly` to show a lock icon and
 optionally provide `lockedReason` for a tooltip. Set `interactive: false` to
 leave taps to a parent; omitting `onChanged` also disables editing.
 
+### `RecordCard`
+`RecordCard` is one flat record in a list (style B): a `titleMedium` title and
+one non-interactive `PropertyField` per field, with no outline or elevation.
+The list draws the hairline between records. Taps and long presses go to the
+whole card. `selected` fills the background with `primaryContainer` and shows a
+checked checkbox before the title; `locked` shows a lock beside the title,
+lock icons on every row and `onSurfaceVariant` text.
+
 ### `RecordProperties`
 `RecordProperties` is the property list of one record, used by the peek sheet
 and later by the entity header. It does not scroll; its container provides scrolling.

@@ -1703,6 +1703,7 @@ Rules for this wave:
 - [ ] W55.T38 (11:39, seen by the Sonnet implementer, not investigated) while a rebuild is gated, a Search result tile shows the file name (`current`) instead of the note title; it was the same before W55.M2b
 - [ ] W55.T39 (11:46) five of the first twelve test-first tasks produced tests that could not pass (W55.25, 27b, 31, 33, 45 with its brief), each costing two implement attempts. From now on `tool/wave_loop.sh` appends `docs/plans/w55/pitfalls.md` to every worker prompt; the frames still draw the text-field icon as `notes` and must switch to `short_text`
 - [ ] W55.T40 (12:35) routing change: codex terra was blocked on 8 of 12 widget implement tasks (it cannot run Flutter tests in its sandbox) while pure-Dart tasks passed first time. From now: tests by codex luna; pure-Dart implementation by codex terra; widget implementation by a Sonnet implementer in the main tree that runs the gate itself
+- [ ] W55.T41 (12:39) `RecordCard` tints a selected record with `primaryContainer` (its test pins that colour); the approved frame `db_bulk_bar` uses a `secondaryContainer` band. Align code and test with the frame at the phase review
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1819,7 +1820,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.35 (luna) test first: peek sheet with Undo and Open page (after W55.34b and W55.32; frames `db_peek_sheet_light.json`, `db_peek_edit_light.json`, `db_saved_undo_light.json`) (gpt-6-luna, 1 min, attempt 2)
 - [x] W55.36 (terra) implement: `RecordProperties` and the peek sheet (gpt-6.1-terra, 2 attempts, 5 tests failing. A Sonnet implementer finished it: 2 real bugs (the sheet compared its draft with the controller's current row, so a change made behind the open sheet could be overwritten on close; a second snack queued behind the first, so "Could not save." never showed) and 4 test defects (Previous expected disabled on row 1; a tooltip finder used as a button; an edit after the sheet had closed; snack timing). 12:35: gate 270 pass. Risk noted: the failed-save path is covered only by the test's own source stub)
 - [x] W55.37 (luna) test first: `RecordCard` (flat card of style B; frames `db_people_cards_light.json`, `db_locked_rows_light.json`, `db_bulk_bar_light.json`; after W55.34b) (gpt-6-luna, 2 min, attempt 1)
-- [ ] W55.38 (terra) implement: `RecordCard`
+- [x] W55.38 (terra) implement: `RecordCard` (Sonnet implementer, 1 min, attempt 1, no test changes; 12:39: gate pass)
 - [ ] W55.37b (luna) test first: database screen, cards and shell (after W55.38, W55.36, W55.32, W55.30; frames `db_people_cards_light.json`, `db_locked_rows_light.json`; Board is phase 2 and is left out)
 - [ ] W55.38b (terra) implement: `DatabaseScreen`
 - [ ] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`)
