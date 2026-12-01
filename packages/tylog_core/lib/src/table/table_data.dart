@@ -7,6 +7,7 @@ class TableColumn {
     this.type, {
     this.options = const [],
     this.readOnly = false,
+    this.managed = false,
     this.label,
     this.multiple = false,
     this.range,
@@ -23,6 +24,9 @@ class TableColumn {
 
   /// Not editable on existing rows; a new row may still fill it in.
   final bool readOnly;
+
+  /// Owned by a machine (a `managed` slot): the only column a lock mark means.
+  final bool managed;
 }
 
 class TableData {

@@ -101,6 +101,7 @@ class EntityTableSource implements TableSource {
             range: column.range,
             multiple: column.multiple,
             readOnly: column.readOnly,
+            managed: column.managed,
           );
         }(),
       const TableColumn(
@@ -110,7 +111,7 @@ class EntityTableSource implements TableSource {
         multiple: true,
         readOnly: true,
       ),
-      const TableColumn('Tags', ColumnType.text, readOnly: true),
+      const TableColumn('Tags', ColumnType.multiSelect, readOnly: true),
     ];
     _rows = [
       for (var i = 0; i < matching.length; i++)

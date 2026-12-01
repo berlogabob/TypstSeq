@@ -35,25 +35,31 @@ class RecordProperties extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (var index = includeFirst ? 0 : 1; index < columns.length; index++)
-        PropertyField(
-          column: columns[index],
-          columnValues: columnValues?.call(index),
-          onCopy: onCopy,
-          value: index < values.length ? values[index] : '',
-          onChanged: (text) => onChanged(index, text),
+        if (!hidesEmptyField(
+          columns[index],
+          index < values.length ? values[index] : '',
           readOnly: readOnly || columns[index].readOnly || lockedReason != null,
-          lockedReason: lockedReason,
-          onOpen: onOpenUrl == null
-              ? null
-              : () {
-                  final value = index < values.length ? values[index] : '';
-                  onOpenUrl!(
-                    columns[index].type == ColumnType.email
-                        ? 'mailto:$value'
-                        : value,
-                  );
-                },
-        ),
+        ))
+          PropertyField(
+            column: columns[index],
+            columnValues: columnValues?.call(index),
+            onCopy: onCopy,
+            value: index < values.length ? values[index] : '',
+            onChanged: (text) => onChanged(index, text),
+            readOnly:
+                readOnly || columns[index].readOnly || lockedReason != null,
+            lockedReason: lockedReason,
+            onOpen: onOpenUrl == null
+                ? null
+                : () {
+                    final value = index < values.length ? values[index] : '';
+                    onOpenUrl!(
+                      columns[index].type == ColumnType.email
+                          ? 'mailto:$value'
+                          : value,
+                    );
+                  },
+          ),
     ],
   );
 }

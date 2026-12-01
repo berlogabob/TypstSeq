@@ -46,8 +46,7 @@ class RecordCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    if (selected)
-                      const Checkbox(value: true, onChanged: null),
+                    if (selected) const Checkbox(value: true, onChanged: null),
                     Expanded(
                       child: Text(
                         title,
@@ -68,13 +67,18 @@ class RecordCard extends StatelessWidget {
                 ),
                 if (fields.isNotEmpty) const SizedBox(height: kSpace16),
                 for (final f in fields)
-                  PropertyField(
-                    column: f.column,
-                    value: f.value,
-                    interactive: false,
+                  if (!hidesEmptyField(
+                    f.column,
+                    f.value,
                     readOnly: locked || f.column.readOnly,
-                    showLock: !locked,
-                  ),
+                  ))
+                    PropertyField(
+                      column: f.column,
+                      value: f.value,
+                      interactive: false,
+                      readOnly: locked || f.column.readOnly,
+                      showLock: !locked,
+                    ),
               ],
             ),
           ),

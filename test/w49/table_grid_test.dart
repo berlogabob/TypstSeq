@@ -71,7 +71,15 @@ void main() {
   ) async {
     const columns = [
       TableColumn('name', ColumnType.text, label: 'Name'),
-      TableColumn('role', ColumnType.select, readOnly: true, label: 'Role'),
+      TableColumn(
+        'role',
+        ColumnType.select,
+        readOnly: true,
+        managed: true,
+        label: 'Role',
+      ),
+      TableColumn('Title', ColumnType.text, readOnly: true),
+      TableColumn('Tags', ColumnType.multiSelect, readOnly: true),
     ];
     await showData(
       tester,
@@ -81,7 +89,7 @@ void main() {
       final header = find.byKey(Key('grid-header-${column.name}'));
       final icon = inside(
         header,
-        find.byIcon(fieldTypeIcon(column.type, locked: column.readOnly)),
+        find.byIcon(fieldTypeIcon(column.type, locked: column.managed)),
       );
       final title = inside(header, find.text(column.title));
       expect(icon, findsOneWidget);
@@ -89,6 +97,35 @@ void main() {
       expect(tester.getTopLeft(icon).dx, lessThan(tester.getTopLeft(title).dx));
       expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.bold);
     }
+  });
+
+  testWidgets('a pill cell that is too long ends with an ellipsis', (
+    tester,
+  ) async {
+    const data = TableData(
+      title: 'People',
+      columns: [TableColumn('tags', ColumnType.multiSelect)],
+      rows: [
+        [
+          'an-extremely-long-tag-name-that-cannot-fit-in-any-column, another-very-long-tag-name-that-also-cannot-fit',
+        ],
+      ],
+    );
+    await showData(tester, data);
+    expect(tester.takeException(), isNull);
+    final cellRect = tester.getRect(cell(0, 0));
+    for (final pill in tester.widgetList(
+      inside(cell(0, 0), find.byType(PropertyPill)),
+    )) {
+      final rect = tester.getRect(find.byWidget(pill));
+      expect(rect.right, lessThanOrEqualTo(cellRect.right));
+    }
+    expect(
+      tester
+          .widgetList<Text>(inside(cell(0, 0), find.byType(Text)))
+          .every((text) => text.overflow == TextOverflow.ellipsis),
+      isTrue,
+    );
   });
 
   testWidgets('cells display pills, email colour and checkbox icons', (

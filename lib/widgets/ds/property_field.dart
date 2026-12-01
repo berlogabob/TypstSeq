@@ -41,6 +41,18 @@ class PropertyField extends StatefulWidget {
   State<PropertyField> createState() => _PropertyFieldState();
 }
 
+/// An empty field that cannot be edited (machine-owned, locked, or a relation
+/// that is read-only for now) has nothing to show or to add.
+bool hidesEmptyField(
+  TableColumn column,
+  String value, {
+  required bool readOnly,
+}) =>
+    value.trim().isEmpty &&
+    (readOnly ||
+        column.type == ColumnType.entity ||
+        column.type == ColumnType.relation);
+
 String _stripLink(String v) =>
     v.startsWith('[[') && v.endsWith(']]') ? v.substring(2, v.length - 2) : v;
 
@@ -334,11 +346,12 @@ class _PropertyFieldState extends State<PropertyField> {
             Icon(
               fieldTypeIcon(
                 widget.column.type,
-                // A relation that is only not editable yet is not machine-owned.
+                // Only machine-owned fields and locked records get a lock; Title,
+                // Part of and Tags are merely read-only for now.
                 locked:
                     widget.showLock &&
                     widget.readOnly &&
-                    widget.column.type != ColumnType.entity,
+                    (widget.column.managed || widget.lockedReason != null),
               ),
               size: kIconSmall,
               color: theme.colorScheme.onSurfaceVariant,

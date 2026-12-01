@@ -210,9 +210,10 @@ menu with a dialog for adding a new value; multi-select choices toggle
 membership. Checkbox changes preserve the existing true/false, yes/no or
 Yes/No spelling. Entity values are displayed as neutral, non-interactive pills.
 
-An empty editable value shows `+ add`. Set `readOnly` to show a lock icon in place of the type icon (not on
-`entity` fields, which keep their link icon: they are only not editable yet) and
-optionally provide `lockedReason` for a tooltip. Set `interactive: false` to
+An empty editable value shows `+ add`. A `readOnly` field shows a lock icon in place of the type icon only
+when its column is `managed` (machine-owned) or a `lockedReason` is given; Title, Part of and Tags are merely
+read-only for now and keep their type icon. `RecordCard` and `RecordProperties` leave out a field that is
+empty and cannot be edited (`hidesEmptyField`). Provide `lockedReason` for a tooltip. Set `interactive: false` to
 leave taps to a parent; omitting `onChanged` also disables editing.
 
 ### `RecordCard`

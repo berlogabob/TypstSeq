@@ -129,7 +129,7 @@ class _TableGridState extends State<TableGrid> {
         return Row(
           children: [
             Icon(
-              fieldTypeIcon(col.type, locked: col.readOnly),
+              fieldTypeIcon(col.type, locked: col.managed),
               size: kIconSmall,
             ),
             const SizedBox(width: kSpace4),
@@ -157,16 +157,16 @@ class _TableGridState extends State<TableGrid> {
           color: on ? scheme.primary : muted ?? scheme.onSurfaceVariant,
         );
       } else if (_isPills(col.type)) {
-        main = ClipRect(
-          child: Row(
-            children: [
-              for (final label in _pillLabels(col.type, value))
-                Padding(
+        main = Row(
+          children: [
+            for (final label in _pillLabels(col.type, value))
+              Flexible(
+                child: Padding(
                   padding: const EdgeInsets.only(right: kSpace4),
                   child: PropertyPill(label),
                 ),
-            ],
-          ),
+              ),
+          ],
         );
       } else {
         main = Text(

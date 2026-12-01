@@ -322,10 +322,15 @@ void main() {
       expect(find.byType(PropertyPill), findsOneWidget);
     });
 
-    testWidgets('read-only text values show the lock icon', (tester) async {
+    testWidgets('machine-owned text values show the lock icon', (tester) async {
       await _pumpPropertyField(
         tester,
-        column: const TableColumn('notes', ColumnType.text, readOnly: true),
+        column: const TableColumn(
+          'notes',
+          ColumnType.text,
+          readOnly: true,
+          managed: true,
+        ),
         value: 'Machine owned',
         readOnly: true,
       );
@@ -1637,7 +1642,7 @@ void main() {
       expect(find.text('Organization'), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Role'), findsOneWidget);
-      expect(find.text('Part of'), findsOneWidget);
+      expect(find.text('Part of'), findsNothing);
       expect(find.text('Northwind Labs'), findsOneWidget);
       expect(find.text('mara@x.org'), findsOneWidget);
       expect(find.text('+ add'), findsOneWidget);
@@ -1709,7 +1714,6 @@ void main() {
         'Organization',
         'Email',
         'Role',
-        'Part of',
       ]) {
         final text = tester.widget<Text>(find.text(label));
         expect(text.style?.color, expected, reason: label);
@@ -1761,6 +1765,129 @@ void main() {
       final titleRect = tester.getRect(find.text('Mara Voss'));
       final firstFieldRect = tester.getRect(find.byType(PropertyField).first);
       expect(firstFieldRect.top - titleRect.bottom, kSpace16);
+    });
+  });
+
+  group('read-only fields and locks (T82, T86)', () {
+    const title = TableColumn('Title', ColumnType.text, readOnly: true);
+    const tags = TableColumn(
+      'Tags',
+      ColumnType.multiSelect,
+      readOnly: true,
+    );
+    const partOf = TableColumn(
+      'part_of',
+      ColumnType.entity,
+      label: 'Part of',
+      readOnly: true,
+    );
+    const managed = TableColumn(
+      'source',
+      ColumnType.text,
+      readOnly: true,
+      managed: true,
+    );
+    const email = TableColumn('email', ColumnType.email, label: 'Email');
+
+    testWidgets('a card hides empty read-only fields, keeps editable ones', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          RecordCard(
+            title: 'Mara',
+            fields: const [
+              (column: partOf, value: ''),
+              (column: tags, value: ''),
+              (column: managed, value: ''),
+              (column: email, value: ''),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('Part of'), findsNothing);
+      expect(find.text('Tags'), findsNothing);
+      expect(find.text('source'), findsNothing);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('+ add'), findsOneWidget);
+    });
+
+    testWidgets('a locked card hides every empty field', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          RecordCard(
+            title: 'Mara',
+            locked: true,
+            fields: const [(column: email, value: '')],
+          ),
+        ),
+      );
+      expect(find.text('Email'), findsNothing);
+    });
+
+    testWidgets('the peek hides empty read-only fields only', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          RecordProperties(
+            columns: const [title, partOf, tags, managed, email],
+            values: const ['Mara', '', '', '', ''],
+            onChanged: (_, _) {},
+          ),
+        ),
+      );
+      expect(find.text('Part of'), findsNothing);
+      expect(find.text('Tags'), findsNothing);
+      expect(find.text('source'), findsNothing);
+      expect(find.text('Email'), findsOneWidget);
+    });
+
+    testWidgets('a locked peek hides empty fields, shows filled with a lock', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          RecordProperties(
+            columns: const [title, email, managed],
+            values: const ['Mara', 'm@x.org', ''],
+            onChanged: (_, _) {},
+            lockedReason: 'pack',
+          ),
+        ),
+      );
+      expect(find.text('source'), findsNothing);
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+    });
+
+    testWidgets('Title, Tags and Part of rows show no lock', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          RecordProperties(
+            includeFirst: true,
+            columns: const [title, tags, partOf],
+            values: const ['Mara', 'a, b', '[[Team]]'],
+            onChanged: (_, _) {},
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.lock), findsNothing);
+      expect(find.text('Mara'), findsOneWidget);
+    });
+
+    testWidgets('tags show as one pill per tag', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          RecordCard(
+            title: 'Mara',
+            fields: const [(column: tags, value: 'lab, pi')],
+          ),
+        ),
+      );
+      expect(
+        tester
+            .widgetList<PropertyPill>(find.byType(PropertyPill))
+            .map((p) => p.label),
+        ['lab', 'pi'],
+      );
     });
   });
 }

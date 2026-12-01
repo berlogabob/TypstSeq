@@ -67,6 +67,7 @@ List<TableColumn> columnsForKind(
             type == ColumnType.multiSelect ||
             (type == ColumnType.entity && slot?['max'] != 1),
         readOnly: ontology.isManaged(kind, key),
+        managed: ontology.isManaged(kind, key),
       ),
     );
   }
@@ -112,6 +113,7 @@ List<TableColumn> columnsForKind(
         label: readableFieldName(key),
         multiple: multiple,
         readOnly: ontology.isManaged(kind, key),
+        managed: ontology.isManaged(kind, key),
       ),
     );
   }
