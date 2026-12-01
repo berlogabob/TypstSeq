@@ -8,3 +8,4 @@ W55.20b	gpt-6.1-terra	10:42	1	packages/tylog_core/lib/src/ontology.dart	0	pass	1
 W55.21	gpt-6-luna	10:46	1	packages/tylog_core/test/table/kind_columns_test.dart,packages/tylog_core/lib/src/table/kind_columns.dart,packages/tylog_core/lib/table.dart	0	pass	1
 W55.22	gpt-6.1-terra	10:59	4	packages/tylog_core/lib/src/table/kind_columns.dart	0	pass	1
 W55.15c	gpt-6-luna	11:04	1	packages/tylog_core/test/table/cell_codec_test.dart,packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/lib/table.dart	0	pass	1
+W55.16c	gpt-6.1-terra	11:05	1	packages/tylog_core/lib/src/table/cell_codec.dart	0	pass	1
