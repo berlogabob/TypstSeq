@@ -1794,7 +1794,7 @@ Lane A again, after lane C is merged (app):
 - [ ] W55.42b (terra) implement: Display sheet and saved views
 - [ ] W55.43 (luna) test first: entry points open the database inside the Library (after W55.38b; decision K2 and "Main pages on one design")
 - [ ] W55.44 (terra) implement: entry points and the database mode
-- [ ] W55.45 (luna) test first: add a field to a class, written to the vault's own ontology document (core; after W55.20b)
+- [x] W55.45 (luna) test first: add a field to a class, written to the vault's own ontology document (core; after W55.20b) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.46 (terra) implement: `addOntologyField`
 - [ ] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`)
 - [ ] W55.46b (terra) implement: add-field dialog and wiring
