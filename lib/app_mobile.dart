@@ -95,7 +95,6 @@ import 'rich_editor.dart';
 import 'image_crop.dart';
 import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
-import 'table/csv_table_source.dart';
 import 'table/create_table.dart';
 import 'table/entity_table_source.dart'
     show EntityTableSource, installedPackPaths;
@@ -103,7 +102,6 @@ import 'table/table_entry.dart';
 import 'table/database_controller.dart';
 import 'table/database_screen.dart';
 import 'table/database_view_store.dart';
-import 'table/table_screen.dart';
 import 'task_scheduler.dart';
 import 'database/tylog_database.dart';
 import 'database/paged_notes.dart';

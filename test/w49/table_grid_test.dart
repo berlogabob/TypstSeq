@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'package:tylog/table/table_grid.dart';
-import 'package:tylog/table/table_screen.dart';
 import 'package:tylog/widgets/ds/ds.dart';
 import 'package:tylog_core/table.dart';
 
@@ -359,37 +358,5 @@ void main() {
       find.byKey(const Key('grid-header-Last name')).hitTestable(),
       findsNothing,
     );
-  });
-
-  testWidgets('toggles between list and grid', (tester) async {
-    setScreenSize(tester);
-    await tester.pumpWidget(
-      MaterialApp(home: TableScreen(source: FakeTableSource())),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('table-row-0')), findsOneWidget);
-    expect(find.byType(TableGrid), findsNothing);
-    await tester.tap(find.byKey(const Key('table-grid-toggle')));
-    await tester.pumpAndSettle();
-    expect(find.byType(TableGrid), findsOneWidget);
-    expect(find.byKey(const Key('table-row-0')), findsNothing);
-    await tester.tap(find.byKey(const Key('table-grid-toggle')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('table-row-0')), findsOneWidget);
-    expect(find.byType(TableGrid), findsNothing);
-  });
-
-  testWidgets('initialGrid opens the grid', (tester) async {
-    setScreenSize(tester);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: TableScreen(source: FakeTableSource(), initialGrid: true),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TableGrid), findsOneWidget);
-    expect(find.byKey(const Key('table-row-0')), findsNothing);
   });
 }

@@ -5,14 +5,15 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
-import 'package:tylog_core/tylog_core.dart' show NoteRef, Ontology;
 
 import '../controlled_editor.dart' show typstTableDisplayCells;
 import '../rich_editor.dart';
+import '../widgets/app_icons.dart';
 import 'csv_table_source.dart';
-import 'entity_table_source.dart';
 import 'note_table_source.dart';
-import 'table_screen.dart';
+import 'database_controller.dart';
+import 'database_screen.dart';
+import 'sidecar_view.dart';
 
 final _rowCounts = <(Object, String, int), int?>{};
 
@@ -57,9 +58,10 @@ Future<bool> openTableForAttachment(
     Navigator.of(context)
         .push<void>(
           MaterialPageRoute(
-            builder: (_) => TableScreen(
+            builder: (_) => TableHost(
               source: CsvTableSource(storage: storage, path: path),
-              initialGrid: desktop ?? _isDesktop,
+              desktop: desktop ?? _isDesktop,
+              storage: storage,
             ),
           ),
         )
@@ -80,47 +82,91 @@ Future<bool> openNoteTable(
   }
   Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) => TableScreen(
+      builder: (_) => TableHost(
         source: NoteTableSource(
           controller: controller,
           blockId: protectedId,
           notePath: notePath,
         ),
-        initialGrid: desktop ?? _isDesktop,
+        desktop: desktop ?? _isDesktop,
       ),
     ),
   );
   return true;
 }
 
-// Replaced by the database mode; removed in W55.48.
-Future<void> openEntityTable(
-  BuildContext context, {
-  required String kind,
-  String? partOfId,
-  required List<NoteRef> Function() notes,
-  Map<String, dynamic>? registry,
-  Ontology? ontology,
-  Set<String> packPaths = const {},
-  required Future<bool> Function(String, String Function(String)) mutateNote,
-  required Future<NoteRef?> Function(String, Map<String, String>) createEntity,
-  bool? desktop,
-}) async {
-  await Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => TableScreen(
-        source: EntityTableSource(
-          kind: kind,
-          partOfId: partOfId,
-          notes: notes,
-          registry: registry,
-          ontology: ontology,
-          packPaths: packPaths,
-          mutateNote: mutateNote,
-          createEntity: createEntity,
-        ),
-        initialGrid: desktop ?? _isDesktop,
+/// Owns the controller of a file table and keeps the version 1 sidecar in step
+/// with the view. [storage] is set for a CSV, the only table saved as a copy.
+@visibleForTesting
+class TableHost extends StatefulWidget {
+  const TableHost({required this.source, required this.desktop, this.storage});
+
+  final TableSource source;
+  final bool desktop;
+  final VaultStorage? storage;
+
+  @override
+  State<TableHost> createState() => _TableHostState();
+}
+
+class _TableHostState extends State<TableHost> {
+  late DatabaseController _controller;
+  late TableSource _source;
+
+  @override
+  void initState() {
+    super.initState();
+    _source = widget.source;
+    _controller = DatabaseController(_source);
+    _open(_controller, _source);
+  }
+
+  Future<void> _open(DatabaseController controller, TableSource source) async {
+    await controller.load();
+    if (!mounted || controller != _controller) return;
+    controller.setView(viewFromSettings(source.settings));
+    setState(() {});
+  }
+
+  // The sidecar is written only when a version 1 setting really changed.
+  void _viewChanged(DatabaseView view) {
+    final next = settingsWithView(_source.settings, view);
+    if (jsonEncode(next.toJson()) != jsonEncode(_source.settings.toJson())) {
+      _source.saveSettings(next);
+    }
+  }
+
+  void _copySaved(String path) {
+    final old = _controller;
+    final source = CsvTableSource(storage: widget.storage!, path: path);
+    setState(() {
+      _source = source;
+      _controller = DatabaseController(source);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    _open(_controller, source);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _controller.data;
+    return Scaffold(
+      appBar: AppBar(),
+      body: DatabaseScreen(
+        key: ValueKey(_controller),
+        controller: _controller,
+        title: data?.title ?? '',
+        icon: AppIcons.table,
+        initialLayout: widget.desktop ? ViewLayout.table : ViewLayout.cards,
+        onViewChanged: _viewChanged,
+        onCopySaved: widget.storage == null ? null : _copySaved,
       ),
-    ),
-  );
+    );
+  }
 }

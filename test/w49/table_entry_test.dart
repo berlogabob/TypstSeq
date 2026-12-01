@@ -100,18 +100,15 @@ void main() {
   testWidgets('a newly created data table can receive its first row', (
     tester,
   ) async {
-    String? path;
+    final path = (await tester.runAsync(
+      () => createDataTable(storage, 'New table', 2),
+    ))!;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () async {
-                path = await tester.runAsync(
-                  () => createDataTable(storage, 'New table', 2),
-                );
-                await openTableForAttachment(context, storage, path!);
-              },
+              onPressed: () => openTableForAttachment(context, storage, path),
               child: const Text('Create table'),
             ),
           ),
@@ -119,11 +116,18 @@ void main() {
       ),
     );
     await tester.tap(find.text('Create table'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 500)),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    // Real file I/O: wait for the table to load.
+    for (
+      var i = 0;
+      i < 100 && find.byKey(const Key('database-new')).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
     expect(find.byType(DatabaseScreen), findsOneWidget);
     expect(find.byKey(const Key('database-new')), findsOneWidget);
     await tester.tap(find.byKey(const Key('database-new')));
@@ -135,7 +139,13 @@ void main() {
     await tester.pump();
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
-    final saved = await tester.runAsync(() => storage.readText(path!));
+    String? saved;
+    for (var i = 0; i < 100 && !(saved ?? '').contains('First,'); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      saved = await tester.runAsync(() => storage.readText(path));
+    }
     expect(saved, contains('First,'));
   });
 }

@@ -733,14 +733,14 @@ extension _MagicFlow on _HomeScreenState {
       ),
     );
     if (!mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => TableScreen(
-          source: CsvTableSource(storage: storage, path: path),
-          initialEditing: true,
-        ),
-      ),
+    final closed = Completer<void>();
+    await openTableForAttachment(
+      context,
+      storage,
+      path,
+      onClosed: closed.complete,
     );
+    await closed.future;
     _refreshCsvRowCount(path);
   }
 

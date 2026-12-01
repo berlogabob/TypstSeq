@@ -163,7 +163,7 @@ void main() {
     expect(data.notice, isNotNull);
   });
 
-  // TableScreen writes saved rows back into data.rows (table_screen.dart onSave/undo).
+  // the table controller writes saved rows back into data.rows.
   test('loaded rows can be updated in place after a save', () async {
     final source = CsvTableSource(
       storage: storage,

@@ -52,11 +52,7 @@ void main() {
     );
     await tester.tap(find.text('Open CSV'));
     await tester.pump();
-    for (
-      var i = 0;
-      i < 100 && find.byType(DatabaseScreen).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0; i < 100 && find.text('Tiago').evaluate().isEmpty; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -64,17 +60,23 @@ void main() {
     }
     expect(find.byType(DatabaseScreen), findsOneWidget);
 
-    await tester.tap(find.text('Tiago'));
+    await tester.tap(find.byKey(const Key('record-card-0')));
     await tester.pumpAndSettle();
-    final dropdown = find.byWidgetPredicate(
-      (widget) => widget is DropdownButton || widget is DropdownButtonFormField,
+    final active = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text('Active'),
     );
     await tester.scrollUntilVisible(
-      dropdown,
-      300,
-      scrollable: find.byType(Scrollable).first,
+      active,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
-    await tester.tap(dropdown.first);
+    await tester.tap(active);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Suspended').last);
     await tester.pumpAndSettle();
