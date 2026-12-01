@@ -335,7 +335,12 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   );
 
   Widget _header(ThemeData theme) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: kSpace16),
+    // With a back button the row sits like the shell's bar (buttons kSpace4
+    // from the edges), which also leaves a narrow phone room for the title.
+    padding: EdgeInsets.only(
+      left: widget.leading != null ? kSpace4 : kSpace16,
+      right: kSpace4,
+    ),
     child: Row(
       children: [
         if (widget.leading != null)
@@ -358,7 +363,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
               Text(
                 ' · ${_c.data?.rows.length ?? 0}',
                 key: const Key('database-count'),
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 maxLines: 1,
               ),
             ],

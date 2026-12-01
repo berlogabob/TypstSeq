@@ -32,8 +32,8 @@ void main() {
   testWidgets('a narrow header cuts the title, never the count', (
     tester,
   ) async {
-    // The test font is as wide as it is tall, so the count needs 154 px.
-    tester.view.physicalSize = const Size(400, 800);
+    // The test font is as wide as it is tall: at 320 px the title cannot fit.
+    tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final controller = DatabaseController(_Source());
@@ -58,7 +58,7 @@ void main() {
     final painter = TextPainter(
       text: TextSpan(
         text: ' · 5097',
-        style: Theme.of(tester.element(count)).textTheme.titleLarge,
+        style: Theme.of(tester.element(count)).textTheme.titleMedium,
       ),
       textDirection: TextDirection.ltr,
     )..layout();
