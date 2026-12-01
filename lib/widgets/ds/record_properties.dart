@@ -11,12 +11,14 @@ class RecordProperties extends StatelessWidget {
     required this.values,
     required this.onChanged,
     this.lockedReason,
+    this.readOnly = false,
   });
 
   final List<TableColumn> columns;
   final List<String> values;
   final void Function(int column, String text) onChanged;
   final String? lockedReason;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -27,7 +29,7 @@ class RecordProperties extends StatelessWidget {
           column: columns[index],
           value: index < values.length ? values[index] : '',
           onChanged: (text) => onChanged(index, text),
-          readOnly: columns[index].readOnly || lockedReason != null,
+          readOnly: readOnly || columns[index].readOnly || lockedReason != null,
           lockedReason: lockedReason,
         ),
     ],

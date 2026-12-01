@@ -214,6 +214,10 @@ An empty editable value shows `+ add`. Set `readOnly` to show a lock icon and
 optionally provide `lockedReason` for a tooltip. Set `interactive: false` to
 leave taps to a parent; omitting `onChanged` also disables editing.
 
+### `RecordProperties`
+`RecordProperties` is the property list of one record, used by the peek sheet
+and later by the entity header. It does not scroll; its container provides scrolling.
+
 ### Field type icons
 Use `fieldTypeIcon` to choose a glyph for a column type. Pass `locked: true`
 to show `Icons.lock` instead.

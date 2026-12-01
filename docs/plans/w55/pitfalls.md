@@ -15,3 +15,5 @@ Pitfalls seen in this wave (apply to every task):
 - The dock shows the labels Agenda, Reading, Incoming, Refs on the page. A test that looks for one of those words inside a sheet must search within the sheet (`find.descendant(of: find.byType(BottomSheet), ...)`), or it finds two widgets.
 - Do not `pumpAndSettle()` while a progress spinner is on screen (it never settles): use `pump()` and `pump(const Duration(milliseconds: 400))`.
 - Never move the editor to a different place in the widget tree when something around it appears or disappears: it is rebuilt and loses keyboard focus.
+- `find.byTooltip(x)` returns the tooltip, not the button: to read `onPressed`, find the `IconButton` ancestor. A snack shown while a sheet is open sits under the sheet's barrier: close the sheet before tapping the snack's action. A timed snack needs one pump for its entry animation and another for its timer.
+- A sheet that edits a record compares the draft with the values it was opened with, not with the controller's current row; show a result snack only after `ScaffoldMessenger.of(context).clearSnackBars()`.

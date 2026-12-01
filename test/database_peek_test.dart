@@ -68,6 +68,9 @@ Future<({WidgetTester tester, _Source source, DatabaseController controller})>
   return (tester: tester, source: source, controller: controller);
 }
 
+IconButton _button(WidgetTester tester, String tooltip) => tester.widget<IconButton>(
+    find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)));
+
 void main() {
   testWidgets('shows title, properties and navigation controls', (tester) async {
     await _open(tester);
@@ -117,6 +120,8 @@ void main() {
     await tester.pump();
     expect(find.text('Saved 1 change'), findsOneWidget);
     await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(seconds: 7)); // timer starts once the entry animation ends
+    await tester.pumpAndSettle();
     expect(find.text('Saved 1 change'), findsNothing);
   });
 
@@ -148,8 +153,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Teo'), findsOneWidget);
     expect(find.text('teo@x.org'), findsOneWidget);
-    final previous = tester.widget<IconButton>(find.byTooltip('Previous record'));
-    expect(previous.onPressed, isNull);
+    final previous = _button(tester, 'Previous record');
+    expect(previous.onPressed, isNotNull);
+    expect(_button(tester, 'Next record').onPressed, isNotNull);
   });
 
   testWidgets('open page closes after committing the edit', (tester) async {
@@ -187,15 +193,17 @@ void main() {
     state.controller.setSearch('Ines');
     await tester.pumpAndSettle();
     expect(state.controller.rows, [2]);
-    expect(tester.widget<IconButton>(find.byTooltip('Next record')).onPressed, isNull);
-    expect(tester.widget<IconButton>(find.byTooltip('Previous record')).onPressed, isNull);
+    expect(_button(tester, 'Next record').onPressed, isNull);
+    expect(_button(tester, 'Previous record').onPressed, isNull);
   });
 
   testWidgets('undo restores the prior values', (tester) async {
     final state = await _open(tester);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
     await state.controller.commitRow(0, ['Mara', 'changed', 'Engineer', 'Team A']);
     showSnack(tester.element(find.text('Peek')), 'Saved 1 change', action: SnackBarAction(label: 'Undo', onPressed: () async { await state.controller.undo(); }));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(state.source.saves.last.edited[0], ['Mara', 'mara@x.org', 'Engineer', 'Team A']);
@@ -232,6 +240,8 @@ void main() {
     expect(state.controller.hasConflict, isTrue);
     expect(find.text('Changed on another device. Not saved.'), findsOneWidget);
     state.source.result = SaveResult.failed;
+    await tester.tap(find.text('Peek'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('mara@x.org'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('property-edit')), 'again');

@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart';
 
+import '../widgets/ds/app_sheet.dart';
+import '../widgets/ds/record_properties.dart';
+import '../widgets/snack.dart';
 import 'database_controller.dart';
 
 Future<void> showRecordPeek(
@@ -7,6 +11,190 @@ Future<void> showRecordPeek(
   required DatabaseController controller,
   required int row,
   void Function(String path)? onOpenPath,
-}) async => throw UnimplementedError();
+}) async {
+  _PeekState? peek;
+  final path =
+      await showAppSheet<String>(
+        context,
+        isScrollControlled: true,
+        builder: (_) => _Peek(
+          controller: controller,
+          row: row,
+          snackContext: context,
+          onReady: (state) => peek = state,
+        ),
+      ).whenComplete(() async {
+        await peek?._commitOnClose();
+      });
+  if (path != null) onOpenPath?.call(path);
+}
 
-String lockReasonText(String code) => throw UnimplementedError();
+String lockReasonText(String code) => switch (code) {
+  'ext' => 'Imported file',
+  'pack' => 'Installed pack',
+  'openlabtwin' => 'Lab record',
+  _ => 'Read-only',
+};
+
+class _Peek extends StatefulWidget {
+  const _Peek({
+    required this.controller,
+    required this.row,
+    required this.snackContext,
+    required this.onReady,
+  });
+
+  final DatabaseController controller;
+  final int row;
+  final BuildContext snackContext;
+  final void Function(_PeekState) onReady;
+
+  @override
+  State<_Peek> createState() => _PeekState();
+}
+
+class _PeekState extends State<_Peek> {
+  late int _row;
+  late int _loadedRow;
+  late List<String> _draft;
+  late List<String> _loaded; // values as opened or last saved
+  bool _closingCommitted = false;
+  bool _busy = false;
+  Future<void>? _pendingCommit;
+
+  @override
+  void initState() {
+    super.initState();
+    _row = widget.controller.rows.indexOf(widget.row);
+    _loadedRow = widget.row;
+    _draft = List.of(widget.controller.data!.rows[_loadedRow]);
+    _loaded = List.of(_draft);
+    widget.onReady(this);
+  }
+
+  Future<void> _commit() {
+    final pending = _pendingCommit;
+    if (pending != null) return pending;
+    final future = _save();
+    _pendingCommit = future;
+    return future.whenComplete(() => _pendingCommit = null);
+  }
+
+  Future<void> _save() async {
+    final controller = widget.controller;
+    final data = controller.data!;
+    if (data.isLocked(_loadedRow) || data.readOnly) return;
+    final original = _loaded;
+    final count = List.generate(
+      _draft.length,
+      (i) => i,
+    ).where((i) => i >= original.length || _draft[i] != original[i]).length;
+    if (count == 0 && _draft.length == original.length) return;
+    final result = await controller.commitRow(_loadedRow, _draft);
+    if (result == SaveResult.saved) _loaded = List.of(_draft);
+    if (!widget.snackContext.mounted) return;
+    // A new message replaces the old one instead of queueing behind it.
+    ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
+    switch (result) {
+      case SaveResult.saved:
+        showSnack(
+          widget.snackContext,
+          'Saved $count ${count == 1 ? 'change' : 'changes'}',
+          action: SnackBarAction(label: 'Undo', onPressed: controller.undo),
+          persist: false,
+          duration: const Duration(seconds: 6),
+        );
+      case SaveResult.changedOnDisk:
+        showSnack(widget.snackContext, 'Changed on another device. Not saved.');
+      case SaveResult.failed:
+        showSnack(widget.snackContext, 'Could not save.');
+      case SaveResult.readOnly:
+        break;
+    }
+  }
+
+  Future<void> _commitOnClose() async {
+    if (!_closingCommitted) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await _commit();
+    }
+  }
+
+  Future<void> _move(int direction) async {
+    if (_busy) return;
+    _busy = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _commit();
+    if (!mounted) return;
+    final rows = widget.controller.rows;
+    final position = rows.indexOf(_loadedRow);
+    final next = position + direction;
+    if (position >= 0 && next >= 0 && next < rows.length) {
+      setState(() {
+        _row = next;
+        _loadedRow = rows[_row];
+        _draft = List.of(widget.controller.data!.rows[_loadedRow]);
+        _loaded = List.of(_draft);
+      });
+    }
+    _busy = false;
+  }
+
+  Future<void> _openPage() async {
+    if (_busy) return;
+    _busy = true;
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _commit();
+    _closingCommitted = true;
+    if (mounted) {
+      Navigator.of(context).pop(widget.controller.data!.rowPaths[_loadedRow]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controller,
+    builder: (context, _) {
+      final data = widget.controller.data!;
+      final rows = widget.controller.rows;
+      final position = rows.indexOf(_loadedRow);
+      final reason = data.lockedRows[_loadedRow];
+      return AppSheet(
+        title: _draft[0],
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Previous record',
+              onPressed: position > 0 ? () => _move(-1) : null,
+              icon: const Icon(Icons.chevron_left),
+            ),
+            IconButton(
+              tooltip: 'Next record',
+              onPressed: position >= 0 && position < rows.length - 1
+                  ? () => _move(1)
+                  : null,
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+        children: [
+          RecordProperties(
+            columns: data.columns,
+            values: _draft,
+            readOnly: data.readOnly,
+            lockedReason: reason == null ? null : lockReasonText(reason),
+            onChanged: (index, text) => setState(() => _draft[index] = text),
+          ),
+          if (data.rowPaths.isNotEmpty)
+            OutlinedButton.icon(
+              key: const Key('peek-open-page'),
+              onPressed: _openPage,
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('Open page'),
+            ),
+        ],
+      );
+    },
+  );
+}
