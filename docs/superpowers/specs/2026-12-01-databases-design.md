@@ -238,6 +238,36 @@ Then W55.R1 review and gates. Before this order: W55.3 token export, W55.4 FigCr
 ## 11. Left to the builder
 Exact card layout and typography inside the approved frames; icons; which fields show on a card by default (Title plus the first class fields); column order in a new kind's table; debounce for search; wording of lock marks and of the "Open database" label; how many sample rows beyond 50 are worth measuring for width; the storage format of a secret-key check (a list in code is enough).
 
+## 11b. Calls made after the builder check (Claude's, the user can override)
+A fresh reader was asked what a builder would still have to guess (2026-12-01). Seven questions came back; none needs the user before work continues.
+1. **What waits for the frames.** The data layer is built before the user approves frames: tasks W55.11-32 (small fixes, model, codec, parser, ontology, columns, query, views, typed source, view store, controller). No provisional UI is built. UI tasks W55.33-48 start only after W55.6. If approval is late, work continues on P2 preparation, not on UI.
+2. **"All entities"** holds every note whose kind is an entity kind: not `daily`, `note`, `article`, `screenshot`, `audio`, `typst-file`, `chapter`, `idea`, `research`. About 300 rows in the real vault today. Shared columns: Title, Kind, Part of, Tags, Updated. Articles, screenshots and notes are their own databases.
+3. **Relation cells in P1** are read-only pills (`part_of` and any `entity` slot). The picker and the reverse side are P2. A text property that merely holds a name (person `org` from contact import) stays an editable text field. Nobody types `[[Name]]` by hand in a cell.
+4. **Types of the new core slots.** A core slot declares the type its value has on disk today, so no edit changes a value's type silently. Dates kept as ISO strings are `date`. Numbers kept as quoted strings stay `string` until a migration task says otherwise.
+
+   | kind | key | type | options | managed |
+   |---|---|---|---|---|
+   | article | status | string, `max: 1` | unread, skimmed, read, extracted, cited (`lib/widgets/property_select_chip.dart:7`); other stored values are kept and shown as they are | no |
+   | article | relevance | string, `max: 1` | high, medium, low (`property_select_chip.dart:23`) | no |
+   | article | rating | string | none (written as text, `lib/app_mobile/reading_flow.dart:181`) | no |
+   | article | finished | date | | no |
+   | article | processed | date | | yes |
+   | article | url, source_url | url | | yes |
+   | article | source, author, llm_provider, llm_model, extraction | string | | yes |
+   | screenshot | status | string, `max: 1` | inbox, kept, acted, archived (`property_select_chip.dart:131`) | no |
+   | screenshot | relevance | string, `max: 1` | high, medium, low | no |
+   | screenshot | captured_at, source_app, original | string | | yes |
+   | screenshot | keywords, duplicates, secondary, tag_candidates, artists | string, no `max` (list) | | yes |
+   | screenshot | category, city, venue, event_date and the other pipeline fields in section 8 | string | | yes |
+   | paper | citekey, doi | string | | yes |
+   | paper | year, authors | string | | no (open question 1) |
+   | audio | duration_ms | number | | yes |
+   | every kind | import_format, import_source_name, import_source_path, import_sha256 | string | | yes |
+   | every kind | source | string | | yes |
+5. **Fields marked unknown in section 8** are not declared as slots: they stay ordinary properties, hidden by default, editable when shown (`share_url`, person `org`, note `type` and `status`).
+6. **Row locks** are computed once per database load from the installed pack records and refreshed on reload. A file that sync changes under an open table is caught by the per-row conflict check on save, as today.
+7. **One index bump.** `kVaultIndexVersion` goes to 27 once, in W55.18b. The `citekey` / `citation-key` mismatch is in `donorSafeProperties` (`packages/tylog_core/lib/src/index_donor.dart:36-58`), the list of properties that may be published to peers; it does not touch the index version and is logged as its own issue.
+
 ## 12. Open questions for the user
 1. Papers: `year` and `authors` are written once from the bibliography, with no edit UI found (`lib/thesis/paper_pages.dart:79-82`). Lock them like `citekey` and `doi`, or keep them editable? Default if no answer: editable.
 2. Screenshots: `category`, `secondary`, `tag_candidates` are rewritten when the pipeline reprocesses a note (`vault_writer.py:163`). Lock them, or let the user edit them and accept that a reprocess can overwrite the edit? Default if no answer: locked.
