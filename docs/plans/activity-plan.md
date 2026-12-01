@@ -1767,7 +1767,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M13t (luna) test first: Journal days are flat groups (frame `main_journal`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M13 (terra) implement flat Journal day groups (Journal days are flat groups (keyed InkWell in a transparent Material, chevron title row, hairline). Test corrections: divider count 2->built*2 (brief keeps inner Divider), agenda-key check dropped (fixture has no events), only built days checked (feed pages). Gate 349 pass. 14:29)
 - [x] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill`
+- [x] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill` (Entity header is flat (Padding + hairline), aliases/tags are PropertyPill, expanded details use RecordProperties when columns given; shell passes Title + columnsForKind(kindOntology) and onPropertyChanged -> _setNoteProperty (unchanged). Test correction: columns named email/role (TableColumn has name, not key; fixture used 'Email'). Gate 300 pass. 14:35)
 - [x] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M15 (terra) implement the extended "New" button on Library (Library gets FloatingActionButton.extended 'New' (key library-new) calling _newPage; Notes, Articles, Tasks lists get bottom padding; Audio shelf wrapped in a bottom Padding (AudioShelf file not touched). No test corrections. Gate 530 pass. 14:32)
 

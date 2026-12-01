@@ -7,6 +7,8 @@ import 'app_icons.dart';
 import '../calendar_feeds.dart' show googleCalendarTemplateUrl;
 import '../models.dart';
 import 'constants.dart';
+import 'ds/property_pill.dart';
+import 'ds/record_properties.dart';
 
 /// A Logseq-style info card for an entity note (person/place/org…): avatar,
 /// title + kind, aliases, and its `properties` (email tappable), shown above the
@@ -97,178 +99,196 @@ class _EntityHeaderState extends State<EntityHeader> {
         tags.length +
         properties.length +
         (note.kind == 'project' && onGithubChanged != null ? 1 : 0);
-    return Card(
-      margin: const EdgeInsets.fromLTRB(kSpace12, kSpace4, kSpace12, kSpace4),
-      color: scheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: kSpace12,
-          vertical: kSpace4,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final narrow = constraints.maxWidth < 600;
-                // Narrow (phone): one row of icons with tooltips; labelled
-                // buttons wrapped onto two lines on the P30.
-                Widget action(
-                  String key,
-                  IconData icon,
-                  String label,
-                  VoidCallback onPressed,
-                ) => narrow
-                    ? IconButton(
-                        key: Key(key),
-                        tooltip: label,
-                        onPressed: onPressed,
-                        icon: Icon(icon),
-                      )
-                    : TextButton.icon(
-                        key: Key(key),
-                        onPressed: onPressed,
-                        icon: Icon(icon),
-                        label: Text(label),
-                      );
-                final actions = <Widget>[
-                  if (onOpenLoans != null)
-                    action(
-                      'entity-loans',
-                      Icons.outbox_outlined,
-                      'Loans',
-                      onOpenLoans!,
-                    ),
-                  if (onOpenTimeline != null)
-                    action(
-                      'entity-timeline',
-                      Icons.timeline,
-                      'Timeline',
-                      onOpenTimeline!,
-                    ),
-                  if (onOpenBoard != null)
-                    action(
-                      'entity-board-button',
-                      Icons.view_kanban_outlined,
-                      'Board',
-                      onOpenBoard!,
-                    ),
-                  if (onEditDetails != null)
-                    IconButton(
-                      key: const Key('entity-edit-details'),
-                      tooltip: 'Edit details',
-                      onPressed: onEditDetails,
-                      icon: const Icon(Icons.edit_note),
-                    ),
-                  if (onFillInfo != null)
-                    action(
-                      'entity-fill-info',
-                      Icons.auto_awesome_outlined,
-                      'Fill info',
-                      onFillInfo!,
-                    ),
-                  if (calendarUrl != null)
-                    action(
-                      'entity-google-calendar',
-                      Icons.edit_calendar_outlined,
-                      'Add to Google Calendar',
-                      () => onOpenUrl(calendarUrl),
-                    ),
-                ];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final columns = widget.columns;
+    final showDetails = detailCount > 0 || (columns?.length ?? 0) > 1;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: kSpace12,
+            vertical: kSpace4,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final narrow = constraints.maxWidth < 600;
+                  // Narrow (phone): one row of icons with tooltips; labelled
+                  // buttons wrapped onto two lines on the P30.
+                  Widget action(
+                    String key,
+                    IconData icon,
+                    String label,
+                    VoidCallback onPressed,
+                  ) => narrow
+                      ? IconButton(
+                          key: Key(key),
+                          tooltip: label,
+                          onPressed: onPressed,
+                          icon: Icon(icon),
+                        )
+                      : TextButton.icon(
+                          key: Key(key),
+                          onPressed: onPressed,
+                          icon: Icon(icon),
+                          label: Text(label),
+                        );
+                  final actions = <Widget>[
+                    if (onOpenLoans != null)
+                      action(
+                        'entity-loans',
+                        Icons.outbox_outlined,
+                        'Loans',
+                        onOpenLoans!,
+                      ),
+                    if (onOpenTimeline != null)
+                      action(
+                        'entity-timeline',
+                        Icons.timeline,
+                        'Timeline',
+                        onOpenTimeline!,
+                      ),
+                    if (onOpenBoard != null)
+                      action(
+                        'entity-board-button',
+                        Icons.view_kanban_outlined,
+                        'Board',
+                        onOpenBoard!,
+                      ),
+                    if (onEditDetails != null)
+                      IconButton(
+                        key: const Key('entity-edit-details'),
+                        tooltip: 'Edit details',
+                        onPressed: onEditDetails,
+                        icon: const Icon(Icons.edit_note),
+                      ),
+                    if (onFillInfo != null)
+                      action(
+                        'entity-fill-info',
+                        Icons.auto_awesome_outlined,
+                        'Fill info',
+                        onFillInfo!,
+                      ),
+                    if (calendarUrl != null)
+                      action(
+                        'entity-google-calendar',
+                        Icons.edit_calendar_outlined,
+                        'Add to Google Calendar',
+                        () => onOpenUrl(calendarUrl),
+                      ),
+                  ];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Change kind icon',
+                            onPressed: onChangeKindIcon,
+                            icon: _Avatar(
+                              path: _avatarPath,
+                              kind: note.kind,
+                              imageResolver: imageResolver,
+                            ),
+                          ),
+                          const SizedBox(width: kSpace8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  note.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                Text(
+                                  labelForKind(note.kind),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!narrow) ...actions,
+                        ],
+                      ),
+                      if (narrow) Wrap(children: actions),
+                    ],
+                  );
+                },
+              ),
+              ?relationships,
+              if (showDetails)
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          tooltip: 'Change kind icon',
-                          onPressed: onChangeKindIcon,
-                          icon: _Avatar(
-                            path: _avatarPath,
-                            kind: note.kind,
-                            imageResolver: imageResolver,
-                          ),
+                    if (showDetails)
+                      TextButton.icon(
+                        key: const Key('entity-details-toggle'),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
                         ),
-                        const SizedBox(width: kSpace8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                note.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              Text(
-                                labelForKind(note.kind),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(color: scheme.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
+                        onPressed: () => setState(() {
+                          if (!_expandedIds.remove(note.id)) {
+                            _expandedIds.add(note.id);
+                          }
+                        }),
+                        icon: Icon(
+                          expanded ? Icons.expand_less : Icons.expand_more,
                         ),
-                        if (!narrow) ...actions,
-                      ],
-                    ),
-                    if (narrow) Wrap(children: actions),
+                        label: Text(
+                          expanded ? 'Hide details' : 'Details ($detailCount)',
+                        ),
+                      ),
                   ],
-                );
-              },
-            ),
-            ?relationships,
-            if (detailCount > 0)
-              Row(
-                children: [
-                  if (detailCount > 0)
-                    TextButton.icon(
-                      key: const Key('entity-details-toggle'),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      onPressed: () => setState(() {
-                        if (!_expandedIds.remove(note.id)) {
-                          _expandedIds.add(note.id);
-                        }
-                      }),
-                      icon: Icon(
-                        expanded ? Icons.expand_less : Icons.expand_more,
-                      ),
-                      label: Text(
-                        expanded ? 'Hide details' : 'Details ($detailCount)',
-                      ),
-                    ),
-                ],
-              ),
-            if (expanded && note.aliases.isNotEmpty) ...[
-              const SizedBox(height: kSpace4),
-              _Chips(icon: Icons.badge_outlined, labels: note.aliases),
-            ],
-            if (expanded && tags.isNotEmpty) ...[
-              const SizedBox(height: kSpace4),
-              _Chips(icon: Icons.tag, labels: tags),
-            ],
-            if (expanded && note.kind == 'project' && onGithubChanged != null)
-              TextFormField(
-                key: ValueKey('github-${note.id}'),
-                initialValue: note.properties['github'] as String? ?? '',
-                decoration: const InputDecoration(
-                  labelText: 'GitHub repository (owner/repo)',
                 ),
-                onFieldSubmitted: onGithubChanged,
-              ),
-            if (expanded)
-              for (final entry in properties)
-                _PropertyRow(
-                  name: entry.key,
-                  value: '${entry.value}',
-                  onOpenUrl: onOpenUrl,
+              if (expanded && note.aliases.isNotEmpty) ...[
+                const SizedBox(height: kSpace4),
+                _Chips(labels: note.aliases),
+              ],
+              if (expanded && tags.isNotEmpty) ...[
+                const SizedBox(height: kSpace4),
+                _Chips(labels: tags),
+              ],
+              if (expanded && note.kind == 'project' && onGithubChanged != null)
+                TextFormField(
+                  key: ValueKey('github-${note.id}'),
+                  initialValue: note.properties['github'] as String? ?? '',
+                  decoration: const InputDecoration(
+                    labelText: 'GitHub repository (owner/repo)',
+                  ),
+                  onFieldSubmitted: onGithubChanged,
                 ),
-          ],
+              if (expanded && columns != null)
+                RecordProperties(
+                  columns: columns,
+                  // Title first, then each column as the note stores it.
+                  values: [
+                    note.title,
+                    for (final column in columns.skip(1))
+                      cellText(note.properties[column.name], column),
+                  ],
+                  onChanged: (index, text) =>
+                      widget.onPropertyChanged?.call(columns[index].name, text),
+                )
+              else if (expanded)
+                for (final entry in properties)
+                  _PropertyRow(
+                    name: entry.key,
+                    value: '${entry.value}',
+                    onOpenUrl: onOpenUrl,
+                  ),
+            ],
+          ),
         ),
-      ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -308,24 +328,15 @@ class _Avatar extends StatelessWidget {
 }
 
 class _Chips extends StatelessWidget {
-  const _Chips({required this.icon, required this.labels});
+  const _Chips({required this.labels});
 
-  final IconData icon;
   final List<String> labels;
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    runSpacing: 6,
-    children: [
-      for (final label in labels)
-        Chip(
-          avatar: Icon(icon, size: kIconInline),
-          label: Text(label),
-          visualDensity: VisualDensity.compact,
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-    ],
+    spacing: kSpace4,
+    runSpacing: kSpace4,
+    children: [for (final label in labels) PropertyPill(label)],
   );
 }
 

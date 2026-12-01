@@ -25,6 +25,8 @@ import 'package:typst_flutter/typst_flutter.dart';
 import 'package:tylog_audio/tylog_audio.dart'
     show audioDurationMs, peaksFromWav;
 import 'package:tylog_core/enrich.dart';
+import 'package:tylog_core/table.dart'
+    show ColumnType, TableColumn, columnsForKind;
 import 'package:tylog_core/tylog_core.dart'
     show
         Decision,
@@ -3280,6 +3282,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (isEntity)
             EntityHeader(
               note: currentNote,
+              columns: [
+                const TableColumn('Title', ColumnType.text, readOnly: true),
+                ...columnsForKind(kindOntology, currentNote.kind, [
+                  currentNote,
+                ]),
+              ],
+              onPropertyChanged: (key, text) =>
+                  unawaited(_setNoteProperty(currentNote, key, text)),
               onOpenLoans: currentNote.kind == 'equipment' && index != null
                   ? () => showLoanSheet(
                       context,

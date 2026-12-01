@@ -184,8 +184,8 @@ void main() {
             onOpenUrl: (_) {},
             columns: const [
               TableColumn('Title', ColumnType.text, readOnly: true),
-              TableColumn('Email', ColumnType.text),
-              TableColumn('Role', ColumnType.text),
+              TableColumn('email', ColumnType.text, label: 'Email'),
+              TableColumn('role', ColumnType.text, label: 'Role'),
             ],
             onPropertyChanged: (key, text) => changed.add((key, text)),
           ),
