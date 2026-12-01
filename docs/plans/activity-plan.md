@@ -1575,7 +1575,7 @@ User 2026-11-30 (from the 11:26 daily line): save a chat with a local agent (Her
 User 11:37 daily line: a test vault or file like Logseq's `notes/Feature showcase.typ` (10 sections: formatting, links, headings, lists, blocks, tasks, properties, embeds, queries, callouts) or Tine's. Open question when resumed: who is it for (user page / first-start example vault / CI fixture; proposal: one file set for all three).
 - [ ] N3.0 (later) resume the design talk
 
-## Wave 52: PT tables, Recent + Favorites, then release 0.27.1 (user 2026-12-01: "not 28, 27.+")
+## Wave 52: PT tables, Recent + Favorites, then release 0.28.0 (user 2026-12-01: asked 27.x, then chose "28")
 User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent + Favorites (users asked); release a fresh update after all tasks. Executors: codex luna/terra, Ornith 35b on Studio via Tailscale (`ornith` worker), Sonnet/Haiku subagents for reviews and drafts. Device checks on the P30 `.profiletest` only; the A24 updates via Obtainium. Finding: all 175 PT lesson tables use `table.header(...)` (12 also `#strong`), which `typstTableCells` rejects, so none opens in the table view today.
 - [x] W52.0 (claude) Studio: Ornith 35b loaded, context 262144, smoke reply 'ready' in 3.4 s (23:55)
 - [x] W52.1 (luna) test first: typstTableDisplayCells + read-only NoteTableSource for `table.header` / formatted tables (gpt-6-luna, 1 min, attempt 1)
@@ -1590,9 +1590,9 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 - [x] W52.11 (terra) app: guarded toggle + error snack, clear stale chip selection, Typst in-word rule in displayText (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W52.12 (luna) `#h(0pt)` cells: real-vault check (test/w52/pt_vault_tables_test.dart, TYLOG_PT_LESSONS) found 171/175 PT tables open; 4 fail on the zero-width spacer (gpt-6-luna, 0 min, attempt 1)
 - [x] W52.8 (claude + sonnet review) review W52.1-7 done (Sonnet: 4 findings -> W52.9-11); macOS UI clicks skipped (TyLog window on another Space, clicks unsafe) -> real-vault PT test + P30 UI check in R5; W52.12 fixed the last 4: all 175 PT tables open
-- [x] R1 (haiku draft -> ornith apply) CHANGELOG 0.27.1 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites) (ornith35b, 0 min, attempt 1)
+- [x] R1 (haiku draft -> ornith apply) CHANGELOG 0.28.0 + USER_MANUAL (tables, entity tables, agent chats, Recent/Favorites) (ornith35b, 0 min, attempt 1)
 - [ ] R2 (claude) gates: analyze, flutter test -j 4, core, AUDIT_VAULT
-- [ ] R3 (claude) version 0.27.1+185, `SKIP_BUMP=1 make release`
+- [ ] R3 (claude) version 0.28.0+185, `SKIP_BUMP=1 make release`
 - [ ] R4 (claude) CI release green, assets, APK .so source-built
 - [ ] R5 (claude) P30 `.profiletest` profile build check; A24 via Obtainium (user)
 - [ ] R6 (claude) graphify update, memory, plan state
