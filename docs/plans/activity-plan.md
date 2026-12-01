@@ -1768,7 +1768,7 @@ Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 Lane A again, after lane C is merged (app):
 - [x] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.P3b (luna) three table fields get `kFieldBorder` (the two guard tests from the design merge) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W55.27a (luna) test first: typed `EntityTableSource`, part a: columns from `columnsForKind` + a read-only Part of column, list properties shown, values through the codec
+- [x] W55.27a (luna) test first: typed `EntityTableSource`, part a: columns from `columnsForKind` + a read-only Part of column, list properties shown, values through the codec (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.28a (terra) implement 27a in `lib/table/entity_table_source.dart`
 - [ ] W55.27b (luna) test first: part b: one write per row with every changed cell checked, typed values on disk, locked rows (ext/, pack files, `source: openlabtwin`), row paths, managed fields refused
 - [ ] W55.28b (terra) implement 27b + wiring in `table_entry.dart`, `app_mobile.dart`, `magic_flow.dart`

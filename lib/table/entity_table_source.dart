@@ -1,6 +1,6 @@
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show NoteRef, normalizeTag, scanNote, replaceNoteProperty;
+    show Ontology, NoteRef, kCoreOntology, normalizeTag, scanNote, replaceNoteProperty;
 
 import '../entity_kinds.dart';
 
@@ -10,14 +10,17 @@ class EntityTableSource implements TableSource {
     this.partOfId,
     required this.notes,
     this.registry,
+    Ontology? ontology,
     required this.mutateNote,
     required this.createEntity,
-  });
+  }) : ontology =
+           ontology ?? Ontology([kCoreOntology, {'classes': registry}]);
 
   final String kind;
   final String? partOfId;
   final List<NoteRef> Function() notes;
   final Map<String, dynamic>? registry;
+  final Ontology ontology;
   final Future<bool> Function(
     String path,
     String Function(String source) mutate,
