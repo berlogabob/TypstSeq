@@ -22,7 +22,7 @@ SIZES = {"phone": (360, 800), "desktop": (1280, 800)}
 COL = "TyLog"
 DOC_NAME = "TyLog Screens"
 MODES = {"light": "Light", "dark": "Dark"}  # Light first: it is the collection's default mode
-PAGES = ["Databases", "Notes", "Sheets & Dialogs", "Components", "Foundations", "Alternatives"]
+PAGES = ["Databases", "Main pages", "Notes", "Sheets & Dialogs", "Components", "Foundations", "Alternatives"]
 
 # ---------------------------------------------------------------- transport
 _sock = _rf = None
@@ -674,8 +674,8 @@ def m_tile(e, n, parent, pdir):
     for t_ in trail:
         kids.append(t_ if isinstance(t_, dict) else
                     ic(t_, "base", "onSurfaceVariant") if t_ in ICONS else tx(t_, "labelSmall", "onSurfaceVariant", w="hug"))
-    d = {"name": n.get("name", "Tile"), "minH": 56, "pad": n.get("pad", ["s8", "s8"]), "gap": "s16", "cross": "center",
-         "bg": "secondaryContainer" if n.get("selected") else n.get("bg", "none"), "radius": "medium", "c": kids,
+    d = {"name": n.get("name", "Tile"), "minH": n.get("minH", 56), "pad": n.get("pad", ["s8", "s8"]), "gap": "s16", "cross": "center",
+         "bg": "secondaryContainer" if n.get("selected") else n.get("bg", "none"), "radius": n.get("radius", "medium"), "c": kids,
          "w": n.get("w", "fill" if pdir == "v" else "hug"), "opacity": .38 if n.get("enabled") is False else 1}
     return m_container("h")(e, d, parent, pdir)
 
@@ -743,7 +743,10 @@ def m_appbar(e, n, parent, pdir):
     if n.get("leading"):
         kids.append({"t": "iconbtn", "v": n["leading"], "name": "Leading", "color": n.get("leadingColor", "onSurface")})
     title = {"t": "col", "name": "Heading", "w": "fill", "pad": [0, 0, 0, 0 if kids else "s16"],
-             "c": [tx(n.get("v", ""), n.get("titleStyle", "titleLarge"), maxLines=1, name="Title")] +
+             "c": [({"t": "row", "name": "Title row", "gap": "s8", "cross": "center",  # dot: unsaved marker
+                     "c": [tx(n.get("v", ""), n.get("titleStyle", "titleLarge"), w="hug", maxLines=1, name="Title"),
+                           {"t": "box", "circle": True, "bg": "primary", "w": 8, "h": 8, "name": "Unsaved dot"}]}
+                    if n.get("dot") else tx(n.get("v", ""), n.get("titleStyle", "titleLarge"), maxLines=1, name="Title"))] +
                   ([tx(n["sub"], "bodySmall", "onSurfaceVariant", name="Subtitle")] if n.get("sub") else [])}
     kids.append(title)
     acts = [a if isinstance(a, dict) else {"t": "iconbtn", "v": a} for a in n.get("actions", [])]
