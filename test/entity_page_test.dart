@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/models.dart';
+import 'package:tylog/widgets/ds/property_pill.dart';
+import 'package:tylog/widgets/ds/record_properties.dart';
 import 'package:tylog/widgets/entity_header.dart';
 import 'package:tylog/widgets/linked_references.dart';
+import 'package:tylog_core/table.dart';
 
 NoteRef _note({
   required String id,
@@ -127,6 +130,101 @@ void main() {
     await tester.tap(find.text('Hide details'));
     await tester.pump();
     expect(find.text('fernando@example.com'), findsNothing);
+  });
+
+  testWidgets('entity header uses pills and has no card or chips', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: _note(
+              id: 'pills-header',
+              title: 'Fernando Marson',
+              kind: 'person',
+              aliases: ['Fernando'],
+            ),
+            onOpenUrl: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details (1)'));
+    await tester.pump();
+    final header = find.byType(EntityHeader);
+    expect(
+      find.descendant(of: header, matching: find.byType(Card)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: header, matching: find.byType(Chip)),
+      findsNothing,
+    );
+    final pill = tester.widget<PropertyPill>(
+      find.descendant(of: header, matching: find.byType(PropertyPill)),
+    );
+    expect(pill.label, 'Fernando');
+    expect(pill.tone, PropertyPillTone.neutral);
+    expect(pill.onTap, isNull);
+  });
+
+  testWidgets('columns render editable record properties', (tester) async {
+    final changed = <(String, String)>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: _note(
+              id: 'columns-header',
+              title: 'Ada Lovelace',
+              kind: 'person',
+              properties: {'email': 'ada@example.com'},
+            ),
+            onOpenUrl: (_) {},
+            columns: const [
+              TableColumn('Title', ColumnType.text, readOnly: true),
+              TableColumn('Email', ColumnType.text),
+              TableColumn('Role', ColumnType.text),
+            ],
+            onPropertyChanged: (key, text) => changed.add((key, text)),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details (1)'));
+    await tester.pump();
+    expect(find.byType(RecordProperties), findsOneWidget);
+    await tester.tap(find.text('ada@example.com'));
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(const Key('property-edit')),
+      'new@example.com',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(changed, [('email', 'new@example.com')]);
+  });
+
+  testWidgets('columns null preserves legacy property rows', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: _note(
+              id: 'legacy-header',
+              title: 'Ada Lovelace',
+              kind: 'person',
+              properties: {'email': 'ada@example.com'},
+            ),
+            onOpenUrl: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details (1)'));
+    await tester.pump();
+    expect(find.byType(RecordProperties), findsNothing);
+    expect(find.text('ada@example.com'), findsOneWidget);
   });
 
   testWidgets('LinkedReferences shows the referencing note + mention excerpt', (

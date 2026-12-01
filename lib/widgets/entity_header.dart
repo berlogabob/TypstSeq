@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart';
 
 import 'app_icons.dart';
 import '../calendar_feeds.dart' show googleCalendarTemplateUrl;
@@ -26,6 +27,8 @@ class EntityHeader extends StatefulWidget {
     this.onGithubChanged,
     this.onFillInfo,
     this.onEditDetails,
+    this.columns,
+    this.onPropertyChanged,
   });
 
   /// Opens the one metadata editor (`key:: value` lines).
@@ -42,6 +45,8 @@ class EntityHeader extends StatefulWidget {
   final NoteRef note;
   final void Function(String url) onOpenUrl;
   final Future<Uint8List?> Function(String path)? imageResolver;
+  final List<TableColumn>? columns;
+  final void Function(String key, String text)? onPropertyChanged;
 
   @override
   State<EntityHeader> createState() => _EntityHeaderState();
