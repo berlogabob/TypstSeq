@@ -1735,7 +1735,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.53 (luna) test first: shell wiring of the dock, panel removed (part 4 of 4) (gpt-6.1-terra, 2 min, attempt 1)
 - [x] W55.54 (terra) implement shell wiring of the dock (part 4 of 4) (gpt-6.1-terra, 2 attempts, 15 tests failing. A Sonnet implementer finished it: terra's wiring was right; 1 real bug (a daily that gained backlinks had its editor moved in the widget tree, so it was rebuilt and lost keyboard focus) and 14 tests that no longer matched the layout (11 found the word "Incoming" twice, on the dock and in the sheet; 2 waited for a spinner to settle; 1 moved). Every Incoming check kept. 12:26: gate 381 pass)
 - [x] W55.M17 the "N line(s) to review" and "N formatting fix(es)" rows no longer appear above the More row (W55.T32): done as part of the Today dock, W55.53/54 (done by W55.54, 12:26: neither row exists on the page; their counts are in the Incoming counter)
-- [ ] W55.55 (luna) test first: reading log line goes into the Reading list (issue W55.T29, part a)
+- [x] W55.55 (luna) test first: reading log line goes into the Reading list (issue W55.T29, part a) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W55.56 (terra) implement: reading log line goes into the Reading list (part a)
 - [ ] W55.57 (luna) test first: deleting an article logs "Deleted" (issue W55.T30, part b)
 - [ ] W55.58 (terra) implement: deleting an article logs "Deleted" (part b)

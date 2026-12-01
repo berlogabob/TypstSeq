@@ -59,5 +59,89 @@ void main() {
       const source = '== Reading\n- Read: A — ★★★☆☆\n';
       expect(applyReadingLog(source, 'A', '- Read: A', rated: false), source);
     });
+
+    test('inserts before text typed after the reading list', () {
+      expect(
+        applyReadingLog(
+          'Text\n\n== Reading\n- Read: A\n\ntyped after\n',
+          'B',
+          '- Read: B',
+          rated: false,
+        ),
+        'Text\n\n== Reading\n- Read: A\n- Read: B\n\ntyped after\n',
+      );
+    });
+
+    test('inserts before the next heading', () {
+      expect(
+        applyReadingLog(
+          '== Reading\n- Read: A\n\n== Next\nx\n',
+          'B',
+          '- Read: B',
+          rated: false,
+        ),
+        '== Reading\n- Read: A\n- Read: B\n\n== Next\nx\n',
+      );
+    });
+
+    test('prose mentioning the heading does not count as a heading', () {
+      expect(
+        applyReadingLog(
+          'See == Reading later\nnote\n',
+          'A',
+          '- Read: A',
+          rated: false,
+        ),
+        'See == Reading later\nnote\n\n== Reading\n- Read: A\n',
+      );
+    });
+
+    test('text outside the list does not block a new reading line', () {
+      expect(
+        applyReadingLog(
+          'Met: A\n\n== Reading\n- Read: B\n',
+          'A',
+          '- Read: A',
+          rated: false,
+        ),
+        'Met: A\n\n== Reading\n- Read: B\n- Read: A\n',
+      );
+    });
+
+    test('text after the list does not count as an already logged line', () {
+      expect(
+        applyReadingLog(
+          '== Reading\n- Read: A\n\ntyped - Read: B\n',
+          'B',
+          '- Read: B',
+          rated: false,
+        ),
+        '== Reading\n- Read: A\n- Read: B\n\ntyped - Read: B\n',
+      );
+    });
+
+    test('rating upgrades a finished line inside the reading list', () {
+      expect(
+        applyReadingLog(
+          '== Reading\n- Read: A\n\nnote\n',
+          'A',
+          '- Read: A — ★★★☆☆',
+          rated: true,
+        ),
+        '== Reading\n- Read: A — ★★★☆☆\n\nnote\n',
+      );
+    });
+
+    test('recognizes a reading heading with trailing spaces', () {
+      expect(
+        applyReadingLog(
+          '== Reading  \n- Read: A\n',
+          'B',
+          '- Read: B',
+          rated: false,
+        ),
+        '== Reading  \n- Read: A\n- Read: B\n',
+      );
+    });
   });
 }
