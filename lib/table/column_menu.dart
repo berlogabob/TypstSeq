@@ -21,7 +21,7 @@ Future<void> showColumnList(
       children: [
         for (var i = 0; i < columns.length; i++)
           ListTile(
-            title: Text(columns[i].name),
+            title: Text(columns[i].title),
             onTap: () => Navigator.pop(sheet, i),
           ),
       ],
@@ -41,7 +41,7 @@ Future<void> showColumnMenu(
   final action = await showAppSheet<String>(
     context,
     builder: (sheet) => AppSheet(
-      title: column.name,
+      title: column.title,
       children: [
         for (final (id, label) in const [
           ('rename', 'Rename column'),

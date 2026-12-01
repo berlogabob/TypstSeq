@@ -24,13 +24,51 @@ Ontology get gadgetOntology => Ontology([
       'price': {'type': 'number'},
       'bought': {'type': 'date'},
       'ok': {'type': 'boolean'},
-      'tier': {'options': ['a', 'b'], 'max': 1},
+      'tier': {
+        'options': ['a', 'b'],
+        'max': 1,
+      },
       'owner': {'managed': true},
     },
   },
 ]);
 
 void main() {
+  test(
+    'a column without a slot label gets a readable title, name unchanged',
+    () {
+      final ontology = Ontology([
+        kCoreOntology,
+        {
+          'classes': {
+            'gadget': {
+              'is_a': 'thing',
+              'fields': ['llm_provider', 'email', 'owner'],
+            },
+          },
+          'slots': {
+            'owner': {'label': 'Owned by'},
+          },
+        },
+      ]);
+      final columns = columnsForKind(ontology, 'gadget', [
+        note({'extra_key': 'x'}),
+      ]);
+      expect(columns.map((c) => c.name), [
+        'llm_provider',
+        'email',
+        'owner',
+        'extra_key',
+      ]);
+      expect(columns.map((c) => c.title), [
+        'Llm provider',
+        'Email',
+        'Owned by',
+        'Extra key',
+      ]);
+    },
+  );
+
   group('looksSecretKey', () {
     test('detects password, secret, token, key, and leading login names', () {
       for (final key in [
@@ -86,7 +124,11 @@ void main() {
 
     test('adds sorted extra properties and infers list and scalar types', () {
       final columns = columnsForKind(gadgetOntology, 'gadget', [
-        note({'zeta': '1', 'alpha': 'x', 'tags2': ['p', 'q']}),
+        note({
+          'zeta': '1',
+          'alpha': 'x',
+          'tags2': ['p', 'q'],
+        }),
       ]);
       expect(columns.map((column) => column.name).skip(5), [
         'alpha',
@@ -136,13 +178,20 @@ void main() {
               'label': 'Organization',
             },
             'members': {'type': 'entity', 'range': 'person'},
-            'tags2': {'options': ['p', 'q']},
-            'tier': {'options': ['a', 'b'], 'max': 1},
+            'tags2': {
+              'options': ['p', 'q'],
+            },
+            'tier': {
+              'options': ['a', 'b'],
+              'max': 1,
+            },
           },
         },
       ]);
       final columns = columnsForKind(ontology, 'gadget', [
-        note({'extra_list': ['a', 'b']}),
+        note({
+          'extra_list': ['a', 'b'],
+        }),
       ]);
       final byName = {for (final column in columns) column.name: column};
       expect(byName['org']!.type, ColumnType.entity);

@@ -17,6 +17,14 @@ bool looksSecretKey(String key) {
       ].any(lower.contains);
 }
 
+/// `llm_provider` -> `Llm provider`: what a column without a slot label shows.
+String readableFieldName(String key) {
+  final spaced = key.replaceAll('_', ' ');
+  return spaced.isEmpty
+      ? spaced
+      : spaced[0].toUpperCase() + spaced.substring(1);
+}
+
 List<TableColumn> columnsForKind(
   Ontology ontology,
   String kind,
@@ -49,7 +57,9 @@ List<TableColumn> columnsForKind(
         key,
         type,
         options: options,
-        label: slot?['label'] is String ? slot!['label'] as String : null,
+        label: slot?['label'] is String
+            ? slot!['label'] as String
+            : readableFieldName(key),
         range: type == ColumnType.entity && slot?['range'] is String
             ? slot!['range'] as String
             : null,
@@ -99,6 +109,7 @@ List<TableColumn> columnsForKind(
       TableColumn(
         key,
         type,
+        label: readableFieldName(key),
         multiple: multiple,
         readOnly: ontology.isManaged(kind, key),
       ),
