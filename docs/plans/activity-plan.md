@@ -1706,6 +1706,7 @@ Rules for this wave:
 - [ ] W55.T41 (12:39) `RecordCard` tints a selected record with `primaryContainer` (its test pins that colour); the approved frame `db_bulk_bar` uses a `secondaryContainer` band. Align code and test with the frame at the phase review
 - [ ] W55.T42 (12:44) every record card draws a lock on its "Part of" row: the field is read-only in phase 1 only because the relation picker comes in phase 2, but a lock should mean machine-owned or pack-locked. Relation fields that are merely not editable yet must show without a lock (the approved frames show Part of as plain pills)
 - [ ] W55.T43 (12:44) `DatabaseScreen` gives `RecordCard` an empty long-press handler so a long press does not open the peek; long press is the natural start of bulk selection (phase 3). The error state's wording was chosen by the implementer; the briefs gave none
+- [ ] W55.T44 (12:53) Claude's ordering error: W55.41 and W55.42 were queued between a test-first task and its implement task whose tests sit in a folder every app gate runs (`test/w49`). Rule: a test-first task is followed at once by its implement task
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1828,7 +1829,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.39 (luna) test first: grid upgrade (after W55.34; frame `db_people_grid_desktop_light.json`, `db_locked_rows_light.json`) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.40 (terra) implement: grid upgrade
 - [x] W55.41 (luna) test first: filter helpers for the Display sheet (pure Dart; after W55.24) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.42 (terra) implement: filter helpers
+- [x] W55.42 (terra) implement: filter helpers (gpt-6.1-terra, attempt 1 code; the gate failed twice only because Claude had queued this task between the grid's test task (W55.39) and its implementation (W55.40), and the gate also runs the grid tests, which are meant to fail until W55.40. 12:53: its own analysis and tests pass (5); the full gate is re-run with W55.40)
 - [ ] W55.41b (luna) test first: Display sheet and saved-view wiring (after W55.42, W55.38b, W55.30; frame `db_display_sheet_light.json`)
 - [ ] W55.42b (terra) implement: Display sheet and saved views
 - [ ] W55.43 (luna) test first: entry points open the database inside the Library (after W55.38b; decision K2 and "Main pages on one design")

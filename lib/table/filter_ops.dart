@@ -1,21 +1,106 @@
 import 'package:tylog_core/table.dart';
 
-List<FilterOp> filterOpsFor(ColumnType type) => throw UnimplementedError();
+List<FilterOp> filterOpsFor(ColumnType type) => switch (type) {
+  ColumnType.number => [
+    FilterOp.equals,
+    FilterOp.gt,
+    FilterOp.gte,
+    FilterOp.lt,
+    FilterOp.lte,
+    FilterOp.isEmpty,
+    FilterOp.isNotEmpty,
+  ],
+  ColumnType.date => [
+    FilterOp.on,
+    FilterOp.before,
+    FilterOp.after,
+    FilterOp.withinDays,
+    FilterOp.isEmpty,
+    FilterOp.isNotEmpty,
+  ],
+  ColumnType.checkbox => [FilterOp.isTrue, FilterOp.isFalse],
+  ColumnType.select || ColumnType.multiSelect => [
+    FilterOp.anyOf,
+    FilterOp.isEmpty,
+    FilterOp.isNotEmpty,
+  ],
+  _ => [
+    FilterOp.contains,
+    FilterOp.equals,
+    FilterOp.isEmpty,
+    FilterOp.isNotEmpty,
+  ],
+};
 
-String filterOpLabel(FilterOp op) => throw UnimplementedError();
+String filterOpLabel(FilterOp op) => switch (op) {
+  FilterOp.isEmpty => 'is empty',
+  FilterOp.isNotEmpty => 'is not empty',
+  FilterOp.contains => 'contains',
+  FilterOp.equals || FilterOp.on => 'is',
+  FilterOp.anyOf => 'is any of',
+  FilterOp.gt => '>',
+  FilterOp.gte => '≥',
+  FilterOp.lt => '<',
+  FilterOp.lte => '≤',
+  FilterOp.before => 'is before',
+  FilterOp.after => 'is after',
+  FilterOp.withinDays => 'is within days',
+  FilterOp.isTrue => 'is checked',
+  FilterOp.isFalse => 'is unchecked',
+};
 
-bool filterOpNeedsValue(FilterOp op) => throw UnimplementedError();
+bool filterOpNeedsValue(FilterOp op) => switch (op) {
+  FilterOp.isEmpty ||
+  FilterOp.isNotEmpty ||
+  FilterOp.isTrue ||
+  FilterOp.isFalse => false,
+  _ => true,
+};
 
-String describeCondition(FilterCondition condition, TableData data) =>
-    throw UnimplementedError();
+TableColumn? _column(String field, TableData data) {
+  for (final column in data.columns) {
+    if (column.name == field) return column;
+  }
+  return null;
+}
 
-List<FilterCondition> conditionsOf(RowFilter? filter) =>
-    throw UnimplementedError();
+String describeCondition(FilterCondition condition, TableData data) {
+  final title = _column(condition.field, data)?.title ?? condition.field;
+  final description = '$title ${filterOpLabel(condition.op)}';
+  if (!filterOpNeedsValue(condition.op)) return description;
+  final value = condition.value;
+  return '$description ${value is List ? value.join(', ') : value.toString()}';
+}
 
-bool isEditableFilter(RowFilter? filter) => throw UnimplementedError();
+List<FilterCondition> conditionsOf(RowFilter? filter) {
+  if (filter is FilterCondition) return [filter];
+  if (filter is FilterGroup &&
+      !filter.any &&
+      filter.items.every((item) => item is FilterCondition)) {
+    return filter.items.cast<FilterCondition>();
+  }
+  return [];
+}
+
+bool isEditableFilter(RowFilter? filter) =>
+    filter == null ||
+    filter is FilterCondition ||
+    (filter is FilterGroup &&
+        !filter.any &&
+        filter.items.every((item) => item is FilterCondition));
 
 RowFilter? filterFrom(List<FilterCondition> conditions) =>
-    throw UnimplementedError();
+    switch (conditions.length) {
+      0 => null,
+      1 => conditions.first,
+      _ => FilterGroup(conditions),
+    };
 
-String describeSort(List<SortKey> sort, TableData data) =>
-    throw UnimplementedError();
+String describeSort(List<SortKey> sort, TableData data) {
+  if (sort.isEmpty) return 'Sort: none';
+  return 'Sort: ${sort.map((key) {
+    final column = _column(key.field, data);
+    final direction = column?.type == ColumnType.number ? (key.ascending ? '1 to 9' : '9 to 1') : (key.ascending ? 'A to Z' : 'Z to A');
+    return '${column?.title ?? key.field}, $direction';
+  }).join(', then ')}';
+}

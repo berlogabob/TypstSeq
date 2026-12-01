@@ -63,3 +63,5 @@ W55.39	gpt-6-luna	12:44	2	test/w49/table_grid_test.dart,lib/table/table_grid.dar
 W55.39	gpt-6-luna	12:46	0	test/w49/table_grid_test.dart,lib/table/table_grid.dart	0	fail	2
 W55.39	gpt-6.1-terra	12:47	1	test/w49/table_grid_test.dart,lib/table/table_grid.dart	0	pass	1
 W55.41	gpt-6-luna	12:49	1	test/table/filter_ops_test.dart,lib/table/filter_ops.dart	0	pass	1
+W55.42	gpt-6.1-terra	12:50	1	lib/table/filter_ops.dart	0	fail	1
+W55.42	gpt-6.1-terra	12:52	0	lib/table/filter_ops.dart	0	fail	2
