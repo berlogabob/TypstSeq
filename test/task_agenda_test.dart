@@ -282,6 +282,10 @@ void main() {
   testWidgets(
     'Library can open Tasks directly; collapsed groups preserve actions',
     (tester) async {
+      // The header fixtures added below push lazily built rows off a 600 px view.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final tasks = [
         task('hidden', project: 'Work'),
         task('journal', path: 'daily/2020/10/2020-10-03.typ'),
@@ -390,7 +394,7 @@ void main() {
       );
       await tester.tap(find.text('Task hidden'));
       expect(opened, 'notes/a.typ');
-      await tester.tap(find.byTooltip('Task status'));
+      await tester.tap(find.byTooltip('Task status').first); // fixtures now show several rows
       expect(status, 'done');
       await tester.tap(find.text('Work · 1'));
       await tester.pumpAndSettle();

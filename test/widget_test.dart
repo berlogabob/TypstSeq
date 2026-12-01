@@ -3251,8 +3251,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  // The Library header (W55.M9) shows search and more only, so it has no capture button.
   for (final destination in [
-    'library',
     'graph',
     'normal',
     'source',

@@ -407,7 +407,7 @@ class _PrimaryTasksViewState extends State<_PrimaryTasksView> {
                   group ==
                       _groups.firstWhere((g) => g.key.startsWith('upcoming:')))
                 const SliverToBoxAdapter(
-                  child: ListTile(title: Text('Upcoming')),
+                  child: AppSectionHeader(title: 'Upcoming'),
                 ),
               if ((group.key.startsWith('project:') ||
                       group.key.startsWith('note:')) &&
@@ -418,17 +418,18 @@ class _PrimaryTasksViewState extends State<_PrimaryTasksView> {
                             g.key.startsWith('note:'),
                       ))
                 const SliverToBoxAdapter(
-                  child: ListTile(title: Text('No date')),
+                  child: AppSectionHeader(title: 'No date'),
                 ),
               if (group.key.startsWith('journal:') &&
                   group ==
                       _groups.firstWhere((g) => g.key.startsWith('journal:')))
                 const SliverToBoxAdapter(
-                  child: ListTile(title: Text('From journal')),
+                  child: AppSectionHeader(title: 'From journal'),
                 ),
               SliverToBoxAdapter(
-                child: ListTile(
-                  title: Text('${group.title} · ${group.tasks.length}'),
+                child: AppSectionHeader(
+                  title: group.title,
+                  count: group.tasks.length,
                   trailing: group.collapsed
                       ? Icon(
                           _expanded.contains(group.key)

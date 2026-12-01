@@ -1763,7 +1763,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M11t (luna) test first: Articles rows and headers are flat (no frame for Articles: follows the Library frame `main_library_sections`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M11 (terra) implement flat Articles rows and headers (Continue-reading is a flat AppTile, group headers use AppSectionHeader, article rows get Divider(height 1) between them (lazy list kept); no test corrections; gate 283 tests pass. 14:14)
 - [x] W55.M12t (luna) test first: Tasks group headers use the shared heading (gpt-6-luna, 0 min, attempt 2)
-- [ ] W55.M12 (terra) implement Tasks headers on `AppSectionHeader`
+- [x] W55.M12 (terra) implement Tasks headers on `AppSectionHeader` (Tasks section labels and group headers are AppSectionHeader (toggle only on collapsed groups). Corrections: task_agenda_test viewport enlarged and Task status tap uses .first because the M12t fixtures add rows; widget_test drops 'library' from the capture loop since the Library header (M9) has no capture button (failed before this task); gate 462 tests pass. 14:19)
 - [ ] W55.M13t (luna) test first: Journal days are flat groups (frame `main_journal`)
 - [ ] W55.M13 (terra) implement flat Journal day groups
 - [ ] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`)
