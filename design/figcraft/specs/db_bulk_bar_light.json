@@ -19,7 +19,9 @@
    "t": "row",
    "name": "View switcher",
    "pad": [
-    0,
+    "s8",
+    "s16",
+    "s8",
     "s16"
    ],
    "c": [

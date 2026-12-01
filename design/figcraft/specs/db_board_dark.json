@@ -19,7 +19,9 @@
    "t": "row",
    "name": "View switcher",
    "pad": [
-    0,
+    "s8",
+    "s16",
+    "s8",
     "s16"
    ],
    "c": [
@@ -116,6 +118,7 @@
       {
        "t": "recordcard",
        "title": "Mara Voss",
+       "stack": true,
        "fields": [
         {
          "label": "Role",
@@ -132,6 +135,7 @@
       {
        "t": "recordcard",
        "title": "Ines Okafor",
+       "stack": true,
        "fields": [
         {
          "label": "Role",
@@ -182,6 +186,7 @@
       {
        "t": "recordcard",
        "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+       "stack": true,
        "fields": [
         {
          "label": "Role",
@@ -232,6 +237,7 @@
       {
        "t": "recordcard",
        "title": "Teo Brandt",
+       "stack": true,
        "fields": [
         {
          "label": "Role",

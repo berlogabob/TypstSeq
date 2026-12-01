@@ -28,12 +28,27 @@ PAGES = ["Databases", "Notes", "Sheets & Dialogs", "Components", "Foundations"]
 _sock = _rf = None
 
 
+_sent_token = []
+
+
+def _token():
+    path = os.path.expanduser(f"~/Library/Application Support/FigCraft/control/{PORT}.token")
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
 def raw(method, params=None, timeout_ms=None):
     global _sock, _rf
     if _sock is None:
         _sock = socket.create_connection(("127.0.0.1", PORT))
         _rf = _sock.makefile("rb")
     req = {"id": 1, "method": method, "params": params or {}}
+    if _token() and not _sent_token:  # the app writes a per-port token file; send it on the first request
+        req["token"] = _token()
+        _sent_token.append(1)
     if timeout_ms:
         req["timeoutMs"] = timeout_ms
     _sock.sendall((json.dumps(req) + "\n").encode())
@@ -582,7 +597,7 @@ def m_chip(e, n, parent, pdir):
     label = n.get("v", "") if n.get("count") is None else f"{n.get('v', '')} · {n['count']}"
     kids = ([ic(n["icon"], "small", fg, layer="Icon")] if n.get("icon") else []) + \
         [tx(label, "labelLarge", fg, w="hug", name="Label")]
-    pill = {"name": "ChipBody", "h": 32, "radius": "small", "pad": [0, "s12"], "gap": "s8", "cross": "center",
+    pill = {"t": "row", "name": "ChipBody", "h": 32, "radius": "small", "pad": [0, "s12"], "gap": "s8", "cross": "center",
             "bg": "secondaryContainer" if sel else "none", "border": "secondaryContainer" if sel else "outlineVariant",
             "c": kids}
     return m_container("h")(e, {"name": "Chip", "h": "tap", "cross": "center", "w": "hug", "c": [pill]},
@@ -857,6 +872,7 @@ FIELD_ICON = {"text": "short_text", "email": "mail_outline", "select": "arrow_dr
               "multi": "list", "relation": "link", "date": "calendar_today", "checkbox": "check_box_outline_blank",
               "number": "tag", "url": "language"}
 KIND_TONE = {"select": "secondary", "multi": "secondary", "relation": "tertiary"}
+NOTION_TONES = ["secondary", "tertiary", "primary", "neutral"]
 LABEL_W = 112  # label column of a field row (px)
 
 
@@ -869,23 +885,32 @@ def m_field(e, n, parent, pdir):
         val = tx("+ add", "bodyMedium", "onSurfaceVariant", name="Add")
     elif kind in KIND_TONE:
         vals = v if isinstance(v, list) else [v]
+        def tone(x):  # notion style colours each value; the native style keeps one tone per kind
+            return "neutral" if n.get("greyed") else n.get("tone") or (NOTION_TONES[sum(map(ord, x)) % 4] if notion else KIND_TONE[kind])
         val = {"t": "row", "name": "Pills", "wrap": True, "gap": "s4", "w": "fill",
-               "c": [{"t": "pill", "v": x, "tone": n.get("tone", KIND_TONE[kind])} for x in vals]}
+               "c": [{"t": "pill", "v": x, "tone": tone(x)} for x in vals]}
     elif kind == "checkbox":
         val = {"t": "checkbox", "on": bool(v)}
     else:
-        val = tx(v, "bodyMedium", "primary" if kind in ("email", "url") else "onSurface", name="Value")
+        val = tx(v, "bodyMedium", "onSurfaceVariant" if n.get("greyed") else
+                 "primary" if kind in ("email", "url") else "onSurface", name="Value")
     label = [tx(n.get("label", ""), "bodyMedium" if notion else "labelMedium", "onSurfaceVariant", w="fill",
                 name="Label")]
     if notion:
         label.insert(0, ic(n.get("icon", FIELD_ICON.get(kind, "short_text")), "inline", "onSurfaceVariant"))
-    kids = [{"t": "row", "name": "Label", "w": LABEL_W, "gap": "s8", "cross": "center", "c": label},
+    stack = n.get("stack")  # label above the value, for narrow cards (board columns)
+    kids = [{"t": "row", "name": "Label", "w": "fill" if stack else LABEL_W, "gap": "s8", "cross": "center", "c": label},
             {"t": "col", "name": "Value", "w": "fill", "c": [val]}]
-    if n.get("lock"):
+    if stack:
+        kids = [{"t": "col", "name": "Stack", "w": "fill", "gap": "s4", "c": kids},
+                *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock") or n.get("greyed") else [])]
+        return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "pad": ["s8", 0], "gap": "s12",
+                                    "cross": "center", "c": kids}, parent, pdir)
+    if n.get("lock") or n.get("greyed"):
         kids.append(ic("lock", "inline", "onSurfaceVariant", layer="Lock"))
     return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "minH": 40 if notion else "tap",
                                 "pad": ["s4" if notion else "s8", 0], "gap": "s12", "cross": "center", "c": kids,
-                                "opacity": .6 if n.get("greyed") else 1}, parent, pdir)
+                                "bg": "surfaceContainerLow" if n.get("greyed") else "none"}, parent, pdir)
 
 
 def m_recordcard(e, n, parent, pdir):
@@ -896,13 +921,13 @@ def m_recordcard(e, n, parent, pdir):
             *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock") else [])]
     kids = [{"t": "row", "name": "Title row", "gap": "s12", "cross": "center", "minH": "tap" if "check" in n else 0,
              "c": head},
-            {"t": "col", "name": "Fields", "gap": 0, "c": [dict(f, t="field", style=n.get("style")) for f in n.get("fields", [])]}]
+            {"t": "col", "name": "Fields", "gap": 0, "c": [dict(f, t="field", style=n.get("style"), stack=n.get("stack")) for f in n.get("fields", [])]}]
     sel = n.get("selected")
     if notion:
         d = {"name": "Record", "pad": ["s8", 0], "gap": "s4", "c": kids}
         return m_container("v")(e, {"name": "Record", "c": [d, {"t": "divider"}]}, parent, pdir)
-    d = {"name": "Record", "bg": "secondaryContainer" if sel else "surfaceContainerLow",
-         "border": "primary" if sel else "outlineVariant", "radius": "medium", "pad": "s12", "gap": "s4", "c": kids,
+    d = {"name": "Record", "bg": "surfaceContainerLow",  # selection: 2 px inside outline, geometry unchanged
+         "border": "primary" if sel else "outlineVariant", "borderW": 2 if sel else 1, "radius": "medium", "pad": "s12", "gap": "s4", "c": kids,
          "w": n.get("w", "fill" if pdir == "v" else "hug")}
     return m_container("v")(e, d, parent, pdir)
 
@@ -927,8 +952,10 @@ def m_gridtable(e, n, parent, pdir):
         else:
             inner = [tx(c, "bodyMedium", "onSurfaceVariant" if grey else "onSurface", w="fill",
                         **({"maxLines": lines} if row_h else {}), name="Cell")]
-        d = {"name": "Cell", "w": w, "pad": ["s12", "s12"], "gap": "s8", "cross": "center", "c": inner,
-             "opacity": .6 if grey else 1}
+        if grey:
+            inner = inner + [ic("lock", "inline", "onSurfaceVariant", layer="Lock")]
+        d = {"t": "row", "name": "Cell", "w": w, "pad": ["s12", "s12"], "gap": "s8", "cross": "center", "c": inner,
+             "bg": "surfaceContainerLow" if grey else "none"}
         if head:
             d["h"] = "tap"
         elif row_h:
@@ -945,7 +972,7 @@ def m_gridtable(e, n, parent, pdir):
 
     def row(vals, head=False, name="Row"):
         cells = [x for col, c in zip(cols, vals) for x in line(col, c, head)]
-        d = {"name": name, "w": "fill", "c": cells, "bg": "surfaceContainerHigh" if head else "none"}
+        d = {"t": "row", "name": name, "w": "fill", "c": cells, "bg": "surfaceContainerHigh" if head else "none"}
         if row_h and not head:
             d["h"] = row_h
         return d
