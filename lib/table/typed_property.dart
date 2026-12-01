@@ -2,6 +2,11 @@ import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart'
     show removeNoteProperty, replaceNoteProperty, scanNote;
 
+import '../models.dart';
+
+String? noteLockReason(NoteRef note, Set<String> packPaths) =>
+    throw UnimplementedError();
+
 /// [source] with [column]'s property set from the edited [text], stored with
 /// the column's type; an empty text removes the property.
 String applyTypedProperty(

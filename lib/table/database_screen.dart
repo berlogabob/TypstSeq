@@ -38,6 +38,7 @@ class DatabaseScreen extends StatefulWidget {
     this.initialLayout,
     this.onViewChanged,
     this.onCopySaved,
+    this.leading,
   });
 
   final DatabaseController controller;
@@ -50,6 +51,7 @@ class DatabaseScreen extends StatefulWidget {
   final ViewLayout? initialLayout;
   final void Function(DatabaseView)? onViewChanged;
   final void Function(String path)? onCopySaved;
+  final Widget? leading;
   final Future<AddFieldStatus> Function({
     required String key,
     required String type,

@@ -205,6 +205,37 @@ void main() {
     expect(changed, [('email', 'new@example.com')]);
   });
 
+  testWidgets('locked entity header fields are read-only', (tester) async {
+    final changed = <(String, String)>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: _note(id: 'locked-header', title: 'Locked', properties: {'role': 'Writer'}),
+            onOpenUrl: (_) {},
+            columns: const [
+              TableColumn('Title', ColumnType.text, readOnly: true),
+              TableColumn('role', ColumnType.text),
+              TableColumn('empty', ColumnType.text),
+            ],
+            lockedReason: 'pack',
+            onPropertyChanged: (key, text) => changed.add((key, text)),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Details (1)'));
+    await tester.pump();
+    await tester.tap(find.text('Writer'));
+    await tester.pump();
+    expect(find.byKey(const Key('property-edit')), findsNothing);
+    await tester.tap(find.byKey(const Key('property-add')));
+    await tester.pump();
+    expect(find.byKey(const Key('property-edit')), findsNothing);
+    expect(find.byKey(const Key('property-add')), findsNothing);
+    expect(changed, isEmpty);
+  });
+
   testWidgets('typed URL and email properties open, empty values have no button', (tester) async {
     final opened = <String>[];
     await tester.pumpWidget(

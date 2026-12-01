@@ -31,6 +31,7 @@ class EntityHeader extends StatefulWidget {
     this.onEditDetails,
     this.columns,
     this.onPropertyChanged,
+    this.lockedReason,
   });
 
   /// Opens the one metadata editor (`key:: value` lines).
@@ -49,6 +50,7 @@ class EntityHeader extends StatefulWidget {
   final Future<Uint8List?> Function(String path)? imageResolver;
   final List<TableColumn>? columns;
   final void Function(String key, String text)? onPropertyChanged;
+  final String? lockedReason;
 
   @override
   State<EntityHeader> createState() => _EntityHeaderState();

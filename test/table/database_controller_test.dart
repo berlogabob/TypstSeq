@@ -14,6 +14,7 @@ class _Source implements TableSource {
   int loadCalls = 0;
   bool throwOnSave = false;
   bool throwOnCopy = false;
+  bool throwOnSettings = false;
   Completer<SaveResult>? pendingSave;
   TableSettings _settings;
   set settings(TableSettings value) => _settings = value;
@@ -83,6 +84,7 @@ class _Source implements TableSource {
   Future<void> saveSettings(TableSettings settings) async {
     settingsCalls.add(settings);
     _settings = settings;
+    if (throwOnSettings) throw StateError('settings failed');
   }
 }
 
@@ -309,6 +311,19 @@ void main() {
       expect(await controller.renameColumn(0, '  '), SaveResult.failed);
       expect(await controller.renameColumn(0, 'B'), SaveResult.failed);
       expect(source.saveCalls, hasLength(1));
+    });
+
+    test('rename stays saved when settings persistence throws', () async {
+      final source = _Source(
+        initial: _twoColumnData(),
+        settings: const TableSettings(types: {'A': ColumnType.number}),
+      );
+      final controller = DatabaseController(source);
+      await controller.load();
+      source.throwOnSettings = true;
+      expect(await controller.renameColumn(0, 'X'), SaveResult.saved);
+      expect(controller.data!.columns.first.name, 'X');
+      expect(source.saveCalls.single.header, ['X', 'B']);
     });
 
     test('adds and deletes columns and clears undo history', () async {
