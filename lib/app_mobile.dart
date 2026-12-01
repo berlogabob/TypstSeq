@@ -3927,7 +3927,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     onChanged: onChanged,
     onSubmitted: onSubmitted,
     decoration: InputDecoration(
-      border: const OutlineInputBorder(),
+      border: kFieldBorder,
       labelText: label,
       hintText: hint,
       helperText: helper,

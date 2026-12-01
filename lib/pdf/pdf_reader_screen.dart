@@ -502,6 +502,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           minLines: 1,
           maxLines: 4,
           decoration: const InputDecoration(
+            border: kFieldBorder,
             helperText: 'Leave empty to remove the comment.',
           ),
         ),
@@ -699,6 +700,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                             }
                           },
                           trailing: PopupMenuButton<String>(
+                            tooltip: 'Passage actions',
                             onSelected: (value) {
                               if (value == 'comment') {
                                 _editPassageComment(passage);
@@ -880,6 +882,7 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
       controller: controller,
       obscureText: true,
       autofocus: true,
+      decoration: const InputDecoration(border: kFieldBorder),
     ),
     actions: [
       TextButton(

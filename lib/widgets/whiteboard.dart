@@ -609,6 +609,7 @@ class _WhiteboardState extends State<Whiteboard> {
           onChanged: (text) => value = text,
           autofocus: true,
           maxLines: title == 'Text' ? 5 : 1,
+          decoration: const InputDecoration(border: kFieldBorder),
         ),
         actions: [
           TextButton(

@@ -102,6 +102,7 @@ class _AboutPageState extends State<AboutPage> {
             }
           },
           secondary: IconButton(
+            tooltip: 'Open',
             icon: const Icon(Icons.open_in_new),
             onPressed: openP2p,
           ),

@@ -293,15 +293,22 @@ class _ExtensionsPageState extends State<ExtensionsPage> {
           children: [
             TextField(
               controller: repo,
-              decoration: const InputDecoration(labelText: 'owner/repo'),
+              decoration: const InputDecoration(
+                border: kFieldBorder,
+                labelText: 'owner/repo',
+              ),
             ),
             TextField(
               controller: ref,
-              decoration: const InputDecoration(labelText: 'Ref (optional)'),
+              decoration: const InputDecoration(
+                border: kFieldBorder,
+                labelText: 'Ref (optional)',
+              ),
             ),
             TextField(
               controller: subdir,
               decoration: const InputDecoration(
+                border: kFieldBorder,
                 labelText: 'Subdirectory (optional)',
               ),
             ),

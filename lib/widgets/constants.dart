@@ -72,6 +72,10 @@ ThemeData tyLogTheme(Brightness brightness) {
     cardTheme: const CardThemeData(shape: mediumShape),
     dialogTheme: const DialogThemeData(shape: largeShape),
     chipTheme: const ChipThemeData(shape: smallShape),
+    popupMenuTheme: const PopupMenuThemeData(shape: mediumShape),
+    menuTheme: const MenuThemeData(
+      style: MenuStyle(shape: WidgetStatePropertyAll(mediumShape)),
+    ),
     filledButtonTheme: const FilledButtonThemeData(style: buttonStyle),
     outlinedButtonTheme: const OutlinedButtonThemeData(style: buttonStyle),
     textButtonTheme: const TextButtonThemeData(style: buttonStyle),
@@ -115,6 +119,10 @@ const kRadiusLarge = 20.0;
 
 /// Corner radius shared by rounded [ListTile]s (links panel, [AppTile]).
 const kRadiusListTile = BorderRadius.all(Radius.circular(kRadiusMedium));
+
+/// Border of every outlined text field (dialogs, forms, search). The theme
+/// leaves fields borderless for the editor, so a dialog field sets this.
+const kFieldBorder = OutlineInputBorder(borderRadius: kRadiusListTile);
 
 /// Icon sizes. Inline = glyphs inside chips and badges, dense = leading icons
 /// of dense rows, small = compact controls, default = standard tile icons,

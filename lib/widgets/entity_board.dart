@@ -313,7 +313,10 @@ class _EntityBoardState extends State<EntityBoard> {
         content: TextFormField(
           initialValue: input,
           onChanged: (value) => input = value,
-          decoration: const InputDecoration(labelText: 'owner/name'),
+          decoration: const InputDecoration(
+            border: kFieldBorder,
+            labelText: 'owner/name',
+          ),
         ),
         actions: [
           TextButton(
@@ -724,7 +727,10 @@ class _EntityBoardState extends State<EntityBoard> {
           key: const Key('board-new-task-text'),
           controller: field,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Task'),
+          decoration: const InputDecoration(
+            border: kFieldBorder,
+            labelText: 'Task',
+          ),
           onSubmitted: (value) => Navigator.pop(context, value),
         ),
         actions: [

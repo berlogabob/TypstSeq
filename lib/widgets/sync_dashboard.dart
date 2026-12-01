@@ -596,7 +596,7 @@ class _SyncIconButtonState extends State<SyncIconButton> {
       onPressed: w.onPressed,
       tooltip: label,
       icon: w.syncing && !_unreachable
-          ? const LoadingIndicator(size: 22, strokeWidth: 2.5)
+          ? const LoadingIndicator(size: kIconSmall, strokeWidth: 2)
           : Icon(_unreachable ? AppIcons.warning : icon),
     );
   }
@@ -799,8 +799,8 @@ class _SyncStatusCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   syncing
-                      ? const LoadingIndicator(size: 22, strokeWidth: 2.5)
-                      : Icon(icon, size: 22),
+                      ? const LoadingIndicator(size: kIconSmall, strokeWidth: 2)
+                      : Icon(icon, size: kIconSmall),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

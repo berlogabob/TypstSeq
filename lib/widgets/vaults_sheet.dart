@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_icons.dart';
 import '../vault_registry.dart';
-import 'settings_sheet.dart';
 import 'ds/app_sheet.dart';
+import 'ds/app_tile.dart';
 
 class VaultsSheet extends StatelessWidget {
   const VaultsSheet({
@@ -30,20 +30,15 @@ class VaultsSheet extends StatelessWidget {
     title: 'Vaults',
     children: [
       for (final entry in vaults)
-        ListTile(
-          leading: Icon(
-            entry.id == activeVaultId
-                ? Icons.radio_button_checked
-                : Icons.radio_button_off,
-          ),
-          title: Text(entry.name),
-          subtitle: Text(
-            entry.storageKind == 'app-local'
-                ? 'App storage'
-                : friendlyVaultPath(entry.treeUri ?? entry.path),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+        AppTile(
+          icon: entry.id == activeVaultId
+              ? Icons.radio_button_checked
+              : Icons.radio_button_off,
+          title: entry.name,
+          subtitle: entry.storageKind == 'app-local'
+              ? 'App storage'
+              : friendlyVaultPath(entry.treeUri ?? entry.path),
+          singleLineSubtitle: true,
           onTap: entry.id == activeVaultId
               ? null
               : () {
@@ -51,6 +46,7 @@ class VaultsSheet extends StatelessWidget {
                   onSwitchVault(entry);
                 },
           trailing: PopupMenuButton<String>(
+            tooltip: 'Vault actions',
             onSelected: (action) {
               Navigator.pop(context);
               if (action == 'forget') onForgetVault(entry);
@@ -82,7 +78,7 @@ class VaultsSheet extends StatelessWidget {
             },
           ),
         ),
-      SettingsTile(
+      AppTile(
         icon: AppIcons.folderAdd,
         title: 'Add or create vault',
         subtitle: Theme.of(context).platform == TargetPlatform.android

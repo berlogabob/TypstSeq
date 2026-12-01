@@ -224,7 +224,10 @@ extension _SettingsFlow on _HomeScreenState {
                           Future.value(),
                     );
                   },
-                  onManageVaults: () => Navigator.pop(context, true),
+                  onManageVaults: () {
+                    _closeSettings(context);
+                    _showVaults();
+                  },
                   onNextcloud: () {
                     _closeSettings(context);
                     unawaited(_showSyncDashboard());

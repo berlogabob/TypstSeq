@@ -548,6 +548,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                                   controller: controller,
                                   autofocus: true,
                                   decoration: const InputDecoration(
+                                    border: kFieldBorder,
                                     hintText: 'Search name',
                                   ),
                                 ),
