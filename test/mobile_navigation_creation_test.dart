@@ -16,6 +16,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:tylog/app_mobile.dart';
 import 'package:tylog/rich_editor.dart';
 import 'package:tylog/knowledge_screen.dart';
+import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/models.dart';
 import 'package:tylog_core/search_index.dart';
 import 'package:tylog/vault.dart';
@@ -65,6 +66,50 @@ Future<dynamic> _mountToday(WidgetTester tester, Size size) async {
   await home.workspace.vault.storage.writeText(path, 'Original');
   home.workspace.replaceNote(path, 'Original');
   home.workspace.notifyListeners();
+  await tester.pumpAndSettle();
+  return home;
+}
+
+Future<dynamic> _mountEntityDatabase(WidgetTester tester) async {
+  final home = await _mountToday(tester, const Size(400, 800));
+  final notes = <NoteRef>[
+    const NoteRef(
+      id: 'ana',
+      path: 'notes/ana.typ',
+      title: 'Ana',
+      kind: 'person',
+      outgoingLinks: [],
+    ),
+    const NoteRef(
+      id: 'bea',
+      path: 'notes/bea.typ',
+      title: 'Bea',
+      kind: 'person',
+      partOf: ['proj'],
+      outgoingLinks: [],
+    ),
+    const NoteRef(
+      id: 'proj',
+      path: 'notes/proj.typ',
+      title: 'Project',
+      kind: 'project',
+      outgoingLinks: [],
+    ),
+  ];
+  final storage = home.workspace.vault.storage as _GatedStorage;
+  for (final note in notes) {
+    await storage.writeText(
+      note.path,
+      '#show: tylog.note.with(id: "${note.id}", title: "${note.title}", kind: "${note.kind}")\n',
+    );
+  }
+  home.workspace.index = VaultIndex(
+    notesByPath: {for (final note in notes) note.path: note},
+    backlinksByTarget: const {},
+  );
+  home.workspace.notifyListeners();
+  final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+  nav.onDestinationSelected!(2);
   await tester.pumpAndSettle();
   return home;
 }
@@ -192,6 +237,84 @@ Future<void> _openCervejariaResult(WidgetTester tester, dynamic home) async {
 }
 
 void main() {
+  group('Library database destination', () {
+    testWidgets('Open database shows the database inside the Library', (
+      tester,
+    ) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      expect(find.byType(DatabaseScreen), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+      expect(home.mode, 'database');
+      expect(home.primaryDestination, 2);
+      expect(find.textContaining('· 2'), findsWidgets);
+    });
+
+    testWidgets('system back returns from the database to the Library', (
+      tester,
+    ) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(DatabaseScreen), findsNothing);
+      expect(home.mode, 'library');
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+    });
+
+    testWidgets(
+      'part of filtering and replacement keep one Library back step',
+      (tester) async {
+        final home = await _mountEntityDatabase(tester);
+        await home.openEntityKindTableForTesting('person', partOfId: 'proj');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('· 1'), findsWidgets);
+        await home.openEntityKindTableForTesting('project');
+        await tester.pumpAndSettle();
+        expect(find.byType(DatabaseScreen), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(home.mode, 'library');
+        expect(find.byType(DatabaseScreen), findsNothing);
+      },
+    );
+
+    testWidgets('opening a card then Open page leaves the database', (
+      tester,
+    ) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-card-0')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSheet), findsOneWidget);
+      await tester.tap(find.text('Open page'));
+      await tester.pumpAndSettle();
+      expect(home.mode, isNot('database'));
+      expect(find.byType(DatabaseScreen), findsNothing);
+    });
+
+    testWidgets('selecting Journal leaves the database', (tester) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      tester
+          .widget<NavigationBar>(find.byType(NavigationBar))
+          .onDestinationSelected!(1);
+      await tester.pumpAndSettle();
+      expect(home.mode, 'journal');
+      expect(find.byType(DatabaseScreen), findsNothing);
+    });
+  });
   FlutterLocalNotificationsPlatform.instance = _FakeNotificationsPlatform();
 
   testWidgets('screenshot notes open in ScreenshotView until edited', (

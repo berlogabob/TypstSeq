@@ -535,6 +535,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<NoteRef?> createEntityForTesting() => _createEntity();
 
   @visibleForTesting
+  Future<void> openEntityKindTableForTesting(String kind, {String? partOfId}) =>
+      throw UnimplementedError();
+
+  @visibleForTesting
   Future<void> saveLinksAsArticlesForTesting() => _saveLinksAsArticles();
 
   @visibleForTesting

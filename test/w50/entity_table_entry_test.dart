@@ -49,11 +49,13 @@ void main() {
     ),
   );
 
-  testWidgets('selected kind opens its table from the Notes toolbar', (
+  testWidgets('selected kind opens its database from the Notes toolbar', (
     tester,
   ) async {
     String? openedKind;
-    await tester.pumpWidget(library(onOpenKindTable: (kind) => openedKind = kind));
+    await tester.pumpWidget(
+      library(onOpenKindTable: (kind) => openedKind = kind),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('notes-kind-table')), findsNothing);
@@ -61,12 +63,16 @@ void main() {
     await tester.pumpAndSettle();
     final tableButton = find.byKey(const Key('notes-kind-table'));
     expect(tableButton, findsOneWidget);
-    expect(tester.widget<IconButton>(tableButton).tooltip, 'Table');
+    expect(find.text('Open database'), findsOneWidget);
+    expect(tester.widget<TextButton>(tableButton).child, isA<Text>());
+    expect(find.byTooltip('Table'), findsNothing);
     await tester.tap(tableButton);
     expect(openedKind, 'person');
   });
 
-  testWidgets('kind table button does not shift the notes list', (tester) async {
+  testWidgets('kind table button does not shift the notes list', (
+    tester,
+  ) async {
     await tester.pumpWidget(library(onOpenKindTable: (_) {}));
     await tester.pumpAndSettle();
     final labelTop = tester.getTopLeft(find.text('List')).dy;
@@ -87,7 +93,9 @@ void main() {
     expect(find.byKey(const Key('notes-kind-table')), findsNothing);
   });
 
-  testWidgets('Contains opens a table filtered to a child kind', (tester) async {
+  testWidgets('Contains opens a database filtered to a child kind', (
+    tester,
+  ) async {
     const parent = NoteRef(
       id: 'proj',
       path: 'notes/proj.typ',
@@ -125,6 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     final tableEntry = find.byKey(const Key('contains-table-person'));
     expect(tableEntry, findsOneWidget);
+    expect(tester.widget<IconButton>(tableEntry).tooltip, 'Open database');
     await tester.tap(tableEntry);
     await tester.pumpAndSettle();
     expect(openedKind, 'person');
