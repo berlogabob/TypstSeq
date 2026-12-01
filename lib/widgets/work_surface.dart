@@ -16,6 +16,7 @@ import '../controlled_editor.dart' show localTime;
 import '../article_jobs.dart';
 import 'calendar_tab.dart';
 import 'constants.dart';
+import 'ds/app_tile.dart';
 import 'ds/library_toolbar.dart';
 import 'ds/app_empty_state.dart';
 import 'date_format.dart';
@@ -870,23 +871,24 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                     ),
                   ],
                 )
-              : ListView.builder(
+              : ListView.separated(
                   itemCount: notes.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     final note = notes[i];
                     final isEntity = !structuralNoteKinds.contains(note.kind);
-                    return ListTile(
+                    return AppTile(
+                      flat: true,
+                      chevron: true,
                       // Shared kind→icon map so a person reads as a person here too.
-                      leading: Icon(iconForKind(note.kind)),
-                      title: Text(note.title),
+                      icon: iconForKind(note.kind),
+                      title: note.title,
                       subtitle: isEntity
-                          ? Text(
-                              [
-                                note.kind,
-                                if (note.aliases.isNotEmpty)
-                                  note.aliases.join(', '),
-                              ].join(' · '),
-                            )
+                          ? [
+                              note.kind,
+                              if (note.aliases.isNotEmpty)
+                                note.aliases.join(', '),
+                            ].join(' · ')
                           : null,
                       onTap: () => widget.onOpenPath(note.path),
                     );
