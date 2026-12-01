@@ -1678,6 +1678,8 @@ Rules for this wave:
 - [ ] W55.T12 `migrateEntityTypeToKind` (`header_repair.dart:281-297`) rewrites the header from fallback properties and turns list values into quoted strings (reported by the plan agent, not verified) -> check in W55.17
 - [ ] W55.T13 `TableGrid` measures every cell with a `TextPainter` on every build (`table_grid.dart:39-48`): too slow for 4,992 articles -> W55.39/40
 - [ ] W55.T14 one daily note holds login/password keys as properties: automatic columns must skip secret-looking keys -> W55.21/22
+- [ ] W55.T15 (found 10:28 reviewing W55.3) `design/tokens/tokens.json` has 15 empty `type` entries: `ThemeData.textTheme` carries no sizes until `Theme.of` merges the typography; Claude's gate checked only the count, and Claude's brief named `package:flutter/material.dart` while the project uses `package:material_ui/material_ui.dart` (cost attempt 1) -> W55.3b
+- [ ] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16
 
 ### Setup
 - [x] W55.0a (claude) disk first (user OK 10:15): 9.7 -> 25 GB free at 10:20. Deleted `build/app` 2.7 GB, `build/macos` 2.5 GB, Mac copy of Ornith 9B 10 GB (`~/.cache/huggingface/hub/models--ornith-ai--Ornith-1.5-9B-GGUF`; no process had it open). Bonsai 27B kept at the user's word. Gradle held, see W55.P5.
@@ -1685,19 +1687,25 @@ Rules for this wave:
 - [x] W55.1 (claude) `tool/disk_guard.sh` + `tool/w55_gate.sh` (modes tf-core, core, tf, app; calls the guard) + `docs/plans/w55/tasks.tsv` (10:24: guard exits 0/1/2 checked with forced thresholds; free 24 GB)
 - [ ] W55.2 (sonnet draft, claude review) spec `docs/superpowers/specs/2026-12-01-databases-design.md` from the approved plan; add the 2026-12-01 research to `docs/research-table-views-ux.md`; builder check by a fresh reader
 - [x] W55.3 (luna) `tool/export_design_tokens_test.dart`: resolved light/dark colour roles, spacing, radius, icon and text sizes -> `design/tokens/tokens.json` (gpt-6-luna, 0 min, attempt 2)
+- [ ] W55.3b (luna) exporter reads text styles from a pumped `Theme.of(context)`; gate requires size and weight on all 15 styles
 - [ ] W55.4 (sonnet, lane B worktree) port the FigCraft builder from `~/Documents/GitHub/flutter_repsync_app/design/figcraft/` into `design/figcraft/` (collection TyLog, phone 360x800 + desktop 1280x800, TyLog components); `build.py check` + `dryrun` pass offline
 - [ ] W55.5 (sonnet, lane B) frames, fake data, light + dark: people cards TyLog-native, people cards Notion-like, peek sheet, Display sheet, desktop grid + side peek, board by organization, add-field dialog, bulk bar, papers cards, locked rows, inline table in a note; PNGs in `design/render/`
 - [ ] W55.6 (user) approve frames and pick the style; UI tasks W55.33+ wait for this
 
-### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/`)
+### Phase 1 (test task, then implement task; briefs in `docs/plans/w55/briefs/` and `docs/plans/w55c/briefs/`)
+Lane A, main tree (app, Flutter gates):
 - [ ] W55.11 (luna) test first: Journal table tap opens the day page (`test/journal_feed_test.dart`)
-- [ ] W55.12 (terra) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)`
+- [ ] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)`
 - [ ] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`)
 - [ ] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll
-- [ ] W55.15 (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`)
-- [ ] W55.16 (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
+- [ ] W55.15 (luna) test first: table model additions: `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16)
+- [ ] W55.16 (terra) implement the model additions in core + the app cases
+
+Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
+- [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
+- [ ] W55.16c (terra) `packages/tylog_core/lib/src/table/cell_codec.dart`: `cellText`, `storedValue`
 - [ ] W55.17 (luna) test first: fallback parser decodes string arrays for every key; migrate case T12 (`packages/tylog_core/test/scanner_note_property_test.dart`)
-- [ ] W55.18 (terra) `header_repair.dart:465` + `kVaultIndexVersion` 27; then `make install-indexer` (claude)
+- [ ] W55.18 (terra) `header_repair.dart:465` fallback parser decodes string arrays
 - [ ] W55.19 (luna) test first: ontology `slotFor`, types boolean/url/email, `label`, `managed`, `user.json` merged last, core classes article/screenshot/note/paper
 - [ ] W55.20 (terra) `packages/tylog_core/lib/src/ontology.dart` + `check()` + `exportDomain`
 - [ ] W55.21 (luna) test first: `columnsForKind` + secret-key check (`packages/tylog_core/test/table/kind_columns_test.dart`)
@@ -1706,6 +1714,9 @@ Rules for this wave:
 - [ ] W55.24 (terra) `table_query.dart`: `RowFilter`, `SortKey`, `queryRows`, `groupRows`; `visibleRows` kept as a wrapper
 - [ ] W55.25 (luna) test first: view JSON + CSV sidecar v1 -> v2 (`packages/tylog_core/test/table/database_view_test.dart`)
 - [ ] W55.26 (ornith) `packages/tylog_core/lib/src/table/database_view.dart` + `table_settings.dart` v2
+
+Lane A again, after lane C is merged (app):
+- [ ] W55.18b (luna) `kVaultIndexVersion` 27 in the main tree with the app tests that pin it; then `make install-indexer` (claude)
 - [ ] W55.27 (luna) test first: typed `EntityTableSource`: atomic row write, locked rows, row paths, managed fields refused (`test/w50/entity_table_source_test.dart`)
 - [ ] W55.28 (terra) `lib/table/entity_table_source.dart`, `table_data.dart` additions, `magic_flow.dart:326`
 - [ ] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`)

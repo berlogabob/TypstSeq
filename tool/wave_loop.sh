@@ -235,7 +235,7 @@ NOW
       title="${title:0:60}"
 
       git add -- ${changed//,/ } "$ACTIVITY" "$RUNS"
-      git commit -q -m "$id: $title" -m "Worker: $model, attempt $attempt. Gate: $gate" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      git commit -q -m "$id: $title" -m "Worker: $model, attempt $attempt. Gate: $gate" -m "${WAVE_TRAILER:-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>}"
       break
     fi
 

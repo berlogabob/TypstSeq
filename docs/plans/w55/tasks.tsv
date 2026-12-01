@@ -1,2 +1,7 @@
 id	worker	files	brief	gate	expect
 W55.3	luna	tool/export_design_tokens_test.dart	docs/plans/w55/briefs/W55.3.md	bash docs/plans/w55/w55_3_gate.sh	pass
+W55.3b	luna	tool/export_design_tokens_test.dart	docs/plans/w55/briefs/W55.3b.md	bash docs/plans/w55/w55_3_gate.sh	pass
+W55.11	luna	test/journal_feed_test.dart	docs/plans/w55/briefs/W55.11.md	bash tool/w55_gate.sh tf test/journal_feed_test.dart	pass
+W55.12	luna	lib/widgets/journal_feed.dart	docs/plans/w55/briefs/W55.12.md	bash tool/w55_gate.sh app test/journal_feed_test.dart	pass
+W55.13	luna	test/w53/inline_display_table_test.dart	docs/plans/w55/briefs/W55.13.md	bash tool/w55_gate.sh tf test/w53/inline_display_table_test.dart	pass
+W55.14	terra	lib/rich_editor/editor_widgets.dart,lib/rich_editor/editing_controller.dart	docs/plans/w55/briefs/W55.14.md	bash tool/w55_gate.sh app test/w53/inline_display_table_test.dart	pass

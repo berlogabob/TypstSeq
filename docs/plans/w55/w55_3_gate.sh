@@ -14,6 +14,8 @@ assert len(d['type']) == 15, len(d['type'])
 for name, v in d['palette'].items():
     for mode in ('light', 'dark'):
         assert re.fullmatch(r'#[0-9A-F]{6}([0-9A-F]{2})?', v[mode]), (name, v)
+for name, v in d['type'].items():
+    assert v.get('size', 0) > 0 and 'weight' in v, (name, v)
 assert d['spacing'] == {'s4': 4, 's8': 8, 's12': 12, 's16': 16, 's24': 24, 'editorInset': 18}, d['spacing']
 assert d['radius'] == {'small': 6, 'medium': 12, 'large': 20}, d['radius']
 assert d['size'] == {'minTapTarget': 48}, d['size']
