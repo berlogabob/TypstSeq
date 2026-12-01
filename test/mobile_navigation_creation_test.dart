@@ -579,6 +579,39 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('T51 Library search closes when the shell leaves Library', (
+    tester,
+  ) async {
+    final home = await _mountToday(tester, const Size(400, 800));
+    final storage = home.workspace.vault.storage as _GatedStorage;
+    await storage.writeText('notes/Seen.typ', 'Seen');
+    home.workspace.index = VaultIndex(
+      notesByPath: {
+        'notes/Seen.typ': NoteRef(
+          id: 'Seen',
+          path: 'notes/Seen.typ',
+          title: 'Seen',
+          outgoingLinks: const [],
+        ),
+      },
+      backlinksByTarget: const {},
+    );
+    home.workspace.notifyListeners();
+    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    nav.onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('page-header-search')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notes-search')), findsOneWidget);
+    await tester.tap(find.text('Seen'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('page-header-search')), findsOneWidget);
+    expect(find.byKey(const Key('notes-search')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Library New creates a note page', (tester) async {
     final home = await _mountToday(tester, const Size(400, 800));
     final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));

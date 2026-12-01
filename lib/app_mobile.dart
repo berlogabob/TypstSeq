@@ -3955,6 +3955,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
 
+    // The search belongs to the Library: any other mode closes it.
+    if (mode != 'library') _librarySearchOpen = false;
     final wideNavigation = primaryNavIsWide(context);
     final canGoBack =
         _backViews.isNotEmpty || primaryDestination != 0 || mode != 'normal';
