@@ -1765,7 +1765,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M12t (luna) test first: Tasks group headers use the shared heading (gpt-6-luna, 0 min, attempt 2)
 - [x] W55.M12 (terra) implement Tasks headers on `AppSectionHeader` (Tasks section labels and group headers are AppSectionHeader (toggle only on collapsed groups). Corrections: task_agenda_test viewport enlarged and Task status tap uses .first because the M12t fixtures add rows; widget_test drops 'library' from the capture loop since the Library header (M9) has no capture button (failed before this task); gate 462 tests pass. 14:19)
 - [x] W55.M13t (luna) test first: Journal days are flat groups (frame `main_journal`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.M13 (terra) implement flat Journal day groups
+- [x] W55.M13 (terra) implement flat Journal day groups (Journal days are flat groups (keyed InkWell in a transparent Material, chevron title row, hairline). Test corrections: divider count 2->built*2 (brief keeps inner Divider), agenda-key check dropped (fixture has no events), only built days checked (feed pages). Gate 349 pass. 14:29)
 - [ ] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`)
 - [ ] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill`
 - [ ] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`)

@@ -301,120 +301,138 @@ class _JournalFeedState extends State<JournalFeed> {
         }
         final day = days[index];
         final source = day.path.isEmpty ? Future.value('') : _sourceFor(day);
-        return Card(
-          margin: const EdgeInsets.only(bottom: kSpace12),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: day.path.isEmpty ? null : () => widget.onOpenPath(day.path),
-            child: Padding(
-              padding: const EdgeInsets.all(kSpace16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    day.date == null
-                        ? day.title
-                        : humanDate(DateTime.parse(day.date!)),
-                    style: Theme.of(context).textTheme.titleLarge,
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: ValueKey('journal-day-${_dayKey(day)}'),
+                onTap: day.path.isEmpty
+                    ? null
+                    : () => widget.onOpenPath(day.path),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kSpace16,
+                    vertical: kSpace12,
                   ),
-                  // Collapsed: a term of recurring classes used to bury the
-                  // day's own text under a screen of rows.
-                  if (_eventsOn(_dayKey(day)) case final events
-                      when events.isNotEmpty)
-                    ExpansionTile(
-                      // Own storage slot: unkeyed, it read a sibling scroll
-                      // offset (double) as its bool and every day turned grey.
-                      key: PageStorageKey('journal-agenda-${_dayKey(day)}'),
-                      dense: true,
-                      tilePadding: EdgeInsets.zero,
-                      shape: const Border(),
-                      title: Text('Agenda · ${events.length}'),
-                      children: [for (final e in events) _eventRow(e)],
-                    ),
-                  const Divider(),
-                  FutureBuilder<String>(
-                    future: source,
-                    builder: (context, snapshot) {
-                      if (day.path.isEmpty) return const SizedBox.shrink();
-                      if (snapshot.hasError) {
-                        return ListTile(
-                          leading: const Icon(Icons.error_outline),
-                          title: const Text('Could not read this day.'),
-                          trailing: TextButton(
-                            onPressed: () => setState(() {
-                              _sources.remove(day.path);
-                              _loadedPaths.remove(day.path);
-                            }),
-                            child: const Text('Retry'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              day.date == null
+                                  ? day.title
+                                  : humanDate(DateTime.parse(day.date!)),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                           ),
-                        );
-                      }
-                      if (!snapshot.hasData) {
-                        return const LinearProgressIndicator();
-                      }
-                      if (TyLogDocument.parse(
-                        snapshot.data!,
-                      ).visibleText.trim().isEmpty) {
-                        return TextButton.icon(
-                          onPressed: () => widget.onOpenPath(day.path),
-                          icon: const Icon(AppIcons.edit),
-                          label: const Text('Start writing…'),
-                        );
-                      }
-                      return TyLogReadView(
-                        source: snapshot.data!,
-                        foldScope: day.path,
-                        taskBuilder: (source) {
-                          final parsed = taskFromSource(
-                            source,
-                            notePath: day.path,
-                          );
-                          final task =
-                              _tasksByNote[day.path]?[parsed.id] ?? parsed;
-                          return TaskRow(
-                            task: task,
-                            onOpenPath: widget.onOpenPath,
-                            onSetStatus: widget.onSetStatus,
-                            onSetField: widget.onSetField,
-                            compact: true,
-                          );
-                        },
-                        imageResolver: _readAsset,
-                        resolveKind: widget.resolveKind,
-                        onAtomTap: (source) {
-                          if (source.trimLeft().startsWith('#table(')) {
-                            widget.onOpenPath(day.path);
-                          } else {
-                            widget.onAtomTap?.call(source);
-                          }
-                        },
-                      );
-                    },
-                  ),
-                  if (widget.processingJobs case final jobs?)
-                    ListenableBuilder(
-                      listenable: jobs,
-                      builder: (context, _) => AnimatedSize(
-                        duration: kMotionDock,
-                        alignment: Alignment.topCenter,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final job in jobs.jobs.where(
-                              (job) =>
-                                  job.kind == 'articles' &&
-                                  job.failed &&
-                                  job.text('origin') == day.path,
-                            ))
-                              FailedArticleRow(jobs: jobs, job: job),
-                          ],
-                        ),
+                          const Icon(Icons.chevron_right),
+                        ],
                       ),
-                    ),
-                ],
+                      // Collapsed: a term of recurring classes used to bury the
+                      // day's own text under a screen of rows.
+                      if (_eventsOn(_dayKey(day)) case final events
+                          when events.isNotEmpty)
+                        ExpansionTile(
+                          // Own storage slot: unkeyed, it read a sibling scroll
+                          // offset (double) as its bool and every day turned grey.
+                          key: PageStorageKey('journal-agenda-${_dayKey(day)}'),
+                          dense: true,
+                          tilePadding: EdgeInsets.zero,
+                          shape: const Border(),
+                          title: Text('Agenda · ${events.length}'),
+                          children: [for (final e in events) _eventRow(e)],
+                        ),
+                      const Divider(),
+                      FutureBuilder<String>(
+                        future: source,
+                        builder: (context, snapshot) {
+                          if (day.path.isEmpty) return const SizedBox.shrink();
+                          if (snapshot.hasError) {
+                            return ListTile(
+                              leading: const Icon(Icons.error_outline),
+                              title: const Text('Could not read this day.'),
+                              trailing: TextButton(
+                                onPressed: () => setState(() {
+                                  _sources.remove(day.path);
+                                  _loadedPaths.remove(day.path);
+                                }),
+                                child: const Text('Retry'),
+                              ),
+                            );
+                          }
+                          if (!snapshot.hasData) {
+                            return const LinearProgressIndicator();
+                          }
+                          if (TyLogDocument.parse(
+                            snapshot.data!,
+                          ).visibleText.trim().isEmpty) {
+                            return TextButton.icon(
+                              onPressed: () => widget.onOpenPath(day.path),
+                              icon: const Icon(AppIcons.edit),
+                              label: const Text('Start writing…'),
+                            );
+                          }
+                          return TyLogReadView(
+                            source: snapshot.data!,
+                            foldScope: day.path,
+                            taskBuilder: (source) {
+                              final parsed = taskFromSource(
+                                source,
+                                notePath: day.path,
+                              );
+                              final task =
+                                  _tasksByNote[day.path]?[parsed.id] ?? parsed;
+                              return TaskRow(
+                                task: task,
+                                onOpenPath: widget.onOpenPath,
+                                onSetStatus: widget.onSetStatus,
+                                onSetField: widget.onSetField,
+                                compact: true,
+                              );
+                            },
+                            imageResolver: _readAsset,
+                            resolveKind: widget.resolveKind,
+                            onAtomTap: (source) {
+                              if (source.trimLeft().startsWith('#table(')) {
+                                widget.onOpenPath(day.path);
+                              } else {
+                                widget.onAtomTap?.call(source);
+                              }
+                            },
+                          );
+                        },
+                      ),
+                      if (widget.processingJobs case final jobs?)
+                        ListenableBuilder(
+                          listenable: jobs,
+                          builder: (context, _) => AnimatedSize(
+                            duration: kMotionDock,
+                            alignment: Alignment.topCenter,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final job in jobs.jobs.where(
+                                  (job) =>
+                                      job.kind == 'articles' &&
+                                      job.failed &&
+                                      job.text('origin') == day.path,
+                                ))
+                                  FailedArticleRow(jobs: jobs, job: job),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+            const Divider(height: 1),
+          ],
         );
       },
     );
