@@ -13,3 +13,5 @@ W55.25	luna	packages/tylog_core/test/table/database_view_test.dart,packages/tylo
 W55.26	ornith	packages/tylog_core/lib/src/table/database_view.dart,packages/tylog_core/lib/src/table/table_settings.dart	docs/plans/w55c/briefs/W55.26.md	bash tool/w55_gate.sh core test/table/database_view_test.dart	pass
 W55.15c	luna	packages/tylog_core/test/table/cell_codec_test.dart,packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/lib/table.dart	docs/plans/w55/briefs/W55.15c.md	bash tool/w55_gate.sh tf-core test/table/cell_codec_test.dart	pass
 W55.16c	terra	packages/tylog_core/lib/src/table/cell_codec.dart	docs/plans/w55/briefs/W55.16c.md	bash tool/w55_gate.sh core test/table/cell_codec_test.dart	pass
+W55.45	luna	packages/tylog_core/test/ontology_edit_test.dart,packages/tylog_core/lib/src/ontology_edit.dart,packages/tylog_core/lib/tylog_core.dart	docs/plans/w55/briefs/W55.45.md	bash tool/w55_gate.sh tf-core test/ontology_edit_test.dart	pass
+W55.46	terra	packages/tylog_core/lib/src/ontology_edit.dart	docs/plans/w55/briefs/W55.46.md	bash tool/w55_gate.sh core test/ontology_edit_test.dart	pass
