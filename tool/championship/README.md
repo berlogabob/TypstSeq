@@ -22,6 +22,6 @@ Rules:
 - Portuguese: European only. Any Brazilian form counts against a model.
 - Journal text is private: extraction inputs and rows live in `~/.tylog/gold/extract-bench/`.
 
-Write-ups: `2026-11-24-pt-lang-bakeoff.md` (Portuguese, speech), `2026-11-25-extract-bakeoff.md` (extraction),
+Write-ups: `2026-11-24-pt-lang-bakeoff.md` (Portuguese, speech; Hy-MT3 translation models 2026-12-01, champion unchanged), `2026-11-25-extract-bakeoff.md` (extraction),
 `model_bench/README.md` (coding). Older single-purpose scripts in `model_bench/` (`run_all.sh`, `run_ctx64.sh`,
 `run_compare35.sh`, `run_new_models.sh`) are kept as they were run.

@@ -1614,3 +1614,11 @@ User 2026-12-01: "wait for new model [for audio]. lets test translation comparis
 - [x] W54.1 (luna) bench.py plain-MT mode: model-card prompt + sampling, one line per request (gpt-6-luna, 0 min, attempt 1)
 - [x] W54.2 (claude) smoke: run.sh --limit 2 tencent/Hy-MT3-1.8B-GGUF (load + quant pick on Studio) (08:27-08:28: loads in 22 s, 0.19 s/line, rows scored; smoke rows removed)
 - [x] W54.3 (claude) full run: tencent/Hy-MT3-1.8B-GGUF, -7B-GGUF, -30B-A3B-GGUF; report vs champion (08:28-08:35: 1.8B 0.64/0.27 pt-PT/25 Brazilian; 7B 0.81/0.80/1; 30B-A3B 0.74/0.59/14, best pt->ru 0.88; champion unchanged (Muse-Glimmer 0.86/0.82/0); write-up in tool/championship/2026-11-24-pt-lang-bakeoff.md; Ornith reloaded at 262144 after)
+
+## Next session (handoff 2026-12-01 09:20; details: docs/plans/2026-12-01-session-handoff.md)
+State: 0.28.1+186 published (A24 runs it, P30 .profiletest on 0.28.0); 9 local commits on w48-journal-fixes NOT pushed (W53.3 CI fix, W54 bench, plan/doc updates). User has not decided the items below.
+- [ ] N1 (user decision) push w48-journal-fixes: brings W53.3 (tool/prefetch_pdfium.sh, curl retries for the PDFium download in release.yml android/windows) to CI before the next release; no app change
+- [ ] U3 gemma-4-26B-A4B for `phrases`: re-run lang_bench with a pt-PT word list in the prompt (telemóvel, pequeno-almoço, casa de banho, estar a + infinitive, tu); it scored 0.85/0.83/1 Brazilian at 0.15 s/line vs champion Muse-Glimmer 0.86/0.82/0 at 7.81 s/line (~30 min)
+- [ ] U4 Hy-MT3 with its model-card terminology prompt (glossary pairs) to stop Brazilian drift; 30B-A3B already best on pt->ru 0.88 (~20 min)
+- [ ] U5 untested Unsloth GGUFs: Inkling-2-Small, MiniMax-M3.1-Flash, Nemotron-3.5-Bolt-E4B; check sizes vs the Studio GPU first, then tool/championship/run.sh
+- Still open from before: U2 PT audio accent (deferred: wait for a new TTS model), W51.9 Windows CLI + MCP 2026-07-28, W51.13 trailing space, N3 showcase, W48.36 (user) Windows sync check, W47.* link-status/rerank items
