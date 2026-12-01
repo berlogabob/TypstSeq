@@ -1,6 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
+import '../widgets/app_icons.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/record_properties.dart';
 import '../widgets/snack.dart';
@@ -9,7 +12,8 @@ import 'database_controller.dart';
 Future<void> showRecordPeek(
   BuildContext context, {
   required DatabaseController controller,
-  required int row,
+  int row = -1,
+  bool isNew = false,
   void Function(String path)? onOpenPath,
 }) async {
   _PeekState? peek;
@@ -19,7 +23,7 @@ Future<void> showRecordPeek(
         isScrollControlled: true,
         builder: (_) => _Peek(
           controller: controller,
-          row: row,
+          row: isNew ? -1 : row,
           snackContext: context,
           onReady: (state) => peek = state,
         ),
@@ -67,7 +71,11 @@ class _PeekState extends State<_Peek> {
     super.initState();
     _row = widget.controller.rows.indexOf(widget.row);
     _loadedRow = widget.row;
-    _draft = List.of(widget.controller.data!.rows[_loadedRow]);
+    final data = widget.controller.data!;
+    // A negative row is a new, empty draft that is added on close.
+    _draft = _loadedRow < 0
+        ? List.filled(data.columns.length, '')
+        : List.of(data.rows[_loadedRow]);
     _loaded = List.of(_draft);
     widget.onReady(this);
   }
@@ -83,7 +91,26 @@ class _PeekState extends State<_Peek> {
   Future<void> _save() async {
     final controller = widget.controller;
     final data = controller.data!;
-    if (data.isLocked(_loadedRow) || data.readOnly) return;
+    if (data.readOnly || (_loadedRow >= 0 && data.isLocked(_loadedRow))) return;
+    if (_loadedRow < 0) {
+      if (_draft.every((v) => v.isEmpty)) return;
+      final added = await controller.addRow(_draft);
+      if (added == SaveResult.saved) {
+        _loadedRow = controller.data!.rows.length - 1;
+        _loaded = List.of(_draft);
+      }
+      if (!widget.snackContext.mounted) return;
+      ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
+      switch (added) {
+        case SaveResult.saved:
+          showSnack(widget.snackContext, 'Row added');
+        case SaveResult.failed:
+          showSnack(widget.snackContext, 'Could not save.');
+        case SaveResult.changedOnDisk || SaveResult.readOnly:
+          break;
+      }
+      return;
+    }
     final original = _loaded;
     final count = List.generate(
       _draft.length,
@@ -104,11 +131,10 @@ class _PeekState extends State<_Peek> {
           persist: false,
           duration: const Duration(seconds: 6),
         );
-      case SaveResult.changedOnDisk:
-        showSnack(widget.snackContext, 'Changed on another device. Not saved.');
       case SaveResult.failed:
         showSnack(widget.snackContext, 'Could not save.');
-      case SaveResult.readOnly:
+      // The screen's conflict dialog reports a refused save.
+      case SaveResult.changedOnDisk || SaveResult.readOnly:
         break;
     }
   }
@@ -118,6 +144,33 @@ class _PeekState extends State<_Peek> {
       FocusManager.instance.primaryFocus?.unfocus();
       await _commit();
     }
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Delete row?',
+      message: 'The row is removed from the file.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final result = await widget.controller.deleteRow(_loadedRow);
+    if (!mounted) return;
+    if (result == SaveResult.saved) {
+      _closingCommitted = true;
+      Navigator.of(context).pop();
+    } else if (result != SaveResult.changedOnDisk &&
+        widget.snackContext.mounted) {
+      showSnack(widget.snackContext, 'Could not delete row.');
+    }
+  }
+
+  Future<void> _copy(String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!widget.snackContext.mounted) return;
+    ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
+    showSnack(widget.snackContext, 'Copied');
   }
 
   Future<void> _move(int direction) async {
@@ -159,8 +212,10 @@ class _PeekState extends State<_Peek> {
       final rows = widget.controller.rows;
       final position = rows.indexOf(_loadedRow);
       final reason = data.lockedRows[_loadedRow];
+      final file = !data.fixedColumns;
+      final isNew = _loadedRow < 0;
       return AppSheet(
-        title: _draft[0],
+        title: _draft[0].isEmpty && _loadedRow < 0 ? 'New row' : _draft[0],
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -183,10 +238,28 @@ class _PeekState extends State<_Peek> {
             columns: data.columns,
             values: _draft,
             readOnly: data.readOnly,
+            includeFirst: file,
+            columnValues: file
+                ? (i) => [
+                    for (final row in data.rows) i < row.length ? row[i] : '',
+                  ]
+                : null,
+            onCopy: file ? _copy : null,
             lockedReason: reason == null ? null : lockReasonText(reason),
             onChanged: (index, text) => setState(() => _draft[index] = text),
           ),
-          if (data.rowPaths.isNotEmpty)
+          if (file &&
+              !isNew &&
+              !data.readOnly &&
+              data.canDeleteRows &&
+              reason == null)
+            TextButton.icon(
+              key: const Key('record-delete'),
+              onPressed: _delete,
+              icon: const Icon(AppIcons.delete),
+              label: const Text('Delete row'),
+            ),
+          if (!isNew && data.rowPaths.isNotEmpty)
             OutlinedButton.icon(
               key: const Key('peek-open-page'),
               onPressed: _openPage,

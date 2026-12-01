@@ -14,6 +14,7 @@ class _Source implements TableSource {
     title: 'People',
     columns: [TableColumn('Name', ColumnType.text)],
     rows: [],
+    fixedColumns: true,
   );
   @override
   Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;

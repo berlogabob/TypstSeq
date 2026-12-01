@@ -30,6 +30,7 @@ class _Source implements TableSource {
     rows: rows,
     rowPaths: const ['notes/mara.typ', 'notes/teo.typ', 'notes/ines.typ'],
     lockedRows: lockedRows,
+    fixedColumns: true,
   );
 
   @override
@@ -238,7 +239,8 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
     expect(state.controller.hasConflict, isTrue);
-    expect(find.text('Changed on another device. Not saved.'), findsOneWidget);
+    // The screen's conflict dialog reports it; the peek shows no second message.
+    expect(find.text('Changed on another device. Not saved.'), findsNothing);
     state.source.result = SaveResult.failed;
     await tester.tap(find.text('Peek'));
     await tester.pumpAndSettle();

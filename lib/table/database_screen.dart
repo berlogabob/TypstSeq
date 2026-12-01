@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart' show AddFieldStatus;
@@ -12,6 +15,8 @@ import '../widgets/dialogs.dart';
 import '../widgets/snack.dart';
 import '../widgets/loading.dart';
 import 'add_field_dialog.dart';
+import 'column_menu.dart';
+import 'conflict_dialog.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
 import 'display_sheet.dart';
@@ -68,10 +73,65 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   bool _searching = false;
   final _search = TextEditingController();
 
+  TableChanges? _conflictShownFor;
+
   DatabaseController get _c => widget.controller;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.initialLayout == ViewLayout.table) _layout = _table;
+    _c.addListener(_onController);
+  }
+
+  @override
+  void didUpdateWidget(DatabaseScreen old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onController);
+      widget.controller.addListener(_onController);
+    }
+  }
+
+  /// Shows the conflict dialog once for each refused save.
+  void _onController() {
+    final pending = _c.pendingChanges;
+    if (pending == null) {
+      _conflictShownFor = null;
+    } else if (_c.hasConflict && !identical(pending, _conflictShownFor)) {
+      _conflictShownFor = pending;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _conflict());
+    }
+  }
+
+  Future<void> _conflict() async {
+    if (!mounted) return;
+    final choice = await showConflictDialog(
+      context,
+      canCopy: widget.onCopySaved != null && !(_c.data?.fixedColumns ?? true),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case ConflictChoice.reload:
+        await _c.reload();
+      case ConflictChoice.copy:
+        final path = await _c.saveCopy();
+        if (!mounted) return;
+        if (path == null) {
+          showSnack(context, 'Could not save a copy');
+        } else {
+          widget.onCopySaved?.call(path);
+        }
+      case null:
+        _c.clearConflict();
+    }
+  }
+
+  bool get _fileTable => !(_c.data?.fixedColumns ?? true);
+
+  @override
   void dispose() {
+    _c.removeListener(_onController);
     _search.dispose();
     super.dispose();
   }
@@ -91,6 +151,18 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     onOpenPath: widget.onOpenPath,
   );
 
+  void _newRow() => showRecordPeek(
+    context,
+    controller: _c,
+    isNew: true,
+    onOpenPath: widget.onOpenPath,
+  );
+
+  Future<void> _copyRow(List<String> names, List<String> row) async {
+    await Clipboard.setData(ClipboardData(text: rowsToTsv(names, [row])));
+    if (mounted) showSnack(context, 'Copied');
+  }
+
   List<TableColumn> _fieldsFor(TableData data) {
     final named = _c.view.fields;
     if (named.isNotEmpty) {
@@ -107,10 +179,21 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         .toList();
   }
 
-  void _display() => showDisplaySheet(
+  ViewLayout get _viewLayout =>
+      _layout == _table ? ViewLayout.table : ViewLayout.cards;
+
+  Future<void> _display() async {
+    final before = jsonEncode(viewWith(_c.view, layout: _viewLayout).toJson());
+    await _showDisplay();
+    if (!mounted) return;
+    final view = viewWith(_c.view, layout: _viewLayout);
+    if (jsonEncode(view.toJson()) != before) widget.onViewChanged?.call(view);
+  }
+
+  Future<void> _showDisplay() => showDisplaySheet(
     context,
     controller: _c,
-    layout: _layout == _table ? ViewLayout.table : ViewLayout.cards,
+    layout: _viewLayout,
     onLayout: (l) =>
         setState(() => _layout = l == ViewLayout.table ? _table : _cards),
     onSaveAsView: widget.store == null ? null : _saveAsView,
@@ -239,8 +322,11 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     ],
     locked: data.isLocked(row),
     onTap: () => _peek(row),
-    // Inert for now: without a handler a long press falls through to onTap.
-    onLongPress: () {},
+    // Kind cards stay inert: without a handler a long press falls through to onTap.
+    onLongPress: data.fixedColumns
+        ? () {}
+        : () =>
+              _copyRow([for (final c in data.columns) c.name], data.rows[row]),
   );
 
   Widget _header(ThemeData theme) => Padding(
@@ -271,12 +357,15 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           onSelected: (v) => switch (v) {
             'display' => _display(),
             'add-field' => _addField(),
+            'columns' => showColumnList(context, _c),
             'refresh' => _c.reload(),
             _ => null,
           },
           itemBuilder: (_) => [
             const PopupMenuItem(value: 'display', child: Text('Display…')),
-            if (widget.onAddField != null)
+            if (_fileTable && !(_c.data?.readOnly ?? true))
+              const PopupMenuItem(value: 'columns', child: Text('Columns…')),
+            if (widget.onAddField != null && !_fileTable)
               const PopupMenuItem(
                 value: 'add-field',
                 child: Text('Add field…'),
@@ -422,6 +511,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                   data: data,
                   order: _c.rows,
                   onCellTap: (row, _) => _peek(row),
+                  onHeaderLongPress: _fileTable && !data.readOnly
+                      ? (column) => showColumnMenu(context, _c, column)
+                      : null,
                 )
               : _list(data),
         ),
@@ -437,13 +529,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       builder: (context, _) => Stack(
         children: [
           Positioned.fill(child: _content(theme)),
-          if (widget.onNew != null)
+          if (widget.onNew != null ||
+              (_fileTable && !(_c.data?.readOnly ?? true)))
             Positioned(
               right: kSpace16,
               bottom: kSpace16,
               child: FloatingActionButton.extended(
                 key: const Key('database-new'),
-                onPressed: widget.onNew,
+                onPressed: widget.onNew ?? _newRow,
                 icon: const Icon(Icons.add),
                 label: const Text('New'),
               ),

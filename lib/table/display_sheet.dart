@@ -8,7 +8,7 @@ import '../widgets/ds/field_type_icons.dart';
 import 'database_controller.dart';
 import 'filter_ops.dart';
 
-DatabaseView _viewWith(
+DatabaseView viewWith(
   DatabaseView v, {
   ViewLayout? layout,
   RowFilter? filter,
@@ -183,7 +183,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
 
   void _setFilter(List<FilterCondition> conditions) {
     final filter = filterFrom(conditions);
-    _update(_viewWith(_c.view, filter: filter, clearFilter: filter == null));
+    _update(viewWith(_c.view, filter: filter, clearFilter: filter == null));
   }
 
   Future<void> _addFilter(TableData data) async {
@@ -255,14 +255,14 @@ class _DisplayBodyState extends State<_DisplayBody> {
       for (final c in cols) c.title,
     ], current: current);
     if (i == null || !mounted) return;
-    if (i == 0) return _update(_viewWith(_c.view, sort: const []));
+    if (i == 0) return _update(viewWith(_c.view, sort: const []));
     final d = await _choose(context, cols[i - 1].title, const [
       'Ascending',
       'Descending',
     ], current: _c.view.sort.isEmpty || _c.view.sort.first.ascending ? 0 : 1);
     if (d == null) return;
     _update(
-      _viewWith(_c.view, sort: [SortKey(cols[i - 1].name, ascending: d == 0)]),
+      viewWith(_c.view, sort: [SortKey(cols[i - 1].name, ascending: d == 0)]),
     );
   }
 
@@ -278,8 +278,8 @@ class _DisplayBodyState extends State<_DisplayBody> {
     if (i == null) return;
     _update(
       i == 0
-          ? _viewWith(_c.view, clearGroup: true)
-          : _viewWith(_c.view, group: cols[i - 1].name),
+          ? viewWith(_c.view, clearGroup: true)
+          : viewWith(_c.view, group: cols[i - 1].name),
     );
   }
 
@@ -293,7 +293,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
         if (shown.contains(c.name)) c.name,
     ];
     _update(
-      _viewWith(
+      viewWith(
         _c.view,
         fields: names.length == data.columns.length - 1 ? const [] : names,
       ),
@@ -306,7 +306,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
       initial: 'View ${widget.viewCount + 1}',
     );
     if (name == null || !mounted) return;
-    final view = _viewWith(
+    final view = viewWith(
       _c.view,
       id: 'v${DateTime.now().microsecondsSinceEpoch}',
       name: name,
@@ -376,7 +376,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
             ListTile(
               title: const Text('Custom filter'),
               trailing: removeFilter(
-                () => _update(_viewWith(view, clearFilter: true)),
+                () => _update(viewWith(view, clearFilter: true)),
               ),
             )
           else ...[

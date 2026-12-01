@@ -19,6 +19,7 @@ class PropertyField extends StatefulWidget {
     this.showLock = true,
     this.onOpen,
     this.columnValues,
+    this.onCopy,
   });
 
   final TableColumn column;
@@ -33,12 +34,27 @@ class PropertyField extends StatefulWidget {
   final VoidCallback? onOpen;
   final Iterable<String>? columnValues;
 
+  /// Makes a value that cannot be edited tappable; called with that value.
+  final void Function(String value)? onCopy;
+
   @override
   State<PropertyField> createState() => _PropertyFieldState();
 }
 
 String _stripLink(String v) =>
     v.startsWith('[[') && v.endsWith(']]') ? v.substring(2, v.length - 2) : v;
+
+/// The spelling a checkbox column already uses for [checked], else `Yes`/`No`.
+String _spelling(Iterable<String> values, bool checked) {
+  final candidates = checked ? ['yes', 'true'] : ['no', 'false'];
+  for (final v in values) {
+    if (candidates.contains(v.toLowerCase())) return v;
+  }
+  final usesBool = values.any(
+    (v) => ['true', 'false'].contains(v.toLowerCase()),
+  );
+  return usesBool ? (checked ? 'true' : 'false') : (checked ? 'Yes' : 'No');
+}
 
 class _PropertyFieldState extends State<PropertyField> {
   late String _value = widget.value;
@@ -213,7 +229,8 @@ class _PropertyFieldState extends State<PropertyField> {
       );
     }
     if (type == ColumnType.checkbox) {
-      final checked = _value == 'true' || _value == 'yes' || _value == 'Yes';
+      final lower = _value.toLowerCase();
+      final checked = lower == 'true' || lower == 'yes';
       return Align(
         alignment: Alignment.centerLeft,
         child: Checkbox(
@@ -221,12 +238,18 @@ class _PropertyFieldState extends State<PropertyField> {
           onChanged: !_editable
               ? null
               : (next) {
+                  final on = next == true;
+                  final others = widget.columnValues;
+                  if (others != null) {
+                    _change(_spelling(others, on));
+                    return;
+                  }
                   final pair = switch (_value) {
                     'yes' || 'no' => ('yes', 'no'),
                     'Yes' || 'No' => ('Yes', 'No'),
                     _ => ('true', 'false'),
                   };
-                  _change(next == true ? pair.$1 : pair.$2);
+                  _change(on ? pair.$1 : pair.$2);
                 },
         ),
       );
@@ -271,6 +294,19 @@ class _PropertyFieldState extends State<PropertyField> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget value = _valueWidget(theme);
+    if (!_editable && widget.onCopy != null && _value.isNotEmpty) {
+      value = InkWell(
+        onTap: () => widget.onCopy!(_value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kMinTapTarget),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: value,
+          ),
+        ),
+      );
+    }
     if (_editable && !_editing && widget.column.type != ColumnType.checkbox) {
       value = InkWell(
         onTap: _activate,

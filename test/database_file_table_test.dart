@@ -112,6 +112,7 @@ Future<void> _screen(
     MaterialApp(
       home: Scaffold(
         body: DatabaseScreen(
+          key: ValueKey(controller),
           controller: controller,
           title: 'People',
           icon: Icons.people,
@@ -158,14 +159,17 @@ void main() {
       expect(find.text('New'), findsOneWidget);
       await tester.tap(find.text('New'));
       await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.byKey(const Key('property-add')), findsNWidgets(2));
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pumpAndSettle();
       expect(state.source.saves, isEmpty);
       await tester.tap(find.text('New'));
       await tester.pumpAndSettle();
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.first, 'Cy');
+      await tester.tap(find.byKey(const Key('property-add')).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('property-edit')), 'Cy');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pumpAndSettle();
       expect(state.source.saves.single.added, [
@@ -191,6 +195,8 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(state.source.saves, isEmpty);
+      _close(tester);
+      await tester.pumpAndSettle();
 
       final noDelete = await _loaded(_data(canDelete: false));
       await _screen(tester, noDelete.controller);
@@ -243,7 +249,7 @@ void main() {
     await _screen(tester, state.controller, onCopySaved: (_) {});
     await tester.tap(find.text('Ana'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1'));
+    await tester.tap(find.text('1').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('property-edit')), '3');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -341,6 +347,8 @@ void main() {
     await tester.tap(find.text('Ana'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('record-delete')), findsNothing);
+    _close(tester);
+    await tester.pumpAndSettle();
 
     final locked = await _loaded(_data(locked: {0: 'ext'}));
     await _screen(tester, locked.controller);
@@ -615,6 +623,9 @@ void main() {
         ],
       ),
     );
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await _screen(tester, state.controller);
     for (final name in ['A', 'B', 'C', 'D']) {
       await tester.tap(find.text(name));

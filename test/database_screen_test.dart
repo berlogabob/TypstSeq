@@ -75,6 +75,7 @@ TableData _people({Map<int, String> lockedRows = const {}, String? notice}) =>
       ],
       lockedRows: lockedRows,
       notice: notice,
+      fixedColumns: true,
     );
 
 Future<({DatabaseController controller, _Source source})> _loaded({
@@ -278,7 +279,7 @@ void main() {
     await _pump(tester, loading);
     expect(find.byType(LoadingIndicator), findsOneWidget);
 
-    final empty = await _loaded(data: TableData(title: 'People', columns: _people().columns, rows: const []));
+    final empty = await _loaded(data: TableData(title: 'People', columns: _people().columns, rows: const [], fixedColumns: true));
     await _pump(tester, empty.controller);
     expect(find.byType(AppEmptyState), findsOneWidget);
     expect(find.text('No records'), findsOneWidget);

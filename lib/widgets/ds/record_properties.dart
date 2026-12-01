@@ -15,6 +15,7 @@ class RecordProperties extends StatelessWidget {
     this.onOpenUrl,
     this.includeFirst = false,
     this.columnValues,
+    this.onCopy,
   });
 
   final List<TableColumn> columns;
@@ -26,13 +27,18 @@ class RecordProperties extends StatelessWidget {
   final bool includeFirst;
   final Iterable<String> Function(int column)? columnValues;
 
+  /// Tapping a read-only value calls this with it (the peek of a file table).
+  final void Function(String value)? onCopy;
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var index = 1; index < columns.length; index++)
+      for (var index = includeFirst ? 0 : 1; index < columns.length; index++)
         PropertyField(
           column: columns[index],
+          columnValues: columnValues?.call(index),
+          onCopy: onCopy,
           value: index < values.length ? values[index] : '',
           onChanged: (text) => onChanged(index, text),
           readOnly: readOnly || columns[index].readOnly || lockedReason != null,
