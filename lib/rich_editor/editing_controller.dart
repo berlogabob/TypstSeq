@@ -1947,7 +1947,7 @@ class TyLogEditingController extends TextEditingController {
         );
         global += block.visibleText.length;
       } else if ((block.isProtected
-              ? typstTableCells(block.originalSource)
+              ? typstTableDisplayCells(block.originalSource)
               : null)
           case final rows?) {
         children.add(

@@ -1600,4 +1600,4 @@ User 2026-11-30 23:40-23:58: table view for the PT extension; Logseq-like Recent
 ## Wave 53: PT tables drawn as tables inside the note
 User 2026-12-01 after updating the A24 via Obtainium to 0.28.0: "pt course tables are shown as chip, is it ok? i thought it must be fixed and turn to table". W52 only made the chip open a read-only table view; the inline renderer still shows `table.header` / formatted tables as a chip. Fix: inline renderer uses `typstTableDisplayCells` (display only; block stays protected). Release only when asked.
 - [x] W53.1 (luna) test first: PT-style table renders as a Flutter Table in the note, plain table still does, tap opens it (gpt-6-luna, 0 min, attempt 1)
-- [ ] W53.2 (luna) one-line switch in editing_controller.dart:1950
+- [x] W53.2 (luna) one-line switch in editing_controller.dart:1950 (gpt-6-luna, 0 min, attempt 1)
