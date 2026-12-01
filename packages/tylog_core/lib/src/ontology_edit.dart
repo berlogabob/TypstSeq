@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'ontology.dart';
 import 'storage.dart';
 
 /// Result of adding a field to the vault's user ontology.
@@ -16,5 +19,62 @@ Future<AddFieldStatus> addOntologyField(
   List<String> options = const [],
   bool multiple = false,
   String? range,
-}) async =>
-    throw UnimplementedError();
+}) async {
+  if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(key)) {
+    return AddFieldStatus.invalidKey;
+  }
+  try {
+    const path = '$ontologyDir/user.json';
+    final Object? decoded = await storage.exists(path)
+        ? jsonDecode(await storage.readText(path))
+        : <String, Object?>{'schema': 1, 'id': 'user'};
+    if (decoded is! Map || decoded['schema'] != 1) {
+      return AddFieldStatus.failed;
+    }
+    final document = Map<String, dynamic>.from(decoded);
+    final loaded = await loadOntology(storage);
+    final existing = loaded.ontology.slotFor(kind, key);
+    if (existing != null) {
+      if ((existing['type'] ?? 'string') != type) {
+        return AddFieldStatus.conflict;
+      }
+      // `part_of` is on every kind without being a class field.
+      if (key == 'part_of' || loaded.ontology.fieldsFor(kind).contains(key)) {
+        return AddFieldStatus.exists;
+      }
+    }
+
+    final classes = (document['classes'] ??= <String, dynamic>{}) as Map;
+    final classDocument = (classes[kind] ??= <String, dynamic>{}) as Map;
+    if (loaded.ontology.classes[kind.trim().toLowerCase()]?['is_a'] == null) {
+      classDocument['is_a'] = 'thing';
+    }
+    classDocument['fields'] = {
+      ...loaded.ontology.fieldsFor(kind),
+      key,
+    }.toList();
+    final slots = (document['slots'] ??= <String, dynamic>{}) as Map;
+    slots[key] = {
+      if (existing != null) ...?(slots[key] as Map?),
+      if (existing == null && type != 'string') 'type': type,
+      'label': ?label,
+      if (options.isNotEmpty) 'options': options,
+      if (existing == null && range != null) 'range': range,
+      if (existing == null &&
+          (options.isNotEmpty || type == 'entity') &&
+          !multiple)
+        'max': 1,
+      if (existing == null) 'domain': [kind],
+    };
+    if (!await storage.exists(ontologyDir)) {
+      await storage.createDirectory(ontologyDir);
+    }
+    await storage.writeText(
+      path,
+      '${const JsonEncoder.withIndent('  ').convert(document)}\n',
+    );
+    return AddFieldStatus.added;
+  } catch (_) {
+    return AddFieldStatus.failed;
+  }
+}
