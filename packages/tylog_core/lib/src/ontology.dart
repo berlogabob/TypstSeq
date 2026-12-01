@@ -274,6 +274,12 @@ class Ontology {
   /// `fields`), in the shape of the kind registry.
   Map<String, Map<String, Object?>> get classes => _classes;
 
+  /// Whether a slot with this exact key is defined in any loaded document.
+  bool hasSlot(String key) => _slots.containsKey(key);
+
+  /// The merged global slot definition, regardless of its domain.
+  Map<String, Object?>? globalSlot(String key) => _slots[key];
+
   /// [kind] followed by its ancestors, nearest first. Stops on an `is_a` loop.
   List<String> lineage(String kind) {
     final chain = <String>[];

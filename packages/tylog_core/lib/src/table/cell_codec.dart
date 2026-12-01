@@ -31,7 +31,27 @@ Object? storedValue(String text, TableColumn column, {Object? previous}) {
     return multiple ? links : links.single;
   }
   if (multiple || column.type == ColumnType.multiSelect) {
-    return splitMultiSelect(text);
+    final items = splitMultiSelect(text);
+    if (previous is List && previous.isNotEmpty) {
+      if (previous.every((item) => item is num)) {
+        return items.map((item) {
+          final n = num.tryParse(item);
+          return n != null && '$n' == item ? n : item;
+        }).toList();
+      }
+      if (previous.every((item) => item is bool)) {
+        return items
+            .map(
+              (item) => switch (item) {
+                'true' => true,
+                'false' => false,
+                _ => item,
+              },
+            )
+            .toList();
+      }
+    }
+    return items;
   }
   if (column.type == ColumnType.number &&
       (previous == null || previous is num)) {

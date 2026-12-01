@@ -126,3 +126,4 @@ W55.72	sonnet-implementer	15:01	30	lib/table/database_screen.dart,lib/table/reco
 W55.65	gpt-6-luna	15:02	3	test/w49/table_entry_test.dart,test/w49/note_table_tap_test.dart,test/w49/table_desktop_test.dart,test/w49/table_e2e_test.dart	0	pass	1
 W55.66	sonnet-implementer	15:12	35	lib/table/table_entry.dart,lib/app_mobile/magic_flow.dart,lib/app_mobile.dart,lib/widgets/app_icons.dart,test/w49,test/w50	0	pass	1
 W55.75	gpt-6-luna	15:36	1	packages/tylog_core/test/ontology_edit_test.dart,packages/tylog_core/test/table/table_query_test.dart,packages/tylog_core/test/table/cell_codec_test.dart	0	pass	1
+W55.76	gpt-6.1-terra	15:38	1	packages/tylog_core/lib/src/ontology_edit.dart,packages/tylog_core/lib/src/ontology.dart,packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/lib/src/table/cell_codec.dart	0	pass	1

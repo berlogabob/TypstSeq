@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'ontology.dart';
 import 'storage.dart';
+import 'table/kind_columns.dart' show looksSecretKey;
 
 /// Result of adding a field to the vault's user ontology.
 enum AddFieldStatus { added, exists, conflict, invalidKey, failed }
@@ -20,7 +21,7 @@ Future<AddFieldStatus> addOntologyField(
   bool multiple = false,
   String? range,
 }) async {
-  if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(key)) {
+  if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(key) || looksSecretKey(key)) {
     return AddFieldStatus.invalidKey;
   }
   try {
@@ -54,18 +55,34 @@ Future<AddFieldStatus> addOntologyField(
       key,
     }.toList();
     final slots = (document['slots'] ??= <String, dynamic>{}) as Map;
-    slots[key] = {
-      if (existing != null) ...?(slots[key] as Map?),
-      if (existing == null && type != 'string') 'type': type,
-      'label': ?label,
-      if (options.isNotEmpty) 'options': options,
-      if (existing == null && range != null) 'range': range,
-      if (existing == null &&
-          (options.isNotEmpty || type == 'entity') &&
-          !multiple)
-        'max': 1,
-      if (existing == null) 'domain': [kind],
-    };
+    final global = loaded.ontology.globalSlot(key);
+    final domain = global?['domain'];
+    final globalApplies =
+        domain is! List ||
+        domain.any((d) => d is String && loaded.ontology.isA(kind, d));
+    if (!loaded.ontology.hasSlot(key)) {
+      slots[key] = {
+        if (existing != null) ...?(slots[key] as Map?),
+        if (existing == null && type != 'string') 'type': type,
+        'label': ?label,
+        if (options.isNotEmpty) 'options': options,
+        if (existing == null && range != null) 'range': range,
+        if (existing == null &&
+            (options.isNotEmpty || type == 'entity') &&
+            !multiple)
+          'max': 1,
+        if (existing == null) 'domain': [kind],
+      };
+    } else if (label != null || options.isNotEmpty || !globalApplies) {
+      slots['$kind.$key'] = {
+        ...?global,
+        if (type != 'string') 'type': type,
+        'label': ?label,
+        if (options.isNotEmpty) 'options': options,
+        'range': ?range,
+        if ((options.isNotEmpty || type == 'entity') && !multiple) 'max': 1,
+      }..remove('domain');
+    }
     if (!await storage.exists(ontologyDir)) {
       await storage.createDirectory(ontologyDir);
     }

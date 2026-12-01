@@ -255,7 +255,9 @@ List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
   final groups = <String, List<int>>{};
   for (final row in rows) {
     final cell = data.rows[row][index];
-    final values = column.type == ColumnType.multiSelect
+    final values =
+        (column.type == ColumnType.multiSelect ||
+            (column.type == ColumnType.entity && column.multiple))
         ? splitMultiSelect(cell).toSet()
         : {cell};
     if (values.isEmpty) values.add('');

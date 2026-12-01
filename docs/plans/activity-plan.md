@@ -1873,7 +1873,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.65 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (was numbered W55.47; see W55.T50) (gpt-6-luna, 3 min, attempt 1)
 - [x] W55.66 (sonnet) switch `table_entry.dart`; delete the old row list and Edit switch (was numbered W55.48; see W55.T50) (CSV and note tables open on DatabaseScreen through a TableHost that writes the version 1 sidecar only on a real change; old screen and row page deleted; 0 of 53 old tests rewritten 1:1, 10 rewritten on the new screen, rest covered elsewhere or removed on purpose; gate 394 pass 15:12)
 - [x] W55.75 (luna) test first (core): ontology writer, grouping, list codec (review findings 10, 12, 13) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.76 (terra) implement (core): the ontology writer keeps other kinds intact and refuses secret-looking keys; grouping splits multi-value links; lists keep their item type
+- [x] W55.76 (terra) implement (core): the ontology writer keeps other kinds intact and refuses secret-looking keys; grouping splits multi-value links; lists keep their item type (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.77 (luna) test first: reading-log lines match on the exact title, nested lines kept, the "Added" scan reports no change (review findings 3, 6, 7, 8)
 - [ ] W55.78 (sonnet) implement: exact reading-log matching, re-rating replaces the line, no `vaults.json` write when nothing is new, one line for a bulk arrival
 - [ ] W55.79 (luna) test first: review findings on the database screen, peek, entity header and table host (findings 1, 2, 4, 5, 9, 14; issues T58a, T59, T60)
