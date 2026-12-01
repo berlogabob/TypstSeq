@@ -242,9 +242,19 @@ bool _isSpace(int code) => code == 32 || code == 9 || code == 10 || code == 13;
 /// closing paren yields `("status": "read""clocked": …)` — the same
 /// missing-separator defect that made 406 task calls unreadable, one level
 /// down.
-String _appendDictEntry(String dict, String key, String rawValue) {
-  final entry = '${typstString(key)}: $rawValue,';
-  if (dict.trim() == '(:)' || dict.trim() == '()') return '($entry)';
+///
+/// [keepLayout] (note properties) copies the last entry's indentation and its
+/// trailing-comma habit and leaves the whitespace before `)` alone, so
+/// removing the entry again restores the text. Task writers keep their fixed
+/// `, "k": v,)` shape.
+String _appendDictEntry(
+  String dict,
+  String key,
+  String rawValue, {
+  bool keepLayout = false,
+}) {
+  final entry = '${typstString(key)}: $rawValue';
+  if (dict.trim() == '(:)' || dict.trim() == '()') return '($entry,)';
   final close = dict.lastIndexOf(')');
   if (close < 0) return dict;
   var before = close - 1;
@@ -252,12 +262,27 @@ String _appendDictEntry(String dict, String key, String rawValue) {
     before--;
   }
   if (before < 0) return dict;
-  final separator = dict[before] == '('
-      ? ''
-      : dict[before] == ','
-      ? ' '
-      : ', ';
-  return dict.replaceRange(before + 1, close, '$separator$entry');
+  if (dict[before] == '(') {
+    return dict.replaceRange(before + 1, close, '$entry,');
+  }
+  final trailingComma = dict[before] == ',';
+  if (!keepLayout) {
+    return dict.replaceRange(
+      before + 1,
+      close,
+      '${trailingComma ? ' ' : ', '}$entry,',
+    );
+  }
+  final last = _splitTopLevel(
+    dict.substring(1, close),
+  ).lastWhere((part) => part.trim().isNotEmpty);
+  final indent = RegExp(r'^\s*').stringMatch(last)!;
+  final separator = indent.isEmpty ? ' ' : indent;
+  return dict.replaceRange(
+    before + 1,
+    before + 1,
+    trailingComma ? '$separator$entry,' : ',$separator$entry',
+  );
 }
 
 /// Sets [id]'s tracked sessions, stored as `properties("clocked")`.

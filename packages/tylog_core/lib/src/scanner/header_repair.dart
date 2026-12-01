@@ -283,18 +283,12 @@ String migrateEntityTypeToKind(String source) {
   if (kind != 'note' || type is! String || type.isEmpty) {
     return source;
   }
-  final newProperties = Map<String, Object?>.from(properties)..remove('type');
-  final draft = NoteMetadataDraft(
-    id: _field(header, 'id') ?? '',
-    title: _field(header, 'title') ?? '',
-    kind: type,
-    project: _field(header, 'project'),
-    date: _field(header, 'date'),
-    tags: _parseList(header, 'tags'),
-    aliases: _parseList(header, 'aliases'),
-    properties: newProperties,
+  // Two surgical edits, so every other header byte and property value (raw
+  // Typst such as `datetime(...)` or `[content]`) stays as written.
+  return removeNoteProperty(
+    replaceNoteFields(source, {'kind': typstString(type)}),
+    'type',
   );
-  return replaceNoteHeader(source, draft);
 }
 
 /// The `[start, end)` byte range of a `"key": value` entry inside a
@@ -392,7 +386,7 @@ String replaceNoteProperty(String source, String key, Object? value) {
       '${typstString(key)}: $encodedValue',
     );
   } else {
-    newDict = _appendDictEntry(dictSource, key, encodedValue);
+    newDict = _appendDictEntry(dictSource, key, encodedValue, keepLayout: true);
   }
   final newHeader = header.replaceRange(
     propsField.valueStart,
@@ -412,20 +406,44 @@ String removeNoteProperty(String source, String key) {
   final dict = header.substring(props.valueStart, props.valueEnd);
   final entry = _locateDictEntry(dict, key);
   if (entry == null) return source;
+  // The entry's range ends at the next top-level comma, or at the `)`.
   var start = entry.start;
   var end = entry.end;
-  // Consume the following comma when available; otherwise consume the prior
-  // comma so the remaining Typst dictionary stays valid.
-  if (end < dict.length && dict.substring(end).trimLeft().startsWith(',')) {
-    end = dict.indexOf(',', end) + 1;
-  } else {
-    final comma = dict.substring(0, start).lastIndexOf(',');
-    if (comma >= 0) start = comma;
+  var lead = start;
+  while (lead > 1 && _space(dict.codeUnitAt(lead - 1))) {
+    lead--;
   }
+  if (end < dict.length && dict[end] == ',') {
+    end++;
+    var next = end;
+    while (next < dict.length && _space(dict.codeUnitAt(next))) {
+      next++;
+    }
+    if (dict[next] == ')' || dict.substring(end, next).contains('\n')) {
+      // Last entry, or one entry per line: its own line break goes with it.
+      start = lead;
+    } else {
+      // Same line: the space that separated it from the next one goes.
+      end = next;
+    }
+  } else {
+    // No comma after it: the comma before it goes, so the dictionary ends
+    // the way it did. Trailing space before `)` is not part of the entry.
+    var valueEnd = end;
+    while (valueEnd > start && _space(dict.codeUnitAt(valueEnd - 1))) {
+      valueEnd--;
+    }
+    end = valueEnd;
+    final comma = dict.substring(0, start).lastIndexOf(',');
+    start = comma >= 0 ? comma : lead;
+  }
+  var removed = dict.replaceRange(start, end, '');
+  // Nothing left: `()` is an empty array in Typst, an empty dictionary is `(:)`.
+  if (removed.substring(1, removed.length - 1).trim().isEmpty) removed = '(:)';
   final updated = header.replaceRange(
-    props.valueStart + start,
-    props.valueStart + end,
-    '',
+    props.valueStart,
+    props.valueEnd,
+    removed,
   );
   return source.replaceRange(call.start, call.end, updated);
 }
@@ -471,9 +489,9 @@ Map<String, Object?> _parseProperties(String callSource) {
     } else {
       if (raw.startsWith('(') && raw.endsWith(')')) {
         final inside = raw.substring(1, raw.length - 1).trim();
-        final items = _splitTopLevel(inside)
-            .where((item) => item.trim().isNotEmpty)
-            .toList();
+        final items = _splitTopLevel(
+          inside,
+        ).where((item) => item.trim().isNotEmpty).toList();
         final stringLiteral = RegExp(r'^"(?:\\.|[^"\\])*"$');
         if (inside.isEmpty ||
             ((items.length >= 2 || inside.endsWith(',')) &&

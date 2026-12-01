@@ -18,7 +18,9 @@ void main() {
       ),
       'one property without a trailing comma': (
         '("status": "unread")',
-        '("status": "unread", "email": "x",)',
+        // T73: the new entry follows the dictionary's own style, so removing
+        // it again gives the original text back.
+        '("status": "unread", "email": "x")',
       ),
       'a list value before it': (
         '("part_of": ("Blue Kiln Works",),)',

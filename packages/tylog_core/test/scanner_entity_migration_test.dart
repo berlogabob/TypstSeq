@@ -121,5 +121,54 @@ Body text.
       expect(migrated, contains('"role": "friend"'));
       expect(migrated, isNot(contains('"type"')));
     });
+
+    test('T22 only the kind value and the type entry change; raw Typst values, '
+        'comments and layout stay as written', () {
+      String header({required String kind, required String props}) =>
+          '#import "/_system/tylog.typ" as tylog\n'
+          '#show: tylog.note.with(\n'
+          '  id: "n1", // keep this comment\n'
+          '  title: "Alice",\n'
+          '  kind: $kind,\n'
+          '  date:   "2026-01-02",\n'
+          '  tags: ("a", "person"),\n'
+          '  aliases: ("Al",),\n'
+          '  project: none,\n'
+          '  properties: $props,\n'
+          ')\n\nBody.\n';
+      const values =
+          '"nest": (x: 1, y: (2, 3)),\n'
+          '    "gone": none,\n'
+          '    "when": datetime(year: 2026, month: 1, day: 2),\n'
+          '    "rich": [some *text*],\n'
+          '    "quote": "say \\"hi\\"",\n'
+          '    "list": ("p", "q"),\n'
+          '    "n": 3,\n'
+          '    "ok": true,';
+      final source = header(
+        kind: '"note"',
+        props: '(\n    "type": "person",\n    $values\n  )',
+      );
+      final migrated = migrateEntityTypeToKind(source);
+      expect(migrated, header(kind: '"person"', props: '(\n    $values\n  )'));
+      final before = scanNote('notes/n1.typ', source);
+      final after = scanNote('notes/n1.typ', migrated);
+      expect(after.kind, 'person');
+      expect(after.tags, before.tags);
+      expect(after.aliases, before.aliases);
+      expect(after.title, before.title);
+    });
+
+    test('T22 a header without kind gets one; the only property goes and '
+        'leaves an empty dictionary', () {
+      const source =
+          '#show: tylog.note.with(\n  id: "n1",\n  title: "A",\n'
+          '  properties: (type: "person"),\n)\n';
+      expect(
+        migrateEntityTypeToKind(source),
+        '#show: tylog.note.with(\n  id: "n1",\n  title: "A",\n'
+        '  properties: (:),\n  kind: "person",\n)\n',
+      );
+    });
   });
 }
