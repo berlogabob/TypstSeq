@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'widgets/app_icons.dart';
+import 'widgets/primary_nav.dart';
 import 'widgets/entity_tree.dart';
 import 'models.dart';
 import 'saved_searches.dart';
@@ -50,8 +51,10 @@ class KnowledgeScreen extends StatefulWidget {
     this.onSetTaskField,
     this.shelfPrefs = const {},
     this.onShelfPrefsChanged,
+    this.onNavigate,
   });
 
+  final ValueChanged<int>? onNavigate;
   final Map<String, String> shelfPrefs;
   final ValueChanged<Map<String, String>>? onShelfPrefsChanged;
   final Future<void> Function(TaskRef, String)? onSetTaskStatus;
@@ -114,6 +117,33 @@ class KnowledgeScreen extends StatefulWidget {
     'duplicate-alias',
     'broken-link',
   };
+
+  static Widget withNavigation(
+    BuildContext context,
+    Widget body,
+    ValueChanged<int> onNavigate,
+  ) {
+    if (!primaryNavIsWide(context)) {
+      return Scaffold(
+        bottomNavigationBar: PrimaryNavigationBar(
+          selectedIndex: 3,
+          onSelected: onNavigate,
+        ),
+        body: body,
+      );
+    }
+    return Row(
+      children: [
+        PrimaryNavigationRail(
+          selectedIndex: 3,
+          onSelected: onNavigate,
+          compactHeight: MediaQuery.sizeOf(context).height < 480,
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(child: body),
+      ],
+    );
+  }
 
   @override
   State<KnowledgeScreen> createState() => _KnowledgeScreenState();
@@ -336,66 +366,72 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      centerTitle: false,
-      title: Text(switch (view) {
-        KnowledgeView.search => 'Search',
-        KnowledgeView.problems => 'Problems',
-      }),
-      actions: [
-        if (widget.onCaptureTimestamp != null)
-          IconButton(
-            tooltip: 'Timestamped capture',
-            icon: const Icon(Icons.more_time),
-            onPressed: widget.onCaptureTimestamp,
-          ),
-        PopupMenuButton<KnowledgeView>(
-          tooltip: 'Knowledge sections',
-          initialValue: view,
-          onSelected: (next) => setState(() => view = next),
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: KnowledgeView.search, child: Text('Search')),
-            PopupMenuItem(
-              value: KnowledgeView.problems,
-              child: Text('Problems'),
+  Widget build(BuildContext context) {
+    final screen = Scaffold(
+      appBar: AppBar(
+        centerTitle: false,
+        title: Text(switch (view) {
+          KnowledgeView.search => 'Search',
+          KnowledgeView.problems => 'Problems',
+        }),
+        actions: [
+          if (widget.onCaptureTimestamp != null)
+            IconButton(
+              tooltip: 'Timestamped capture',
+              icon: const Icon(Icons.more_time),
+              onPressed: widget.onCaptureTimestamp,
             ),
-          ],
-        ),
-      ],
-    ),
-    body: switch (view) {
-      KnowledgeView.search => Stack(
-        children: [
-          Positioned.fill(child: _search()),
-          if (_searchFailed)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: appBanner(
-                backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                content: const Text('Search failed. Try again.'),
-                actions: [
-                  TextButton(
-                    onPressed: () => _runSearch(immediate: true),
-                    child: const Text('Retry'),
-                  ),
-                ],
+          PopupMenuButton<KnowledgeView>(
+            tooltip: 'Knowledge sections',
+            initialValue: view,
+            onSelected: (next) => setState(() => view = next),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: KnowledgeView.search, child: Text('Search')),
+              PopupMenuItem(
+                value: KnowledgeView.problems,
+                child: Text('Problems'),
               ),
-            ),
-          if (_searchPending)
-            const Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: LinearProgressIndicator(),
-            ),
+            ],
+          ),
         ],
       ),
-      KnowledgeView.problems => _problems(),
-    },
-  );
+      body: switch (view) {
+        KnowledgeView.search => Stack(
+          children: [
+            Positioned.fill(child: _search()),
+            if (_searchFailed)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: appBanner(
+                  backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                  content: const Text('Search failed. Try again.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => _runSearch(immediate: true),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            if (_searchPending)
+              const Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(),
+              ),
+          ],
+        ),
+        KnowledgeView.problems => _problems(),
+      },
+    );
+    final onNavigate = widget.onNavigate;
+    return onNavigate == null
+        ? screen
+        : KnowledgeScreen.withNavigation(context, screen, onNavigate);
+  }
 
   Widget _search() {
     final tagCounts = <String, int>{};

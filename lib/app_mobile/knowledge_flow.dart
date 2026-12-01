@@ -17,9 +17,23 @@ extension _KnowledgeFlow on _HomeScreenState {
     var savedSearches = <SavedSearch>[];
     final ready = ValueNotifier<bool>(false);
     final navigator = Navigator.of(context);
-    late final MaterialPageRoute<void> route;
-    route = MaterialPageRoute<void>(
-      builder: (_) => ValueListenableBuilder<bool>(
+    late final PageRoute<void> route;
+    void navigate(int destination) {
+      if (destination == 3) return;
+      if (destination == 4) {
+        final panel = _shellLinksPanel;
+        if (panel != null) unawaited(_showMoreMenu(panel));
+        return;
+      }
+      if (route.isActive) navigator.removeRoute(route);
+      unawaited(_selectDestination(destination));
+    }
+
+    route = PageRouteBuilder<void>(
+      opaque: true,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (routeContext, _, _) => ValueListenableBuilder<bool>(
         valueListenable: ready,
         builder: (_, loaded, _) => loaded
             ? ListenableBuilder(
@@ -64,6 +78,7 @@ extension _KnowledgeFlow on _HomeScreenState {
                   }
 
                   return KnowledgeScreen(
+                    onNavigate: navigate,
                     shelfPrefs: vaultRegistry?.shelfPrefs ?? const {},
                     onShelfPrefsChanged: (prefs) {
                       final registry = vaultRegistry;
@@ -160,9 +175,13 @@ extension _KnowledgeFlow on _HomeScreenState {
                   );
                 },
               )
-            : Scaffold(
-                appBar: AppBar(title: const Text('Search')),
-                body: const Center(child: LoadingIndicator()),
+            : KnowledgeScreen.withNavigation(
+                routeContext,
+                Scaffold(
+                  appBar: AppBar(title: const Text('Search')),
+                  body: const Center(child: LoadingIndicator()),
+                ),
+                navigate,
               ),
       ),
     );

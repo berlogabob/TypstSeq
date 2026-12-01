@@ -3092,7 +3092,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Search notes, tasks, and attachments'), findsOneWidget);
-      expect(find.text('Existing result'), findsOneWidget);
+      // The result tile (titled by file name until the rebuild lands).
+      expect(
+        find.descendant(
+          of: find.byType(KnowledgeScreen),
+          matching: find.text('current'),
+        ),
+        findsOneWidget,
+      );
       expect(controller.rebuilding, isTrue);
       release.complete();
       await tester.pumpAndSettle();

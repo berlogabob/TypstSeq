@@ -2234,6 +2234,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   int _destinationGeneration = 0;
+  // Latest shell links panel, so Search's More tab opens the same sheet.
+  Widget? _shellLinksPanel;
 
   Future<void> _showToday() async {
     if (!mounted) return;
@@ -2635,6 +2637,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onOpenFile: _openAttachment,
       onEditMetadata: _editCurrentMetadata,
     );
+    _shellLinksPanel = linksPanel;
     final documentModes = const {
       'normal',
       'read',
