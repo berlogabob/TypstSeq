@@ -121,3 +121,20 @@ Components page is drawn by `specs/components_core_*.json` from the same nodes. 
 onSurfaceVariant), AppSheet (large top radius, handle, titleLarge), AppEmptyState (48 icon), AppSearchField
 (outlined, radius medium, 20 icon), LibraryToolbar and LibraryFilterChip, NavigationBar with Today, Journal,
 Library, Search, More.
+
+## Field-type icons
+
+One glyph per field type, the same in every frame (`FIELD_ICON` in `build.py`). `Icons.notes` is reserved for note kinds,
+so a text field uses `short_text`. A locked field shows `lock` in place of its type icon.
+
+| Type | Icon |
+|---|---|
+| text | `short_text` |
+| number | `tag` |
+| date | `event` |
+| checkbox | `check_box` |
+| select | `arrow_drop_down_circle` |
+| multi-select | `checklist` |
+| link to a note | `link` |
+| URL | `language` |
+| email | `mail` |
