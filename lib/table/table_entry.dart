@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog/platform_file_actions.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 
@@ -166,6 +167,7 @@ class _TableHostState extends State<TableHost> {
           icon: AppIcons.table,
           initialLayout: widget.desktop ? ViewLayout.table : ViewLayout.cards,
           onViewChanged: _viewChanged,
+          onOpenUrl: openExternalUrl,
           onCopySaved: widget.storage == null ? null : _copySaved,
           leading: const BackButton(),
         ),

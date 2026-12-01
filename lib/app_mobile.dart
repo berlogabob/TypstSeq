@@ -1390,15 +1390,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Opens a `mailto:`/`http(s)` URL (e.g. an entity's email) in the OS handler.
-  void _openUrl(String url) {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    unawaited(
-      canLaunchUrl(uri).then((ok) {
-        if (ok) launchUrl(uri);
-      }),
-    );
-  }
+  void _openUrl(String url) => openExternalUrl(url);
 
   /// Reads a vault asset (e.g. an article image) for inline rendering; null on
   /// any failure so the editor falls back to the path chip.
@@ -2918,6 +2910,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           store: _databaseViews,
           onAddField: _addDatabaseField,
           onOpenPath: _openPath,
+          onOpenUrl: _openUrl,
           onNew: () => unawaited(
             _createEntity(
               initialKind: _databaseTarget!.kind,

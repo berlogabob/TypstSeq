@@ -48,7 +48,7 @@ class _Source implements TableSource {
 }
 
 Future<({WidgetTester tester, _Source source, DatabaseController controller})>
-    _open(WidgetTester tester, {Map<int, String> lockedRows = const {}}) async {
+    _open(WidgetTester tester, {Map<int, String> lockedRows = const {}, void Function(String)? onOpenUrl, int row = 0}) async {
   final source = _Source(lockedRows: lockedRows);
   final controller = DatabaseController(source);
   await controller.load();
@@ -58,7 +58,8 @@ Future<({WidgetTester tester, _Source source, DatabaseController controller})>
         onPressed: () => showRecordPeek(
           context,
           controller: controller,
-          row: 0,
+          row: row,
+          onOpenUrl: onOpenUrl,
         ),
         child: const Text('Peek'),
       )),
@@ -252,5 +253,17 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
     expect(find.text('Could not save.'), findsOneWidget);
+  });
+
+  testWidgets('T56 open button opens an email, also on a locked row', (tester) async {
+    final opened = <String>[];
+    await _open(tester, lockedRows: {0: 'ext'}, onOpenUrl: opened.add);
+    await tester.tap(find.byKey(const Key('property-open-Email')));
+    expect(opened, ['mailto:mara@x.org']);
+  });
+
+  testWidgets('T56 no open button without an opener', (tester) async {
+    await _open(tester);
+    expect(find.byKey(const Key('property-open-Email')), findsNothing);
   });
 }

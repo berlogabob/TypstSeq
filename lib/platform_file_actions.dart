@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +24,17 @@ Future<void> importPlatformFile(
     return;
   }
   await storage.writeBytes(path, await source.readAsBytes());
+}
+
+/// Opens a `mailto:`/`http(s)` URL in the OS handler; ignores one that cannot.
+void openExternalUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  unawaited(
+    canLaunchUrl(uri).then((ok) {
+      if (ok) launchUrl(uri);
+    }),
+  );
 }
 
 Future<void> openPlatformFile(

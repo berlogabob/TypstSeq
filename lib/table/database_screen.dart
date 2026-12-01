@@ -33,6 +33,7 @@ class DatabaseScreen extends StatefulWidget {
     required this.icon,
     this.store,
     this.onOpenPath,
+    this.onOpenUrl,
     this.onNew,
     this.onAddField,
     this.initialLayout,
@@ -47,6 +48,7 @@ class DatabaseScreen extends StatefulWidget {
   final IconData icon;
   final DatabaseViewStore? store;
   final void Function(String path)? onOpenPath;
+  final void Function(String url)? onOpenUrl;
   final VoidCallback? onNew;
   final ViewLayout? initialLayout;
   final void Function(DatabaseView)? onViewChanged;
@@ -154,6 +156,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     controller: _c,
     row: row,
     onOpenPath: widget.onOpenPath,
+    onOpenUrl: widget.onOpenUrl,
   );
 
   void _newRow() => showRecordPeek(
@@ -161,6 +164,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     controller: _c,
     isNew: true,
     onOpenPath: widget.onOpenPath,
+    onOpenUrl: widget.onOpenUrl,
   );
 
   Future<void> _copyRow(List<String> names, List<String> row) async {

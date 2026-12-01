@@ -16,6 +16,7 @@ Future<void> showRecordPeek(
   int row = -1,
   bool isNew = false,
   void Function(String path)? onOpenPath,
+  void Function(String url)? onOpenUrl,
 }) async {
   _PeekState? peek;
   final path =
@@ -32,6 +33,7 @@ Future<void> showRecordPeek(
             controller: controller,
             row: isNew ? -1 : row,
             snackContext: context,
+            onOpenUrl: onOpenUrl,
             onReady: (state) => peek = state,
           ),
         ),
@@ -54,12 +56,14 @@ class _Peek extends StatefulWidget {
     required this.row,
     required this.snackContext,
     required this.onReady,
+    this.onOpenUrl,
   });
 
   final DatabaseController controller;
   final int row;
   final BuildContext snackContext;
   final void Function(_PeekState) onReady;
+  final void Function(String url)? onOpenUrl;
 
   @override
   State<_Peek> createState() => _PeekState();
@@ -295,6 +299,7 @@ class _PeekState extends State<_Peek> {
                   ]
                 : null,
             onCopy: file ? _copy : null,
+            onOpenUrl: widget.onOpenUrl,
             lockedReason: reason == null ? null : lockReasonText(reason),
             onChanged: (index, text) => setState(() => _draft[index] = text),
           ),
