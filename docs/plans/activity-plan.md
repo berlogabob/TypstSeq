@@ -1716,11 +1716,23 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [x] W55.M3b (sonnet, FigCraft) Today rethought: two or three variants that keep the note as the main area and move the agenda out of the top (user: the top expandable is clutter, hard to read when everything is expanded); light and dark (Sonnet, 2a4ba313: A summary line, B dock, C switch, each closed and opened, light and dark; `design/render/_today_light.png`; merged dc2f3620)
 - [x] W55.M4b (user) pick the Today variant; W55.M16 waits for this (user 11:24: "lets go with B, dock")
 - [ ] W55.M16 Today page built to frame B, dock (`today_b_dock`, `today_b_sheet`): no panel above or below the note, a counter dock above the bottom bar, one sheet with Agenda / Reading / Incoming / Refs (briefs being written)
+- [ ] W55.47 (luna) test first: `TodayDock` (Today "B, dock", part 1 of 4)
+- [ ] W55.48 (terra) implement `TodayDock` (part 1 of 4)
+- [ ] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4)
+- [ ] W55.50 (terra) implement `showTodaySheet` (part 2 of 4)
+- [ ] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4)
+- [ ] W55.52 (terra) implement TodayPage with the dock (part 3 of 4)
+- [ ] W55.53 (luna) test first: shell wiring of the dock, panel removed (part 4 of 4)
+- [ ] W55.54 (terra) implement shell wiring of the dock (part 4 of 4)
 - [ ] W55.M17 the "N line(s) to review" and "N formatting fix(es)" rows no longer appear above the More row (W55.T32): done as part of the Today dock, W55.53/54
-- [ ] W55.X1 reading log lines go at the end of the `== Reading` list, not at the end of the file (W55.T29)
-- [ ] W55.X2 deleting an article logs `Deleted: <title>` (W55.T30)
-- [ ] W55.X3 an article that appears from outside logs `Added: <title>` once (W55.T30; needs a first-seen record, design in the brief)
-- [ ] W55.X4 the timestamp shortcut reuses an empty bullet or a bare stamp (W55.T31)
+- [ ] W55.55 (luna) test first: reading log line goes into the Reading list (issue W55.T29, part a)
+- [ ] W55.56 (terra) implement: reading log line goes into the Reading list (part a)
+- [ ] W55.57 (luna) test first: deleting an article logs "Deleted" (issue W55.T30, part b)
+- [ ] W55.58 (terra) implement: deleting an article logs "Deleted" (part b)
+- [ ] W55.59 (luna) test first: "Added" for articles that appear from outside (issue W55.T30, part c)
+- [ ] W55.60 (terra) implement: "Added" log for articles from outside (part c)
+- [ ] W55.61 (luna) test first: the timestamp shortcut reuses an empty last item (issue W55.T31)
+- [ ] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item
 - [ ] W55.M5 shared `PageHeader` (icon, title with count, search and more actions) in `lib/widgets/ds/`
 - [ ] W55.M6 shared flat row and group with hairline dividers in `lib/widgets/ds/`
 - [ ] W55.M7 one chip row for Search, Library and the entity header
