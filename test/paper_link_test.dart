@@ -116,6 +116,19 @@ void main() {
     expect(tappedAttachmentPath('#tylog.ref-note("x")[X]'), isNull);
   });
 
+  test('an attachment with no kind argument opens its vault path (T92)', () {
+    expect(
+      tappedAttachmentPath('#tylog.attachment("/assets/x.csv")[x.csv]'),
+      'assets/x.csv',
+    );
+    expect(
+      tappedAttachmentPath(
+        '#tylog.attachment("/assets/x.csv", kind: "image")[x]',
+      ),
+      isNull,
+    );
+  });
+
   test('a note from a passage gets a short readable title', () {
     const short = Passage(
       id: 'x-p4-abc',

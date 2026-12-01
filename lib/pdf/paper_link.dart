@@ -23,11 +23,11 @@ List<NoteRef> paperPagesForPdf(VaultIndex index, String pdfPath) {
   return primary.isEmpty ? matches : primary;
 }
 
-/// The vault path a tap on a `file` or `audio` attachment chip opens; null
+/// The vault path a tap on a `file`, `audio` or kind-less attachment chip opens; null
 /// for any other source (images render inline and keep their block editor).
 String? tappedAttachmentPath(String source) {
   final match = RegExp(
-    r'^#tylog\.attachment\("((?:\\.|[^"])*)",\s*kind:\s*"(?:audio|file)"',
+    r'^#tylog\.attachment\("((?:\\.|[^"])*)"(?:,\s*kind:\s*"(?:audio|file)"|\s*\))',
   ).firstMatch(source.trim());
   if (match == null) return null;
   return unescapeTypstString(match[1]!).replaceFirst(RegExp(r'^/+'), '');
