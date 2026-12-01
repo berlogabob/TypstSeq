@@ -1734,17 +1734,30 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [ ] W55.60 (terra) implement: "Added" log for articles from outside (part c)
 - [ ] W55.61 (luna) test first: the timestamp shortcut reuses an empty last item (issue W55.T31)
 - [ ] W55.62 (terra) implement: the timestamp shortcut reuses an empty last item
-- [ ] W55.M5 shared `PageHeader` (icon, title with count, search and more actions) in `lib/widgets/ds/`
-- [ ] W55.M6 shared flat row and group with hairline dividers in `lib/widgets/ds/`
-- [ ] W55.M7 one chip row for Search, Library and the entity header
-- [ ] W55.M8 Search uses `PageHeader` and the shared chip row (`lib/knowledge_screen.dart`)
-- [ ] W55.M9 Library uses `PageHeader` and the approved switcher (`lib/widgets/work_surface.dart`)
-- [ ] W55.M10 Library Notes rows become flat rows (`work_surface.dart:877`)
-- [ ] W55.M11 Articles and Screenshots cards become flat rows (`work_surface.dart:1360,1515`)
-- [ ] W55.M12 Tasks group headers use `AppSection` (`work_surface.dart:417-437`)
-- [ ] W55.M13 Journal day cards become flat groups (`lib/widgets/journal_feed.dart:304`)
-- [ ] W55.M14 entity header on `RecordProperties` and `PropertyPill` (`lib/widgets/entity_header.dart`) (after W55.34, W55.36)
-- [ ] W55.M15 a "New" button where the frames put it
+Main-page calls by Claude where the frames show what the app lacks (2026-12-01): Journal keeps its date title; the Library header keeps the processing badge and the sync icon and drops the timestamp button; a header gets a more-button only where the page has its own actions; saved searches stay chips; the "edited" subtitle on Library rows and the "Matched in" line on Search results are not built now (check `modifiedMillis` in the index and the search index's match reasons before W55.M10 and W55.M8).
+- [ ] W55.M5t (luna) test first: `PageHeader` (frames `main_library_sections`, `main_search`, `main_note_page`, `main_entity_page`)
+- [ ] W55.M5 (terra) implement `PageHeader`
+- [ ] W55.M5b (terra) refactor: the shell's one top bar becomes a `PageHeader`
+- [ ] W55.M6t (luna) test first: flat rows and groups (all main frames: `main_library_sections`, `main_search`, `main_entity_page`)
+- [ ] W55.M6 (terra) implement flat `AppTile`, flat `AppSection`, `AppSectionHeader`
+- [ ] W55.M7t (luna) test first: one chip row (`main_library_sections`, `main_search`)
+- [ ] W55.M7 (terra) implement `FilterChipRow` and `showSearch`
+- [ ] W55.M8t (luna) test first: Search on the shared header, chip and flat rows (frame `main_search`)
+- [ ] W55.M8 (terra) implement Search on the shared header, chip and flat rows
+- [ ] W55.M9t (luna) test first: Library header with search behind the icon (frame `main_library_sections`)
+- [ ] W55.M9 (terra) implement Library header and search behind the icon
+- [ ] W55.M10t (luna) test first: Notes rows are flat rows (frame `main_library_sections`)
+- [ ] W55.M10 (terra) implement flat Notes rows
+- [ ] W55.M11t (luna) test first: Articles rows and headers are flat (no frame for Articles: follows the Library frame `main_library_sections`)
+- [ ] W55.M11 (terra) implement flat Articles rows and headers
+- [ ] W55.M12t (luna) test first: Tasks group headers use the shared heading
+- [ ] W55.M12 (terra) implement Tasks headers on `AppSectionHeader`
+- [ ] W55.M13t (luna) test first: Journal days are flat groups (frame `main_journal`)
+- [ ] W55.M13 (terra) implement flat Journal day groups
+- [ ] W55.M14t (luna) test first: entity header on `RecordProperties` and `PropertyPill` (frame `main_entity_page`)
+- [ ] W55.M14 (terra) implement entity header on `RecordProperties` and `PropertyPill`
+- [ ] W55.M15t (luna) test first: the extended "New" button on Library (frame `main_library_sections`)
+- [ ] W55.M15 (terra) implement the extended "New" button on Library
 
 ### Questions for the user (not blocking; Claude's default applies until answered)
 - [ ] W55.Q1 (user) paper `year` and `authors` are written once from the bibliography and have no edit UI: lock them like `citekey`/`doi`, or keep them editable? Default: editable.
