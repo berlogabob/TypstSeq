@@ -1603,3 +1603,8 @@ User 2026-12-01 after updating the A24 via Obtainium to 0.28.0: "pt course table
 - [x] W53.2 (luna) one-line switch in editing_controller.dart:1950 (gpt-6-luna, 0 min, attempt 1)
 - [x] W53.3 (luna) CI: tool/prefetch_pdfium.sh with curl retries before flutter build (0.28.0 android + 0.28.1 android/windows failed: pdfium_dart hook single download, 'Failed to download PDFium') (gpt-6-luna, 1 min, attempt 1)
 - [ ] W53.R (claude) release 0.28.1+186 (user 2026-12-01: "release 0.28.1 now"): `SKIP_BUMP=1 make release`, Release workflow green, APK .so source-built; A24 via Obtainium (06:55-06:59 make release, tag pushed; CI Release attempt 1: android + windows failed on the PDFium download -> rerun; 07:43 A24 got the local 0.28.1+186 release APK via adb install -r at the user's request ('a24 connected'), firstInstallTime 2026-10-03 14:13:29 unchanged, native source-built)
+
+## U2 PT course audio sounds Brazilian (user 2026-12-01)
+User on the A24, 0.28.1: "audio in brazilian!!! igualmetchi, studanchi" (palatalized t/d = Brazilian). Course clips came from Chatterbox on Studio (2026-10-30, 98 clips). Qwen-Audio-3.1 (Alibaba, 2026-09-23) is a cloud API product; no open weights or GGUF found, so it cannot run in Unsloth Studio. Open candidate: Qwen3-TTS (Apache 2.0, GGUFs exist; voice cloning from a reference clip).
+- [ ] U2.1 A/B on Studio: 6 phrases with BR/PT markers (igualmente, estudante, tarde, Lisboa, leite, dia) through Chatterbox with a pt-PT reference clip vs Qwen3-TTS 1.7B Base with the same clip; user picks by ear
+- [ ] U2.2 regenerate the 98 PT pack clips with the winner; bump the pack version
