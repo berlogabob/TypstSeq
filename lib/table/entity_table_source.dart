@@ -2,8 +2,6 @@ import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart'
     show Ontology, NoteRef, kCoreOntology, normalizeTag, scanNote, replaceNoteProperty;
 
-import '../entity_kinds.dart';
-
 class EntityTableSource implements TableSource {
   EntityTableSource({
     required this.kind,
@@ -32,6 +30,7 @@ class EntityTableSource implements TableSource {
   TableSettings _settings = const TableSettings();
   List<String>? _paths;
   List<List<String>> _rows = [];
+  List<Map<String, Object?>> _stored = [];
   List<TableColumn> _columns = [];
 
   @override
@@ -47,67 +46,66 @@ class EntityTableSource implements TableSource {
           ..sort(
             (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
           );
-    final fields = entityFieldsForKind(kind, registry)
-        .where(
-          (field) => field != 'part_of' && field != 'Title' && field != 'Tags',
-        )
-        .toSet()
-        .toList();
-    final extra = <String>{};
-    for (final note in matching) {
-      for (final entry in note.properties.entries) {
-        final value = entry.value;
-        if (entry.key != 'part_of' &&
-            entry.key != 'Title' &&
-            entry.key != 'Tags' &&
-            !fields.contains(entry.key) &&
-            (value is String || value is num || value is bool)) {
-          extra.add(entry.key);
-        }
-      }
+    final classColumns = columnsForKind(ontology, kind, matching);
+    if (ontology.fieldsFor(kind).isEmpty &&
+        !classColumns.any((column) => column.name == 'link')) {
+      classColumns.insert(0, const TableColumn('link', ColumnType.text));
     }
-    final names = ['Title', ...fields, ...(extra.toList()..sort()), 'Tags'];
     _paths = [for (final note in matching) note.path];
-    _rows = [
-      for (final note in matching)
-        [
-          note.title,
-          for (final field in names.skip(1).take(names.length - 2))
-            '${note.properties[field] ?? ''}',
-          note.tags.where((tag) => tag != normalizeTag(note.kind)).join(', '),
-        ],
-    ];
+    _stored = [for (final note in matching) Map.of(note.properties)];
     _columns = [
-      for (var i = 0; i < names.length; i++)
+      const TableColumn('Title', ColumnType.text, readOnly: true),
+      for (final column in classColumns)
         () {
-          final name = names[i];
-          final values = _rows.map((row) => row[i]).toList();
-          final type = i == 0
-              ? ColumnType.text
-              : _settings.types[name] ?? detectColumnType(values);
-          final choices = <String>{};
-          for (final value in values) {
-            choices.addAll(
-              type == ColumnType.multiSelect
-                  ? splitMultiSelect(value)
-                  : value.isEmpty
-                  ? const <String>[]
-                  : [value],
-            );
+          final type = _settings.types[column.name] ?? column.type;
+          final choices = <String>{...column.options};
+          if (type == ColumnType.select || type == ColumnType.multiSelect) {
+            for (final properties in _stored) {
+              final value = cellText(properties[column.name], column);
+              if (type == ColumnType.multiSelect) {
+                choices.addAll(splitMultiSelect(value));
+              } else if (value.isNotEmpty) {
+                choices.add(value);
+              }
+            }
+            choices.addAll(_settings.options[column.name] ?? const []);
           }
-          choices.addAll(_settings.options[name] ?? const []);
           return TableColumn(
-            name,
+            column.name,
             type,
             options: choices.toList(),
-            readOnly: i == 0 || i == names.length - 1,
+            label: column.label,
+            range: column.range,
+            multiple: column.multiple,
+            readOnly: column.readOnly,
           );
         }(),
+      const TableColumn(
+        'part_of',
+        ColumnType.entity,
+        label: 'Part of',
+        multiple: true,
+        readOnly: true,
+      ),
+      const TableColumn('Tags', ColumnType.text, readOnly: true),
+    ];
+    _rows = [
+      for (var i = 0; i < matching.length; i++)
+        [
+          matching[i].title,
+          for (final column in _columns.skip(1).take(classColumns.length))
+            cellText(_stored[i][column.name], column),
+          matching[i].partOf.join(', '),
+          matching[i].tags
+              .where((tag) => tag != normalizeTag(matching[i].kind))
+              .join(', '),
+        ],
     ];
     return TableData(
       title: kind,
       columns: _columns,
       rows: [for (final row in _rows) List<String>.of(row)],
+      rowPaths: [for (final note in matching) note.path],
       canDeleteRows: false,
       fixedColumns: true,
     );
