@@ -268,13 +268,13 @@ void main() {
       expect(tester.widget<TextField>(field).controller?.text, 'old');
       expect(tester.widget<TextField>(field).decoration?.border, kFieldBorder);
       await tester.enterText(field, 'new');
-      tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(changes, ['new']);
 
       await tester.tap(find.text('new'));
       await tester.pump();
-      tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(changes, ['new']);
     });
@@ -322,7 +322,7 @@ void main() {
         );
         expect(field.keyboardType, keyboard);
         await tester.enterText(find.byKey(const Key('property-edit')), 'new');
-        tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
         expect(changes, ['new']);
       }
@@ -369,7 +369,7 @@ void main() {
 
       await tester.tap(find.text(changes.single));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('CANCEL'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(changes, hasLength(1));
     });
@@ -407,6 +407,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('b'));
       expect(changes.last, 'a, b');
+      await tester.pumpAndSettle();
 
       await _pumpPropertyField(
         tester,
@@ -420,7 +421,7 @@ void main() {
       );
       await tester.tap(find.text('a'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('a'));
+      await tester.tap(find.text('a').last);
       expect(changes.last, 'b');
 
       await _pumpPropertyField(

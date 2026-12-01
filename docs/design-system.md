@@ -199,6 +199,21 @@ Use `PropertyPill` for values of select, status and relation fields. Its
 it interactive; without `onTap` it has no tap action. Interactive pills keep a
 48dp minimum tap height while the visible pill stays compact.
 
+### `PropertyField`
+`PropertyField` displays a table column and its value in a typed row. Supply
+`column`, `value`, and optionally `onChanged`. Text, number, email and URL
+values edit inline with the appropriate keyboard and commit on Done or focus
+loss when changed. Email and URL values use the primary color. Dates open a
+date picker initialized from the value or today and retain the existing date
+format. Select and multi-select values use tertiary pills and open an option
+menu with a dialog for adding a new value; multi-select choices toggle
+membership. Checkbox changes preserve the existing true/false, yes/no or
+Yes/No spelling. Entity values are displayed as neutral, non-interactive pills.
+
+An empty editable value shows `+ add`. Set `readOnly` to show a lock icon and
+optionally provide `lockedReason` for a tooltip. Set `interactive: false` to
+leave taps to a parent; omitting `onChanged` also disables editing.
+
 ### Field type icons
 Use `fieldTypeIcon` to choose a glyph for a column type. Pass `locked: true`
 to show `Icons.lock` instead.
