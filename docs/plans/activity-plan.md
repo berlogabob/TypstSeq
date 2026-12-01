@@ -1762,7 +1762,7 @@ Lane A again, after lane C is merged (app):
 - [ ] W55.27b (luna) test first: part b: one write per row with every changed cell checked, typed values on disk, locked rows (ext/, pack files, `source: openlabtwin`), row paths, managed fields refused
 - [ ] W55.28b (terra) implement 27b + wiring in `table_entry.dart`, `app_mobile.dart`, `magic_flow.dart`
 - [x] W55.29 (luna) test first: view store (`test/database_view_store_test.dart`) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`)
+- [x] W55.30 (ornith) view store for `_system/databases/<kind>.views.json` (pattern: `lib/saved_searches.dart`) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.31 (luna) test first: `DatabaseController` (commit, conflict, undo, query memo)
 - [ ] W55.32 (terra) `lib/table/database_controller.dart`
 - [ ] W55.33 (luna) test first: `PropertyField`, `PropertyPill` (`test/ds_components_test.dart`) (after W55.6)
