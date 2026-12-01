@@ -779,7 +779,14 @@ String? markdownTableSource(String text) {
 /// so the editor can draw it as a table instead of a chip. Each cell is
 /// `(text, bold)`; a cell written `[*x*]` is bold. Null for anything richer
 /// (other arguments, code in a cell): that stays a protected chip.
-List<List<(String, bool)>>? typstTableCells(String source) {
+List<List<(String, bool)>>? typstTableCells(String source) =>
+    typstTableSourceCells(
+      source,
+    )?.map((row) => [for (final cell in row) (cell.$1, cell.$2)]).toList();
+
+/// [typstTableCells] with each cell's source text as third value, so a save
+/// can write an unchanged cell back exactly as it was (inline markup kept).
+List<List<(String, bool, String)>>? typstTableSourceCells(String source) {
   final text = source.trim();
   if (!text.startsWith('#table(') || !text.endsWith(')')) return null;
   final body = text.substring(7, text.length - 1);
@@ -787,7 +794,7 @@ List<List<(String, bool)>>? typstTableCells(String source) {
   if (columns == null) return null;
   final count = int.parse(columns[1]!);
   if (count < 1) return null;
-  final cells = <(String, bool)>[];
+  final cells = <(String, bool, String)>[];
   var i = columns.end;
   while (i < body.length) {
     final c = body[i];
@@ -812,16 +819,17 @@ List<List<(String, bool)>>? typstTableCells(String source) {
     var cell = body.substring(start, i).trim();
     i++;
     if (RegExp(r'(?<!\\)[#$]').hasMatch(cell)) return null;
+    final raw = cell;
     final bold = RegExp(r'^\*(.*)(?<!\\)\*$', dotAll: true).firstMatch(cell);
     if (bold != null) cell = bold[1]!;
-    cells.add((unescapeMarkup(cell), bold != null));
+    cells.add((unescapeMarkup(cell), bold != null, raw));
   }
   if (cells.isEmpty) return null;
   return [
     for (var r = 0; r < cells.length; r += count)
       [
         for (var c = 0; c < count; c++)
-          r + c < cells.length ? cells[r + c] : ('', false),
+          r + c < cells.length ? cells[r + c] : ('', false, ''),
       ],
   ];
 }
@@ -958,32 +966,40 @@ List<List<(String, bool)>>? typstTableDisplayCells(String source) {
   return rows;
 }
 
+/// [headerRaw] and [rowRaw] hold, per cell, source text to write as it is
+/// (an unchanged cell with its inline markup); null means write the value.
 String typstTableFromRows(
   List<String> header,
   List<List<String>> rows, {
   List<bool>? headerBold,
   List<List<bool>>? rowBold,
+  List<String?>? headerRaw,
+  List<List<String?>>? rowRaw,
 }) {
   String row(
     List<String> values,
-    List<bool>? flags, {
+    List<bool>? flags,
+    List<String?>? raw, {
     bool defaultBold = false,
   }) => [
     for (var i = 0; i < header.length; i++)
-      switch (i < values.length ? values[i] : '') {
-        '' => '[]',
-        final value
-            when flags == null ? defaultBold : i < flags.length && flags[i] =>
-          '[*${escapeMarkup(value)}*]',
-        final value => '[${escapeMarkup(value)}]',
-      },
+      if (raw != null && i < raw.length && raw[i] != null)
+        '[${raw[i]}]'
+      else
+        switch (i < values.length ? values[i] : '') {
+          '' => '[]',
+          final value
+              when flags == null ? defaultBold : i < flags.length && flags[i] =>
+            '[*${escapeMarkup(value)}*]',
+          final value => '[${escapeMarkup(value)}]',
+        },
   ].join(', ');
   return [
     '#table(',
     '  columns: ${header.length},',
-    '  ${row(header, headerBold, defaultBold: true)},',
+    '  ${row(header, headerBold, headerRaw, defaultBold: true)},',
     for (var i = 0; i < rows.length; i++)
-      '  ${row(rows[i], rowBold != null && i < rowBold.length ? rowBold[i] : null)},',
+      '  ${row(rows[i], rowBold != null && i < rowBold.length ? rowBold[i] : null, rowRaw != null && i < rowRaw.length ? rowRaw[i] : null)},',
     ')',
   ].join('\n');
 }

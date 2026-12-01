@@ -2905,18 +2905,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onDeleteArticle: _deleteArticle,
       ),
       'graph' => _graphPane(index, current),
-      'database' when _databaseController != null => DatabaseScreen(
-        controller: _databaseController!,
-        title: labelForKind(_databaseTarget!.kind) == 'Entity'
-            ? _databaseTarget!.kind
-            : labelForKind(_databaseTarget!.kind),
-        kind: _databaseTarget!.kind,
-        icon: iconForKind(_databaseTarget!.kind),
-        store: _databaseViews,
-        onAddField: _addDatabaseField,
-        onOpenPath: _openPath,
-        onNew: () => unawaited(
-          _createEntity().then((_) => _databaseController?.reload()),
+      'database' when _databaseController != null => SafeArea(
+        bottom: false,
+        child: DatabaseScreen(
+          leading: BackButton(onPressed: _back),
+          controller: _databaseController!,
+          title: labelForKind(_databaseTarget!.kind) == 'Entity'
+              ? _databaseTarget!.kind
+              : labelForKind(_databaseTarget!.kind),
+          kind: _databaseTarget!.kind,
+          icon: iconForKind(_databaseTarget!.kind),
+          store: _databaseViews,
+          onAddField: _addDatabaseField,
+          onOpenPath: _openPath,
+          onNew: () => unawaited(
+            _createEntity(
+              initialKind: _databaseTarget!.kind,
+            ).then((_) => _databaseController?.reload()),
+          ),
         ),
       ),
       'preview' when !workspace.typstPackagesReady => const Center(
@@ -3969,179 +3975,191 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (!didPop) _back();
       },
       child: Scaffold(
-        appBar: PageHeader(
-          compact: compactHeight,
-          onSearch: mode == 'library'
-              ? () => _rebuild(() => _librarySearchOpen = !_librarySearchOpen)
-              : null,
-          searchActive: _librarySearchOpen,
-          onMore: mode == 'library'
-              ? () => unawaited(_showMoreMenu(linksPanel))
-              : null,
-          // The slot is always there, so the title never jumps when the
-          // back button appears (e.g. stepping from Today to another day).
-          leading:
-              canGoBack &&
-                  (!desktop ||
-                      _backViews.isNotEmpty ||
-                      mode == 'graph' ||
-                      mode == 'database')
-              ? BackButton(onPressed: _back)
-              : const SizedBox.shrink(),
-          titleWidget: mode == 'journal'
-              ? _swipeDay(
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: wideNavigation ? 25 : 0),
-                        child: CompactDateTitle(
-                          day: currentDaily ?? DateTime.now(),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              : mode == 'library' || mode == 'database'
-              ? const Text('Library')
-              : mode == 'graph'
-              ? const Text('Graph')
-              : documentModes.contains(mode) && currentDaily != null
-              // The date alone (no day arrows): it opens the calendar.
-              ? _swipeDay(
-                  Tooltip(
-                    message: 'Calendar',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(kRadiusSmall),
-                      onTap: () => unawaited(_showCalendarPicker()),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: ValueListenableBuilder<bool>(
-                            valueListenable: workspace.dirtyNotifier,
-                            builder: (context, dirty, _) => Padding(
+        // A database draws its own header row (title, search, menu), so
+        // the shell bar would be a second one above it.
+        appBar: mode == 'database' && _databaseController != null
+            ? null
+            : PageHeader(
+                compact: compactHeight,
+                onSearch: mode == 'library'
+                    ? () => _rebuild(
+                        () => _librarySearchOpen = !_librarySearchOpen,
+                      )
+                    : null,
+                searchActive: _librarySearchOpen,
+                onMore: mode == 'library'
+                    ? () => unawaited(_showMoreMenu(linksPanel))
+                    : null,
+                // The slot is always there, so the title never jumps when the
+                // back button appears (e.g. stepping from Today to another day).
+                leading:
+                    canGoBack &&
+                        (!desktop ||
+                            _backViews.isNotEmpty ||
+                            mode == 'graph' ||
+                            mode == 'database')
+                    ? BackButton(onPressed: _back)
+                    : const SizedBox.shrink(),
+                titleWidget: mode == 'journal'
+                    ? _swipeDay(
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
                               padding: EdgeInsets.only(
                                 left: wideNavigation ? 25 : 0,
                               ),
                               child: CompactDateTitle(
-                                day: currentDaily,
-                                dirty: dirty,
+                                day: currentDaily ?? DateTime.now(),
                               ),
                             ),
                           ),
                         ),
+                      )
+                    : mode == 'library' || mode == 'database'
+                    ? const Text('Library')
+                    : mode == 'graph'
+                    ? const Text('Graph')
+                    : documentModes.contains(mode) && currentDaily != null
+                    // The date alone (no day arrows): it opens the calendar.
+                    ? _swipeDay(
+                        Tooltip(
+                          message: 'Calendar',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(kRadiusSmall),
+                            onTap: () => unawaited(_showCalendarPicker()),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: ValueListenableBuilder<bool>(
+                                  valueListenable: workspace.dirtyNotifier,
+                                  builder: (context, dirty, _) => Padding(
+                                    padding: EdgeInsets.only(
+                                      left: wideNavigation ? 25 : 0,
+                                    ),
+                                    child: CompactDateTitle(
+                                      day: currentDaily,
+                                      dirty: dirty,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : ValueListenableBuilder<bool>(
+                        valueListenable: workspace.dirtyNotifier,
+                        builder: (context, dirty, _) => Text(
+                          dirty ? '$currentTitle •' : currentTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
+                actions: [
+                  ProcessingBadge(
+                    jobs: _processingJobs,
+                    onOpen: () => unawaited(_showProcessing()),
                   ),
-                )
-              : ValueListenableBuilder<bool>(
-                  valueListenable: workspace.dirtyNotifier,
-                  builder: (context, dirty, _) => Text(
-                    dirty ? '$currentTitle •' : currentTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-          actions: [
-            ProcessingBadge(
-              jobs: _processingJobs,
-              onOpen: () => unawaited(_showProcessing()),
-            ),
-            if (mode != 'library')
-              IconButton(
-                tooltip: 'Timestamped capture',
-                icon: const Icon(Icons.more_time),
-                onPressed: () => unawaited(_captureTimestamp()),
-              ),
-            if (mode == 'journal')
-              IconButton(
-                tooltip: 'Choose journal date',
-                onPressed: () => unawaited(_showCalendarPicker()),
-                icon: const Icon(AppIcons.calendarDate),
-              ),
-            if (mode == 'normal' && _usePlainLongEditor && v != null)
-              ListenableBuilder(
-                listenable: _plainHistoryRevision,
-                builder: (context, _) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                  if (mode != 'library')
                     IconButton(
-                      tooltip: 'Undo',
-                      icon: const Icon(Icons.undo),
-                      onPressed: _plainEditorKey.currentState?.canUndo == true
-                          ? () => _plainEditorKey.currentState?.undo()
-                          : null,
+                      tooltip: 'Timestamped capture',
+                      icon: const Icon(Icons.more_time),
+                      onPressed: () => unawaited(_captureTimestamp()),
                     ),
+                  if (mode == 'journal')
                     IconButton(
-                      tooltip: 'Redo',
-                      icon: const Icon(Icons.redo),
-                      onPressed: _plainEditorKey.currentState?.canRedo == true
-                          ? () => _plainEditorKey.currentState?.redo()
-                          : null,
+                      tooltip: 'Choose journal date',
+                      onPressed: () => unawaited(_showCalendarPicker()),
+                      icon: const Icon(AppIcons.calendarDate),
                     ),
-                  ],
-                ),
-              ),
-            if (documentModes.contains(mode))
-              PopupMenuButton<String>(
-                tooltip: 'View mode',
-                icon: Icon(switch (mode) {
-                  'read' => Icons.chrome_reader_mode_outlined,
-                  'preview' => Icons.preview_outlined,
-                  'source' => Icons.code,
-                  'split' => Icons.vertical_split,
-                  _ => AppIcons.edit,
-                }),
-                onSelected: (value) {
-                  if (value == 'split') {
-                    unawaited(_runShellAction(_ShellAction.split, linksPanel));
-                  } else {
-                    _setEditorMode(value);
-                  }
-                },
-                itemBuilder: (_) => [
-                  for (final (value, label, icon) in const [
-                    ('normal', 'Edit', AppIcons.edit),
-                    ('read', 'Read', Icons.chrome_reader_mode_outlined),
-                    ('preview', 'Preview', Icons.preview_outlined),
-                    ('source', 'Source', Icons.code),
-                    ('split', 'Split', Icons.vertical_split),
-                  ])
-                    PopupMenuItem(
-                      value: value,
-                      height: 48,
-                      child: Row(
+                  if (mode == 'normal' && _usePlainLongEditor && v != null)
+                    ListenableBuilder(
+                      listenable: _plainHistoryRevision,
+                      builder: (context, _) => Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon),
-                          const SizedBox(width: kSpace12),
-                          Expanded(child: Text(label)),
-                          if (mode == value) const Icon(Icons.check),
+                          IconButton(
+                            tooltip: 'Undo',
+                            icon: const Icon(Icons.undo),
+                            onPressed:
+                                _plainEditorKey.currentState?.canUndo == true
+                                ? () => _plainEditorKey.currentState?.undo()
+                                : null,
+                          ),
+                          IconButton(
+                            tooltip: 'Redo',
+                            icon: const Icon(Icons.redo),
+                            onPressed:
+                                _plainEditorKey.currentState?.canRedo == true
+                                ? () => _plainEditorKey.currentState?.redo()
+                                : null,
+                          ),
                         ],
                       ),
                     ),
+                  if (documentModes.contains(mode))
+                    PopupMenuButton<String>(
+                      tooltip: 'View mode',
+                      icon: Icon(switch (mode) {
+                        'read' => Icons.chrome_reader_mode_outlined,
+                        'preview' => Icons.preview_outlined,
+                        'source' => Icons.code,
+                        'split' => Icons.vertical_split,
+                        _ => AppIcons.edit,
+                      }),
+                      onSelected: (value) {
+                        if (value == 'split') {
+                          unawaited(
+                            _runShellAction(_ShellAction.split, linksPanel),
+                          );
+                        } else {
+                          _setEditorMode(value);
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        for (final (value, label, icon) in const [
+                          ('normal', 'Edit', AppIcons.edit),
+                          ('read', 'Read', Icons.chrome_reader_mode_outlined),
+                          ('preview', 'Preview', Icons.preview_outlined),
+                          ('source', 'Source', Icons.code),
+                          ('split', 'Split', Icons.vertical_split),
+                        ])
+                          PopupMenuItem(
+                            value: value,
+                            height: 48,
+                            child: Row(
+                              children: [
+                                Icon(icon),
+                                const SizedBox(width: kSpace12),
+                                Expanded(child: Text(label)),
+                                if (mode == value) const Icon(Icons.check),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ListenableBuilder(
+                    listenable: Listenable.merge([
+                      workspace,
+                      workspace.syncProgressTick,
+                    ]),
+                    builder: (context, _) => SyncIconButton(
+                      syncing: syncing,
+                      vaultOpen: v != null,
+                      storageHealthy: storageHealthy ?? true,
+                      configured: cloud?.isReady ?? false,
+                      desktopManaged: desktopManaged,
+                      error: syncError,
+                      conflicts: syncConflicts.length,
+                      result: lastSync,
+                      onPressed: _showSyncDashboard,
+                    ),
+                  ),
                 ],
               ),
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                workspace,
-                workspace.syncProgressTick,
-              ]),
-              builder: (context, _) => SyncIconButton(
-                syncing: syncing,
-                vaultOpen: v != null,
-                storageHealthy: storageHealthy ?? true,
-                configured: cloud?.isReady ?? false,
-                desktopManaged: desktopManaged,
-                error: syncError,
-                conflicts: syncConflicts.length,
-                result: lastSync,
-                onPressed: _showSyncDashboard,
-              ),
-            ),
-          ],
-        ),
         floatingActionButton:
             documentModes.contains(mode) &&
                 (mode == 'source' || mode == 'split')

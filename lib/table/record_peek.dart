@@ -21,11 +21,18 @@ Future<void> showRecordPeek(
       await showAppSheet<String>(
         context,
         isScrollControlled: true,
-        builder: (_) => _Peek(
-          controller: controller,
-          row: isNew ? -1 : row,
-          snackContext: context,
-          onReady: (state) => peek = state,
+        // Lifts the sheet above the keyboard, so the edited field stays in
+        // sight (it was hidden behind it on a phone).
+        builder: (sheet) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheet).bottom,
+          ),
+          child: _Peek(
+            controller: controller,
+            row: isNew ? -1 : row,
+            snackContext: context,
+            onReady: (state) => peek = state,
+          ),
         ),
       ).whenComplete(() async {
         await peek?._commitOnClose();

@@ -9,6 +9,7 @@ import 'package:tylog/database/note_persistence.dart';
 import 'package:tylog/database/tylog_database.dart';
 import 'package:tylog/vault_registry.dart';
 import 'package:tylog/widgets/app_icons.dart';
+import 'package:tylog/widgets/ds/page_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
@@ -253,6 +254,61 @@ void main() {
       expect(home.mode, 'database');
       expect(home.primaryDestination, 2);
       expect(find.textContaining('· 2'), findsWidgets);
+    });
+
+    // W55.T77, T78 (device pass): one header row, and New knows the kind.
+    testWidgets('the database is the only header row and has the back step', (
+      tester,
+    ) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      expect(find.byType(PageHeader), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DatabaseScreen),
+          matching: find.byType(BackButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(home.mode, 'library');
+      expect(find.byType(PageHeader), findsOneWidget);
+    });
+
+    testWidgets('New in a kind database starts with that kind', (tester) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New'));
+      await tester.pumpAndSettle();
+      expect(find.text('New entity'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(TextField, 'person'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    // W55.T75: the keyboard must not cover the peek.
+    testWidgets('the record peek stays above the keyboard', (tester) async {
+      final home = await _mountEntityDatabase(tester);
+      await home.openEntityKindTableForTesting('person');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-card-0')));
+      await tester.pumpAndSettle();
+      final keyboard = tester.view.physicalSize.height * 0.4;
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      final keyboardTop =
+          (tester.view.physicalSize.height - keyboard) /
+          tester.view.devicePixelRatio;
+      expect(
+        tester.getBottomLeft(find.byType(AppSheet)).dy,
+        lessThanOrEqualTo(keyboardTop + 0.5),
+      );
     });
 
     testWidgets('system back returns from the database to the Library', (
