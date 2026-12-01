@@ -52,8 +52,7 @@
     {
      "t": "tile",
      "lead": "lock",
-     "title": "Installed pack: Lab storage",
-     "sub": "Rows are read-only. Uninstall the pack to edit.",
+     "title": "Installed pack: Lab storage. These rows are read-only; the pack updates them.",
      "bg": "surfaceContainerHigh"
     },
     {
@@ -65,19 +64,22 @@
        "label": "Location",
        "kind": "text",
        "v": "Cold room 2",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Type",
        "kind": "select",
        "v": "Fridge",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Setpoint",
        "kind": "text",
        "v": "4 C",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       }
      ]
     },
@@ -90,19 +92,22 @@
        "label": "Location",
        "kind": "text",
        "v": "Cold room 2",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Type",
        "kind": "select",
        "v": "Freezer",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Setpoint",
        "kind": "text",
        "v": "-20 C",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       }
      ]
     },
@@ -115,19 +120,22 @@
        "label": "Location",
        "kind": "text",
        "v": "Prep lab",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Type",
        "kind": "select",
        "v": "Shelf",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       },
       {
        "label": "Setpoint",
        "kind": "text",
        "v": "Ambient",
-       "greyed": true
+       "greyed": true,
+       "lock": false
       }
      ]
     }

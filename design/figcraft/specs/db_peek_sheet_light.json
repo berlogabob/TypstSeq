@@ -233,22 +233,6 @@
     "pad": 0,
     "c": [
      {
-      "t": "row",
-      "pad": [
-       "s8",
-       "s16",
-       "s16",
-       "s16"
-      ],
-      "c": [
-       {
-        "t": "snackbar",
-        "v": "Role changed",
-        "action": "Undo"
-       }
-      ]
-     },
-     {
       "t": "sheet",
       "title": "Mara Voss",
       "trailing": {
@@ -293,6 +277,12 @@
         "v": [
          "Northwind Labs"
         ]
+       },
+       {
+        "t": "field",
+        "label": "Phone",
+        "kind": "text",
+        "v": null
        },
        {
         "t": "field",

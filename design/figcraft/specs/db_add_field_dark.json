@@ -256,7 +256,7 @@
        },
        {
         "t": "text",
-        "v": "Options apply to Select and Multi-select. Types: Text, Number, Date, Checkbox, Select, Multi-select, Link to, URL, Email.",
+        "v": "Options apply to Select and Multi-select.",
         "style": "bodySmall",
         "color": "onSurfaceVariant"
        }

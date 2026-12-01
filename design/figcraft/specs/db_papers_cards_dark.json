@@ -61,15 +61,15 @@
     },
     {
      "t": "chip",
-     "v": "Recent"
+     "v": "To read"
     },
     {
      "t": "chip",
-     "v": "No organization"
+     "v": "Read"
     },
     {
      "t": "chip",
-     "v": "Has email"
+     "v": "2024"
     }
    ]
   }
@@ -94,16 +94,12 @@
       {
        "label": "Year",
        "kind": "number",
-       "v": "2024",
-       "lock": true,
-       "greyed": true
+       "v": "2024"
       },
       {
        "label": "Authors",
        "kind": "text",
-       "v": "Mara Voss, Teo Brandt, Ines Okafor and four more authors",
-       "lock": true,
-       "greyed": true
+       "v": "Mara Voss, Teo Brandt, Ines Okafor and four more authors"
       },
       {
        "label": "DOI",
@@ -134,16 +130,12 @@
       {
        "label": "Year",
        "kind": "number",
-       "v": "2023",
-       "lock": true,
-       "greyed": true
+       "v": "2023"
       },
       {
        "label": "Authors",
        "kind": "text",
-       "v": "Jun Park",
-       "lock": true,
-       "greyed": true
+       "v": "Jun Park"
       },
       {
        "label": "DOI",
@@ -174,16 +166,12 @@
       {
        "label": "Year",
        "kind": "number",
-       "v": "2025",
-       "lock": true,
-       "greyed": true
+       "v": "2025"
       },
       {
        "label": "Authors",
        "kind": "text",
-       "v": "Ines Okafor, Jun Park",
-       "lock": true,
-       "greyed": true
+       "v": "Ines Okafor, Jun Park"
       },
       {
        "label": "DOI",

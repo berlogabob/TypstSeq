@@ -634,11 +634,14 @@ def m_input(e, n, parent, pdir):
     if n.get("label"):
         kids.append(tx(n["label"], "labelMedium", "onSurfaceVariant", name="Label"))
     val = n.get("v")
-    field = {"t": "row", "name": "Field", "border": "outline" if n.get("state") != "error" else "error",
-             "radius": "medium", "minH": "tap", "pad": ["s8", "s16"], "gap": "s8", "cross": "center",
+    focus = n.get("state") == "focus"
+    field = {"t": "row", "name": "Field", "border": "primary" if focus else "outline" if n.get("state") != "error" else "error",
+             "borderW": 2 if focus else 1, "radius": "medium", "minH": "tap", "pad": ["s8", "s16"], "gap": "s8", "cross": "center",
              "c": ([ic(n["icon"], "small", "onSurfaceVariant", layer="Icon")] if n.get("icon") else []) +
                   [tx(val or n.get("hint", ""), "bodyLarge", "onSurface" if val else "onSurfaceVariant",
-                      w="fill", name="Value")] +
+                      w="hug" if n.get("cursor") else "fill", name="Value")] +
+                  ([{"t": "box", "bg": "primary", "w": 2, "h": 24, "name": "Cursor"}, {"t": "spacer"}]
+                   if n.get("cursor") else []) +
                   ([ic(n["trail"], "base", "onSurfaceVariant", layer="Trail")] if n.get("trail") else [])}
     kids.append(field)
     return m_container("v")(e, {"name": n.get("name", "Input"), "gap": "s4", "c": kids,
@@ -740,7 +743,7 @@ def m_appbar(e, n, parent, pdir):
     if n.get("leading"):
         kids.append({"t": "iconbtn", "v": n["leading"], "name": "Leading", "color": n.get("leadingColor", "onSurface")})
     title = {"t": "col", "name": "Heading", "w": "fill", "pad": [0, 0, 0, 0 if kids else "s16"],
-             "c": [tx(n.get("v", ""), "titleLarge", maxLines=1, name="Title")] +
+             "c": [tx(n.get("v", ""), n.get("titleStyle", "titleLarge"), maxLines=1, name="Title")] +
                   ([tx(n["sub"], "bodySmall", "onSurfaceVariant", name="Subtitle")] if n.get("sub") else [])}
     kids.append(title)
     acts = [a if isinstance(a, dict) else {"t": "iconbtn", "v": a} for a in n.get("actions", [])]
@@ -780,8 +783,11 @@ def m_sheet(e, n, parent, pdir):
              "c": [{"t": "box", "bg": "onSurfaceVariant", "w": 32, "h": 4, "radius": "small", "name": "Grabber",
                     "opacity": .4}]},
             {"t": "col", "name": "Header", "gap": "s4", "c": head},
-            {"t": "col", "name": "Content", "gap": n.get("gap", "s8"), "c": n.get("c", [])}]
-    d = {"name": n.get("name", "Sheet"), "bg": "surfaceContainerLow", "radius": ["large", "large", 0, 0],
+            {"t": "col", "name": "Content", "gap": n.get("gap", "s8"), "c": n.get("c", []),
+             **({"h": "fill", "clip": True} if n.get("h") else {})}]
+    if n.get("footer"):  # pinned below the content, 16 above it
+        kids.append({"t": "col", "name": "Footer", "pad": ["s16", 0, 0, 0], "c": n["footer"]})
+    d = {"name": n.get("name", "Sheet"), **({"h": n["h"]} if n.get("h") else {}), "bg": "surfaceContainerLow", "radius": ["large", "large", 0, 0],
          "pad": n.get("pad", ["s12", "s16", "s24", "s16"]), "gap": "s12", "c": kids,
          "w": n.get("w", "fill" if pdir == "v" else "hug")}
     return m_container("v")(e, d, parent, pdir)
@@ -880,6 +886,7 @@ def m_field(e, n, parent, pdir):
     """Record field row: label left; value, pill(s) or "+ add" right; optional lock and greyed state.
     style "notion": grey label with a type icon, 40 px rows, no card."""
     notion = n.get("style") == "notion"
+    compact = n.get("style") == "compact"  # one line "label  value", 32 high
     kind, v = n.get("kind", "text"), n.get("v")
     if v in (None, "", []):
         val = tx("+ add", "bodyMedium", "onSurfaceVariant", name="Add")
@@ -899,17 +906,17 @@ def m_field(e, n, parent, pdir):
     if notion:
         label.insert(0, ic(n.get("icon", FIELD_ICON.get(kind, "short_text")), "inline", "onSurfaceVariant"))
     stack = n.get("stack")  # label above the value, for narrow cards (board columns)
-    kids = [{"t": "row", "name": "Label", "w": "fill" if stack else LABEL_W, "gap": "s8", "cross": "center", "c": label},
+    kids = [{"t": "row", "name": "Label", "w": "fill" if stack else 88 if compact else LABEL_W, "gap": "s8", "cross": "center", "c": label},
             {"t": "col", "name": "Value", "w": "fill", "c": [val]}]
     if stack:
         kids = [{"t": "col", "name": "Stack", "w": "fill", "gap": "s4", "c": kids},
-                *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock") or n.get("greyed") else [])]
+                *([ic("lock", "inline", "onSurfaceVariant", layer="Lock")] if n.get("lock", n.get("greyed")) else [])]
         return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "pad": ["s8", 0], "gap": "s12",
                                     "cross": "center", "c": kids}, parent, pdir)
-    if n.get("lock") or n.get("greyed"):
+    if n.get("lock", n.get("greyed")):
         kids.append(ic("lock", "inline", "onSurfaceVariant", layer="Lock"))
-    return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "minH": 40 if notion else "tap",
-                                "pad": ["s4" if notion else "s8", 0], "gap": "s12", "cross": "center", "c": kids,
+    return m_container("h")(e, {"name": f"Field/{n.get('label', '')}", "minH": 32 if compact else 40 if notion else "tap",
+                                "pad": ["s4" if notion or compact else "s8", 0], "gap": "s8" if compact else "s12", "cross": "center", "c": kids,
                                 "bg": "surfaceContainerLow" if n.get("greyed") else "none"}, parent, pdir)
 
 
