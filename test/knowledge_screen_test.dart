@@ -7,6 +7,7 @@ import 'package:tylog/retrieval/cosine_search.dart';
 import 'package:tylog_core/models.dart';
 import 'package:tylog_core/search_index.dart';
 import 'package:tylog/widgets/date_format.dart';
+import 'package:tylog/widgets/ds/ds.dart';
 import 'package:tylog/widgets/task_row.dart';
 
 PkmsProblem _broken(String subject, String target) => PkmsProblem(
@@ -619,5 +620,107 @@ void main() {
     expect(find.text('Vector note'), findsOneWidget);
     expect(find.text('Note'), findsOneWidget);
     expect(find.text('note'), findsNothing);
+  });
+
+  testWidgets('search uses the shared page header without search actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: KnowledgeScreen(
+          index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+          search: (_, _, _) async => const [],
+          problems: const [],
+          onOpenNote: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PageHeader), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.byKey(const ValueKey('page-header-search')), findsNothing);
+    expect(find.byKey(const ValueKey('page-header-more')), findsNothing);
+  });
+
+  testWidgets('tag suggestions use library filter chips and still select', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: KnowledgeScreen(
+          index: const VaultIndex(
+            notesByPath: {
+              'notes/Alpha.typ': NoteRef(
+                id: 'alpha',
+                path: 'notes/Alpha.typ',
+                title: 'Alpha',
+                tags: ['reading'],
+                outgoingLinks: [],
+              ),
+            },
+            backlinksByTarget: {},
+          ),
+          search: (_, _, _) async => const [],
+          problems: const [],
+          onOpenNote: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '#');
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    final suggestions = find.byType(LibraryFilterChip);
+    expect(suggestions, findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNWidgets(suggestions.evaluate().length));
+    await tester.tap(find.text('#reading').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsOneWidget);
+    expect(find.text('#reading'), findsOneWidget);
+  });
+
+  testWidgets('search results are flat app tiles separated by hairlines', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: KnowledgeScreen(
+          index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+          search: (_, _, _) async => const [
+            PkmsSearchResult(
+              id: 'one',
+              path: 'notes/One.typ',
+              title: 'One',
+              kind: 'note',
+              tags: [],
+              score: 0,
+            ),
+            PkmsSearchResult(
+              id: 'two',
+              path: 'notes/Two.typ',
+              title: 'Two',
+              kind: 'note',
+              tags: [],
+              score: 0,
+            ),
+          ],
+          problems: const [],
+          onOpenNote: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tiles = tester.widgetList<AppTile>(find.byType(AppTile)).toList();
+    expect(tiles.map((tile) => tile.title), ['One', 'Two']);
+    expect(tiles.every((tile) => tile.flat), isTrue);
+    expect(
+      find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Divider),
+      ),
+      findsNWidgets(tiles.length - 1),
+    );
   });
 }

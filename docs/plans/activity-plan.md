@@ -1753,7 +1753,7 @@ Main-page calls by Claude where the frames show what the app lacks (2026-12-01):
 - [x] W55.M6 (terra) implement flat `AppTile`, flat `AppSection`, `AppSectionHeader` (Flat AppTile (count/chevron/meta), flat AppSection, AppSectionHeader built. Test correction: header semantics test expected no tap/focus actions, but the brief's InkWell-inside-Semantics merges them; it now expects isHeader+focusable+tap+label. Gate 337 pass. 13:58)
 - [x] W55.M7t (luna) test first: one chip row (`main_library_sections`, `main_search`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.M7 (terra) implement `FilterChipRow` and `showSearch` (FilterChipRow and LibraryToolbar.showSearch built. Test corrections: tests searched for the scroll view and sort/group buttons as descendants of rowKey, but the brief puts rowKey on the SingleChildScrollView with trailing outside it; they now check the keyed widget itself and find the buttons page-wide. Gate 341 pass. 14:01)
-- [ ] W55.M8t (luna) test first: Search on the shared header, chip and flat rows (frame `main_search`)
+- [x] W55.M8t (luna) test first: Search on the shared header, chip and flat rows (frame `main_search`) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W55.M8 (terra) implement Search on the shared header, chip and flat rows
 - [ ] W55.M9t (luna) test first: Library header with search behind the icon (frame `main_library_sections`)
 - [ ] W55.M9 (terra) implement Library header and search behind the icon
