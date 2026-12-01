@@ -115,4 +115,30 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a narrow column never breaks a short word (T87)', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const longSentence =
+        // The test font is a 14 dp square per letter: keep the words short so
+        // the longest words of all columns fit the note width.
+        'The team read all of the notes from the field and then wrote a long '
+        'plain summary for the rest of the group to see';
+    final controller = _controller(
+      '#table(columns: 3, [*Name*], [*Role*], [*Notes*], [Azevedo], [Ok], '
+      '[$longSentence], [Ok], [Ok], [$longSentence])',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.text('Azevedo', findRichText: true)).height,
+      tester.getSize(find.text('Ok', findRichText: true).first).height,
+    );
+    expect(tester.getSize(find.byType(Table)).width, lessThanOrEqualTo(360));
+  });
 }
