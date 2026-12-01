@@ -22,6 +22,8 @@ import 'date_format.dart';
 import 'property_select_chip.dart';
 import 'task_row.dart';
 import 'task_agenda.dart';
+import 'today_dock.dart';
+import 'today_sheet.dart';
 import 'ds/app_sheet.dart';
 export 'task_agenda.dart' show isTaskInTodayAgenda, isTaskOverdue;
 
@@ -122,168 +124,142 @@ class TodayPage extends StatelessWidget {
     final nextStart = DateTime.tryParse(
       '${next?.date}T${next?.start?.split('T').last}',
     );
-    final hasTopContent =
-        next != null ||
-        todayEvents.isNotEmpty ||
-        agenda.isNotEmpty ||
-        overdue.isNotEmpty ||
-        onAllTasks != null ||
-        indexing ||
-        recent.isNotEmpty;
-    Widget taskRow(TaskRef task) => TaskRow(
-      task: task,
-      onSetStatus: onSetStatus,
-      onSetField: onSetField,
-      onOpenPath: onOpenPath,
-    );
-    final compactHeight = MediaQuery.sizeOf(context).height < 480;
-    final agendaTitle = indexing && tasks.isEmpty
-        ? 'Indexing…'
-        : next == null
-        ? 'Agenda · ${agenda.length + overdue.length + todayEvents.length}'
-        : 'No classes · Next: ${compactHumanDate(nextDay!, now: nextDay)} ${nextStart == null ? '' : '${localTime(nextStart)} '}${next.title}';
+    final agendaCount = agenda.length + overdue.length + todayEvents.length;
+    final agendaNext = nextDay == null
+        ? null
+        : 'Next: ${compactHumanDate(nextDay, now: nextDay).split(' ').first}';
     // Feed times are 'HH:MM' on the event's date or an ISO date-time.
     DateTime? at(String date, String? value) => value == null
         ? null
         : value.contains('T')
         ? DateTime.tryParse(value)?.toLocal()
         : DateTime.tryParse('${date}T$value');
-    final timed = [
-      for (final event in todayEvents)
-        if (at(event.date, event.start) case final start?)
-          AgendaEntry(
-            start: start,
-            end: at(event.date, event.end),
-            title: event.title,
-            detail: event.detail,
-            onTap: () => onOpenPath(event.notePath),
-          ),
-    ];
-    List<Widget> agendaContent() => [
-      for (final event in todayEvents)
-        if (at(event.date, event.start) == null)
-          ListTile(
-            leading: const Icon(AppIcons.calendarEvent),
-            title: Text(event.title),
-            onTap: () => onOpenPath(event.notePath),
-          ),
-      if (timed.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: kSpace8),
-          child: AgendaTimeline(
-            entries: timed,
-            showNow: today == isoDay(DateTime.now()),
-          ),
-        ),
-      for (final task in agenda) taskRow(task),
-      if (overdue.isNotEmpty)
-        ExpansionTile(
-          key: const PageStorageKey('today-overdue'),
-          title: Text('Overdue · ${overdue.length}'),
-          children: [for (final task in overdue) taskRow(task)],
-        ),
-      if (onAllTasks != null)
-        ListTile(title: const Text('All tasks →'), onTap: onAllTasks),
-      if (recent.isNotEmpty)
-        ExpansionTile(
-          key: const PageStorageKey('today-continue-reading'),
-          leading: const Icon(Icons.history),
-          title: const Text('Continue reading'),
-          children: [
-            for (final (note, progress) in recent)
-              Card(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: kSpace12,
-                  vertical: kSpace4,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  leading: const Icon(AppIcons.read),
-                  title: Text(
-                    note.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: LinearProgressIndicator(value: progress),
-                  trailing: Text('${(progress * 100).round()}%'),
-                  onTap: () => (onReadPath ?? onOpenPath)(note.path),
-                ),
-              ),
-          ],
-        ),
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        children: [
-          // Today is capture-first: quick capture is the editor's job, so it
-          // must keep the majority of the viewport even when the agenda and
-          // reading shelf both have content. Agenda + Continue reading share
-          // a bounded, scroll-if-tall region capped at 45% of the page —
-          // that leaves the editor >=55%, and a long recent list still can't
-          // starve it or overflow.
-          if (hasTopContent && !typing) ...[
-            if (compactHeight)
-              ListTile(
-                leading: const Icon(AppIcons.agenda),
-                title: Text(
-                  agendaTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.expand_more),
-                onTap: () => showAppSheet<void>(
-                  context,
-                  isScrollControlled: true,
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-                  ),
-                  builder: (context) => AppSheet.body(
-                    title: agendaTitle,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: agendaContent(),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight * 0.45,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
+
+    return Column(
+      children: [
+        Expanded(key: const ValueKey('today-editor'), child: editor),
+        if (!typing)
+          TodayDock(
+            counts: {
+              TodaySection.agenda: agendaCount,
+              TodaySection.reading: recent.length,
+              TodaySection.incoming: incomingCount,
+              TodaySection.refs: referenceCount,
+            },
+            agendaNext: agendaNext,
+            onOpen: (section) => showTodaySheet(
+              context,
+              initial: section,
+              sections: {
+                if (agendaCount > 0 || next != null)
+                  TodaySection.agenda: (sheetContext) {
+                    void openPath(String path) {
+                      Navigator.of(sheetContext).pop();
+                      onOpenPath(path);
+                    }
+
+                    Widget taskRow(TaskRef task) => TaskRow(
+                      task: task,
+                      onSetStatus: onSetStatus,
+                      onSetField: onSetField,
+                      onOpenPath: openPath,
+                    );
+                    final timed = [
+                      for (final event in todayEvents)
+                        if (at(event.date, event.start) case final start?)
+                          AgendaEntry(
+                            start: start,
+                            end: at(event.date, event.end),
+                            title: event.title,
+                            detail: event.detail,
+                            onTap: () => openPath(event.notePath),
+                          ),
+                    ];
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (agendaCount == 0 && next != null)
+                          ListTile(
+                            title: Text(
+                              'No classes · Next: ${compactHumanDate(nextDay!, now: nextDay)} ${nextStart == null ? '' : '${localTime(nextStart)} '}${next.title}',
+                            ),
+                            onTap: onOpenDay == null
+                                ? null
+                                : () {
+                                    Navigator.of(sheetContext).pop();
+                                    onOpenDay!(nextDay);
+                                  },
+                          ),
+                        for (final event in todayEvents)
+                          if (at(event.date, event.start) == null)
+                            ListTile(
+                              leading: const Icon(AppIcons.calendarEvent),
+                              title: Text(event.title),
+                              onTap: () => openPath(event.notePath),
+                            ),
+                        if (timed.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: kSpace8,
+                            ),
+                            child: AgendaTimeline(
+                              entries: timed,
+                              showNow: today == isoDay(DateTime.now()),
+                            ),
+                          ),
+                        for (final task in agenda) taskRow(task),
+                        if (overdue.isNotEmpty)
+                          ExpansionTile(
+                            key: const PageStorageKey('today-overdue'),
+                            title: Text('Overdue · ${overdue.length}'),
+                            children: [
+                              for (final task in overdue) taskRow(task),
+                            ],
+                          ),
+                        if (onAllTasks != null)
+                          ListTile(
+                            title: const Text('All tasks →'),
+                            onTap: onAllTasks,
+                          ),
+                      ],
+                    );
+                  },
+                if (recent.isNotEmpty)
+                  TodaySection.reading: (sheetContext) => Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (agenda.isNotEmpty ||
-                          next != null ||
-                          overdue.isNotEmpty ||
-                          todayEvents.isNotEmpty ||
-                          onAllTasks != null ||
-                          indexing ||
-                          recent.isNotEmpty)
-                        ExpansionTile(
-                          key: const PageStorageKey('today-agenda'),
-                          leading: const Icon(AppIcons.agenda),
-                          title: InkWell(
-                            onTap: nextDay == null || onOpenDay == null
-                                ? null
-                                : () => onOpenDay!(nextDay),
-                            child: Text(agendaTitle),
+                      for (final (note, progress) in recent)
+                        Card(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: kSpace12,
+                            vertical: kSpace4,
                           ),
-                          children: agendaContent(),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: const Icon(AppIcons.read),
+                            title: Text(
+                              note.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: LinearProgressIndicator(value: progress),
+                            trailing: Text('${(progress * 100).round()}%'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              (onReadPath ?? onOpenPath)(note.path);
+                            },
+                          ),
                         ),
                     ],
                   ),
-                ),
-              ),
-            const Divider(height: 1),
-          ],
-          Expanded(key: const ValueKey('today-editor'), child: editor),
-        ],
-      ),
+                if (incomingCount > 0)
+                  TodaySection.incoming: (_) => incomingView!,
+                if (referenceCount > 0)
+                  TodaySection.refs: (_) => referencesView!,
+              },
+            ),
+          ),
+      ],
     );
   }
 }
