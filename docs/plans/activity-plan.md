@@ -1711,7 +1711,7 @@ Lane A, main tree (app, Flutter gates):
 - [x] W55.12 (luna) `lib/widgets/journal_feed.dart`: a `#table(` tap calls `onOpenPath(day.path)` (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.13 (luna) test first: inline table wraps inside the note width, no horizontal scroll (`test/w53/inline_display_table_test.dart`) (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.14 (terra) `_TypstTableView`: weighted `FlexColumnWidth`, no horizontal scroll (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task.
+- [x] W55.15 (terra) table model additions with their tests in one task (an enum value cannot be added test-first without breaking the build): `ColumnType.entity`, `TableColumn{label, multiple, range}`, `TableData{rowPaths, lockedRows}`; app switches cover the new type (see W55.T16). W55.16 is folded into this task. (gpt-6.1-terra, 1 min, attempt 1)
 
 Lane C, worktree without Flutter (core, `dart test`; wave `55c`):
 - [ ] W55.15c (luna) test first: cell codec (`packages/tylog_core/test/table/cell_codec_test.dart`) (after W55.16 is merged)
