@@ -1,5 +1,6 @@
 import 'widgets/github_project_board.dart';
 import 'widgets/primary_nav.dart';
+import 'widgets/ds/page_header.dart';
 import 'reading_log.dart';
 import 'review_queue.dart';
 import 'namespace_migration.dart';
@@ -3891,9 +3892,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (!didPop) _back();
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: compactHeight ? 48 : 56,
-          automaticallyImplyLeading: false,
+        appBar: PageHeader(
+          compact: compactHeight,
           // The slot is always there, so the title never jumps when the
           // back button appears (e.g. stepping from Today to another day).
           leading:
@@ -3904,8 +3904,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       mode == 'database')
               ? BackButton(onPressed: _back)
               : const SizedBox.shrink(),
-          centerTitle: false,
-          title: mode == 'journal'
+          titleWidget: mode == 'journal'
               ? _swipeDay(
                   ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
