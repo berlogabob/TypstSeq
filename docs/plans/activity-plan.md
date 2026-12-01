@@ -1719,7 +1719,7 @@ Claude's calls: Search stays a pushed route but is built with the shared navigat
 - [ ] W55.M16 Today page built to frame B, dock (`today_b_dock`, `today_b_sheet`): no panel above or below the note, a counter dock above the bottom bar, one sheet with Agenda / Reading / Incoming / Refs (briefs being written)
 - [x] W55.47 (luna) test first: `TodayDock` (Today "B, dock", part 1 of 4) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.48 (terra) implement `TodayDock` (part 1 of 4) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4)
+- [x] W55.49 (luna) test first: `showTodaySheet` (Today "B, dock", part 2 of 4) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W55.50 (terra) implement `showTodaySheet` (part 2 of 4)
 - [ ] W55.51 (luna) test first: TodayPage uses the dock and the sheet (part 3 of 4)
 - [ ] W55.52 (terra) implement TodayPage with the dock (part 3 of 4)
