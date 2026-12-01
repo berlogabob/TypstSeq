@@ -16,6 +16,8 @@ class NoteTableSource implements TableSource {
   String? _loadedSource;
   List<String>? _header;
   List<List<String>> _rows = [];
+  List<bool> _headerBold = [];
+  List<List<bool>> _rowBold = [];
   bool _readOnly = false;
   TableSettings _settings = const TableSettings();
 
@@ -27,6 +29,13 @@ class NoteTableSource implements TableSource {
     _loadedSource = source;
     _readOnly = editableCells == null || tableReadOnlyPath(notePath);
     _header = cells?.first.map((cell) => cell.$1).toList();
+    _headerBold = cells?.first.map((cell) => cell.$2).toList() ?? [];
+    _rowBold =
+        cells
+            ?.skip(1)
+            .map((row) => row.map((cell) => cell.$2).toList())
+            .toList() ??
+        [];
     _rows =
         cells
             ?.skip(1)
@@ -71,11 +80,52 @@ class NoteTableSource implements TableSource {
           ...changes.added,
         ];
     final newHeader = changes.header ?? header;
-    final source = typstTableFromRows(newHeader, rows);
+    final headerBold = List<bool>.of(_headerBold);
+    final rowBold = changes.allRows != null
+        ? [for (final flags in _rowBold) List<bool>.of(flags)]
+        : [
+            for (var i = 0; i < _rowBold.length; i++)
+              if (!changes.deleted.contains(i)) List<bool>.of(_rowBold[i]),
+            for (final _ in changes.added) <bool>[],
+          ];
+    if (changes.allRows != null && newHeader.length == header.length + 1) {
+      headerBold.add(_headerBold.every((bold) => bold));
+      for (final flags in rowBold) {
+        flags.add(false);
+      }
+    } else if (changes.allRows != null &&
+        newHeader.length == header.length - 1) {
+      var removed = 0;
+      while (removed < newHeader.length &&
+          newHeader[removed] == header[removed]) {
+        removed++;
+      }
+      if (removed < headerBold.length) headerBold.removeAt(removed);
+      for (final flags in rowBold) {
+        if (removed < flags.length) flags.removeAt(removed);
+      }
+    }
+    List<bool> fit(List<bool> flags) => [
+      for (var i = 0; i < newHeader.length; i++)
+        i < flags.length ? flags[i] : false,
+    ];
+    final fittedHeaderBold = fit(headerBold);
+    final fittedRowBold = [
+      for (var i = 0; i < rows.length; i++)
+        fit(i < rowBold.length ? rowBold[i] : []),
+    ];
+    final source = typstTableFromRows(
+      newHeader,
+      rows,
+      headerBold: fittedHeaderBold,
+      rowBold: fittedRowBold,
+    );
     controller.replaceProtected(blockId, source);
     _loadedSource = source;
     _header = newHeader;
     _rows = rows;
+    _headerBold = fittedHeaderBold;
+    _rowBold = fittedRowBold;
     return SaveResult.saved;
   }
 

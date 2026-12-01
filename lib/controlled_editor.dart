@@ -958,20 +958,32 @@ List<List<(String, bool)>>? typstTableDisplayCells(String source) {
   return rows;
 }
 
-String typstTableFromRows(List<String> header, List<List<String>> rows) {
-  String row(List<String> values, {bool bold = false}) => [
+String typstTableFromRows(
+  List<String> header,
+  List<List<String>> rows, {
+  List<bool>? headerBold,
+  List<List<bool>>? rowBold,
+}) {
+  String row(
+    List<String> values,
+    List<bool>? flags, {
+    bool defaultBold = false,
+  }) => [
     for (var i = 0; i < header.length; i++)
       switch (i < values.length ? values[i] : '') {
         '' => '[]',
-        final value when bold => '[*${escapeMarkup(value)}*]',
+        final value
+            when flags == null ? defaultBold : i < flags.length && flags[i] =>
+          '[*${escapeMarkup(value)}*]',
         final value => '[${escapeMarkup(value)}]',
       },
   ].join(', ');
   return [
     '#table(',
     '  columns: ${header.length},',
-    '  ${row(header, bold: true)},',
-    for (final values in rows) '  ${row(values)},',
+    '  ${row(header, headerBold, defaultBold: true)},',
+    for (var i = 0; i < rows.length; i++)
+      '  ${row(rows[i], rowBold != null && i < rowBold.length ? rowBold[i] : null)},',
     ')',
   ].join('\n');
 }
