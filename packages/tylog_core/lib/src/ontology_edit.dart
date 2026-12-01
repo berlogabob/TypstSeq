@@ -76,8 +76,12 @@ Future<AddFieldStatus> addOntologyField(
     } else if (label != null || options.isNotEmpty || !globalApplies) {
       slots['$kind.$key'] = {
         // A slot that does not apply to this kind lends it nothing: its type,
-        // options or `managed` mark belong to the other kinds.
-        if (globalApplies) ...?global,
+        // options or `managed` mark belong to the other kinds. An override
+        // already written is the base: the call changes only what it passes.
+        if (slots['$kind.$key'] case final Map override)
+          ...override
+        else if (globalApplies)
+          ...?global,
         if (type != 'string') 'type': type,
         'label': ?label,
         if (options.isNotEmpty) 'options': options,

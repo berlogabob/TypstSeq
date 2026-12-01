@@ -248,6 +248,53 @@ void main() {
     },
   );
 
+  test('T69 adding a field again keeps the entries of its kind override', () async {
+    await storage.writeText(
+      '$ontologyDir/pack.json',
+      jsonEncode({
+        'schema': 1,
+        'id': 'pack',
+        'slots': {
+          'status': {
+            'options': ['a', 'b'],
+            'max': 1,
+          },
+        },
+      }),
+    );
+    await storage.writeText(
+      userPath,
+      jsonEncode({
+        'schema': 1,
+        'id': 'user',
+        'slots': {
+          'person.status': {
+            'label': 'Mood',
+            'options': ['x', 'y', 'z'],
+            'max': 2,
+            'hint': 'kept',
+          },
+        },
+      }),
+    );
+    expect(
+      await addOntologyField(
+        storage,
+        kind: 'person',
+        key: 'status',
+        label: 'Feeling',
+      ),
+      AddFieldStatus.added,
+    );
+    final user = await readUser();
+    expect(user['slots']['person.status'], {
+      'label': 'Feeling',
+      'options': ['x', 'y', 'z'],
+      'max': 2,
+      'hint': 'kept',
+    });
+  });
+
   test(
     'leaves unscoped pack slots global unless adding a kind label override',
     () async {
