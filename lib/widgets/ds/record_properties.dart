@@ -13,6 +13,8 @@ class RecordProperties extends StatelessWidget {
     this.lockedReason,
     this.readOnly = false,
     this.onOpenUrl,
+    this.includeFirst = false,
+    this.columnValues,
   });
 
   final List<TableColumn> columns;
@@ -21,6 +23,8 @@ class RecordProperties extends StatelessWidget {
   final String? lockedReason;
   final bool readOnly;
   final void Function(String url)? onOpenUrl;
+  final bool includeFirst;
+  final Iterable<String> Function(int column)? columnValues;
 
   @override
   Widget build(BuildContext context) => Column(

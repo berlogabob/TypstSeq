@@ -1860,7 +1860,7 @@ Lane A again, after lane C is merged (app):
 - [x] W55.68 (terra) implement: a note table keeps its bold cells when it is saved (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W55.69 (luna) test first: the database controller adds and deletes rows, changes columns, keeps a refused save for "Save as copy" (gpt-6-luna, 1 min, attempt 2)
 - [x] W55.70 (terra) implement: rows, columns, types and the kept refused save in the database controller; version 1 sidecar view (Cheap worker's controller and sidecar code kept as left in the tree (blocked on one test); test correction: round-trip case expects the default view id All/name All because a v1 sidecar holds no view identity (brief case 13 contradicts case 11); gate 302 pass 14:51)
-- [ ] W55.71 (luna) test first: the database screen can do for a file table what the old table screen did
+- [x] W55.71 (luna) test first: the database screen can do for a file table what the old table screen did (gpt-6-luna, 2 min, attempt 1)
 - [ ] W55.72 (sonnet) implement: file-table capabilities on the database screen (first column, new row, delete row, columns, conflict dialog, checkbox spelling, copy)
 - [ ] W55.65 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (was numbered W55.47; see W55.T50)
 - [ ] W55.66 (sonnet) switch `table_entry.dart`; delete the old row list and Edit switch (was numbered W55.48; see W55.T50)
