@@ -11,6 +11,7 @@ import '../widgets/ds/record_card.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/snack.dart';
 import '../widgets/loading.dart';
+import 'add_field_dialog.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
 import 'display_sheet.dart';
@@ -45,7 +46,8 @@ class DatabaseScreen extends StatefulWidget {
     List<String> options,
     bool multiple,
     String? range,
-  })? onAddField;
+  })?
+  onAddField;
 
   @override
   State<DatabaseScreen> createState() => _DatabaseScreenState();
@@ -107,6 +109,31 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         setState(() => _layout = l == ViewLayout.table ? _table : _cards),
     onSaveAsView: widget.store == null ? null : _saveAsView,
     viewCount: widget.store?.views.views.length ?? 1,
+  );
+
+  void _addField() => showAddFieldDialog(
+    context,
+    kind: widget.kind,
+    onAdd:
+        ({
+          required key,
+          required type,
+          label,
+          options = const [],
+          multiple = false,
+          range,
+        }) async {
+          final status = await widget.onAddField!(
+            key: key,
+            type: type,
+            label: label,
+            options: options,
+            multiple: multiple,
+            range: range,
+          );
+          if (status == AddFieldStatus.added) _c.reload();
+          return status;
+        },
   );
 
   /// Writes [next] through the store and reports the outcome; true when saved.
@@ -237,13 +264,18 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           icon: const Icon(AppIcons.overflow),
           onSelected: (v) => switch (v) {
             'display' => _display(),
+            'add-field' => _addField(),
             'refresh' => _c.reload(),
             _ => null,
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'display', child: Text('Display…')),
-            PopupMenuItem(value: 'add-field', child: Text('Add field…')),
-            PopupMenuItem(value: 'refresh', child: Text('Refresh')),
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 'display', child: Text('Display…')),
+            if (widget.onAddField != null)
+              const PopupMenuItem(
+                value: 'add-field',
+                child: Text('Add field…'),
+              ),
+            const PopupMenuItem(value: 'refresh', child: Text('Refresh')),
           ],
         ),
       ],

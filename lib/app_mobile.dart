@@ -28,7 +28,9 @@ import 'package:tylog_core/tylog_core.dart'
     show
         Decision,
         NoteOrigin,
+        AddFieldStatus,
         Ontology,
+        addOntologyField,
         loadOntology,
         acceptLoan,
         equipmentUsage,
@@ -2199,19 +2201,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _openEntityKindTable(String kind, {String? partOfId}) async {
-    final v = vault;
-    if (v == null) return;
-    final packs = await installedPackPaths(v.storage);
-    if (!mounted) return;
-    _closeDatabase();
-    final controller = DatabaseController(
+  DatabaseController _databaseSource(
+    String kind,
+    String? partOfId,
+    Set<String> packs,
+    Ontology ontology,
+  ) {
+    return DatabaseController(
       EntityTableSource(
         kind: kind,
         partOfId: partOfId,
         notes: () => index?.notes ?? const [],
         registry: kindRegistry.value,
-        ontology: kindOntology,
+        ontology: ontology,
         packPaths: packs,
         mutateNote: workspace.mutateNote,
         createEntity: (name, fields) async {
@@ -2231,6 +2233,56 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         },
       ),
     );
+  }
+
+  Future<AddFieldStatus> _addDatabaseField({
+    required String key,
+    required String type,
+    String? label,
+    List<String> options = const [],
+    bool multiple = false,
+    String? range,
+  }) async {
+    final v = vault;
+    final target = _databaseTarget;
+    if (v == null || target == null) return AddFieldStatus.failed;
+    final status = await addOntologyField(
+      v.storage,
+      kind: target.kind,
+      key: key,
+      type: type,
+      label: label,
+      options: options,
+      multiple: multiple,
+      range: range,
+    );
+    if (status != AddFieldStatus.added) return status;
+    final ontology = (await loadOntology(v.storage)).ontology;
+    final packs = await installedPackPaths(v.storage);
+    // Same kind still open: swap in a source built on the new ontology.
+    if (!mounted || _databaseTarget != target) return status;
+    final old = _databaseController;
+    final controller = _databaseSource(
+      target.kind,
+      target.partOfId,
+      packs,
+      ontology,
+    );
+    unawaited(controller.load());
+    setState(() => _databaseController = controller);
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    return status;
+  }
+
+  Future<void> _openEntityKindTable(String kind, {String? partOfId}) async {
+    final v = vault;
+    if (v == null) return;
+    final packs = await installedPackPaths(v.storage);
+    if (!mounted) return;
+    _closeDatabase();
+    final controller = _databaseSource(kind, partOfId, packs, kindOntology);
     unawaited(controller.load());
     final views = DatabaseViewStore(v.storage, kind);
     unawaited(views.load());
@@ -2814,8 +2866,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: labelForKind(_databaseTarget!.kind) == 'Entity'
             ? _databaseTarget!.kind
             : labelForKind(_databaseTarget!.kind),
+        kind: _databaseTarget!.kind,
         icon: iconForKind(_databaseTarget!.kind),
         store: _databaseViews,
+        onAddField: _addDatabaseField,
         onOpenPath: _openPath,
         onNew: () => unawaited(
           _createEntity().then((_) => _databaseController?.reload()),

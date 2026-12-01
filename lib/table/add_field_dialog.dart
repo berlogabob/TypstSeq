@@ -1,5 +1,24 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tylog_core/tylog_core.dart';
+import 'package:tylog_core/table.dart' show ColumnType;
+import 'package:tylog_core/tylog_core.dart' show AddFieldStatus;
+
+import '../widgets/constants.dart';
+import '../widgets/ds/field_type_icons.dart';
+import '../widgets/snack.dart';
+
+typedef _Type = ({String label, String slot, ColumnType column});
+
+const _types = <_Type>[
+  (label: 'Text', slot: 'string', column: ColumnType.text),
+  (label: 'Number', slot: 'number', column: ColumnType.number),
+  (label: 'Date', slot: 'date', column: ColumnType.date),
+  (label: 'Checkbox', slot: 'boolean', column: ColumnType.checkbox),
+  (label: 'Select', slot: 'string', column: ColumnType.select),
+  (label: 'Multi-select', slot: 'string', column: ColumnType.multiSelect),
+  (label: 'Link to', slot: 'entity', column: ColumnType.entity),
+  (label: 'URL', slot: 'url', column: ColumnType.url),
+  (label: 'Email', slot: 'email', column: ColumnType.email),
+];
 
 /// Opens the dialog used to add a field to a database kind.
 Future<void> showAddFieldDialog(
@@ -12,7 +31,192 @@ Future<void> showAddFieldDialog(
     List<String> options,
     bool multiple,
     String? range,
-  }) onAdd,
-}) async {
-  throw UnimplementedError();
+  })
+  onAdd,
+}) => showDialog<void>(
+  context: context,
+  builder: (_) => _AddFieldDialog(host: context, onAdd: onAdd),
+);
+
+class _AddFieldDialog extends StatefulWidget {
+  const _AddFieldDialog({required this.host, required this.onAdd});
+
+  final BuildContext host;
+  final Future<AddFieldStatus> Function({
+    required String key,
+    required String type,
+    String? label,
+    List<String> options,
+    bool multiple,
+    String? range,
+  })
+  onAdd;
+
+  @override
+  State<_AddFieldDialog> createState() => _AddFieldDialogState();
+}
+
+class _AddFieldDialogState extends State<_AddFieldDialog> {
+  final _name = TextEditingController();
+  final _options = TextEditingController();
+  final _range = TextEditingController();
+  _Type _type = _types.first;
+  bool _several = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _options.dispose();
+    _range.dispose();
+    super.dispose();
+  }
+
+  bool get _isSelect =>
+      _type.column == ColumnType.select ||
+      _type.column == ColumnType.multiSelect;
+  bool get _isLink => _type.column == ColumnType.entity;
+
+  List<String> get _optionList => [
+    for (final o in _options.text.split(','))
+      if (o.trim().isNotEmpty) o.trim(),
+  ];
+
+  bool get _valid =>
+      _name.text.trim().isNotEmpty && (!_isSelect || _optionList.isNotEmpty);
+
+  String get _key =>
+      _name.text.trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_');
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final label = _name.text.trim();
+    final range = _range.text.trim();
+    final status = await widget.onAdd(
+      key: _key,
+      type: _type.slot,
+      label: label,
+      options: _isSelect ? _optionList : const [],
+      multiple: _type.column == ColumnType.multiSelect || (_isLink && _several),
+      range: _isLink && range.isNotEmpty ? range : null,
+    );
+    if (!mounted) return;
+    final error = switch (status) {
+      AddFieldStatus.exists => 'This field already exists',
+      AddFieldStatus.conflict => 'A field named $_key exists with another type',
+      AddFieldStatus.invalidKey =>
+        'Use letters, digits and underscores, starting with a letter',
+      _ => null,
+    };
+    if (error != null) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+    if (widget.host.mounted) {
+      ScaffoldMessenger.of(widget.host).clearSnackBars();
+      showSnack(
+        widget.host,
+        status == AddFieldStatus.added
+            ? 'Added field $label'
+            : 'Could not save the field.',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('Add field'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _name,
+              autofocus: true,
+              onChanged: (_) => setState(() => _error = null),
+              decoration: InputDecoration(
+                labelText: 'Name',
+                border: kFieldBorder,
+                errorText: _error,
+                errorMaxLines: 3,
+              ),
+            ),
+            const SizedBox(height: kSpace8),
+            for (final t in _types)
+              Material(
+                color: t == _type
+                    ? scheme.secondaryContainer
+                    : Colors.transparent,
+                borderRadius: kRadiusListTile,
+                child: InkWell(
+                  borderRadius: kRadiusListTile,
+                  onTap: () => setState(() => _type = t),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: kMinTapTarget),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                      child: Row(
+                        children: [
+                          Icon(fieldTypeIcon(t.column)),
+                          const SizedBox(width: kSpace12),
+                          Text(t.label),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (_isSelect) ...[
+              const SizedBox(height: kSpace8),
+              TextField(
+                controller: _options,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'Options (comma separated)',
+                  border: kFieldBorder,
+                ),
+              ),
+            ],
+            if (_isLink) ...[
+              const SizedBox(height: kSpace8),
+              TextField(
+                controller: _range,
+                decoration: const InputDecoration(
+                  labelText: 'Kind of note',
+                  border: kFieldBorder,
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Several'),
+                value: _several,
+                onChanged: (v) => setState(() => _several = v),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _valid && !_busy ? _submit : null,
+          child: const Text('Add'),
+        ),
+      ],
+    );
+  }
 }

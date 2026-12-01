@@ -84,3 +84,5 @@ W55.M14t	luna	lib/widgets/entity_header.dart,test/entity_page_test.dart	docs/pla
 W55.M14	terra	lib/widgets/entity_header.dart,lib/app_mobile.dart	docs/plans/w55/briefs/W55.M14.md	bash tool/w55_gate.sh app test/entity_page_test.dart test/whiteboard_test.dart test/design_tokens_test.dart	pass
 W55.M15t	luna	test/mobile_navigation_creation_test.dart	docs/plans/w55/briefs/W55.M15t.md	bash tool/w55_gate.sh tf test/mobile_navigation_creation_test.dart	pass
 W55.M15	terra	lib/app_mobile.dart,lib/widgets/work_surface.dart	docs/plans/w55/briefs/W55.M15.md	bash tool/w55_gate.sh app test/mobile_navigation_creation_test.dart test/widget_test.dart test/unified_notes_test.dart test/task_agenda_test.dart	pass
+W55.63	luna	test/ds_components_test.dart,test/database_screen_test.dart	docs/plans/w55/briefs/W55.63.md	bash tool/w55_gate.sh tf test/ds_components_test.dart test/database_screen_test.dart	pass
+W55.64	terra	lib/widgets/ds/property_field.dart,docs/design-system.md	docs/plans/w55/briefs/W55.64.md	bash tool/w55_gate.sh app test/ds_components_test.dart test/database_screen_test.dart test/design_tokens_test.dart	pass

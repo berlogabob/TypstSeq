@@ -1710,6 +1710,7 @@ Rules for this wave:
 - [ ] W55.T45 (12:56) grid: a theme change does not invalidate the cached column widths (same text metrics in both themes, so low risk); the pre-built area around the visible cells was cut from 560 px to 96 px to keep the 5,000-row build small: check scrolling smoothness on the P30 at the phase end
 - [x] W55.T46 (13:12) the gate for W55.41b hung for 11 minutes: one new test in `test/database_views_test.dart` never finishes and the gate had no time limit. Stopped by PID. `tool/w55_gate.sh` now cuts every test run after `GATE_TIMEOUT` (600 s); the hanging test goes to the Sonnet implementer together with W55.42b (cause found 13:21: real file I/O in a widget test; fixed with W55.41b)
 - [ ] W55.T47 (13:21) Display sheet, left open by the briefs and chosen by the implementer: the filter "is any of" takes one option per tap (several options at once is marked `shortcut:` in the code); a new view is named "View N" by default; the sheet closes before saving so an error message is not hidden behind it; renaming the active view keeps unsaved changes of the working view. Check these against the frame at the phase review
+- [ ] W55.T48 (13:36) add-field dialog: nine type rows of 48 dp need more than 600 px; check on a 360x800 phone with the keyboard up that the dialog scrolls and the buttons stay reachable (the test only passes on an enlarged surface)
 - [x] W55.T16 (found 10:30) `ColumnType` is switched on exhaustively in the app (`lib/table/table_screen.dart:252`, `lib/table/row_page.dart:136,256`): adding `ColumnType.entity` in core breaks the app build, so it must be one main-tree task with the app cases -> W55.15/16 (done in W55.15, 188bfc35: `entity` added with the app cases in one task)
 
 ### Main pages on one design (user 2026-12-01 10:57)
@@ -1840,7 +1841,9 @@ Lane A again, after lane C is merged (app):
 - [x] W55.45 (luna) test first: add a field to a class, written to the vault's own ontology document (core; after W55.20b) (gpt-6-luna, 2 min, attempt 1)
 - [x] W55.46 (terra) implement: `addOntologyField` (gpt-6.1-terra, 4 attempts in two runs: the brief contradicted the tests in two places (an existing slot of the same type; `is_a` on a class without a parent); Claude corrected the brief, then added one rule terra missed (`part_of` always counts as existing). 11:26: core gate 97 pass)
 - [x] W55.45b (luna) test first: add-field dialog on the database screen (after W55.46, W55.42b; frame `db_add_field_light.json`) (gpt-6-luna, 1 min, attempt 2)
-- [ ] W55.46b (terra) implement: add-field dialog and wiring
+- [x] W55.46b (terra) implement: add-field dialog and wiring (Sonnet implementer, 4 min, attempt 1: `lib/table/add_field_dialog.dart`; "Add field…" in the database's More menu; after `added` the ontology is reloaded and the database rebuilt with the new column; a message for each of the five outcomes. Test corrections: a taller test surface (nine 48 dp type rows do not fit in 600 px) and pumps after taps and text entry. 13:36: gate 366 pass)
+- [ ] W55.63 (luna) test first: no lock on a relation field that is merely not editable yet (issue W55.T42)
+- [ ] W55.64 (sonnet) implement: no lock on a relation field that is merely not editable yet
 - [x] W55.47 (luna) test first: CSV and note tables on the new screen (edits to `test/w49/*`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W55.48 (terra) switch `table_entry.dart`; delete the old row list and Edit switch (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W55.R1 (sonnet) phase 1 review; (claude) gates: analyze, `flutter test -j 4` (baseline 2571), core (838), AUDIT_VAULT identity 0 / edit-safety 111, vault-copy diff of typed edits, P30 `.profiletest` trace of the Articles database
