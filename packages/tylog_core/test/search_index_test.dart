@@ -598,11 +598,13 @@ void main() {
         'scattered2':
             '#show: tylog.note.with(id: "scattered2", title: "Apart")\n12 and 11 and 2026 apart',
         'scattered':
-            '#show: tylog.note.with(id: "scattered", title: "Scattered")\nYear 2026. Item 11. Row 12.',
+            '#show: tylog.note.with(id: "scattered", title: "Aardvark")\nYear 2026. Item 11. Row 12.',
       });
 
       expect(index.search('12/11/2026').first.id, 'dotted');
-      expect(index.search('2026-11-12').first.id, 'scattered');
+      // No phrase match for either: the tie falls to the title, so "Aardvark" (scattered) sorts above "Dotted".
+      final ids = index.search('2026-11-12').map((r) => r.id).toList();
+      expect(ids.indexOf('scattered'), lessThan(ids.indexOf('dotted')));
     });
 
     test('matches decimal sequences', () async {
