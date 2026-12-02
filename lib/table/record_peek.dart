@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
+import 'package:tylog_core/tylog_core.dart' show NoteRef;
 
 import '../widgets/app_icons.dart';
 import '../widgets/constants.dart';
@@ -13,6 +14,15 @@ import '../widgets/ds/record_properties.dart';
 import '../widgets/snack.dart';
 import 'database_controller.dart';
 
+/// Asks the user for one note to link in [column]; [cell] is the cell's current text.
+typedef PickRelation =
+    Future<NoteRef?> Function(
+      BuildContext context,
+      TableColumn column,
+      String cell, {
+      Rect? anchor,
+    });
+
 Future<void> showRecordPeek(
   BuildContext context, {
   required DatabaseController controller,
@@ -20,6 +30,7 @@ Future<void> showRecordPeek(
   bool isNew = false,
   void Function(String path)? onOpenPath,
   void Function(String url)? onOpenUrl,
+  PickRelation? pickRelation,
 }) async {
   _PeekState? peek;
   final path =
@@ -432,6 +443,7 @@ class RecordSidePanel extends StatefulWidget {
     required this.snackContext,
     required this.onClose,
     this.onOpenUrl,
+    this.pickRelation,
   });
 
   final DatabaseController controller;
@@ -439,6 +451,7 @@ class RecordSidePanel extends StatefulWidget {
   final BuildContext snackContext;
   final void Function(String? path) onClose;
   final void Function(String url)? onOpenUrl;
+  final PickRelation? pickRelation;
 
   @override
   State<RecordSidePanel> createState() => RecordSidePanelState();

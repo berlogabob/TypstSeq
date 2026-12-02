@@ -16,6 +16,8 @@ class RecordProperties extends StatelessWidget {
     this.includeFirst = false,
     this.columnValues,
     this.onCopy,
+    this.onPickLink,
+    this.fixedLinks,
   });
 
   final List<TableColumn> columns;
@@ -29,6 +31,9 @@ class RecordProperties extends StatelessWidget {
 
   /// Tapping a read-only value calls this with it (the peek of a file table).
   final void Function(String value)? onCopy;
+
+  final Future<({String id, String title})?> Function(int column)? onPickLink;
+  final Set<String> Function(int column)? fixedLinks;
 
   @override
   Widget build(BuildContext context) => Column(

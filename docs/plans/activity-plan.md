@@ -2022,7 +2022,7 @@ Release 2a, group 6: picker (after W56.20)
 Release 2a, group 7: fields and grid (after W56.23b)
 - [x] W56.24 (luna) test first: link pills in a field have a remove control and "+ add"; read-only and locked fields have neither (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.24b (Sonnet) interactive link pills in `PropertyField` (after W56.24) (link pills with remove and + add; lockedReason disables link edit; gate green 18:15)
-- [ ] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo
+- [x] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo (gpt-6-luna, 1 min, attempt 2)
 - [ ] W56.25b (Sonnet) picker in sheet and panel (after W56.25)
 - [ ] W56.37 (luna) test first: the database screen asks the app for a relation picker and applies its answer (one replaces, several add)
 - [ ] W56.37b (Sonnet) app wiring: candidates by the field's range, create writes a note of the range kind, an existing same-title note is used instead (after W56.37, W56.23b, W56.25b)
