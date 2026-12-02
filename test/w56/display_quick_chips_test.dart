@@ -171,6 +171,7 @@ void main() {
       },
     );
 
+    await tester.ensureVisible(_switch('Email'));
     await tester.tap(_switch('Email'));
     await tester.pumpAndSettle();
     expect(calls, [
@@ -178,6 +179,7 @@ void main() {
     ]);
     expect(tester.widget<SwitchListTile>(_switch('Email')).value, isFalse);
 
+    await tester.ensureVisible(_switch('Email'));
     await tester.tap(_switch('Email'));
     await tester.pumpAndSettle();
     expect(calls, [
@@ -193,6 +195,7 @@ void main() {
     addTearDown(controller.dispose);
     await _openSheet(tester, controller, onQuickFilters: (_) async => false);
 
+    await tester.ensureVisible(_switch('Email'));
     await tester.tap(_switch('Email'));
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(_switch('Email')).value, isTrue);
