@@ -2221,7 +2221,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   ({String kind, String? partOfId})? _databaseTarget;
-  ({String field, String id})? _databaseLinksTo;
+  ({String field, String id, String? title})? _databaseLinksTo;
   DatabaseController? _databaseController;
   DatabaseViewStore? _databaseViews;
 
@@ -2315,7 +2315,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _openEntityKindTable(
     String kind, {
     String? partOfId,
-    ({String field, String id})? linksTo,
+    ({String field, String id, String? title})? linksTo,
   }) async {
     final v = vault;
     if (v == null) return;
@@ -2324,7 +2324,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _closeDatabase();
     final controller = _databaseSource(kind, partOfId, packs, kindOntology);
     unawaited(controller.load());
-    if (linksTo != null) controller.showLinksTo(linksTo.field, linksTo.id);
+    if (linksTo != null) {
+      controller.showLinksTo(linksTo.field, linksTo.id, title: linksTo.title);
+    }
     final views = DatabaseViewStore(v.storage, kind);
     unawaited(views.load());
     _databaseTarget = (kind: kind, partOfId: partOfId);
@@ -3453,7 +3455,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 onOpenRelationTable: (kind, field) => unawaited(
                   _openEntityKindTable(
                     kind,
-                    linksTo: (field: field, id: currentNote.id),
+                    linksTo: (
+                      field: field,
+                      id: currentNote.id,
+                      title: currentNote.title,
+                    ),
                   ),
                 ),
               ),

@@ -110,6 +110,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       // The replacement shows what the user had chosen.
       widget.controller.setView(old.controller.view);
       widget.controller.setSearch(old.controller.search);
+      final preset = old.controller.linksToPreset;
+      if (preset != null) {
+        widget.controller.showLinksTo(
+          preset.field,
+          preset.id,
+          title: preset.title,
+        );
+      }
     }
   }
 
@@ -488,7 +496,24 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
 
   /// "All" alone is not worth a row; chips appear with the first saved view.
   bool get _hasSavedViews =>
+      _c.linksToPreset != null ||
       (widget.store?.views.views ?? [_c.view]).any((v) => v.id != 'all');
+
+  /// The links-to filter of a note's incoming-link sheet, removable here.
+  Widget _linksToChip(({String field, String id, String? title}) preset) {
+    final columns = _c.data?.columns ?? const <TableColumn>[];
+    final column = columns.where((c) => c.name == preset.field);
+    final name = column.isEmpty ? preset.field : column.first.title;
+    return Padding(
+      padding: const EdgeInsets.only(right: kSpace8),
+      child: InputChip(
+        key: const Key('links-to-chip'),
+        label: Text('$name: ${preset.title ?? preset.id}'),
+        deleteButtonTooltipMessage: 'Remove filter',
+        onDeleted: _c.clearLinksTo,
+      ),
+    );
+  }
 
   Widget _chips() {
     final views = widget.store?.views.views ?? [_c.view];
@@ -496,12 +521,15 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     final allView = all.isEmpty
         ? const DatabaseView(id: 'all', name: 'All')
         : all.first;
+    final preset = _c.linksToPreset;
     return SizedBox(
+      key: const Key('database-view-chips'),
       height: kMinTapTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: kSpace16),
         children: [
+          if (preset != null) _linksToChip(preset),
           for (final v in [allView, ...views.where((v) => v.id != 'all')])
             Padding(
               padding: const EdgeInsets.only(right: kSpace8),

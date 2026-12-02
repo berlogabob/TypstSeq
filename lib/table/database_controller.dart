@@ -65,18 +65,52 @@ class DatabaseController extends ChangeNotifier {
   Future<void> reload() => load();
   DatabaseView get view => _view;
 
-  /// Shows rows linked to the note. [title] is the linked note's title, for
-  /// the chip that shows the filter.
-  void showLinksTo(String field, String id, {String? title}) =>
-      throw UnimplementedError();
+  ({String field, String id, String? title})? _linksTo;
+
+  /// Shows only the rows whose [field] links to the note with [id], until the
+  /// user changes the view. Not saved with any view. [title] is the linked
+  /// note's title, for the chip that shows the filter.
+  void showLinksTo(String field, String id, {String? title}) {
+    _linksTo = (field: field, id: id, title: title);
+    _setFilter(FilterCondition(field, FilterOp.linksTo, id));
+  }
 
   /// The links-to filter set by [showLinksTo], while it is still part of the
   /// working view.
-  ({String field, String id, String? title})? get linksToPreset =>
-      throw UnimplementedError();
+  ({String field, String id, String? title})? get linksToPreset {
+    final f = _view.filter;
+    final p = _linksTo;
+    return p != null &&
+            f is FilterCondition &&
+            f.op == FilterOp.linksTo &&
+            f.field == p.field &&
+            f.value == p.id
+        ? p
+        : null;
+  }
 
   /// Removes the links-to filter and keeps the rest of the view.
-  void clearLinksTo() => throw UnimplementedError();
+  void clearLinksTo() {
+    if (linksToPreset == null) return;
+    _linksTo = null;
+    _setFilter(null);
+  }
+
+  void _setFilter(RowFilter? filter) {
+    final v = _view;
+    _view = DatabaseView(
+      id: v.id,
+      name: v.name,
+      layout: v.layout,
+      filter: filter,
+      sort: v.sort,
+      group: v.group,
+      fields: v.fields,
+      widths: v.widths,
+      extra: v.extra,
+    );
+    notifyListeners();
+  }
 
   void setView(DatabaseView view) {
     if (jsonEncode(_view.toJson()) == jsonEncode(view.toJson())) return;
