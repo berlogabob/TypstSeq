@@ -29,11 +29,21 @@ List<EntityLink> entityLinks(String text) {
 }
 
 /// The link text for note [id], labelled with [title] cleaned for a header string.
-String entityLinkText(String id, String title) => throw UnimplementedError();
+String entityLinkText(String id, String title) {
+  final label = title
+      .replaceAll('[', '(')
+      .replaceAll(']', ')')
+      .replaceAll('`', "'")
+      .replaceAll(RegExp(r'/+'), '/')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return label.isEmpty ? '[[$id]]' : '[[$id|$label]]';
+}
 
 /// What an entity cell shows: each link's label (its target when there is no
 /// label), joined with ", ".
-String entityDisplay(String text) => throw UnimplementedError();
+String entityDisplay(String text) =>
+    entityLinks(text).map((link) => link.label ?? link.target).join(', ');
 
 final class RemoveProperty {
   const RemoveProperty();

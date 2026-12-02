@@ -1962,7 +1962,7 @@ Release 2a, group 1: core link form
 - [x] W56.1 (luna) test first: `entityLinks` reads every form of a link cell (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.1b (terra) `entityLinks` (after W56.1) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W56.2 (luna) test first: `entityLinkText` label cleaning and `entityDisplay` (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.2b (terra) `entityLinkText`, `entityDisplay` (after W56.2)
+- [x] W56.2b (terra) `entityLinkText`, `entityDisplay` (after W56.2) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W56.3 (luna) test first: `cellText` keeps links when given a resolver; `storedValue` writes them
 - [ ] W56.3b (terra) resolver path of `cellText`, link path of `storedValue` (after W56.3)
 - [ ] W56.4 (luna) check: a written link compiles, scans to its id, survives the page formatter (after W56.2b, W56.3b)
