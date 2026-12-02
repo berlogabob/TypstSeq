@@ -1975,7 +1975,7 @@ Release 2a, group 1: core link form
 - [x] W56.7b (terra) "links to" matching (after W56.7) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W56.G1 (Claude) checkpoint group 1: diffs read, core `dart test` and `flutter analyze` clean, branch pushed, CI green
 Release 2a, group 2: source and Part of
-- [ ] W56.35 (luna) test first: fields, cards and the grid show a link cell as pills with titles (display only)
+- [x] W56.35 (luna) test first: fields, cards and the grid show a link cell as pills with titles (display only) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.35b (Sonnet) link pills from `entityLinks` in `PropertyField`, `RecordCard`, `TableGrid` (after W56.35)
 - [ ] W56.8 (luna) test first: the source turns stored links into `[[id|live title]]` at load
 - [ ] W56.8b (Sonnet) resolver closure into `EntityTableSource` (after W56.8, W56.35b)
