@@ -39,3 +39,5 @@ W56.11	gpt-6-luna	16:42	0	test/w50/entity_table_source_test.dart	0	pass	1
 W56.11b	sonnet-runner	16:44	5	lib/table/entity_table_source.dart	0	pass	1
 W56.12	gpt-6-luna	16:51	1	packages/tylog_core/lib/src/scanner/link_retarget.dart,packages/tylog_core/lib/src/scanner.dart,packages/tylog_core/test/link_retarget_test.dart	0	pass	1
 W56.12b	gpt-6.1-terra	16:53	1	packages/tylog_core/lib/src/scanner/link_retarget.dart	0	pass	1
+W56.13	gpt-6-luna	16:54	11	test/note_rename_test.dart	0	fail	1
+W56.13	gpt-6-luna	17:05	1	test/note_rename_test.dart	0	pass	2

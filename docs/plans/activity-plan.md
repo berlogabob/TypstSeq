@@ -1992,7 +1992,7 @@ Release 2a, group 2: source and Part of
 Release 2a, group 3: rename, merge, incoming
 - [x] W56.12 (luna) test first: `retargetLinks` rewrites wiki targets and plain values, leaves code and comments (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.12b (terra) `retargetLinks` (after W56.12) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W56.13 (luna) test first: rename keeps title links and plain-title parents resolving (W56.T1)
+- [x] W56.13 (luna) test first: rename keeps title links and plain-title parents resolving (W56.T1) (gpt-6-luna, 1 min, attempt 2)
 - [ ] W56.13b (Sonnet) rename through `retargetLinks` (after W56.13, W56.12b)
 - [ ] W56.14 (luna) test first: merge retargets the removed id, also inside `[[id|…]]` (W56.T2)
 - [ ] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b)

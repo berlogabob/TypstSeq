@@ -10,6 +10,8 @@ import 'package:tylog_core/storage.dart' show indexDirtyPath;
 import 'package:tylog_core/tylog_core.dart'
     show loadDecisions, redirectDecisionSource;
 
+import 'w48/typst_compile.dart';
+
 class _Workspace extends WorkspaceController {
   _Workspace()
     : super(taskScheduler: TaskScheduler(), reconcileTasks: (_) async {});
@@ -195,5 +197,93 @@ void main() {
     }
     expect(await storage.readBytes('notes/old-stem.typ'), before);
     expect(await storage.readText('notes/Unindexed.typ'), 'Do not overwrite\n');
+  });
+
+  group('links by title', () {
+    testWidgets('follow a renamed note', (tester) async {
+      late List<String> changedNotes;
+      await tester.runAsync(() async {
+        final old = replaceNoteHeader(
+          'Old body\n',
+          const NoteMetadataDraft(
+            id: 'renamed-id',
+            title: 'Old Name',
+            kind: 'organization',
+          ),
+        );
+        await storage.writeText('notes/old.typ', old);
+        final a =
+            '#import "/_system/tylog.typ" as tylog\n'
+            '#show: tylog.note.with(id: "a", title: "A", kind: "note")\n'
+            'See [[Old Name]] and [[Old Name|the lab]].\n';
+        final b = replaceNoteHeader(
+          'B body\n',
+          const NoteMetadataDraft(
+            id: 'b',
+            title: 'B',
+            kind: 'note',
+            properties: {'organization': ['[[Old Name]]']},
+          ),
+        );
+        final c = replaceNoteHeader(
+          'C body\n',
+          const NoteMetadataDraft(
+            id: 'c',
+            title: 'C',
+            kind: 'note',
+            properties: {'part_of': ['Old Name']},
+          ),
+        );
+        final d = replaceNoteHeader(
+          'D body\n',
+          const NoteMetadataDraft(
+            id: 'd',
+            title: 'D',
+            kind: 'note',
+            properties: {
+              'part_of': ['renamed-id'],
+              'organization': ['[[renamed-id|Old Name]]'],
+            },
+          ),
+        );
+        final e =
+            '#import "/_system/tylog.typ" as tylog\n'
+            '#show: tylog.note.with(id: "e", title: "E", kind: "note")\n'
+            '`[[Old Name]]`\n';
+        await storage.writeText('notes/a.typ', a);
+        await storage.writeText('notes/b.typ', b);
+        await storage.writeText('notes/c.typ', c);
+        await storage.writeText('notes/d.typ', d);
+        await storage.writeText('notes/e.typ', e);
+        workspace.index = await scanVaultStorage(storage);
+
+        final result = await workspace.renameNote('notes/old.typ', 'New Name');
+        expect(result.succeeded, isTrue, reason: result.message);
+
+        final afterA = await storage.readText('notes/a.typ');
+        final afterB = await storage.readText('notes/b.typ');
+        final afterC = await storage.readText('notes/c.typ');
+        final afterD = await storage.readText('notes/d.typ');
+        final afterE = await storage.readText('notes/e.typ');
+        expect(afterA, contains('See [[New Name]] and [[New Name|the lab]].'));
+        expect(scanNote('notes/b.typ', afterB).properties['organization'], [
+          '[[New Name]]',
+        ]);
+        final scannedC = scanNote('notes/c.typ', afterC);
+        expect(scannedC.partOf, contains('renamed-id'));
+        expect(afterC, contains('"part_of": ("renamed-id",)'));
+        expect(afterC, isNot(contains('Old Name')));
+        expect(afterD, d);
+        expect(afterE, e);
+        changedNotes = [afterA, afterB, afterC];
+
+        final index = await scanVaultStorage(storage, force: true);
+        expect(resolveLinkPath(index, 'New Name'), result.path);
+        expect(resolveLinkPath(index, 'renamed-id'), result.path);
+      });
+      for (final changed in changedNotes) {
+        await expectTypstCompiles(tester, changed);
+      }
+    });
   });
 }
