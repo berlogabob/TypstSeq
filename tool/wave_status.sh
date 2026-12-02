@@ -4,7 +4,7 @@
 set -u
 w="${1:?usage: wave_status.sh <wave number>}"
 cd "$(dirname "$0")/.." || exit 1
-sec=$(sed -n "/^## Wave $w /,/^## /p" docs/plans/activity-plan.md)
+sec=$(sed -n "/^## Wave $w[: ]/,/^## /p" docs/plans/activity-plan.md)
 done=$(grep -c "^- \[x\] W$w\." <<<"$sec")
 all=$(grep -c "^- \[.\] W$w\." <<<"$sec")
 echo "Wave $w: $done/$all done"
