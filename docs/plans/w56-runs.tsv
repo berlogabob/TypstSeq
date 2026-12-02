@@ -170,3 +170,4 @@ W56.77b	sonnet-runner	23:25	15	lib/table/database_screen.dart	0	pass	1
 W56.80	gpt-6-luna	23:25	0	test/w56/library_kind_chips_test.dart	0	pass	1
 W56.80b	sonnet-runner	23:27	12	lib/widgets/work_surface.dart,test/w50/entity_table_entry_test.dart,test/w52/notes_recent_favorites_test.dart	0	pass	1
 W56.80c	sonnet-runner	23:28	2	test/unified_notes_test.dart	0	pass	1
+W56.78	gpt-6-luna	23:29	0	test/w56/links_to_filter_ops_test.dart	0	pass	1
