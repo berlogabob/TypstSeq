@@ -12,10 +12,12 @@ their history is in the commit log and the GitHub release notes.
 - Part of can be changed from a database, the record sheet and the side panel, through the same picker. A parent that comes from a note's old project line is shown but cannot be removed there.
 - A record's own page shows who links to it: beside "Contains" there is one chip per kind and field, for example "People · 12". A tap lists those records, and "Open database" opens that kind's database filtered to them.
 - Add field: "Link to" with "Several" for a field that holds more than one link.
+- A database opened from that list shows its filter as a chip ("Organization: Northwind Labs") that you can remove.
 - A CSV cell of the kind "Name (link)" can be edited as text.
 
 ### Changed
 
+- A kind's database is titled in the plural: "People", "Organizations", "Papers".
 - A link is written into the note as the linked note's id with its title beside it, so it keeps working when that note is renamed, and when two notes share a title. The title beside the id may lag behind a rename until the field is next saved; the app always shows the current title.
 - Renaming a note also updates links to it that were written by title, in the text and in the fields of other notes, and a parent given by title. Links written with an alias stay as written.
 - Merging two notes points every link and parent of the removed note at the note that is kept.
