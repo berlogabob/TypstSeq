@@ -1969,7 +1969,7 @@ Release 2a, group 1: core link form
 - [x] W56.4b (Sonnet) fixes for what the check W56.4 finds; closed as not needed when W56.4 is green **Closed as not needed: W56.4 is green.**
 - [x] W56.5 (luna) test first: search, text filters and sort use what a link cell shows (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.5b (terra) search, filters and sort on the shown text (after W56.5, W56.2b) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W56.6 (luna) test first: grouping by a link field keys on the target
+- [x] W56.6 (luna) test first: grouping by a link field keys on the target (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.6b (terra) `groupRows` for link fields (after W56.6)
 - [ ] W56.7 (luna) test first: filter operator "links to"
 - [ ] W56.7b (terra) "links to" matching (after W56.7)

@@ -117,8 +117,11 @@ class SortKey {
 }
 
 class RowGroup {
-  const RowGroup(this.name, this.rows);
+  const RowGroup(this.name, this.rows, {String? key}) : key = key ?? name;
+  /// What the group shows.
   final String name;
+  /// What the group stands for: the link target for a link field, else [name].
+  final String key;
   final List<int> rows;
 }
 

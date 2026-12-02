@@ -423,6 +423,71 @@ void main() {
     });
   });
 
+  group('grouping by a link field', () {
+    final linkData = TableData(
+      title: 'Link grouping',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn('Org', ColumnType.entity, multiple: true),
+        TableColumn('Boss', ColumnType.entity),
+      ],
+      rows: const [
+        ['Mara', '[[id-b|Northwind Labs]]', '[[p1|Ana]]'],
+        ['Jun', '[[id-a|Harbor Press]], [[id-c|Quill, Guild]]', ''],
+        ['Teo', '', '[[p1|Ana]]'],
+        ['Ines', '[[id-b|Northwind Labs]]', '[[Nobody]]'],
+      ],
+    );
+
+    test('groups multiple links by target and displays their labels', () {
+      final groups = groupRows(linkData, [0, 1, 2, 3], 'Org');
+      expect(groups.map((group) => group.name), [
+        'Harbor Press',
+        'Northwind Labs',
+        'Quill, Guild',
+        '',
+      ]);
+      expect(groups.map((group) => group.key), ['id-a', 'id-b', 'id-c', '']);
+      expect(groups.map((group) => group.rows), [
+        [1],
+        [0, 3],
+        [1],
+        [2],
+      ]);
+    });
+
+    test('groups single links by target and displays their labels', () {
+      final groups = groupRows(linkData, [0, 1, 2, 3], 'Boss');
+      expect(groups.map((group) => group.name), ['Ana', 'Nobody', '']);
+      expect(groups.map((group) => group.key), ['p1', 'Nobody', '']);
+      expect(groups.map((group) => group.rows), [
+        [0, 2],
+        [3],
+        [1],
+      ]);
+    });
+
+    test('uses the first label for repeated targets', () {
+      final data = TableData(
+        title: 'Repeated link target',
+        columns: const [TableColumn('Boss', ColumnType.entity)],
+        rows: const [
+          ['[[p1|Ana]]'],
+          ['[[p1|Anastasia]]'],
+        ],
+      );
+      final groups = groupRows(data, [0, 1], 'Boss');
+      expect(groups.map((group) => group.name), ['Ana']);
+      expect(groups.map((group) => group.key), ['p1']);
+      expect(groups.single.rows, [0, 1]);
+    });
+
+    test('keeps name as the key for non-entity columns', () {
+      final groups = groupRows(linkData, [0, 1, 2, 3], 'Name');
+      expect(groups.map((group) => group.key), groups.map((group) => group.name));
+    });
+  });
+
   group('link cells', () {
     final linkData = TableData(
       title: 'Link cells',
