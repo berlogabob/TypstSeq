@@ -2170,15 +2170,15 @@ Release 2b, group 14: phase end
 - [ ] W56.54 (Claude) pictures compared with the frames; differences logged here
 - [ ] W56.55 (Claude) phase gates, device pass, Mac build on a vault copy, changelog, handoff; release 0.31.0 only when the user asks
 Later (not in phase 2; a brief that defers work names one of these lines)
-- [ ] W56.L1 rows grouped inside the table grid (from W55.T79)
+- [x] W56.L1 rows grouped inside the table grid (from W55.T79) **Done 2026-12-02 23:53 by rows W56.71-73b on `w56-board`; gates green.**
 - [ ] W56.L2 one file form for Part of and other links (needs a scanner change and an index version bump)
 - [ ] W56.L3 links to external `olt:` entities in the picker
-- [ ] W56.L4 a setting for which quick-filter chips show
-- [ ] W56.L6 plural kind names in the Library's kind chips (they show the raw kind today)
-- [ ] W56.L7 the header count of a filtered database shows how many records are shown, not only the kind's total
-- [ ] W56.L8 four looks accepted for 0.30.0, to match the frames in release 2b: a picker row's second line says what the record is part of; the incoming-link sheet shows the person's role under the name; the note page's Part of row uses plain pills and `+ add`; the side panel without previous and next arrows (from W56.T21)
-- [ ] W56.L9 (2026-12-02 22:45, found by the W56.50b runner) a Board grouped by the first (title) column cannot drag cards: `canMove` reuses `cellEditableInPlace`, which excludes column 0; decide whether the title may be a group field at all (Group by could leave it out) or give the board its own rule
-- [ ] W56.L5 offering "links to" in the Display sheet's filter editor
+- [x] W56.L4 a setting for which quick-filter chips show **Done 2026-12-02 23:53 by rows W56.75-77b on `w56-board`; gates green.**
+- [x] W56.L6 plural kind names in the Library's kind chips (they show the raw kind today) **Done 2026-12-02 23:53 by rows W56.80-80c on `w56-board`; gates green.**
+- [x] W56.L7 the header count of a filtered database shows how many records are shown, not only the kind's total **Done 2026-12-02 23:53 by rows W56.81-81b on `w56-board`; gates green.**
+- [x] W56.L8 four looks accepted for 0.30.0, to match the frames in release 2b: a picker row's second line says what the record is part of; the incoming-link sheet shows the person's role under the name; the note page's Part of row uses plain pills and `+ add`; the side panel without previous and next arrows (from W56.T21) **Done 2026-12-02 23:53 by rows W56.82-85b on `w56-board`; gates green.**
+- [x] W56.L9 (2026-12-02 22:45, found by the W56.50b runner) a Board grouped by the first (title) column cannot drag cards: `canMove` reuses `cellEditableInPlace`, which excludes column 0; decide whether the title may be a group field at all (Group by could leave it out) or give the board its own rule **Done 2026-12-02 23:53 by rows W56.74-74b on `w56-board`; gates green.**
+- [x] W56.L5 offering "links to" in the Display sheet's filter editor **Done 2026-12-02 23:53 by rows W56.78-79b on `w56-board`; gates green.**
 
 ## Finish all open lines (user 2026-12-02 22:00: "plan to finish all open tasks")
 Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the session scratchpad `open-audit-A.tsv`, `open-audit-B.tsv`): 91 open lines outside Wave 56. 0 were done but unticked; 4 superseded; 3 need a device or machine; 25 wait on the user; 59 are open work. Wave 56 had 27 open lines. Executors as in Wave 56: codex luna writes tests, codex terra core code, a Sonnet pair runner app rows, a Sonnet agent drives Studio jobs over SSH, Claude writes briefs, reads diffs, does devices and releases. Every wave keeps the Wave 56 mechanics (rows in `tasks.tsv`, briefs, preflight, gate, run log, one commit per row) and its pitfalls list.
