@@ -1,0 +1,107 @@
+{
+ "name": "People board no group field · Light",
+ "page": "Databases",
+ "mode": "light",
+ "source": "design/figcraft frame db_board_no_group",
+ "slot": 22,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People · 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 2,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Quick filters",
+   "gap": "s8",
+   "cross": "center",
+   "c": [
+    {
+     "t": "chip",
+     "v": "All",
+     "count": 89,
+     "sel": true
+    },
+    {
+     "t": "chip",
+     "v": "Recent",
+     "count": 6
+    },
+    {
+     "t": "chip",
+     "v": "No organization",
+     "count": 31
+    },
+    {
+     "t": "box",
+     "bg": "outlineVariant",
+     "w": 1,
+     "h": 24,
+     "name": "Divider"
+    }
+   ],
+   "clip": true,
+   "w": "fill",
+   "pad": [
+    0,
+    "s16"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "name": "Empty",
+   "h": "fill",
+   "main": "center",
+   "cross": "center",
+   "c": [
+    {
+     "t": "emptystate",
+     "icon": "view_column",
+     "title": "Choose a field to group by",
+     "hint": "Pick any field: each of its values becomes a column.",
+     "action": "Group by…"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}

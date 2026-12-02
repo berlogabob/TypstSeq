@@ -1,0 +1,299 @@
+{
+ "name": "Articles board by source · Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "source": "design/figcraft frame db_board_readonly",
+ "slot": 21,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "menu_book",
+   "leadingColor": "primary",
+   "v": "Articles · 214",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 2,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "name": "Quick filters viewport",
+   "h": 48,
+   "w": "fill",
+   "clip": true,
+   "c": [
+    {
+     "t": "row",
+     "name": "Quick filters",
+     "gap": "s8",
+     "cross": "center",
+     "c": [
+      {
+       "t": "chip",
+       "v": "All",
+       "count": 214,
+       "sel": true
+      },
+      {
+       "t": "chip",
+       "v": "Recent",
+       "count": 9
+      },
+      {
+       "t": "chip",
+       "v": "No rating",
+       "count": 180
+      },
+      {
+       "t": "box",
+       "bg": "outlineVariant",
+       "w": 1,
+       "h": 24,
+       "name": "Divider"
+      },
+      {
+       "t": "chip",
+       "v": "To read"
+      }
+     ],
+     "abs": [
+      -60,
+      0
+     ],
+     "w": 900,
+     "h": 48
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "Read-only note",
+   "pad": [
+    0,
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "gap": "s8",
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "lock",
+     "size": "inline",
+     "color": "onSurfaceVariant"
+    },
+    {
+     "t": "text",
+     "v": "Cards cannot be moved here: Source is filled in by the app.",
+     "style": "labelMedium",
+     "color": "onSurfaceVariant",
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "Board",
+   "gap": "s12",
+   "pad": "s16",
+   "clip": true,
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "Column/arxiv.org",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "arxiv.org",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "2",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Sparse attention at scale",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Status",
+         "kind": "select",
+         "v": "Reading"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Notes on lock-free queues",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Status",
+         "kind": "select",
+         "v": "Unread"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Column/nature.com",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "nature.com",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Reef recovery after bleaching",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Status",
+         "kind": "select",
+         "v": "Done"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Column/No value",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "No value",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "A field guide to tide pools",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Status",
+         "kind": "select",
+         "v": "Unread"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}

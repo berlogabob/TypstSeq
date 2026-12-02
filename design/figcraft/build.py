@@ -427,6 +427,8 @@ def frame_props(n, layout):
     if n.get("wrap"):
         p["wrap"] = True
         p["crossGap"] = sp(n.get("crossGap", n.get("gap", 0)))
+    if "rotation" in n:  # a lifted (dragged) card
+        p["rotation"] = n["rotation"]
     if "opacity" in n:
         p["opacity"] = n["opacity"]
     if "minH" in n:
