@@ -27,6 +27,130 @@ VaultIndex _index({required bool renamed}) => VaultIndex(
 );
 
 void main() {
+  test('writes a dated history snapshot matching the current snapshot', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+
+    await runClusterStep(
+      storage,
+      _index(renamed: false),
+      now: DateTime.utc(2026, 1, 2, 15),
+    );
+
+    final snapshot = await storage.readText('_system/clusters/snapshot.json');
+    final historyPath = '_system/clusters/history/2026-01-02.json';
+    expect(await storage.exists(historyPath), isTrue);
+    expect(await storage.readText(historyPath), snapshot);
+  });
+
+  test('replaces the dated history snapshot on a second same-day run', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+    const historyDirectory = '_system/clusters/history';
+
+    await runClusterStep(
+      storage,
+      _index(renamed: false),
+      now: DateTime.utc(2026, 1, 2, 15),
+    );
+    await runClusterStep(
+      storage,
+      _index(renamed: true),
+      now: DateTime.utc(2026, 1, 2, 23, 59),
+    );
+
+    final historyFiles = (await storage.list(path: historyDirectory))
+        .where((entry) => !entry.isDirectory)
+        .map((entry) => entry.path)
+        .where((path) => path.endsWith('.json'))
+        .toList();
+    expect(historyFiles, hasLength(1));
+    expect(historyFiles.single, '$historyDirectory/2026-01-02.json');
+    expect(
+      await storage.readText(historyFiles.single),
+      await storage.readText('_system/clusters/snapshot.json'),
+    );
+  });
+
+  test('names history files with the UTC date', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+
+    await runClusterStep(
+      storage,
+      _index(renamed: false),
+      now: DateTime.utc(2026, 1, 2, 23, 59),
+    );
+    await runClusterStep(
+      storage,
+      _index(renamed: false),
+      now: DateTime.utc(2026, 1, 3, 0, 1),
+    );
+
+    expect(
+      await storage.exists('_system/clusters/history/2026-01-02.json'),
+      isTrue,
+    );
+    expect(
+      await storage.exists('_system/clusters/history/2026-01-03.json'),
+      isTrue,
+    );
+  });
+
+  test('keeps only the 60 newest dated history snapshots', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+    const historyDirectory = '_system/clusters/history';
+    await storage.createDirectory(historyDirectory);
+    await storage.writeText('$historyDirectory/notes.txt', 'keep');
+    await storage.writeText('$historyDirectory/2026-1-1.json', 'keep');
+
+    for (var day = 0; day < 61; day++) {
+      await runClusterStep(
+        storage,
+        _index(renamed: false),
+        now: DateTime.utc(2026, 1, 1).add(Duration(days: day)),
+      );
+    }
+
+    final entries = await storage.list(path: historyDirectory);
+    final datedFiles = entries
+        .where((entry) =>
+            !entry.isDirectory &&
+            RegExp(r'^\d{4}-\d{2}-\d{2}\.json$').hasMatch(
+              entry.path.split('/').last,
+            ))
+        .toList();
+    expect(datedFiles, hasLength(60));
+    expect(
+      await storage.exists('$historyDirectory/2026-01-01.json'),
+      isFalse,
+    );
+    expect(await storage.exists('$historyDirectory/notes.txt'), isTrue);
+    expect(await storage.exists('$historyDirectory/2026-1-1.json'), isTrue);
+  });
+
+  test('writes history when the history directory does not exist', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
+    addTearDown(() => root.delete(recursive: true));
+    final storage = LocalVaultStorage(root);
+
+    await runClusterStep(
+      storage,
+      _index(renamed: false),
+      now: DateTime.utc(2026, 1, 2, 15),
+    );
+
+    expect(
+      await storage.exists('_system/clusters/history/2026-01-02.json'),
+      isTrue,
+    );
+  });
+
   test('applies accepted changes and omits rejected proposals', () async {
     final root = await Directory.systemTemp.createTemp('tylog_cluster_step_');
     addTearDown(() => root.delete(recursive: true));

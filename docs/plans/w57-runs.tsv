@@ -19,3 +19,4 @@ W57.8	gpt-6-luna	22:44	1	packages/tylog_core/test/eval_links_test.dart	0	pass	1
 W57.8b	gpt-6.1-terra	22:45	0	packages/tylog_core/lib/src/eval_links.dart	0	fail	1
 W57.8b	gpt-6.1-terra	22:46	0	packages/tylog_core/lib/src/eval_links.dart	0	fail	2
 W57.8b	terra-runner	22:48	4	packages/tylog_core/lib/src/eval_links.dart,packages/tylog_core/test/eval_links_test.dart	0	pass	1
+W57.9	gpt-6-luna	22:48	1	packages/tylog_core/test/cluster_step_test.dart	0	pass	1
