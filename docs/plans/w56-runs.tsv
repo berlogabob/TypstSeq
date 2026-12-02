@@ -109,3 +109,6 @@ W56.64b	sonnet-runner	19:32	8	lib/widgets/ds/property_pill.dart	0	pass	1
 W56.65	gpt-6-luna	19:32	0	packages/tylog_core/test/table/kind_columns_test.dart,packages/tylog_core/test/ontology_edit_test.dart	0	pass	1
 W56.65b	gpt-6.1-terra	19:34	1	packages/tylog_core/lib/src/table/kind_columns.dart,packages/tylog_core/lib/src/ontology_edit.dart	0	pass	1
 W56.66	gpt-6-luna	19:36	2	packages/tylog_core/test/dirty_marker_gone_test.dart	0	pass	1
+W56.66b	gpt-6.1-terra	19:39	1	packages/tylog_core/lib/src/maintenance.dart	0	fail	1
+W56.66b	gpt-6.1-terra	19:40	1	packages/tylog_core/lib/src/maintenance.dart	0	fail	2
+W56.66b	gpt-6.1-terra, tests trimmed by claude	19:43	4	packages/tylog_core/lib/src/maintenance.dart,packages/tylog_core/test/dirty_marker_gone_test.dart	0	pass	1

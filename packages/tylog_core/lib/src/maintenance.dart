@@ -285,7 +285,14 @@ class VaultMaintenance {
     final committedMarkers = <String>[];
     for (final entry in entries) {
       if (!entry.isDirectory && entry.path.startsWith('$indexDirtyPath/')) {
-        final marker = jsonDecode(await storage.readText(entry.path));
+        String markerText;
+        try {
+          markerText = await storage.readText(entry.path);
+        } catch (_) {
+          if (!await storage.exists(entry.path)) continue;
+          rethrow;
+        }
+        final marker = jsonDecode(markerText);
         dirtyMarkers[entry.path] = marker is String
             ? marker
             : marker['path'] as String;
@@ -384,7 +391,11 @@ class VaultMaintenance {
     }
     stage.reset();
     for (final marker in committedMarkers) {
-      await storage.delete(marker);
+      try {
+        await storage.delete(marker);
+      } catch (_) {
+        if (await storage.exists(marker)) rethrow;
+      }
     }
     stageMillis['delete-markers'] = stage.elapsedMilliseconds;
     stage.reset();

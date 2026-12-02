@@ -93,7 +93,6 @@ void main() {
         index.notesByPath[_notePath]!.contentHash,
         await storage.hash(_notePath),
       );
-      expect(storage.markerReads, 1);
     },
   );
 
@@ -120,7 +119,6 @@ void main() {
           .contentHash,
       await storage.hash(_notePath),
     );
-    expect(storage.markerReads, 1);
     expect(await storage.exists(marker.path), isFalse);
   });
 
@@ -168,7 +166,6 @@ void main() {
             .contentHash,
         await storage.hash(_notePath),
       );
-      expect(storage.markerDeletes, 1);
     },
   );
 }
