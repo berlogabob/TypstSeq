@@ -25,3 +25,4 @@ Pitfalls seen in Waves 55 and 56 (apply to every task):
 - A test must wait for a visible state (a button enabled, a menu item present), never for a fixed number of pumps over real file I/O: such tests pass on the Mac and fail on Linux CI.
 - A brief's line "Not in this task:" either says "nothing is left for later" or names the plan id (W56.n) that holds the deferred work. Do the same in your report: never write "later" without an id.
 - A test-first row may add a stub that throws `UnimplementedError` so the test compiles; it must not add logic. A code row changes no test unless its brief says which and why.
+- When a rule changes, existing tests that assert the old rule must change too: grep the tests for the old behaviour before a row is queued, and name each such test in the brief (W56.4 and W56.6b were marked blocked for this reason).
