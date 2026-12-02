@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/table/database_controller.dart';
+import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/widgets/ds/record_card.dart';
+import 'package:tylog_core/table.dart';
+
+class _Source implements TableSource {
+  @override
+  Future<TableData> load() async => const TableData(
+    title: 'Organizations',
+    columns: [
+      TableColumn('Name', ColumnType.text),
+      TableColumn('organization', ColumnType.entity, label: 'Organization'),
+    ],
+    rows: [
+      ['Mara', '[[o1|Acme]]'],
+      ['Jun', '[[o2|Beta]]'],
+      ['Teo', ''],
+    ],
+  );
+
+  @override
+  Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => null;
+  @override
+  TableSettings get settings => const TableSettings();
+  @override
+  Future<void> saveSettings(TableSettings settings) async {}
+}
+
+Future<DatabaseController> _controller({bool preset = false, String? title = 'Acme'}) async {
+  final controller = DatabaseController(_Source());
+  await controller.load();
+  if (preset) {
+    controller.showLinksTo('organization', 'o1', title: title);
+  }
+  return controller;
+}
+
+Future<void> _pump(WidgetTester tester, DatabaseController controller) async {
+  tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    home: Scaffold(
+      body: DatabaseScreen(
+        controller: controller,
+        title: 'Organizations',
+        icon: Icons.people,
+      ),
+    ),
+  ));
+}
+
+void main() {
+  testWidgets('shows a removable links-to chip and reveals all records', (tester) async {
+    final controller = await _controller(preset: true);
+    await _pump(tester, controller);
+
+    final chip = find.byKey(const Key('links-to-chip'));
+    expect(chip, findsOneWidget);
+    expect(find.descendant(of: chip, matching: find.text('Organization: Acme')), findsOneWidget);
+    expect(find.descendant(of: chip, matching: find.byTooltip('Remove filter')), findsOneWidget);
+    expect(find.ancestor(of: chip, matching: find.byType(ListView)), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove filter'));
+    await tester.pumpAndSettle();
+    expect(controller.linksToPreset, isNull);
+    expect(find.byType(RecordCard), findsNWidgets(3));
+  });
+
+  testWidgets('uses the note id when its title is unavailable', (tester) async {
+    final controller = await _controller(preset: true, title: null);
+    await _pump(tester, controller);
+    expect(find.text('Organization: o1'), findsOneWidget);
+  });
+
+  testWidgets('has no links-to chip without a preset and shows the chip row', (tester) async {
+    final controller = await _controller();
+    await _pump(tester, controller);
+    expect(find.byKey(const Key('links-to-chip')), findsNothing);
+    expect(find.byKey(const Key('database-view-chips')), findsOneWidget);
+  });
+}

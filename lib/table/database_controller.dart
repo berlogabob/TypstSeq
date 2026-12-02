@@ -65,23 +65,18 @@ class DatabaseController extends ChangeNotifier {
   Future<void> reload() => load();
   DatabaseView get view => _view;
 
-  /// Shows only the rows whose [field] links to the note with [id], until the
-  /// user changes the view. Not saved with any view.
-  void showLinksTo(String field, String id) {
-    final v = _view;
-    _view = DatabaseView(
-      id: v.id,
-      name: v.name,
-      layout: v.layout,
-      filter: FilterCondition(field, FilterOp.linksTo, id),
-      sort: v.sort,
-      group: v.group,
-      fields: v.fields,
-      widths: v.widths,
-      extra: v.extra,
-    );
-    notifyListeners();
-  }
+  /// Shows rows linked to the note. [title] is the linked note's title, for
+  /// the chip that shows the filter.
+  void showLinksTo(String field, String id, {String? title}) =>
+      throw UnimplementedError();
+
+  /// The links-to filter set by [showLinksTo], while it is still part of the
+  /// working view.
+  ({String field, String id, String? title})? get linksToPreset =>
+      throw UnimplementedError();
+
+  /// Removes the links-to filter and keeps the rest of the view.
+  void clearLinksTo() => throw UnimplementedError();
 
   void setView(DatabaseView view) {
     if (jsonEncode(_view.toJson()) == jsonEncode(view.toJson())) return;

@@ -108,6 +108,34 @@ void main() {
   group('links-to preset', () {
     _Source source() => _Source(initial: _linksToData());
 
+    test('exposes and clears the links-to preset while keeping other view state', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.showLinksTo('organization', 'o1', title: 'Acme');
+      expect(controller.linksToPreset,
+          (field: 'organization', id: 'o1', title: 'Acme'));
+
+      controller.setView(DatabaseView(
+        id: controller.view.id,
+        name: controller.view.name,
+        filter: controller.view.filter,
+        sort: const [SortKey('Name')],
+      ));
+      controller.clearLinksTo();
+
+      expect(controller.linksToPreset, isNull);
+      expect(controller.rows, [1, 0, 2]);
+      expect(controller.view.sort.single.field, 'Name');
+    });
+
+    test('a view without the links-to condition clears the preset', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.showLinksTo('organization', 'o1', title: 'Acme');
+      controller.setView(const DatabaseView(id: 'all', name: 'All'));
+      expect(controller.linksToPreset, isNull);
+    });
+
     test('filters visible rows and puts linksTo in the working view', () async {
       final controller = DatabaseController(source());
       await controller.load();
