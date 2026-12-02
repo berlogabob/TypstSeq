@@ -103,3 +103,7 @@ W56.51	luna	test/w56/board_edge_scroll_test.dart	docs/plans/w56/briefs/W56.51.md
 W56.51b	sonnet	lib/table/database_board.dart,lib/widgets/constants.dart	docs/plans/w56/briefs/W56.51b.md	bash tool/w56_gate.sh app test/w56/board_edge_scroll_test.dart test/w56/board_drag_test.dart test/w56/database_board_test.dart test/design_tokens_test.dart	pass
 W56.52	luna	test/w56/display_group_wording_test.dart	docs/plans/w56/briefs/W56.52.md	bash tool/w56_gate.sh tf test/w56/display_group_wording_test.dart	pass
 W56.52b	sonnet	lib/table/display_sheet.dart,test/database_views_test.dart	docs/plans/w56/briefs/W56.52b.md	bash tool/w56_gate.sh app test/w56/display_group_wording_test.dart test/database_views_test.dart	pass
+W56.56	luna	test/w56/view_chip_layout_test.dart	docs/plans/w56/briefs/W56.56.md	bash tool/w56_gate.sh tf test/w56/view_chip_layout_test.dart	pass
+W56.56b	sonnet	lib/table/database_screen.dart	docs/plans/w56/briefs/W56.56b.md	bash tool/w56_gate.sh app test/w56/view_chip_layout_test.dart test/w56/quick_filter_chips_test.dart test/database_views_test.dart test/database_screen_test.dart	pass
+W56.57	luna	test/w56/quick_filter_chips_test.dart	docs/plans/w56/briefs/W56.57.md	bash tool/w56_gate.sh tf test/w56/quick_filter_chips_test.dart	pass
+W56.57b	sonnet	lib/table/database_screen.dart	docs/plans/w56/briefs/W56.57b.md	bash tool/w56_gate.sh app test/w56/quick_filter_chips_test.dart test/w56/links_to_chip_test.dart test/database_views_test.dart test/design_tokens_test.dart	pass

@@ -2120,6 +2120,12 @@ Release 2b, group 13: board (after W56.46b)
 - [x] W56.50 (luna) test first: drag and drop writes the group field, goes back on refusal, no drop while busy, no drag on a field that cannot be edited (gpt-6-luna, 2 min, attempt 1)
 - [x] W56.50b (Sonnet) drag and drop (after W56.50, W56.41b) (Board drag: LongPressDraggable cards, DragTarget columns, screen canMove via cellEditableInPlace + _move via commitRowWithSnack; no test changed; gate green 22:45)
 - [ ] W56.D2 (Claude) device pass on the A24 and P30 test packages (after W56.50b)
+  P30 part done 2026-12-02 22:52 (test package, real-vault copy, build of 86fdb0d2): layout switch with three segments, quick-filter chips with counts (a tap filters, `All` clears), Board empty state "Choose a field to group by", Group by sheet, a Board grouped by Status with column badge and locked cards; no crash. Not done: dragging a card. The P30 copy's editable kinds have one group or only free-text fields, and a drag there would rewrite real-data copies; the A24 (fake vault) was in use, so drag waits for the A24 (W56.D2a). Two findings: W56.56, W56.57.
+- [ ] W56.D2a (Claude) A24 test package, fake vault: long-press drag of a card to another column writes the field, a locked record does not lift, no drop while a write runs; only when the A24 shows its launcher (scratchpad `launch-test-app.sh` refuses otherwise)
+- [ ] W56.56 (luna) test first: tapping the chip of the view already shown keeps the layout (found on the P30: `All` on the Board with a quick filter on switched to Cards)
+- [ ] W56.56b (Sonnet) `_select` applies a view's layout only when the view changes (after W56.56)
+- [ ] W56.57 (luna) test first: the chip row starts at the left edge (P30: two chips were centred)
+- [ ] W56.57b (Sonnet) the chip row fills the width (after W56.57)
 - [ ] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge
 - [ ] W56.51b (Sonnet) edge auto-scroll (after W56.51)
 - [ ] W56.52 (luna) test first: Display sheet Group by wording for Board and Table
