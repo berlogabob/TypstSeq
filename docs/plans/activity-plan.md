@@ -2150,6 +2150,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [ ] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6)
 - [x] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7) (count shows shown of total while narrowed; gate green 23:15)
+- [ ] W56.L11 (2026-12-02 23:16, from the W56.71b runner) in the Table layout grouped by a field with several values (tags), a record appears once per group with the same cell keys; check on the device that scrolling and in-place editing of such a row edit the right record
 - [ ] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4)
 - [ ] W56.82b (Sonnet) "part of" in the picker's second line (after W56.82; serves W56.L8)
 - [ ] W56.83 (luna) test first: the incoming-link sheet shows the role under the name (serves W56.L8, look 2 of 4)
@@ -2181,7 +2182,7 @@ Later (not in phase 2; a brief that defers work names one of these lines)
 
 ## Finish all open lines (user 2026-12-02 22:00: "plan to finish all open tasks")
 Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the session scratchpad `open-audit-A.tsv`, `open-audit-B.tsv`): 91 open lines outside Wave 56. 0 were done but unticked; 4 superseded; 3 need a device or machine; 25 wait on the user; 59 are open work. Wave 56 had 27 open lines. Executors as in Wave 56: codex luna writes tests, codex terra core code, a Sonnet pair runner app rows, a Sonnet agent drives Studio jobs over SSH, Claude writes briefs, reads diffs, does devices and releases. Every wave keeps the Wave 56 mechanics (rows in `tasks.tsv`, briefs, preflight, gate, run log, one commit per row) and its pitfalls list.
-- [ ] F0 release 0.30.0 (W56.R1): P30 pass done, T23 fixed; gates and CI, then `make release`, indexer check, A24 update
+- [x] F0 release 0.30.0 (W56.R1): P30 pass done, T23 fixed; gates and CI, then `make release`, indexer check, A24 update **Done 2026-12-02 23:16: release run 46984400204 green, 8 files on the published release v0.30.0+189; indexer exit 0; A24 updated in place.**
 - [x] F1 tick the superseded lines: P2P LAN timing (line 297), GitHub Device Flow client id (385, 2620aa2d), W34.B6 (942, replaced by `tool/lab_bridge.py`); W55.T115 when W56.47 lands
 - [x] F2 the user's answers on the 25 lines that wait for them (try-it lines of Waves 13 to 41, sign-ins, labelling, reading) and on the optional lines (E11 rule, thinking-on pass, daily-format model fallback, Territory lens); one round of questions
 - [ ] F3 Wave 56 release 2b (Board, quick filters, desktop header) on `w56-board`: rows W56.46 to W56.52b, D2 on both phones, W56.53 to W56.55, plus the later lines that belong to the database screen: L4 chip setting, L5 links-to in the filter editor, L6 plural names in the Library chips, L7 filtered count in the header, L8 four looks; L1 rows grouped inside the table grid. Release 0.31.0
