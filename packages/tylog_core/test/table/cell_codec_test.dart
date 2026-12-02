@@ -248,15 +248,14 @@ void main() {
 
     test('stores resolved link text without losing labels', () {
       expect(storedValue('[[id1|Ana Silva]]', ent), '[[id1|Ana Silva]]');
-      expect(
-        storedValue('[[id1|Ana Silva]], [[id2|Acme, Inc.]]', ents),
-        ['[[id1|Ana Silva]]', '[[id2|Acme, Inc.]]'],
-      );
+      expect(storedValue('[[id1|Ana Silva]], [[id2|Acme, Inc.]]', ents), [
+        '[[id1|Ana Silva]]',
+        '[[id2|Acme, Inc.]]',
+      ]);
       expect(storedValue('[[id1|Ana Silva]]', ents), ['[[id1|Ana Silva]]']);
-      expect(
-        storedValue('[[id1|Ana Silva]]', ent, previous: ['[[x]]']),
-        ['[[id1|Ana Silva]]'],
-      );
+      expect(storedValue('[[id1|Ana Silva]]', ent, previous: ['[[x]]']), [
+        '[[id1|Ana Silva]]',
+      ]);
       expect(storedValue('Smith, John', ent), '[[Smith, John]]');
       expect(storedValue('Smith, John', ents), ['[[Smith, John]]']);
       expect(storedValue('[[id1|A]], [[id2|B]]', ent), '[[id1|A]]');
@@ -273,8 +272,15 @@ void main() {
       ];
       for (final (value, column) in cases) {
         final display = cellText(value, column, resolve: r);
-        expect(cellText(storedValue(display, column), column, resolve: r), display);
+        expect(
+          cellText(storedValue(display, column), column, resolve: r),
+          display,
+        );
       }
     });
+  });
+  test('link text with no usable link removes the property', () {
+    expect(storedValue('[[|x]]', ents), removeProperty);
+    expect(storedValue('[[|x]]', ent), removeProperty);
   });
 }
