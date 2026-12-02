@@ -190,6 +190,7 @@ class EntityTableSource implements TableSource {
       columns: _columns,
       rows: [for (final row in _rows) List<String>.of(row)],
       rowPaths: [for (final note in matching) note.path],
+      rowModified: [for (final note in matching) note.modifiedMillis],
       lockedRows: Map.of(_lockedRows),
       fixedLinks: _fixedLinks,
       canDeleteRows: false,
