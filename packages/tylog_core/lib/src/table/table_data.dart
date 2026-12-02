@@ -41,6 +41,7 @@ class TableData {
     this.rowPaths = const [],
     this.lockedRows = const {},
     this.fixedLinks = const {},
+    this.rowModified = const [],
   });
 
   final String title;
@@ -52,6 +53,10 @@ class TableData {
   /// Links the table cannot remove: row index -> column name -> link targets.
   /// (A parent that comes from a note's `project` field or from its text.)
   final Map<int, Map<String, Set<String>>> fixedLinks;
+
+  /// When each row's note last changed on this device, in milliseconds since
+  /// the epoch (null when unknown); empty when the source has no such time.
+  final List<int?> rowModified;
 
   bool isLocked(int row) => lockedRows.containsKey(row);
   final bool readOnly;

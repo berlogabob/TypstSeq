@@ -1415,4 +1415,39 @@ void main() {
       expect(files['notes/ana.typ'], outside);
     });
   });
+
+  test('rows carry the change time of their notes', () async {
+    final source = EntityTableSource(
+      kind: 'person',
+      notes: () => [
+        scanNote(
+          'notes/ana.typ',
+          replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'ana', title: 'Ana', kind: 'person'),
+          ),
+        ).copyWith(modifiedMillis: 1000),
+        scanNote(
+          'notes/bo.typ',
+          replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'bo', title: 'Bo', kind: 'person'),
+          ),
+        ).copyWith(modifiedMillis: 2000),
+        scanNote(
+          'notes/cy.typ',
+          replaceNoteHeader(
+            '',
+            const NoteMetadataDraft(id: 'cy', title: 'Cy', kind: 'person'),
+          ),
+        ),
+      ],
+      mutateNote: (path, mutate) async => true,
+      createEntity: (name, fields) async => null,
+    );
+
+    final data = await source.load();
+    expect(data.rowModified, [1000, 2000, null]);
+    expect(data.rowModified.length, data.rows.length);
+  });
 }
