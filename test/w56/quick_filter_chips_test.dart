@@ -6,14 +6,16 @@ import 'package:tylog/table/database_view_store.dart';
 import 'package:tylog/table/table_grid.dart';
 import 'package:tylog/widgets/ds/library_toolbar.dart';
 import 'package:tylog/widgets/ds/record_card.dart';
+import 'package:tylog/widgets/constants.dart';
 import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
 final _now = DateTime.utc(2026, 12, 2);
 
 class _Source implements TableSource {
-  _Source({this.withAutomaticChips = true});
+  _Source({this.withAutomaticChips = true, this.withEmptyField = false});
   final bool withAutomaticChips;
+  final bool withEmptyField;
 
   @override
   Future<TableData> load() async => TableData(
@@ -29,7 +31,12 @@ class _Source implements TableSource {
             TableColumn('Email', ColumnType.email),
           ]
         : const [TableColumn('Name', ColumnType.text)],
-    rows: withAutomaticChips
+    rows: withEmptyField
+        ? const [
+            [''],
+            [''],
+          ]
+        : withAutomaticChips
         ? const [
             ['Ada', '', ''],
             ['Bo', '[[org|Northwind]]', 'bo@example.org'],
@@ -39,7 +46,9 @@ class _Source implements TableSource {
             ['Ada'],
             ['Bo'],
           ],
-    rowModified: withAutomaticChips
+    rowModified: withEmptyField
+        ? const [null, null]
+        : withAutomaticChips
         ? [
             _now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
             null,
@@ -81,9 +90,15 @@ class _CountingStore extends DatabaseViewStore {
   }
 }
 
-Future<DatabaseController> _controller({bool withAutomaticChips = true}) async {
+Future<DatabaseController> _controller({
+  bool withAutomaticChips = true,
+  bool withEmptyField = false,
+}) async {
   final controller = DatabaseController(
-    _Source(withAutomaticChips: withAutomaticChips),
+    _Source(
+      withAutomaticChips: withAutomaticChips,
+      withEmptyField: withEmptyField,
+    ),
     clock: () => _now,
   );
   await controller.load();
@@ -136,6 +151,21 @@ Future<_CountingStore> _store({bool saved = false}) async {
 }
 
 void main() {
+  testWidgets('a short chip row starts at the left edge and fills the screen', (
+    tester,
+  ) async {
+    final controller = await _controller(withEmptyField: true);
+    await _pump(tester, controller);
+
+    final row = find.byKey(const Key('database-view-chips'));
+    final all = find.byKey(const Key('database-chip-all'));
+    expect(row, findsOneWidget);
+    expect(all, findsOneWidget);
+    expect(find.text('No Name · 2'), findsOneWidget);
+    expect(tester.getTopLeft(all).dx, lessThanOrEqualTo(kSpace16 + 1));
+    expect(tester.getSize(row).width, tester.view.physicalSize.width);
+  });
+
   testWidgets(
     'orders links-to, All, automatic chips, divider and saved views',
     (tester) async {
