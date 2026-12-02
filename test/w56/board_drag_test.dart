@@ -248,7 +248,9 @@ void main() {
       expect(opened, 0);
       await tester.drag(_column('Engineer'), const Offset(0, -600));
       await tester.pumpAndSettle();
-      expect(_card('Engineer', 39), findsOneWidget);
+      // The first card scrolled out of the lazy list; no card was dragged.
+      expect(_card('Engineer', 0), findsNothing);
+      expect(find.byKey(const Key('board-drag-feedback')), findsNothing);
     },
   );
 
