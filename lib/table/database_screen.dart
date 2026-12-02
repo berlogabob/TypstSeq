@@ -23,6 +23,7 @@ import 'database_board.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
 import 'display_sheet.dart';
+import 'quick_filters.dart';
 import 'record_peek.dart';
 import 'table_grid.dart';
 
@@ -288,7 +289,25 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     onLayout: (l) => setState(() => _layout = l),
     onSaveAsView: widget.store == null ? null : _saveAsView,
     viewCount: widget.store?.views.views.length ?? 1,
+    hiddenQuickFilters: _hiddenQuick,
+    onQuickFilters: widget.store == null ? null : _setHiddenQuick,
   );
+
+  Set<String> get _hiddenQuick =>
+      hiddenQuickFilters(widget.store?.views ?? DatabaseViews.defaults());
+
+  List<QuickFilter> get _visibleQuick =>
+      visibleQuickFilters(_c.quickFilters, _hiddenQuick);
+
+  Future<bool> _setHiddenQuick(Set<String> next) async {
+    final store = widget.store!;
+    final saved = await _writeViews(
+      store.views.views,
+      extra: withHiddenQuickFilters(store.views, next).extra,
+    );
+    if (saved && next.contains(_c.quickFilter?.id)) _c.setQuickFilter(null);
+    return saved;
+  }
 
   void _addField() => showAddFieldDialog(
     context,
@@ -316,10 +335,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   );
 
   /// Writes [next] through the store and reports the outcome; true when saved.
-  Future<bool> _writeViews(List<DatabaseView> next) async {
+  Future<bool> _writeViews(
+    List<DatabaseView> next, {
+    Map<String, Object?>? extra,
+  }) async {
     final store = widget.store!;
     final result = await store.save(
-      DatabaseViews(next, extra: store.views.extra),
+      DatabaseViews(next, extra: extra ?? store.views.extra),
     );
     if (!mounted) return false;
     switch (result) {
@@ -540,7 +562,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   /// "All" alone is not worth a row; chips appear with the first saved view.
   bool get _hasSavedViews =>
       _c.linksToPreset != null ||
-      _c.quickFilters.isNotEmpty ||
+      _visibleQuick.isNotEmpty ||
       (widget.store?.views.views ?? [_c.view]).any((v) => v.id != 'all');
 
   /// The links-to filter of a note's incoming-link sheet, removable here.
@@ -583,7 +605,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         ? const DatabaseView(id: 'all', name: 'All')
         : all.first;
     final preset = _c.linksToPreset;
-    final quick = _c.quickFilters;
+    final quick = _visibleQuick;
     final saved = views.where((v) => v.id != 'all');
     return SizedBox(
       key: const Key('database-view-chips'),
@@ -600,7 +622,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: kSpace8),
                 child: LibraryFilterChip(
-                  key: Key('quick-chip-${f.field ?? 'recent'}'),
+                  key: Key('quick-chip-${f.id}'),
                   label: f.label,
                   count: f.count,
                   selected: _c.quickFilter?.label == f.label,
