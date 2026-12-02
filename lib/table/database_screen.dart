@@ -419,6 +419,32 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
               _copyRow([for (final c in data.columns) c.name], data.rows[row]),
   );
 
+  bool get _canNew =>
+      widget.onNew != null || (_fileTable && !(_c.data?.readOnly ?? true));
+
+  Widget _layoutSwitch() => SegmentedButton<ViewLayout>(
+    showSelectedIcon: false,
+    segments: const [
+      ButtonSegment(
+        value: ViewLayout.cards,
+        icon: Icon(Icons.view_agenda),
+        label: Text('Cards'),
+      ),
+      ButtonSegment(
+        value: ViewLayout.table,
+        icon: Icon(Icons.table_chart),
+        label: Text('Table'),
+      ),
+      ButtonSegment(
+        value: ViewLayout.board,
+        icon: Icon(Icons.view_week),
+        label: Text('Board'),
+      ),
+    ],
+    selected: {_layout},
+    onSelectionChanged: (s) => setState(() => _layout = s.first),
+  );
+
   Widget _header(ThemeData theme) => Padding(
     // With a back button the row sits like the shell's bar (buttons kSpace4
     // from the edges), which also leaves a narrow phone room for the title.
@@ -604,31 +630,58 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
               onChanged: _c.setSearch,
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.all(kSpace8),
-          child: SegmentedButton<ViewLayout>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: ViewLayout.cards,
-                icon: Icon(Icons.view_agenda),
-                label: Text('Cards'),
-              ),
-              ButtonSegment(
-                value: ViewLayout.table,
-                icon: Icon(Icons.table_chart),
-                label: Text('Table'),
-              ),
-              ButtonSegment(
-                value: ViewLayout.board,
-                icon: Icon(Icons.view_week),
-                label: Text('Board'),
-              ),
-            ],
-            selected: {_layout},
-            onSelectionChanged: (s) => setState(() => _layout = s.first),
+        if (_wide)
+          Padding(
+            key: const Key('database-toolbar'),
+            padding: const EdgeInsets.all(kSpace16),
+            child: Row(
+              children: [
+                _layoutSwitch(),
+                const Spacer(),
+                if (_layout == ViewLayout.table) ...[
+                  Text(
+                    'Row height',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: kSpace12),
+                  SegmentedButton<int>(
+                    key: const Key('header-row-lines'),
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: 1, label: Text('1 line')),
+                      ButtonSegment(value: 2, label: Text('2 lines')),
+                      ButtonSegment(value: 3, label: Text('3 lines')),
+                    ],
+                    selected: {rowLinesOf(_c.view)},
+                    onSelectionChanged: (s) {
+                      _c.setView(viewWith(_c.view, rowLines: s.first));
+                      widget.onViewChanged?.call(
+                        viewWith(_c.view, layout: _layout),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: kSpace16),
+                ],
+                if (_canNew)
+                  FilledButton.icon(
+                    key: const Key('database-new'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, kMinTapTarget),
+                    ),
+                    onPressed: widget.onNew ?? _newRow,
+                    icon: const Icon(Icons.add),
+                    label: const Text('New'),
+                  ),
+              ],
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.all(kSpace8),
+            child: _layoutSwitch(),
           ),
-        ),
         AnimatedSize(
           duration: kMotionStatus,
           alignment: Alignment.topCenter,
@@ -716,8 +769,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           builder: (context, _) => Stack(
             children: [
               Positioned.fill(child: _content(theme)),
-              if (widget.onNew != null ||
-                  (_fileTable && !(_c.data?.readOnly ?? true)))
+              if (!_wide && _canNew)
                 Positioned(
                   right: kSpace16 + (_panelRow == null ? 0 : kSidePeekWidth),
                   bottom: kSpace16,

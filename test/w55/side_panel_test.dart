@@ -241,12 +241,12 @@ void main() {
     expect(source.saves, isEmpty);
   });
 
-  testWidgets('New sits left of the panel', (tester) async {
+  testWidgets('New sits in the toolbar above the panel', (tester) async {
     await _open(tester);
     await _tapCard(tester, 0);
     expect(
-      tester.getRect(find.byKey(const Key('database-new'))).right,
-      lessThanOrEqualTo(tester.getRect(_panel).left),
+      tester.getRect(find.byKey(const Key('database-new'))).bottom,
+      lessThanOrEqualTo(tester.getRect(_panel).top),
     );
   });
 
