@@ -144,4 +144,57 @@ void main() {
     expect(linkedPeople, isNot(contains('Cleo')));
     expect(linkedPeople, isNot(contains('Notes on Atlas')));
   });
+
+  test('CQ5: what evidence supports a given link?', () async {
+    const notePath = 'daily/2026/11/d.typ';
+    final mentionsPath = enrichMentionsPath(notePath);
+    await storage.writeText(
+      mentionsPath,
+      '{"schema":1,"note":"daily/2026/11/d.typ","content_sha":"x",'
+      '"mentions":[{"surface":"Ada","type":"person","line":3},'
+      '{"surface":"Adinha","type":"person","line":5,"entity":"Ada"},'
+      '{"surface":"Ben","type":"person","line":4}]}',
+    );
+    final feedbackPath = '$enrichFeedbackDir/dev.jsonl';
+    await storage.writeText(
+      feedbackPath,
+      '{"note":"daily/2026/11/d.typ","surface":"Ada","entity":"Ada",'
+      '"decision":"accept","at":"t1","proposed_by":"auto"}\n'
+      '{"note":"daily/2026/11/d.typ","surface":"Ada","entity":"Ada",'
+      '"decision":"reject","at":"t2","proposed_by":"auto"}\n'
+      '{"note":"daily/other.typ","surface":"Ada","entity":"Ada",'
+      '"decision":"accept","at":"t3"}\n'
+      '{"note":"daily/2026/11/d.typ","surface":"Ben","entity":"Ben",'
+      '"decision":"accept","at":"t4"}\n',
+    );
+    await storage.writeText(
+      '$enrichShownDir/dev.jsonl',
+      '{"note":"daily/2026/11/d.typ","surface":"Ada","entity":"Ada",'
+      '"decision":"shown","at":"t0"}\n',
+    );
+
+    final evidence = await linkEvidence(storage, notePath, 'Ada');
+    expect(evidence.mentions.map((mention) => (mention.surface, mention.line)), [
+      ('Ada', 3),
+      ('Adinha', 5),
+    ]);
+    expect(
+      evidence.decisions.map((decision) => (decision.at, decision.accepted)),
+      [('t1', true), ('t2', false)],
+    );
+
+    final unknown = await linkEvidence(storage, notePath, 'Unknown');
+    expect(unknown.mentions, isEmpty);
+    expect(unknown.decisions, isEmpty);
+
+    await storage.delete(mentionsPath);
+    final withoutMentions = await linkEvidence(storage, notePath, 'Ada');
+    expect(withoutMentions.mentions, isEmpty);
+    expect(withoutMentions.decisions.map((decision) => decision.at), ['t1', 't2']);
+
+    await storage.writeText(mentionsPath, '{malformed');
+    final malformed = await linkEvidence(storage, notePath, 'Ada');
+    expect(malformed.mentions, isEmpty);
+    expect(malformed.decisions.map((decision) => decision.at), ['t1', 't2']);
+  });
 }

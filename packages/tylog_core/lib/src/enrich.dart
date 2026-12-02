@@ -307,6 +307,23 @@ class EnrichFeedback {
   }
 }
 
+/// What supports the link from the note at [notePath] to [entityId]: the
+/// mentions of its mentions file whose `entity` is [entityId] or whose surface
+/// (compared with [enrichKey]) is the surface of a decision on this note and
+/// entity, and every non-shown feedback row for this note and entity, in file
+/// order.
+class LinkEvidence {
+  const LinkEvidence(this.mentions, this.decisions);
+  final List<EnrichMention> mentions;
+  final List<EnrichFeedback> decisions;
+}
+
+Future<LinkEvidence> linkEvidence(
+  VaultStorage storage,
+  String notePath,
+  String entityId,
+) => throw UnimplementedError();
+
 /// Reads device ledgers with the app's best-effort handling of unavailable files.
 Future<List<EnrichFeedback>> loadEnrichFeedback(VaultStorage storage) =>
     _loadEnrichLedger(storage, enrichFeedbackDir, shown: false);
