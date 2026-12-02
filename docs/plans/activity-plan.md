@@ -2127,7 +2127,7 @@ Release 2b, group 13: board (after W56.46b)
 - [ ] W56.57 (luna) test first: the chip row starts at the left edge (P30: two chips were centred)
 - [ ] W56.57b (Sonnet) the chip row fills the width (after W56.57)
 - [x] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.51b (Sonnet) edge auto-scroll (after W56.51)
+- [x] W56.51b (Sonnet) edge auto-scroll (after W56.51) (edge auto-scroll via periodic timer; no test change; gate green 22:54)
 - [ ] W56.52 (luna) test first: Display sheet Group by wording for Board and Table
 - [ ] W56.52b (Sonnet) Display sheet wording (after W56.52)
 Release 2b, group 14: phase end

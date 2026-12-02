@@ -149,6 +149,12 @@ const kSidePeekWidth = 360.0;
 /// A Board column of a database: every column is this wide.
 const kBoardColumnWidth = 260.0;
 
+/// Width of the strip at each side of the Board where a held card scrolls it.
+const kBoardEdgeZone = 48.0;
+
+/// How fast the Board scrolls (points a second) while a card is held at an edge.
+const kBoardEdgeSpeed = 600.0;
+
 /// The note picker as a popover at a cell: a fixed width, a capped height.
 const kPickerPopoverWidth = 320.0;
 const kPickerPopoverMaxHeight = 360.0;

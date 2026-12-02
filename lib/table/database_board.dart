@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
@@ -7,7 +9,7 @@ import '../widgets/ds/record_card.dart';
 
 /// The records of a database as columns: one per group of the view's group
 /// field, in the given order.
-class DatabaseBoard extends StatelessWidget {
+class DatabaseBoard extends StatefulWidget {
   const DatabaseBoard({
     super.key,
     required this.data,
@@ -40,24 +42,73 @@ class DatabaseBoard extends StatelessWidget {
   final void Function(int row, RowGroup from, RowGroup to)? onMove;
 
   @override
+  State<DatabaseBoard> createState() => _DatabaseBoardState();
+}
+
+class _DatabaseBoardState extends State<DatabaseBoard> {
+  static const _tick = Duration(milliseconds: 16);
+  final _scroll = ScrollController();
+  Timer? _timer;
+  double _dir = 0;
+
+  TableData get data => widget.data;
+  List<TableColumn> get fields => widget.fields;
+  ValueChanged<int> get onOpen => widget.onOpen;
+  bool Function(int row)? get canMove => widget.canMove;
+  void Function(int row, RowGroup from, RowGroup to)? get onMove =>
+      widget.onMove;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _stopScroll() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  /// Scrolls sideways while a held card is within [kBoardEdgeZone] of an edge.
+  void _dragUpdate(DragUpdateDetails d) {
+    final box = context.findRenderObject() as RenderBox;
+    final x = box.globalToLocal(d.globalPosition).dx;
+    final dir = x < kBoardEdgeZone
+        ? -1.0
+        : x > box.size.width - kBoardEdgeZone
+        ? 1.0
+        : 0.0;
+    _dir = dir;
+    if (dir == 0) return _stopScroll();
+    _timer ??= Timer.periodic(_tick, (_) {
+      if (!_scroll.hasClients) return;
+      final p = _scroll.position;
+      final step = kBoardEdgeSpeed * _tick.inMilliseconds / 1000;
+      _scroll.jumpTo((p.pixels + _dir * step).clamp(0.0, p.maxScrollExtent));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final groups = this.groups;
+    final groups = widget.groups;
     if (groups == null) {
       return AppEmptyState(
         key: const Key('database-board'),
         icon: Icons.view_week,
         title: 'Choose a field to group by',
         hint: 'Pick any field: each of its values becomes a column.',
-        primaryAction: onChooseGroup == null
+        primaryAction: widget.onChooseGroup == null
             ? null
             : FilledButton(
-                onPressed: onChooseGroup,
+                onPressed: widget.onChooseGroup,
                 child: const Text('Group by'),
               ),
       );
     }
     return SingleChildScrollView(
       key: const Key('database-board'),
+      controller: _scroll,
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: kSpace16),
       child: Row(
@@ -156,6 +207,10 @@ class DatabaseBoard extends StatelessWidget {
         width: kBoardColumnWidth - kSpace8 * 2,
         child: _cardBody(context, group, row, feedback: true),
       ),
+      onDragUpdate: _dragUpdate,
+      onDragEnd: (_) => _stopScroll(),
+      onDraggableCanceled: (_, _) => _stopScroll(),
+      onDragCompleted: _stopScroll,
       childWhenDragging: Visibility(
         visible: false,
         maintainSize: true,
