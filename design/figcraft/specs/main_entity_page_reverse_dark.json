@@ -1,0 +1,249 @@
+{
+ "name": "Entity page reverse \u00b7 Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "design/figcraft frame main_entity_page_reverse",
+ "slot": 29,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Organizations",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "row",
+     "gap": "s16",
+     "cross": "center",
+     "c": [
+      {
+       "t": "avatar",
+       "icon": "business",
+       "size": 48
+      },
+      {
+       "t": "text",
+       "v": "Northwind Labs",
+       "style": "headlineSmall",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Reverse chips",
+     "gap": "s8",
+     "wrap": true,
+     "w": "fill",
+     "c": [
+      {
+       "t": "chip",
+       "v": "Contains \u00b7 3"
+      },
+      {
+       "t": "chip",
+       "v": "People \u00b7 12"
+      },
+      {
+       "t": "chip",
+       "v": "People (Employer) \u00b7 3"
+      },
+      {
+       "t": "chip",
+       "v": "Papers \u00b7 4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Website",
+     "kind": "url",
+     "v": "northwind.example.org"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Industry",
+     "kind": "select",
+     "v": "Software"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Founded",
+     "kind": "date",
+     "v": "4 Sep 2014"
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "col",
+   "c": [
+    {
+     "t": "row",
+     "pad": [
+      "s16",
+      "s16",
+      "s4",
+      "s16"
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Contains",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "description",
+     "title": "Notes",
+     "sub": null,
+     "trail": [
+      {
+       "t": "text",
+       "v": "12",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "icon",
+       "v": "chevron_right",
+       "color": "onSurfaceVariant"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "article",
+     "title": "Papers",
+     "sub": null,
+     "trail": [
+      {
+       "t": "text",
+       "v": "3",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "icon",
+       "v": "chevron_right",
+       "color": "onSurfaceVariant"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "task_alt",
+     "title": "Tasks",
+     "sub": null,
+     "trail": [
+      {
+       "t": "text",
+       "v": "5",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "icon",
+       "v": "chevron_right",
+       "color": "onSurfaceVariant"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "tile",
+     "lead": "event",
+     "title": "Meetings",
+     "sub": null,
+     "trail": [
+      {
+       "t": "text",
+       "v": "2",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "icon",
+       "v": "chevron_right",
+       "color": "onSurfaceVariant"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "radius": 0
+    },
+    {
+     "t": "divider"
+    }
+   ]
+  }
+ ]
+}
