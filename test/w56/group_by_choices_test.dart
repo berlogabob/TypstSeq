@@ -26,7 +26,9 @@ class _Source implements TableSource {
       ],
     ],
     rows: [
-      if (onlyTitle) ['Ana'] else ...[
+      if (onlyTitle)
+        ['Ana']
+      else ...[
         ['Ana', 'Engineer', 'n1'],
         ['Bo', 'Designer', 'n2'],
         ['Cal', '', 'n3'],
@@ -85,10 +87,8 @@ Future<void> _openDisplay(WidgetTester tester) async {
   await _tapText(tester, 'Display…');
 }
 
-Finder _inLastSheet(String text) => find.descendant(
-  of: find.byType(AppSheet).last,
-  matching: find.text(text),
-);
+Finder _inLastSheet(String text) =>
+    find.descendant(of: find.byType(AppSheet).last, matching: find.text(text));
 
 List<String> _choiceTitles(WidgetTester tester) => [
   for (final tile in tester.widgetList<ListTile>(
@@ -129,12 +129,10 @@ void main() {
     await _tapText(tester, 'Note');
     expect(controller.view.group, 'Note');
 
-    await _openDisplay(tester);
     await _tapText(tester, 'Group by: Note');
     await _tapText(tester, 'Role');
     expect(controller.view.group, 'Role');
 
-    await _openDisplay(tester);
     await _tapText(tester, 'Group by: Role');
     await _tapText(tester, 'None');
     expect(controller.view.group, isNull);
