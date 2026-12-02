@@ -12,6 +12,12 @@ import 'storage.dart';
 import 'validation.dart';
 import 'vault.dart';
 
+/// Whether [next], just built, must not replace [previous]: [previous] had at
+/// least 10 notes and [next] has fewer than four fifths of them
+/// (`next * 5 < previous * 4`). [previous] null is never held.
+bool holdIndexPublish(VaultIndex? previous, VaultIndex next) =>
+    throw UnimplementedError();
+
 /// Compare reused entries by identity and only serialize entries rebuilt by a scan.
 bool sameIndexContents(VaultIndex previous, VaultIndex index) {
   bool sameList<T>(List<T> a, List<T> b, Object? Function(T) encode) {
@@ -254,6 +260,9 @@ class VaultMaintenance {
 
   /// What the last donor load actually reused, for the status line.
   DonorReuse get donorReuse => donors.lastReuse;
+
+  /// True after a [buildIndex] that was held by [holdIndexPublish]; false after any build that published.
+  bool get indexPublishHeld => throw UnimplementedError();
 
   /// Why the last donor publish failed, or null if it succeeded.
   Object? get donorPublishError => donors.lastPublishError;

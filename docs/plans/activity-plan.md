@@ -2173,7 +2173,7 @@ Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they
 - [ ] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet)
 
 Wave 57, 4. W47.3 a degraded build keeps the old index
-- [ ] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna)
+- [x] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W57.7b (terra) holdIndexPublish and the index-publish-held problem (terra)
 
 Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
