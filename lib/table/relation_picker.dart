@@ -7,16 +7,6 @@ import '../widgets/constants.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/note_picker_sheet.dart';
 
-/// The picker for a database: offers [relationCandidates] of the field, and
-/// its create row makes a note of the field's range with [createNote], unless
-/// a note with that title already exists, which is then used. A field
-/// without a range offers no create row.
-PickRelation relationPickerFor({
-  required Iterable<NoteRef> Function() notes,
-  required Ontology ontology,
-  required Future<NoteRef?> Function(String title, String kind) createNote,
-}) => throw UnimplementedError();
-
 /// The notes [column] may link to: notes whose kind is the column's range or a
 /// subclass of it; when the column has no range, every note whose kind is not
 /// structural ([structuralNoteKinds]). Notes already linked in [cell] (by id)
@@ -42,13 +32,15 @@ List<NoteRef> relationCandidates(
 
 /// Lets the user pick one note for [column]: a bottom sheet, or a popover at
 /// [anchor] when one is given and the screen is at least [kSidePeekMinWidth]
-/// wide. The typed-text create row calls [create]. Returns the note, or null.
+/// wide. The typed-text create row calls [create] and is hidden when
+/// [allowCreate] is false. Returns the note, or null.
 Future<NoteRef?> pickRelation(
   BuildContext context, {
   required TableColumn column,
   required List<NoteRef> candidates,
   required Future<NoteRef?> Function(String title) create,
   Rect? anchor,
+  bool allowCreate = true,
 }) async {
   String subtitle(NoteRef note) => note.kind.isEmpty
       ? ''
@@ -61,7 +53,7 @@ Future<NoteRef?> pickRelation(
           anchor: anchor,
           notes: candidates,
           heading: column.title,
-          createLabelFor: createLabel,
+          createLabelFor: allowCreate ? createLabel : null,
           subtitleFor: subtitle,
         )
       : await showAppSheet<Object>(
@@ -70,7 +62,7 @@ Future<NoteRef?> pickRelation(
           builder: (_) => NotePickerSheet(
             notes: candidates,
             heading: column.title,
-            createLabelFor: createLabel,
+            createLabelFor: allowCreate ? createLabel : null,
             showDismissHint: false,
             subtitleFor: subtitle,
           ),
@@ -79,3 +71,30 @@ Future<NoteRef?> pickRelation(
   if (chosen is NotePickerCreate) return create(chosen.text);
   return null;
 }
+
+/// The picker for a database: offers [relationCandidates] of the field, and
+/// its create row makes a note of the field's range with [createNote], unless
+/// a note with that title already exists, which is then used. A field
+/// without a range offers no create row.
+PickRelation relationPickerFor({
+  required Iterable<NoteRef> Function() notes,
+  required Ontology ontology,
+  required Future<NoteRef?> Function(String title, String kind) createNote,
+}) => (context, column, cell, {anchor}) {
+  final all = notes().toList();
+  final range = column.range;
+  return pickRelation(
+    context,
+    column: column,
+    candidates: relationCandidates(all, ontology, column, cell),
+    anchor: anchor,
+    allowCreate: range != null,
+    create: (title) async {
+      final existing = findExistingPage(all, title);
+      if (existing != null && ontology.isA(existing.kind, range!)) {
+        return existing;
+      }
+      return createNote(title, range!);
+    },
+  );
+};

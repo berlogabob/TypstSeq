@@ -98,6 +98,7 @@ import 'package:tylog_core/search_index.dart';
 import 'table/create_table.dart';
 import 'table/entity_table_source.dart'
     show EntityTableSource, installedPackPaths;
+import 'table/relation_picker.dart' show relationPickerFor;
 import 'table/table_entry.dart';
 import 'table/database_controller.dart';
 import 'table/database_screen.dart';
@@ -2914,6 +2915,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? ViewLayout.table
               : null,
           onAddField: _addDatabaseField,
+          pickRelation: relationPickerFor(
+            notes: () => index?.notes ?? const [],
+            ontology: kindOntology,
+            createNote: (title, kind) => _writeEntityNote(title, kind),
+          ),
           onOpenPath: _openPath,
           onOpenUrl: _openUrl,
           onNew: () => unawaited(
