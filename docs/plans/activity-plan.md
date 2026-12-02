@@ -2048,6 +2048,20 @@ Release 2a, group 8: reverse side (after W56.15b, W56.20)
 - [x] W56.29b (Sonnet) reverse chips in `EntityRelationships` (after W56.29) (incoming chips computed in _indexNotes, list sheet with Open database; rule 3 test given the callback (W56.29 commit); gate green 18:46)
 - [x] W56.30 (luna) test first: "Open database" opens the kind with an unsaved "links to" preset (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b) (showLinksTo; _openEntityKindTable linksTo + keyed screen; EntityRelationships wired (no widget test, device pass); linksTo condition is editable-path (listed with remove), one test added; gate green 18:50)
+Release 2a, group 9a: fixes for the device pass findings
+- [ ] W56.60 (luna) test first: the app-wide ontology includes the vault's own documents (W56.T17)
+- [ ] W56.60b (Sonnet) `kindOntology` from core, vault documents and the registry; reloaded with the registry and after Add field (after W56.60)
+- [ ] W56.61 (luna) test first: the picker sheet stays above the keyboard; the create row has its second line (W56.T15, T16)
+- [ ] W56.61b (Sonnet) picker sheet inset and create subtitle (after W56.61)
+- [ ] W56.62 (luna) test first: the picker never offers the record being edited (W56.T11)
+- [ ] W56.62b (Sonnet) `exceptPath` in the candidates, `rowPath` from the sheet and the panel (after W56.62)
+- [ ] W56.63 (luna) test first: the grid click and the note page pass the edited record's path
+- [ ] W56.63b (Sonnet) `rowPath` from the grid click and the note page (after W56.63, W56.62b)
+- [ ] W56.64 (luna) test first: a link pill with a remove control stays compact (W56.T10)
+- [ ] W56.64b (Sonnet) compact link pills (after W56.64)
+- [ ] W56.65 (luna) test first: a field keeps a readable name after Add field (W56.T12)
+- [ ] W56.65b (terra) a label equal to the key counts as no label; Add field writes no such label (after W56.65)
+- [ ] W56.D1b (Claude) device pass, second half, after the fixes: the findings T10 to T17 checked again; restart keeps the link field; reverse chips and their filtered database; rename; the table layout by touch
 Release 2a, group 9: phase end
 - [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen
 - [ ] W56.32 (Claude) pictures compared with the frames; every difference a line here, fixed or accepted by the user

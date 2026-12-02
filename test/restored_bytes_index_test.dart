@@ -1,0 +1,75 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/models.dart';
+import 'package:tylog/scanner.dart';
+import 'package:tylog/task_scheduler.dart';
+import 'package:tylog/vault_registry.dart';
+import 'package:tylog/vault_storage.dart';
+import 'package:tylog/workspace_controller.dart';
+
+import 'support/temp_dir.dart';
+
+class _Inspector implements TypstInspector {
+  @override
+  Future<List<TypstMetadataRecord>> inspect(TypstDocumentInput input) async {
+    final note = scanNote(input.path, input.source);
+    return [
+      TypstMetadataRecord(
+        label: '<tylog-note>',
+        value: {
+          'schema': 1,
+          'entity': 'note',
+          'id': note.id,
+          'title': note.title,
+          'kind': note.kind,
+          'tags': note.tags,
+          'aliases': note.aliases,
+          'properties': note.properties,
+        },
+      ),
+    ];
+  }
+}
+
+String _note(String partOf) =>
+    '#import "/_system/tylog.typ" as tylog\n'
+    '#show: tylog.note.with(id: "p1", title: "Person", kind: "person", '
+    'properties: ("part_of": ($partOf),))\n\nBody\n';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('a table write that restores earlier bytes reaches the index', () async {
+    final root = await Directory.systemTemp.createTemp('tylog_restore_app_');
+    addTearDown(() => deleteTempDir(root));
+    final controller = WorkspaceController(
+      taskScheduler: TaskScheduler(),
+      inspector: _Inspector(),
+      reconcileTasks: (_) async {},
+    );
+    addTearDown(controller.dispose);
+    await controller.openVault(
+      VaultEntry(id: 'restore', name: 'Restore', path: root.path),
+      storage: LocalVaultStorage(root),
+    );
+    const path = 'notes/p1.typ';
+    final file = File('${root.path}/$path');
+    final t0 = DateTime.utc(2026, 12, 2, 10);
+
+    Future<List<String>> mutateTo(String partOf, int seconds) async {
+      final target = _note(partOf);
+      expect(await controller.mutateNote(path, (_) => target), isTrue);
+      await file.setLastModified(t0.add(Duration(seconds: seconds)));
+      await controller.waitForMutationRefresh();
+      return controller.index!.notesByPath[path]!.partOf;
+    }
+
+    await file.parent.create(recursive: true);
+    await file.writeAsString(_note('"org-06",'));
+    await controller.refreshIndex(always: true);
+    expect(controller.index!.notesByPath[path]!.partOf, ['org-06']);
+    expect(await mutateTo('"org-06", "org-01",', 30), ['org-06', 'org-01']);
+    expect(await mutateTo('"org-06",', 60), ['org-06']);
+  });
+}
