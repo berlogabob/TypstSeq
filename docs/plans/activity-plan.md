@@ -2013,7 +2013,7 @@ Release 2a, group 5: frames
 Release 2a, group 6: picker (after W56.20)
 - [x] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.21b (Sonnet) picker sheet changes (after W56.21) (typed-text create row and showDismissHint; gate green 17:53)
-- [ ] W56.22 (luna) test first: the picker as a popover anchored at a cell on wide screens
+- [x] W56.22 (luna) test first: the picker as a popover anchored at a cell on wide screens (gpt-6-luna, 1 min, attempt 2)
 - [ ] W56.22b (Sonnet) popover form (after W56.22)
 - [ ] W56.23 (luna) test first: `pickRelation` offers the field's range and its subclasses, an existing same-title note first, and creates a note of the range kind
 - [ ] W56.23b (Sonnet) `pickRelation` (after W56.23, W56.21b)

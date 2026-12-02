@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/widgets/note_picker_sheet.dart';
 import 'package:tylog/widgets/ds/app_sheet.dart';
@@ -234,6 +235,177 @@ void main() {
       await tester.tap(find.text('Create note'));
       await tester.pumpAndSettle();
       expect(result, NotePickerSheet.createSentinel);
+    });
+  });
+
+  group('popover', () {
+    final popoverNotes = [
+      _note('guild', 'Quill Guild'),
+      _note('studio', 'Quill Guild Studio'),
+      _note('acme', 'Acme'),
+    ];
+
+    Future<({
+      Future<void> Function(
+        Rect, {
+        String? heading,
+        String Function(String)? createLabelFor,
+      }) open,
+      Future<Object?> Function() result,
+    })> pumpPopover(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late BuildContext context;
+      var anchor = Rect.zero;
+      String? selectedHeading;
+      String Function(String)? selectedCreateLabelFor;
+      late Future<Object?> result;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (buildContext) {
+              context = buildContext;
+              return Scaffold(
+                body: TextButton(
+                  onPressed: () {
+                    result = showNotePickerPopover(
+                      context,
+                      anchor: anchor,
+                      notes: popoverNotes,
+                      heading: selectedHeading,
+                      createLabelFor: selectedCreateLabelFor,
+                    );
+                  },
+                  child: const Text('open picker'),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      return (
+        open:
+            (
+              Rect nextAnchor, {
+              String? heading,
+              String Function(String)? createLabelFor,
+            }) async {
+          anchor = nextAnchor;
+          selectedHeading = heading;
+          selectedCreateLabelFor = createLabelFor;
+          await tester.tap(find.text('open picker'));
+        },
+        result: () => result,
+      );
+    }
+
+    testWidgets('opens as an anchored 320 wide popover, not a sheet', (
+      tester,
+    ) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(const Rect.fromLTWH(400, 300, 170, 48));
+      await tester.pumpAndSettle();
+      final popover = find.byKey(const ValueKey('note-picker-popover'));
+      expect(popover, findsOneWidget);
+      expect(
+        find.byWidgetPredicate((widget) => widget is BottomSheet),
+        findsNothing,
+      );
+      final rect = tester.getRect(popover);
+      expect(rect.left, 400);
+      expect(rect.top, 348);
+      expect(rect.width, 320);
+      expect(rect.height, lessThanOrEqualTo(360));
+    });
+
+    testWidgets('moves above a low anchor and stays inside the right edge', (
+      tester,
+    ) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(const Rect.fromLTWH(400, 740, 170, 48));
+      await tester.pumpAndSettle();
+      var rect = tester.getRect(
+        find.byKey(const ValueKey('note-picker-popover')),
+      );
+      expect(rect.bottom, 740);
+      expect(rect.height, lessThanOrEqualTo(360));
+
+      // Restore the launcher after dismissing the first popover.
+      await tester.pumpWidget(const SizedBox());
+      final pickerAgain = await pumpPopover(tester);
+      await pickerAgain.open(const Rect.fromLTWH(1200, 300, 70, 48));
+      await tester.pumpAndSettle();
+      rect = tester.getRect(find.byKey(const ValueKey('note-picker-popover')));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(1280));
+    });
+
+    testWidgets('shows heading, focuses search, and filters as typed', (
+      tester,
+    ) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(
+        const Rect.fromLTWH(400, 300, 170, 48),
+        heading: 'Organization',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Organization'), findsOneWidget);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.focusNode?.hasFocus, isTrue);
+      tester.testTextInput.enterText('Quill Gui');
+      await tester.pump();
+      expect(find.text('Quill Guild'), findsOneWidget);
+      expect(find.text('Quill Guild Studio'), findsOneWidget);
+      expect(find.text('Acme'), findsNothing);
+    });
+
+    testWidgets('selecting a note returns it and closes the popover', (
+      tester,
+    ) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(const Rect.fromLTWH(400, 300, 170, 48));
+      final result = picker.result();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quill Guild').first);
+      await tester.pumpAndSettle();
+      expect(await result, same(popoverNotes.first));
+      expect(find.byKey(const ValueKey('note-picker-popover')), findsNothing);
+    });
+
+    testWidgets('create row returns the typed text', (tester) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(
+        const Rect.fromLTWH(400, 300, 170, 48),
+        createLabelFor: (typed) => "Create '$typed'",
+      );
+      final result = picker.result();
+      await tester.pumpAndSettle();
+      tester.testTextInput.enterText('Quill Gui');
+      await tester.pump();
+      expect(find.text("Create 'Quill Gui'"), findsOneWidget);
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      final value = await result;
+      expect(value, isA<NotePickerCreate>());
+      expect((value! as NotePickerCreate).text, 'Quill Gui');
+    });
+
+    testWidgets('Escape and outside tap dismiss with null', (tester) async {
+      final picker = await pumpPopover(tester);
+      await picker.open(const Rect.fromLTWH(400, 300, 170, 48));
+      final escapeResult = picker.result();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await escapeResult, isNull);
+
+      await picker.open(const Rect.fromLTWH(400, 300, 170, 48));
+      final outsideResult = picker.result();
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(await outsideResult, isNull);
     });
   });
 }

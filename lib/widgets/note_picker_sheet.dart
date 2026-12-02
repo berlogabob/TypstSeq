@@ -12,6 +12,18 @@ class NotePickerCreate {
   final String text;
 }
 
+/// The note picker as a popover anchored at [anchor] (a global rectangle),
+/// for wide screens. Returns what [NotePickerSheet] returns: the chosen
+/// [NoteRef], a [NotePickerCreate], or null when dismissed.
+Future<Object?> showNotePickerPopover(
+  BuildContext context, {
+  required Rect anchor,
+  required List<NoteRef> notes,
+  String? heading,
+  String Function(String typed)? createLabelFor,
+  String Function(NoteRef note)? subtitleFor,
+}) => throw UnimplementedError();
+
 /// Bottom-sheet note picker with a filter field. The magic-menu choosers used
 /// to render every note in the vault as one unsearchable ListView — unusable
 /// at a few thousand notes. Returns the chosen [NoteRef], or
