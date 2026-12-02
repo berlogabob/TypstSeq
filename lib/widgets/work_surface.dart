@@ -814,7 +814,9 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
             for (final kind in chips)
               LibraryFilterChip(
                 icon: iconForKind(kind),
-                label: kind,
+                label: pluralLabelForKind(kind) == 'Entity'
+                    ? kind
+                    : pluralLabelForKind(kind),
                 count: all.where((note) => note.kind == kind).length,
                 selected: selected == kind,
                 onSelected: (_) => setState(() {

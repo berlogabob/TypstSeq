@@ -92,7 +92,7 @@ void main() {
     expect(
       tester.getTopLeft(favorites).dx,
       lessThan(
-        tester.getTopLeft(find.widgetWithText(ChoiceChip, 'person · 1')).dx,
+        tester.getTopLeft(find.widgetWithText(ChoiceChip, 'People · 1')).dx,
       ),
     );
 

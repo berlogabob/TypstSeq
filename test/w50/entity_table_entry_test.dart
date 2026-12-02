@@ -59,7 +59,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('notes-kind-table')), findsNothing);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 2'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 2'));
     await tester.pumpAndSettle();
     final tableButton = find.byKey(const Key('notes-kind-table'));
     expect(tableButton, findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
     final labelTop = tester.getTopLeft(find.text('List')).dy;
     final listTop = tester.getTopLeft(find.byType(ListView).first).dy;
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 2'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 2'));
     await tester.pumpAndSettle();
 
     expect(tester.getTopLeft(find.text('List')).dy, labelTop);
@@ -91,7 +91,7 @@ void main() {
   testWidgets('kind table button is hidden without a callback', (tester) async {
     await tester.pumpWidget(library());
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 2'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 2'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('notes-kind-table')), findsNothing);
   });
