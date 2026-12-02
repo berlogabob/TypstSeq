@@ -2214,7 +2214,7 @@ Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Ter
 - [ ] W57.22b (sonnet) saved views wired to the graph screen (sonnet)
 
 Wave 57, 9. Daily format: optional model fallback for Typst compile errors without a scripted fix
-- [ ] W57.23 (luna) firstTypstError: test first (luna)
+- [x] W57.23 (luna) firstTypstError: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W57.23b (terra) compile-error issues carry line and message (terra)
 - [ ] W57.24 (luna) modelFixFinding safety rules: test first (luna)
 - [ ] W57.24b (terra) modelFixFinding implemented (terra)

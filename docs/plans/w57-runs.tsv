@@ -28,3 +28,4 @@ W57.12	gpt-6-luna	22:54	1	packages/tylog_core/lib/src/enrich.dart,packages/tylog
 W57.12b	gpt-6.1-terra	22:56	0	packages/tylog_core/lib/src/enrich.dart,docs/ontology/README.md	0	pass	1
 W57.17	gpt-6-luna	22:57	2	packages/tylog_core/lib/src/graph.dart,packages/tylog_core/test/graph_note_kind_test.dart	0	pass	1
 W57.17b	gpt-6.1-terra	23:00	0	packages/tylog_core/lib/src/graph.dart	0	pass	1
+W57.23	gpt-6-luna	23:01	0	packages/tylog_core/lib/src/page_format.dart,packages/tylog_core/test/page_format_test.dart	0	pass	1

@@ -5,6 +5,13 @@ library;
 
 import 'values.dart';
 
+/// The first error in `typst compile --diagnostic-format short` output.
+/// Lines look like `notes/a.typ:12:5: error: unclosed delimiter` (the path may
+/// be a Windows path with a drive colon). [line] is the 1-based line, [message]
+/// the text after `error: `, trimmed. Warnings, `hint:` lines and anything else
+/// are skipped; null when there is no error line.
+({int line, String message})? firstTypstError(String diagnostics) => throw UnimplementedError();
+
 class PageFormatFinding {
   const PageFormatFinding({
     required this.code,

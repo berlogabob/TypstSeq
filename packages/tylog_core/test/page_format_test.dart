@@ -41,6 +41,59 @@ Future<ProcessResult> _compile(String source) async {
 }
 
 void main() {
+  group('firstTypstError', () {
+    test('reads the first error line and message', () {
+      expect(
+        firstTypstError('notes/a.typ:12:5: error: unclosed delimiter\n'),
+        (line: 12, message: 'unclosed delimiter'),
+      );
+    });
+
+    test('handles a Windows path', () {
+      expect(
+        firstTypstError(r'C:\vault\notes\a.typ:3:1: error: expected comma'),
+        (line: 3, message: 'expected comma'),
+      );
+    });
+
+    test('skips warnings and returns null for warnings only', () {
+      expect(
+        firstTypstError('notes/a.typ:2:1: warning: caution\nnotes/a.typ:4:2: error: broken'),
+        (line: 4, message: 'broken'),
+      );
+      expect(firstTypstError('notes/a.typ:2:1: warning: caution'), isNull);
+    });
+
+    test('returns the first of multiple errors', () {
+      expect(
+        firstTypstError('a.typ:1:1: error: first\na.typ:2:1: error: second'),
+        (line: 1, message: 'first'),
+      );
+    });
+
+    test('skips hints and blank lines', () {
+      expect(
+        firstTypstError('\n  hint: try this\n\nnotes/a.typ:6:2: error: failed\n'),
+        (line: 6, message: 'failed'),
+      );
+      expect(firstTypstError(''), isNull);
+    });
+
+    test('uses the last two numeric path segments before error', () {
+      expect(
+        firstTypstError('notes/a:2:3.typ:7:9: error: x'),
+        (line: 7, message: 'x'),
+      );
+    });
+
+    test('trims trailing message spaces and keeps embedded colon text', () {
+      expect(
+        firstTypstError('a.typ:1:1: error: expected: value   '),
+        (line: 1, message: 'expected: value'),
+      );
+    });
+  });
+
   test('a pipe table without a rule row becomes one Typst table', () {
     final source = _page(
       '''- waterproof jacket
