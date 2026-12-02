@@ -53,9 +53,6 @@ bool hidesEmptyField(
         column.type == ColumnType.entity ||
         column.type == ColumnType.relation);
 
-String _stripLink(String v) =>
-    v.startsWith('[[') && v.endsWith(']]') ? v.substring(2, v.length - 2) : v;
-
 /// The spelling a checkbox column already uses for [checked], else `Yes`/`No`.
 String _spelling(Iterable<String> values, bool checked) {
   final candidates = checked ? ['yes', 'true'] : ['no', 'false'];
@@ -320,6 +317,8 @@ class _PropertyFieldState extends State<PropertyField> {
         type == ColumnType.relation) {
       final values = type == ColumnType.select
           ? [_value]
+          : type == ColumnType.entity
+          ? [for (final l in entityLinks(_value)) l.label ?? l.target]
           : splitMultiSelect(_value);
       return Wrap(
         spacing: kSpace4,
@@ -327,7 +326,7 @@ class _PropertyFieldState extends State<PropertyField> {
         children: [
           for (final value in values.where((value) => value.isNotEmpty))
             PropertyPill(
-              type == ColumnType.entity ? _stripLink(value) : value,
+              value,
               tone: type == ColumnType.select || type == ColumnType.multiSelect
                   ? PropertyPillTone.tertiary
                   : PropertyPillTone.neutral,

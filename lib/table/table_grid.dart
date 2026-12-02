@@ -16,6 +16,9 @@ List<String> _pillLabels(ColumnType type, String value) {
   if (type == ColumnType.select) {
     return value.trim().isEmpty ? const [] : [value.trim()];
   }
+  if (type == ColumnType.entity) {
+    return [for (final l in entityLinks(value)) l.label ?? l.target];
+  }
   return value
       .split(',')
       .map((part) => part.trim())
