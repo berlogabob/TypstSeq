@@ -1754,3 +1754,513 @@
 {"model": "tencent/Hy-MT3-30B-A3B-GGUF", "id": "from_pt-28", "task": "from_pt", "lang": "en", "out": "It's a two-bedroom apartment on the third floor.", "sec": 0.45, "error": null, "sim": 0.875}
 {"model": "tencent/Hy-MT3-30B-A3B-GGUF", "id": "from_pt-29", "task": "from_pt", "lang": "en", "out": "It was just a pastime.", "sec": 0.44, "error": null, "sim": 0.8}
 {"model": "tencent/Hy-MT3-30B-A3B-GGUF", "id": "from_pt-30", "task": "from_pt", "lang": "en", "out": "What time does it arrive in Porto?", "sec": 0.44, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "load_s": 4.0, "bad_windows": 0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-01", "task": "to_pt", "lang": "ru", "out": "Qual é o número de telemóvel?", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-02", "task": "to_pt", "lang": "ru", "out": "Compreendo, mas falo mal.", "sec": 0.11, "error": null, "sim": 0.444, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-03", "task": "to_pt", "lang": "ru", "out": "Desculpa, não percebi. Fala mais devagar, por favor.", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-04", "task": "to_pt", "lang": "ru", "out": "Agora estou a trabalhar num novo projeto.", "sec": 0.11, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-05", "task": "to_pt", "lang": "ru", "out": "A loja fechou.", "sec": 0.11, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-06", "task": "to_pt", "lang": "ru", "out": "Os meus pais estão reformados.", "sec": 0.11, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-07", "task": "to_pt", "lang": "ru", "out": "Estou a tomar duche e a vestir-me.", "sec": 0.11, "error": null, "sim": 0.364, "br": 0, "must": 0.5}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-08", "task": "to_pt", "lang": "ru", "out": "Não comes nada ao pequeno-almoço?", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-09", "task": "to_pt", "lang": "ru", "out": "Vais dormir tarde? — Durmo à meia-noite.", "sec": 0.11, "error": null, "sim": 0.545, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-10", "task": "to_pt", "lang": "ru", "out": "Posso fazer-te uma pergunta?", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-11", "task": "to_pt", "lang": "ru", "out": "Vais de metro ou de autocarro?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-12", "task": "to_pt", "lang": "ru", "out": "Tenho de fazer o trabalho.", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-13", "task": "to_pt", "lang": "ru", "out": "Vivo em Lisboa há dois anos.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-14", "task": "to_pt", "lang": "ru", "out": "Qual é o teu motor de jogo preferido?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-15", "task": "to_pt", "lang": "ru", "out": "Desculpa, sabes onde fica a estação?", "sec": 0.08, "error": null, "sim": 0.667, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-16", "task": "to_pt", "lang": "ru", "out": "Onde é a paragem do 728?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-17", "task": "to_pt", "lang": "ru", "out": "Há uma farmácia aqui perto?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-18", "task": "to_pt", "lang": "ru", "out": "A que horas parte o próximo comboio para Sintra?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-19", "task": "to_pt", "lang": "ru", "out": "Com que frequência passa o autocarro?", "sec": 0.08, "error": null, "sim": 0.429, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-20", "task": "to_pt", "lang": "ru", "out": "Onde é que tenho de mudar?", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-21", "task": "to_pt", "lang": "ru", "out": "O que fizeste ontem?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-22", "task": "to_pt", "lang": "ru", "out": "Tocámos bateria até às seis.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-23", "task": "to_pt", "lang": "ru", "out": "Cheguei a casa tarde.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-24", "task": "to_pt", "lang": "ru", "out": "Gostaste? — Muito.", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-25", "task": "to_pt", "lang": "ru", "out": "Estiveste lá até ao fim?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-26", "task": "to_pt", "lang": "ru", "out": "Queria ir de metro, mas não deu.", "sec": 0.08, "error": null, "sim": 0.429, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-27", "task": "to_pt", "lang": "ru", "out": "Como passaram o fim de semana?", "sec": 0.08, "error": null, "sim": 0.833, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-28", "task": "to_pt", "lang": "ru", "out": "Posso experimentar? Onde é o provador?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-29", "task": "to_pt", "lang": "ru", "out": "Combina comigo? — Combina-te muito.", "sec": 0.08, "error": null, "sim": 0.222, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-30", "task": "to_pt", "lang": "ru", "out": "Vivo aqui há oito meses.", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-31", "task": "to_pt", "lang": "ru", "out": "A janela dá para a rua.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-32", "task": "to_pt", "lang": "ru", "out": "Antes escrevia-lhe; agora não.", "sec": 0.08, "error": null, "sim": 0.667, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-33", "task": "to_pt", "lang": "ru", "out": "Não o encontro em lado nenhum.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-34", "task": "to_pt", "lang": "ru", "out": "Ainda não lhe disse nada.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-35", "task": "to_pt", "lang": "ru", "out": "Ele envia-nos a fatura.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-36", "task": "to_pt", "lang": "ru", "out": "Tenho vontade de café. Não tenho vontade de sair.", "sec": 0.08, "error": null, "sim": 0.375, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-37", "task": "to_pt", "lang": "ru", "out": "Não te esqueças da data.", "sec": 0.08, "error": null, "sim": 0.6, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-38", "task": "to_pt", "lang": "ru", "out": "Uma mesa para dois, por favor.", "sec": 0.08, "error": null, "sim": 0.769, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-39", "task": "to_pt", "lang": "ru", "out": "Tenho uma consulta às nove na clínica.", "sec": 0.08, "error": null, "sim": 0.533, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-40", "task": "to_pt", "lang": "ru", "out": "Onde é a casa de banho?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-41", "task": "to_pt", "lang": "ru", "out": "Estou a ler um livro agora.", "sec": 0.13, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-42", "task": "to_pt", "lang": "ru", "out": "A frigorífico está vazio.", "sec": 0.13, "error": null, "sim": 0.75, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-43", "task": "to_pt", "lang": "ru", "out": "Quero sumo de laranja.", "sec": 0.13, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-44", "task": "to_pt", "lang": "ru", "out": "O ecrã do telemóvel partiu.", "sec": 0.13, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-45", "task": "to_pt", "lang": "ru", "out": "Chegámos ontem e falámos com a equipa.", "sec": 0.13, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-46", "task": "to_pt", "lang": "en", "out": "Sou da Rússia, de Moscovo.", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-47", "task": "to_pt", "lang": "en", "out": "Trabalho numa empresa de jogos.", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-48", "task": "to_pt", "lang": "en", "out": "Onde vives? — Vivo em Lisboa, perto do Marquês.", "sec": 0.38, "error": null, "sim": 0.75, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-49", "task": "to_pt", "lang": "en", "out": "A que horas te levantas?", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-50", "task": "to_pt", "lang": "en", "out": "Saio de casa às oito.", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-51", "task": "to_pt", "lang": "en", "out": "Nunca me lembro de pôr o alarme.", "sec": 0.38, "error": null, "sim": 0.857, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-52", "task": "to_pt", "lang": "en", "out": "Queres ir ao concerto?", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-53", "task": "to_pt", "lang": "en", "out": "Como chego ao Cais do Sodré?", "sec": 0.38, "error": null, "sim": 0.615, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-54", "task": "to_pt", "lang": "en", "out": "Posso ir a pé?", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-55", "task": "to_pt", "lang": "en", "out": "Quanto tempo demora a viagem?", "sec": 0.38, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-56", "task": "to_pt", "lang": "en", "out": "Este autocarro vai ao Marquês de Pombal?", "sec": 0.26, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-57", "task": "to_pt", "lang": "en", "out": "Almocei com o Rui.", "sec": 0.26, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-58", "task": "to_pt", "lang": "en", "out": "Tive de terminar um relatório.", "sec": 0.26, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-59", "task": "to_pt", "lang": "en", "out": "Fizeste alguma coisa de manhã?", "sec": 0.26, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-60", "task": "to_pt", "lang": "en", "out": "Dormi até às dez.", "sec": 0.26, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-61", "task": "to_pt", "lang": "en", "out": "Tem de assinar aqui.", "sec": 0.26, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-62", "task": "to_pt", "lang": "en", "out": "Leva cerca de uma semana.", "sec": 0.26, "error": null, "sim": 0.8, "br": 0, "must": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-63", "task": "to_pt", "lang": "en", "out": "Há quanto tempo vives aqui?", "sec": 0.26, "error": null, "sim": 0.8, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-64", "task": "to_pt", "lang": "en", "out": "Gostaria de marcar uma consulta com o médico de família.", "sec": 0.26, "error": null, "sim": 0.842, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-65", "task": "to_pt", "lang": "en", "out": "Tenho andado a usar o Godot ultimamente.", "sec": 0.26, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-66", "task": "to_pt", "lang": "en", "out": "Estou a tomar o pequeno-almoço agora.", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-67", "task": "to_pt", "lang": "en", "out": "O meu telemóvel está na casa de banho.", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-68", "task": "to_pt", "lang": "en", "out": "O comboio está atrasado e a paragem de autocarro é longe.", "sec": 0.5, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-69", "task": "to_pt", "lang": "en", "out": "Estás a ver o jogo? Que golo!", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "to_pt-70", "task": "to_pt", "lang": "en", "out": "A frigorífico está vazio, só tenho sumo de laranja.", "sec": 0.5, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-01", "task": "fix", "lang": null, "out": "Eu moro em Lisboa há dois anos.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-02", "task": "fix", "lang": null, "out": "Estou a trabalhar num projeto novo.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-03", "task": "fix", "lang": null, "out": "Perdi o meu telemóvel no autocarro.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-04", "task": "fix", "lang": null, "out": "Eu gosto muito do Porto.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-05", "task": "fix", "lang": null, "out": "Vou à escola de manhã.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-06", "task": "fix", "lang": null, "out": "O problema é muito grande.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-07", "task": "fix", "lang": null, "out": "Eu tenho aula às dez.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-08", "task": "fix", "lang": null, "out": "Nós vamos ao concerto amanhã.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-09", "task": "fix", "lang": null, "out": "Ontem fui ao médico.", "sec": 0.56, "error": null, "kept": 0.889, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-10", "task": "fix", "lang": null, "out": "Chamo-me Alex e sou da Rússia.", "sec": 0.56, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-11", "task": "fix", "lang": null, "out": "Eu tomo café da manhã às oito.", "sec": 0.47, "error": null, "kept": 0.615, "br": 1, "fixed": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-12", "task": "fix", "lang": null, "out": "Onde fica o banheiro?", "sec": 0.47, "error": null, "kept": 0.4, "br": 1, "fixed": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-13", "task": "fix", "lang": null, "out": "O trem para Sintra parte às nove.", "sec": 0.47, "error": null, "kept": 0.857, "br": 1, "fixed": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-14", "task": "fix", "lang": null, "out": "Eu estou cansado hoje.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-15", "task": "fix", "lang": null, "out": "Ela está em casa agora.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-16", "task": "fix", "lang": null, "out": "Os meus pais são reformados.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-17", "task": "fix", "lang": null, "out": "Eu não sei onde fica a estação.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-18", "task": "fix", "lang": null, "out": "Ontem jantámos no restaurante e eu fiz a reserva.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-19", "task": "fix", "lang": null, "out": "Preciso de comprar um bilhete.", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-20", "task": "fix", "lang": null, "out": "Pode ajudar-me, por favor?", "sec": 0.47, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-21", "task": "fix", "lang": null, "out": "Eu vou à casa do Rui.", "sec": 0.5, "error": null, "kept": 0.833, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-22", "task": "fix", "lang": null, "out": "As minhas amigas são muito simpáticas.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-23", "task": "fix", "lang": null, "out": "Eu quero um suco de laranja.", "sec": 0.5, "error": null, "kept": 0.833, "br": 1, "fixed": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-24", "task": "fix", "lang": null, "out": "A tela do computador está suja.", "sec": 0.5, "error": null, "kept": 0.5, "br": 1, "fixed": 0.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-25", "task": "fix", "lang": null, "out": "Eu jogo futebol com a minha equipa.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-26", "task": "fix", "lang": null, "out": "Eu moro aqui há um ano.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-27", "task": "fix", "lang": null, "out": "Amanhã vou ao supermercado.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-28", "task": "fix", "lang": null, "out": "Obrigado pela ajuda.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-29", "task": "fix", "lang": null, "out": "Estive doente, por isso não vim à aula.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-30", "task": "fix", "lang": null, "out": "Ficámos em casa porque estava a chover.", "sec": 0.5, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-31", "task": "fix", "lang": null, "out": "Deito-me à meia-noite e levanto-me às sete.", "sec": 0.51, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-32", "task": "fix", "lang": null, "out": "Não o encontro em lado nenhum.", "sec": 0.51, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-33", "task": "fix", "lang": null, "out": "Apetece-me um café, mas não me apetece sair.", "sec": 0.51, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "fix-34", "task": "fix", "lang": null, "out": "Tocámos bateria até às seis.", "sec": 0.51, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-01", "task": "from_pt", "lang": "ru", "out": "Я профессор. Я преподаю программирование.", "sec": 0.31, "error": null, "sim": 0.575}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-02", "task": "from_pt", "lang": "ru", "out": "У меня урок в десять.", "sec": 0.31, "error": null, "sim": 0.744}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-03", "task": "from_pt", "lang": "ru", "out": "У тебя есть семья в Португалии?", "sec": 0.31, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-04", "task": "from_pt", "lang": "ru", "out": "Смотри, это ее фотография.", "sec": 0.31, "error": null, "sim": 0.81}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-05", "task": "from_pt", "lang": "ru", "out": "Хочу, но не могу.", "sec": 0.31, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-06", "task": "from_pt", "lang": "ru", "out": "Я готовлю ужин.", "sec": 0.31, "error": null, "sim": 0.903}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-07", "task": "from_pt", "lang": "ru", "out": "Почему ты живешь в Португалии?", "sec": 0.31, "error": null, "sim": 0.966}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-08", "task": "from_pt", "lang": "ru", "out": "Вчера я работал дома.", "sec": 0.31, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-09", "task": "from_pt", "lang": "ru", "out": "Я закончил только в семь.", "sec": 0.31, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-10", "task": "from_pt", "lang": "ru", "out": "Я ничего особенного не делал.", "sec": 0.31, "error": null, "sim": 0.963}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-11", "task": "from_pt", "lang": "ru", "out": "Профессор был очень терпелив.", "sec": 0.1, "error": null, "sim": 0.714}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-12", "task": "from_pt", "lang": "ru", "out": "У него были длинные волосы.", "sec": 0.1, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-13", "task": "from_pt", "lang": "ru", "out": "У меня нет времени это делать.", "sec": 0.1, "error": null, "sim": 0.983}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-14", "task": "from_pt", "lang": "ru", "out": "Нам нужен новый педаль.", "sec": 0.1, "error": null, "sim": 0.694}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-15", "task": "from_pt", "lang": "ru", "out": "Мне подходит после обеда.", "sec": 0.1, "error": null, "sim": 0.783}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-16", "task": "from_pt", "lang": "ru", "out": "Принимайте по одной каждые восемь часов, после еды.", "sec": 0.1, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-17", "task": "from_pt", "lang": "ru", "out": "Я играю на барабанах с пятнадцати лет.", "sec": 0.1, "error": null, "sim": 0.972}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-18", "task": "from_pt", "lang": "ru", "out": "Я преподаю здесь два года.", "sec": 0.1, "error": null, "sim": 0.345}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-19", "task": "from_pt", "lang": "en", "out": "I speak Russian and a little Portuguese.", "sec": 0.08, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-20", "task": "from_pt", "lang": "en", "out": "I don't understand any German.", "sec": 0.08, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-21", "task": "from_pt", "lang": "en", "out": "I am a design student.", "sec": 0.08, "error": null, "sim": 0.667}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-22", "task": "from_pt", "lang": "en", "out": "It is near the metro.", "sec": 0.08, "error": null, "sim": 0.4}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-23", "task": "from_pt", "lang": "en", "out": "I have worked with Unity.", "sec": 0.08, "error": null, "sim": 0.909}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-24", "task": "from_pt", "lang": "en", "out": "Tell me, how can I help?", "sec": 0.08, "error": null, "sim": 0.727}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-25", "task": "from_pt", "lang": "en", "out": "Have a nice day.", "sec": 0.08, "error": null, "sim": 0.75}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-26", "task": "from_pt", "lang": "en", "out": "Anything else? — That's all for now.", "sec": 0.08, "error": null, "sim": 1.0}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-27", "task": "from_pt", "lang": "en", "out": "I will try to switch to Godot.", "sec": 0.08, "error": null, "sim": 0.667}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-28", "task": "from_pt", "lang": "en", "out": "It is a T2 on the third floor.", "sec": 0.08, "error": null, "sim": 0.625}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-29", "task": "from_pt", "lang": "en", "out": "It was just a pastime.", "sec": 0.2, "error": null, "sim": 0.8}
+{"model": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF", "id": "from_pt-30", "task": "from_pt", "lang": "en", "out": "What time does it arrive in Porto?", "sec": 0.2, "error": null, "sim": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "load_s": 11.9, "bad_windows": 0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-01", "task": "to_pt", "lang": "ru", "out": "Qual é o número do telemóvel?", "sec": 0.17, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-02", "task": "to_pt", "lang": "ru", "out": "Compreendo, mas falo mal.", "sec": 0.17, "error": null, "sim": 0.444, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-03", "task": "to_pt", "lang": "ru", "out": "Desculpa, não percebi. Fala mais devagar, por favor.", "sec": 0.17, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-04", "task": "to_pt", "lang": "ru", "out": "Estou a trabalhar num novo projeto.", "sec": 0.17, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-05", "task": "to_pt", "lang": "ru", "out": "A loja estava a fechar.", "sec": 0.17, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-06", "task": "to_pt", "lang": "ru", "out": "Os meus pais estão reformados.", "sec": 0.17, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-07", "task": "to_pt", "lang": "ru", "out": "Estou a tomar banho e a vestir-me.", "sec": 0.17, "error": null, "sim": 0.182, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-08", "task": "to_pt", "lang": "ru", "out": "Tu não comes nada ao pequeno-almoço?", "sec": 0.17, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-09", "task": "to_pt", "lang": "ru", "out": "Deitas-te tarde? — Deito-me à meia-noite.", "sec": 0.17, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-10", "task": "to_pt", "lang": "ru", "out": "Posso fazer-te uma pergunta?", "sec": 0.17, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-11", "task": "to_pt", "lang": "ru", "out": "Vais de metro ou de autocarro?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-12", "task": "to_pt", "lang": "ru", "out": "Preciso de fazer o trabalho.", "sec": 0.08, "error": null, "sim": 0.6, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-13", "task": "to_pt", "lang": "ru", "out": "Vivo em Lisboa há dois anos.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-14", "task": "to_pt", "lang": "ru", "out": "Qual é o teu motor de jogo favorito?", "sec": 0.08, "error": null, "sim": 0.875, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-15", "task": "to_pt", "lang": "ru", "out": "Desculpe, sabe onde fica a estação?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-16", "task": "to_pt", "lang": "ru", "out": "Onde é a paragem do 728?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-17", "task": "to_pt", "lang": "ru", "out": "Há alguma farmácia aqui perto?", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-18", "task": "to_pt", "lang": "ru", "out": "A que horas parte o próximo comboio para Sintra?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-19", "task": "to_pt", "lang": "ru", "out": "Com que frequência passa o autocarro?", "sec": 0.08, "error": null, "sim": 0.429, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-20", "task": "to_pt", "lang": "ru", "out": "Onde é que eu faço a transferência?", "sec": 0.08, "error": null, "sim": 0.182, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-21", "task": "to_pt", "lang": "ru", "out": "O que é que tu fizeste ontem?", "sec": 0.08, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-22", "task": "to_pt", "lang": "ru", "out": "Nós estivemos a tocar bateria até às seis.", "sec": 0.08, "error": null, "sim": 0.615, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-23", "task": "to_pt", "lang": "ru", "out": "Cheguei a casa tarde.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-24", "task": "to_pt", "lang": "ru", "out": "Gostaste? — Muito.", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-25", "task": "to_pt", "lang": "ru", "out": "Ficaste lá até ao fim?", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 0.5}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-26", "task": "to_pt", "lang": "ru", "out": "Queria ir de metro, mas não consegui.", "sec": 0.08, "error": null, "sim": 0.571, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-27", "task": "to_pt", "lang": "ru", "out": "Como passaram o fim de semana?", "sec": 0.08, "error": null, "sim": 0.833, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-28", "task": "to_pt", "lang": "ru", "out": "Posso experimentar? Onde é o provador?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-29", "task": "to_pt", "lang": "ru", "out": "Fica-me bem? — Fica-lhe muito bem.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-30", "task": "to_pt", "lang": "ru", "out": "Moro aqui há oito meses.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-31", "task": "to_pt", "lang": "ru", "out": "A janela dá para a rua.", "sec": 0.09, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-32", "task": "to_pt", "lang": "ru", "out": "Antigamente eu escrevia-lhe; agora já não.", "sec": 0.09, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-33", "task": "to_pt", "lang": "ru", "out": "Não o encontro em lado nenhum.", "sec": 0.09, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-34", "task": "to_pt", "lang": "ru", "out": "Ainda não lhe disse nada.", "sec": 0.09, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-35", "task": "to_pt", "lang": "ru", "out": "Ele envia-nos a fatura.", "sec": 0.09, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-36", "task": "to_pt", "lang": "ru", "out": "Tenho vontade de tomar um café. Não tenho vontade de sair.", "sec": 0.09, "error": null, "sim": 0.444, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-37", "task": "to_pt", "lang": "ru", "out": "Não te esqueças da data.", "sec": 0.09, "error": null, "sim": 0.6, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-38", "task": "to_pt", "lang": "ru", "out": "Uma mesa para dois, por favor.", "sec": 0.09, "error": null, "sim": 0.769, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-39", "task": "to_pt", "lang": "ru", "out": "Tenho uma consulta às nove na clínica.", "sec": 0.09, "error": null, "sim": 0.533, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-40", "task": "to_pt", "lang": "ru", "out": "Onde é a casa de banho?", "sec": 0.09, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-41", "task": "to_pt", "lang": "ru", "out": "Estou a ler um livro agora.", "sec": 0.11, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-42", "task": "to_pt", "lang": "ru", "out": "O frigorífico está vazio.", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-43", "task": "to_pt", "lang": "ru", "out": "Quero sumo de laranja.", "sec": 0.11, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-44", "task": "to_pt", "lang": "ru", "out": "O ecrã do telemóvel partiu-se.", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-45", "task": "to_pt", "lang": "ru", "out": "Chegámos ontem e falámos com a equipa.", "sec": 0.11, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-46", "task": "to_pt", "lang": "en", "out": "Sou da Rússia, de Moscovo.", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-47", "task": "to_pt", "lang": "en", "out": "Trabalho numa empresa de videojogos.", "sec": 0.1, "error": null, "sim": 0.8, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-48", "task": "to_pt", "lang": "en", "out": "Onde vives? — Vivo em Lisboa, perto do Marquês.", "sec": 0.1, "error": null, "sim": 0.75, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-49", "task": "to_pt", "lang": "en", "out": "A que horas te levantas?", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-50", "task": "to_pt", "lang": "en", "out": "Saio de casa às oito.", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-51", "task": "to_pt", "lang": "en", "out": "Nunca me lembro de programar o alarme.", "sec": 0.1, "error": null, "sim": 0.714, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-52", "task": "to_pt", "lang": "en", "out": "Queres ir ao concerto?", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-53", "task": "to_pt", "lang": "en", "out": "Como é que chego ao Cais do Sodré?", "sec": 0.1, "error": null, "sim": 0.533, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-54", "task": "to_pt", "lang": "en", "out": "Posso ir a pé?", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-55", "task": "to_pt", "lang": "en", "out": "Quanto tempo demora a viagem?", "sec": 0.1, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-56", "task": "to_pt", "lang": "en", "out": "Este autocarro vai para o Marquês de Pombal?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-57", "task": "to_pt", "lang": "en", "out": "Almocei com o Rui.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-58", "task": "to_pt", "lang": "en", "out": "Tive de terminar um relatório.", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-59", "task": "to_pt", "lang": "en", "out": "Fizeste alguma coisa de manhã?", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-60", "task": "to_pt", "lang": "en", "out": "Dormi até às dez.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-61", "task": "to_pt", "lang": "en", "out": "Tem de assinar aqui.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-62", "task": "to_pt", "lang": "en", "out": "Demora cerca de uma semana.", "sec": 0.08, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-63", "task": "to_pt", "lang": "en", "out": "Há quanto tempo vives aqui?", "sec": 0.08, "error": null, "sim": 0.8, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-64", "task": "to_pt", "lang": "en", "out": "Gostaria de marcar uma consulta com o médico de família.", "sec": 0.08, "error": null, "sim": 0.842, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-65", "task": "to_pt", "lang": "en", "out": "Tenho estado a usar o Godot ultimamente.", "sec": 0.08, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-66", "task": "to_pt", "lang": "en", "out": "Estou a tomar o pequeno-almoço agora mesmo.", "sec": 0.15, "error": null, "sim": 0.923, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-67", "task": "to_pt", "lang": "en", "out": "O meu telemóvel está na casa de banho.", "sec": 0.15, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-68", "task": "to_pt", "lang": "en", "out": "O comboio está atrasado e a paragem do autocarro é longe.", "sec": 0.15, "error": null, "sim": 0.818, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-69", "task": "to_pt", "lang": "en", "out": "Estás a ver o jogo? Que golo!", "sec": 0.15, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "to_pt-70", "task": "to_pt", "lang": "en", "out": "O frigorífico está vazio, só tenho sumo de laranja.", "sec": 0.15, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-01", "task": "fix", "lang": null, "out": "Moro em Lisboa há dois anos.", "sec": 0.28, "error": null, "kept": 0.923, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-02", "task": "fix", "lang": null, "out": "Estou a trabalhar num projeto novo.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-03", "task": "fix", "lang": null, "out": "Perdi o meu telemóvel no autocarro.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-04", "task": "fix", "lang": null, "out": "Gosto muito do Porto.", "sec": 0.28, "error": null, "kept": 0.889, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-05", "task": "fix", "lang": null, "out": "Vou à escola de manhã.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-06", "task": "fix", "lang": null, "out": "O problema é muito grande.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-07", "task": "fix", "lang": null, "out": "Eu tenho aula às dez.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-08", "task": "fix", "lang": null, "out": "Nós vamos ao concerto amanhã.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-09", "task": "fix", "lang": null, "out": "Ontem eu fui ao médico.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-10", "task": "fix", "lang": null, "out": "Chamo-me Alex e sou da Rússia.", "sec": 0.28, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-11", "task": "fix", "lang": null, "out": "Eu tomo o pequeno-almoço às oito.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-12", "task": "fix", "lang": null, "out": "Onde fica a casa de banho?", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-13", "task": "fix", "lang": null, "out": "O comboio para Sintra parte às nove.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-14", "task": "fix", "lang": null, "out": "Eu estou cansado hoje.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-15", "task": "fix", "lang": null, "out": "Ela está em casa agora.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-16", "task": "fix", "lang": null, "out": "Os meus pais são reformados.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-17", "task": "fix", "lang": null, "out": "Eu não sei onde fica a estação.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-18", "task": "fix", "lang": null, "out": "Ontem jantámos no restaurante e eu fiz a reserva.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-19", "task": "fix", "lang": null, "out": "Preciso de comprar um bilhete.", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-20", "task": "fix", "lang": null, "out": "Pode ajudar-me, por favor?", "sec": 0.22, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-21", "task": "fix", "lang": null, "out": "Eu vou à casa do Rui.", "sec": 0.25, "error": null, "kept": 0.833, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-22", "task": "fix", "lang": null, "out": "As minhas amigas são muito simpáticas.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-23", "task": "fix", "lang": null, "out": "Eu quero um sumo de laranja.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-24", "task": "fix", "lang": null, "out": "O ecrã do computador está sujo.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-25", "task": "fix", "lang": null, "out": "Eu jogo futebol com a minha equipa.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-26", "task": "fix", "lang": null, "out": "Eu moro aqui há um ano.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-27", "task": "fix", "lang": null, "out": "Amanhã vou ao supermercado.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-28", "task": "fix", "lang": null, "out": "Obrigado pela ajuda.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-29", "task": "fix", "lang": null, "out": "Estive doente, por isso não vim à aula.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-30", "task": "fix", "lang": null, "out": "Ficámos em casa porque estava a chover.", "sec": 0.25, "error": null, "kept": 1.0, "br": 0, "fixed": 1.0}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-31", "task": "fix", "lang": null, "out": "Deito-me à meia-noite e levanto-me às sete.", "sec": 0.24, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-32", "task": "fix", "lang": null, "out": "Não o encontro em lado nenhum.", "sec": 0.24, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-33", "task": "fix", "lang": null, "out": "Apetece-me um café, mas não me apetece sair.", "sec": 0.24, "error": null, "kept": 1.0, "br": 0, "fixed": null}
+{"model": "unsloth/gemma-4-26B-A4B-it-qat-GGUF+ptlist", "id": "fix-34", "task": "fix", "lang": null, "out": "Estivemos a tocar bateria até às seis.", "sec": 0.24, "error": null, "kept": 0.667, "br": 0, "fixed": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "load_s": 15.1, "bad_windows": 0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-01", "task": "to_pt", "lang": "ru", "out": "Qual é o número do telemóvel?", "sec": 0.57, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-02", "task": "to_pt", "lang": "ru", "out": "Entendo, mas falo mal.", "sec": 0.57, "error": null, "sim": 0.444, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-03", "task": "to_pt", "lang": "ru", "out": "Desculpa, não percebi. Fala mais devagar, por favor.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-04", "task": "to_pt", "lang": "ru", "out": "Estou agora a trabalhar num novo projeto.", "sec": 0.57, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-05", "task": "to_pt", "lang": "ru", "out": "A loja estava a fechar.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-06", "task": "to_pt", "lang": "ru", "out": "Os meus pais estão aposentados.", "sec": 0.57, "error": null, "sim": 0.6, "br": 1, "must": 0.5}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-07", "task": "to_pt", "lang": "ru", "out": "Tomo duche e visto-me.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-08", "task": "to_pt", "lang": "ru", "out": "Não comes nada no pequeno-almoço?", "sec": 0.57, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-09", "task": "to_pt", "lang": "ru", "out": "Deitas-te tarde? — Deito-me à meia-noite.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-10", "task": "to_pt", "lang": "ru", "out": "Posso fazer-te uma pergunta?", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-11", "task": "to_pt", "lang": "ru", "out": "Vais de metro ou de autocarro?", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-12", "task": "to_pt", "lang": "ru", "out": "Preciso de fazer o trabalho.", "sec": 0.5, "error": null, "sim": 0.6, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-13", "task": "to_pt", "lang": "ru", "out": "Vivo em Lisboa há dois anos.", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-14", "task": "to_pt", "lang": "ru", "out": "Qual é o teu motor de jogo favorito?", "sec": 0.5, "error": null, "sim": 0.875, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-15", "task": "to_pt", "lang": "ru", "out": "Desculpe, sabe onde fica a estação?", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-16", "task": "to_pt", "lang": "ru", "out": "Onde fica a paragem do 728?", "sec": 0.5, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-17", "task": "to_pt", "lang": "ru", "out": "Há uma farmácia aqui perto?", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-18", "task": "to_pt", "lang": "ru", "out": "A que horas parte o próximo comboio para Sintra?", "sec": 0.5, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-19", "task": "to_pt", "lang": "ru", "out": "Com que frequência passa o autocarro?", "sec": 0.5, "error": null, "sim": 0.429, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-20", "task": "to_pt", "lang": "ru", "out": "Onde devo mudar de transporte?", "sec": 0.5, "error": null, "sim": 0.444, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-21", "task": "to_pt", "lang": "ru", "out": "O que fizeste ontem?", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-22", "task": "to_pt", "lang": "ru", "out": "Tocámos bateria até às seis.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-23", "task": "to_pt", "lang": "ru", "out": "Cheguei a casa tarde.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-24", "task": "to_pt", "lang": "ru", "out": "Gostaste? — Muito.", "sec": 0.52, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-25", "task": "to_pt", "lang": "ru", "out": "Estiveste lá até ao fim?", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-26", "task": "to_pt", "lang": "ru", "out": "Queria ir de metro, mas não deu.", "sec": 0.52, "error": null, "sim": 0.429, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-27", "task": "to_pt", "lang": "ru", "out": "Como correram os fins de semana?", "sec": 0.52, "error": null, "sim": 0.5, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-28", "task": "to_pt", "lang": "ru", "out": "Posso experimentar? Onde fica o provador?", "sec": 0.52, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-29", "task": "to_pt", "lang": "ru", "out": "Fica-me bem? — Fica-lhe muito bem.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-30", "task": "to_pt", "lang": "ru", "out": "Vivo aqui há oito meses.", "sec": 0.52, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-31", "task": "to_pt", "lang": "ru", "out": "A janela dá para a rua.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-32", "task": "to_pt", "lang": "ru", "out": "Antigamente, eu escrevia-lhe; agora, já não.", "sec": 0.52, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-33", "task": "to_pt", "lang": "ru", "out": "Não o encontro em lado nenhum.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-34", "task": "to_pt", "lang": "ru", "out": "Ainda não lhe disse nada.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-35", "task": "to_pt", "lang": "ru", "out": "Ele envia-nos uma fatura.", "sec": 0.52, "error": null, "sim": 0.75, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-36", "task": "to_pt", "lang": "ru", "out": "Tenho vontade de café. Não tenho vontade de sair.", "sec": 0.52, "error": null, "sim": 0.375, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-37", "task": "to_pt", "lang": "ru", "out": "Não se esqueça da data.", "sec": 0.52, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-38", "task": "to_pt", "lang": "ru", "out": "a mesa para duas pessoas, por favor.", "sec": 0.52, "error": null, "sim": 0.429, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-39", "task": "to_pt", "lang": "ru", "out": "Tenho uma consulta às nove na clínica.", "sec": 0.52, "error": null, "sim": 0.533, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-40", "task": "to_pt", "lang": "ru", "out": "Onde fica a casa de banho?", "sec": 0.52, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-41", "task": "to_pt", "lang": "ru", "out": "Estou a ler um livro agora.", "sec": 0.54, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-42", "task": "to_pt", "lang": "ru", "out": "O frigorífico está vazio.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-43", "task": "to_pt", "lang": "ru", "out": "Quero sumo de laranja.", "sec": 0.54, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-44", "task": "to_pt", "lang": "ru", "out": "O ecrã do telemóvel partiu-se.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-45", "task": "to_pt", "lang": "ru", "out": "Chegámos ontem e falámos com a equipa.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-46", "task": "to_pt", "lang": "en", "out": "Sou da Rússia, de Moscovo.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-47", "task": "to_pt", "lang": "en", "out": "Trabalho numa empresa de jogos.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-48", "task": "to_pt", "lang": "en", "out": "Onde moras? — Moro em Lisboa, perto do Marquês.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-49", "task": "to_pt", "lang": "en", "out": "A que horas é que te levantas? (para um amigo)", "sec": 0.57, "error": null, "sim": 0.667, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-50", "task": "to_pt", "lang": "en", "out": "Saio de casa às oito.", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-51", "task": "to_pt", "lang": "en", "out": "Nunca me lembro de programar o despertador.", "sec": 0.57, "error": null, "sim": 0.857, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-52", "task": "to_pt", "lang": "en", "out": "Queres ir ao concerto? (a um amigo)", "sec": 0.57, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-53", "task": "to_pt", "lang": "en", "out": "Como chego a Cais do Sodré?", "sec": 0.57, "error": null, "sim": 0.615, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-54", "task": "to_pt", "lang": "en", "out": "Posso ir a pé?", "sec": 0.57, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-55", "task": "to_pt", "lang": "en", "out": "Quanto tempo dura a viagem?", "sec": 0.57, "error": null, "sim": 0.8, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-56", "task": "to_pt", "lang": "en", "out": "Este autocarro vai para o Marquês de Pombal?", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-57", "task": "to_pt", "lang": "en", "out": "Almocei com o Rui.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-58", "task": "to_pt", "lang": "en", "out": "Tive de terminar um relatório.", "sec": 0.54, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-59", "task": "to_pt", "lang": "en", "out": "Fizeste alguma coisa de manhã? (a um amigo)", "sec": 0.54, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-60", "task": "to_pt", "lang": "en", "out": "Dormi até às dez.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-61", "task": "to_pt", "lang": "en", "out": "Tem de assinar aqui. (formal)", "sec": 0.54, "error": null, "sim": 0.889, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-62", "task": "to_pt", "lang": "en", "out": "Demora cerca de uma semana.", "sec": 0.54, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-63", "task": "to_pt", "lang": "en", "out": "Há quanto tempo moras aqui? (a um amigo)", "sec": 0.54, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-64", "task": "to_pt", "lang": "en", "out": "Gostaria de marcar uma consulta com o médico de família.", "sec": 0.54, "error": null, "sim": 0.842, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-65", "task": "to_pt", "lang": "en", "out": "Tenho vindo a usar o Godot ultimamente.", "sec": 0.54, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-66", "task": "to_pt", "lang": "en", "out": "Estou a tomar o pequeno-almoço agora.", "sec": 0.63, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-67", "task": "to_pt", "lang": "en", "out": "O meu telemóvel está na casa de banho.", "sec": 0.63, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-68", "task": "to_pt", "lang": "en", "out": "O comboio está atrasado e a paragem de autocarro fica longe.", "sec": 0.63, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-69", "task": "to_pt", "lang": "en", "out": "Estás a ver o jogo? Que golo! (para um amigo)", "sec": 0.63, "error": null, "sim": 0.824, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "to_pt-70", "task": "to_pt", "lang": "en", "out": "O frigorífico está vazio; só tenho sumo de laranja.", "sec": 0.63, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-01", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-02", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-03", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-04", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-05", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-06", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-07", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-08", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-09", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-10", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-11", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-12", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-13", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-14", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-15", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-16", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-17", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-18", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-19", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-20", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-21", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-22", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-23", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-24", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-25", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-26", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-27", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-28", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-29", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-30", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-31", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-32", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-33", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "fix-34", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-01", "task": "from_pt", "lang": "ru", "out": "Я преподаватель. Я веду занятия по программированию.", "sec": 0.56, "error": null, "sim": 0.98}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-02", "task": "from_pt", "lang": "ru", "out": "У меня занятие в десять.", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-03", "task": "from_pt", "lang": "ru", "out": "У тебя есть семья в Португалии?", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-04", "task": "from_pt", "lang": "ru", "out": "Смотри, вот её фото.", "sec": 0.56, "error": null, "sim": 0.889}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-05", "task": "from_pt", "lang": "ru", "out": "Хочу, но не могу.", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-06", "task": "from_pt", "lang": "ru", "out": "Я готовлю ужин.", "sec": 0.56, "error": null, "sim": 0.903}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-07", "task": "from_pt", "lang": "ru", "out": "Почему ты живёшь в Португалии?", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-08", "task": "from_pt", "lang": "ru", "out": "Вчера я работал дома.", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-09", "task": "from_pt", "lang": "ru", "out": "Я закончил только в семь.", "sec": 0.56, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-10", "task": "from_pt", "lang": "ru", "out": "Я ничего особенного не делал.", "sec": 0.56, "error": null, "sim": 0.963}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-11", "task": "from_pt", "lang": "ru", "out": "Преподаватель был очень терпеливым.", "sec": 0.59, "error": null, "sim": 0.774}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-12", "task": "from_pt", "lang": "ru", "out": "У него были длинные волосы.", "sec": 0.59, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-13", "task": "from_pt", "lang": "ru", "out": "У меня нет времени это сделать.", "sec": 0.59, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-14", "task": "from_pt", "lang": "ru", "out": "Нам нужна новая педаль.", "sec": 0.59, "error": null, "sim": 0.653}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-15", "task": "from_pt", "lang": "ru", "out": "Мне удобно после обеда.", "sec": 0.59, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-16", "task": "from_pt", "lang": "ru", "out": "Принимайте по одной каждые восемь часов после еды.", "sec": 0.59, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-17", "task": "from_pt", "lang": "ru", "out": "Я играю на барабанах с пятнадцати лет.", "sec": 0.59, "error": null, "sim": 0.972}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-18", "task": "from_pt", "lang": "ru", "out": "Я преподаю здесь уже два года.", "sec": 0.59, "error": null, "sim": 0.387}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-19", "task": "from_pt", "lang": "en", "out": "I speak Russian and a little Portuguese.", "sec": 0.44, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-20", "task": "from_pt", "lang": "en", "out": "I don't understand German at all.", "sec": 0.44, "error": null, "sim": 0.727}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-21", "task": "from_pt", "lang": "en", "out": "I am a design student.", "sec": 0.44, "error": null, "sim": 0.667}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-22", "task": "from_pt", "lang": "en", "out": "It's near the metro.", "sec": 0.44, "error": null, "sim": 0.667}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-23", "task": "from_pt", "lang": "en", "out": "I've worked with Unity before.", "sec": 0.44, "error": null, "sim": 0.545}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-24", "task": "from_pt", "lang": "en", "out": "Hello, how can I help?", "sec": 0.44, "error": null, "sim": 0.8}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-25", "task": "from_pt", "lang": "en", "out": "Have a good day.", "sec": 0.44, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-26", "task": "from_pt", "lang": "en", "out": "Anything else? — That's everything for now.", "sec": 0.44, "error": null, "sim": 0.833}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-27", "task": "from_pt", "lang": "en", "out": "I'll try switching to Godot.", "sec": 0.44, "error": null, "sim": 0.462}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-28", "task": "from_pt", "lang": "en", "out": "It's a two-bedroom apartment on the third floor.", "sec": 0.44, "error": null, "sim": 0.875}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-29", "task": "from_pt", "lang": "en", "out": "It was just a hobby.", "sec": 0.4, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-30B-A3B-GGUF+glossary", "id": "from_pt-30", "task": "from_pt", "lang": "en", "out": "What time do you arrive in Porto?", "sec": 0.4, "error": null, "sim": 0.714}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "load_s": 8.1, "bad_windows": 0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-01", "task": "to_pt", "lang": "ru", "out": "Qual é o número do telemóvel?", "sec": 0.23, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-02", "task": "to_pt", "lang": "ru", "out": "Compreendo, mas falo mal.", "sec": 0.23, "error": null, "sim": 0.444, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-03", "task": "to_pt", "lang": "ru", "out": "Desculpa, não percebi. Fala mais devagar, por favor.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-04", "task": "to_pt", "lang": "ru", "out": "Estou a trabalhar num novo projeto agora.", "sec": 0.23, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-05", "task": "to_pt", "lang": "ru", "out": "A loja estava a fechar.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-06", "task": "to_pt", "lang": "ru", "out": "Os meus pais estão reformados.", "sec": 0.23, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-07", "task": "to_pt", "lang": "ru", "out": "Estou a tomar duche e a vestir-me.", "sec": 0.23, "error": null, "sim": 0.364, "br": 0, "must": 0.5}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-08", "task": "to_pt", "lang": "ru", "out": "Não comes nada no pequeno-almoço?", "sec": 0.23, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-09", "task": "to_pt", "lang": "ru", "out": "Vais para a cama tarde? — Vou para a cama à meia-noite.", "sec": 0.23, "error": null, "sim": 0.375, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-10", "task": "to_pt", "lang": "ru", "out": "Posso fazer-te uma pergunta?", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-11", "task": "to_pt", "lang": "ru", "out": "Vais de metro ou de autocarro?", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-12", "task": "to_pt", "lang": "ru", "out": "Preciso de fazer o trabalho.", "sec": 0.21, "error": null, "sim": 0.6, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-13", "task": "to_pt", "lang": "ru", "out": "Moro em Lisboa há dois anos.", "sec": 0.21, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-14", "task": "to_pt", "lang": "ru", "out": "Qual é o teu motor de jogos favorito?", "sec": 0.21, "error": null, "sim": 0.75, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-15", "task": "to_pt", "lang": "ru", "out": "Desculpe, sabe onde fica a estação?", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-16", "task": "to_pt", "lang": "ru", "out": "Onde é a paragem do 728?", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-17", "task": "to_pt", "lang": "ru", "out": "Há uma farmácia aqui perto?", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-18", "task": "to_pt", "lang": "ru", "out": "A que horas parte o próximo comboio para Sintra?", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-19", "task": "to_pt", "lang": "ru", "out": "Com que frequência passa o autocarro?", "sec": 0.21, "error": null, "sim": 0.429, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-20", "task": "to_pt", "lang": "ru", "out": "Onde é que devo mudar de transporte?", "sec": 0.21, "error": null, "sim": 0.364, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-21", "task": "to_pt", "lang": "ru", "out": "O que é que fizeste ontem?", "sec": 0.23, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-22", "task": "to_pt", "lang": "ru", "out": "Tocámos em bateria até às seis.", "sec": 0.23, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-23", "task": "to_pt", "lang": "ru", "out": "Cheguei a casa tarde.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-24", "task": "to_pt", "lang": "ru", "out": "Gostaste? — Muito.", "sec": 0.23, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-25", "task": "to_pt", "lang": "ru", "out": "Estiveste lá até ao fim?", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-26", "task": "to_pt", "lang": "ru", "out": "Queria ir de metro, mas não consegui.", "sec": 0.23, "error": null, "sim": 0.571, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-27", "task": "to_pt", "lang": "ru", "out": "Como correram os fins de semana?", "sec": 0.23, "error": null, "sim": 0.5, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-28", "task": "to_pt", "lang": "ru", "out": "Posso experimentar? Onde fica o provador?", "sec": 0.23, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-29", "task": "to_pt", "lang": "ru", "out": "Assenta-me? — Assenta-lhe muito bem.", "sec": 0.23, "error": null, "sim": 0.444, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-30", "task": "to_pt", "lang": "ru", "out": "Eu vivo aqui há oito meses.", "sec": 0.23, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-31", "task": "to_pt", "lang": "ru", "out": "A janela dá para a rua.", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-32", "task": "to_pt", "lang": "ru", "out": "Antes eu escrevia-lhe; agora já não.", "sec": 0.21, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-33", "task": "to_pt", "lang": "ru", "out": "Não o encontro em lado nenhum.", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-34", "task": "to_pt", "lang": "ru", "out": "Ainda não lhe disse nada.", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-35", "task": "to_pt", "lang": "ru", "out": "Ele envia-nos a fatura.", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-36", "task": "to_pt", "lang": "ru", "out": "Quero café. Não quero sair.", "sec": 0.21, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-37", "task": "to_pt", "lang": "ru", "out": "Não se esqueça da data.", "sec": 0.21, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-38", "task": "to_pt", "lang": "ru", "out": "Mesa para duas pessoas, por favor.", "sec": 0.21, "error": null, "sim": 0.462, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-39", "task": "to_pt", "lang": "ru", "out": "Tenho uma consulta às nove na policlínica.", "sec": 0.21, "error": null, "sim": 0.533, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-40", "task": "to_pt", "lang": "ru", "out": "Onde fica a casa de banho?", "sec": 0.21, "error": null, "sim": 0.833, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-41", "task": "to_pt", "lang": "ru", "out": "Estou a ler um livro agora.", "sec": 0.23, "error": null, "sim": 0.909, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-42", "task": "to_pt", "lang": "ru", "out": "O frigorífico está vazio.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-43", "task": "to_pt", "lang": "ru", "out": "Quero sumo de laranja.", "sec": 0.23, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-44", "task": "to_pt", "lang": "ru", "out": "O ecrã do telemóvel partiu-se.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-45", "task": "to_pt", "lang": "ru", "out": "Chegámos ontem e conversámos com a equipa.", "sec": 0.23, "error": null, "sim": 0.857, "br": 0, "must": 0.667}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-46", "task": "to_pt", "lang": "en", "out": "Sou da Rússia, de Moscovo.", "sec": 0.24, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-47", "task": "to_pt", "lang": "en", "out": "Trabalho numa empresa de jogos.", "sec": 0.24, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-48", "task": "to_pt", "lang": "en", "out": "Onde é que moras? — Moro em Lisboa, perto do Marquês.", "sec": 0.24, "error": null, "sim": 0.889, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-49", "task": "to_pt", "lang": "en", "out": "A que horas levantas-te? (a um amigo)", "sec": 0.24, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-50", "task": "to_pt", "lang": "en", "out": "Saio de casa às oito.", "sec": 0.24, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-51", "task": "to_pt", "lang": "en", "out": "Nunca me lembro de definir o alarme.", "sec": 0.24, "error": null, "sim": 0.714, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-52", "task": "to_pt", "lang": "en", "out": "Queres ir ao concerto? (a um amigo)", "sec": 0.24, "error": null, "sim": 0.727, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-53", "task": "to_pt", "lang": "en", "out": "Como chego ao Cais do Sodré?", "sec": 0.24, "error": null, "sim": 0.615, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-54", "task": "to_pt", "lang": "en", "out": "Posso ir a pé?", "sec": 0.24, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-55", "task": "to_pt", "lang": "en", "out": "Quanto tempo dura a viagem?", "sec": 0.24, "error": null, "sim": 0.8, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-56", "task": "to_pt", "lang": "en", "out": "Este autocarro vai para Marquês de Pombal?", "sec": 0.23, "error": null, "sim": 0.933, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-57", "task": "to_pt", "lang": "en", "out": "Almocei com o Rui.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-58", "task": "to_pt", "lang": "en", "out": "Tive de terminar um relatório.", "sec": 0.23, "error": null, "sim": 0.8, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-59", "task": "to_pt", "lang": "en", "out": "Fizeste alguma coisa de manhã? (a um amigo)", "sec": 0.23, "error": null, "sim": 0.769, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-60", "task": "to_pt", "lang": "en", "out": "Dormi até às dez.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-61", "task": "to_pt", "lang": "en", "out": "Tem de assinar aqui. (formal)", "sec": 0.23, "error": null, "sim": 0.889, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-62", "task": "to_pt", "lang": "en", "out": "Demora cerca de uma semana.", "sec": 0.23, "error": null, "sim": 1.0, "br": 0, "must": null}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-63", "task": "to_pt", "lang": "en", "out": "Há quanto tempo vives aqui? (a um amigo)", "sec": 0.23, "error": null, "sim": 0.615, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-64", "task": "to_pt", "lang": "en", "out": "Gostaria de marcar uma consulta com o médico de família.", "sec": 0.23, "error": null, "sim": 0.842, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-65", "task": "to_pt", "lang": "en", "out": "Tenho vindo a usar o Godot ultimamente.", "sec": 0.23, "error": null, "sim": 0.5, "br": 0, "must": 0.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-66", "task": "to_pt", "lang": "en", "out": "Estou a fazer pequeno-almoço agora mesmo.", "sec": 0.27, "error": null, "sim": 0.667, "br": 0, "must": 0.5}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-67", "task": "to_pt", "lang": "en", "out": "O meu telemóvel está na casa de banho.", "sec": 0.27, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-68", "task": "to_pt", "lang": "en", "out": "O comboio está atrasado e o ponto de autocarro fica longe.", "sec": 0.27, "error": null, "sim": 0.818, "br": 0, "must": 0.667}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-69", "task": "to_pt", "lang": "en", "out": "Estás a ver o jogo? Que golo! (para um amigo)", "sec": 0.27, "error": null, "sim": 0.824, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "to_pt-70", "task": "to_pt", "lang": "en", "out": "O frigorífico está vazio, só tenho sumo de laranja.", "sec": 0.27, "error": null, "sim": 1.0, "br": 0, "must": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-01", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-02", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-03", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-04", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-05", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-06", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-07", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-08", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-09", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-10", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-11", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-12", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-13", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-14", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-15", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-16", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-17", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-18", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-19", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-20", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-21", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-22", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-23", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-24", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-25", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-26", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-27", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-28", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-29", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-30", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-31", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-32", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-33", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "fix-34", "task": "fix", "lang": null, "out": null, "sec": 0.0, "error": "n/a"}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-01", "task": "from_pt", "lang": "ru", "out": "Я преподаватель. Я веду занятия по программированию.", "sec": 0.25, "error": null, "sim": 0.98}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-02", "task": "from_pt", "lang": "ru", "out": "У меня занятие в десять.", "sec": 0.25, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-03", "task": "from_pt", "lang": "ru", "out": "У тебя семья в Португалии?", "sec": 0.25, "error": null, "sim": 0.909}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-04", "task": "from_pt", "lang": "ru", "out": "Смотри, это её фотография.", "sec": 0.25, "error": null, "sim": 0.857}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-05", "task": "from_pt", "lang": "ru", "out": "Хочу, но не могу.", "sec": 0.25, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-06", "task": "from_pt", "lang": "ru", "out": "Я готовлю ужин.", "sec": 0.25, "error": null, "sim": 0.903}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-07", "task": "from_pt", "lang": "ru", "out": "Почему ты живешь в Португалии?", "sec": 0.25, "error": null, "sim": 0.966}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-08", "task": "from_pt", "lang": "ru", "out": "Вчера я работал дома.", "sec": 0.25, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-09", "task": "from_pt", "lang": "ru", "out": "Я закончил только в семь.", "sec": 0.25, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-10", "task": "from_pt", "lang": "ru", "out": "Я ничего особенного не делал.", "sec": 0.25, "error": null, "sim": 0.963}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-11", "task": "from_pt", "lang": "ru", "out": "Профессор был очень терпеливым.", "sec": 0.27, "error": null, "sim": 0.724}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-12", "task": "from_pt", "lang": "ru", "out": "У нее были длинные волосы.", "sec": 0.27, "error": null, "sim": 0.941}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-13", "task": "from_pt", "lang": "ru", "out": "У меня нет времени это сделать.", "sec": 0.27, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-14", "task": "from_pt", "lang": "ru", "out": "Нам не хватает новой педали.", "sec": 0.27, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-15", "task": "from_pt", "lang": "ru", "out": "Мне это нужно днем.", "sec": 0.27, "error": null, "sim": 0.45}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-16", "task": "from_pt", "lang": "ru", "out": "Принимайте каждые восемь часов после еды.", "sec": 0.27, "error": null, "sim": 0.899}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-17", "task": "from_pt", "lang": "ru", "out": "Я играю на барабанах с пятнадцати лет.", "sec": 0.27, "error": null, "sim": 0.972}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-18", "task": "from_pt", "lang": "ru", "out": "Я преподаю здесь уже два года.", "sec": 0.27, "error": null, "sim": 0.387}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-19", "task": "from_pt", "lang": "en", "out": "I speak Russian and a little Portuguese.", "sec": 0.21, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-20", "task": "from_pt", "lang": "en", "out": "I don't understand anything about German.", "sec": 0.21, "error": null, "sim": 0.727}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-21", "task": "from_pt", "lang": "en", "out": "I am a design student.", "sec": 0.21, "error": null, "sim": 0.667}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-22", "task": "from_pt", "lang": "en", "out": "It's close to the metro.", "sec": 0.21, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-23", "task": "from_pt", "lang": "en", "out": "I have already worked with Unity.", "sec": 0.21, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-24", "task": "from_pt", "lang": "en", "out": "What can I help you with?", "sec": 0.21, "error": null, "sim": 0.545}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-25", "task": "from_pt", "lang": "en", "out": "Have a good day.", "sec": 0.21, "error": null, "sim": 1.0}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-26", "task": "from_pt", "lang": "en", "out": "Anything else? — For now, that's all.", "sec": 0.21, "error": null, "sim": 0.667}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-27", "task": "from_pt", "lang": "en", "out": "I'm going to try switching to Godot.", "sec": 0.21, "error": null, "sim": 0.8}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-28", "task": "from_pt", "lang": "en", "out": "It is a two-bedroom flat on the third floor.", "sec": 0.21, "error": null, "sim": 0.824}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-29", "task": "from_pt", "lang": "en", "out": "It was just a pastime.", "sec": 0.18, "error": null, "sim": 0.8}
+{"model": "tencent/Hy-MT3-7B-GGUF+glossary", "id": "from_pt-30", "task": "from_pt", "lang": "en", "out": "What time does he arrive in Porto?", "sec": 0.18, "error": null, "sim": 0.857}

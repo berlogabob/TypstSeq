@@ -84,3 +84,39 @@ Verdict: no change of champion. Hy-MT3 has one `pt` and drifts to Brazilian form
 `café da manhã`, `banheiro`; the 1.8B is unusable for pt-PT. The 7B is the best of the three (one `você`), at the level of
 Ornith 35b, and behind Muse-Glimmer-30B (0.86, no Brazilian forms) and gemma-4-26B-A4B (0.85, one, 0.15 s/line). It cannot
 correct text, which the `phrases` task needs. The 30B is the best of all models on pt -> ru (0.88, tied with Muse-Glimmer).
+
+## U3-U5 leftovers (2026-12-02)
+
+Same 134-item set, 65536 context, Mac jobs stopped. Champion: Muse-Glimmer-30B 0.86 / 0.82 / 0 Brazilian, 7.81 s/line.
+
+**U5, untested Unsloth GGUFs.** GPU: RTX 5080, 16 GB. Inkling-2-Small (`unsloth/Inkling-2-Small-GGUF`, smallest quant UD-IQ1_S ~172 GB, Q8_0 ~387 GB) and
+MiniMax-M3.1-Flash (`unsloth/MiniMax-M3.1-Flash-GGUF`, smallest UD-IQ1_M ~129 GB) skipped: neither is in the Studio's local list and
+both are 8-10x the GPU memory, so no 64k context fits. Nemotron-3.5-Bolt-E4B (`unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF`, 3.5-15 GB) ran through `run.sh`.
+
+| model | to_pt sim | pt-PT forms | Brazilian | fixed | kept | ->ru | ->en | s/line |
+|---|---|---|---|---|---|---|---|---|
+| unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF | 0.84 | 0.82 | 5 | 0.83 | 0.94 | 0.86 | 0.80 | 0.26 |
+
+Coding (3 reps x 5 tasks, passes): 6/15; extraction: found 0.70, false link 0.47 (model_bench/report.txt, extract report). No change of champion.
+
+**U3, pt-PT word list in the prompt** (`bench.py --ptlist`, to_pt and fix only; rows `...+ptlist`). Default off.
+
+| model | to_pt sim | pt-PT forms | Brazilian | fixed | kept | s/line |
+|---|---|---|---|---|---|---|
+| gemma-4-26B-A4B-it-qat-GGUF (no list) | 0.85 | 0.83 | 1 | 0.97 | 0.98 | 0.15 |
+| gemma-4-26B-A4B-it-qat-GGUF+ptlist | 0.85 | 0.83 | 0 | 1.00 | 0.98 | 0.15 |
+
+The list removes the last Brazilian form and the missed corrections: gemma-4 with the list equals Muse-Glimmer's quality (0.85 vs 0.86, 0 Brazilian, fixed 1.00) at 0.15 s/line instead of 7.81.
+
+**U4, Hy-MT3 terminology prompt** (`bench.py --glossary`; model card "Reference the following translations: X translates to Y" lines; pairs: mobile phone, breakfast, bathroom as
+telemóvel, pequeno-almoço, casa de banho, in the direction of each task; rows `...+glossary`). Model card read at huggingface.co (raw README).
+
+| model | to_pt sim | pt-PT forms | Brazilian | ->ru | ->en | s/line |
+|---|---|---|---|---|---|---|
+| Hy-MT3-30B-A3B (default prompt) | 0.74 | 0.59 | 14 | 0.88 | 0.78 | 0.41 |
+| Hy-MT3-30B-A3B+glossary | 0.85 | 0.90 | 1 | 0.92 | 0.77 | 0.40 |
+| Hy-MT3-7B (default prompt) | 0.81 | 0.80 | 1 | 0.84 | 0.83 | 0.16 |
+| Hy-MT3-7B+glossary | 0.81 | 0.80 | 0 | 0.89 | 0.82 | 0.17 |
+
+The glossary fixes the 30B's drift (14 -> 1 Brazilian, pt-PT forms 0.59 -> 0.90, pt->ru 0.92 best of all models). Caveat: the glossary terms overlap the
+scored pt-PT forms, so part of the gain is the bench's own vocabulary; Hy-MT3 still cannot correct text. Champion unchanged for `phrases` (needs correction); gemma-4+ptlist is the fast alternative.
