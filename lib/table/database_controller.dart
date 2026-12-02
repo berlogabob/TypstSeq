@@ -157,6 +157,11 @@ class DatabaseController extends ChangeNotifier {
     return _groups;
   }
 
+  /// The groups of the view's group field for the Board: every option of a
+  /// select field is a group even when it has no row, and "No value" is last.
+  /// Empty when the view has no group field.
+  List<RowGroup> get boardGroups => throw UnimplementedError();
+
   int get queryComputations => _queryComputations;
 
   Future<SaveResult> commitRow(int row, List<String> values) async {

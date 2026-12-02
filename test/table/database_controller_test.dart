@@ -248,6 +248,77 @@ void main() {
     });
   });
 
+  group('board groups', () {
+    _Source source() => _Source(
+      initial: const TableData(
+        title: 'Tasks',
+        columns: [
+          TableColumn('Name', ColumnType.text),
+          TableColumn('Stage', ColumnType.select, options: ['A', 'B', 'C']),
+        ],
+        rows: [
+          ['one', 'B'],
+          ['two', 'B'],
+          ['three', ''],
+        ],
+      ),
+    );
+
+    DatabaseView grouped({RowFilter? filter}) =>
+        DatabaseView(id: 'g', name: 'G', group: 'Stage', filter: filter);
+
+    test('every option is a group and No value is last', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.setView(grouped());
+      final groups = controller.boardGroups;
+      expect([for (final g in groups) g.key], ['A', 'B', 'C', '']);
+      expect(
+        [for (final g in groups) g.rows],
+        [
+          <int>[],
+          [0, 1],
+          <int>[],
+          [2],
+        ],
+      );
+    });
+
+    test('rows follow the search; the list is cached until a change', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.setView(grouped());
+      final first = controller.boardGroups;
+      expect(identical(controller.boardGroups, first), isTrue);
+      controller.setSearch('two');
+      final searched = controller.boardGroups;
+      expect(identical(searched, first), isFalse);
+      expect(
+        [for (final g in searched) g.rows],
+        [
+          <int>[],
+          [1],
+          <int>[],
+          <int>[],
+        ],
+      );
+      expect(identical(controller.boardGroups, searched), isTrue);
+      controller.setView(
+        grouped(filter: const FilterCondition('Name', FilterOp.equals, 'one')),
+      );
+      expect(
+        [for (final g in controller.boardGroups) g.rows.length],
+        [0, 1, 0, 0],
+      );
+    });
+
+    test('is empty without a group field', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      expect(controller.boardGroups, isEmpty);
+    });
+  });
+
   group('DatabaseController', () {
     test('keeps the row extras of the source', () async {
       final source = _Source(

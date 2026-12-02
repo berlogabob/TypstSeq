@@ -2108,7 +2108,7 @@ Release 2b, group 11: frames
 - [x] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this **User 2026-12-02 17:47: "frames ok". Approved as drawn: `db_board_chips`, `db_board_drag`, `db_board_readonly`, `db_board_no_group`, `db_people_grid_desktop_chips`.**
 Release 2b, group 12: screen (after W56.45)
 - [x] W56.B0 (2026-12-02 21:20, Claude) release 2b runs on its own branch `w56-board` (from `w56-relations` at 63eef08f) so that no Board code can enter 0.30.0 while that release waits for the user's word; after the 0.30.0 tag this branch takes the release commit by merge. Briefs and rows for W56.46 to W56.52b written. Order changed from the plan: the Board widget (W56.49) is built first, alone, so that the layout switch (W56.46) can show it; then W56.47, W56.48, W56.50, the device pass D2, W56.51, W56.52.
-- [ ] W56.46 (luna) test first: layout switch with three segments; a saved view keeps `board`
+- [x] W56.46 (luna) test first: layout switch with three segments; a saved view keeps `board` (tests written by the runner (loop preflight blocked by duplicate plan ids W56.R1, W56.L2); boardGroups stub; new tests fail on UnimplementedError/Expected 22:27)
 - [ ] W56.46b (Sonnet) layout state as `ViewLayout` (after W56.46)
 - [ ] W56.47 (luna) test first: wide header as in frame `db_people_grid_desktop`; the phone keeps the floating New (W55.T115)
 - [ ] W56.47b (Sonnet) wide header (after W56.47, W56.46b)
