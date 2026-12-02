@@ -14,8 +14,7 @@ class PropertyPill extends StatelessWidget {
     super.key,
     this.tone = PropertyPillTone.neutral,
     this.onTap,
-    this.onRemove,
-    this.removeKey,
+    this.showClose = false,
   });
 
   /// The text shown inside the pill.
@@ -27,11 +26,9 @@ class PropertyPill extends StatelessWidget {
   /// Called when the pill is tapped.
   final VoidCallback? onTap;
 
-  /// When set, the pill ends with a close control that calls it.
-  final VoidCallback? onRemove;
-
-  /// The key of the close control.
-  final Key? removeKey;
+  /// Reserves room at the end and draws a close glyph; the tap itself is
+  /// handled by the link field's removable pill.
+  final bool showClose;
 
   @override
   Widget build(BuildContext context) {
@@ -62,51 +59,24 @@ class PropertyPill extends StatelessWidget {
         color: background,
         borderRadius: BorderRadius.circular(kRadiusSmall),
       ),
-      child: onRemove == null
-          ? Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: kSpace8,
-                vertical: kSpace4,
-              ),
-              child: text,
-            )
-          // The icon is small and the pill keeps an ordinary pill's height; the
-          // button keeps its 48 dp size but overflows the pill's own box.
-          : Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: kSpace8,
-                    right: kIconSmall + kSpace8,
-                    top: kSpace4,
-                    bottom: kSpace4,
-                  ),
-                  child: text,
-                ),
-                Positioned(
-                  top: 0,
-                  bottom: 0,
-                  right: 0,
-                  width: kIconSmall + kSpace8,
-                  child: OverflowBox(
-                    maxWidth: kMinTapTarget,
-                    maxHeight: kMinTapTarget,
-                    child: IconButton(
-                      key: removeKey,
-                      tooltip: 'Remove',
-                      constraints: const BoxConstraints.tightFor(
-                        width: kMinTapTarget,
-                        height: kMinTapTarget,
-                      ),
-                      iconSize: kIconSmall,
-                      color: foreground,
-                      icon: const Icon(AppIcons.close),
-                      onPressed: onRemove,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: kSpace8,
+          right: showClose ? kSpace4 : kSpace8,
+          top: kSpace4,
+          bottom: kSpace4,
+        ),
+        child: showClose
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: text),
+                  const SizedBox(width: kSpace4),
+                  Icon(AppIcons.close, size: kIconSmall, color: foreground),
+                ],
+              )
+            : text,
+      ),
     );
     if (onTap == null) return pill;
     return Semantics(

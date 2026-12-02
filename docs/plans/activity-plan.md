@@ -2065,7 +2065,7 @@ Release 2a, group 9a: fixes for the device pass findings
 - [x] W56.66 (luna) test first: a scan survives a dirty marker that is already gone (W56.T13) (gpt-6-luna, 2 min, attempt 1)
 - [x] W56.66b (terra) a dirty marker that is gone is skipped, on read and on delete (after W56.66) (A dirty marker that cannot be read because it is gone is skipped, and deleting a marker that is already gone no longer fails the run; a marker that exists but cannot be read still fails it. Terra's change was right on the first attempt; the gate stayed red on three expectations about how many times the fake storage was called, which the brief never asked for, and Claude removed them. Core suite 1,005 pass. 19:43)
 - [x] W56.67 (luna) test first: the remove control of a link pill can be tapped in a real 48 pixel area (W56.T18) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.67b (Sonnet) each removable pill in a 48 high slot (after W56.67)
+- [x] W56.67b (Sonnet) each removable pill in a 48 high slot (after W56.67) (removable pill in a 48 high slot (private _RemovablePill), PropertyPill showClose draws glyph only; no test changed; gate green 19:47)
 - [ ] W56.D1b (Claude) device pass, second half, after the fixes: the findings T10 to T17 checked again; restart keeps the link field; reverse chips and their filtered database; rename; the table layout by touch
 Release 2a, group 9: phase end
 - [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen

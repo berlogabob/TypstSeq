@@ -329,13 +329,14 @@ class _PropertyFieldState extends State<PropertyField> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           for (final link in entityLinks(_value))
-            PropertyPill(
-              link.label ?? link.target,
-              onRemove: widget.fixedLinks.contains(link.target)
-                  ? null
-                  : () => _change(linkRemoved(_value, link.target)),
-              removeKey: Key('link-remove-${link.target}'),
-            ),
+            if (widget.fixedLinks.contains(link.target))
+              PropertyPill(link.label ?? link.target)
+            else
+              _RemovablePill(
+                link.label ?? link.target,
+                onRemove: () => _change(linkRemoved(_value, link.target)),
+                removeKey: Key('link-remove-${link.target}'),
+              ),
           InkWell(
             key: Key('link-add-${widget.column.name}'),
             onTap: _pickLink,
@@ -479,5 +480,61 @@ class _PropertyFieldState extends State<PropertyField> {
       row = Tooltip(message: widget.lockedReason!, child: row);
     }
     return row;
+  }
+}
+
+/// A [PropertyPill] with a remove control: a slot a full tap target high holds
+/// the compact pill, and the button fills the slot over the pill's right end.
+class _RemovablePill extends StatelessWidget {
+  /// Creates a removable pill showing [label].
+  const _RemovablePill(
+    this.label, {
+    required this.onRemove,
+    this.removeKey,
+  });
+
+  /// The text shown inside the pill.
+  final String label;
+
+  /// Called when the remove control is tapped.
+  final VoidCallback onRemove;
+
+  /// The key of the remove control.
+  final Key? removeKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final reach = (kMinTapTarget - (kIconSmall + kSpace8)) / 2;
+    return SizedBox(
+      height: kMinTapTarget,
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(right: reach),
+            child: Center(
+              widthFactor: 1,
+              child: PropertyPill(label, showClose: true),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: kMinTapTarget,
+            child: IconButton(
+              key: removeKey,
+              tooltip: 'Remove',
+              constraints: const BoxConstraints.tightFor(
+                width: kMinTapTarget,
+                height: kMinTapTarget,
+              ),
+              iconSize: kIconSmall,
+              icon: const SizedBox.shrink(),
+              onPressed: onRemove,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
