@@ -261,16 +261,21 @@ List<int> queryRows(
       (key, data.columns.indexWhere((column) => column.name == key.field)),
   ];
   if (keys.isNotEmpty) {
+    // A link cell is parsed once per row, not once per comparison.
+    final shownLinks = {
+      for (final (_, index) in keys)
+        if (index >= 0 && data.columns[index].type == ColumnType.entity)
+          index: {
+            for (final row in result) row: entityDisplay(data.rows[row][index]),
+          },
+    };
     result.sort((a, b) {
       for (final (key, index) in keys) {
         if (index < 0) continue;
         final type = data.columns[index].type;
-        final left = type == ColumnType.entity
-            ? entityDisplay(data.rows[a][index])
-            : data.rows[a][index];
-        final right = type == ColumnType.entity
-            ? entityDisplay(data.rows[b][index])
-            : data.rows[b][index];
+        final shown = shownLinks[index];
+        final left = shown?[a] ?? data.rows[a][index];
+        final right = shown?[b] ?? data.rows[b][index];
         final comparison = compareCells(left, right, type);
         if (comparison != 0) {
           return left.isEmpty || right.isEmpty || key.ascending

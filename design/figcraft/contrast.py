@@ -13,7 +13,9 @@ TEXT_MIN, UI_MIN = 4.5, 3.0
 SURFACES = ("surface", "surfaceContainerLow", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest")
 # (foreground, background, minimum)
 PAIRS = tuple(("onSurface", s, TEXT_MIN) for s in SURFACES) + tuple(("onSurfaceVariant", s, TEXT_MIN) for s in SURFACES) + (
-    ("primary", "surface", TEXT_MIN), ("error", "surface", TEXT_MIN), ("warning", "surface", TEXT_MIN),
+    ("primary", "surface", TEXT_MIN), ("error", "surface", TEXT_MIN),
+    # The app draws `warning` only as an icon colour (test/contrast_test.dart holds it to 3:1); raise this if it ever colours text.
+    ("warning", "surface", UI_MIN),
     ("onPrimary", "primary", TEXT_MIN), ("onPrimaryContainer", "primaryContainer", TEXT_MIN),
     ("onSecondaryContainer", "secondaryContainer", TEXT_MIN), ("onTertiaryContainer", "tertiaryContainer", TEXT_MIN),
     ("onErrorContainer", "errorContainer", TEXT_MIN), ("onError", "error", TEXT_MIN),
