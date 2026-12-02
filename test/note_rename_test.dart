@@ -222,7 +222,9 @@ void main() {
             id: 'b',
             title: 'B',
             kind: 'note',
-            properties: {'organization': ['[[Old Name]]']},
+            properties: {
+              'organization': ['[[Old Name]]'],
+            },
           ),
         );
         final c = replaceNoteHeader(
@@ -231,7 +233,9 @@ void main() {
             id: 'c',
             title: 'C',
             kind: 'note',
-            properties: {'part_of': ['Old Name']},
+            properties: {
+              'part_of': ['Old Name'],
+            },
           ),
         );
         final d = replaceNoteHeader(
@@ -284,6 +288,50 @@ void main() {
       for (final changed in changedNotes) {
         await expectTypstCompiles(tester, changed);
       }
+    });
+
+    testWidgets('an alias link stays as written', (tester) async {
+      await tester.runAsync(() async {
+        final old = replaceNoteHeader(
+          'Old body\n',
+          const NoteMetadataDraft(
+            id: 'renamed-id',
+            title: 'Old Name',
+            kind: 'organization',
+            aliases: ['ON'],
+          ),
+        );
+        final a =
+            '#import "/_system/tylog.typ" as tylog\n'
+            '#show: tylog.note.with(id: "a", title: "A", kind: "note")\n'
+            'See [[ON]] and [[Old Name]].\n';
+        final c = replaceNoteHeader(
+          'C body\n',
+          const NoteMetadataDraft(
+            id: 'c',
+            title: 'C',
+            kind: 'note',
+            properties: {
+              'part_of': ['ON'],
+            },
+          ),
+        );
+        await storage.writeText('notes/old.typ', old);
+        await storage.writeText('notes/a.typ', a);
+        await storage.writeText('notes/c.typ', c);
+        workspace.index = await scanVaultStorage(storage);
+
+        final result = await workspace.renameNote('notes/old.typ', 'New Name');
+        expect(result.succeeded, isTrue, reason: result.message);
+
+        expect(
+          await storage.readText('notes/a.typ'),
+          a.replaceFirst('[[Old Name]]', '[[New Name]]'),
+        );
+        expect(await storage.readText('notes/c.typ'), c);
+        final index = await scanVaultStorage(storage, force: true);
+        expect(resolveLinkPath(index, 'ON'), result.path);
+      });
     });
   });
 }

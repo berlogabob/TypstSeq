@@ -128,6 +128,8 @@ extension _NoteRename on WorkspaceController {
         return true;
       });
       if (!result.succeeded) return result;
+      // An alias still resolves after the rename: links written with it stay.
+      final followed = targets.difference(oldNote.aliases.toSet());
       for (final other in referrers) {
         if (!_owns(opened, generation)) {
           return const RenameNoteResult.failure(
@@ -139,10 +141,10 @@ extension _NoteRename on WorkspaceController {
           other,
           (text) => retargetLinks(
             _renameReferences(text, targets, oldNote.title, title),
-            links: {for (final t in targets) t: title},
+            links: {for (final t in followed) t: title},
             plain: oldNote.id.isEmpty
                 ? const {}
-                : {for (final t in targets) t: oldNote.id},
+                : {for (final t in followed) t: oldNote.id},
             plainKeys: const {'part_of'},
           ),
         )) {
