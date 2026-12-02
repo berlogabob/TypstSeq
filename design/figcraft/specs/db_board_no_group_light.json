@@ -92,7 +92,7 @@
      "t": "emptystate",
      "icon": "view_column",
      "title": "Choose a field to group by",
-     "hint": "",
+     "hint": "Pick any field: each of its values becomes a column.",
      "action": "Group by…"
     }
    ]
