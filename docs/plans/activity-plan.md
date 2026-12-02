@@ -2163,7 +2163,7 @@ Wave 57, 2. search ranking for date and number queries
 - [x] W57.2b (terra) number phrase terms in the search index and the phrase tie-break (terra) (gpt-6.1-terra, 1 min, attempt 1)
 
 Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they need)
-- [ ] W57.3 (luna) linkStatus: source / machine / user / outdated at read time: test first (luna)
+- [x] W57.3 (luna) linkStatus: source / machine / user / outdated at read time: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.3b (terra) linkStatus implemented (terra)
 - [ ] W57.4 (luna) unlinkRefNote, the undo of linkMentionInline: test first (luna)
 - [ ] W57.4b (terra) unlinkRefNote implemented (terra)
