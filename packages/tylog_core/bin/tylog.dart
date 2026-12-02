@@ -347,7 +347,13 @@ Future<Map<String, Object>> _checkTypstBatch(
         ], workingDirectory: root.path);
         checked++;
         if (result.exitCode != 0) {
-          issues.add({'path': path, 'code': 'typst-compile-error'});
+          final error = firstTypstError(result.stderr as String) ??
+              firstTypstError(result.stdout as String);
+          issues.add({
+            'path': path,
+            'code': 'typst-compile-error',
+            if (error != null) ...{'line': error.line, 'message': error.message},
+          });
         }
       } on ProcessException {
         return {

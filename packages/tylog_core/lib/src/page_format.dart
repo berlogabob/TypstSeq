@@ -10,7 +10,16 @@ import 'values.dart';
 /// be a Windows path with a drive colon). [line] is the 1-based line, [message]
 /// the text after `error: `, trimmed. Warnings, `hint:` lines and anything else
 /// are skipped; null when there is no error line.
-({int line, String message})? firstTypstError(String diagnostics) => throw UnimplementedError();
+({int line, String message})? firstTypstError(String diagnostics) {
+  final pattern = RegExp(r'^(.*):(\d+):(\d+): error: (.*)$');
+  for (final line in diagnostics.split('\n')) {
+    final match = pattern.firstMatch(line);
+    if (match != null) {
+      return (line: int.parse(match[2]!), message: match[4]!.trim());
+    }
+  }
+  return null;
+}
 
 class PageFormatFinding {
   const PageFormatFinding({
