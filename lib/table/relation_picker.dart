@@ -46,6 +46,7 @@ Future<NoteRef?> pickRelation(
       ? ''
       : note.kind[0].toUpperCase() + note.kind.substring(1);
   String createLabel(String typed) => "Create '$typed'";
+  final createSubtitle = column.range == null ? null : 'New ${column.range}';
   final wide = MediaQuery.sizeOf(context).width >= kSidePeekMinWidth;
   final chosen = anchor != null && wide
       ? await showNotePickerPopover(
@@ -54,17 +55,25 @@ Future<NoteRef?> pickRelation(
           notes: candidates,
           heading: column.title,
           createLabelFor: allowCreate ? createLabel : null,
+          createSubtitle: createSubtitle,
           subtitleFor: subtitle,
         )
       : await showAppSheet<Object>(
           context,
           isScrollControlled: true,
-          builder: (_) => NotePickerSheet(
-            notes: candidates,
-            heading: column.title,
-            createLabelFor: allowCreate ? createLabel : null,
-            showDismissHint: false,
-            subtitleFor: subtitle,
+          // Lifts the sheet above the keyboard, as the record sheet does.
+          builder: (sheet) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(sheet).bottom,
+            ),
+            child: NotePickerSheet(
+              notes: candidates,
+              heading: column.title,
+              createLabelFor: allowCreate ? createLabel : null,
+              createSubtitle: createSubtitle,
+              showDismissHint: false,
+              subtitleFor: subtitle,
+            ),
           ),
         );
   if (chosen is NoteRef) return chosen;

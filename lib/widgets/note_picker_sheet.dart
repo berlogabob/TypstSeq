@@ -42,6 +42,7 @@ Future<Object?> showNotePickerPopover(
           heading: heading,
           showDismissHint: false,
           createLabelFor: createLabelFor,
+          createSubtitle: createSubtitle,
           subtitleFor: subtitleFor ?? NotePickerSheet._idSubtitle,
           autofocus: true,
           inlineTitle: true,
@@ -159,6 +160,7 @@ class NotePickerSheet extends StatelessWidget {
       heading: heading,
       createLabel: createLabel,
       createLabelFor: createLabelFor,
+      createSubtitle: createSubtitle,
       showDismissHint: showDismissHint,
       subtitleFor: subtitleFor,
     ),
@@ -175,6 +177,7 @@ class _PickerList extends StatefulWidget {
     required this.subtitleFor,
     this.createLabel,
     this.createLabelFor,
+    this.createSubtitle,
     this.autofocus = false,
     this.inlineTitle = false,
   });
@@ -183,6 +186,7 @@ class _PickerList extends StatefulWidget {
   final String? heading;
   final String? createLabel;
   final String Function(String typed)? createLabelFor;
+  final String? createSubtitle;
   final bool showDismissHint;
   final String Function(NoteRef) subtitleFor;
   final bool autofocus;
@@ -293,6 +297,9 @@ class _PickerListState extends State<_PickerList> {
                 ListTile(
                   leading: const Icon(Icons.add),
                   title: Text(widget.createLabelFor!(create)),
+                  subtitle: widget.createSubtitle == null
+                      ? null
+                      : Text(widget.createSubtitle!),
                   onTap: () => Navigator.pop(context, NotePickerCreate(create)),
                 ),
             ],

@@ -2052,7 +2052,7 @@ Release 2a, group 9a: fixes for the device pass findings
 - [x] W56.60 (luna) test first: the app-wide ontology includes the vault's own documents (W56.T17) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.60b (Sonnet) `kindOntology` from core, vault documents and the registry; reloaded with the registry and after Add field (after W56.60) (kindOntology includes vault documents; reloadKindRegistry loads them once (optional domains param on readKindsWithOntology); Add field reloads registry; one controller test added; gate green 19:20)
 - [x] W56.61 (luna) test first: the picker sheet stays above the keyboard; the create row has its second line (W56.T15, T16) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.61b (Sonnet) picker sheet inset and create subtitle (after W56.61)
+- [x] W56.61b (Sonnet) picker sheet inset and create subtitle (after W56.61) (sheet padded by its own viewInsets; createSubtitle shown in sheet and popover (threaded through _PickerList); gate green 19:23)
 - [ ] W56.62 (luna) test first: the picker never offers the record being edited (W56.T11)
 - [ ] W56.62b (Sonnet) `exceptPath` in the candidates, `rowPath` from the sheet and the panel (after W56.62)
 - [ ] W56.63 (luna) test first: the grid click and the note page pass the edited record's path
