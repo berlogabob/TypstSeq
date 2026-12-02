@@ -2316,6 +2316,12 @@ class WorkspaceController extends ChangeNotifier {
           searchRevision = revision;
           notifyListeners();
         case WorkFailedEvent(:final message, :final cancelled):
+          // A refresh that builds nothing must leave a trace: without this
+          // line a refused or failed scan looks like a finished one (W56.T13).
+          startupMark('scan-failed', {
+            'message': message,
+            'cancelled': cancelled,
+          });
           if (cancelled) {
             status = 'Index rebuild cancelled';
             notifyListeners();

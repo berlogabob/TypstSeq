@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tylog/models.dart';
 import 'package:tylog/scanner.dart';
 import 'package:tylog/task_scheduler.dart';
 import 'package:tylog/vault_registry.dart';
