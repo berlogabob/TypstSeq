@@ -166,7 +166,7 @@ void main() {
           id: controller.view.id,
           name: controller.view.name,
           filter: controller.view.filter,
-          sort: const [SortKey('Name', ascending: false)],
+          sort: const [SortKey('Name')], // ascending: Jun before Mara (file order is Mara, Jun)
         ));
         expect(controller.view.filter!.toJson(), filter);
         expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
@@ -187,7 +187,8 @@ void main() {
           sort: controller.view.sort,
         ));
         controller.setSearch('');
-        expect(controller.rows, [0, 1, 2]);
+        // All three rows, still sorted by Name (Jun, Mara, Teo).
+        expect(controller.rows, [1, 0, 2]);
       },
     );
 
