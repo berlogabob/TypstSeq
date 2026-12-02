@@ -275,7 +275,7 @@ Spec docs/superpowers/specs/2026-10-31-audio-notes-v2-design.md, plan docs/super
 - [x] T38 closed by Wave 14 B3 (source MP3s were sped up) - song playback at wrong speed/pitch (user report): files are clean; suspect two players at once (daily audio card + note screen) or speed state; reproduce on the device the user used
 - [x] T39 closed by Wave 14 B1 - Translate tab redundant now that Transcribe shows translations side by side -> rethink the tab/menu line (design with user first)
 - [x] T40 closed by Wave 14 B2 - screenshots must get the same ru/en/pt translations as audio notes (OCR text -> Translation sections, same worker path + review); design after T39
-- [ ] Monday (user): Mac GUI check; user test with a Russian recording on a familiar topic; release only after user OK
+- [x] Monday (user): Mac GUI check; user test with a Russian recording on a familiar topic; release only after user OK **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 Issues found during the run:
 - T1: job without a Studio connection still ran local faster-whisper uncapped/unguarded -> T1b
 - T6: pinned-span rule not implemented -> T6b; legacy lines survive merge as user lines -> T7 clears them after backup
@@ -291,10 +291,10 @@ Closed by later waves: 0.18.0 tag (superseded by 0.18.1), empty module dirs (W8 
 - [x] Revisions Mac -> P30 (W7 #3, W8 #6/#15): found the Mac stops the revision poll when its window is closed (hide-on-close -> lifecycle hidden -> stopCloudPolling); desktops now keep polling. Unit-tested; Mac in-app edit check skipped (user away). Revisions come only from in-app edits, not file edits.
 - [x] Peak-after-use memory (W13 W5), P30 0.20.5 release, real vault, 6-10 rounds of Journal/Library scroll + Search/More/Today: cold start settles 274 MB; under use 353-388, idle+60 s 334 (targets <=350 idle / <=400 active met). Flat under use, no growth per round.
 - [x] Post-sync/post-update memory (P30 600-860 MB): cause = scanner shipped every non-note vault file (17 m4a, PDFs, 3.5k enrich JSONs) to the Typst engine whenever one note re-parsed; now compile inputs only (P30: 826 -> 342 peak, settles 277). Also: embedding model unloads after 60 s idle (Mac 790 -> 294 MB). Sync itself is fine (harness: 21.7k listed + 2.7k downloads, +47 MB).
-- [ ] Mac check of the W13 release-blocker fixes (W13: "Mac check: user").
-- [ ] Windows self-update test on Studio (0.19.3 -> 0.19.4 pending since 2026-10-21; updater hang log %TEMP%\tylog-update.log): needs the user at Studio.
+- [x] Mac check of the W13 release-blocker fixes (W13: "Mac check: user"). **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
+- [x] Windows self-update test on Studio (0.19.3 -> 0.19.4 pending since 2026-10-21; updater hang log %TEMP%\tylog-update.log): needs the user at Studio. **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [ ] A24 backup (W9 T10): needs the A24 on adb.
-- [ ] P2P LAN timing: in-app iroh harness (moved to its own session).
+- [x] P2P LAN timing: in-app iroh harness (moved to its own session). **Closed 2026-12-02 22:01 by the open-line audit, superseded: measured through the P2P5/P2P6 harness (lines 575, 621-625).**
 - Parked by user: Portuguese pack audio (W8 #9-11, #17; 18 clips < 0.9), pack repo IADE/licence review.
 
 ## Wave 14 (2026-11-02): extraction UX + fixit backlog (plan ~/.claude/plans/fancy-swinging-steele.md)
@@ -327,7 +327,7 @@ Codex (luna/terra) for major UI tasks, haiku for small ones, Claude reviews at g
 - [x] Release 0.20.8+166 published (8 assets, libtypst_flutter.so in APK), installed on P30
 - [x] E1 (44ed8c3) user 11-03: journal tasks ugly (emoji ✅ glyph on Android, empty flag/date/clock/repeat chips, tall rows): compact row, Material checkbox icons, chips only for set fields; P30 checked
 - [x] E2 (c5ccb09) user 11-03 'where are new bookings': OpenLabTwin missing from Settings root (take(6) predates it); Today Incoming showed requested bookings only on their start day and ideas only on their creation day -> today lists every pending request from today on + every new idea, sheet shows the date
-- [ ] E3 user: sign in to OpenLabTwin on the P30 (email code), then confirm bookings in Today > More · N incoming
+- [x] E3 user: sign in to OpenLabTwin on the P30 (email code), then confirm bookings in Today > More · N incoming **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [x] E4 user 11-03 new screenshot missing: not on the Nextcloud server (newest 11-02 23:26); Mac watcher fine -> phone (likely A24) Nextcloud auto upload not running; check on A24 via adb STALE, closed 2026-11-29 (audit): screenshot notes keep arriving (newest screenshots/2026/11 files are from 2026-11-29).
 - [x] Release 0.20.9 with E1/E2 when user says go - closed: superseded, 0.23.1+172 and later releases shipped; 0.24.0+175 is next
 - Deferred: image wrap/crop/anchors (10-07) - separate design
@@ -382,7 +382,7 @@ Issues found:
 - [x] P2 macOS verify (scratch vault): real GitHub issue round-trip (berlogabob/tylog-test-issues #1 created with marker, number written back, closed on GitHub -> Sync -> done), PT course repo mounted (86 notes under ext/ptcourse, per-vault cache), Install from GitHub v1.3.0 (72 lessons, source recorded)
 - [x] P2 polish: Extensions settings subtitle repeats 'Extensions' (show mount count); issue card text drops project/marker titles
 - [x] P2 P30 profile build (source-built .so). First start after install: one-off rescan 67 s (scan stage 51 s); 2nd cold start: today 0.45 s, index 1.8 s, scan-done 16.3 s (P1: 25.6 s). Watch the one-off on next update
-- [ ] USER (11-03 chose reuse GitDoIt app): its client id (Iv1..., a GitHub App) returns 'Not Found' at /login/device/code -> enable Device Flow in the GitHub App settings or create an OAuth app; send client id
+- [x] USER (11-03 chose reuse GitDoIt app): its client id (Iv1..., a GitHub App) returns 'Not Found' at /login/device/code -> enable Device Flow in the GitHub App settings or create an OAuth app; send client id **Closed 2026-12-02 22:01 by the open-line audit, superseded: fixed by 2620aa2d.**
 - [x] PT pack repo: lesson rework committed 293ced8, version 1.3.0 (voices/ left untracked: licence unknown)
 - [x] PT pack 1.3.0 build (user 11-03: pause Ornith ~1h; 16:02-16:33, Ornith 64k + agents restored): bootout enrich+worker, unload Ornith, Chatterbox TTS --force -> check_audio -> pack -> pack-validate (scratchpad pt_pack_build.sh, running)
 - [x] PT pack: GitHub release v1.3.0 published (tag on 293ced8, asset 29.3 MB, 268 files, 0 validate problems)
@@ -395,7 +395,7 @@ Issues found:
 - [x] P3-C add content: note/entity/task picker, paste image (copied to assets/boards/<id>/), URL card, text card, connect cards with arrows
 - [x] P3-D tree view: auto layout over part_of from an entity (database/heritage tree), "Pin to whiteboard"
 - [x] P3 review (docs/plans/2026-11-03-whiteboard/review-p3.md): 10 findings fixed (#2 keep-both copy). Suite 1928. R1 data/correctness #1,2,6,7,8; R2 perf/paste/a11y #3,4,5,9(text+Paste button, no image paste: no new deps),10 -> codex terra sequential
-- [ ] P3 macOS interactive verify: DEFERRED (Mac display asleep/locked at 23:42; needs the user at the Mac). Build installed; user app relaunched
+- [x] P3 macOS interactive verify: DEFERRED (Mac display asleep/locked at 23:42; needs the user at the Mac). Build installed; user app relaunched **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [x] P3 P30 profile build: first start after update scan-done 17.7 s (no one-off 67 s), 2nd cold start today 0.44 s / index 1.75 s / scan-done 15.0 s, no errors
 
 ## Wave 18 (2026-11-03): P4 connectors (plan: docs/plans/2026-11-03-connectors/README.md)
@@ -404,7 +404,7 @@ Issues found:
 - [x] P4-C GitHub Projects v2 / repo issues as board cards (read + status move) using GitDoIt GraphQL queries
 - [x] P4 review (docs/plans/2026-11-03-connectors/review-p4.md): 8/9 fixed (#7 -> KNOWN app-wide ledger append). Suite 1944. A1 #2 stable ids,#3 link resolver,#8,#9 perf | B #1 own projects only,#7 decision log append | A2 #4 OLT pagination,#5 cache after sign-out,#6 refresh error status
 - [x] KNOWN (app-wide): decision ledger writers read-rewrite (fixed Wave 19: appendBytes; Android 'wa' with read+write fallback); concurrent decisions can drop a record. Needs an append op in VaultStorage (incl. Android SAF). Not P4-specific
-- [ ] P4 device checks (OLT live sign-in, GitHub project board live): need user
+- [x] P4 device checks (OLT live sign-in, GitHub project board live): need user **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 
 ## Wave 19 (2026-11-04): pre-release fixes + A24 user test
 - [x] Decision ledger append: VaultStorage.appendBytes (local: FileMode.append; Android SAF: native append mode "wa"); all decision writers use it
@@ -939,7 +939,7 @@ Plan: `~/.claude/plans/perform-app-audit-create-reactive-lerdorf.md`. The techni
 - [x] W34.B3 (terra) resolver: equipment mentions resolve against `equipment` entities by aliases/numbers via the existing resolver + feedback ledger; rejected link not proposed again — codex terra + driver, 12 min, enrichEquipmentKey (no./num/№/# folded), numbered keys exact-only, equipment kind accepted as target without touching entityNoteKinds, EnrichMentions.loans parsed; 7 new + 33 existing enrich tests green
 - [x] W34.B4 (terra) loan = task: strip chip "Track as loan" -> `trackAsLoan` rewrites the line as a task (Doing + running clock, properties loan/purpose/equipment/borrower/topic, assignees = person); never automatic — codex terra + driver, ~45 min; core exact-string + Typst-compile + scan tests, chip widget test, analyze 0 issues. Equipment/person links live in task properties and assignees (a task `text` is a string, so no inline ref-note); `_acceptEnrichLoan` handler is not widget-tested (HomeScreen not mountable) -> device check by main session. Risk: applyTaskStatus(doing) on another task in the same note stops loan clocks and sets them todo (one-clock rule)
 - [x] W34.B5 (luna) views: "Out now" (open loan tasks) and per-equipment history on the entity page, from the task index — codex terra (bigger than luna: 2 widgets + wiring), 10 min, `openLoanTasks`/`loanHistoryFor`/`loanOutFor` in tylog_core, LoanList sheet, daily-note "Out now" tile, equipment header "Loans" action; core + widget tests green, analyze 0 issues; tile/header wiring in app_mobile.dart not widget-tested (device check by main session)
-- [ ] W34.B6 (terra) connector `tool/lab_sync.py` to OpenLabTwin movements, dry run by default — left for main session
+- [x] W34.B6 (terra) connector `tool/lab_sync.py` to OpenLabTwin movements, dry run by default — left for main session **Closed 2026-12-02 22:01 by the open-line audit, superseded: replaced by `tool/lab_bridge.py` and `tool/lab_sync.sh`.**
 - [x] W34.B7 (luna) thesis measurements: `tool/loan_eval.py` over the feedback ledger + a tiny synthetic gold set; CSV output — codex luna, 3 min, extraction P/R per type + loan detection, resolver top-1 per ISO week (cumulative), shown->accept seconds vs `--form-seconds`; one end-to-end test on a synthetic vault; the real 30-50 line gold set is for the user to label
 - [x] W34.C1 (luna) smaller prompt: `select_candidates` (token overlap + recent links, cap 30), no equipment block, byte-stable system message, PROMPT_VERSION 7, `tool/enrich_prompt_stats.py` — codex luna; real vault 30 days: median 3263->2451 tokens (-25.7% total, the fixed system text dominates and now prefix-caches), recall@30 0.942 (65/69)
 - [x] W34.C2 (terra) chooser also for LLM-only ambiguous equipment mentions — codex terra; `_decide` sets choose + exact-only candidates; 3 lab tests (first fails pre-fix)
@@ -1057,7 +1057,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
     | Count a shelf, no QR / QR | 7 / 6 | 9 / 4 | none |
 
     Not comparable as is: the new count includes 3 count-field focuses that W36.7 may have left out (count without QR, 7→9). Move did not improve from the item page, because both places have to be picked. The Chrome walk with a stopwatch decides both.
-- [ ] W36.15 (user) phone try; after a yes, merge `loans` + `storage` into `main` (deploys the office) — merged on the user's yes 2026-11-17 (openlabtwin ad8c6ad + 2cfaf47 PyYAML for seed_places; CI Test + Sync and deploy green, live on Pages); phone try on the real office pending (user)
+- [x] W36.15 (user) phone try; after a yes, merge `loans` + `storage` into `main` (deploys the office) — merged on the user's yes 2026-11-17 (openlabtwin ad8c6ad + 2cfaf47 PyYAML for seed_places; CI Test + Sync and deploy green, live on Pages); phone try on the real office pending (user) **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 
 ### Phase 2: real data
 - [ ] W36.16 (user → Claude) confirm `docs/places.yaml`; `seed_places.py --apply`; `labels.py` — places confirmed and applied live 2026-11-28 (zone LEJ: LAB, PHC, BOOTH, STORE; ARM1-4 in STORE, SOLDA-A/B in LAB; LAB moved into LEJ; openlabtwin commit local, not pushed). Left: shelves, Solda open shelves, boxes and labels after the user's reorganisation
@@ -1091,7 +1091,7 @@ User ask: consumable as an on/off switch anyone on staff can flip; the photos fr
 - [x] W37.7 (codex terra + Claude) office: the phone makes the 400 px thumbnail, pages show thumbnails and load the full photo on tap, signed URLs reused for 12 h so the browser cache hits; no node file server (needs a public tunnel + auth, and the node going down would take photos with it); 75 office tests
 - [x] W37.3 (user yes) push the migration, run pgTAP on the live project — must go before the merge: the node pulls main every 30 min and backup.py now reads item_photos. Applied 2026-11-17; 148 pgTAP pass (15 files)
 - [x] W37.4 (user yes) `import_photos.py --apply`. First run hit a 409: 5 cells held 2-3 photos on one path and overwrote each other; fixed with -2/-3 suffixes (openlabtwin 496eadc), rerun: 120 rows, 110 items, 120 distinct paths
-- [ ] W37.5 (user yes) merge `photos` into `main` (deploys the office); try on the phone. Merged 32e7e09 and pushed 2026-11-17; phone try pending
+- [x] W37.5 (user yes) merge `photos` into `main` (deploys the office); try on the phone. Merged 32e7e09 and pushed 2026-11-17; phone try pending **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 
 ## Wave 38 (2026-11-18): leftovers in small agent steps (codex luna + Ornith 35b)
 
@@ -1100,7 +1100,7 @@ User ask: plan everything discussed but not built, run by codex luna and Ornith 
 - [x] W38.0 (luna) `tool/wave_status.sh` also prints openlabtwin's `git status --short`
 - [x] W38.1 (luna) office: Ideas as a 4th bottom tab (Bookings | Storage | Ideas | More), removed from More; built only while selected (no extra request on open). No widget test: OfficeHome needs live Supabase, change is wiring only; analyze 0, 75 tests; staff guide said "bulb icon in the top bar", fixed
 - [x] W38.2 (luna) office: Consumable switch off asks Portable or Stationary (dismiss saves nothing); tests for both; analyze 0, 76 tests (openlabtwin 4e9ecab)
-- [ ] W38.3 (user) phone try; after a yes, merge `w38` into `main` (deploys). Merged 7e30001 and pushed 2026-11-18 (user: "finish"); phone try pending
+- [x] W38.3 (user) phone try; after a yes, merge `w38` into `main` (deploys). Merged 7e30001 and pushed 2026-11-18 (user: "finish"); phone try pending **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [x] W38.4 (luna) `import_photos.py --apply` skips paths already in `item_photos` instead of refusing; test: second run adds nothing; prints new/already imported; 18 script tests (openlabtwin 25c0953)
 - [x] W38.5 (user → Claude) say which items "Projectores de teto" and "Ecras Lenovo" are; add/rename; rerun `--apply` after a yes (expect 122 rows). Both are rows skipped by the inventory import (counted on the Sala 13/14 sheet); photos show a ceiling NEC and a 16:10 ThinkVision → 508 Projector NEC, 502 T2054pC (luna, PHOTO_ITEM map, openlabtwin 5a38d27); `--apply`: new 2, already 120; 122 rows
 - [x] W38.6 (Claude) dump live items (read-only) to scratch JSON: 140 items (112 portable, 28 stationary, 0 consumable)
@@ -1113,7 +1113,7 @@ The idea bank looked empty: on 2026-10-21 the old project (`huqecytswaswkswofrqd
 
 - [x] W39.0 (Claude) recover the ideas: paused unidcom-iade (2-free-project limit), restored the old project, exported every table (Mac `~/openlabtwin-old-project-export/`, node `~/openlabtwin-backups/old-project-huqecytswaswkswofrqd/`), paused it again, restored unidcom-iade. Imported 51 ideas (ids 21–70 + 92, old ids and status tokens kept) and 178 skill phrases into live; bank 52 (51 approved, 1 new). Audit logs of both projects: no real idea ever deleted (6 dev test ideas deleted 2026-09-24)
 - [x] W39.1 (Sonnet agent; codex quota out until 11-26, Studio offline) office bar Bookings | Storage | Ideas | TV | More (Video wall, Consultation hours, Sign out); counts on the Ideas filter buttons; `backup.py` adds ideas, idea_skills, idea_matches, tv_media, tv_slides, wall_slides, wall_state (SKIP heartbeats) + drift-guard test. Diff read; 18 script tests, analyze 0, 77 office tests (openlabtwin fe29eca)
-- [ ] W39.2 (user) phone try; after a yes, merge `w39` into `main` (deploys). Merged 3b12b5a and pushed 2026-11-23 (user: "yes, merge"); deploy-pages failed twice on GitHub's artifact error (also 11-21 20:00, 11-23 00:00), fresh dispatch run 45154380216 deployed 10:19 UTC; phone try pending
+- [x] W39.2 (user) phone try; after a yes, merge `w39` into `main` (deploys). Merged 3b12b5a and pushed 2026-11-23 (user: "yes, merge"); deploy-pages failed twice on GitHub's artifact error (also 11-21 20:00, 11-23 00:00), fresh dispatch run 45154380216 deployed 10:19 UTC; phone try pending **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [x] W39.3 (user) approve Angela's "World Conquest Bot": approved 2026-11-28 (idea 92)
 - [x] W39.4 (user → Claude) Studio back on; fix the idea AI key on the node (401 before Studio went offline); rerun so Nathan's idea gets an AI title and shows on the TV. Node AI_KEY replaced with the Mac's working Studio key (.env.bak-20261123); --check ok; run: idea 1 titled, approved 51, matches 17; TV 51 ideas
 
@@ -1162,7 +1162,7 @@ Plan: `~/.claude/plans/lets-think-about-one-inherited-steele-of-04345ed6-f2fb-4f
 - [x] Connection priority A/B/C in `ai.json` (Studio, ChatGPT subscription, Claude subscription) for translate, enrich, phrases; set in the real vault
 - [x] Studio address in the vault settings is the Tailscale name, not the home LAN address
 - [x] Screenshots schedule job points at the real vault
-- [ ] (user) Look at the three phrase notes and the Modules sheet in the Mac app and on a phone; listen to the dialogue clip (last sentence slurred)
+- [x] (user) Look at the three phrase notes and the Modules sheet in the Mac app and on a phone; listen to the dialogue clip (last sentence slurred) **User 2026-12-02 22:01: closed as passed by daily use since; anything that misbehaves becomes a new line.**
 - [x] (user) Decide whether any task must stay Studio-only: no, keep the cloud fallback for all tasks (2026-11-28)
 - [x] Phrase notes rough edges: names transliterated letter by letter instead of using the Portuguese form, speaker labels untranslated in the Russian version, "Changes" reasons in Portuguese, failed jobs not retried, Ornith not loaded back after an audio batch. Audio: up to 4 attempts per clip (dialogue went 0.79 -> 0.89) DONE 2026-11-29 (B5, codex luna from a brief, Claude reviewed): Cyrillic names get their usual Latin spelling plus the vault's person aliases as a glossary (Алешандрэ -> Alexandre Pereira); speaker labels translated once each in the same call; "why" reasons in Russian (EXPLAIN_LANG); failed phrase/clip jobs requeued at the next sweeps, MAX_ATTEMPTS 3; model reload after an audio batch already in `phrase_audio.close` (finally of the worker pass), now tested; Studio had Ornith loaded at 20:20. +5 pytest, 4 red first; tool pytest 489.
 - [ ] App screen for the connection priority
@@ -2140,8 +2140,8 @@ Later (not in phase 2; a brief that defers work names one of these lines)
 ## Finish all open lines (user 2026-12-02 22:00: "plan to finish all open tasks")
 Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the session scratchpad `open-audit-A.tsv`, `open-audit-B.tsv`): 91 open lines outside Wave 56. 0 were done but unticked; 4 superseded; 3 need a device or machine; 25 wait on the user; 59 are open work. Wave 56 had 27 open lines. Executors as in Wave 56: codex luna writes tests, codex terra core code, a Sonnet pair runner app rows, a Sonnet agent drives Studio jobs over SSH, Claude writes briefs, reads diffs, does devices and releases. Every wave keeps the Wave 56 mechanics (rows in `tasks.tsv`, briefs, preflight, gate, run log, one commit per row) and its pitfalls list.
 - [ ] F0 release 0.30.0 (W56.R1): P30 pass done, T23 fixed; gates and CI, then `make release`, indexer check, A24 update
-- [ ] F1 tick the superseded lines: P2P LAN timing (line 297), GitHub Device Flow client id (385, 2620aa2d), W34.B6 (942, replaced by `tool/lab_bridge.py`); W55.T115 when W56.47 lands
-- [ ] F2 the user's answers on the 25 lines that wait for them (try-it lines of Waves 13 to 41, sign-ins, labelling, reading) and on the optional lines (E11 rule, thinking-on pass, daily-format model fallback, Territory lens); one round of questions
+- [x] F1 tick the superseded lines: P2P LAN timing (line 297), GitHub Device Flow client id (385, 2620aa2d), W34.B6 (942, replaced by `tool/lab_bridge.py`); W55.T115 when W56.47 lands
+- [x] F2 the user's answers on the 25 lines that wait for them (try-it lines of Waves 13 to 41, sign-ins, labelling, reading) and on the optional lines (E11 rule, thinking-on pass, daily-format model fallback, Territory lens); one round of questions
 - [ ] F3 Wave 56 release 2b (Board, quick filters, desktop header) on `w56-board`: rows W56.46 to W56.52b, D2 on both phones, W56.53 to W56.55, plus the later lines that belong to the database screen: L4 chip setting, L5 links-to in the filter editor, L6 plural names in the Library chips, L7 filtered count in the header, L8 four looks; L1 rows grouped inside the table grid. Release 0.31.0
 - [ ] F4 Wave 57, small leftovers as pairs: W51.13 trailing spaces of the daily's last line; search ranking for date queries (line 974); W42 P2 partOf edges in the Structure map, P5 Recency lens and saved graph views, P6 atlas docs; W40 competency questions 4 and 5; app screen for connection priority (line 1168); W47.1 to W47.4, W47.7, W47.8 (link status, badge, degraded build, eval-links fields, cluster snapshots, cluster-diff)
 - [ ] F5 Wave 58: complex Typst tables (W55.T5) editable in the database screen
@@ -2150,3 +2150,5 @@ Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the s
 - [ ] F8 Studio jobs, in parallel with F3 to F7 (Studio answers over SSH): U3, U4, U5 benches; U2.2 clips after the user's TTS pick (U2.1); W47.5 and W47.6 shadow rerank; distillation pilot D0 to D5 (D4 on the P30); W48.36 Windows sync check and W51.9 Windows CLI with MCP
 - [ ] F9 device lines: A24 backup (line 296) and two-phone concurrent saves (line 1219), both phones attached 2026-12-02; decide in F2 whether they still matter
 - [ ] W56.L2 one file form for links and W56.L3 `olt:` entities in the picker: in F2 (keep or drop)
+F2 answers, user 2026-12-02 22:01: the eleven try-it lines (278, 294, 295, 330, 398, 407, W36.15, W37.5, W38.3, W39.2, phrase notes) closed as passed; the four optional lines kept as work (E11 rule, thinking-on enrich pass, daily-format model fallback, Territory lens colour with a search-dims-only mode): E11, the model fallback and the lens go into Wave 57, the thinking-on pass into F8 (Studio); W56.L2 one link form as its own wave with a mixed-version check (Wave 61), W56.L3 `olt:` picker in Wave 57; big waves in the order Typst tables (58), self-healing (59), design pipeline (60).
+
