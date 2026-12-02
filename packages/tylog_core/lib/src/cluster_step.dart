@@ -75,10 +75,31 @@ Future<ClusterStepResult> runClusterStep(
     }
   }
   final generatedAt = now.toUtc().toIso8601String();
+  final snapshot =
+      '${const JsonEncoder.withIndent('  ').convert(ClusterSnapshot(generatedAt: generatedAt, clusters: clusters).toJson())}\n';
+  await storage.writeText('_system/clusters/snapshot.json', snapshot);
+  const history = '_system/clusters/history';
   await storage.writeText(
-    '_system/clusters/snapshot.json',
-    '${const JsonEncoder.withIndent('  ').convert(ClusterSnapshot(generatedAt: generatedAt, clusters: clusters).toJson())}\n',
+    '$history/${generatedAt.substring(0, 10)}.json',
+    snapshot,
   );
+  final dated =
+      (await storage.list(path: history))
+          .where(
+            (entry) =>
+                !entry.isDirectory &&
+                RegExp(
+                  r'^\d{4}-\d{2}-\d{2}\.json$',
+                ).hasMatch(entry.path.split('/').last),
+          )
+          .map((entry) => entry.path)
+          .toList()
+        ..sort();
+  for (final path in dated.take(
+    dated.length - 60 < 0 ? 0 : dated.length - 60,
+  )) {
+    await storage.delete(path);
+  }
   final proposals = [
     for (final change in match.changes)
       if (!decisions.rejected.contains(_clusterChangeId(change)) &&
