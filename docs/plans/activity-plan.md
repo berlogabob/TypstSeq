@@ -2025,7 +2025,7 @@ Release 2a, group 7: fields and grid (after W56.23b)
 - [x] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo (gpt-6-luna, 1 min, attempt 2)
 - [x] W56.25b (Sonnet) picker in sheet and panel (after W56.25) (The sheet and the side panel pass the picker and the fixed parents to the fields. The runner stopped because DatabaseController.load() rebuilt the table data without fixedLinks, a file outside the row's list; Claude added it, and rowModified with it (the Recent chip would have been empty for the same reason), with a controller test. Analyze clean; the row's four test files, the controller test and test/w49 w50 w52 w53 w55 pass (362). test/w56/link_cell_click_test.dart is red on purpose until W56.27b. 18:32)
 - [x] W56.37 (luna) test first: the database screen asks the app for a relation picker and applies its answer (one replaces, several add) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.37b (Sonnet) app wiring: candidates by the field's range, create writes a note of the range kind, an existing same-title note is used instead (after W56.37, W56.23b, W56.25b)
+- [x] W56.37b (Sonnet) app wiring: candidates by the field's range, create writes a note of the range kind, an existing same-title note is used instead (after W56.37, W56.23b, W56.25b) (code committed earlier; gate green after W56.27b 18:33)
 - [ ] W56.D1 (Claude) device pass on the A24 and P30 test packages with a fake vault (after W56.25b)
 - [ ] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker
 - [ ] W56.26b (Sonnet) entity header (after W56.26)
