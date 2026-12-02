@@ -1275,7 +1275,8 @@ void main() {
         scanNote('notes/ana.typ', after).properties.containsKey('part_of'),
         isFalse,
       );
-      expect(replaceNoteProperty(after, 'part_of', ['proj-1']), before);
+      // Removing the property must give the same text as removing it from the original.
+      expect(after, removeNoteProperty(before, 'part_of'));
       await expectTypstCompiles(tester, after);
     });
 
@@ -1346,7 +1347,7 @@ void main() {
       );
       final after = files['notes/bo.typ']!;
       expect(after, contains('"part_of": ("Thesis project",)'));
-      expect(replaceNoteProperty(after, 'email', null), before);
+      expect(removeNoteProperty(after, 'email'), before);
       await expectTypstCompiles(tester, after);
     });
 

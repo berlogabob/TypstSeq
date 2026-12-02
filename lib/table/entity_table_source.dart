@@ -53,15 +53,11 @@ class EntityTableSource implements TableSource {
   List<Map<String, Object?>> _stored = [];
   List<TableColumn> _columns = [];
   Map<int, String> _lockedRows = {};
+  Map<int, Map<String, Set<String>>> _fixedLinks = {};
 
   @override
   Future<TableData> load() async {
     final all = notes();
-    final titles = {
-      for (final note in all)
-        if (note.id.isNotEmpty && note.title.trim().isNotEmpty)
-          note.id: note.title,
-    };
     final resolver = LinkResolver(all);
     final byPath = {for (final note in all) note.path: note};
     ({String id, String title})? resolveLink(String target) {
@@ -89,6 +85,33 @@ class EntityTableSource implements TableSource {
     if (ontology.fieldsFor(kind).isEmpty &&
         !classColumns.any((column) => column.name == 'link')) {
       classColumns.insert(0, const TableColumn('link', ColumnType.text));
+    }
+    // Part of: header parents first, then parents from `project` or the text,
+    // which the table cannot remove.
+    final partOfTexts = <String>[];
+    _fixedLinks = {};
+    for (var i = 0; i < matching.length; i++) {
+      final header = switch (matching[i].properties['part_of']) {
+        final String v => [v],
+        final List v => [for (final e in v) e.toString()],
+        _ => <String>[],
+      };
+      final seen = <String>{};
+      final links = <String>[];
+      final fixed = <String>{};
+      for (final value in [...header, ...matching[i].partOf]) {
+        final resolved = resolveLink(value);
+        final key = resolved?.id ?? value;
+        if (!seen.add(key)) continue;
+        if (!header.contains(value)) fixed.add(key);
+        links.add(
+          resolved == null
+              ? '[[$value]]'
+              : entityLinkText(resolved.id, resolved.title),
+        );
+      }
+      if (fixed.isNotEmpty) _fixedLinks[i] = {'part_of': fixed};
+      partOfTexts.add(links.join(', '));
     }
     _paths = [for (final note in matching) note.path];
     _lockedRows = {
@@ -129,7 +152,6 @@ class EntityTableSource implements TableSource {
         ColumnType.entity,
         label: 'Part of',
         multiple: true,
-        readOnly: true,
       ),
       const TableColumn('Tags', ColumnType.multiSelect, readOnly: true),
     ];
@@ -146,7 +168,7 @@ class EntityTableSource implements TableSource {
               : matching[i].title,
           for (final column in _columns.skip(1).take(classColumns.length))
             cellText(_stored[i][column.name], column, resolve: resolveLink),
-          matching[i].partOf.map((id) => titles[id] ?? id).join(', '),
+          partOfTexts[i],
           matching[i].tags
               .where((tag) => tag != normalizeTag(matching[i].kind))
               .join(', '),
@@ -158,6 +180,7 @@ class EntityTableSource implements TableSource {
       rows: [for (final row in _rows) List<String>.of(row)],
       rowPaths: [for (final note in matching) note.path],
       lockedRows: Map.of(_lockedRows),
+      fixedLinks: _fixedLinks,
       canDeleteRows: false,
       fixedColumns: true,
     );
@@ -206,11 +229,22 @@ class EntityTableSource implements TableSource {
         }
         for (final i in changed) {
           final column = _columns[i];
-          final value = storedValue(
-            entry.value[i],
-            column,
-            previous: current[column.name],
-          );
+          final Object? value;
+          if (column.name == 'part_of') {
+            // Bare ids; parents from `project` or the text stay where they are.
+            final fixed = _fixedLinks[entry.key]?['part_of'] ?? const {};
+            final ids = [
+              for (final link in entityLinks(entry.value[i]))
+                if (!fixed.contains(link.target)) link.target,
+            ];
+            value = ids.isEmpty ? removeProperty : ids;
+          } else {
+            value = storedValue(
+              entry.value[i],
+              column,
+              previous: current[column.name],
+            );
+          }
           values[column.name] = value == removeProperty ? null : value;
           source = value == removeProperty
               ? removeNoteProperty(source, column.name)
@@ -227,7 +261,9 @@ class EntityTableSource implements TableSource {
     for (final row in changes.added) {
       final fields = <String, String>{};
       for (var i = 0; i < _columns.length; i++) {
-        if (!_columns[i].readOnly && row[i].isNotEmpty) {
+        if (!_columns[i].readOnly &&
+            _columns[i].name != 'part_of' &&
+            row[i].isNotEmpty) {
           fields[_columns[i].name] = row[i];
         }
       }

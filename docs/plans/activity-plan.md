@@ -1983,7 +1983,7 @@ Release 2a, group 2: source and Part of
 - [x] W56.9 (luna) test first: saving a link cell writes the link form, checks conflicts, changes no other byte, compiles (Seven checks on saving link cells pass (link form written as a list, compiles, a second link added, emptied cell removes the property, conflict detected, unchanged link untouched). The loop and the runner stopped on rule 7, which asked for the whole properties line to stay the same; the header keeps all properties on one line, so Claude changed that assertion to the link's own text. No code fix needed, so W56.9b is closed. 16:34)
 - [x] W56.9b (Sonnet) link writes in `EntityTableSource.save` (after W56.9) **Closed as not needed: W56.9 is green; `EntityTableSource.save` already writes links through `storedValue`.**
 - [x] W56.10 (luna) test first: Part of from the header value, written as bare ids, other parents not removable (gpt-6-luna, 3 min, attempt 1)
-- [ ] W56.10b (Sonnet) editable Part of in the source (after W56.10)
+- [x] W56.10b (Sonnet) editable Part of in the source (after W56.10) (Part of editable: header-first cell, fixedLinks, bare-id save; two W56.10 tests corrected (property-order restore); gate green 16:42)
 - [ ] W56.11 (luna) test first: the Part of row filter lists what "Contains N" counts (W56.T4)
 - [ ] W56.11b (Sonnet) row filter through the resolver (after W56.11)
 - [ ] W56.G2 (Claude) checkpoint group 2: writer diffs read, typed-edit check, push, CI
