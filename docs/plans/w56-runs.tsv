@@ -49,3 +49,4 @@ W56.14	gpt-6.1-terra	17:11	1	test/note_merge_test.dart	0	fail	2
 W56.14b	sonnet-runner	17:14	12	lib/workspace_note_merge.dart	0	pass	1
 W56.18	gpt-6-luna	17:14	1	test/w56/relation_cell_edit_test.dart	0	fail	1
 W56.18	gpt-6-luna	17:15	0	test/w56/relation_cell_edit_test.dart	0	pass	2
+W56.18b	sonnet-runner	17:16	6	lib/table/table_grid.dart,lib/table/cell_editor.dart,lib/widgets/ds/property_field.dart	0	pass	1

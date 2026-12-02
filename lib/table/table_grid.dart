@@ -40,8 +40,7 @@ bool cellEditableInPlace(TableData data, int row, int column) {
       !data.readOnly &&
       !data.isLocked(row) &&
       !col.readOnly &&
-      col.type != ColumnType.entity &&
-      col.type != ColumnType.relation;
+      col.type != ColumnType.entity;
 }
 
 class TableGrid extends StatefulWidget {

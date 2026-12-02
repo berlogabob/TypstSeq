@@ -35,9 +35,10 @@ Future<String?> editCellInPlace(
     case ColumnType.checkbox:
       final on = const {'true', 'yes'}.contains(value.trim().toLowerCase());
       return toggledCheckbox(value, !on, columnValues: columnValues);
-    case ColumnType.entity || ColumnType.relation:
+    case ColumnType.entity:
       return null;
     case ColumnType.text ||
+        ColumnType.relation ||
         ColumnType.number ||
         ColumnType.url ||
         ColumnType.email:

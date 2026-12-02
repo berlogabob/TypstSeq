@@ -41,17 +41,13 @@ class PropertyField extends StatefulWidget {
   State<PropertyField> createState() => _PropertyFieldState();
 }
 
-/// An empty field that cannot be edited (machine-owned, locked, or a relation
-/// that is read-only for now) has nothing to show or to add.
+/// An empty field that cannot be edited (machine-owned, locked, or a link to
+/// other records) has nothing to show or to add.
 bool hidesEmptyField(
   TableColumn column,
   String value, {
   required bool readOnly,
-}) =>
-    value.trim().isEmpty &&
-    (readOnly ||
-        column.type == ColumnType.entity ||
-        column.type == ColumnType.relation);
+}) => value.trim().isEmpty && (readOnly || column.type == ColumnType.entity);
 
 /// The spelling a checkbox column already uses for [checked], else `Yes`/`No`.
 String _spelling(Iterable<String> values, bool checked) {
@@ -174,8 +170,7 @@ class _PropertyFieldState extends State<PropertyField> {
       !widget.readOnly &&
       widget.interactive &&
       widget.onChanged != null &&
-      widget.column.type != ColumnType.entity &&
-      widget.column.type != ColumnType.relation;
+      widget.column.type != ColumnType.entity;
 
   @override
   void initState() {
@@ -241,6 +236,7 @@ class _PropertyFieldState extends State<PropertyField> {
       case ColumnType.number:
       case ColumnType.email:
       case ColumnType.url:
+      case ColumnType.relation:
         _controller.text = _value;
         setState(() => _editing = true);
       case ColumnType.date:
@@ -255,7 +251,6 @@ class _PropertyFieldState extends State<PropertyField> {
         await _selectValue();
       case ColumnType.checkbox:
       case ColumnType.entity:
-      case ColumnType.relation:
         break;
     }
   }
