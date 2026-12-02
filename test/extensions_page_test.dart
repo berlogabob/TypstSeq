@@ -92,6 +92,25 @@ class _GitHub extends GitHubClient {
       );
 }
 
+/// Waits until the page's running action has ended. The index and the warning
+/// change before a refresh ends, and a tap on a busy page is dropped.
+Future<void> _waitIdle(WidgetTester tester, String tooltip) async {
+  final button = find.byWidgetPredicate(
+    (widget) => widget is IconButton && widget.tooltip == tooltip,
+  );
+  final deadline = DateTime.now().add(const Duration(seconds: 10));
+  await tester.pump();
+  while (tester.widget<IconButton>(button).onPressed == null) {
+    if (DateTime.now().isAfter(deadline)) {
+      throw TimeoutException('$tooltip stayed busy');
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+}
+
 void main() {
   FlutterSecureStorage.setMockInitialValues({'github_token': 'test-token'});
 
@@ -695,7 +714,7 @@ void main() {
       }
       await File('${bot.path}/bot-vault.json').writeAsString('{"schema":2}');
     });
-    await tester.pump();
+    await _waitIdle(tester, 'Refresh Bot');
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('Refresh Bot'));
       final deadline = DateTime.now().add(const Duration(seconds: 10));
@@ -704,7 +723,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
     });
-    await tester.pump();
+    await _waitIdle(tester, 'Refresh Bot');
     // The persistent warning row, not the transient status line: a
     // background re-index finishing later may overwrite `status`.
     expect(
