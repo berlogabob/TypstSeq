@@ -489,7 +489,7 @@
            "t": "text",
            "v": "+ add",
            "style": "bodyMedium",
-           "color": "primary",
+           "color": "onSurfaceVariant",
            "w": "hug",
            "name": "Add"
           }
@@ -556,7 +556,7 @@
           {
            "t": "row",
            "name": "Pill",
-           "bg": "tertiaryContainer",
+           "bg": "surfaceContainerHighest",
            "radius": "small",
            "pad": [
             "s4",
@@ -569,7 +569,7 @@
              "t": "text",
              "v": "Platform team",
              "style": "labelMedium",
-             "color": "onTertiaryContainer",
+             "color": "onSurface",
              "w": "hug",
              "name": "Label"
             }
@@ -579,7 +579,7 @@
            "t": "text",
            "v": "+ add",
            "style": "bodyMedium",
-           "color": "primary",
+           "color": "onSurfaceVariant",
            "w": "hug",
            "name": "Add"
           }

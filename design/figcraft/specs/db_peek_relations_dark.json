@@ -88,7 +88,8 @@
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ]
+       ],
+       "tone": "neutral"
       },
       {
        "label": "Email",
@@ -105,7 +106,8 @@
        "kind": "relation",
        "v": [
         "Platform team"
-       ]
+       ],
+       "tone": "neutral"
       }
      ],
      "style": "notion"
@@ -119,7 +121,8 @@
        "kind": "relation",
        "v": [
         "Harbor Press"
-       ]
+       ],
+       "tone": "neutral"
       },
       {
        "label": "Email",
@@ -134,7 +137,8 @@
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null
+       "v": null,
+       "tone": "neutral"
       }
      ],
      "style": "notion"
@@ -146,7 +150,8 @@
       {
        "label": "Organization",
        "kind": "relation",
-       "v": null
+       "v": null,
+       "tone": "neutral"
       },
       {
        "label": "Email",
@@ -163,7 +168,8 @@
        "kind": "relation",
        "v": [
         "Platform team"
-       ]
+       ],
+       "tone": "neutral"
       }
      ],
      "style": "notion"
@@ -177,7 +183,8 @@
        "kind": "relation",
        "v": [
         "Northwind Labs"
-       ]
+       ],
+       "tone": "neutral"
       },
       {
        "label": "Email",
@@ -192,7 +199,8 @@
       {
        "label": "Part of",
        "kind": "relation",
-       "v": null
+       "v": null,
+       "tone": "neutral"
       }
      ],
      "style": "notion"
@@ -376,7 +384,7 @@
             "t": "text",
             "v": "+ add",
             "style": "bodyMedium",
-            "color": "primary",
+            "color": "onSurfaceVariant",
             "w": "hug",
             "name": "Add"
            }
@@ -429,7 +437,7 @@
            {
             "t": "row",
             "name": "Pill",
-            "bg": "tertiaryContainer",
+            "bg": "surfaceContainerHighest",
             "radius": "small",
             "pad": [
              "s4",
@@ -442,7 +450,7 @@
               "t": "text",
               "v": "Platform team",
               "style": "labelMedium",
-              "color": "onTertiaryContainer",
+              "color": "onSurface",
               "w": "hug",
               "name": "Label"
              }
@@ -452,7 +460,7 @@
             "t": "text",
             "v": "+ add",
             "style": "bodyMedium",
-            "color": "primary",
+            "color": "onSurfaceVariant",
             "w": "hug",
             "name": "Add"
            }

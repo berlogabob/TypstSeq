@@ -46,26 +46,144 @@
     },
     {
      "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "wrap": true,
+     "c": [
+      {
+       "t": "text",
+       "v": "Part of",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "row",
+       "name": "Pill",
+       "bg": "surfaceContainerHighest",
+       "radius": "small",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "Harbor Group",
+         "style": "labelMedium",
+         "color": "onSurface",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "v": "+ add",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug",
+       "name": "Add"
+      }
+     ]
+    },
+    {
+     "t": "row",
      "name": "Reverse chips",
      "gap": "s8",
+     "crossGap": "s8",
      "wrap": true,
      "w": "fill",
      "c": [
       {
-       "t": "chip",
-       "v": "Contains \u00b7 3"
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "Contains \u00b7 3",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
       },
       {
-       "t": "chip",
-       "v": "People \u00b7 12"
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "People \u00b7 12",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
       },
       {
-       "t": "chip",
-       "v": "People (Employer) \u00b7 3"
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "People (Employer) \u00b7 3",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
       },
       {
-       "t": "chip",
-       "v": "Papers \u00b7 4"
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "Papers \u00b7 4",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
       }
      ]
     }
@@ -109,139 +227,32 @@
   },
   {
    "t": "col",
+   "gap": "s8",
+   "pad": [
+    "s16",
+    "s16"
+   ],
    "c": [
     {
-     "t": "row",
-     "pad": [
-      "s16",
-      "s16",
-      "s4",
-      "s16"
-     ],
-     "c": [
-      {
-       "t": "text",
-       "v": "Contains",
-       "style": "labelMedium",
-       "color": "onSurfaceVariant",
-       "w": "fill"
-      }
-     ]
+     "t": "text",
+     "v": "Product studio building planning tools for small research teams.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
     },
     {
-     "t": "divider"
+     "t": "text",
+     "v": "Main contact for the 2026 partnership is Mara Voss.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
     },
     {
-     "t": "tile",
-     "lead": "description",
-     "title": "Notes",
-     "sub": null,
-     "trail": [
-      {
-       "t": "text",
-       "v": "12",
-       "style": "bodyMedium",
-       "color": "onSurfaceVariant",
-       "w": "hug"
-      },
-      {
-       "t": "icon",
-       "v": "chevron_right",
-       "color": "onSurfaceVariant"
-      }
-     ],
-     "pad": [
-      "s8",
-      "s16"
-     ],
-     "radius": 0
-    },
-    {
-     "t": "divider"
-    },
-    {
-     "t": "tile",
-     "lead": "article",
-     "title": "Papers",
-     "sub": null,
-     "trail": [
-      {
-       "t": "text",
-       "v": "3",
-       "style": "bodyMedium",
-       "color": "onSurfaceVariant",
-       "w": "hug"
-      },
-      {
-       "t": "icon",
-       "v": "chevron_right",
-       "color": "onSurfaceVariant"
-      }
-     ],
-     "pad": [
-      "s8",
-      "s16"
-     ],
-     "radius": 0
-    },
-    {
-     "t": "divider"
-    },
-    {
-     "t": "tile",
-     "lead": "task_alt",
-     "title": "Tasks",
-     "sub": null,
-     "trail": [
-      {
-       "t": "text",
-       "v": "5",
-       "style": "bodyMedium",
-       "color": "onSurfaceVariant",
-       "w": "hug"
-      },
-      {
-       "t": "icon",
-       "v": "chevron_right",
-       "color": "onSurfaceVariant"
-      }
-     ],
-     "pad": [
-      "s8",
-      "s16"
-     ],
-     "radius": 0
-    },
-    {
-     "t": "divider"
-    },
-    {
-     "t": "tile",
-     "lead": "event",
-     "title": "Meetings",
-     "sub": null,
-     "trail": [
-      {
-       "t": "text",
-       "v": "2",
-       "style": "bodyMedium",
-       "color": "onSurfaceVariant",
-       "w": "hug"
-      },
-      {
-       "t": "icon",
-       "v": "chevron_right",
-       "color": "onSurfaceVariant"
-      }
-     ],
-     "pad": [
-      "s8",
-      "s16"
-     ],
-     "radius": 0
-    },
-    {
-     "t": "divider"
+     "t": "text",
+     "v": "Quarterly review is the first Tuesday of each month.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
     }
    ]
   }
