@@ -2059,7 +2059,7 @@ Release 2a, group 9a: fixes for the device pass findings
 - [x] W56.63b (Sonnet) `rowPath` from the grid click and the note page (after W56.63, W56.62b) (grid click and note page pass rowPath; gate green 19:29)
 - [x] W56.64 (luna) test first: a link pill with a remove control stays compact (W56.T10) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.64b (Sonnet) compact link pills (after W56.64) (pill is a Stack with ordinary-pill height; 48 dp IconButton overflows via OverflowBox; gate green 19:32)
-- [ ] W56.65 (luna) test first: a field keeps a readable name after Add field (W56.T12)
+- [x] W56.65 (luna) test first: a field keeps a readable name after Add field (W56.T12) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W56.65b (terra) a label equal to the key counts as no label; Add field writes no such label (after W56.65)
 - [ ] W56.D1b (Claude) device pass, second half, after the fixes: the findings T10 to T17 checked again; restart keeps the link field; reverse chips and their filtered database; rename; the table layout by touch
 Release 2a, group 9: phase end

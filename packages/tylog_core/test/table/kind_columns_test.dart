@@ -69,6 +69,33 @@ void main() {
     },
   );
 
+  test('key-equal labels use readable titles and real labels stay exact', () {
+    final ontology = Ontology([
+      kCoreOntology,
+      {
+        'classes': {
+          'gadget': {
+            'is_a': 'thing',
+            'fields': ['phone', 'home_town', 'work_email', 'email'],
+          },
+        },
+        'slots': {
+          'phone': {'label': 'phone'},
+          'home_town': {'label': 'home_town'},
+          'work_email': {'label': 'Work e-mail'},
+        },
+      },
+    ]);
+
+    final columns = columnsForKind(ontology, 'gadget', []);
+    expect(columns.map((column) => column.title), [
+      'Phone',
+      'Home town',
+      'Work e-mail',
+      'Email',
+    ]);
+  });
+
   group('looksSecretKey', () {
     test('detects password, secret, token, key, and leading login names', () {
       for (final key in [

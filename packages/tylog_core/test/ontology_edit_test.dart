@@ -72,6 +72,30 @@ void main() {
     });
   });
 
+  test('writes only labels that differ from the field key', () async {
+    await addOntologyField(storage, kind: 'person', key: 'phone');
+    await addOntologyField(
+      storage,
+      kind: 'person',
+      key: 'organization',
+      label: 'organization',
+    );
+    await addOntologyField(
+      storage,
+      kind: 'person',
+      key: 'org_unit',
+      label: 'Org unit',
+    );
+
+    final slots = (await readUser())['slots'] as Map<String, dynamic>;
+    expect(slots['phone'], {'domain': ['person']});
+    expect(slots['organization'], {'domain': ['person']});
+    expect(slots['org_unit'], {
+      'label': 'Org unit',
+      'domain': ['person'],
+    });
+  });
+
   test('writes select and entity facets with cardinality', () async {
     await addOntologyField(
       storage,
