@@ -5,3 +5,8 @@ W56.2	gpt-6-luna	15:45	0	packages/tylog_core/lib/src/table/cell_codec.dart,packa
 W56.2b	gpt-6.1-terra	15:45	0	packages/tylog_core/lib/src/table/cell_codec.dart	0	pass	1
 W56.3	gpt-6-luna	15:46	1	packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/test/table/cell_codec_test.dart	0	pass	1
 W56.3b	gpt-6.1-terra	15:48	1	packages/tylog_core/lib/src/table/cell_codec.dart	0	pass	1
+W56.4	gpt-6-luna	15:49	1	test/w56/entity_link_compile_test.dart	0	fail	1
+W56.4	gpt-6-luna	15:50	0	test/w56/entity_link_compile_test.dart	0	fail	2
+W56.4	gpt-6.1-terra	15:51	0	test/w56/entity_link_compile_test.dart	0	fail	1
+W56.4	gpt-6.1-terra	15:52	0	test/w56/entity_link_compile_test.dart	0	fail	2
+W56.4	gpt-6-luna, corrected by claude	15:53	4	test/w56/entity_link_compile_test.dart	0	pass	1
