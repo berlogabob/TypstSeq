@@ -2189,7 +2189,7 @@ Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
 - [x] W57.12 (luna) competency question 5: linkEvidence: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.12b (terra) linkEvidence implemented, README says five tests (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W57.13 (luna) domain classes as mention types in the worker: test first (luna) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet)
+- [x] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet) (domain classes accepted as mention types, default prompt byte-identical, PROMPT_VERSION kept; no test changed; gate green (47 passed) 23:08)
 
 Wave 57, 7. App screen for the connection priority (model, then the screen)
 - [ ] W57.14 (luna) AiSettings priority per task: test first (luna)

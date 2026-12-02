@@ -98,7 +98,7 @@ def base_kinds(vault):
 
 def domain_mention_types(vault):
     """Domain classes the model may name as a mention's `type`: the keys of base_kinds(vault) that are not already in MENTION_TYPES, sorted."""
-    raise NotImplementedError
+    return sorted(kind for kind in base_kinds(vault) if kind not in MENTION_TYPES)
 
 
 def known_entities(index, bases=None):
@@ -240,7 +240,7 @@ def parse_reply(reply, lines, markers=(), domain_types=()):
         pattern = r"(?<![^\W_])" + re.escape(_fold(surface.strip())) + r"(?![^\W_])"
         if line not in by_number or not re.search(pattern, _fold(by_number[line])):
             continue  # hallucinated or mis-numbered
-        kind = item.get("type") if item.get("type") in MENTION_TYPES else "topic"
+        kind = item.get("type") if item.get("type") in (*MENTION_TYPES, *domain_types) else "topic"
         hints = [hint for hint in item.get("hints") or [] if isinstance(hint, str) and hint.strip()]
         mention = {"surface": surface.strip(), "type": kind, "line": line, "hints": hints[:5]}
         if isinstance(item.get("entity"), str) and item["entity"]:
@@ -355,8 +355,13 @@ def build_messages(lines, candidates, markers=(), domain_types=()):
                              "counter_examples": m["not"]} for m in markers], ensure_ascii=False)
         parts.append(f"MARKERS: {guide}")
     parts.append(f"CANDIDATE ENTITIES: {json.dumps(candidates, ensure_ascii=False)}")
+    if domain_types:
+        parts.append(f"EXTRA MENTION TYPES: {json.dumps(list(domain_types), ensure_ascii=False)}")
     parts.append(f"JOURNAL:\n{numbered}")
-    return [{"role": "system", "content": SYSTEM_PROMPT},
+    system = SYSTEM_PROMPT
+    if domain_types:
+        system += "\nA mention's type may also be one of EXTRA MENTION TYPES.\n"
+    return [{"role": "system", "content": system},
             {"role": "user", "content": "\n\n".join(parts)}]
 
 
@@ -533,6 +538,7 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
     chat = chat or make_chat(task, connections)
     index = read_index(vault)
     entities = known_entities(index, base_kinds(vault))
+    domain_types = domain_mention_types(vault)
     markers = load_markers(vault, task, index)
     failures = state.setdefault("failures", {})
     done = 0
@@ -571,8 +577,8 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
             if lines:
                 candidates = select_candidates(lines, entities,
                                                recent_entity_ids(vault, index, note.stem))
-                reply, model, connection = chat(build_messages(lines, candidates, markers))
-                mentions, keywords, marked, loans = parse_reply(reply, lines, markers)
+                reply, model, connection = chat(build_messages(lines, candidates, markers, domain_types))
+                mentions, keywords, marked, loans = parse_reply(reply, lines, markers, domain_types)
             else:
                 mentions, keywords, marked, loans, model, connection = [], [], [], [], None, None
         except Exception as error:
