@@ -17,7 +17,11 @@ class _Source implements TableSource {
     columns: withAutomaticChips
         ? const [
             TableColumn('Name', ColumnType.text),
-            TableColumn('organization', ColumnType.entity, label: 'Organization'),
+            TableColumn(
+              'organization',
+              ColumnType.entity,
+              label: 'Organization',
+            ),
             TableColumn('Email', ColumnType.email),
           ]
         : const [TableColumn('Name', ColumnType.text)],
@@ -32,7 +36,11 @@ class _Source implements TableSource {
             ['Bo'],
           ],
     rowModified: withAutomaticChips
-        ? [_now.subtract(const Duration(days: 1)).millisecondsSinceEpoch, null, null]
+        ? [
+            _now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
+            null,
+            null,
+          ]
         : const [null, null],
   );
 
@@ -92,11 +100,17 @@ Future<void> _openSheet(
 }
 
 void main() {
-  testWidgets('shows quick filter switches in the display sheet', (tester) async {
+  testWidgets('shows quick filter switches in the display sheet', (
+    tester,
+  ) async {
     final controller = await _controller();
     addTearDown(controller.dispose);
-    await _openSheet(tester, controller, onQuickFilters: (_) async => true,
-      onSaveAsView: (_) async {});
+    await _openSheet(
+      tester,
+      controller,
+      onQuickFilters: (_) async => true,
+      onSaveAsView: (_) async {},
+    );
 
     expect(_sheetText('Quick filters'), findsOneWidget);
     final switches = [
@@ -107,26 +121,40 @@ void main() {
     final titles = ['Recent', 'No organization', 'No email'];
     for (var i = 0; i < switches.length; i++) {
       expect(switches[i], findsOneWidget);
-      expect(find.descendant(of: switches[i], matching: find.text(titles[i])), findsOneWidget);
+      expect(
+        find.descendant(of: switches[i], matching: find.text(titles[i])),
+        findsOneWidget,
+      );
       expect(tester.widget<SwitchListTile>(switches[i]).value, isTrue);
     }
     expect(_sheetText('Recent · 1'), findsNothing);
     expect(_sheetText('No organization · 2'), findsNothing);
     expect(_sheetText('No email · 1'), findsNothing);
-    expect(tester.getTopLeft(_sheetText('Quick filters')).dy,
-      greaterThan(tester.getTopLeft(_sheetText('Group by: None')).dy));
-    expect(tester.getTopLeft(_sheetText('Quick filters')).dy,
-      lessThan(tester.getTopLeft(_sheetText('Save as view')).dy));
+    expect(
+      tester.getTopLeft(_sheetText('Quick filters')).dy,
+      greaterThan(tester.getTopLeft(_sheetText('Group by: None')).dy),
+    );
+    expect(
+      tester.getTopLeft(_sheetText('Quick filters')).dy,
+      lessThan(tester.getTopLeft(_sheetText('Save as view')).dy),
+    );
   });
 
   testWidgets('initial hidden quick filter switch is off', (tester) async {
     final controller = await _controller();
     addTearDown(controller.dispose);
-    await _openSheet(tester, controller,
-      hiddenQuickFilters: const {'recent'}, onQuickFilters: (_) async => true);
+    await _openSheet(
+      tester,
+      controller,
+      hiddenQuickFilters: const {'recent'},
+      onQuickFilters: (_) async => true,
+    );
 
     expect(tester.widget<SwitchListTile>(_switch('recent')).value, isFalse);
-    expect(tester.widget<SwitchListTile>(_switch('organization')).value, isTrue);
+    expect(
+      tester.widget<SwitchListTile>(_switch('organization')).value,
+      isTrue,
+    );
     expect(tester.widget<SwitchListTile>(_switch('Email')).value, isTrue);
   });
 
@@ -134,22 +162,33 @@ void main() {
     final controller = await _controller();
     addTearDown(controller.dispose);
     final calls = <Set<String>>[];
-    await _openSheet(tester, controller, onQuickFilters: (hidden) async {
-      calls.add(hidden);
-      return true;
-    });
+    await _openSheet(
+      tester,
+      controller,
+      onQuickFilters: (hidden) async {
+        calls.add(hidden);
+        return true;
+      },
+    );
 
     await tester.tap(_switch('Email'));
     await tester.pumpAndSettle();
-    expect(calls, [<String>{'Email'}]);
+    expect(calls, [
+      <String>{'Email'},
+    ]);
     expect(tester.widget<SwitchListTile>(_switch('Email')).value, isFalse);
 
     await tester.tap(_switch('Email'));
     await tester.pumpAndSettle();
-    expect(calls, [<String>{'Email'}, <String>{}]);
+    expect(calls, [
+      <String>{'Email'},
+      <String>{},
+    ]);
   });
 
-  testWidgets('rejected quick filter change restores its switch', (tester) async {
+  testWidgets('rejected quick filter change restores its switch', (
+    tester,
+  ) async {
     final controller = await _controller();
     addTearDown(controller.dispose);
     await _openSheet(tester, controller, onQuickFilters: (_) async => false);
@@ -159,7 +198,9 @@ void main() {
     expect(tester.widget<SwitchListTile>(_switch('Email')).value, isTrue);
   });
 
-  testWidgets('quick filter heading needs a callback and available chips', (tester) async {
+  testWidgets('quick filter heading needs a callback and available chips', (
+    tester,
+  ) async {
     final controller = await _controller();
     addTearDown(controller.dispose);
     await _openSheet(tester, controller);
@@ -167,8 +208,11 @@ void main() {
 
     final emptyController = await _controller(withAutomaticChips: false);
     addTearDown(emptyController.dispose);
-    await _openSheet(tester, emptyController,
-      onQuickFilters: (_) async => true);
+    await _openSheet(
+      tester,
+      emptyController,
+      onQuickFilters: (_) async => true,
+    );
     expect(_sheetText('Quick filters'), findsNothing);
   });
 }
