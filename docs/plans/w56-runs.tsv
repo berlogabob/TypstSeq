@@ -157,3 +157,5 @@ W56.72	gpt-6.1-terra	23:10	0	test/w56/grid_groups_screen_test.dart	0	pass	2
 W56.72b	sonnet-runner	23:12	3	lib/table/database_screen.dart	0	pass	1
 W56.73	gpt-6-luna	23:12	0	test/w56/display_group_table_test.dart	0	pass	1
 W56.73b	sonnet-runner	23:13	5	lib/table/display_sheet.dart,test/w56/display_group_wording_test.dart,test/database_views_test.dart	0	pass	1
+W56.81	gpt-6-luna	23:13	1	test/w56/header_count_test.dart	0	fail	1
+W56.81	gpt-6-luna	23:14	0	test/w56/header_count_test.dart	0	pass	2
