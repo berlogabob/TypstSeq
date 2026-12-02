@@ -15,3 +15,4 @@ W57.7	gpt-6.1-terra	22:40	0		0	fail	1
 W57.7	gpt-6.1-terra	22:40	0		0	fail	2
 W57.7	gpt-6-luna	22:40	2	packages/tylog_core/lib/src/maintenance.dart,packages/tylog_core/test/index_publish_hold_test.dart	0	pass	1
 W57.7b	gpt-6.1-terra	22:43	1	packages/tylog_core/lib/src/maintenance.dart	0	pass	1
+W57.8	gpt-6-luna	22:44	1	packages/tylog_core/test/eval_links_test.dart	0	pass	1

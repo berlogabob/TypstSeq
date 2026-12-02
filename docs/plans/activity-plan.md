@@ -2177,7 +2177,7 @@ Wave 57, 4. W47.3 a degraded build keeps the old index
 - [x] W57.7b (terra) holdIndexPublish and the index-publish-held problem (terra) (gpt-6.1-terra, 1 min, attempt 1)
 
 Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
-- [ ] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna)
+- [x] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.8b (terra) line and context in sampled rows (terra)
 - [ ] W57.9 (luna) cluster history files, last 60: test first (luna)
 - [ ] W57.9b (terra) runClusterStep keeps the last 60 dated snapshots (terra)
