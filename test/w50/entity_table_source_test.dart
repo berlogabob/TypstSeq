@@ -101,11 +101,12 @@ void main() {
       false,
       false,
       false,
-      true,
+      false, // Part of is editable; inherited parents are tracked separately.
       true,
     ]);
+    // Part of is editable link text, including when its target is unresolved.
     expect(table.rows, [
-      ['Ana', 'ana@x.pt', '', 'PhD', 'proj-1', 'lab'],
+      ['Ana', 'ana@x.pt', '', 'PhD', '[[proj-1]]', 'lab'],
       ['Bruno', '', '', '', '', ''],
     ]);
     expect(table.canDeleteRows, isFalse);
@@ -115,8 +116,9 @@ void main() {
 
   test('filters by parent id', () async {
     final table = await makeSource(partOfId: 'proj-1').load();
+    // The filtered cell retains explicit link syntax too.
     expect(table.rows, [
-      ['Ana', 'ana@x.pt', '', 'PhD', 'proj-1', 'lab'],
+      ['Ana', 'ana@x.pt', '', 'PhD', '[[proj-1]]', 'lab'],
     ]);
   });
 
@@ -148,13 +150,14 @@ void main() {
       final column = data.columns.indexWhere((c) => c.name == 'part_of');
 
       expect(column, isNot(-1));
+      // Resolved parents display as links; unknown targets remain link text.
       expect(
         data.rows.firstWhere((row) => row.first == 'Ana')[column],
-        'Thesis project',
+        '[[proj-1|Thesis project]]',
       );
       expect(
         data.rows.firstWhere((row) => row.first == 'Carla')[column],
-        'Thesis project, no-such-note',
+        '[[proj-1|Thesis project]], [[no-such-note]]',
       );
     },
   );
@@ -1091,6 +1094,281 @@ void main() {
         files['notes/ana.typ']!,
         contains('"organization": ("[[org1|Old label]]",)'),
       );
+    });
+  });
+
+  group('Part of', () {
+    Map<String, String> partOfFiles() {
+      String note({
+        required String id,
+        required String title,
+        required String kind,
+        Map<String, Object?> properties = const {},
+        String? project,
+      }) {
+        var text = replaceNoteHeader(
+          '',
+          NoteMetadataDraft(
+            id: id,
+            title: title,
+            kind: kind,
+            properties: properties,
+          ),
+        );
+        if (project != null) {
+          text = replaceNoteFields(text, {'project': '"$project"'});
+        }
+        return text;
+      }
+
+      return {
+        'notes/project.typ': note(
+          id: 'proj-1',
+          title: 'Thesis project',
+          kind: 'project',
+        ),
+        'notes/lab.typ': note(id: 'lab-1', title: 'Lab', kind: 'project'),
+        'notes/ana.typ': note(
+          id: 'ana',
+          title: 'Ana',
+          kind: 'person',
+          properties: {
+            'part_of': ['proj-1'],
+            'email': 'ana@x.pt',
+          },
+        ),
+        'notes/bo.typ': note(
+          id: 'bo',
+          title: 'Bo',
+          kind: 'person',
+          properties: {
+            'part_of': ['Thesis project'],
+          },
+        ),
+        'notes/cy.typ': note(
+          id: 'cy',
+          title: 'Cy',
+          kind: 'person',
+          project: 'lab-1',
+        ),
+        'notes/di.typ': note(id: 'di', title: 'Di', kind: 'person'),
+      };
+    }
+
+    EntityTableSource makePartOfSource() {
+      files = partOfFiles();
+      return makeSource();
+    }
+
+    List<String> editCell(TableData table, int row, String name, String value) {
+      final result = List<String>.of(table.rows[row]);
+      result[table.columns.indexWhere((column) => column.name == name)] = value;
+      return result;
+    }
+
+    String cell(TableData table, int row, String name) =>
+        table.rows[row][table.columns.indexWhere(
+          (column) => column.name == name,
+        )];
+
+    int rowNamed(TableData table, String title) =>
+        table.rows.indexWhere((row) => row.first == title);
+
+    test(
+      'loads editable links and marks only inherited parents fixed',
+      () async {
+        final s = makePartOfSource();
+        final data = await s.load();
+        final partOf = data.columns.singleWhere(
+          (column) => column.name == 'part_of',
+        );
+
+        expect(partOf.type, ColumnType.entity);
+        expect(partOf.multiple, isTrue);
+        expect(partOf.readOnly, isFalse);
+        expect(
+          cell(data, rowNamed(data, 'Ana'), 'part_of'),
+          '[[proj-1|Thesis project]]',
+        );
+        expect(
+          cell(data, rowNamed(data, 'Bo'), 'part_of'),
+          '[[proj-1|Thesis project]]',
+        );
+        expect(cell(data, rowNamed(data, 'Cy'), 'part_of'), '[[lab-1|Lab]]');
+        expect(cell(data, rowNamed(data, 'Di'), 'part_of'), '');
+        expect(data.fixedLinks[rowNamed(data, 'Cy')]?['part_of'], {'lab-1'});
+        for (final name in ['Ana', 'Bo', 'Di']) {
+          expect(data.fixedLinks[rowNamed(data, name)]?['part_of'], isNull);
+        }
+      },
+    );
+
+    testWidgets('writes a new parent as a bare id and compiles', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final before = files['notes/di.typ']!;
+      final row = rowNamed(data, 'Di');
+      expect(
+        await s.save(
+          TableChanges(
+            edited: {
+              row: editCell(data, row, 'part_of', '[[proj-1|Thesis project]]'),
+            },
+          ),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/di.typ']!;
+      expect(scanNote('notes/di.typ', after).properties['part_of'], ['proj-1']);
+      expect(removeNoteProperty(after, 'part_of'), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    testWidgets('adds a parent without replacing the existing parent', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final before = files['notes/ana.typ']!;
+      final row = rowNamed(data, 'Ana');
+      expect(
+        await s.save(
+          TableChanges(
+            edited: {
+              row: editCell(
+                data,
+                row,
+                'part_of',
+                '[[proj-1|Thesis project]], [[lab-1|Lab]]',
+              ),
+            },
+          ),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/ana.typ']!;
+      expect(scanNote('notes/ana.typ', after).properties['part_of'], [
+        'proj-1',
+        'lab-1',
+      ]);
+      expect(replaceNoteProperty(after, 'part_of', ['proj-1']), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    testWidgets('removing all explicit parents removes the property', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final before = files['notes/ana.typ']!;
+      final row = rowNamed(data, 'Ana');
+      expect(
+        await s.save(
+          TableChanges(edited: {row: editCell(data, row, 'part_of', '')}),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/ana.typ']!;
+      expect(
+        scanNote('notes/ana.typ', after).properties.containsKey('part_of'),
+        isFalse,
+      );
+      expect(replaceNoteProperty(after, 'part_of', ['proj-1']), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    testWidgets('does not copy an inherited parent into the header', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final before = files['notes/cy.typ']!;
+      final row = rowNamed(data, 'Cy');
+      expect(
+        await s.save(
+          TableChanges(
+            edited: {
+              row: editCell(
+                data,
+                row,
+                'part_of',
+                '[[lab-1|Lab]], [[proj-1|Thesis project]]',
+              ),
+            },
+          ),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/cy.typ']!;
+      expect(scanNote('notes/cy.typ', after).properties['part_of'], ['proj-1']);
+      expect(scanNote('notes/cy.typ', after).project, 'lab-1');
+      expect(removeNoteProperty(after, 'part_of'), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    testWidgets('emptying an inherited-only cell preserves its source', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      var data = await s.load();
+      final before = files['notes/cy.typ']!;
+      final row = rowNamed(data, 'Cy');
+      expect(
+        await s.save(
+          TableChanges(edited: {row: editCell(data, row, 'part_of', '')}),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/cy.typ']!;
+      final cy = scanNote('notes/cy.typ', after);
+      expect(cy.properties.containsKey('part_of'), isFalse);
+      expect(cy.project, 'lab-1');
+      expect(removeNoteProperty(after, 'part_of'), before);
+      await expectTypstCompiles(tester, after);
+      data = await s.load();
+      expect(cell(data, rowNamed(data, 'Cy'), 'part_of'), '[[lab-1|Lab]]');
+    });
+
+    testWidgets('keeps a title parent stored as written on unrelated edits', (
+      tester,
+    ) async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final before = files['notes/bo.typ']!;
+      final row = rowNamed(data, 'Bo');
+      expect(
+        await s.save(
+          TableChanges(edited: {row: editCell(data, row, 'email', 'bo@x.pt')}),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/bo.typ']!;
+      expect(after, contains('"part_of": ("Thesis project",)'));
+      expect(replaceNoteProperty(after, 'email', null), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    test('detects an outside change to part_of', () async {
+      final s = makePartOfSource();
+      final data = await s.load();
+      final row = rowNamed(data, 'Ana');
+      files['notes/ana.typ'] = replaceNoteProperty(
+        files['notes/ana.typ']!,
+        'part_of',
+        ['external'],
+      );
+      final outside = files['notes/ana.typ']!;
+      expect(
+        await s.save(
+          TableChanges(
+            edited: {row: editCell(data, row, 'part_of', '[[lab-1|Lab]]')},
+          ),
+        ),
+        SaveResult.changedOnDisk,
+      );
+      expect(files['notes/ana.typ'], outside);
     });
   });
 }

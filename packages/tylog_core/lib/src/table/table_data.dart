@@ -40,6 +40,7 @@ class TableData {
     this.fixedColumns = false,
     this.rowPaths = const [],
     this.lockedRows = const {},
+    this.fixedLinks = const {},
   });
 
   final String title;
@@ -47,6 +48,10 @@ class TableData {
   final List<List<String>> rows;
   final List<String> rowPaths;
   final Map<int, String> lockedRows;
+
+  /// Links the table cannot remove: row index -> column name -> link targets.
+  /// (A parent that comes from a note's `project` field or from its text.)
+  final Map<int, Map<String, Set<String>>> fixedLinks;
 
   bool isLocked(int row) => lockedRows.containsKey(row);
   final bool readOnly;

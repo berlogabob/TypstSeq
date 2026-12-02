@@ -33,3 +33,4 @@ W56.9	gpt-6-luna	16:28	1	test/w50/entity_table_source_test.dart	0	fail	2
 W56.9	gpt-6.1-terra	16:30	1	test/w50/entity_table_source_test.dart	0	fail	1
 W56.9	gpt-6.1-terra	16:31	1	test/w50/entity_table_source_test.dart	0	fail	2
 W56.9	gpt-6-luna, corrected by claude	16:34	6	test/w50/entity_table_source_test.dart	0	pass	1
+W56.10	gpt-6-luna	16:35	3	packages/tylog_core/lib/src/table/table_data.dart,test/w50/entity_table_source_test.dart	0	pass	1
