@@ -81,3 +81,6 @@ W56.27b	sonnet-runner	18:33	10	lib/table/table_grid.dart,lib/table/database_scre
 W56.37b	sonnet-runner	18:33	10	lib/table/relation_picker.dart,lib/app_mobile.dart	0	pass	1
 W56.26	gpt-6-luna	18:33	1	lib/widgets/entity_header.dart,test/entity_page_test.dart	0	pass	1
 W56.26b	sonnet-runner	18:38	20	lib/widgets/entity_header.dart,lib/app_mobile.dart	0	pass	1
+W56.28	gpt-6-luna	18:38	1	test/w56/part_of_edit_check_test.dart	0	fail	1
+W56.28	gpt-6-luna	18:40	0	test/w56/part_of_edit_check_test.dart	0	fail	2
+W56.28	gpt-6.1-terra	18:41	1	test/w56/part_of_edit_check_test.dart	0	pass	1
