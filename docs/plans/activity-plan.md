@@ -2012,7 +2012,7 @@ Release 2a, group 5: frames
 - [x] W56.G4 (2026-12-02 17:42, Claude) checkpoint for the frame-independent rows 36, 36b, 40, 40b, 41, 41b, 42, 42b, 43, 43b: codex passed 9 of 10 first attempt (43 on the second), also the two app rows given to terra (42b, 43b: pure logic, no widgets). Code read by Claude. Gates: analyze clean, core 996 pass, `flutter test -j 4` 3,002 pass. Everything that needs no screen is done for 2a and for the model side of 2b; rows 21 to 30 and 46 to 52 wait for the user's word on the frames (W56.20, W56.45). Briefs for 21 to 23 are queued.
 Release 2a, group 6: picker (after W56.20)
 - [x] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W56.21b (Sonnet) picker sheet changes (after W56.21)
+- [x] W56.21b (Sonnet) picker sheet changes (after W56.21) (typed-text create row and showDismissHint; gate green 17:53)
 - [ ] W56.22 (luna) test first: the picker as a popover anchored at a cell on wide screens
 - [ ] W56.22b (Sonnet) popover form (after W56.22)
 - [ ] W56.23 (luna) test first: `pickRelation` offers the field's range and its subclasses, an existing same-title note first, and creates a note of the range kind

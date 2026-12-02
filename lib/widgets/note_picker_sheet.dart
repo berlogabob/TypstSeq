@@ -84,12 +84,23 @@ class _NotePickerSheetState extends State<NotePickerSheet> {
     }
     final filtered = [for (final tier in tiers) ...tier];
     final visible = filtered.take(_visibleLimit).toList();
+    final typed = _query.trim();
+    final create =
+        widget.createLabelFor != null &&
+            typed.isNotEmpty &&
+            !widget.notes.any(
+              (n) =>
+                  n.title.toLowerCase() == q ||
+                  n.aliases.any((a) => a.toLowerCase() == q),
+            )
+        ? typed
+        : null;
     return AppSheet.body(
       title: widget.heading ?? 'Choose note',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.heading != null)
+          if (widget.heading != null && widget.showDismissHint)
             const ListTile(subtitle: Text('Dismiss to use no filter')),
           AppSearchField(
             hintText: 'Filter notes',
@@ -120,6 +131,13 @@ class _NotePickerSheetState extends State<NotePickerSheet> {
                       'Load more (${filtered.length - visible.length})',
                     ),
                     onTap: () => setState(() => _visibleLimit += 50),
+                  ),
+                if (create != null)
+                  ListTile(
+                    leading: const Icon(Icons.add),
+                    title: Text(widget.createLabelFor!(create)),
+                    onTap: () =>
+                        Navigator.pop(context, NotePickerCreate(create)),
                   ),
               ],
             ),
