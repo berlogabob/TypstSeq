@@ -43,10 +43,10 @@ class _Source implements TableSource {
 }
 
 class _Picker {
-  final calls = <({String column, String cell, Rect? anchor})>[];
+  final calls = <({String column, String cell, Rect? anchor, String? rowPath})>[];
   NoteRef? result = const NoteRef(id: 'o2', path: 'beta.typ', title: 'Beta, Inc.', outgoingLinks: []);
   Future<NoteRef?> call(BuildContext context, TableColumn column, String cell, {Rect? anchor, String? rowPath}) async {
-    calls.add((column: column.name, cell: cell, anchor: anchor));
+    calls.add((column: column.name, cell: cell, anchor: anchor, rowPath: rowPath));
     return result;
   }
 }
@@ -94,6 +94,7 @@ void main() {
     expect(opened.picker.calls.single.column, 'organization');
     expect(opened.picker.calls.single.cell, '[[o1|Acme]]');
     expect(opened.picker.calls.single.anchor, anchor);
+    expect(opened.picker.calls.single.rowPath, 'mara.typ');
     expect(opened.source.saves.single.edited[0], ['Mara', '[[o1|Acme]], [[o2|Beta, Inc.]]', '']);
     expect(find.text('Saved 1 change'), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);

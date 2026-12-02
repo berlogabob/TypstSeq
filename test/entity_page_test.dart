@@ -104,12 +104,12 @@ void main() {
       tester,
     ) async {
       final changed = <(String, String)>[];
-      final picks = <(TableColumn, String)>[];
+      final picks = <(TableColumn, String, String?)>[];
       await pumpHeader(
         tester,
         resolver: resolve,
         picker: (_, column, cell, {anchor, rowPath}) async {
-          picks.add((column, cell));
+          picks.add((column, cell, rowPath));
           return NoteRef(
             id: 'o2',
             path: 'notes/o2.typ',
@@ -122,7 +122,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('link-add-organization')));
       await tester.pump();
-      expect(picks, [(organization, '[[o1|Acme]], [[Nobody]]')]);
+      expect(picks, [(organization, '[[o1|Acme]], [[Nobody]]', 'notes/link-header.typ')]);
       expect(changed, [
         ('organization', '[[o1|Acme]], [[Nobody]], [[o2|Beta, Inc.]]'),
       ]);
