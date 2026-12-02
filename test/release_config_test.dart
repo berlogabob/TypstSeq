@@ -60,7 +60,10 @@ void main() {
       gradle.indexOf('\ndependencies {'),
     );
     expect(profileVariant, contains('findProperty("tylogProfileSuffix")'));
-    expect(profileVariant, contains('onVariants(selector().withBuildType("profile"))'));
+    expect(
+      profileVariant,
+      contains('onVariants(selector().withBuildType("profile"))'),
+    );
     expect(
       profileVariant,
       contains('variant.applicationId.set("org.tylog.tylog" + profileSuffix)'),
@@ -88,21 +91,30 @@ void main() {
       }
     }
     expect(makefile, contains('install-indexer:\n'));
+    // The binary is compiled beside the old one, moved over it, and the
+    // LaunchAgent is registered again: macOS refuses the first start of a
+    // replaced binary under a job registered with the old one (W55.T118).
     expect(
       makefile,
       contains(
-        'cd packages/tylog_core && dart compile exe bin/tylog.dart -o "\$(HOME)/.local/bin/tylog"',
+        'cd packages/tylog_core && dart compile exe bin/tylog.dart -o "\$(HOME)/.local/bin/tylog.new"',
       ),
     );
+    expect(
+      makefile,
+      contains(
+        'mv -f "\$(HOME)/.local/bin/tylog.new" "\$(HOME)/.local/bin/tylog"',
+      ),
+    );
+    expect(makefile, contains('launchctl bootout gui/'));
+    expect(makefile, contains('launchctl bootstrap gui/'));
     expect(
       makefile,
       contains('rsync -a --delete typst/ "\$(HOME)/.local/share/tylog/typst/"'),
     );
     expect(
       makefile,
-      contains(
-        'launchctl kickstart -k gui/\$\$(id -u)/org.tylog.indexer || true',
-      ),
+      contains('launchctl kickstart gui/\$\$(id -u)/org.tylog.indexer || true'),
     );
     expect(
       makefile,

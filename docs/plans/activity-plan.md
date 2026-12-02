@@ -1975,7 +1975,7 @@ Release 2a, group 1: core link form
 - [x] W56.6b (terra) `groupRows` for link fields (after W56.6) (groupRows keys link fields on the target and names them by the label. The loop marked the row blocked because an old test still expected plain text 'Lab, Uni' to split; the decided rule is that plain text is one link, so Claude changed that test's rows to link text. Core table tests 103 pass, analyze clean. 16:00)
 - [x] W56.7 (luna) test first: filter operator "links to" (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.7b (terra) "links to" matching (after W56.7) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W56.G1 (Claude) checkpoint group 1: diffs read, core `dart test` and `flutter analyze` clean, branch pushed, CI green
+- [x] W56.G1 (Claude) checkpoint group 1: diffs read, core `dart test` and `flutter analyze` clean, branch pushed, CI green **Done 2026-12-02 16:50. Rows 1-7b, 15, 15b, 16, 16b: luna 10 of 10 first attempt, terra 8 of 9 (6b blocked by an old test the brief did not name). Core diffs read by Claude; one finding fixed (link text with no usable link left an empty list). Core `dart test` 968 pass.**
 Release 2a, group 2: source and Part of
 - [x] W56.35 (luna) test first: fields, cards and the grid show a link cell as pills with titles (display only) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.35t (luna) two old widget tests give a link cell link text instead of plain `Ana, Bo` (they fail until W56.35b) (gpt-6-luna, 0 min, attempt 1)
@@ -1988,7 +1988,7 @@ Release 2a, group 2: source and Part of
 - [x] W56.10b (Sonnet) editable Part of in the source (after W56.10) (Part of editable: header-first cell, fixedLinks, bare-id save; two W56.10 tests corrected (property-order restore); gate green 16:42)
 - [x] W56.11 (luna) test first: the Part of row filter lists what "Contains N" counts (W56.T4) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.11b (Sonnet) row filter through the resolver (after W56.11) (parent filter = childrenByParent paths or literal partOf; gate green 16:44)
-- [ ] W56.G2 (Claude) checkpoint group 2: writer diffs read, typed-edit check, push, CI
+- [x] W56.G2 (Claude) checkpoint group 2: writer diffs read, typed-edit check, push, CI **Done 2026-12-02 16:50. Rows 35t, 35b, 8, 8b, 9, 10, 10b, 11, 11b; the runner stopped twice on real faults in the briefs (an impossible whole-line expectation, a filter that went empty for a missing parent note) and both were decided by Claude. Writer diffs (8b, 10b, 11b) read by Claude. Gates: analyze clean; `flutter test -j 4` 2,984 pass with 1 failure, `release_config_test`, which pinned the old Makefile text of `install-indexer` and was updated for W56.17 (passes); typed-edit check 426 edits, 0 failures; Part of check on the vault copy 269 labelled parents, 0 raw ids. Branch pushed for CI.**
 Release 2a, group 3: rename, merge, incoming
 - [ ] W56.12 (luna) test first: `retargetLinks` rewrites wiki targets and plain values, leaves code and comments
 - [ ] W56.12b (terra) `retargetLinks` (after W56.12)
