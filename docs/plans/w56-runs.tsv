@@ -71,3 +71,4 @@ W56.22b	sonnet-runner	18:01	12	lib/widgets/note_picker_sheet.dart,lib/widgets/co
 W56.23	gpt-6-luna	18:01	1	lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	pass	1
 W56.23b	sonnet-runner	18:11	10	lib/table/relation_picker.dart	0	pass	1
 W56.24	gpt-6-luna	18:12	1	lib/widgets/ds/property_field.dart,test/w56/link_field_test.dart	0	pass	1
+W56.24b	sonnet-runner	18:15	10	lib/widgets/ds/property_field.dart,lib/widgets/ds/property_pill.dart	0	pass	1

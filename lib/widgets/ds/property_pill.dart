@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_icons.dart';
 import '../constants.dart';
 
 /// The color treatment used by a property pill.
@@ -13,6 +14,8 @@ class PropertyPill extends StatelessWidget {
     super.key,
     this.tone = PropertyPillTone.neutral,
     this.onTap,
+    this.onRemove,
+    this.removeKey,
   });
 
   /// The text shown inside the pill.
@@ -23,6 +26,12 @@ class PropertyPill extends StatelessWidget {
 
   /// Called when the pill is tapped.
   final VoidCallback? onTap;
+
+  /// When set, the pill ends with a close control that calls it.
+  final VoidCallback? onRemove;
+
+  /// The key of the close control.
+  final Key? removeKey;
 
   @override
   Widget build(BuildContext context) {
@@ -42,23 +51,48 @@ class PropertyPill extends StatelessWidget {
         scheme.onTertiaryContainer,
       ),
     };
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.labelMedium?.copyWith(color: foreground),
+    );
     final pill = DecoratedBox(
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(kRadiusSmall),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: kSpace8,
-          vertical: kSpace4,
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelMedium?.copyWith(color: foreground),
-        ),
-      ),
+      child: onRemove == null
+          ? Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: kSpace8,
+                vertical: kSpace4,
+              ),
+              child: text,
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: kSpace8),
+                    child: text,
+                  ),
+                ),
+                IconButton(
+                  key: removeKey,
+                  tooltip: 'Remove',
+                  constraints: const BoxConstraints.tightFor(
+                    width: kMinTapTarget,
+                    height: kMinTapTarget,
+                  ),
+                  iconSize: kIconSmall,
+                  color: foreground,
+                  icon: const Icon(AppIcons.close),
+                  onPressed: onRemove,
+                ),
+              ],
+            ),
     );
     if (onTap == null) return pill;
     return Semantics(

@@ -181,6 +181,20 @@ class _PropertyFieldState extends State<PropertyField> {
       widget.onChanged != null &&
       widget.column.type != ColumnType.entity;
 
+  bool get _linkEditable =>
+      !widget.readOnly &&
+      widget.lockedReason == null &&
+      widget.interactive &&
+      widget.onChanged != null &&
+      widget.onPickLink != null &&
+      widget.column.type == ColumnType.entity;
+
+  Future<void> _pickLink() async {
+    final picked = await widget.onPickLink!();
+    if (!mounted || picked == null || !_linkEditable) return;
+    _change(linkAdded(_value, widget.column, picked.id, picked.title));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -306,6 +320,41 @@ class _PropertyFieldState extends State<PropertyField> {
                   ),
                 ),
         ),
+      );
+    }
+    if (_linkEditable) {
+      return Wrap(
+        spacing: kSpace4,
+        runSpacing: kSpace4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final link in entityLinks(_value))
+            PropertyPill(
+              link.label ?? link.target,
+              onRemove: widget.fixedLinks.contains(link.target)
+                  ? null
+                  : () => _change(linkRemoved(_value, link.target)),
+              removeKey: Key('link-remove-${link.target}'),
+            ),
+          InkWell(
+            key: Key('link-add-${widget.column.name}'),
+            onTap: _pickLink,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: kMinTapTarget,
+                minHeight: kMinTapTarget,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1,
+                child: Text(
+                  '+ add',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+          ),
+        ],
       );
     }
     if (_value.isEmpty && !widget.readOnly && type != ColumnType.entity) {
