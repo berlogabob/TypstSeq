@@ -8,27 +8,37 @@ class QuickFilter {
   /// The column name of a `No <field>` chip; null for `Recent`.
   final String? field;
 
-  String get id => throw UnimplementedError();
+  String get id => field ?? 'recent';
 
   /// What the chip shows before its count: `Recent`, or `No organization`.
   final String label;
   final int count;
 }
 
-Set<String> hiddenQuickFilters(DatabaseViews views) =>
-    throw UnimplementedError();
+/// Ids of the chips the user switched off (`hiddenQuickFilters` in the views
+/// file); an older app keeps the key as an unknown top-level key.
+Set<String> hiddenQuickFilters(DatabaseViews views) {
+  final raw = views.extra['hiddenQuickFilters'];
+  return raw is List ? {...raw.whereType<String>()} : {};
+}
 
-DatabaseViews withHiddenQuickFilters(
-  DatabaseViews views,
-  Set<String> hidden,
-) =>
-    throw UnimplementedError();
+DatabaseViews withHiddenQuickFilters(DatabaseViews views, Set<String> hidden) =>
+    DatabaseViews(
+      views.views,
+      extra: {
+        for (final entry in views.extra.entries)
+          if (entry.key != 'hiddenQuickFilters') entry.key: entry.value,
+        if (hidden.isNotEmpty) 'hiddenQuickFilters': hidden.toList()..sort(),
+      },
+    );
 
 List<QuickFilter> visibleQuickFilters(
   List<QuickFilter> all,
   Set<String> hidden,
-) =>
-    throw UnimplementedError();
+) => [
+  for (final filter in all)
+    if (!hidden.contains(filter.id)) filter,
+];
 
 /// The chips for [data]: "Recent" first when at least one row changed in the
 /// last 7 days before [now], then `No <field>` chips in column order.
