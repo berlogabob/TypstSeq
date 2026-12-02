@@ -143,18 +143,22 @@ void main() {
       tester,
       column: _orgs,
       value: '',
+      onChanged: (_) {},
       onPickLink: () async => null,
     );
     final linkAdd = find.byKey(const Key('link-add-organization'));
     expect(linkAdd, findsOneWidget);
+    final linkText = tester.widget<Text>(
+      find.descendant(of: linkAdd, matching: find.text('+ add')),
+    );
 
-    await _pump(tester, column: TableColumn('name', ColumnType.text), value: '');
+    await _pump(
+      tester,
+      column: TableColumn('name', ColumnType.text),
+      value: '',
+    );
     final textAdd = find.text('+ add');
     expect(textAdd, findsOneWidget);
-    final linkText = tester.widget<Text>(find.descendant(
-      of: linkAdd,
-      matching: find.text('+ add'),
-    ));
     final emptyText = tester.widget<Text>(textAdd);
     expect(linkText.style?.color, emptyText.style?.color);
   });
