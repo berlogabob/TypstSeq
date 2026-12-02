@@ -1968,7 +1968,7 @@ Release 2a, group 1: core link form
 - [x] W56.4 (luna) check: a written link compiles, scans to its id, survives the page formatter (after W56.2b, W56.3b) (18 tests pass: the link form compiles with Typst, scans to the note id, survives the header reader for titles with quotes, backslash, brackets, backtick and //, and the page formatter leaves the header alone. The loop marked the row blocked on one expectation that was wrong in the brief (the header keeps all properties on one line, so that line changes); Claude corrected the test and the brief. No code fix needed. 15:53)
 - [x] W56.4b (Sonnet) fixes for what the check W56.4 finds; closed as not needed when W56.4 is green **Closed as not needed: W56.4 is green.**
 - [x] W56.5 (luna) test first: search, text filters and sort use what a link cell shows (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.5b (terra) search, filters and sort on the shown text (after W56.5, W56.2b)
+- [x] W56.5b (terra) search, filters and sort on the shown text (after W56.5, W56.2b) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.6 (luna) test first: grouping by a link field keys on the target
 - [ ] W56.6b (terra) `groupRows` for link fields (after W56.6)
 - [ ] W56.7 (luna) test first: filter operator "links to"

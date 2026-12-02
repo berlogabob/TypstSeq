@@ -1,3 +1,4 @@
+import 'cell_codec.dart';
 import 'column_types.dart';
 import 'table_data.dart';
 
@@ -152,8 +153,16 @@ List<int> queryRows(
       case FilterOp.isNotEmpty:
         return cell.trim().isNotEmpty;
       case FilterOp.contains:
-        return value is String && _fold(cell).contains(_fold(value));
+        return value is String &&
+            _fold(
+              type == ColumnType.entity ? entityDisplay(cell) : cell,
+            ).contains(_fold(value));
       case FilterOp.equals:
+        if (type == ColumnType.entity) {
+          return entityLinks(
+            cell,
+          ).any((link) => (link.label ?? link.target) == value);
+        }
         if (type == ColumnType.multiSelect) {
           return splitMultiSelect(cell).contains(value);
         }
@@ -165,9 +174,13 @@ List<int> queryRows(
         return cell == value;
       case FilterOp.anyOf:
         if (value is! List || value.isEmpty) return true;
-        final values = type == ColumnType.multiSelect
-            ? splitMultiSelect(cell)
-            : [cell];
+        final values = switch (type) {
+          ColumnType.multiSelect => splitMultiSelect(cell),
+          ColumnType.entity => entityLinks(
+            cell,
+          ).map((link) => link.label ?? link.target),
+          _ => [cell],
+        };
         return values.any(value.contains);
       case FilterOp.gt:
       case FilterOp.gte:
@@ -220,7 +233,15 @@ List<int> queryRows(
   final result = <int>[];
   for (var i = 0; i < data.rows.length; i++) {
     final row = data.rows[i];
-    if (words.every(_fold(row.join(' ')).contains) &&
+    final shown = [
+      for (var column = 0; column < row.length; column++)
+        if (column < data.columns.length &&
+            data.columns[column].type == ColumnType.entity)
+          entityDisplay(row[column])
+        else
+          row[column],
+    ];
+    if (words.every(_fold(shown.join(' ')).contains) &&
         (filter == null || matches(filter, row))) {
       result.add(i);
     }
@@ -233,9 +254,14 @@ List<int> queryRows(
     result.sort((a, b) {
       for (final (key, index) in keys) {
         if (index < 0) continue;
-        final left = data.rows[a][index];
-        final right = data.rows[b][index];
-        final comparison = compareCells(left, right, data.columns[index].type);
+        final type = data.columns[index].type;
+        final left = type == ColumnType.entity
+            ? entityDisplay(data.rows[a][index])
+            : data.rows[a][index];
+        final right = type == ColumnType.entity
+            ? entityDisplay(data.rows[b][index])
+            : data.rows[b][index];
+        final comparison = compareCells(left, right, type);
         if (comparison != 0) {
           return left.isEmpty || right.isEmpty || key.ascending
               ? comparison
