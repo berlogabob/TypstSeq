@@ -347,6 +347,23 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     }
   }
 
+  /// A card dropped on another column writes the group field of its row.
+  void _move(int row, RowGroup from, RowGroup to) {
+    final data = _c.data;
+    if (data == null || _c.busy) return;
+    final column = data.columns.indexWhere((c) => c.name == _c.view.group);
+    if (column < 0) return;
+    final values = List<String>.of(data.rows[row]);
+    values[column] = movedCell(
+      values[column],
+      data.columns[column],
+      fromKey: from.key,
+      toKey: to.key,
+      toName: to.name,
+    );
+    commitRowWithSnack(context, _c, row, values, count: 1);
+  }
+
   void _select(DatabaseView v) {
     setState(() => _layout = v.layout);
     _c.setQuickFilter(null);
@@ -736,6 +753,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                         fields: _fieldsFor(data),
                         onOpen: _peek,
                         onChooseGroup: () => chooseGroupField(context, _c),
+                        canMove: (row) {
+                          final column = data.columns.indexWhere(
+                            (c) => c.name == _c.view.group,
+                          );
+                          return column >= 0 &&
+                              cellEditableInPlace(data, row, column);
+                        },
+                        onMove: _move,
                       )
                     : _c.rows.isEmpty
                     ? const AppEmptyState(
