@@ -214,10 +214,21 @@ class _DisplayBody extends StatefulWidget {
 
 class _DisplayBodyState extends State<_DisplayBody> {
   late ViewLayout _layout = widget.layout;
+  late Set<String> _hidden = {...widget.hiddenQuickFilters};
 
   DatabaseController get _c => widget.controller;
 
   void _update(DatabaseView view) => _c.setView(view);
+
+  Future<void> _setQuick(String id, bool shown) async {
+    final earlier = _hidden;
+    setState(
+      () => _hidden = shown ? ({...earlier}..remove(id)) : {...earlier, id},
+    );
+    if (!await widget.onQuickFilters!(_hidden) && mounted) {
+      setState(() => _hidden = earlier);
+    }
+  }
 
   void _setFilter(List<FilterCondition> conditions) {
     final filter = filterFrom(conditions);
@@ -457,6 +468,16 @@ class _DisplayBodyState extends State<_DisplayBody> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => chooseGroupField(context, _c),
           ),
+          if (widget.onQuickFilters != null && _c.quickFilters.isNotEmpty) ...[
+            _heading('Quick filters'),
+            for (final f in _c.quickFilters)
+              SwitchListTile(
+                key: Key('quick-switch-${f.id}'),
+                title: Text(f.label),
+                value: !_hidden.contains(f.id),
+                onChanged: (shown) => _setQuick(f.id, shown),
+              ),
+          ],
           if (widget.onSaveAsView != null) ...[
             const SizedBox(height: kSpace16),
             FilledButton(

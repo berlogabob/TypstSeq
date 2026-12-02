@@ -2138,7 +2138,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.75 (luna) test first: helpers for hidden quick-filter chips in the views file (serves W56.L4, pair 1 of 3) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.75b (Sonnet) `QuickFilter.id`, `hiddenQuickFilters`, `withHiddenQuickFilters`, `visibleQuickFilters` (after W56.75; serves W56.L4) (id, hiddenQuickFilters, withHiddenQuickFilters, visibleQuickFilters; gate green 23:18)
 - [x] W56.76 (luna) test first: the Display sheet has a switch per automatic chip (serves W56.L4, pair 2 of 3) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.76b (Sonnet) Quick filters switches in the Display sheet (after W56.76, W56.75b; serves W56.L4)
+- [x] W56.76b (Sonnet) Quick filters switches in the Display sheet (after W56.76, W56.75b; serves W56.L4) (Quick filters switches; gate green 23:21)
 - [ ] W56.77 (luna) test first: the screen hides switched-off chips and saves the choice (serves W56.L4, pair 3 of 3)
 - [ ] W56.77b (Sonnet) the screen applies and saves the chip setting (after W56.77, W56.76b; serves W56.L4)
 - [ ] W56.78 (luna) test first: link fields offer "links to" and the condition shows the record's title (serves W56.L5, pair 1 of 2)
