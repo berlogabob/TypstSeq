@@ -98,6 +98,8 @@ Future<void> showDisplaySheet(
   required ValueChanged<ViewLayout> onLayout,
   Future<void> Function(DatabaseView view)? onSaveAsView,
   int viewCount = 1,
+  Set<String> hiddenQuickFilters = const {},
+  Future<bool> Function(Set<String> hidden)? onQuickFilters,
 }) => showAppSheet<void>(
   context,
   isScrollControlled: true,
@@ -107,6 +109,8 @@ Future<void> showDisplaySheet(
     onLayout: onLayout,
     onSaveAsView: onSaveAsView,
     viewCount: viewCount,
+    hiddenQuickFilters: hiddenQuickFilters,
+    onQuickFilters: onQuickFilters,
   ),
 );
 
@@ -192,6 +196,8 @@ class _DisplayBody extends StatefulWidget {
     required this.onLayout,
     required this.onSaveAsView,
     required this.viewCount,
+    this.hiddenQuickFilters = const {},
+    this.onQuickFilters,
   });
 
   final DatabaseController controller;
@@ -199,6 +205,8 @@ class _DisplayBody extends StatefulWidget {
   final ValueChanged<ViewLayout> onLayout;
   final Future<void> Function(DatabaseView view)? onSaveAsView;
   final int viewCount;
+  final Set<String> hiddenQuickFilters;
+  final Future<bool> Function(Set<String> hidden)? onQuickFilters;
 
   @override
   State<_DisplayBody> createState() => _DisplayBodyState();
