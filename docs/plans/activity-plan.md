@@ -2175,6 +2175,7 @@ Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they
 Wave 57, 4. W47.3 a degraded build keeps the old index
 - [x] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [x] W57.7b (terra) holdIndexPublish and the index-publish-held problem (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [ ] W57.7c (2026-12-02 23:12, from the core-lane runner) the Flutter half of the W57.7b gate was not run in the checkout without Flutter: `flutter test test/vault_test.dart test/rebuild_twice_test.dart test/donor_health_test.dart` (and `test/screenshot_strip_test.dart` from W57.1b) in the main tree after the merge; the brief allows adding `force: true` where a test fails; also check W57.23b's `line`/`message` on a real `typst compile` error
 
 Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
 - [x] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna) (gpt-6-luna, 1 min, attempt 1)
@@ -2237,4 +2238,4 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [ ] W57.31 (luna) retargetMentions: test first (luna)
 - [ ] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet)
 - [ ] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only)
-
+- [ ] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns
