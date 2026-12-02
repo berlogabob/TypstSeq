@@ -8,10 +8,27 @@ class QuickFilter {
   /// The column name of a `No <field>` chip; null for `Recent`.
   final String? field;
 
+  String get id => throw UnimplementedError();
+
   /// What the chip shows before its count: `Recent`, or `No organization`.
   final String label;
   final int count;
 }
+
+Set<String> hiddenQuickFilters(DatabaseViews views) =>
+    throw UnimplementedError();
+
+DatabaseViews withHiddenQuickFilters(
+  DatabaseViews views,
+  Set<String> hidden,
+) =>
+    throw UnimplementedError();
+
+List<QuickFilter> visibleQuickFilters(
+  List<QuickFilter> all,
+  Set<String> hidden,
+) =>
+    throw UnimplementedError();
 
 /// The chips for [data]: "Recent" first when at least one row changed in the
 /// last 7 days before [now], then `No <field>` chips in column order.

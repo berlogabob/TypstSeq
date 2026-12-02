@@ -2135,7 +2135,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.73b (Sonnet) Group row wording after grid groups; changes two older wording tests (after W56.73, W56.52b; serves W56.L1) (Table subtitle removed; two old wording tests changed as briefed; gate green 23:13)
 - [x] W56.74 (luna) test first: Group by does not offer the title column (serves W56.L9) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.74b (Sonnet) `chooseGroupField` skips column 0, for the Display sheet and the Board button (after W56.74; serves W56.L9) (title column skipped in chooseGroupField; gate green 23:06)
-- [ ] W56.75 (luna) test first: helpers for hidden quick-filter chips in the views file (serves W56.L4, pair 1 of 3)
+- [x] W56.75 (luna) test first: helpers for hidden quick-filter chips in the views file (serves W56.L4, pair 1 of 3) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W56.75b (Sonnet) `QuickFilter.id`, `hiddenQuickFilters`, `withHiddenQuickFilters`, `visibleQuickFilters` (after W56.75; serves W56.L4)
 - [ ] W56.76 (luna) test first: the Display sheet has a switch per automatic chip (serves W56.L4, pair 2 of 3)
 - [ ] W56.76b (Sonnet) Quick filters switches in the Display sheet (after W56.76, W56.75b; serves W56.L4)
