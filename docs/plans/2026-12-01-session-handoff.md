@@ -40,7 +40,15 @@
 - A Python slice without `+t[j:]` dropped the plan's last line (restored).
 - macOS UI clicks are unsafe when the TyLog window is on another Space; capture by window id (`screencapture -l <id>`) and skip clicks.
 
-## Wave 55 state, 2026-12-02 03:05 (branch `w55-databases`, head 332cc777 + this note; not pushed, not released)
+## Wave 55 state, 2026-12-02 14:25: 0.29.0+187 released (branch `w55-databases`, tag `v0.29.0+187` on 35949cf2, branch pushed)
+- Phase 1 of the databases is released: every kind, CSV file and note table opens as a database; phone cards and bottom sheet; desktop table, side panel, click-a-cell editing, row height 1/2/3 lines.
+- The user answered every open question on 2026-12-02 (activity plan W55.Q1-Q4, P1-P5, T93, T115): all defaults kept as built; junk tool change committed; root PNGs moved to `~/.tylog/backups/2026-11-28-a24-pdf-checks/`; finished worktrees removed; Gradle caches kept; `~/.zshrc` `JAVA_HOME` fixed.
+- Release record: activity plan W55.R1. CI and release runs green, 8 files published, Mac index at version 27.
+- Two tests were unstable on Linux CI and are fixed in the tests only (W55.T117, T119): each gave unawaited real IO a fixed wait. Way to prove such a race on the Mac: slow the awaited code for one run, see the CI error, fix the test to wait for the visible state, remove the slowdown.
+- Open: T118 (low; the indexer's first start after `make install-indexer` was killed by code signing once). Not done: A24 update (not attached), a real-mouse look at the Mac app, a sync round between a 0.28.1 and a 0.29.0 device.
+- Next by plan: phase 2 (relation picker and reverse side, board over notes, the desktop header of frame `db_people_grid_desktop` = T115, T96), then T5, T19, F1, phases 3-4.
+
+### Earlier state, 2026-12-02 03:05 (head 332cc777, before the release)
 - Phase 1 of the databases is built, including the desktop half found missing on the release check: table by default on a desktop, side panel on wide screens, click-a-cell editing with a mouse, row height 1/2/3 lines.
 - Gates and device checks: activity plan W55.T116. Changelog entry `0.29.0+187` is written; `pubspec.yaml` is at `0.29.0+186` on purpose (`make release` adds 1).
 - To release when the user says so: `make release` (tests, Android build, `install-indexer`, tag, push), then check the CI and release runs and `_index/index.json` version 27 on the Mac.
