@@ -2041,15 +2041,16 @@ Release 2a, group 9: phase end
 - [ ] W56.33 (luna) typed-edit check on the vault copy extended with link writes
 - [ ] W56.33b (Sonnet) whatever the extended check finds (after W56.33)
 - [ ] W56.34 (Claude) phase gates, mixed-version check with the 0.29.0 core, second device pass, Mac build on a vault copy, changelog, handoff; release 0.30.0 only when the user asks
+- [x] W56.C7 (2026-12-02 17:31, Claude's call changed) "Recent" does not get a "Modified" column: the app has no notion of a column that is hidden by default (a view with no field list shows every column), so a new column would appear in every table. The change time travels beside the rows (`TableData.rowModified`) and only the chip uses it. At most four "No <field>" chips, in column order; a field that is empty in every row gets none.
 Release 2b, group 10: core and model
 - [x] W56.40 (luna) test first: `groupRows` can show every option as a column, "No value" last (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.40b (terra) all-options grouping (after W56.40, W56.6b) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W56.41 (luna) test first: `movedCell` for select, multi-select, link, checkbox and text (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.41b (terra) `movedCell` (after W56.41) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W56.42 (luna) test first: a "Modified" column from the index, hidden by default
-- [ ] W56.42b (Sonnet) "Modified" column; Claude checks the values on the A24 after a sync (after W56.42)
+- [ ] W56.42 (luna) test first: each row carries its note's change time (`TableData.rowModified`; no new column)
+- [ ] W56.42b (terra) the table source fills `rowModified`; Claude checks the values on the A24 after a sync (after W56.42)
 - [ ] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps
-- [ ] W56.43b (Sonnet) `quickFilters` (after W56.43, W56.42b)
+- [ ] W56.43b (terra) `quickFilters`, `quickFilterRows` (after W56.43, W56.42b)
 Release 2b, group 11: frames
 - [ ] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field
 - [ ] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this

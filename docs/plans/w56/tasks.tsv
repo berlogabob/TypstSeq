@@ -40,3 +40,7 @@ W56.40	luna	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_co
 W56.40b	terra	packages/tylog_core/lib/src/table/table_query.dart	docs/plans/w56/briefs/W56.40b.md	bash tool/w56_gate.sh core test/table/table_query_test.dart && flutter analyze lib test	pass
 W56.41	luna	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart	docs/plans/w56/briefs/W56.41.md	bash tool/w56_gate.sh tf-core test/table/table_query_test.dart	pass
 W56.41b	terra	packages/tylog_core/lib/src/table/table_query.dart	docs/plans/w56/briefs/W56.41b.md	bash tool/w56_gate.sh core test/table/table_query_test.dart && flutter analyze lib test	pass
+W56.42	luna	packages/tylog_core/lib/src/table/table_data.dart,test/w50/entity_table_source_test.dart	docs/plans/w56/briefs/W56.42.md	(cd packages/tylog_core && dart analyze lib test) && bash tool/w56_gate.sh tf test/w50/entity_table_source_test.dart	pass
+W56.42b	terra	lib/table/entity_table_source.dart	docs/plans/w56/briefs/W56.42b.md	bash tool/w56_gate.sh app test/w50/entity_table_source_test.dart	pass
+W56.43	luna	lib/table/quick_filters.dart,test/table/quick_filters_test.dart	docs/plans/w56/briefs/W56.43.md	bash tool/w56_gate.sh tf test/table/quick_filters_test.dart	pass
+W56.43b	terra	lib/table/quick_filters.dart	docs/plans/w56/briefs/W56.43b.md	bash tool/w56_gate.sh app test/table/quick_filters_test.dart	pass
