@@ -61,8 +61,9 @@ String cellText(Object? stored, TableColumn column, {ResolveLink? resolve}) {
         .expand((item) => entityLinks(item.toString()))
         .map((link) {
           final resolved = resolve(link.target);
-          if (resolved != null)
+          if (resolved != null) {
             return entityLinkText(resolved.id, resolved.title);
+          }
           return link.label == null
               ? '[[${link.target}]]'
               : '[[${link.target}|${link.label}]]';
