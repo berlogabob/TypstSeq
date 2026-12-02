@@ -33,6 +33,7 @@ class GraphNode {
     this.origin = NoteOrigin.typed,
     this.problemCount = 0,
     this.count = 0,
+    this.modifiedMillis,
   });
 
   final String path;
@@ -49,6 +50,10 @@ class GraphNode {
   /// For concept/work hubs: how many notes carry this tag/citekey (drives the
   /// count badge and the concept-map overview). 0 for note nodes.
   final int count;
+
+  /// Last edit of the note, milliseconds since the epoch (the index's
+  /// `NoteRef.modifiedMillis`); null for hubs, days and notes without one.
+  final int? modifiedMillis;
 }
 
 class GraphEdge {

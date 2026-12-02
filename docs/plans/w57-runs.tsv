@@ -26,3 +26,4 @@ W57.10b	gpt-6.1-terra	22:53	1	packages/tylog_core/lib/src/cluster_step.dart,pack
 W57.11	gpt-6-luna	22:54	0	packages/tylog_core/test/competency_questions_test.dart	0	pass	1
 W57.12	gpt-6-luna	22:54	1	packages/tylog_core/lib/src/enrich.dart,packages/tylog_core/test/competency_questions_test.dart	0	pass	1
 W57.12b	gpt-6.1-terra	22:56	0	packages/tylog_core/lib/src/enrich.dart,docs/ontology/README.md	0	pass	1
+W57.17	gpt-6-luna	22:57	2	packages/tylog_core/lib/src/graph.dart,packages/tylog_core/test/graph_note_kind_test.dart	0	pass	1
