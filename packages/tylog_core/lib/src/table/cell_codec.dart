@@ -41,6 +41,15 @@ String entityLinkText(String id, String title) {
   return label.isEmpty ? '[[$id]]' : '[[$id|$label]]';
 }
 
+/// [text] with the link to note [id] (labelled [title]) added. A column that
+/// allows one link gets exactly that link; a column that allows several gets
+/// it appended, unless a link to [id] is already there.
+String linkAdded(String text, TableColumn column, String id, String title) =>
+    throw UnimplementedError();
+
+/// [text] without its links to [target].
+String linkRemoved(String text, String target) => throw UnimplementedError();
+
 /// What an entity cell shows: each link's label (its target when there is no
 /// label), joined with ", ".
 String entityDisplay(String text) =>

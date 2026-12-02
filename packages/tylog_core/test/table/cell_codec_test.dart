@@ -283,4 +283,64 @@ void main() {
     expect(storedValue('[[|x]]', ents), removeProperty);
     expect(storedValue('[[|x]]', ent), removeProperty);
   });
+
+  group('linkAdded', () {
+    test('adds a link to an empty cell', () {
+      expect(linkAdded('', ents, 'id1', 'Acme'), '[[id1|Acme]]');
+      expect(linkAdded('', ent, 'id1', 'Acme'), '[[id1|Acme]]');
+    });
+
+    test('appends to a multiple link cell', () {
+      expect(
+        linkAdded('[[id1|Acme]]', ents, 'id2', 'Beta, Inc.'),
+        '[[id1|Acme]], [[id2|Beta, Inc.]]',
+      );
+    });
+
+    test('refreshes an existing link label without adding a duplicate', () {
+      expect(
+        linkAdded('[[id1|Old]], [[id2|B]]', ents, 'id1', 'Acme'),
+        '[[id1|Acme]], [[id2|B]]',
+      );
+    });
+
+    test('replaces the link in a single link cell', () {
+      expect(linkAdded('[[id1|Acme]]', ent, 'id2', 'Beta'), '[[id2|Beta]]');
+    });
+
+    test('cleans the title label', () {
+      expect(linkAdded('', ent, 'id9', 'A [x]'), '[[id9|A (x)]]');
+    });
+
+    test('keeps unresolved links written as they were', () {
+      expect(
+        linkAdded('[[Nobody]]', ents, 'id1', 'Acme'),
+        '[[Nobody]], [[id1|Acme]]',
+      );
+    });
+  });
+
+  group('linkRemoved', () {
+    test('removes a matching link', () {
+      expect(
+        linkRemoved('[[id1|Acme]], [[id2|Beta]]', 'id1'),
+        '[[id2|Beta]]',
+      );
+    });
+
+    test('removing the only link gives empty text', () {
+      expect(linkRemoved('[[id1|Acme]]', 'id1'), '');
+    });
+
+    test('keeps links when target is absent', () {
+      expect(linkRemoved('[[id1|Acme]]', 'id2'), '[[id1|Acme]]');
+    });
+
+    test('matches a title target', () {
+      expect(
+        linkRemoved('[[Nobody]], [[id1|Acme]]', 'Nobody'),
+        '[[id1|Acme]]',
+      );
+    });
+  });
 }
