@@ -2049,7 +2049,7 @@ Release 2b, group 10: core and model
 - [x] W56.41b (terra) `movedCell` (after W56.41) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W56.42 (luna) test first: each row carries its note's change time (`TableData.rowModified`; no new column) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.42b (terra) the table source fills `rowModified`; Claude checks the values on the A24 after a sync (after W56.42) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps
+- [x] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps (gpt-6-luna, 0 min, attempt 2)
 - [ ] W56.43b (terra) `quickFilters`, `quickFilterRows` (after W56.43, W56.42b)
 Release 2b, group 11: frames
 - [ ] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field

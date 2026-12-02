@@ -59,3 +59,5 @@ W56.41	gpt-6-luna	17:28	1	packages/tylog_core/lib/src/table/table_query.dart,pac
 W56.41b	gpt-6.1-terra	17:29	1	packages/tylog_core/lib/src/table/table_query.dart	0	pass	1
 W56.42	gpt-6-luna	17:31	1	packages/tylog_core/lib/src/table/table_data.dart,test/w50/entity_table_source_test.dart	0	pass	1
 W56.42b	gpt-6.1-terra	17:33	0	lib/table/entity_table_source.dart	0	pass	1
+W56.43	gpt-6-luna	17:33	1	lib/table/quick_filters.dart,test/table/quick_filters_test.dart	0	fail	1
+W56.43	gpt-6-luna	17:35	0	lib/table/quick_filters.dart,test/table/quick_filters_test.dart	0	pass	2
