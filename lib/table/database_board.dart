@@ -15,6 +15,8 @@ class DatabaseBoard extends StatelessWidget {
     required this.fields,
     required this.onOpen,
     this.onChooseGroup,
+    this.canMove,
+    this.onMove,
   });
 
   final TableData data;
@@ -30,6 +32,12 @@ class DatabaseBoard extends StatelessWidget {
 
   /// Opens the choice of a group field: the button of the empty state.
   final VoidCallback? onChooseGroup;
+
+  /// Whether the card of [row] may be dragged to another column. Null: no card moves.
+  final bool Function(int row)? canMove;
+
+  /// The card of [row] was dropped on another column.
+  final void Function(int row, RowGroup from, RowGroup to)? onMove;
 
   @override
   Widget build(BuildContext context) {

@@ -2117,7 +2117,7 @@ Release 2b, group 12: screen (after W56.45)
 Release 2b, group 13: board (after W56.46b)
 - [x] W56.49 (luna) test first: Board columns, count badge, cards, tap opens the record, empty state without a group field (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W56.49b (Sonnet) Board widget (after W56.49, W56.40b) (DatabaseBoard implemented; kBoardColumnWidth token; gate app green (board + design tokens) 22:25)
-- [ ] W56.50 (luna) test first: drag and drop writes the group field, goes back on refusal, no drop while busy, no drag on a field that cannot be edited
+- [x] W56.50 (luna) test first: drag and drop writes the group field, goes back on refusal, no drop while busy, no drag on a field that cannot be edited (gpt-6-luna, 2 min, attempt 1)
 - [ ] W56.50b (Sonnet) drag and drop (after W56.50, W56.41b)
 - [ ] W56.D2 (Claude) device pass on the A24 and P30 test packages (after W56.50b)
 - [ ] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge
