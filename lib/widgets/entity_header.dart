@@ -298,6 +298,7 @@ class _EntityHeaderState extends State<EntityHeader> {
                               column,
                               resolve: widget.resolveLink,
                             ),
+                            rowPath: note.path,
                           );
                           return picked == null || picked.id.isEmpty
                               ? null

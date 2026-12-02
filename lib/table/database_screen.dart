@@ -57,6 +57,7 @@ class DatabaseScreen extends StatefulWidget {
   final void Function(DatabaseView)? onViewChanged;
   final void Function(String path)? onCopySaved;
   final Widget? leading;
+
   /// Picks a note for a link field; without it link fields are read-only.
   final PickRelation? pickRelation;
   final Future<AddFieldStatus> Function({
@@ -193,7 +194,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     if (data.columns[column].type == ColumnType.entity) {
       final pick = widget.pickRelation;
       if (pick == null) return _peek(row);
-      final note = await pick(context, data.columns[column], old, anchor: cell);
+      final note = await pick(
+        context,
+        data.columns[column],
+        old,
+        anchor: cell,
+        rowPath: row < data.rowPaths.length ? data.rowPaths[row] : null,
+      );
       next = note == null || note.id.isEmpty
           ? null
           : linkAdded(old, data.columns[column], note.id, note.title);
