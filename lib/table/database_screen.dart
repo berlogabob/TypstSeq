@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -79,6 +80,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
 
   TableChanges? _conflictShownFor;
 
+  // The side panel: the record it opened on (null while closed), and whether
+  // the screen is wide enough for it (set while building).
+  int? _panelRow;
+  bool _wide = false;
+  bool _panelClosing = false;
+  final _panel = GlobalKey<RecordSidePanelState>();
+
   DatabaseController get _c => widget.controller;
 
   @override
@@ -151,13 +159,34 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     }
   }
 
-  void _peek(int row) => showRecordPeek(
-    context,
-    controller: _c,
-    row: row,
-    onOpenPath: widget.onOpenPath,
-    onOpenUrl: widget.onOpenUrl,
-  );
+  void _peek(int row) {
+    if (!_wide) {
+      unawaited(
+        showRecordPeek(
+          context,
+          controller: _c,
+          row: row,
+          onOpenPath: widget.onOpenPath,
+          onOpenUrl: widget.onOpenUrl,
+        ),
+      );
+    } else if (_panelRow == null) {
+      setState(() => _panelRow = row);
+    } else {
+      unawaited(_panel.currentState?.show(row));
+    }
+  }
+
+  /// Commits the shown record, removes the panel, then opens [path].
+  Future<void> _closePanel(String? path) async {
+    if (_panelRow == null || _panelClosing) return;
+    _panelClosing = true;
+    await _panel.currentState?.close();
+    _panelClosing = false;
+    if (!mounted) return;
+    setState(() => _panelRow = null);
+    if (path != null) widget.onOpenPath?.call(path);
+  }
 
   void _newRow() => showRecordPeek(
     context,
@@ -539,22 +568,43 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
             child: Text(data.notice!),
           ),
         Expanded(
-          child: _c.rows.isEmpty
-              ? const AppEmptyState(
-                  icon: Icons.inbox,
-                  title: 'No records',
-                  hint: 'Nothing matches here yet.',
-                )
-              : _layout == _table
-              ? TableGrid(
-                  data: data,
-                  order: _c.rows,
-                  onCellTap: (row, _) => _peek(row),
-                  onHeaderLongPress: _fileTable && !data.readOnly
-                      ? (column) => showColumnMenu(context, _c, column)
-                      : null,
-                )
-              : _list(data),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _c.rows.isEmpty
+                    ? const AppEmptyState(
+                        icon: Icons.inbox,
+                        title: 'No records',
+                        hint: 'Nothing matches here yet.',
+                      )
+                    : _layout == _table
+                    ? TableGrid(
+                        data: data,
+                        order: _c.rows,
+                        onCellTap: (row, _) => _peek(row),
+                        onHeaderLongPress: _fileTable && !data.readOnly
+                            ? (column) => showColumnMenu(context, _c, column)
+                            : null,
+                      )
+                    : _list(data),
+              ),
+              // Beside the records and under the header rows, as in the
+              // frame `db_people_grid_desktop`.
+              if (_panelRow != null)
+                SizedBox(
+                  width: kSidePeekWidth,
+                  child: RecordSidePanel(
+                    key: _panel,
+                    controller: _c,
+                    row: _panelRow!,
+                    snackContext: context,
+                    onOpenUrl: widget.onOpenUrl,
+                    onClose: (path) => unawaited(_closePanel(path)),
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -563,25 +613,36 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListenableBuilder(
-      listenable: _c,
-      builder: (context, _) => Stack(
-        children: [
-          Positioned.fill(child: _content(theme)),
-          if (widget.onNew != null ||
-              (_fileTable && !(_c.data?.readOnly ?? true)))
-            Positioned(
-              right: kSpace16,
-              bottom: kSpace16,
-              child: FloatingActionButton.extended(
-                key: const Key('database-new'),
-                onPressed: widget.onNew ?? _newRow,
-                icon: const Icon(Icons.add),
-                label: const Text('New'),
-              ),
-            ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        _wide = box.maxWidth >= kSidePeekMinWidth;
+        if (!_wide && _panelRow != null) {
+          // Narrower than the rule: commit and close, never become a sheet.
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => unawaited(_closePanel(null)),
+          );
+        }
+        return ListenableBuilder(
+          listenable: _c,
+          builder: (context, _) => Stack(
+            children: [
+              Positioned.fill(child: _content(theme)),
+              if (widget.onNew != null ||
+                  (_fileTable && !(_c.data?.readOnly ?? true)))
+                Positioned(
+                  right: kSpace16 + (_panelRow == null ? 0 : kSidePeekWidth),
+                  bottom: kSpace16,
+                  child: FloatingActionButton.extended(
+                    key: const Key('database-new'),
+                    onPressed: widget.onNew ?? _newRow,
+                    icon: const Icon(Icons.add),
+                    label: const Text('New'),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

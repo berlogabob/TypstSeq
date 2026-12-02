@@ -141,6 +141,11 @@ const kMinTapTarget = 48.0;
 /// screen's New) instead of over it.
 const kSnackAboveFab = kSpace16 + kMinTapTarget + kSpace16 + kSpace8;
 
+/// A database screen at least this wide opens a record in a side panel of
+/// [kSidePeekWidth] instead of a bottom sheet.
+const kSidePeekMinWidth = 840.0;
+const kSidePeekWidth = 360.0;
+
 /// Space tokens: 4, 8, 12, 16, 24. [kEditorInset] is the one named exception:
 /// the side inset of writing surfaces.
 const kSpace4 = 4.0;

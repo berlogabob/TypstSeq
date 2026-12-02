@@ -44,7 +44,7 @@ Future<int?> csvRowCount(VaultStorage storage, String path) async {
   }
 }
 
-bool get _isDesktop =>
+bool get isDesktopPlatform =>
     Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
 Future<bool> openTableForAttachment(
@@ -61,7 +61,7 @@ Future<bool> openTableForAttachment(
           MaterialPageRoute(
             builder: (_) => TableHost(
               source: CsvTableSource(storage: storage, path: path),
-              desktop: desktop ?? _isDesktop,
+              desktop: desktop ?? isDesktopPlatform,
               storage: storage,
             ),
           ),
@@ -89,7 +89,7 @@ Future<bool> openNoteTable(
           blockId: protectedId,
           notePath: notePath,
         ),
-        desktop: desktop ?? _isDesktop,
+        desktop: desktop ?? isDesktopPlatform,
       ),
     ),
   );

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
@@ -35,6 +38,7 @@ Future<void> showRecordPeek(
             snackContext: context,
             onOpenUrl: onOpenUrl,
             onReady: (state) => peek = state,
+            onClose: (path) => Navigator.of(sheet).pop(path),
           ),
         ),
       ).whenComplete(() async {
@@ -56,6 +60,8 @@ class _Peek extends StatefulWidget {
     required this.row,
     required this.snackContext,
     required this.onReady,
+    required this.onClose,
+    this.panel = false,
     this.onOpenUrl,
   });
 
@@ -63,6 +69,12 @@ class _Peek extends StatefulWidget {
   final int row;
   final BuildContext snackContext;
   final void Function(_PeekState) onReady;
+
+  /// Closes the sheet or the panel; [path] is the page to open afterwards.
+  final void Function(String? path) onClose;
+
+  /// The side-panel form: saves each change at once, no sheet frame.
+  final bool panel;
   final void Function(String url)? onOpenUrl;
 
   @override
@@ -70,12 +82,14 @@ class _Peek extends StatefulWidget {
 }
 
 class _PeekState extends State<_Peek> {
-  late int _row;
   late int _loadedRow;
   late List<String> _draft;
   late List<String> _loaded; // values as opened or last saved
   late final TableData
   _opened; // a reload makes the controller's data another instance
+  // Bumped when the panel's values are reset, so a field that already holds
+  // the refused text rebuilds from them.
+  int _revision = 0;
   bool _closingCommitted = false;
   bool _busy = false;
   Future<void>? _pendingCommit;
@@ -83,7 +97,6 @@ class _PeekState extends State<_Peek> {
   @override
   void initState() {
     super.initState();
-    _row = widget.controller.rows.indexOf(widget.row);
     _loadedRow = widget.row;
     final data = _opened = widget.controller.data!;
     // A negative row is a new, empty draft that is added on close.
@@ -150,7 +163,15 @@ class _PeekState extends State<_Peek> {
     ).where((i) => i >= original.length || sent[i] != original[i]).length;
     if (count == 0 && sent.length == original.length) return;
     final result = await controller.commitRow(_loadedRow, sent);
-    if (result == SaveResult.saved) _loaded = sent;
+    if (result == SaveResult.saved) {
+      _loaded = sent;
+    } else if (widget.panel && mounted && !_stale) {
+      // The panel stays open: show what is on disk, not the refused value.
+      setState(() {
+        _draft = List.of(_loaded);
+        _revision++;
+      });
+    }
     if (!widget.snackContext.mounted) return;
     // A new message replaces the old one instead of queueing behind it.
     ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
@@ -196,7 +217,7 @@ class _PeekState extends State<_Peek> {
     if (!mounted) return;
     if (result == SaveResult.saved) {
       _closingCommitted = true;
-      Navigator.of(context).pop();
+      widget.onClose(null);
     } else if (result != SaveResult.changedOnDisk &&
         widget.snackContext.mounted) {
       showSnack(
@@ -214,7 +235,7 @@ class _PeekState extends State<_Peek> {
     showSnack(widget.snackContext, 'Copied', bottomInset: kSnackAboveFab);
   }
 
-  Future<void> _move(int direction) async {
+  Future<void> _go(int? Function(List<int> rows, int position) pick) async {
     if (_busy) return;
     _busy = true;
     await _unfocus();
@@ -224,17 +245,27 @@ class _PeekState extends State<_Peek> {
       return;
     }
     final rows = widget.controller.rows;
-    final position = rows.indexOf(_loadedRow);
-    final next = position + direction;
-    if (position >= 0 && next >= 0 && next < rows.length) {
+    final next = pick(rows, rows.indexOf(_loadedRow));
+    if (next != null) {
       setState(() {
-        _row = next;
-        _loadedRow = rows[_row];
+        _loadedRow = next;
         _draft = List.of(widget.controller.data!.rows[_loadedRow]);
         _loaded = List.of(_draft);
       });
     }
     _busy = false;
+  }
+
+  Future<void> _move(int direction) => _go((rows, position) {
+    final next = position + direction;
+    return position >= 0 && next >= 0 && next < rows.length ? rows[next] : null;
+  });
+
+  /// Panel: saves a changed field at once; a second pass catches a change
+  /// made while the first save was in flight.
+  Future<void> _changed() async {
+    await _commit();
+    if (mounted) await _commit();
   }
 
   Future<void> _openPage() async {
@@ -244,7 +275,7 @@ class _PeekState extends State<_Peek> {
     await _commit();
     if (mounted && !_stale) {
       _closingCommitted = true;
-      Navigator.of(context).pop(widget.controller.data!.rowPaths[_loadedRow]);
+      widget.onClose(widget.controller.data!.rowPaths[_loadedRow]);
     }
   }
 
@@ -257,72 +288,165 @@ class _PeekState extends State<_Peek> {
         if (!_closingCommitted) {
           _closingCommitted = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) Navigator.of(context).pop();
+            if (mounted) widget.onClose(null);
           });
         }
         return const SizedBox.shrink();
       }
       final data = widget.controller.data!;
+      if (widget.panel &&
+          _loadedRow >= 0 &&
+          _loadedRow < data.rows.length &&
+          listEquals(_draft, _loaded) &&
+          !listEquals(data.rows[_loadedRow], _loaded)) {
+        // Undo or another writer changed the row: follow the controller.
+        _loaded = List.of(data.rows[_loadedRow]);
+        _draft = List.of(_loaded);
+        _revision++;
+      }
       final rows = widget.controller.rows;
       final position = rows.indexOf(_loadedRow);
       final reason = data.lockedRows[_loadedRow];
       final file = !data.fixedColumns;
       final isNew = _loadedRow < 0;
-      return AppSheet(
-        title: _draft[0].isEmpty && _loadedRow < 0 ? 'New row' : _draft[0],
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'Previous record',
-              onPressed: position > 0 ? () => _move(-1) : null,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: 'Next record',
-              onPressed: position >= 0 && position < rows.length - 1
-                  ? () => _move(1)
-                  : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+      final title = _draft[0].isEmpty && _loadedRow < 0 ? 'New row' : _draft[0];
+      final nav = [
+        IconButton(
+          tooltip: 'Previous record',
+          onPressed: position > 0 ? () => _move(-1) : null,
+          icon: const Icon(Icons.chevron_left),
         ),
-        children: [
-          RecordProperties(
-            columns: data.columns,
-            values: _draft,
-            readOnly: data.readOnly,
-            includeFirst: file,
-            columnValues: file
-                ? (i) => [
-                    for (final row in data.rows) i < row.length ? row[i] : '',
-                  ]
-                : null,
-            onCopy: file ? _copy : null,
-            onOpenUrl: widget.onOpenUrl,
-            lockedReason: reason == null ? null : lockReasonText(reason),
-            onChanged: (index, text) => setState(() => _draft[index] = text),
+        IconButton(
+          tooltip: 'Next record',
+          onPressed: position >= 0 && position < rows.length - 1
+              ? () => _move(1)
+              : null,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ];
+      final body = [
+        RecordProperties(
+          key: ValueKey(_revision),
+          columns: data.columns,
+          values: _draft,
+          readOnly: data.readOnly,
+          includeFirst: file,
+          columnValues: file
+              ? (i) => [
+                  for (final row in data.rows) i < row.length ? row[i] : '',
+                ]
+              : null,
+          onCopy: file ? _copy : null,
+          onOpenUrl: widget.onOpenUrl,
+          lockedReason: reason == null ? null : lockReasonText(reason),
+          onChanged: (index, text) {
+            setState(() => _draft[index] = text);
+            if (widget.panel) unawaited(_changed());
+          },
+        ),
+        if (file &&
+            !isNew &&
+            !data.readOnly &&
+            data.canDeleteRows &&
+            reason == null)
+          TextButton.icon(
+            key: const Key('record-delete'),
+            onPressed: _delete,
+            icon: const Icon(AppIcons.delete),
+            label: const Text('Delete row'),
           ),
-          if (file &&
-              !isNew &&
-              !data.readOnly &&
-              data.canDeleteRows &&
-              reason == null)
-            TextButton.icon(
-              key: const Key('record-delete'),
-              onPressed: _delete,
-              icon: const Icon(AppIcons.delete),
-              label: const Text('Delete row'),
-            ),
-          if (!isNew && data.rowPaths.isNotEmpty)
-            OutlinedButton.icon(
-              key: const Key('peek-open-page'),
-              onPressed: _openPage,
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Open page'),
-            ),
-        ],
+        if (!isNew && data.rowPaths.isNotEmpty)
+          OutlinedButton.icon(
+            key: const Key('peek-open-page'),
+            onPressed: _openPage,
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Open page'),
+          ),
+      ];
+      if (!widget.panel) {
+        return AppSheet(
+          title: title,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: nav),
+          children: body,
+        );
+      }
+      final theme = Theme.of(context);
+      return Container(
+        key: const Key('record-side-panel'),
+        color: theme.colorScheme.surfaceContainerLow,
+        padding: const EdgeInsets.all(kSpace16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  ...nav,
+                  IconButton(
+                    key: const Key('record-side-close'),
+                    tooltip: 'Close',
+                    onPressed: () => widget.onClose(null),
+                    icon: const Icon(AppIcons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: kSpace12),
+              ...body,
+            ],
+          ),
+        ),
       );
     },
+  );
+}
+
+/// A record in the right-hand panel of a wide database screen. Hold a
+/// [GlobalKey] to ask it to show another row or to close with a commit.
+class RecordSidePanel extends StatefulWidget {
+  const RecordSidePanel({
+    super.key,
+    required this.controller,
+    required this.row,
+    required this.snackContext,
+    required this.onClose,
+    this.onOpenUrl,
+  });
+
+  final DatabaseController controller;
+  final int row;
+  final BuildContext snackContext;
+  final void Function(String? path) onClose;
+  final void Function(String url)? onOpenUrl;
+
+  @override
+  State<RecordSidePanel> createState() => RecordSidePanelState();
+}
+
+class RecordSidePanelState extends State<RecordSidePanel> {
+  _PeekState? _peek;
+
+  /// Commits the shown record, then shows [row].
+  Future<void> show(int row) async => _peek?._go((_, _) => row);
+
+  /// Commits the shown record.
+  Future<void> close() async => _peek?._commitOnClose();
+
+  @override
+  Widget build(BuildContext context) => _Peek(
+    controller: widget.controller,
+    row: widget.row,
+    snackContext: widget.snackContext,
+    onOpenUrl: widget.onOpenUrl,
+    panel: true,
+    onReady: (state) => _peek = state,
+    onClose: widget.onClose,
   );
 }

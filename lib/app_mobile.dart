@@ -26,7 +26,7 @@ import 'package:tylog_audio/tylog_audio.dart'
     show audioDurationMs, peaksFromWav;
 import 'package:tylog_core/enrich.dart';
 import 'package:tylog_core/table.dart'
-    show ColumnType, TableColumn, columnsForKind;
+    show ColumnType, TableColumn, ViewLayout, columnsForKind;
 import 'table/typed_property.dart';
 import 'package:tylog_core/tylog_core.dart'
     show
@@ -2908,6 +2908,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           kind: _databaseTarget!.kind,
           icon: iconForKind(_databaseTarget!.kind),
           store: _databaseViews,
+          initialLayout:
+              isDesktopPlatform &&
+                  !Platform.environment.containsKey('FLUTTER_TEST')
+              ? ViewLayout.table
+              : null,
           onAddField: _addDatabaseField,
           onOpenPath: _openPath,
           onOpenUrl: _openUrl,
