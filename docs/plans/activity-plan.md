@@ -1998,7 +1998,7 @@ Release 2a, group 3: rename, merge, incoming
 - [ ] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI
 Release 2a, group 4: riders
 - [x] W56.16 (luna) test first: `citekey` is a donor-safe property (W55.T19) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.16b (terra) `citekey` in `donorSafeProperties`; vault audit rerun by Claude (after W56.16)
+- [x] W56.16b (terra) `citekey` in `donorSafeProperties`; vault audit rerun by Claude (after W56.16) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W56.17 (Claude) W55.T118: reproduce the code-signing kill, then `install-indexer` compiles to a new file and moves it over; install run twice
 - [ ] W56.18 (luna) test first: a CSV relation cell edits as text in the cell and the sheet (W55.T96)
 - [ ] W56.18b (Sonnet) CSV relation cells editable (after W56.18)

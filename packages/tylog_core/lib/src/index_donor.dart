@@ -42,6 +42,7 @@ const donorSafeProperties = {
   'relevance',
   'rating',
   'citation-key',
+  'citekey',
   'type',
   'icon',
   'llm_provider',
