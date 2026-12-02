@@ -3,6 +3,37 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.29.0+187
+
+### New
+
+- Databases: every kind of note (people, organizations, places, papers, articles, screenshots, notes) opens as a database. In Library > Notes pick a kind chip, then "Open database"; an entity page offers the same from "Contains". Cards on a phone, a table on a desktop, with search, filters, sort, grouping (cards) and saved views.
+- Record peek: tap a card or a row to see and edit its fields in a sheet: text, number, date, checkbox, select and multi-select. Changes save when the sheet closes, with Undo. Links and emails open from the sheet.
+- Fields come from the ontology. "Add field" adds one to a kind; it is stored in the vault (`_system/settings/ontology/user.json`). Fields written by the app or a pipeline (source link, author, processed and the like) show a lock; your own fields (status, relevance, rating and any field you add) are editable, also on articles and screenshots. Imported files, installed packs and lab records stay locked.
+- CSV files and tables inside a note open on the same screen, with the same cards, table and peek. The old row list and the Edit switch are gone.
+- Today: the panels above and below the note are replaced by a dock at the bottom (Agenda, Reading, Incoming, Refs), so the note keeps the screen.
+- One look for the main pages: Library, Journal, Search, the More sheet and entity pages share the same header, rows and chips. Search keeps the bottom bar. An entity page edits its typed fields in Details.
+- A table inside a note wraps its text instead of scrolling sideways, and a column is never narrower than its longest word. In the Journal a tap on a table opens that day.
+- Reading log: a deleted article gets a "Deleted" line; on a desktop a newly arrived article gets an "Added" line (more than ten at once give one line with the count).
+- Contact fields `email` and `link` are typed: mail and link icons, the matching keyboard, an open button.
+
+### Fixed
+
+- Saving a table inside a note no longer turns bold or other inline formatting into literal characters in cells you did not change.
+- Numbers, checkboxes and lists edited in a table keep their type in the note; they were written as text.
+- A row is saved in one write: a conflict no longer leaves part of it saved. List fields no longer report "changed on another device" by mistake.
+- Renaming, adding or deleting a CSV column changes only that column; the rest of the file keeps its line endings, quotes and blank lines. A leading byte-order mark is kept on every save.
+- Adding a field value and taking it out again leaves the note exactly as it was.
+- A save that changes nothing no longer rewrites the note, so it starts no sync.
+- Sheets stop below the status bar, and the field being edited stays above the keyboard.
+- The timestamp button reuses an empty bullet instead of adding another line. Text typed after the Reading list stays where it was when a reading line is added, and a rating replaces its own line only.
+- Converting an old `type` property to a kind changes only those two values; other properties keep their text.
+
+### Notes
+
+- The index format changed (version 27): each device rebuilds its index once after the update. A device still on 0.28.1 keeps working and ignores the newer shared index file.
+- CSV files have no saved views yet: 0.28.1 would drop a file's column types when it meets the newer settings format, so that waits until every device is updated.
+
 ## 0.28.1+186
 
 ### Fixed
