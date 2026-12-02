@@ -150,3 +150,7 @@ W56.74	gpt-6-luna	23:04	0	test/w56/group_by_choices_test.dart	0	pass	2
 W56.74b	sonnet-runner	23:06	6	lib/table/display_sheet.dart	0	pass	1
 W56.71	gpt-6-luna	23:06	1	test/w56/grid_groups_test.dart,lib/table/table_grid.dart	0	pass	1
 W56.71b	sonnet-runner	23:08	5	lib/table/table_grid.dart	0	pass	1
+W56.72	gpt-6-luna	23:08	0	test/w56/grid_groups_screen_test.dart	0	fail	1
+W56.72	gpt-6-luna	23:09	0	test/w56/grid_groups_screen_test.dart	0	fail	2
+W56.72	gpt-6.1-terra	23:09	0	test/w56/grid_groups_screen_test.dart	0	fail	1
+W56.72	gpt-6.1-terra	23:10	0	test/w56/grid_groups_screen_test.dart	0	pass	2
