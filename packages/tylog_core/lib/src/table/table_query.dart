@@ -232,7 +232,9 @@ List<int> queryRows(
       case FilterOp.isFalse:
         return cell.toLowerCase() != 'yes' && cell.toLowerCase() != 'true';
       case FilterOp.linksTo:
-        throw UnimplementedError();
+        return value == null ||
+            value == '' ||
+            entityLinks(cell).any((link) => link.target == value);
     }
   }
 
