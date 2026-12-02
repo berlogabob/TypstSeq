@@ -291,6 +291,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     viewCount: widget.store?.views.views.length ?? 1,
     hiddenQuickFilters: _hiddenQuick,
     onQuickFilters: widget.store == null ? null : _setHiddenQuick,
+    pickRelation: widget.pickRelation,
   );
 
   Set<String> get _hiddenQuick =>

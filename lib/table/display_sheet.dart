@@ -250,14 +250,20 @@ class _DisplayBodyState extends State<_DisplayBody> {
     );
     if (ci == null || !mounted) return;
     final col = cols[ci];
-    final ops = filterOpsFor(col.type);
+    final ops = [
+      for (final op in filterOpsFor(col.type))
+        if (op != FilterOp.linksTo || widget.pickRelation != null) op,
+    ];
     final oi = await _choose(context, col.title, [
       for (final op in ops) filterOpLabel(op),
     ]);
     if (oi == null || !mounted) return;
     final op = ops[oi];
     Object? value;
-    if (filterOpNeedsValue(op)) {
+    if (op == FilterOp.linksTo) {
+      value = (await widget.pickRelation!(context, col, ''))?.id;
+      if (value == null) return;
+    } else if (filterOpNeedsValue(op)) {
       value = await _value(data, col, ci, op);
       if (value == null) return;
     }
