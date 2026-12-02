@@ -54,8 +54,14 @@ class EntityTableSource implements TableSource {
 
   @override
   Future<TableData> load() async {
+    final all = notes();
+    final titles = {
+      for (final note in all)
+        if (note.id.isNotEmpty && note.title.trim().isNotEmpty)
+          note.id: note.title,
+    };
     final matching =
-        notes()
+        all
             .where(
               (note) =>
                   note.kind == kind &&
@@ -126,7 +132,7 @@ class EntityTableSource implements TableSource {
               : matching[i].title,
           for (final column in _columns.skip(1).take(classColumns.length))
             cellText(_stored[i][column.name], column),
-          matching[i].partOf.join(', '),
+          matching[i].partOf.map((id) => titles[id] ?? id).join(', '),
           matching[i].tags
               .where((tag) => tag != normalizeTag(matching[i].kind))
               .join(', '),

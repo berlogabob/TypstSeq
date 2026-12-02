@@ -1938,8 +1938,8 @@ Lane A again, after lane C is merged (app):
 - [ ] W55.T121 (2026-12-02 15:10, visible in the released 0.29.0; confirmed in the code, not yet seen on a device) the "Part of" column and field show the parent's raw note id instead of its title for the 242 notes of the real vault whose parent is stored by id (210 notes, 17 storage, 8 chapters, 5 daily, 2 people): `lib/table/entity_table_source.dart:129` joins `NoteRef.partOf` as it is and nothing in `lib/table` maps an id to a title. User 2026-12-02: hot-fix 0.29.1 now. Fix: W55.H3, H3b; check: W55.H4.
 - [x] W55.H2 (luna) `test/native_libs_fresh_test.dart` returns early when `CI` is set (gpt-6-luna, 0 min, attempt 1)
 - [x] W55.H3 (luna) test first: a `part_of` id shows the parent's title in the Part of cell; an unresolved value stays as it is (gpt-6-luna, 0 min, attempt 1)
-- [ ] W55.H3b (Sonnet) `EntityTableSource` shows parent titles (after W55.H3)
-- [ ] W55.H4 (Claude) opt-in check over the vault copy: no Part of cell is a resolvable id
+- [x] W55.H3b (Sonnet) `EntityTableSource` shows parent titles (after W55.H3) (Part of cell maps note ids to titles through all notes; unknown values stay; row filter unchanged. Diff read by Claude; gates rerun by Claude: analyze clean, test/w50 + database_screen + database_peek + test/w55 117 pass. 15:14)
+- [x] W55.H4 (Claude) opt-in check over the vault copy: no Part of cell is a resolvable id (New opt-in check PART_OF_VAULT over the vault copy (345 rows with a parent, 7 kinds): released code shows 235 raw ids; with the fix 0 raw ids, 235 ids shown as titles, 111 plain values left as they are. 15:14)
 - [ ] W55.H5 (Claude) gates, changelog 0.29.1+188, push, CI green, `make release`, release run, Mac indexer, A24
 - [ ] W55.F1 (later, after phase 1; user D16) full design pipeline as in FlowGroove: `design/tokens/tokens.json` as the source that generates the Dart tokens, a render test per framed screen, structure comparison between frame and screen, ratchets so a passing screen cannot drift **User 2026-12-02 12:36: deferred to phase 2, does not block release 0.29.0+187.**
 
