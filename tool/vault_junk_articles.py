@@ -39,6 +39,11 @@ def host_of(note):
     return (urlsplit(note["properties"].get("url") or "").hostname or "").removeprefix("www.")
 
 
+# Deletion needs strong evidence: the looser SUMMARY_JUNK also matches real
+# summaries that merely mention OAuth or "hidden" things.
+SUMMARY_JUNK = re.compile(r"(?i)не найден|бессвязн|страниц\w* (?:входа|авторизации|проверки|аутентификации)|проверк\w+ безопасности|заглушк|ошибк\w+ 40\d|возвращает ошибку|captcha|человечност|prove your humanity|невозможно определить|снят\w* с публикации|только навигаци|ссылка на общую")
+
+
 def summary(body):
     m = re.search(r"(?m)^== Summary\s*$", body)
     if not m: return ""
@@ -67,7 +72,7 @@ def detect(note, funcs):
     if is_generic_title:
         try: generic=bool(is_generic_title(title, host, host_names(host)))
         except Exception: generic=False
-        if generic and SUMMARY_JUNK.search(summ): reasons.append("generic title with junk summary")
+        if generic and SUMMARY_JUNK.search(summ) and len(extracted)<1000: reasons.append("generic title with junk summary")
     low=title.casefold(); body_lines=[x.strip().casefold() for x in body.splitlines() if x.strip() and not x.startswith("= ")]; first=body_lines[0] if body_lines else ""
     if any(s in low for s in SHELL): reasons.append("shell/error title")
     wall_words=("consent", "accept", "preferences", "согласи")
