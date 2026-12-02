@@ -2149,7 +2149,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [ ] W56.80b (Sonnet) plural chip labels in `work_surface.dart`; changes the w50 and w52 tests (after W56.80; serves W56.L6)
 - [ ] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6)
 - [x] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7)
+- [x] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7) (count shows shown of total while narrowed; gate green 23:15)
 - [ ] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4)
 - [ ] W56.82b (Sonnet) "part of" in the picker's second line (after W56.82; serves W56.L8)
 - [ ] W56.83 (luna) test first: the incoming-link sheet shows the role under the name (serves W56.L8, look 2 of 4)

@@ -492,7 +492,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                 ),
               ),
               Text(
-                ' · ${_c.data?.rows.length ?? 0}',
+                _c.rows.length == (_c.data?.rows.length ?? 0)
+                    ? ' · ${_c.rows.length}'
+                    : ' · ${_c.rows.length} of ${_c.data?.rows.length ?? 0}',
                 key: const Key('database-count'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
