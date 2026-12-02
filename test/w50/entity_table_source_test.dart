@@ -390,10 +390,11 @@ void main() {
       expect(column('owner').type, ColumnType.entity);
       expect(column('owner').range, 'organization');
       expect(column('owner').multiple, isFalse);
-      expect(cell('owner'), 'Acme');
+      // No matching notes exist here, so unresolved links stay in link form.
+      expect(cell('owner'), '[[Acme]]');
       expect(column('members').type, ColumnType.entity);
       expect(column('members').multiple, isTrue);
-      expect(cell('members'), 'Ana, Bo');
+      expect(cell('members'), '[[Ana]], [[Bo]]');
       expect(column('id_tag').readOnly, isTrue);
     },
   );
@@ -538,8 +539,10 @@ void main() {
       final s = makeSource(kind: 'gadget', ontology: ontology);
       final table = await s.load();
       final row = List<String>.of(table.rows.single);
-      row[table.columns.indexWhere((c) => c.name == 'owner')] = 'Acme';
-      row[table.columns.indexWhere((c) => c.name == 'members')] = 'Ana, Bo';
+      // Plain text is one entity link, so edit with explicit link text.
+      row[table.columns.indexWhere((c) => c.name == 'owner')] = '[[Acme]]';
+      row[table.columns.indexWhere((c) => c.name == 'members')] =
+          '[[Ana]], [[Bo]]';
       row[table.columns.indexWhere((c) => c.name == 'email')] = '';
       expect(await s.save(TableChanges(edited: {0: row})), SaveResult.saved);
       expect(files['notes/g.typ'], contains('"owner": "[[Acme]]"'));
@@ -761,5 +764,75 @@ void main() {
         expect(await installedPackPaths(LocalVaultStorage(root)), isEmpty);
       },
     );
+  });
+
+  group('link cells', () {
+    test('resolves entity links to ids and live titles', () async {
+      final ontology = Ontology([
+        kCoreOntology,
+        {
+          'slots': {
+            'organization': {'type': 'entity', 'range': 'organization'},
+          },
+          'classes': {
+            'person': {'fields': ['organization']},
+          },
+        },
+      ]);
+      files = {
+        'notes/acme.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'org1',
+            title: 'Acme',
+            kind: 'organization',
+          ),
+        ),
+        'notes/beta.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'org2',
+            title: 'Beta, Inc.',
+            kind: 'organization',
+          ),
+        ),
+        for (final (id, title, properties)
+            in <(String, String, Map<String, Object>)>[
+              ('ana', 'Ana', {'organization': ['[[org1|Old label]]']}),
+              ('bo', 'Bo', {
+                'organization': ['[[Acme]]', 'Beta, Inc.'],
+              }),
+              ('cy', 'Cy', {'organization': ['org2']}),
+              ('di', 'Di', {'organization': ['[[Nobody]]']}),
+              ('ed', 'Ed', {}),
+            ])
+          'notes/$id.typ': replaceNoteHeader(
+            '',
+            NoteMetadataDraft(
+              id: id,
+              title: title,
+              kind: 'person',
+              properties: properties,
+            ),
+          ),
+      };
+
+      final table = await makeSource(ontology: ontology).load();
+      final organizationColumn = table.columns.singleWhere(
+        (column) => column.name == 'organization',
+      );
+      final index = table.columns.indexOf(organizationColumn);
+      String cell(String title) =>
+          table.rows.singleWhere((row) => row.first == title)[index];
+
+      expect(cell('Ana'), '[[org1|Acme]]');
+      expect(cell('Bo'), '[[org1|Acme]], [[org2|Beta, Inc.]]');
+      expect(cell('Cy'), '[[org2|Beta, Inc.]]');
+      expect(cell('Di'), '[[Nobody]]');
+      expect(cell('Ed'), '');
+      expect(entityDisplay(cell('Bo')), 'Acme, Beta, Inc.');
+      expect(organizationColumn.type, ColumnType.entity);
+      expect(organizationColumn.readOnly, isFalse);
+    });
   });
 }
