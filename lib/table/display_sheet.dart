@@ -7,6 +7,7 @@ import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/field_type_icons.dart';
 import 'database_controller.dart';
 import 'filter_ops.dart';
+import 'record_peek.dart' show PickRelation;
 
 DatabaseView viewWith(
   DatabaseView v, {
@@ -100,6 +101,7 @@ Future<void> showDisplaySheet(
   int viewCount = 1,
   Set<String> hiddenQuickFilters = const {},
   Future<bool> Function(Set<String> hidden)? onQuickFilters,
+  PickRelation? pickRelation,
 }) => showAppSheet<void>(
   context,
   isScrollControlled: true,
@@ -111,6 +113,7 @@ Future<void> showDisplaySheet(
     viewCount: viewCount,
     hiddenQuickFilters: hiddenQuickFilters,
     onQuickFilters: onQuickFilters,
+    pickRelation: pickRelation,
   ),
 );
 
@@ -198,6 +201,7 @@ class _DisplayBody extends StatefulWidget {
     required this.viewCount,
     this.hiddenQuickFilters = const {},
     this.onQuickFilters,
+    this.pickRelation,
   });
 
   final DatabaseController controller;
@@ -207,6 +211,7 @@ class _DisplayBody extends StatefulWidget {
   final int viewCount;
   final Set<String> hiddenQuickFilters;
   final Future<bool> Function(Set<String> hidden)? onQuickFilters;
+  final PickRelation? pickRelation;
 
   @override
   State<_DisplayBody> createState() => _DisplayBodyState();
