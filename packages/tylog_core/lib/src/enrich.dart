@@ -1122,7 +1122,73 @@ String linkMentionInline(String source, EnrichMention mention, NoteRef target) {
 /// Turns every `#tylog.ref-note("<targetId>")[Text]` back into `Text`: the
 /// undo of [linkMentionInline]. A call with another id, with extra arguments
 /// (`label:`), or inside backticks is left alone; every other byte is kept.
-String unlinkRefNote(String source, String targetId) => throw UnimplementedError();
+String unlinkRefNote(String source, String targetId) {
+  final prefix = '#tylog.ref-note(${typstString(targetId)})[';
+  var changed = false;
+
+  String unlinkLine(String line) {
+    final out = StringBuffer();
+    var codeTicks = 0;
+    for (var i = 0; i < line.length;) {
+      if (line[i] == r'\' && i + 1 < line.length) {
+        out.write(line.substring(i, i + 2));
+        i += 2;
+      } else if (line[i] == '`') {
+        var end = i + 1;
+        while (end < line.length && line[end] == '`') {
+          end++;
+        }
+        final count = end - i;
+        if (codeTicks == 0) {
+          codeTicks = count;
+        } else if (codeTicks == count) {
+          codeTicks = 0;
+        }
+        out.write(line.substring(i, end));
+        i = end;
+      } else if (codeTicks == 0 && line.startsWith(prefix, i)) {
+        final start = i + prefix.length;
+        var depth = 1;
+        var ticks = 0;
+        var end = start;
+        while (end < line.length && depth > 0) {
+          if (line[end] == r'\' && end + 1 < line.length) {
+            end += 2;
+          } else if (line[end] == '`') {
+            var next = end + 1;
+            while (next < line.length && line[next] == '`') {
+              next++;
+            }
+            final count = next - end;
+            if (ticks == 0) {
+              ticks = count;
+            } else if (ticks == count) {
+              ticks = 0;
+            }
+            end = next;
+          } else {
+            if (ticks == 0 && line[end] == '[') depth++;
+            if (ticks == 0 && line[end] == ']') depth--;
+            end++;
+          }
+        }
+        if (depth == 0) {
+          out.write(unlinkLine(line.substring(start, end - 1)));
+          changed = true;
+          i = end;
+        } else {
+          out.write(line[i++]);
+        }
+      } else {
+        out.write(line[i++]);
+      }
+    }
+    return out.toString();
+  }
+
+  final result = source.split('\n').map(unlinkLine).join('\n');
+  return changed ? result : source;
+}
 
 /// Adds literal tags without rewriting unrelated header fields.
 String addEnrichHeaderTags(String source, String path, List<String> tags) {
