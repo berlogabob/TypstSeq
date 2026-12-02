@@ -3,6 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.29.1+188
+
+### Fixed
+
+- Databases: "Part of" showed the parent's internal id (16 letters and digits) instead of its title when the parent was stored by id. It now shows the title in the table, the cards and the record sheet.
+
 ## 0.29.0+187
 
 ### New
