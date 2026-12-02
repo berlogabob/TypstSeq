@@ -5,11 +5,13 @@
 //     flutter test test/w55/part_of_titles_vault_copy_test.dart
 //
 // For every kind that has notes with a parent it loads the kind's table and
-// checks that no Part of cell shows a note id whose note has a title.
+// checks that no Part of cell shows a note id whose note has a title (since
+// Wave 56 the cell holds links: a titled parent must be labelled).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/table/entity_table_source.dart';
+import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
 
 void main() {
@@ -44,11 +46,12 @@ void main() {
         final note = byPath[data.rowPaths[i]]!;
         if (note.partOf.isEmpty) continue;
         rows++;
-        final cell = data.rows[i][column];
-        for (final value in note.partOf) {
-          if (!titled.contains(value)) {
+        // The cell holds link text: a titled parent must carry its title as
+        // the label; a link with only an id would show the raw id.
+        for (final link in entityLinks(data.rows[i][column])) {
+          if (!titled.contains(link.target)) {
             leftAsIs++;
-          } else if (cell.split(', ').contains(value)) {
+          } else if (link.label == null) {
             rawIds.add('$kind: ${note.path}');
           } else {
             shownAsTitle++;
