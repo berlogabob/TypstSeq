@@ -16,7 +16,9 @@ import 'vault.dart';
 /// least 10 notes and [next] has fewer than four fifths of them
 /// (`next * 5 < previous * 4`). [previous] null is never held.
 bool holdIndexPublish(VaultIndex? previous, VaultIndex next) =>
-    throw UnimplementedError();
+    previous != null &&
+    previous.notesByPath.length >= 10 &&
+    next.notesByPath.length * 5 < previous.notesByPath.length * 4;
 
 /// Compare reused entries by identity and only serialize entries rebuilt by a scan.
 bool sameIndexContents(VaultIndex previous, VaultIndex index) {
@@ -137,6 +139,7 @@ class VaultMaintenance {
   /// The index this instance built last: byte-equivalent to what is on disk, so
   /// the next pass never re-reads and re-decodes it.
   VaultIndex? _lastBuiltIndex;
+  bool _indexPublishHeld = false;
 
   /// sha256 of the last index bytes written, so a pass that re-derives
   /// identical bytes skips the multi-megabyte rewrite.
@@ -262,7 +265,7 @@ class VaultMaintenance {
   DonorReuse get donorReuse => donors.lastReuse;
 
   /// True after a [buildIndex] that was held by [holdIndexPublish]; false after any build that published.
-  bool get indexPublishHeld => throw UnimplementedError();
+  bool get indexPublishHeld => _indexPublishHeld;
 
   /// Why the last donor publish failed, or null if it succeeded.
   Object? get donorPublishError => donors.lastPublishError;
@@ -382,11 +385,14 @@ class VaultMaintenance {
         sameIndexContents(previous, index) &&
         await storage.exists(TylogVaultPaths.index);
     if (unchanged) index = previous;
+    _indexPublishHeld =
+        !force && !unchanged && holdIndexPublish(previous, index);
+    if (_indexPublishHeld) index = previous!;
     stageMillis['index-check'] = stage.elapsedMilliseconds;
     stage.reset();
     stageMillis['encode-index'] = 0;
     stageMillis['write-index'] = 0;
-    if (!unchanged) {
+    if (!unchanged && !_indexPublishHeld) {
       final encoded = encodeVaultIndexBytes(index);
       final digest = sha256.convert(encoded).toString();
       stageMillis['encode-index'] = stage.elapsedMilliseconds;
@@ -399,17 +405,22 @@ class VaultMaintenance {
       stageMillis['write-index'] = stage.elapsedMilliseconds;
     }
     stage.reset();
-    for (final marker in committedMarkers) {
-      try {
-        await storage.delete(marker);
-      } catch (_) {
-        if (await storage.exists(marker)) rethrow;
+    if (!_indexPublishHeld) {
+      for (final marker in committedMarkers) {
+        try {
+          await storage.delete(marker);
+        } catch (_) {
+          if (await storage.exists(marker)) rethrow;
+        }
       }
     }
     stageMillis['delete-markers'] = stage.elapsedMilliseconds;
     stage.reset();
     _lastBuiltIndex = index;
-    if (publishDonor && deviceId != null && deviceId.isNotEmpty) {
+    if (!_indexPublishHeld &&
+        publishDonor &&
+        deviceId != null &&
+        deviceId.isNotEmpty) {
       await donors.publish(deviceId, index, previous: ownPrevious);
     }
     stageMillis['donor-publish'] = stage.elapsedMilliseconds;
@@ -583,6 +594,19 @@ class VaultMaintenance {
   /// device saves every other device a full recompile.
   List<PkmsProblem> donorProblems(VaultIndex index) {
     final problems = <PkmsProblem>[];
+    if (_indexPublishHeld) {
+      problems.add(
+        PkmsProblem(
+          code: 'index-publish-held',
+          severity: PkmsSeverity.warning,
+          subject: TylogVaultPaths.index,
+          message:
+              'The last scan found far fewer notes than before, so the saved index was kept.',
+          fix:
+              'Check that the vault folder is fully synced and mounted; a deliberate mass delete is accepted by a forced rebuild.',
+        ),
+      );
+    }
     final publishError = donorPublishError;
     if (publishError != null) {
       problems.add(
