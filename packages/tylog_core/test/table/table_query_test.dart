@@ -741,6 +741,117 @@ void main() {
     });
   });
 
+  group('movedCell', () {
+    const text = TableColumn('Text', ColumnType.text);
+    const select = TableColumn('Role', ColumnType.select);
+    const checkbox = TableColumn('Done', ColumnType.checkbox);
+    const multiSelect = TableColumn('Tags', ColumnType.multiSelect);
+    const entity = TableColumn('Org', ColumnType.entity);
+    const multipleEntity = TableColumn(
+      'Orgs',
+      ColumnType.entity,
+      multiple: true,
+    );
+
+    test('replaces select and text values with the target key', () {
+      expect(
+        movedCell('Engineer', select, fromKey: 'Engineer', toKey: 'Designer'),
+        'Designer',
+      );
+      expect(movedCell('Engineer', text, fromKey: 'Engineer', toKey: ''), '');
+    });
+
+    test('replaces checkbox value with the target key', () {
+      expect(
+        movedCell('true', checkbox, fromKey: 'true', toKey: 'false'),
+        'false',
+      );
+    });
+
+    test('replaces multi-select values and handles empty or existing targets', () {
+      expect(
+        movedCell('a, b', multiSelect, fromKey: 'a', toKey: 'c'),
+        'c, b',
+      );
+      expect(
+        movedCell('a, b', multiSelect, fromKey: 'a', toKey: 'b'),
+        'b',
+      );
+      expect(movedCell('a, b', multiSelect, fromKey: 'a', toKey: ''), 'b');
+      expect(movedCell('', multiSelect, fromKey: '', toKey: 'a'), 'a');
+      expect(movedCell('b', multiSelect, fromKey: '', toKey: 'a'), 'b, a');
+    });
+
+    test('updates a single entity link and its shown label', () {
+      expect(
+        movedCell(
+          '[[o1|Acme]]',
+          entity,
+          fromKey: 'o1',
+          toKey: 'o2',
+          toName: 'Beta, Inc.',
+        ),
+        '[[o2|Beta, Inc.]]',
+      );
+      expect(movedCell('[[o1|Acme]]', entity, fromKey: 'o1', toKey: ''), '');
+    });
+
+    test('updates multiple entity links without duplicates', () {
+      final moved = movedCell(
+        '[[o1|Acme]], [[o3|Core]]',
+        multipleEntity,
+        fromKey: 'o1',
+        toKey: 'o2',
+        toName: 'Beta',
+      );
+      expect(
+        entityLinks(moved).map((link) => link.target).toSet(),
+        {'o2', 'o3'},
+      );
+      expect(entityLinks(moved), hasLength(2));
+      expect(
+        entityLinks(
+          movedCell(
+            '[[o1|Acme]], [[o3|Core]]',
+            multipleEntity,
+            fromKey: 'o1',
+            toKey: 'o3',
+          ),
+        ).map((link) => link.target),
+        ['o3'],
+      );
+      expect(
+        entityLinks(
+          movedCell(
+            '[[o1|Acme]], [[o3|Core]]',
+            multipleEntity,
+            fromKey: 'o1',
+            toKey: '',
+          ),
+        ).map((link) => link.target),
+        ['o3'],
+      );
+    });
+
+    test('keeps text unchanged when the group key does not change', () {
+      for (final column in [
+        text,
+        select,
+        checkbox,
+        multiSelect,
+        entity,
+        multipleEntity,
+      ]) {
+        const value = 'unchanged';
+        expect(
+          movedCell(value, column, fromKey: 'same', toKey: 'same'),
+          value,
+          reason: column.type.name,
+        );
+      }
+    });
+  });
+
   group('filter and sort JSON', () {
     test('round trips supported shapes and rejects unknown data', () {
       const condition = FilterCondition('Qty', FilterOp.gt, '5');

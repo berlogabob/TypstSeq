@@ -282,6 +282,17 @@ List<int> queryRows(
   return result;
 }
 
+/// The text of a cell of [column] after its row moved from the group with
+/// key [fromKey] to the group with key [toKey] ('' is the "No value" group).
+/// [toName] is the target group's shown name, used as the label of a link.
+String movedCell(
+  String text,
+  TableColumn column, {
+  required String fromKey,
+  required String toKey,
+  String toName = '',
+}) => throw UnimplementedError();
+
 List<RowGroup> groupRows(
   TableData data,
   List<int> rows,
