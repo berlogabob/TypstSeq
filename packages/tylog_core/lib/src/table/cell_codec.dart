@@ -55,6 +55,16 @@ const removeProperty = RemoveProperty();
 
 String cellText(Object? stored, TableColumn column, {ResolveLink? resolve}) {
   if (stored == null) return '';
+  if (column.type == ColumnType.entity && resolve != null) {
+    final items = stored is List ? stored : [stored];
+    return items.expand((item) => entityLinks(item.toString())).map((link) {
+      final resolved = resolve(link.target);
+      if (resolved != null) return entityLinkText(resolved.id, resolved.title);
+      return link.label == null
+          ? '[[${link.target}]]'
+          : '[[${link.target}|${link.label}]]';
+    }).join(', ');
+  }
   if (stored is List) return stored.map((v) => cellText(v, column)).join(', ');
   if (stored is String && column.type == ColumnType.entity) {
     final matches = RegExp(
@@ -69,11 +79,10 @@ Object? storedValue(String text, TableColumn column, {Object? previous}) {
   if (text.trim().isEmpty) return removeProperty;
   final multiple = column.multiple || previous is List;
   if (column.type == ColumnType.entity) {
-    final names = multiple ? splitMultiSelect(text) : [text.trim()];
-    final links = names
-        .map((name) => name.startsWith('[[') ? name : '[[$name]]')
+    final links = entityLinks(text)
+        .map((link) => entityLinkText(link.target, link.label ?? ''))
         .toList();
-    return multiple ? links : links.single;
+    return multiple ? links : (links.isEmpty ? removeProperty : links.first);
   }
   if (multiple || column.type == ColumnType.multiSelect) {
     final items = splitMultiSelect(text);
