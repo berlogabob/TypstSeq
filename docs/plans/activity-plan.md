@@ -2219,7 +2219,7 @@ Wave 57, 9. Daily format: optional model fallback for Typst compile errors witho
 - [x] W57.24 (luna) modelFixFinding safety rules: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [x] W57.24b (terra) modelFixFinding implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W57.25 (luna) format-fix worker: opt-in, no network without a connection: test first (luna) (format-fix worker stub and 17 failing tests written by codex before its quota ended, read against the brief and unchanged by the runner; gate green 23:11)
-- [ ] W57.25b (sonnet) format-fix worker implemented (sonnet)
+- [x] W57.25b (sonnet) format-fix worker implemented (sonnet) (propose_fixes and main implemented; test changed by the runner: 'line 1' not in prompt matched 'line 10', now a word-boundary regex; gate green (59 passed) 23:11)
 - [ ] W57.26 (luna) proposal loader and the health findings that show it: test first (luna)
 - [ ] W57.26b (sonnet) proposal loader and review queue wiring (sonnet)
 

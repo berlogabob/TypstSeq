@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 
 import pytest
 
@@ -97,7 +98,8 @@ def test_prompt_contains_only_error_and_numbered_seven_line_context(tmp_path):
     user = next(message["content"] for message in messages if message["role"] == "user")
     assert "unexpected token" in user
     assert all(f"{number}: line {number}" in user for number in range(7, 14))
-    assert "line 1" not in user and "line 20" not in user
+    # word boundaries: "line 1" is a prefix of "line 10"
+    assert not re.search(r"\bline (1|6|14|20)\b", user)
 
 
 @pytest.mark.parametrize("reply", ["not json", "{}", '{"fix": 3}', '{"fix": "fifth"}', '{"fix": "line\\nbreak"}'])
