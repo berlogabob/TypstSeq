@@ -1,6 +1,6 @@
 # Pair runner for Wave 56 (a Sonnet agent in the main tree)
 
-You run the rows you are given, one at a time and in the order given, in `/Users/berloga/Documents/GitHub/TypstSeq` on branch `w56-relations`. Nobody else writes to the tree while you run. Read `docs/plans/w56/pitfalls.md` first; every line is a mistake already made once.
+You run the rows you are given, one at a time and in the order given, in `/Users/berloga/Documents/GitHub/TypstSeq` on the branch that is checked out when you start (`w56-relations` for release 2a, `w56-board` for release 2b). Never switch or create a branch. Nobody else writes to the tree while you run. Read `docs/plans/w56/pitfalls.md` first; every line is a mistake already made once.
 
 Each row is a line of `docs/plans/w56/tasks.tsv`: id, worker, files, brief, gate, expect. The brief is the specification.
 
