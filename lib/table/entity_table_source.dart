@@ -4,6 +4,8 @@ import 'package:tylog_core/table.dart';
 import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/tylog_core.dart'
     show
+        LinkResolutionStatus,
+        LinkResolver,
         Ontology,
         NoteRef,
         kCoreOntology,
@@ -60,6 +62,18 @@ class EntityTableSource implements TableSource {
         if (note.id.isNotEmpty && note.title.trim().isNotEmpty)
           note.id: note.title,
     };
+    final resolver = LinkResolver(all);
+    final byPath = {for (final note in all) note.path: note};
+    ({String id, String title})? resolveLink(String target) {
+      final resolution = resolver.resolve(target);
+      if (resolution.status != LinkResolutionStatus.resolved) return null;
+      final note = byPath[resolution.path];
+      if (note == null || note.id.isEmpty || note.title.trim().isEmpty) {
+        return null;
+      }
+      return (id: note.id, title: note.title);
+    }
+
     final matching =
         all
             .where(
@@ -131,7 +145,7 @@ class EntityTableSource implements TableSource {
                     .replaceFirst(RegExp(r'\.typ$'), '')
               : matching[i].title,
           for (final column in _columns.skip(1).take(classColumns.length))
-            cellText(_stored[i][column.name], column),
+            cellText(_stored[i][column.name], column, resolve: resolveLink),
           matching[i].partOf.map((id) => titles[id] ?? id).join(', '),
           matching[i].tags
               .where((tag) => tag != normalizeTag(matching[i].kind))

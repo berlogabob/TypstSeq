@@ -26,3 +26,5 @@ W56.16b	gpt-6.1-terra	16:07	0	packages/tylog_core/lib/src/index_donor.dart	0	pas
 W56.17	claude	16:23	25	Makefile	0	pass	1
 W56.35t	gpt-6-luna	16:24	0	test/ds_components_test.dart,test/w49/table_grid_test.dart	0	pass	1
 W56.8	gpt-6-luna	16:25	1	test/w50/entity_table_source_test.dart	0	pass	1
+W56.35b	sonnet-runner	16:27	8	lib/table/table_grid.dart,lib/widgets/ds/property_field.dart	0	pass	1
+W56.8b	sonnet-runner	16:27	4	lib/table/entity_table_source.dart	0	pass	1

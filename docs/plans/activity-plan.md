@@ -1977,9 +1977,9 @@ Release 2a, group 1: core link form
 Release 2a, group 2: source and Part of
 - [x] W56.35 (luna) test first: fields, cards and the grid show a link cell as pills with titles (display only) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.35t (luna) two old widget tests give a link cell link text instead of plain `Ana, Bo` (they fail until W56.35b) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.35b (Sonnet) link pills from `entityLinks` in `PropertyField`, `RecordCard`, `TableGrid` (after W56.35, W56.35t)
+- [x] W56.35b (Sonnet) link pills from `entityLinks` in `PropertyField`, `RecordCard`, `TableGrid` (after W56.35, W56.35t) (entity pills from entityLinks; gate run with test/w49/table_grid_test.dart because test/table_grid_test.dart does not exist; green after W56.8b 16:27)
 - [x] W56.8 (luna) test first: the source turns stored links into `[[id|live title]]` at load (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.8b (Sonnet) resolver closure into `EntityTableSource` (after W56.8, W56.35b)
+- [x] W56.8b (Sonnet) resolver closure into `EntityTableSource` (after W56.8, W56.35b) (load() resolves entity cells via LinkResolver; gate green 16:27)
 - [ ] W56.9 (luna) test first: saving a link cell writes the link form, checks conflicts, changes no other byte, compiles
 - [ ] W56.9b (Sonnet) link writes in `EntityTableSource.save` (after W56.9)
 - [ ] W56.10 (luna) test first: Part of from the header value, written as bare ids, other parents not removable
