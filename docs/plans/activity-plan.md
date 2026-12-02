@@ -2136,6 +2136,7 @@ Later (not in phase 2; a brief that defers work names one of these lines)
 - [ ] W56.L6 plural kind names in the Library's kind chips (they show the raw kind today)
 - [ ] W56.L7 the header count of a filtered database shows how many records are shown, not only the kind's total
 - [ ] W56.L8 four looks accepted for 0.30.0, to match the frames in release 2b: a picker row's second line says what the record is part of; the incoming-link sheet shows the person's role under the name; the note page's Part of row uses plain pills and `+ add`; the side panel without previous and next arrows (from W56.T21)
+- [ ] W56.L9 (2026-12-02 22:45, found by the W56.50b runner) a Board grouped by the first (title) column cannot drag cards: `canMove` reuses `cellEditableInPlace`, which excludes column 0; decide whether the title may be a group field at all (Group by could leave it out) or give the board its own rule
 - [ ] W56.L5 offering "links to" in the Display sheet's filter editor
 
 ## Finish all open lines (user 2026-12-02 22:00: "plan to finish all open tasks")
@@ -2146,6 +2147,7 @@ Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the s
 - [ ] F3 Wave 56 release 2b (Board, quick filters, desktop header) on `w56-board`: rows W56.46 to W56.52b, D2 on both phones, W56.53 to W56.55, plus the later lines that belong to the database screen: L4 chip setting, L5 links-to in the filter editor, L6 plural names in the Library chips, L7 filtered count in the header, L8 four looks; L1 rows grouped inside the table grid. Release 0.31.0
 - [ ] F4 Wave 57, small leftovers as pairs: W51.13 trailing spaces of the daily's last line; search ranking for date queries (line 974); W42 P2 partOf edges in the Structure map, P5 Recency lens and saved graph views, P6 atlas docs; W40 competency questions 4 and 5; app screen for connection priority (line 1168); W47.1 to W47.4, W47.7, W47.8 (link status, badge, degraded build, eval-links fields, cluster snapshots, cluster-diff)
 - [ ] F5 Wave 58: complex Typst tables (W55.T5) editable in the database screen
+  F5 design approved by the user 2026-12-02 22:45: `docs/superpowers/specs/2026-12-02-typst-tables-design.md` (approach A: core parser with source ranges, Typst 0.15 placement checked against `typst query`, range patches; calls C1 to C9; 15 rows). Rows and briefs are drafted after release 2b.
 - [ ] F6 Wave 59: self-healing layer (W46.1 to W46.19, W46.21; W46.20 needs the user's yes before it runs on the real vault)
 - [ ] F7 Wave 60: full design pipeline (W55.F1) and the Structure map, Network ranking and Timeline window (W42 P4); Wave 40 P4 rest; IADE packs from the Obsidian exports (Wave 45)
 - [ ] F8 Studio jobs, in parallel with F3 to F7 (Studio answers over SSH): U3, U4, U5 benches; U2.2 clips after the user's TTS pick (U2.1); W47.5 and W47.6 shadow rerank; distillation pilot D0 to D5 (D4 on the P30); W48.36 Windows sync check and W51.9 Windows CLI with MCP
