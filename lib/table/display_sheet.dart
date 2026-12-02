@@ -438,9 +438,11 @@ class _DisplayBodyState extends State<_DisplayBody> {
               'Group by: ${[for (final c in data.columns)
                     if (c.name == view.group) c.title].firstOrNull ?? 'None'}',
             ),
-            subtitle: _layout == ViewLayout.table
-                ? const Text('Groups show in Cards')
-                : null,
+            subtitle: switch (_layout) {
+              ViewLayout.table => const Text('Groups show in Cards and Board'),
+              ViewLayout.board => const Text("The board's columns"),
+              _ => null,
+            },
             trailing: const Icon(Icons.chevron_right),
             onTap: () => chooseGroupField(context, _c),
           ),

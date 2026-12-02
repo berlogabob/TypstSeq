@@ -348,9 +348,9 @@ void main() {
     final controller = await _controller();
     await _pump(tester, controller, layout: ViewLayout.table);
     await _open(tester);
-    expect(_sheetText('Groups show in Cards'), findsOneWidget);
+    expect(_sheetText('Groups show in Cards and Board'), findsOneWidget);
     await _tap(tester, 'Cards');
-    expect(_sheetText('Groups show in Cards'), findsNothing);
+    expect(_sheetText('Groups show in Cards and Board'), findsNothing);
   });
 
   testWidgets(
