@@ -188,8 +188,9 @@ void main() {
     expect(segmented.segments.map((s) => (s.label as Text).data), [
       'Cards',
       'Table',
+      'Board',
     ]);
-    expect(_sheetText('Board'), findsNothing);
+    expect(_sheetText('Board'), findsOneWidget);
     expect(_sheetText('Fields'), findsOneWidget);
     expect(_sheetText('Name'), findsNothing);
     for (final entry in {
@@ -477,7 +478,7 @@ void main() {
   );
 
   testWidgets(
-    'selecting saved views applies layout, with board shown as cards',
+    'selecting saved views applies layout, including the board',
     (tester) async {
       final controller = await _controller();
       final store = DatabaseViewStore(await _storage(), 'people');
@@ -500,7 +501,7 @@ void main() {
       await _tap(tester, 'Grid');
       expect(find.byType(TableGrid), findsOneWidget);
       await _tap(tester, 'Board view');
-      expect(find.byType(RecordCard), findsWidgets);
+      expect(find.byKey(const Key('database-board')), findsOneWidget);
       expect(find.byType(TableGrid), findsNothing);
     },
   );

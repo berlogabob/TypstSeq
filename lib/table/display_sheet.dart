@@ -110,6 +110,25 @@ Future<void> showDisplaySheet(
   ),
 );
 
+/// Asks for the view's group field (or None) and applies it.
+Future<void> chooseGroupField(
+  BuildContext context,
+  DatabaseController controller,
+) async {
+  final cols = controller.data?.columns ?? const <TableColumn>[];
+  final group = controller.view.group;
+  final i = await _choose(context, 'Group by', [
+    'None',
+    for (final c in cols) c.title,
+  ], current: group == null ? 0 : cols.indexWhere((c) => c.name == group) + 1);
+  if (i == null) return;
+  controller.setView(
+    i == 0
+        ? viewWith(controller.view, clearGroup: true)
+        : viewWith(controller.view, group: cols[i - 1].name),
+  );
+}
+
 /// A list sheet that marks [current]; returns the chosen index.
 Future<int?> _choose(
   BuildContext context,
@@ -273,23 +292,6 @@ class _DisplayBodyState extends State<_DisplayBody> {
     );
   }
 
-  Future<void> _pickGroup(TableData data) async {
-    final cols = data.columns;
-    final current = _c.view.group == null
-        ? 0
-        : cols.indexWhere((c) => c.name == _c.view.group) + 1;
-    final i = await _choose(context, 'Group by', [
-      'None',
-      for (final c in cols) c.title,
-    ], current: current);
-    if (i == null) return;
-    _update(
-      i == 0
-          ? viewWith(_c.view, clearGroup: true)
-          : viewWith(_c.view, group: cols[i - 1].name),
-    );
-  }
-
   void _toggleField(TableData data, String name, bool on) {
     final shown = _c.view.fields.isEmpty
         ? {for (final c in data.columns.skip(1)) c.name}
@@ -361,10 +363,13 @@ class _DisplayBodyState extends State<_DisplayBody> {
                 icon: Icon(Icons.table_chart),
                 label: Text('Table'),
               ),
+              ButtonSegment(
+                value: ViewLayout.board,
+                icon: Icon(Icons.view_week),
+                label: Text('Board'),
+              ),
             ],
-            selected: {
-              _layout == ViewLayout.table ? _layout : ViewLayout.cards,
-            },
+            selected: {_layout},
             onSelectionChanged: (s) {
               setState(() => _layout = s.first);
               widget.onLayout(s.first);
@@ -437,7 +442,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
                 ? const Text('Groups show in Cards')
                 : null,
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => _pickGroup(data),
+            onTap: () => chooseGroupField(context, _c),
           ),
           if (widget.onSaveAsView != null) ...[
             const SizedBox(height: kSpace16),

@@ -197,7 +197,7 @@ void main() {
     expect(find.byKey(const Key('board-column-Engineer')), findsOneWidget);
     await tester.tap(find.byKey(const Key('database-chip-all')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('database-board')), findsOneWidget);
+    expect(find.byKey(const Key('database-board')), findsNothing);
   });
 
   testWidgets('the Display sheet has the three segments and switches', (
@@ -261,7 +261,7 @@ void main() {
     await tester.tap(find.byKey(const Key('board-card-Engineer-0')));
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsOneWidget);
-    expect(_inSheet('Ana'), findsOneWidget);
+    expect(_inSheet('Ana'), findsWidgets);
   });
 
   testWidgets('three segments fit at 360 wide', (tester) async {

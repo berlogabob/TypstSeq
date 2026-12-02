@@ -18,6 +18,8 @@ class DatabaseController extends ChangeNotifier {
   (int, String, String)? _groupsKey;
   List<int> _rows = const [];
   List<RowGroup> _groups = const [];
+  (int, String, String)? _boardKey;
+  List<RowGroup> _boardGroups = const [];
   final _undoStack = <(int, List<String>)>[];
   bool _hasConflict = false;
   bool _busy = false;
@@ -160,7 +162,16 @@ class DatabaseController extends ChangeNotifier {
   /// The groups of the view's group field for the Board: every option of a
   /// select field is a group even when it has no row, and "No value" is last.
   /// Empty when the view has no group field.
-  List<RowGroup> get boardGroups => throw UnimplementedError();
+  List<RowGroup> get boardGroups {
+    final data = _data;
+    if (data == null || _view.group == null) return const [];
+    final key = _key;
+    if (_boardKey != key) {
+      _boardGroups = groupRows(data, rows, _view.group!, allOptions: true);
+      _boardKey = key;
+    }
+    return _boardGroups;
+  }
 
   int get queryComputations => _queryComputations;
 

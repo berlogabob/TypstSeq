@@ -19,6 +19,7 @@ import 'add_field_dialog.dart';
 import 'column_menu.dart';
 import 'cell_editor.dart';
 import 'conflict_dialog.dart';
+import 'database_board.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
 import 'display_sheet.dart';
@@ -75,11 +76,9 @@ class DatabaseScreen extends StatefulWidget {
 }
 
 class _DatabaseScreenState extends State<DatabaseScreen> {
-  static const _cards = 'Cards';
-  static const _table = 'Table';
   static const _maxFields = 4;
 
-  String _layout = _cards;
+  ViewLayout _layout = ViewLayout.cards;
   bool _searching = false;
   final _search = TextEditingController();
 
@@ -97,7 +96,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialLayout == ViewLayout.table) _layout = _table;
+    _layout = widget.initialLayout ?? ViewLayout.cards;
     _c.addListener(_onController);
   }
 
@@ -274,23 +273,19 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         .toList();
   }
 
-  ViewLayout get _viewLayout =>
-      _layout == _table ? ViewLayout.table : ViewLayout.cards;
-
   Future<void> _display() async {
-    final before = jsonEncode(viewWith(_c.view, layout: _viewLayout).toJson());
+    final before = jsonEncode(viewWith(_c.view, layout: _layout).toJson());
     await _showDisplay();
     if (!mounted) return;
-    final view = viewWith(_c.view, layout: _viewLayout);
+    final view = viewWith(_c.view, layout: _layout);
     if (jsonEncode(view.toJson()) != before) widget.onViewChanged?.call(view);
   }
 
   Future<void> _showDisplay() => showDisplaySheet(
     context,
     controller: _c,
-    layout: _viewLayout,
-    onLayout: (l) =>
-        setState(() => _layout = l == ViewLayout.table ? _table : _cards),
+    layout: _layout,
+    onLayout: (l) => setState(() => _layout = l),
     onSaveAsView: widget.store == null ? null : _saveAsView,
     viewCount: widget.store?.views.views.length ?? 1,
   );
@@ -353,7 +348,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   }
 
   void _select(DatabaseView v) {
-    setState(() => _layout = v.layout == ViewLayout.table ? _table : _cards);
+    setState(() => _layout = v.layout);
     _c.setView(v);
   }
 
@@ -611,18 +606,23 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           ),
         Padding(
           padding: const EdgeInsets.all(kSpace8),
-          child: SegmentedButton<String>(
+          child: SegmentedButton<ViewLayout>(
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(
-                value: _cards,
+                value: ViewLayout.cards,
                 icon: Icon(Icons.view_agenda),
-                label: Text(_cards),
+                label: Text('Cards'),
               ),
               ButtonSegment(
-                value: _table,
+                value: ViewLayout.table,
                 icon: Icon(Icons.table_chart),
-                label: Text(_table),
+                label: Text('Table'),
+              ),
+              ButtonSegment(
+                value: ViewLayout.board,
+                icon: Icon(Icons.view_week),
+                label: Text('Board'),
               ),
             ],
             selected: {_layout},
@@ -649,13 +649,21 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _c.rows.isEmpty
+                child: _layout == ViewLayout.board
+                    ? DatabaseBoard(
+                        data: data,
+                        groups: _c.view.group == null ? null : _c.boardGroups,
+                        fields: _fieldsFor(data),
+                        onOpen: _peek,
+                        onChooseGroup: () => chooseGroupField(context, _c),
+                      )
+                    : _c.rows.isEmpty
                     ? const AppEmptyState(
                         icon: Icons.inbox,
                         title: 'No records',
                         hint: 'Nothing matches here yet.',
                       )
-                    : _layout == _table
+                    : _layout == ViewLayout.table
                     ? TableGrid(
                         data: data,
                         order: _c.rows,

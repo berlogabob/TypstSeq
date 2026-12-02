@@ -155,10 +155,10 @@ void main() {
   testWidgets('layout switch toggles Cards and Table without persisting', (tester) async {
     final state = await _loaded();
     await _pump(tester, state.controller);
-    final segmented = tester.widget<SegmentedButton<String>>(find.byType(SegmentedButton<String>));
+    final segmented = tester.widget<SegmentedButton<ViewLayout>>(find.byType(SegmentedButton<ViewLayout>));
     expect(segmented.segments.map((s) => s.label).whereType<Text>().map((t) => t.data),
-        ['Cards', 'Table']);
-    expect(segmented.selected, {'Cards'});
+        ['Cards', 'Table', 'Board']);
+    expect(segmented.selected, {ViewLayout.cards});
     await tester.tap(find.text('Table'));
     await tester.pumpAndSettle();
     expect(find.byType(TableGrid), findsOneWidget);

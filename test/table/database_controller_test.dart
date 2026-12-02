@@ -303,6 +303,7 @@ void main() {
         ],
       );
       expect(identical(controller.boardGroups, searched), isTrue);
+      controller.setSearch('');
       controller.setView(
         grouped(filter: const FilterCondition('Name', FilterOp.equals, 'one')),
       );
