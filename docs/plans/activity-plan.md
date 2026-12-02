@@ -2126,6 +2126,40 @@ Release 2b, group 13: board (after W56.46b)
 - [x] W56.56b (Sonnet) `_select` applies a view's layout only when the view changes (after W56.56) (layout kept when the shown view is re-selected; no test change; gate green 22:58)
 - [x] W56.57 (luna) test first: the chip row starts at the left edge (P30: two chips were centred) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.57b (Sonnet) the chip row fills the width (after W56.57) (chip row width infinity; no test change; gate green 23:01)
+Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonnet agent, read by Claude). Claude's calls: Part of on the note page as plain pills and `+ add` as frame `main_entity_page_reverse` shows, removal by long press on a pill (a menu with Remove); Group by leaves out the title column (L9); hidden chips stored as `hiddenQuickFilters` in the views file (an older app may drop the key when it rewrites the file: the setting is lost, no data); the incoming-link sheet shows `role` when the record has one, else the kind.
+- [ ] W56.71 (luna) test first: the table grid shows rows under group headers (serves W56.L1, part 1 of 3 pairs)
+- [ ] W56.71b (Sonnet) TableGrid `groups` with header rows (after W56.71; serves W56.L1)
+- [ ] W56.72 (luna) test first: the Table layout passes the view's groups to the grid (serves W56.L1, pair 2 of 3)
+- [ ] W56.72b (Sonnet) the screen passes `groups` to the grid (after W56.72, W56.71b; serves W56.L1)
+- [ ] W56.73 (luna) test first: the Display sheet's Group row has no note in the Table layout (serves W56.L1, pair 3 of 3; after W56.52b)
+- [ ] W56.73b (Sonnet) Group row wording after grid groups; changes two older wording tests (after W56.73, W56.52b; serves W56.L1)
+- [ ] W56.74 (luna) test first: Group by does not offer the title column (serves W56.L9)
+- [ ] W56.74b (Sonnet) `chooseGroupField` skips column 0, for the Display sheet and the Board button (after W56.74; serves W56.L9)
+- [ ] W56.75 (luna) test first: helpers for hidden quick-filter chips in the views file (serves W56.L4, pair 1 of 3)
+- [ ] W56.75b (Sonnet) `QuickFilter.id`, `hiddenQuickFilters`, `withHiddenQuickFilters`, `visibleQuickFilters` (after W56.75; serves W56.L4)
+- [ ] W56.76 (luna) test first: the Display sheet has a switch per automatic chip (serves W56.L4, pair 2 of 3)
+- [ ] W56.76b (Sonnet) Quick filters switches in the Display sheet (after W56.76, W56.75b; serves W56.L4)
+- [ ] W56.77 (luna) test first: the screen hides switched-off chips and saves the choice (serves W56.L4, pair 3 of 3)
+- [ ] W56.77b (Sonnet) the screen applies and saves the chip setting (after W56.77, W56.76b; serves W56.L4)
+- [ ] W56.78 (luna) test first: link fields offer "links to" and the condition shows the record's title (serves W56.L5, pair 1 of 2)
+- [ ] W56.78b (Sonnet) `filterOpsFor(entity)` and `describeCondition` for linksTo; changes one older ops test (after W56.78; serves W56.L5)
+- [ ] W56.79 (luna) test first: adding a "links to" filter in the Display sheet through the relation picker (serves W56.L5, pair 2 of 2)
+- [ ] W56.79b (Sonnet) Display sheet `pickRelation` and the links-to value (after W56.79, W56.78b; serves W56.L5)
+- [ ] W56.80 (luna) test first: the Library's kind chips use plural names (serves W56.L6)
+- [ ] W56.80b (Sonnet) plural chip labels in `work_surface.dart`; changes the w50 and w52 tests (after W56.80; serves W56.L6)
+- [ ] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6)
+- [ ] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7)
+- [ ] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7)
+- [ ] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4)
+- [ ] W56.82b (Sonnet) "part of" in the picker's second line (after W56.82; serves W56.L8)
+- [ ] W56.83 (luna) test first: the incoming-link sheet shows the role under the name (serves W56.L8, look 2 of 4)
+- [ ] W56.83b (Sonnet) role as the second line of the incoming-link sheet (after W56.83; serves W56.L8)
+- [ ] W56.84 (luna) test first: the Part of row uses plain pills and `+ add`, removal by long press (serves W56.L8, look 3 of 4)
+- [ ] W56.84b (Sonnet) Part of row with `PropertyPill` and `+ add`; changes the entity_relationships and widget tests (after W56.84; serves W56.L8)
+- [ ] W56.85 (luna) test first: the side panel has no previous and next arrows (serves W56.L8, look 4 of 4)
+- [ ] W56.85b (Sonnet) panel without arrows, sheet keeps them (after W56.85; serves W56.L8)
+- [ ] W56.L10 (2026-12-02 23:03) the "links to" filter picker keeps its create row: the `PickRelation` typedef has no allow-create flag and seven test closures implement it; choosing Create there makes a note and filters to it (harmless, odd). Add the flag in a later pass with the test closures
+
 - [x] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.51b (Sonnet) edge auto-scroll (after W56.51) (edge auto-scroll via periodic timer; no test change; gate green 22:54)
 - [x] W56.52 (luna) test first: Display sheet Group by wording for Board and Table (gpt-6-luna, 0 min, attempt 2)
@@ -2162,3 +2196,56 @@ Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the s
 F2 answers, user 2026-12-02 22:01: the eleven try-it lines (278, 294, 295, 330, 398, 407, W36.15, W37.5, W38.3, W39.2, phrase notes) closed as passed; the four optional lines kept as work (E11 rule, thinking-on enrich pass, daily-format model fallback, Territory lens colour with a search-dims-only mode): E11, the model fallback and the lens go into Wave 57, the thinking-on pass into F8 (Studio); W56.L2 one link form as its own wave with a mixed-version check (Wave 61), W56.L3 `olt:` picker in Wave 57; big waves in the order Typst tables (58), self-healing (59), design pipeline (60).
 User answers 2026-12-02 22:32: **OLT links** (W57.27/28) "Never broken": an `olt-` target is an external link, never listed as broken or missing by vault health, shown with the lab icon, opened through the lab cache. **Wave 58 tables** (F5): "Everything editable" for what a file already has: every `#table` outside the read-only folders becomes editable, including `table.header` (166 of 192 tables in `notes/` today), `table.footer`, `table.cell` with colspan/rowspan/x/y and table arguments, all kept byte for byte; "Edit what is there": no merge/unmerge or formatting UI; spans adjusted when a row or column is added or deleted; "Edit as Typst text": a cell with markup (126 of 192 tables in `notes/`) edits its Typst source and saves it as typed, a plain cell keeps plain editing with escaping; "Keep the folder rule": `articles/`, `projects/`, `screenshots/` stay read-only. Typst 0.15 placement probed on the CLI (`typst query` with a show rule on `table.cell`): a colspan that does not fit the rest of the row is an error; rowspans block later rows; an auto cell after a cell with only `x` or `y` continues from the earlier auto position; short rows and a short footer are filled with empty cells; a rowspan past the end adds rows; a footer must end at the last row; a header after body cells compiles (sub-header); two headers with levels compile; `table.hline`/`vline` are not cells.
 - [x] Runner note on W56.47b (2026-12-02 22:32): the runner changed one expectation the brief did not name: `test/w55/side_panel_test.dart` pinned the floating New left of the side panel; at a wide size New now sits in the toolbar above the panel, as frame `db_people_grid_desktop` shows (W55.T115). **Accepted by Claude.**
+
+## Wave 58: every Typst table in a note is editable (plan F5; design approved by the user 2026-12-02 23:03)
+Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and briefs in `docs/plans/w58/`, drafted by a Sonnet agent from the design and the code, read by Claude. Runs after release 2b and Wave 57, on its own branch. Deviations from the design found while drafting (accepted by Claude): `SaveResult` stays an enum (24 test sources implement `TableSource`), a refusal comes through an optional `RefusingTableSource` with the `failed` result; `TableView` pins only leading rows, so a footer is drawn as the last grid row, not pinned; a table without `columns:` counts as one column (Typst's default), and Add column refuses there; `TableData` gains `namesRow`, `fixedRows` (with labels) and `richSources`; record peek and cards show a rich cell's display text.
+### Wave 58, gate and frames
+- [ ] W58.0 (claude) `tool/w58_gate.sh`: gate modes for Wave 58 (copy of the W56 gate with `.w58-logs` and `test/w58`)
+- [ ] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark
+- [ ] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark
+- [ ] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark
+- [ ] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark
+- [ ] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark
+### Wave 58, core table model (`packages/tylog_core`)
+- [ ] W58.1 (luna) test first: parse `#table(...)` into arguments and children with source ranges
+- [ ] W58.1b (terra) `parseTypstTable`
+- [ ] W58.2 (luna) test first: place cells by Typst 0.15 rules, differential test against the Typst CLI
+- [ ] W58.2b (terra) `placeTypstTable` and `loadTypstTable`
+- [ ] W58.3 (luna) test first: cell text, whole-cell bold, plain or rich
+- [ ] W58.3b (terra) `typstCellText`
+- [ ] W58.4 (luna) test first: patch one cell's text and fill a filler slot
+- [ ] W58.4b (terra) `patchTypstCellText`
+- [ ] W58.5 (luna) test first: add and delete a row
+- [ ] W58.5b (terra) `addTypstRow` and `deleteTypstRow`
+- [ ] W58.6 (luna) test first: add and delete a column
+- [ ] W58.6b (terra) `addTypstColumn` and `deleteTypstColumn`
+- [ ] W58.7 (luna) test first: `TableData` merges, fixed rows, names row, rich sources; `TableChanges` column index
+- [ ] W58.7b (terra) the real `TableData` structure fields
+- [ ] W58.16 (luna) test first: sort and filter keep fixed rows; a merged body cell keeps file order
+- [ ] W58.16b (terra) fixed rows and file order in `queryRows`
+### Wave 58, note table source and entry
+- [ ] W58.17 (luna) test first: the controller carries the new fields, names the column, exposes a refusal
+- [ ] W58.17b (sonnet) controller carries the structure fields
+- [ ] W58.8 (luna) test first: `NoteTableSource.load` reads every parsable table (flips two old tests on purpose)
+- [ ] W58.8b (sonnet) `NoteTableSource.load` on the model
+- [ ] W58.18 (luna) test first: `NoteTableSource.save` through the patches (flips one old test on purpose)
+- [ ] W58.18b (sonnet) `NoteTableSource.save` through the patches
+- [ ] W58.9 (luna) test first: `openNoteTable` opens every table the model loads
+- [ ] W58.9b (sonnet) `openNoteTable` on the model
+- [ ] W58.19 (luna) test first: the table drawn inside a note follows the model
+- [ ] W58.19b (sonnet) the inline table on the model
+### Wave 58, screens
+- [ ] W58.10 (luna) test first: the grid draws merged cells and pinned header rows
+- [ ] W58.10b (sonnet) merges and pinned header rows in `TableGrid`
+- [ ] W58.11 (luna) test first: the dialog that edits a rich cell as Typst
+- [ ] W58.11b (sonnet) `editRichCell`
+- [ ] W58.20 (luna) test first: a click on a rich cell opens the Typst editor and saves
+- [ ] W58.20b (sonnet) the screen edits rich cells as Typst
+- [ ] W58.12 (luna) test first: cards of header and footer rows carry a label
+- [ ] W58.12b (sonnet) the label on a card
+### Wave 58, cleanup and checks
+- [ ] W58.13 (luna) test first: the old table readers and the regenerating writer are gone (deletes two old tests on purpose)
+- [ ] W58.13b (sonnet) remove the old readers and the writer
+- [ ] W58.14 (claude) vault-copy checks: every table parses and places like Typst, every edit compiles and keeps the other bytes
+- [ ] W58.15 (claude) pictures against frames, A24 and P30 pass, Mac check, mixed-version check, gates, changelog; release 0.32.0 only when asked
+
