@@ -208,6 +208,8 @@ void main() {
         'note': notePath,
         'surface': 'André',
         'type': 'person',
+        'line': 1,
+        'context': '', // the note file is not in this storage
         'candidates': ['silva', 'costa'],
         'entity': null,
       });
@@ -235,7 +237,7 @@ void main() {
   });
 
   test('sample context is limited to 200 characters', () async {
-    await storage.writeText(notePath, 'x' * 250);
+    await storage.writeText(notePath, List.filled(5, 'x' * 250).join('\n'));
     final rows = await sampleLinks(storage, index, 1);
     expect(rows.single['context'], hasLength(200));
   });

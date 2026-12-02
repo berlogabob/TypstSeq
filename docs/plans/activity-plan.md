@@ -2178,7 +2178,7 @@ Wave 57, 4. W47.3 a degraded build keeps the old index
 
 Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
 - [x] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.8b (terra) line and context in sampled rows (terra)
+- [x] W57.8b (terra) line and context in sampled rows (terra) (sampleLinks rows carry line and context (terra code, attempt 2 left in tree); runner fixed two tests: existing 'samples are deterministic' pinned the exact old row so line/context added; the 200-char test now fills 5 lines because the sampled mention line is not fixed; gate green 22:48)
 - [ ] W57.9 (luna) cluster history files, last 60: test first (luna)
 - [ ] W57.9b (terra) runClusterStep keeps the last 60 dated snapshots (terra)
 - [ ] W57.10 (luna) clusterDiffReport and the `tylog cluster-diff` command: test first (luna)
