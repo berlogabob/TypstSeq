@@ -302,4 +302,128 @@ void main() {
     await tester.tapAt(tester.getCenter(remainingRemove));
     expect(linkValue, '');
   });
+
+  testWidgets('link remove target works 20 pixels above its icon', (
+    tester,
+  ) async {
+    var linkValue = _value;
+    await _pump(
+      tester,
+      column: _orgs,
+      value: linkValue,
+      onChanged: (value) => linkValue = value,
+      onPickLink: () async => null,
+    );
+
+    final remove = find.byKey(const Key('link-remove-o1'));
+    await tester.tapAt(
+      tester.getCenter(remove) + const Offset(0, -20),
+    );
+    expect(linkValue, '[[o2|Beta, Inc.]]');
+  });
+
+  testWidgets('link remove target works 20 pixels below its icon', (
+    tester,
+  ) async {
+    var linkValue = _value;
+    await _pump(
+      tester,
+      column: _orgs,
+      value: linkValue,
+      onChanged: (value) => linkValue = value,
+      onPickLink: () async => null,
+    );
+
+    final remove = find.byKey(const Key('link-remove-o1'));
+    await tester.tapAt(
+      tester.getCenter(remove) + const Offset(0, 20),
+    );
+    expect(linkValue, '[[o2|Beta, Inc.]]');
+  });
+
+  testWidgets('link remove target works 18 pixels to the right of its icon', (
+    tester,
+  ) async {
+    var linkValue = _value;
+    await _pump(
+      tester,
+      column: _orgs,
+      value: linkValue,
+      onChanged: (value) => linkValue = value,
+      onPickLink: () async => null,
+    );
+
+    final remove = find.byKey(const Key('link-remove-o1'));
+    await tester.tapAt(
+      tester.getCenter(remove) + const Offset(18, 0),
+    );
+    expect(linkValue, '[[o2|Beta, Inc.]]');
+  });
+
+  testWidgets('tapping link pill text does not remove a link', (tester) async {
+    var linkValue = _value;
+    await _pump(
+      tester,
+      column: _orgs,
+      value: linkValue,
+      onChanged: (value) => linkValue = value,
+      onPickLink: () async => null,
+    );
+
+    await tester.tap(find.text('Acme'));
+    expect(linkValue, _value);
+  });
+
+  testWidgets('wrapped link pills remove their own links', (tester) async {
+    var linkValue = _value;
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 140,
+          child: PropertyField(
+            column: _orgs,
+            value: linkValue,
+            onChanged: (value) => linkValue = value,
+            onPickLink: () async => null,
+          ),
+        ),
+      ),
+    );
+
+    final firstPill = find.ancestor(
+      of: find.text('Acme'),
+      matching: find.byType(PropertyPill),
+    );
+    final secondPill = find.ancestor(
+      of: find.text('Beta, Inc.'),
+      matching: find.byType(PropertyPill),
+    );
+    expect(
+      tester.getTopLeft(firstPill).dy,
+      lessThan(tester.getTopLeft(secondPill).dy),
+    );
+
+    await tester.tapAt(
+      tester.getCenter(find.byKey(const Key('link-remove-o1'))),
+    );
+    expect(linkValue, '[[o2|Beta, Inc.]]');
+
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 140,
+          child: PropertyField(
+            column: _orgs,
+            value: linkValue,
+            onChanged: (value) => linkValue = value,
+            onPickLink: () async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(
+      tester.getCenter(find.byKey(const Key('link-remove-o2'))),
+    );
+    expect(linkValue, '');
+  });
 }
