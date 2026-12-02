@@ -22,3 +22,4 @@ W57.8b	terra-runner	22:48	4	packages/tylog_core/lib/src/eval_links.dart,packages
 W57.9	gpt-6-luna	22:48	1	packages/tylog_core/test/cluster_step_test.dart	0	pass	1
 W57.9b	gpt-6.1-terra	22:50	1	packages/tylog_core/lib/src/cluster_step.dart	0	pass	1
 W57.10	gpt-6-luna	22:51	1	packages/tylog_core/lib/src/cluster_step.dart,packages/tylog_core/test/cluster_diff_test.dart	0	pass	1
+W57.10b	gpt-6.1-terra	22:53	1	packages/tylog_core/lib/src/cluster_step.dart,packages/tylog_core/bin/tylog.dart	0	pass	1

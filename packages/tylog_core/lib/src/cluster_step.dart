@@ -172,4 +172,33 @@ Future<String> clusterDiffReport(
   VaultStorage storage,
   String from,
   String to,
-) => throw UnimplementedError();
+) async {
+  Future<ClusterSnapshot> load(String date) async {
+    final path = '_system/clusters/history/$date.json';
+    if (!await storage.exists(path)) {
+      throw ArgumentError('Missing snapshot: $date');
+    }
+    return ClusterSnapshot.fromJson(
+      jsonDecode(await storage.readText(path)) as Map,
+    );
+  }
+
+  final previous = await load(from);
+  final next = await load(to);
+  final changes = matchClusters(previous.clusters, next.clusters).changes;
+  if (changes.isEmpty) return 'no changes';
+  return changes
+      .map((change) {
+        final from = change.from.join('+');
+        final to = change.to.join('+');
+        return switch (change.kind) {
+          'new' => 'appeared $to',
+          'gone' => 'gone $from',
+          'rename' => 'renamed $from -> $to',
+          'merge' => 'merged $from -> $to',
+          'split' => 'split $from -> $to',
+          _ => throw StateError('Unknown cluster change: ${change.kind}'),
+        };
+      })
+      .join('\n');
+}
