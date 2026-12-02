@@ -140,7 +140,8 @@ void main() {
       List.of(_row),
     ]);
     expect(cellEditableInPlace(data, 0, 1), isTrue);
-    expect(cellEditableInPlace(data, 0, 2), isFalse);
+    // W56.27: a link cell is editable in place (its click opens the picker).
+    expect(cellEditableInPlace(data, 0, 2), isTrue);
   });
 
   testWidgets('relation property edits the whole value as plain text', (

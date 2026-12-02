@@ -172,6 +172,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           row: row,
           onOpenPath: widget.onOpenPath,
           onOpenUrl: widget.onOpenUrl,
+          pickRelation: widget.pickRelation,
         ),
       );
     } else if (_panelRow == null) {
@@ -188,15 +189,25 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     if (data == null) return;
     if (!cellEditableInPlace(data, row, column)) return _peek(row);
     final old = column < data.rows[row].length ? data.rows[row][column] : '';
-    final next = await editCellInPlace(
-      context,
-      cell: cell,
-      column: data.columns[column],
-      value: old,
-      columnValues: data.fixedColumns
+    final String? next;
+    if (data.columns[column].type == ColumnType.entity) {
+      final pick = widget.pickRelation;
+      if (pick == null) return _peek(row);
+      final note = await pick(context, data.columns[column], old, anchor: cell);
+      next = note == null || note.id.isEmpty
           ? null
-          : [for (final r in data.rows) column < r.length ? r[column] : ''],
-    );
+          : linkAdded(old, data.columns[column], note.id, note.title);
+    } else {
+      next = await editCellInPlace(
+        context,
+        cell: cell,
+        column: data.columns[column],
+        value: old,
+        columnValues: data.fixedColumns
+            ? null
+            : [for (final r in data.rows) column < r.length ? r[column] : ''],
+      );
+    }
     if (!mounted || next == null || next == old || !identical(_c.data, data)) {
       return;
     }
@@ -634,6 +645,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                     row: _panelRow!,
                     snackContext: context,
                     onOpenUrl: widget.onOpenUrl,
+                    pickRelation: widget.pickRelation,
                     onClose: (path) => unawaited(_closePanel(path)),
                   ),
                 ),

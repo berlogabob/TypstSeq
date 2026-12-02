@@ -2030,7 +2030,7 @@ Release 2a, group 7: fields and grid (after W56.23b)
 - [ ] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker
 - [ ] W56.26b (Sonnet) entity header (after W56.26)
 - [x] W56.27 (luna) test first: a mouse click on a link cell opens the popover; a touch opens the record (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.27b (Sonnet) link cells in the grid (after W56.27, W56.22b)
+- [x] W56.27b (Sonnet) link cells in the grid (after W56.27, W56.22b) (entity cells editable in place; click opens pickRelation, linkAdded commit; pickRelation passed to peek and panel; relation_cell_edit_test line flipped to isTrue; gate green 18:33)
 - [ ] W56.28 (luna) test first: Part of in sheet, panel and grid uses the picker; fixed parents have no remove control (W56.T6)
 - [ ] W56.28b (Sonnet) Part of editing in the UI (after W56.28, W56.10b)
 - [ ] W56.G7 (Claude) checkpoint groups 6 and 7: diffs read, push, CI
