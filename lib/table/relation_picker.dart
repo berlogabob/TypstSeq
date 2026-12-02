@@ -40,6 +40,7 @@ Future<NoteRef?> pickRelation(
   BuildContext context, {
   required TableColumn column,
   required List<NoteRef> candidates,
+  Iterable<NoteRef> allNotes = const [],
   required Future<NoteRef?> Function(String title) create,
   Rect? anchor,
   bool allowCreate = true,

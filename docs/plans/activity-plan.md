@@ -2151,7 +2151,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7) (count shows shown of total while narrowed; gate green 23:15)
 - [ ] W56.L11 (2026-12-02 23:16, from the W56.71b runner) in the Table layout grouped by a field with several values (tags), a record appears once per group with the same cell keys; check on the device that scrolling and in-place editing of such a row edit the right record
-- [ ] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4)
+- [x] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.82b (Sonnet) "part of" in the picker's second line (after W56.82; serves W56.L8)
 - [ ] W56.83 (luna) test first: the incoming-link sheet shows the role under the name (serves W56.L8, look 2 of 4)
 - [ ] W56.83b (Sonnet) role as the second line of the incoming-link sheet (after W56.83; serves W56.L8)
