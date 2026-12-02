@@ -115,12 +115,16 @@ Future<void> chooseGroupField(
   BuildContext context,
   DatabaseController controller,
 ) async {
-  final cols = controller.data?.columns ?? const <TableColumn>[];
+  // The title column (0) is never offered: a group per record is useless.
+  final cols = (controller.data?.columns ?? const <TableColumn>[])
+      .skip(1)
+      .toList();
   final group = controller.view.group;
+  final at = cols.indexWhere((c) => c.name == group);
   final i = await _choose(context, 'Group by', [
     'None',
     for (final c in cols) c.title,
-  ], current: group == null ? 0 : cols.indexWhere((c) => c.name == group) + 1);
+  ], current: group == null ? 0 : (at < 0 ? null : at + 1));
   if (i == null) return;
   controller.setView(
     i == 0
