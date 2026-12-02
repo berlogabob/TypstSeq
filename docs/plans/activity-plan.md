@@ -1970,7 +1970,7 @@ Release 2a, group 1: core link form
 - [x] W56.5 (luna) test first: search, text filters and sort use what a link cell shows (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.5b (terra) search, filters and sort on the shown text (after W56.5, W56.2b) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W56.6 (luna) test first: grouping by a link field keys on the target (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.6b (terra) `groupRows` for link fields (after W56.6)
+- [x] W56.6b (terra) `groupRows` for link fields (after W56.6) (groupRows keys link fields on the target and names them by the label. The loop marked the row blocked because an old test still expected plain text 'Lab, Uni' to split; the decided rule is that plain text is one link, so Claude changed that test's rows to link text. Core table tests 103 pass, analyze clean. 16:00)
 - [ ] W56.7 (luna) test first: filter operator "links to"
 - [ ] W56.7b (terra) "links to" matching (after W56.7)
 - [ ] W56.G1 (Claude) checkpoint group 1: diffs read, core `dart test` and `flutter analyze` clean, branch pushed, CI green

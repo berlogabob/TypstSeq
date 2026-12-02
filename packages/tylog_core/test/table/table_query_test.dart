@@ -367,9 +367,11 @@ void main() {
       final entityData = TableData(
         title: 'Entity grouping',
         columns: const [TableColumn('Part', ColumnType.entity, multiple: true)],
+        // A link cell holds link text; plain text is one link and is never
+        // split on a comma (W56.T3).
         rows: const [
-          ['Lab, Uni'],
-          ['Lab'],
+          ['[[lab|Lab]], [[uni|Uni]]'],
+          ['[[lab|Lab]]'],
           [''],
         ],
       );

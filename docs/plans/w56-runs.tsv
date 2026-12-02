@@ -13,3 +13,6 @@ W56.4	gpt-6-luna, corrected by claude	15:53	4	test/w56/entity_link_compile_test.
 W56.5	gpt-6-luna	15:54	1	packages/tylog_core/test/table/table_query_test.dart	0	pass	1
 W56.5b	gpt-6.1-terra	15:55	1	packages/tylog_core/lib/src/table/table_query.dart	0	pass	1
 W56.6	gpt-6-luna	15:56	1	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart	0	pass	1
+W56.6b	gpt-6.1-terra	15:57	1	packages/tylog_core/lib/src/table/table_query.dart	0	fail	1
+W56.6b	gpt-6.1-terra	15:58	1	packages/tylog_core/lib/src/table/table_query.dart	0	fail	2
+W56.6b	gpt-6.1-terra, one old test updated by claude	16:00	3	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart	0	pass	1

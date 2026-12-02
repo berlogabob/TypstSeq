@@ -282,11 +282,16 @@ List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
   if (index < 0) return [RowGroup('', List.of(rows))];
   final column = data.columns[index];
   final groups = <String, List<int>>{};
+  final labels = <String, String>{};
   for (final row in rows) {
     final cell = data.rows[row][index];
-    final values =
-        (column.type == ColumnType.multiSelect ||
-            (column.type == ColumnType.entity && column.multiple))
+    final links = column.type == ColumnType.entity ? entityLinks(cell) : null;
+    final values = links != null
+        ? links.map((link) {
+            labels.putIfAbsent(link.target, () => link.label ?? link.target);
+            return link.target;
+          }).toSet()
+        : column.type == ColumnType.multiSelect
         ? splitMultiSelect(cell).toSet()
         : {cell};
     if (values.isEmpty) values.add('');
@@ -294,10 +299,14 @@ List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
       (groups[value] ??= []).add(row);
     }
   }
-  final names = groups.keys.toList()
+  final keys = groups.keys.toList()
     ..sort((a, b) {
+      if (column.type == ColumnType.entity) {
+        a = labels[a] ?? a;
+        b = labels[b] ?? b;
+      }
       if (a.isEmpty || b.isEmpty) return a.isEmpty ? (b.isEmpty ? 0 : 1) : -1;
-      if (column.options.isNotEmpty) {
+      if (column.type != ColumnType.entity && column.options.isNotEmpty) {
         final left = column.options.indexOf(a);
         final right = column.options.indexOf(b);
         if (left >= 0 && right >= 0) return left.compareTo(right);
@@ -306,7 +315,9 @@ List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
       }
       return compareCells(a, b, column.type);
     });
-  return [for (final name in names) RowGroup(name, groups[name]!)];
+  return [
+    for (final key in keys) RowGroup(labels[key] ?? key, groups[key]!, key: key),
+  ];
 }
 
 String rowsToTsv(List<String> header, List<List<String>> rows) {
