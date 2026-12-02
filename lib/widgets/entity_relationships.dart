@@ -110,6 +110,13 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
   static String _fieldLabel(Ontology ontology, String kind, String field) =>
       fieldTitle(ontology.slotFor(kind, field), field);
 
+  static String _secondLine(NoteRef note) {
+    final role = note.properties['role'];
+    return role is String && role.trim().isNotEmpty
+        ? role.trim()
+        : labelForKind(note.kind);
+  }
+
   void _openIncoming(BuildContext context, _Incoming item) =>
       showAppSheet<void>(
         context,
@@ -131,7 +138,7 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
                           size: kIconDense,
                         ),
                         title: Text(linked.title),
-                        subtitle: Text(labelForKind(linked.kind)),
+                        subtitle: Text(_secondLine(linked)),
                         onTap: () {
                           Navigator.pop(sheetContext);
                           widget.onOpen(linked.path);

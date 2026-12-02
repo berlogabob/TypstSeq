@@ -2154,7 +2154,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.82 (luna) test first: a picker row's second line says what the record is part of (serves W56.L8, look 1 of 4) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W56.82b (Sonnet) "part of" in the picker's second line (after W56.82; serves W56.L8) (picker subtitle joins kind and part of parents resolved from allNotes+candidates; relationPickerFor passes allNotes; no test changed; gate green 23:39)
 - [x] W56.83 (luna) test first: the incoming-link sheet shows the role under the name (serves W56.L8, look 2 of 4) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.83b (Sonnet) role as the second line of the incoming-link sheet (after W56.83; serves W56.L8)
+- [x] W56.83b (Sonnet) role as the second line of the incoming-link sheet (after W56.83; serves W56.L8) (incoming sheet second line is trimmed role else kind label; no existing test changed; gate green (W56.83 test fixed by runner: tall view, paper tile) 23:44)
 - [ ] W56.84 (luna) test first: the Part of row uses plain pills and `+ add`, removal by long press (serves W56.L8, look 3 of 4)
 - [ ] W56.84b (Sonnet) Part of row with `PropertyPill` and `+ add`; changes the entity_relationships and widget tests (after W56.84; serves W56.L8)
 - [ ] W56.85 (luna) test first: the side panel has no previous and next arrows (serves W56.L8, look 4 of 4)
