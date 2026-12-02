@@ -52,13 +52,21 @@ void main() {
       final byId = relationCandidates(
         _notes,
         _ontology,
-        const TableColumn('organization', ColumnType.entity, range: 'organization'),
+        const TableColumn(
+          'organization',
+          ColumnType.entity,
+          range: 'organization',
+        ),
         '[[org1|Acme]]',
       );
       final byTitle = relationCandidates(
         _notes,
         _ontology,
-        const TableColumn('organization', ColumnType.entity, range: 'organization'),
+        const TableColumn(
+          'organization',
+          ColumnType.entity,
+          range: 'organization',
+        ),
         '[[Acme]]',
       );
       expect(byId.map((note) => note.id), ['company1']);
@@ -85,7 +93,11 @@ void main() {
       final result = relationCandidates(
         notes,
         _ontology,
-        const TableColumn('organization', ColumnType.entity, range: 'organization'),
+        const TableColumn(
+          'organization',
+          ColumnType.entity,
+          range: 'organization',
+        ),
         '',
       );
       expect(result.map((note) => note.title), ['apple', 'Mango', 'zebra']);
@@ -136,14 +148,18 @@ void main() {
       return (result: result!, createCalls: () => calls);
     }
 
-    testWidgets('small screen opens a headed bottom sheet without hint', (tester) async {
+    testWidgets('small screen opens a headed bottom sheet without hint', (
+      tester,
+    ) async {
       await openPicker(tester);
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text('Organization'), findsOneWidget);
       expect(find.text('Dismiss to use no filter'), findsNothing);
     });
 
-    testWidgets('popover only opens with an anchor on a wide screen', (tester) async {
+    testWidgets('popover only opens with an anchor on a wide screen', (
+      tester,
+    ) async {
       final anchor = Rect.fromLTWH(100, 100, 48, 48);
       await openPicker(tester, size: const Size(1280, 800), anchor: anchor);
       expect(find.byKey(const ValueKey('note-picker-popover')), findsOneWidget);
@@ -169,12 +185,11 @@ void main() {
       expect(await picker.result, same(_notes.first));
     });
 
-    testWidgets('typed unmatched title creates once and returns created note', (tester) async {
+    testWidgets('typed unmatched title creates once and returns created note', (
+      tester,
+    ) async {
       final created = _note('new', 'Quill Gui', 'organization');
-      final picker = await openPicker(
-        tester,
-        create: (_) async => created,
-      );
+      final picker = await openPicker(tester, create: (_) async => created);
       await tester.enterText(find.byType(TextField), 'Quill Gui');
       await tester.pumpAndSettle();
       expect(find.text("Create 'Quill Gui'"), findsOneWidget);
@@ -184,11 +199,17 @@ void main() {
       expect(await picker.result, same(created));
     });
 
-    testWidgets('exact title in another case has no create row', (tester) async {
+    testWidgets('exact title in another case has no create row', (
+      tester,
+    ) async {
       await openPicker(tester);
       await tester.enterText(find.byType(TextField), 'aCmE');
       await tester.pumpAndSettle();
       expect(find.text("Create 'aCmE'"), findsNothing);
+      expect(
+        find.descendant(of: find.byType(ListTile), matching: find.text('Acme')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('dismissing returns null without creating', (tester) async {
