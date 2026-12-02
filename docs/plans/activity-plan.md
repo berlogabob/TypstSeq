@@ -2147,7 +2147,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [ ] W56.79b (Sonnet) Display sheet `pickRelation` and the links-to value (after W56.79, W56.78b; serves W56.L5)
 - [x] W56.80 (luna) test first: the Library's kind chips use plural names (serves W56.L6) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.80b (Sonnet) plural chip labels in `work_surface.dart`; changes the w50 and w52 tests (after W56.80; serves W56.L6) (plural kind chip labels; 4 pinned labels updated as briefed; gate green 23:27)
-- [ ] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6)
+- [x] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6) (four chip labels pluralised; gate green 23:28)
 - [x] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.81b (Sonnet) header count form in `database_screen.dart` (after W56.81; serves W56.L7) (count shows shown of total while narrowed; gate green 23:15)
 - [ ] W56.L11 (2026-12-02 23:16, from the W56.71b runner) in the Table layout grouped by a field with several values (tags), a record appears once per group with the same cell keys; check on the device that scrolling and in-place editing of such a row edit the right record

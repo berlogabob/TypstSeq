@@ -162,21 +162,21 @@ void main() {
     await tester.pumpWidget(surface());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 1'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 1'));
     await tester.pumpAndSettle();
     expect(find.text('ilya'), findsOneWidget);
     expect(find.text('plain-note'), findsNothing);
     expect(find.text('the-project'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'idea · 1'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Ideas · 1'));
     await tester.pumpAndSettle();
     expect(find.text('an-idea'), findsOneWidget);
     expect(find.text('ilya'), findsNothing);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 1'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 1'));
     await tester.pumpAndSettle();
 
     // Tapping again clears the filter.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'person · 1'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 1'));
     await tester.pumpAndSettle();
     expect(find.text('plain-note'), findsOneWidget);
   });
