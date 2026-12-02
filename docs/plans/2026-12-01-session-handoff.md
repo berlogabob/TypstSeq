@@ -39,3 +39,10 @@
 - `pkill -f maestro` killed by name; kill only by PID.
 - A Python slice without `+t[j:]` dropped the plan's last line (restored).
 - macOS UI clicks are unsafe when the TyLog window is on another Space; capture by window id (`screencapture -l <id>`) and skip clicks.
+
+## Wave 55 state, 2026-12-02 03:05 (branch `w55-databases`, head 332cc777 + this note; not pushed, not released)
+- Phase 1 of the databases is built, including the desktop half found missing on the release check: table by default on a desktop, side panel on wide screens, click-a-cell editing with a mouse, row height 1/2/3 lines.
+- Gates and device checks: activity plan W55.T116. Changelog entry `0.29.0+187` is written; `pubspec.yaml` is at `0.29.0+186` on purpose (`make release` adds 1).
+- To release when the user says so: `make release` (tests, Android build, `install-indexer`, tag, push), then check the CI and release runs and `_index/index.json` version 27 on the Mac.
+- Before or after: one look with a real mouse at the Mac app (side panel, click a cell). Safe start on a vault copy: memory note `tylog-databases-wave55` (CFFIXED_USER_HOME recipe); pictures without the app: `RENDER_DIR=<dir> flutter test test/w55/desktop_render_test.dart`.
+- The user's open items: W55.P1, P2, P4, P5, Q1-Q4, T93, T115. Later by plan: T5, T19, T96, F1, phases 2-4.
