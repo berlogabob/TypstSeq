@@ -24,6 +24,7 @@ List<FilterOp> filterOpsFor(ColumnType type) => switch (type) {
     FilterOp.isEmpty,
     FilterOp.isNotEmpty,
   ],
+  ColumnType.entity => [FilterOp.linksTo, ...filterOpsFor(ColumnType.text)],
   _ => [
     FilterOp.contains,
     FilterOp.equals,
@@ -70,6 +71,17 @@ String describeCondition(FilterCondition condition, TableData data) {
   final description = '$title ${filterOpLabel(condition.op)}';
   if (!filterOpNeedsValue(condition.op)) return description;
   final value = condition.value;
+  if (condition.op == FilterOp.linksTo) {
+    final index = data.columns.indexWhere((c) => c.name == condition.field);
+    for (final row in data.rows) {
+      if (index < 0 || index >= row.length) continue;
+      for (final link in entityLinks(row[index])) {
+        if (link.target == value && link.label != null) {
+          return '$description ${link.label}';
+        }
+      }
+    }
+  }
   return '$description ${value is List ? value.join(', ') : value.toString()}';
 }
 

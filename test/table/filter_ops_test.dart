@@ -52,8 +52,11 @@ void main() {
         FilterOp.isNotEmpty,
       ]);
     }
+    expect(filterOpsFor(ColumnType.entity), [
+      FilterOp.linksTo,
+      ...filterOpsFor(ColumnType.text),
+    ]);
     for (final type in [
-      ColumnType.entity,
       ColumnType.relation,
       ColumnType.url,
       ColumnType.email,
