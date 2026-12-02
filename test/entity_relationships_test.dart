@@ -228,4 +228,254 @@ void main() {
     expect(saved, endsWith(body));
     await tester.runAsync(() => dir.delete(recursive: true));
   });
+
+  group('incoming links', () {
+    final ontology = Ontology([
+      kCoreOntology,
+      {
+        'slots': {
+          'organization': {'type': 'entity', 'range': 'organization'},
+          'employer': {'type': 'entity', 'range': 'organization', 'max': 1},
+        },
+        'classes': {
+          'person': {
+            'fields': ['organization', 'employer'],
+          },
+          'paper': {
+            'fields': ['organization'],
+          },
+        },
+      },
+    ]);
+    const acme = NoteRef(
+      id: 'acme',
+      path: 'notes/acme.typ',
+      title: 'Acme',
+      kind: 'organization',
+      outgoingLinks: [],
+    );
+    const beta = NoteRef(
+      id: 'beta',
+      path: 'notes/beta.typ',
+      title: 'Beta',
+      kind: 'organization',
+      outgoingLinks: [],
+    );
+    const ana = NoteRef(
+      id: 'ana',
+      path: 'notes/ana.typ',
+      title: 'Ana',
+      kind: 'person',
+      outgoingLinks: [],
+      properties: {
+        'organization': ['[[acme|Acme]]'],
+      },
+    );
+    const bo = NoteRef(
+      id: 'bo',
+      path: 'notes/bo.typ',
+      title: 'Bo',
+      kind: 'person',
+      outgoingLinks: [],
+      properties: {
+        'organization': ['[[acme|Acme]]', '[[beta|Beta]]'],
+        'employer': '[[acme|Acme]]',
+      },
+    );
+    const cy = NoteRef(
+      id: 'cy',
+      path: 'notes/cy.typ',
+      title: 'Cy',
+      kind: 'person',
+      outgoingLinks: [],
+      properties: {
+        'organization': ['[[Acme]]'],
+      },
+    );
+    const paperNote = NoteRef(
+      id: 'paper',
+      path: 'notes/paper.typ',
+      title: 'Paper',
+      kind: 'paper',
+      outgoingLinks: [],
+      properties: {
+        'organization': ['[[acme|Acme]]'],
+      },
+    );
+    const noLinks = NoteRef(
+      id: 'unlinked',
+      path: 'notes/unlinked.typ',
+      title: 'Unlinked',
+      kind: 'organization',
+      outgoingLinks: [],
+    );
+    final reverseIndex = VaultIndex(
+      notesByPath: {
+        for (final note in [acme, beta, ana, bo, cy, paperNote, noLinks])
+          note.path: note,
+      },
+      backlinksByTarget: {
+        acme.path: [ana.path, bo.path, cy.path, paperNote.path],
+        beta.path: [bo.path],
+      },
+    );
+    String? opened;
+
+    Widget page({
+      required NoteRef note,
+      VaultIndex? suppliedIndex,
+      Ontology? suppliedOntology,
+      String Function(String kind)? kindTitle,
+      void Function(String kind, String field)? onOpenRelationTable,
+    }) => MaterialApp(
+      home: Scaffold(
+        body: EntityRelationships(
+          note: note,
+          index: suppliedIndex ?? reverseIndex,
+          ontology: suppliedOntology,
+          kindTitle: kindTitle,
+          onOpenRelationTable: onOpenRelationTable,
+          onAdd: () {},
+          onRemove: (_) {},
+          onOpen: (path) => opened = path,
+        ),
+      ),
+    );
+
+    String kindTitle(String kind) =>
+        {'person': 'People', 'paper': 'Papers'}[kind] ?? kind;
+
+    testWidgets('shows reverse chips after Contains in sorted order', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
+      );
+      expect(find.text('Contains 0'), findsOneWidget);
+      expect(find.text('Papers · 1'), findsOneWidget);
+      expect(find.text('People (Employer) · 1'), findsOneWidget);
+      expect(find.text('People (Organization) · 3'), findsOneWidget);
+      final labels = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data)
+          .whereType<String>()
+          .toList();
+      expect(
+        labels.indexOf('Contains 0'),
+        lessThan(labels.indexOf('Papers · 1')),
+      );
+      expect(
+        labels.indexOf('Papers · 1'),
+        lessThan(labels.indexOf('People (Employer) · 1')),
+      );
+      expect(
+        labels.indexOf('People (Employer) · 1'),
+        lessThan(labels.indexOf('People (Organization) · 3')),
+      );
+    });
+
+    testWidgets('omits empty and ontology-free reverse chips', (tester) async {
+      await tester.pumpWidget(
+        page(note: noLinks, suppliedOntology: ontology, kindTitle: kindTitle),
+      );
+      expect(find.textContaining('People'), findsNothing);
+      await tester.pumpWidget(page(note: acme, kindTitle: kindTitle));
+      expect(find.textContaining('People'), findsNothing);
+      expect(find.textContaining('Papers'), findsNothing);
+    });
+
+    testWidgets('opens the filtered reverse relation sheet', (tester) async {
+      await tester.pumpWidget(
+        page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
+      );
+      await tester.tap(find.text('People (Organization) · 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('People · 3'), findsOneWidget);
+      expect(find.text('Organization is Acme'), findsOneWidget);
+      expect(find.text('Ana'), findsOneWidget);
+      expect(find.text('Bo'), findsOneWidget);
+      expect(find.text('Cy'), findsOneWidget);
+      expect(find.text('Open database'), findsOneWidget);
+      final labels = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data)
+          .whereType<String>()
+          .toList();
+      expect(labels.indexOf('Ana'), lessThan(labels.indexOf('Bo')));
+      expect(labels.indexOf('Bo'), lessThan(labels.indexOf('Cy')));
+    });
+
+    testWidgets('opens a person from the reverse relation sheet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
+      );
+      await tester.tap(find.text('People (Organization) · 3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bo'));
+      await tester.pumpAndSettle();
+      expect(opened, bo.path);
+      expect(find.text('People · 3'), findsNothing);
+    });
+
+    testWidgets(
+      'opens the matching database and hides the button without callback',
+      (tester) async {
+        (String, String)? table;
+        await tester.pumpWidget(
+          page(
+            note: acme,
+            suppliedOntology: ontology,
+            kindTitle: kindTitle,
+            onOpenRelationTable: (kind, field) => table = (kind, field),
+          ),
+        );
+        await tester.tap(find.text('People (Organization) · 3'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open database'));
+        await tester.pumpAndSettle();
+        expect(table, ('person', 'organization'));
+        expect(find.text('People · 3'), findsNothing);
+
+        await tester.pumpWidget(
+          page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
+        );
+        await tester.tap(find.text('People (Organization) · 3'));
+        await tester.pumpAndSettle();
+        expect(find.text('Open database'), findsNothing);
+      },
+    );
+
+    testWidgets('recomputes incoming relations only for a new index', (
+      tester,
+    ) async {
+      var titleCalls = 0;
+      String countingTitle(String kind) {
+        titleCalls++;
+        return kindTitle(kind);
+      }
+
+      await tester.pumpWidget(
+        page(note: acme, suppliedOntology: ontology, kindTitle: countingTitle),
+      );
+      final firstCount = titleCalls;
+      await tester.pumpWidget(
+        page(note: acme, suppliedOntology: ontology, kindTitle: countingTitle),
+      );
+      expect(titleCalls, firstCount);
+      await tester.pumpWidget(
+        page(
+          note: acme,
+          suppliedIndex: VaultIndex(
+            notesByPath: reverseIndex.notesByPath,
+            backlinksByTarget: reverseIndex.backlinksByTarget,
+          ),
+          suppliedOntology: ontology,
+          kindTitle: countingTitle,
+        ),
+      );
+      expect(titleCalls, greaterThan(firstCount));
+    });
+  });
 }

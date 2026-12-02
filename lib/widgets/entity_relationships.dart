@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/tylog_core.dart' show Ontology;
 
 import '../models.dart';
 import 'constants.dart';
@@ -15,6 +16,9 @@ class EntityRelationships extends StatefulWidget {
     required this.onRemove,
     required this.onOpen,
     this.onOpenKindTable,
+    this.ontology,
+    this.kindTitle,
+    this.onOpenRelationTable,
   });
 
   final NoteRef note;
@@ -23,6 +27,15 @@ class EntityRelationships extends StatefulWidget {
   final ValueChanged<String> onRemove;
   final ValueChanged<String> onOpen;
   final ValueChanged<String>? onOpenKindTable;
+
+  /// Needed for the incoming-link chips; without it none are shown.
+  final Ontology? ontology;
+
+  /// The plural name a kind's database shows, for the chips.
+  final String Function(String kind)? kindTitle;
+
+  /// Opens the kind's database filtered to the records that link here through the field.
+  final void Function(String kind, String field)? onOpenRelationTable;
 
   @override
   State<EntityRelationships> createState() => _EntityRelationshipsState();

@@ -2035,7 +2035,7 @@ Release 2a, group 7: fields and grid (after W56.23b)
 - [ ] W56.28b (Sonnet) Part of editing in the UI (after W56.28, W56.10b)
 - [ ] W56.G7 (Claude) checkpoint groups 6 and 7: diffs read, push, CI
 Release 2a, group 8: reverse side (after W56.15b, W56.20)
-- [ ] W56.29 (luna) test first: reverse chips per kind and field, list sheet, two fields kept apart
+- [x] W56.29 (luna) test first: reverse chips per kind and field, list sheet, two fields kept apart (gpt-6-luna, 2 min, attempt 1)
 - [ ] W56.29b (Sonnet) reverse chips in `EntityRelationships` (after W56.29)
 - [ ] W56.30 (luna) test first: "Open database" opens the kind with an unsaved "links to" preset
 - [ ] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b)
