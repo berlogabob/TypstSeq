@@ -775,6 +775,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                     ? TableGrid(
                         data: data,
                         order: _c.rows,
+                        groups: _c.view.group == null ? null : _c.groups,
                         onCellTap: (row, _) => _peek(row),
                         onCellClick: _cellClick,
                         rowLines: rowLinesOf(_c.view),
