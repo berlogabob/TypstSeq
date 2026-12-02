@@ -10,7 +10,9 @@ class _Source implements TableSource {
   Future<TableData> load() async => TableData(
     title: 'People',
     columns: const [TableColumn('Name', ColumnType.text)],
-    rows: const [<String>['Ana']],
+    rows: const [
+      <String>['Ana'],
+    ],
   );
 
   @override
@@ -34,10 +36,8 @@ Finder _groupRow() => find.ancestor(
   matching: find.byType(ListTile),
 );
 
-Finder _groupRowTexts() => find.descendant(
-  of: _groupRow(),
-  matching: find.byType(Text),
-);
+Finder _groupRowTexts() =>
+    find.descendant(of: _groupRow(), matching: find.byType(Text));
 
 Future<void> _openSheet(
   WidgetTester tester,
