@@ -1985,7 +1985,7 @@ Release 2a, group 2: source and Part of
 - [x] W56.10 (luna) test first: Part of from the header value, written as bare ids, other parents not removable (gpt-6-luna, 3 min, attempt 1)
 - [x] W56.10b (Sonnet) editable Part of in the source (after W56.10) (Part of editable: header-first cell, fixedLinks, bare-id save; two W56.10 tests corrected (property-order restore); gate green 16:42)
 - [x] W56.11 (luna) test first: the Part of row filter lists what "Contains N" counts (W56.T4) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.11b (Sonnet) row filter through the resolver (after W56.11)
+- [x] W56.11b (Sonnet) row filter through the resolver (after W56.11) (parent filter = childrenByParent paths or literal partOf; gate green 16:44)
 - [ ] W56.G2 (Claude) checkpoint group 2: writer diffs read, typed-edit check, push, CI
 Release 2a, group 3: rename, merge, incoming
 - [ ] W56.12 (luna) test first: `retargetLinks` rewrites wiki targets and plain values, leaves code and comments

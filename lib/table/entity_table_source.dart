@@ -6,6 +6,7 @@ import 'package:tylog_core/tylog_core.dart'
     show
         LinkResolutionStatus,
         LinkResolver,
+        childrenByParent,
         Ontology,
         NoteRef,
         kCoreOntology,
@@ -70,12 +71,22 @@ class EntityTableSource implements TableSource {
       return (id: note.id, title: note.title);
     }
 
+    // The "Contains N" rule (parent by id, title or alias), plus a literal id
+    // for a parent that is not in the index.
+    final childPaths = partOfId == null
+        ? null
+        : {
+            for (final note in childrenByParent(all)[partOfId] ?? const [])
+              note.path,
+          };
     final matching =
         all
             .where(
               (note) =>
                   note.kind == kind &&
-                  (partOfId == null || note.partOf.contains(partOfId)),
+                  (partOfId == null ||
+                      childPaths!.contains(note.path) ||
+                      note.partOf.contains(partOfId)),
             )
             .toList()
           ..sort(

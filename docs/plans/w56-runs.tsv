@@ -36,3 +36,4 @@ W56.9	gpt-6-luna, corrected by claude	16:34	6	test/w50/entity_table_source_test.
 W56.10	gpt-6-luna	16:35	3	packages/tylog_core/lib/src/table/table_data.dart,test/w50/entity_table_source_test.dart	0	pass	1
 W56.10b	sonnet-runner	16:42	12	lib/table/entity_table_source.dart	0	pass	1
 W56.11	gpt-6-luna	16:42	0	test/w50/entity_table_source_test.dart	0	pass	1
+W56.11b	sonnet-runner	16:44	5	lib/table/entity_table_source.dart	0	pass	1
