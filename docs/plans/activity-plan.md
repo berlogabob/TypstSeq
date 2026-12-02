@@ -2158,7 +2158,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.84 (luna) test first: the Part of row uses plain pills and `+ add`, removal by long press (serves W56.L8, look 3 of 4) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.84b (Sonnet) Part of row with `PropertyPill` and `+ add`; changes the entity_relationships and widget tests (after W56.84; serves W56.L8) (Part of row: PropertyPill + long-press Remove sheet + '+ add' TextButton; three named tests in entity_relationships_test and one in widget_test changed to long-press removal per brief; gate green (W56.84 tests fixed by runner) 23:49)
 - [x] W56.85 (luna) test first: the side panel has no previous and next arrows (serves W56.L8, look 4 of 4) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.85b (Sonnet) panel without arrows, sheet keeps them (after W56.85; serves W56.L8)
+- [x] W56.85b (Sonnet) panel without arrows, sheet keeps them (after W56.85; serves W56.L8) (side panel no longer spreads the previous/next arrows; sheet keeps them; no test changed; gate green 23:52)
 - [ ] W56.L10 (2026-12-02 23:03) the "links to" filter picker keeps its create row: the `PickRelation` typedef has no allow-create flag and seven test closures implement it; choosing Create there makes a note and filters to it (harmless, odd). Add the flag in a later pass with the test closures
 
 - [x] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge (gpt-6-luna, 1 min, attempt 1)

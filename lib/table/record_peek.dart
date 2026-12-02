@@ -438,7 +438,6 @@ class _PeekState extends State<_Peek> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  ...nav,
                   IconButton(
                     key: const Key('record-side-close'),
                     tooltip: 'Close',
