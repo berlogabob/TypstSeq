@@ -47,6 +47,7 @@ class TableGrid extends StatefulWidget {
     super.key,
     required this.data,
     required this.order,
+    this.groups,
     this.onCellTap,
     this.onCellClick,
     this.onHeaderLongPress,
@@ -56,6 +57,8 @@ class TableGrid extends StatefulWidget {
 
   final TableData data;
   final List<int> order;
+  /// Rows shown under a header per group; null shows `order` as one list.
+  final List<RowGroup>? groups;
   final void Function(int row, int column)? onCellTap;
   final void Function(int row, int column, Rect cell)? onCellClick;
   final void Function(int column)? onHeaderLongPress;
