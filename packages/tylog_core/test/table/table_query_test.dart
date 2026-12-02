@@ -362,6 +362,85 @@ void main() {
     });
   });
 
+  group('links to', () {
+    final linkData = TableData(
+      title: 'Link targets',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn('Org', ColumnType.entity, multiple: true),
+      ],
+      rows: const [
+        ['Mara', '[[id-b|Northwind Labs]]'],
+        ['Jun', '[[id-a|Harbor Press]], [[id-b|Old label]]'],
+        ['Teo', ''],
+        ['Ines', '[[Northwind Labs]]'],
+      ],
+    );
+
+    test('matches by target id rather than display label', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.linksTo, 'id-b'),
+        ),
+        [0, 1],
+      );
+    });
+
+    test('matches a bare title target exactly', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition(
+            'Org',
+            FilterOp.linksTo,
+            'Northwind Labs',
+          ),
+        ),
+        [3],
+      );
+    });
+
+    test('null and empty values match every row', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.linksTo),
+        ),
+        [0, 1, 2, 3],
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.linksTo, ''),
+        ),
+        [0, 1, 2, 3],
+      );
+    });
+
+    test('matches every row when the field does not exist', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Missing', FilterOp.linksTo, 'id-b'),
+        ),
+        [0, 1, 2, 3],
+      );
+    });
+
+    test('round trips JSON and rejects unknown operator names', () {
+      const condition = FilterCondition('Org', FilterOp.linksTo, 'id-b');
+      final json = {
+        'field': 'Org',
+        'op': 'linksTo',
+        'value': 'id-b',
+      };
+      expect(condition.toJson(), json);
+      expect(RowFilter.fromJson(json)!.toJson(), condition.toJson());
+      expect(RowFilter.fromJson({'field': 'Org', 'op': 'zz'}), isNull);
+    });
+  });
+
   group('groupRows', () {
     test('splits multiple entity values into separate groups', () {
       final entityData = TableData(

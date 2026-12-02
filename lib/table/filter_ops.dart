@@ -47,6 +47,7 @@ String filterOpLabel(FilterOp op) => switch (op) {
   FilterOp.withinDays => 'is within days',
   FilterOp.isTrue => 'is checked',
   FilterOp.isFalse => 'is unchecked',
+  FilterOp.linksTo => 'links to',
 };
 
 bool filterOpNeedsValue(FilterOp op) => switch (op) {

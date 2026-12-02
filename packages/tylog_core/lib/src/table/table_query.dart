@@ -46,6 +46,7 @@ enum FilterOp {
   withinDays,
   isTrue,
   isFalse,
+  linksTo,
 }
 
 sealed class RowFilter {
@@ -230,6 +231,8 @@ List<int> queryRows(
         return cell.toLowerCase() == 'yes' || cell.toLowerCase() == 'true';
       case FilterOp.isFalse:
         return cell.toLowerCase() != 'yes' && cell.toLowerCase() != 'true';
+      case FilterOp.linksTo:
+        throw UnimplementedError();
     }
   }
 
