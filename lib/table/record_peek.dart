@@ -15,12 +15,14 @@ import '../widgets/snack.dart';
 import 'database_controller.dart';
 
 /// Asks the user for one note to link in [column]; [cell] is the cell's current text.
+/// [rowPath] is the path of the note being edited, which is never offered.
 typedef PickRelation =
     Future<NoteRef?> Function(
       BuildContext context,
       TableColumn column,
       String cell, {
       Rect? anchor,
+      String? rowPath,
     });
 
 Future<void> showRecordPeek(

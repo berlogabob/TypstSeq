@@ -31,7 +31,7 @@ class _Source implements TableSource {
     title: 'People',
     columns: _columns,
     rows: rows,
-    rowPaths: const ['mara.typ', 'teo.typ'],
+    rowPaths: const ['notes/mara.typ', 'notes/teo.typ'],
     lockedRows: lockedRows,
     fixedLinks: const {
       0: {
@@ -59,15 +59,28 @@ class _Source implements TableSource {
 class _Picker {
   final calls =
       <
-        ({BuildContext context, TableColumn column, String cell, Rect? anchor})
+        ({
+          BuildContext context,
+          TableColumn column,
+          String cell,
+          Rect? anchor,
+          String? rowPath,
+        })
       >[];
   Future<NoteRef?> call(
     BuildContext context,
     TableColumn column,
     String cell, {
     Rect? anchor,
+    String? rowPath,
   }) async {
-    calls.add((context: context, column: column, cell: cell, anchor: anchor));
+    calls.add((
+      context: context,
+      column: column,
+      cell: cell,
+      anchor: anchor,
+      rowPath: rowPath,
+    ));
     return const NoteRef(
       id: 'o2',
       path: 'beta.typ',
@@ -85,6 +98,7 @@ _openSheet(
   int row = 0,
   Map<int, String> lockedRows = const {},
   bool withPicker = true,
+  bool isNew = false,
   Size size = const Size(800, 600),
 }) async {
   tester.view.physicalSize = size;
@@ -103,6 +117,7 @@ _openSheet(
               context,
               controller: controller,
               row: row,
+              isNew: isNew,
               pickRelation: withPicker ? picker.call : null,
             ),
             child: const Text('Peek'),
@@ -117,7 +132,7 @@ _openSheet(
 }
 
 Future<({_Source source, DatabaseController controller, _Picker picker})>
-_openPanel(WidgetTester tester) async {
+_openPanel(WidgetTester tester, {int row = 0}) async {
   tester.view.physicalSize = const Size(1280, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -132,7 +147,7 @@ _openPanel(WidgetTester tester) async {
           builder: (context) => RecordSidePanel(
             key: _panel,
             controller: controller,
-            row: 0,
+            row: row,
             snackContext: context,
             onClose: (_) {},
             pickRelation: picker.call,
@@ -146,6 +161,29 @@ _openPanel(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('sheet passes the path of its row to the picker', (tester) async {
+    final state = await _openSheet(tester);
+    await tester.tap(find.byKey(const Key('link-add-organization')));
+    await tester.pumpAndSettle();
+    expect(state.picker.calls.single.rowPath, 'notes/mara.typ');
+  });
+
+  testWidgets('side panel passes the path of its row to the picker', (
+    tester,
+  ) async {
+    final state = await _openPanel(tester, row: 1);
+    await tester.tap(find.byKey(const Key('link-add-organization')));
+    await tester.pumpAndSettle();
+    expect(state.picker.calls.single.rowPath, 'notes/teo.typ');
+  });
+
+  testWidgets('a new row passes no path to the picker', (tester) async {
+    final state = await _openSheet(tester, isNew: true);
+    await tester.tap(find.byKey(const Key('link-add-organization')));
+    await tester.pumpAndSettle();
+    expect(state.picker.calls.single.rowPath, isNull);
+  });
+
   testWidgets('sheet exposes editable and fixed links', (tester) async {
     await _openSheet(tester);
     expect(find.text('Acme'), findsOneWidget);
@@ -238,7 +276,7 @@ void main() {
               row: 0,
               snackContext: context,
               onClose: (_) {},
-              pickRelation: (_, _, _, {Rect? anchor}) async => null,
+              pickRelation: (_, _, _, {Rect? anchor, String? rowPath}) async => null,
             ),
           ),
         ),

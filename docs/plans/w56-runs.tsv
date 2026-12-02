@@ -96,3 +96,8 @@ W56.60	gpt-6-luna	19:16	0	lib/widgets/constants.dart,test/kind_ontology_test.dar
 W56.60b	sonnet-runner	19:20	15	lib/widgets/constants.dart,lib/workspace_controller.dart,lib/app_mobile.dart,lib/kind_registry.dart,test/workspace_controller_test.dart	0	pass	1
 W56.61	gpt-6-luna	19:21	1	lib/widgets/note_picker_sheet.dart,test/w56/relation_picker_test.dart	0	pass	1
 W56.61b	sonnet-runner	19:23	6	lib/table/relation_picker.dart,lib/widgets/note_picker_sheet.dart	0	pass	1
+W56.62	gpt-6-luna	19:23	1	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	1
+W56.62	gpt-6-luna	19:24	0	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	2
+W56.62	gpt-6.1-terra	19:24	1	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	1
+W56.62	gpt-6.1-terra	19:25	0	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	2
+W56.62	sonnet-runner	19:27	20	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart,test/w56/peek_links_test.dart,test/entity_page_test.dart,test/w56/link_cell_click_test.dart,test/w56/part_of_edit_check_test.dart	0	pass	1

@@ -45,7 +45,7 @@ class _Source implements TableSource {
 class _Picker {
   final calls = <({String column, String cell, Rect? anchor})>[];
   NoteRef? result = const NoteRef(id: 'o2', path: 'beta.typ', title: 'Beta, Inc.', outgoingLinks: []);
-  Future<NoteRef?> call(BuildContext context, TableColumn column, String cell, {Rect? anchor}) async {
+  Future<NoteRef?> call(BuildContext context, TableColumn column, String cell, {Rect? anchor, String? rowPath}) async {
     calls.add((column: column.name, cell: cell, anchor: anchor));
     return result;
   }

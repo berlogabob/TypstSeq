@@ -15,8 +15,9 @@ List<NoteRef> relationCandidates(
   Iterable<NoteRef> notes,
   Ontology ontology,
   TableColumn column,
-  String cell,
-) {
+  String cell, {
+  String? exceptPath,
+}) {
   final range = column.range;
   final linked = {for (final link in entityLinks(cell)) link.target};
   return [
@@ -89,7 +90,7 @@ PickRelation relationPickerFor({
   required Iterable<NoteRef> Function() notes,
   required Ontology ontology,
   required Future<NoteRef?> Function(String title, String kind) createNote,
-}) => (context, column, cell, {anchor}) {
+}) => (context, column, cell, {anchor, rowPath}) {
   final all = notes().toList();
   final range = column.range;
   return pickRelation(

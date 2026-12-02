@@ -35,6 +35,23 @@ final _notes = [
 
 void main() {
   group('relationCandidates', () {
+    test('exceptPath leaves out the note at that path and nothing else', () {
+      const column = TableColumn('part_of', ColumnType.entity);
+      final all = relationCandidates(_notes, _ontology, column, '');
+      final result = relationCandidates(
+        _notes,
+        _ontology,
+        column,
+        '',
+        exceptPath: 'org1.typ',
+      );
+      expect(all.map((note) => note.id), contains('org1'));
+      expect(
+        result.map((note) => note.id),
+        all.map((note) => note.id).where((id) => id != 'org1'),
+      );
+    });
+
     test('range includes its subclasses and excludes other kinds', () {
       final result = relationCandidates(
         _notes,
@@ -353,6 +370,7 @@ void main() {
       List<NoteRef>? notes,
       Size size = const Size(800, 600),
       Rect? anchor,
+      String? rowPath,
       Future<NoteRef?> Function(String title, String kind)? create,
     }) async {
       tester.view.physicalSize = size;
@@ -380,6 +398,7 @@ void main() {
                   column,
                   cell,
                   anchor: anchor,
+                  rowPath: rowPath,
                 ),
                 child: const Text('Open picker'),
               ),
@@ -399,6 +418,19 @@ void main() {
       range: 'organization',
       multiple: true,
     );
+
+    testWidgets('a field without a range never lists the edited note', (
+      tester,
+    ) async {
+      await openPicker(
+        tester,
+        column: const TableColumn('part_of', ColumnType.entity),
+        cell: '',
+        rowPath: 'org1.typ',
+      );
+      expect(find.text('Acme'), findsNothing);
+      expect(find.text('Ada'), findsOneWidget);
+    });
 
     testWidgets('lists matching kinds and excludes linked notes', (tester) async {
       await openPicker(

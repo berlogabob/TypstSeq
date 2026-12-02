@@ -94,7 +94,7 @@ void main() {
       await pumpHeader(
         tester,
         resolver: resolve,
-        picker: (_, _, _, {anchor}) async => null,
+        picker: (_, _, _, {anchor, rowPath}) async => null,
       );
       expect(find.byKey(const Key('link-remove-o1')), findsOneWidget);
       expect(find.byKey(const Key('link-add-organization')), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
       await pumpHeader(
         tester,
         resolver: resolve,
-        picker: (_, column, cell, {anchor}) async {
+        picker: (_, column, cell, {anchor, rowPath}) async {
           picks.add((column, cell));
           return NoteRef(
             id: 'o2',
@@ -135,7 +135,7 @@ void main() {
       await pumpHeader(
         tester,
         resolver: resolve,
-        picker: (_, _, _, {anchor}) async => null,
+        picker: (_, _, _, {anchor, rowPath}) async => null,
         changed: (key, text) => changed.add((key, text)),
       );
       await tester.tap(find.byKey(const Key('link-remove-o1')));
@@ -152,7 +152,7 @@ void main() {
         await pumpHeader(
           tester,
           resolver: resolve,
-          picker: options.picker ? (_, _, _, {anchor}) async => null : null,
+          picker: options.picker ? (_, _, _, {anchor, rowPath}) async => null : null,
           lockedReason: options.locked ? 'pack' : null,
         );
         expect(find.byKey(const Key('link-remove-o1')), findsNothing);
