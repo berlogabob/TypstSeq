@@ -146,6 +146,10 @@ const kSnackAboveFab = kSpace16 + kMinTapTarget + kSpace16 + kSpace8;
 const kSidePeekMinWidth = 840.0;
 const kSidePeekWidth = 360.0;
 
+/// The note picker as a popover at a cell: a fixed width, a capped height.
+const kPickerPopoverWidth = 320.0;
+const kPickerPopoverMaxHeight = 360.0;
+
 /// Space tokens: 4, 8, 12, 16, 24. [kEditorInset] is the one named exception:
 /// the side inset of writing surfaces.
 const kSpace4 = 4.0;

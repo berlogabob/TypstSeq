@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/models.dart';
 
@@ -22,13 +23,99 @@ Future<Object?> showNotePickerPopover(
   String? heading,
   String Function(String typed)? createLabelFor,
   String Function(NoteRef note)? subtitleFor,
-}) => throw UnimplementedError();
+}) {
+  // The route fills its navigator, which need not start at the window's corner.
+  final navigator = Navigator.of(context);
+  final area = navigator.context.findRenderObject()! as RenderBox;
+  return navigator.push<Object?>(
+    PageRouteBuilder<Object?>(
+      opaque: false,
+      barrierColor: const Color(0x00000000),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (_, _, _) => _PickerPopover(
+        anchor: area.globalToLocal(anchor.topLeft) & anchor.size,
+        bounds: area.size,
+        child: _PickerList(
+          notes: notes,
+          heading: heading,
+          showDismissHint: false,
+          createLabelFor: createLabelFor,
+          subtitleFor: subtitleFor ?? NotePickerSheet._idSubtitle,
+          autofocus: true,
+          inlineTitle: true,
+        ),
+      ),
+    ),
+  );
+}
+
+class _PickerPopover extends StatelessWidget {
+  const _PickerPopover({
+    required this.anchor,
+    required this.bounds,
+    required this.child,
+  });
+
+  final Rect anchor;
+  final Size bounds;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final left =
+        (anchor.left + kPickerPopoverWidth > bounds.width
+                ? bounds.width - kPickerPopoverWidth
+                : anchor.left)
+            .clamp(0.0, double.infinity);
+    final above =
+        anchor.bottom + kPickerPopoverMaxHeight > bounds.height &&
+        anchor.top >= kPickerPopoverMaxHeight;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+          ),
+          Positioned(
+            left: left,
+            top: above ? null : anchor.bottom,
+            bottom: above ? bounds.height - anchor.top : null,
+            width: kPickerPopoverWidth,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: kPickerPopoverMaxHeight,
+              ),
+              child: Material(
+                key: const ValueKey('note-picker-popover'),
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                elevation: 2,
+                borderRadius: BorderRadius.circular(kRadiusSmall),
+                child: Padding(
+                  padding: const EdgeInsets.all(kSpace8),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Bottom-sheet note picker with a filter field. The magic-menu choosers used
 /// to render every note in the vault as one unsearchable ListView — unusable
 /// at a few thousand notes. Returns the chosen [NoteRef], or
 /// [NotePickerSheet.createSentinel] when the create row is tapped.
-class NotePickerSheet extends StatefulWidget {
+class NotePickerSheet extends StatelessWidget {
   const NotePickerSheet({
     super.key,
     required this.notes,
@@ -59,10 +146,47 @@ class NotePickerSheet extends StatefulWidget {
   static String _idSubtitle(NoteRef note) => note.id;
 
   @override
-  State<NotePickerSheet> createState() => _NotePickerSheetState();
+  Widget build(BuildContext context) => AppSheet.body(
+    title: heading ?? 'Choose note',
+    child: _PickerList(
+      notes: notes,
+      heading: heading,
+      createLabel: createLabel,
+      createLabelFor: createLabelFor,
+      showDismissHint: showDismissHint,
+      subtitleFor: subtitleFor,
+    ),
+  );
 }
 
-class _NotePickerSheetState extends State<NotePickerSheet> {
+/// Filter field and rows shared by the sheet and the popover. With [heading]
+/// null and no sheet around it, no title is drawn; the popover draws its own.
+class _PickerList extends StatefulWidget {
+  const _PickerList({
+    required this.notes,
+    required this.heading,
+    required this.showDismissHint,
+    required this.subtitleFor,
+    this.createLabel,
+    this.createLabelFor,
+    this.autofocus = false,
+    this.inlineTitle = false,
+  });
+
+  final List<NoteRef> notes;
+  final String? heading;
+  final String? createLabel;
+  final String Function(String typed)? createLabelFor;
+  final bool showDismissHint;
+  final String Function(NoteRef) subtitleFor;
+  final bool autofocus;
+  final bool inlineTitle;
+
+  @override
+  State<_PickerList> createState() => _PickerListState();
+}
+
+class _PickerListState extends State<_PickerList> {
   var _query = '';
   var _visibleLimit = 50;
 
@@ -107,55 +231,68 @@ class _NotePickerSheetState extends State<NotePickerSheet> {
             )
         ? typed
         : null;
-    return AppSheet.body(
-      title: widget.heading ?? 'Choose note',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.heading != null && widget.showDismissHint)
-            const ListTile(subtitle: Text('Dismiss to use no filter')),
-          AppSearchField(
-            hintText: 'Filter notes',
-            onChanged: (value) => setState(() => _query = value),
-          ),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                if (widget.createLabel != null)
-                  ListTile(
-                    leading: const Icon(Icons.add),
-                    title: Text(widget.createLabel!),
-                    onTap: () =>
-                        Navigator.pop(context, NotePickerSheet.createSentinel),
-                  ),
-                for (final item in visible)
-                  ListTile(
-                    leading: Icon(iconForKind(item.kind)),
-                    title: Text(item.title),
-                    subtitle: Text(widget.subtitleFor(item)),
-                    onTap: () => Navigator.pop(context, item),
-                  ),
-                if (visible.length < filtered.length)
-                  ListTile(
-                    leading: const Icon(AppIcons.overflow),
-                    title: Text(
-                      'Load more (${filtered.length - visible.length})',
-                    ),
-                    onTap: () => setState(() => _visibleLimit += 50),
-                  ),
-                if (create != null)
-                  ListTile(
-                    leading: const Icon(Icons.add),
-                    title: Text(widget.createLabelFor!(create)),
-                    onTap: () =>
-                        Navigator.pop(context, NotePickerCreate(create)),
-                  ),
-              ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.inlineTitle && widget.heading != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kSpace8,
+              kSpace4,
+              kSpace8,
+              kSpace8,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.heading!,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
           ),
-        ],
-      ),
+        if (widget.heading != null && widget.showDismissHint)
+          const ListTile(subtitle: Text('Dismiss to use no filter')),
+        AppSearchField(
+          hintText: 'Filter notes',
+          autofocus: widget.autofocus,
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              if (widget.createLabel != null)
+                ListTile(
+                  leading: const Icon(Icons.add),
+                  title: Text(widget.createLabel!),
+                  onTap: () =>
+                      Navigator.pop(context, NotePickerSheet.createSentinel),
+                ),
+              for (final item in visible)
+                ListTile(
+                  leading: Icon(iconForKind(item.kind)),
+                  title: Text(item.title),
+                  subtitle: Text(widget.subtitleFor(item)),
+                  onTap: () => Navigator.pop(context, item),
+                ),
+              if (visible.length < filtered.length)
+                ListTile(
+                  leading: const Icon(AppIcons.overflow),
+                  title: Text(
+                    'Load more (${filtered.length - visible.length})',
+                  ),
+                  onTap: () => setState(() => _visibleLimit += 50),
+                ),
+              if (create != null)
+                ListTile(
+                  leading: const Icon(Icons.add),
+                  title: Text(widget.createLabelFor!(create)),
+                  onTap: () => Navigator.pop(context, NotePickerCreate(create)),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
