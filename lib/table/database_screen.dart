@@ -585,6 +585,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     final saved = views.where((v) => v.id != 'all');
     return SizedBox(
       key: const Key('database-view-chips'),
+      width: double.infinity,
       height: kMinTapTarget,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
