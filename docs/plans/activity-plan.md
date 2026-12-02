@@ -2045,7 +2045,7 @@ Release 2b, group 10: core and model
 - [x] W56.40 (luna) test first: `groupRows` can show every option as a column, "No value" last (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.40b (terra) all-options grouping (after W56.40, W56.6b) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W56.41 (luna) test first: `movedCell` for select, multi-select, link, checkbox and text (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.41b (terra) `movedCell` (after W56.41)
+- [x] W56.41b (terra) `movedCell` (after W56.41) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.42 (luna) test first: a "Modified" column from the index, hidden by default
 - [ ] W56.42b (Sonnet) "Modified" column; Claude checks the values on the A24 after a sync (after W56.42)
 - [ ] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps

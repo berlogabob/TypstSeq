@@ -119,8 +119,10 @@ class SortKey {
 
 class RowGroup {
   const RowGroup(this.name, this.rows, {String? key}) : key = key ?? name;
+
   /// What the group shows.
   final String name;
+
   /// What the group stands for: the link target for a link field, else [name].
   final String key;
   final List<int> rows;
@@ -291,7 +293,25 @@ String movedCell(
   required String fromKey,
   required String toKey,
   String toName = '',
-}) => throw UnimplementedError();
+}) {
+  if (fromKey == toKey) return text;
+  if (column.type == ColumnType.entity) {
+    final remaining = linkRemoved(text, fromKey);
+    return toKey.isEmpty
+        ? remaining
+        : linkAdded(remaining, column, toKey, toName);
+  }
+  if (column.type == ColumnType.multiSelect) {
+    final values = splitMultiSelect(text);
+    final index = values.indexOf(fromKey);
+    if (index >= 0) values.removeAt(index);
+    if (toKey.isNotEmpty && !values.contains(toKey)) {
+      values.insert(index < 0 ? values.length : index, toKey);
+    }
+    return joinMultiSelect(values);
+  }
+  return toKey;
+}
 
 List<RowGroup> groupRows(
   TableData data,
@@ -351,7 +371,8 @@ List<RowGroup> groupRows(
       return compareCells(a, b, column.type);
     });
   return [
-    for (final key in keys) RowGroup(labels[key] ?? key, groups[key]!, key: key),
+    for (final key in keys)
+      RowGroup(labels[key] ?? key, groups[key]!, key: key),
   ];
 }
 
