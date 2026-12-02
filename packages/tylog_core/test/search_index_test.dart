@@ -562,4 +562,109 @@ void main() {
 
     expect(search.search('пробежка'), isEmpty);
   });
+
+  group('number phrases', () {
+    test('exact date phrase ranks first inside the same title tier', () async {
+      final root = await Directory.systemTemp.createTemp('tylog_search_num_');
+      addTearDown(() => root.delete(recursive: true));
+      final scattered = List.filled(20, 'Year 2026. Item 11. Row 12.')
+          .join(' ');
+      final index = await _buildIndex(root, {
+        'journal':
+            '#show: tylog.note.with(id: "journal", title: "2026-11-12")\nDay.',
+        'exact':
+            '#show: tylog.note.with(id: "exact", title: "Meeting")\nCall on 2026-11-12 with Ana.',
+        'scattered':
+            '#show: tylog.note.with(id: "scattered", title: "Budget")\n$scattered',
+      });
+
+      expect(index.search('2026-11-12').map((r) => r.id), [
+        'journal',
+        'exact',
+        'scattered',
+      ]);
+      expect(index.search('2026-11-12', limit: 2).map((r) => r.id), [
+        'journal',
+        'exact',
+      ]);
+    });
+
+    test('normalizes separators but preserves number order', () async {
+      final root = await Directory.systemTemp.createTemp('tylog_search_num_');
+      addTearDown(() => root.delete(recursive: true));
+      final index = await _buildIndex(root, {
+        'dotted':
+            '#show: tylog.note.with(id: "dotted", title: "Dotted")\nDue 12.11.2026.',
+        'scattered2':
+            '#show: tylog.note.with(id: "scattered2", title: "Apart")\n12 and 11 and 2026 apart',
+        'scattered':
+            '#show: tylog.note.with(id: "scattered", title: "Scattered")\nYear 2026. Item 11. Row 12.',
+      });
+
+      expect(index.search('12/11/2026').first.id, 'dotted');
+      expect(index.search('2026-11-12').first.id, 'scattered');
+    });
+
+    test('matches decimal sequences', () async {
+      final root = await Directory.systemTemp.createTemp('tylog_search_num_');
+      addTearDown(() => root.delete(recursive: true));
+      final index = await _buildIndex(root, {
+        'pi': '#show: tylog.note.with(id: "pi", title: "Pi")\npi is 3.14',
+        'apples':
+            '#show: tylog.note.with(id: "apples", title: "Fruit")\n3 apples and 14 pears',
+      });
+
+      expect(index.search('3.14').first.id, 'pi');
+    });
+
+    test('plain queries and a single number keep their existing behavior', () async {
+      final root = await Directory.systemTemp.createTemp('tylog_search_num_');
+      addTearDown(() => root.delete(recursive: true));
+      final index = await _buildIndex(root, {
+        'alpha': '#show: tylog.note.with(id: "alpha", title: "Alpha")\nBody.',
+        'beta':
+            '#show: tylog.note.with(id: "beta", title: "Beta")\nalpha alpha alpha',
+        'exact':
+            '#show: tylog.note.with(id: "exact", title: "Meeting")\nCall on 2026-11-12 with Ana.',
+        'journal':
+            '#show: tylog.note.with(id: "journal", title: "2026-11-12")\nDay.',
+      });
+
+      expect(index.search('alpha').map((r) => r.id), ['alpha', 'beta']);
+      final numberResults = index.search('2026');
+      expect(numberResults.map((r) => r.id), containsAll(['exact', 'journal']));
+      expect(numberResults, hasLength(2));
+      expect(
+        numberResults.where((r) => r.id == 'exact').single.textHits,
+        1,
+      );
+      expect(
+        numberResults.where((r) => r.matchedIn == SearchMatch.text).every(
+          (r) => r.textHits <= 1,
+        ),
+        isTrue,
+      );
+    });
+
+    test('format version 5 saves and version 4 cache is discarded', () async {
+      final root = await Directory.systemTemp.createTemp('tylog_search_num_');
+      addTearDown(() => root.delete(recursive: true));
+      final index = await _buildIndex(root, {
+        'exact':
+            '#show: tylog.note.with(id: "exact", title: "Meeting")\nCall on 2026-11-12 with Ana.',
+      });
+      final storage = LocalVaultStorage(root);
+      await index.saveStorage(storage, '_index/search-index.json.gz');
+      final json = await _readSearchJson(storage);
+      expect(json['version'], 5);
+
+      json['version'] = 4;
+      await _writeSearchJson(storage, json);
+      final loaded = await PkmsSearchIndex.loadStorage(
+        storage,
+        '_index/search-index.json.gz',
+      );
+      expect(loaded.search('2026-11-12'), isEmpty);
+    });
+  });
 }
