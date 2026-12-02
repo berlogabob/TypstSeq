@@ -5,6 +5,14 @@ library;
 
 import 'values.dart';
 
+/// A reviewable [PageFormatFinding] (code `model-fix`) from a model's proposal
+/// `{line, original, fix, error, model}` for the note text [source], or null
+/// when it is not safe to offer. Never throws.
+PageFormatFinding? modelFixFinding(
+  String source,
+  Map<String, Object?> proposal,
+) => throw UnimplementedError();
+
 /// The first error in `typst compile --diagnostic-format short` output.
 /// Lines look like `notes/a.typ:12:5: error: unclosed delimiter` (the path may
 /// be a Windows path with a drive colon). [line] is the 1-based line, [message]

@@ -41,6 +41,113 @@ Future<ProcessResult> _compile(String source) async {
 }
 
 void main() {
+  group('modelFixFinding', () {
+    const source =
+        '= Day\n#show: tylog.note.with(id: "d", title: "D")\n- Met #tylog.ref-note("x")[Ana\n- ok\n';
+    const proposalOriginal = '- Met #tylog.ref-note("x")[Ana';
+    const proposalFix = '- Met #tylog.ref-note("x")[Ana]';
+
+    Map<String, Object?> proposal({
+      Object? line = 3,
+      Object? original = proposalOriginal,
+      Object? fix = proposalFix,
+      Object? error = 'unclosed delimiter',
+      Object? model = 'm',
+    }) => {
+      'line': line,
+      'original': original,
+      'fix': fix,
+      'error': error,
+      ...?(model == null ? null : {'model': model}),
+    };
+
+    test('builds a finding that applies the exact proposed line', () {
+      final finding = modelFixFinding(source, proposal())!;
+      expect(finding.code, 'model-fix');
+      expect(finding.line, 3);
+      expect(finding.original, proposalOriginal);
+      expect(finding.fix, proposalFix);
+      expect(finding.message, 'Typst error: unclosed delimiter');
+      expect(
+        applyPageFix(source, finding),
+        '= Day\n#show: tylog.note.with(id: "d", title: "D")\n'
+        '$proposalFix\n- ok\n',
+      );
+    });
+
+    test('rejects stale source lines', () {
+      expect(modelFixFinding(source, proposal(original: '- changed')), isNull);
+    });
+
+    test('rejects unchanged or blank fixes', () {
+      expect(modelFixFinding(source, proposal(fix: proposalOriginal)), isNull);
+      expect(modelFixFinding(source, proposal(fix: '  \n')), isNull);
+    });
+
+    test('enforces proposal size limits', () {
+      expect(
+        modelFixFinding(source, proposal(original: 'a\nb\nc\nd\ne\nf')),
+        isNull,
+      );
+      expect(
+        modelFixFinding(source, proposal(fix: List.filled(9, 'x').join('\n'))),
+        isNull,
+      );
+      expect(modelFixFinding(source, proposal(fix: 'x' * 2001)), isNull);
+    });
+
+    test('protects the note header', () {
+      const header = '#show: tylog.note.with(id: "d")';
+      expect(modelFixFinding(source, proposal(original: header)), isNull);
+      expect(modelFixFinding(source, proposal(fix: header)), isNull);
+    });
+
+    test('rejects newly introduced dangerous calls', () {
+      for (final token in [
+        '#import',
+        '#include',
+        '#read(',
+        '#eval(',
+        '#plugin(',
+        '#sys',
+      ]) {
+        expect(
+          modelFixFinding(source, proposal(fix: '$proposalFix $token')),
+          isNull,
+        );
+      }
+      const existing = '#import "x"\n- item';
+      expect(
+        modelFixFinding(
+          existing,
+          proposal(line: 1, original: '#import "x"', fix: '#import "y"'),
+        ),
+        isNotNull,
+      );
+    });
+
+    test(
+      'rejects malformed, out-of-range and NUL proposals without throwing',
+      () {
+        for (final invalid in [
+          proposal(line: '3'),
+          proposal(fix: null),
+          proposal(error: null),
+          proposal(line: 0),
+          proposal(line: 99),
+          proposal(fix: 'bad\u0000fix'),
+        ]) {
+          expect(modelFixFinding(source, invalid), isNull);
+        }
+      },
+    );
+
+    test('model is optional', () {
+      final finding = modelFixFinding(source, proposal(model: null));
+      expect(finding, isNotNull);
+    });
+  });
+
   group('firstTypstError', () {
     test('reads the first error line and message', () {
       expect(
