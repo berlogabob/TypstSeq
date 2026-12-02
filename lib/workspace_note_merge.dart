@@ -174,23 +174,29 @@ extension _DuplicateMerge on WorkspaceController {
           // removed title becomes an alias of the page that is kept.
           labelTitle: remove.title,
         );
-        updated = retargetLinks(
-          updated,
-          links: {for (final t in targets) t: keep.id},
-          keepWords: true,
-          plain: {for (final t in targets) t: keep.id},
-          plainKeys: const {'part_of'},
-        );
-        final parents = scanNote(n.path, updated).properties['part_of'];
-        if (parents is List) {
-          final unique = {
-            for (final p in parents)
-              if (!(n.path == survivor && p == keep.id)) p,
-          }.toList();
-          if (unique.length != parents.length) {
-            updated = unique.isEmpty
-                ? removeNoteProperty(updated, 'part_of')
-                : replaceNoteProperty(updated, 'part_of', unique);
+        final lower = updated.toLowerCase();
+        // Only the kept page and notes that mention the removed page need the
+        // full header scan; the vault has thousands of others.
+        if (n.path == survivor ||
+            targets.any((t) => lower.contains(t.toLowerCase()))) {
+          updated = retargetLinks(
+            updated,
+            links: {for (final t in targets) t: keep.id},
+            keepWords: true,
+            plain: {for (final t in targets) t: keep.id},
+            plainKeys: const {'part_of'},
+          );
+          final parents = scanNote(n.path, updated).properties['part_of'];
+          if (parents is List) {
+            final unique = {
+              for (final p in parents)
+                if (!(n.path == survivor && p == keep.id)) p,
+            }.toList();
+            if (unique.length != parents.length) {
+              updated = unique.isEmpty
+                  ? removeNoteProperty(updated, 'part_of')
+                  : replaceNoteProperty(updated, 'part_of', unique);
+            }
           }
         }
         if (updated.contains(typstString(remove.id)) ||
