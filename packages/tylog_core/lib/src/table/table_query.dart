@@ -293,6 +293,12 @@ List<RowGroup> groupRows(
   final column = data.columns[index];
   final groups = <String, List<int>>{};
   final labels = <String, String>{};
+  if (allOptions) {
+    for (final option in column.options) {
+      groups[option] = [];
+    }
+    groups.putIfAbsent('', () => []);
+  }
   for (final row in rows) {
     final cell = data.rows[row][index];
     final links = column.type == ColumnType.entity ? entityLinks(cell) : null;
@@ -311,6 +317,14 @@ List<RowGroup> groupRows(
   }
   final keys = groups.keys.toList()
     ..sort((a, b) {
+      if (allOptions) {
+        if (a.isEmpty || b.isEmpty) return a.isEmpty ? (b.isEmpty ? 0 : 1) : -1;
+        final left = column.options.indexOf(a);
+        final right = column.options.indexOf(b);
+        if (left >= 0 && right >= 0) return left.compareTo(right);
+        if (left >= 0) return -1;
+        if (right >= 0) return 1;
+      }
       if (column.type == ColumnType.entity) {
         a = labels[a] ?? a;
         b = labels[b] ?? b;
