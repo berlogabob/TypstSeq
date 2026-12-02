@@ -245,14 +245,18 @@ void main() {
       _note('acme', 'Acme'),
     ];
 
-    Future<({
-      Future<void> Function(
-        Rect, {
-        String? heading,
-        String Function(String)? createLabelFor,
-      }) open,
-      Future<Object?> Function() result,
-    })> pumpPopover(WidgetTester tester) async {
+    Future<
+      ({
+        Future<void> Function(
+          Rect, {
+          String? heading,
+          String Function(String)? createLabelFor,
+        })
+        open,
+        Future<Object?> Function() result,
+      })
+    >
+    pumpPopover(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -291,11 +295,11 @@ void main() {
               String? heading,
               String Function(String)? createLabelFor,
             }) async {
-          anchor = nextAnchor;
-          selectedHeading = heading;
-          selectedCreateLabelFor = createLabelFor;
-          await tester.tap(find.text('open picker'));
-        },
+              anchor = nextAnchor;
+              selectedHeading = heading;
+              selectedCreateLabelFor = createLabelFor;
+              await tester.tap(find.text('open picker'));
+            },
         result: () => result,
       );
     }
@@ -351,8 +355,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Organization'), findsOneWidget);
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.focusNode?.hasFocus, isTrue);
+      expect(
+        find.ancestor(
+          of: find.byWidgetPredicate(
+            (w) => w is EditableText && w.focusNode.hasFocus,
+          ),
+          matching: find.byType(TextField),
+        ),
+        findsOneWidget,
+      );
       tester.testTextInput.enterText('Quill Gui');
       await tester.pump();
       expect(find.text('Quill Guild'), findsOneWidget);
