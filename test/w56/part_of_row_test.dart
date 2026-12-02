@@ -53,44 +53,54 @@ void main() {
     ),
   );
 
-  testWidgets('parents are neutral property pills with tap and long-press actions', (
-    tester,
-  ) async {
-    String? opened;
-    final removed = <String>[];
-    await tester.pumpWidget(
-      mount(
-        note: person,
-        index: indexFor([lab, university, person]),
-        onAdd: () {},
-        onRemove: removed.add,
-        onOpen: (path) => opened = path,
-      ),
-    );
+  testWidgets(
+    'parents are neutral property pills with tap and long-press actions',
+    (tester) async {
+      String? opened;
+      final removed = <String>[];
+      await tester.pumpWidget(
+        mount(
+          note: person,
+          index: indexFor([lab, university, person]),
+          onAdd: () {},
+          onRemove: removed.add,
+          onOpen: (path) => opened = path,
+        ),
+      );
 
-    expect(find.byType(InputChip), findsNothing);
-    expect(find.byIcon(Icons.close), findsNothing);
-    expect(find.text('Lab'), findsOneWidget);
-    expect(find.text('University'), findsOneWidget);
-    final pills = tester.widgetList<PropertyPill>(find.byType(PropertyPill));
-    expect(pills.map((pill) => pill.tone), everyElement(PropertyPillTone.neutral));
-    expect(find.byIcon(iconForKind('organization')), findsNothing);
+      expect(find.byType(InputChip), findsNothing);
+      expect(find.byIcon(Icons.close), findsNothing);
+      expect(find.text('Lab'), findsOneWidget);
+      expect(find.text('University'), findsOneWidget);
+      final pills = tester.widgetList<PropertyPill>(find.byType(PropertyPill));
+      expect(
+        pills.map((pill) => pill.tone),
+        everyElement(PropertyPillTone.neutral),
+      );
+      expect(find.byIcon(iconForKind('organization')), findsNothing);
 
-    await tester.tap(find.text('University'));
-    expect(opened, university.path);
+      await tester.tap(find.text('University'));
+      expect(opened, university.path);
 
-    await tester.longPress(find.text('Lab'));
-    await tester.pumpAndSettle();
-    final sheet = find.byWidgetPredicate((widget) => widget is AppSheet);
-    expect(sheet, findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.text('Lab')), findsOneWidget);
-    final remove = find.byKey(const Key('part-of-remove'));
-    expect(remove, findsOneWidget);
-    expect(find.descendant(of: remove, matching: find.text('Remove from Part of')), findsOneWidget);
-    await tester.tap(remove);
-    await tester.pumpAndSettle();
-    expect(removed, ['lab']);
-  });
+      await tester.longPress(find.text('Lab'));
+      await tester.pumpAndSettle();
+      final sheet = find.byWidgetPredicate((widget) => widget is AppSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Lab')),
+        findsOneWidget,
+      );
+      final remove = find.byKey(const Key('part-of-remove'));
+      expect(remove, findsOneWidget);
+      expect(
+        find.descendant(of: remove, matching: find.text('Remove from Part of')),
+        findsOneWidget,
+      );
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(removed, ['lab']);
+    },
+  );
 
   testWidgets('dismissing the remove sheet does not remove a parent', (
     tester,
@@ -152,37 +162,38 @@ void main() {
     expect(find.byType(PropertyPill), findsNothing);
   });
 
-  testWidgets('unknown parent ids remain visible, inert on tap, and removable', (
-    tester,
-  ) async {
-    const orphan = NoteRef(
-      id: 'orphan',
-      path: 'notes/orphan.typ',
-      title: 'Orphan',
-      kind: 'person',
-      outgoingLinks: [],
-      partOf: ['missing-parent'],
-    );
-    String? opened;
-    String? removed;
-    await tester.pumpWidget(
-      mount(
-        note: orphan,
-        index: indexFor([orphan]),
-        onAdd: () {},
-        onRemove: (id) => removed = id,
-        onOpen: (path) => opened = path,
-      ),
-    );
-    expect(find.text('missing-parent'), findsOneWidget);
-    await tester.tap(find.text('missing-parent'));
-    expect(opened, isNull);
-    await tester.longPress(find.text('missing-parent'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('part-of-remove')));
-    await tester.pumpAndSettle();
-    expect(removed, 'missing-parent');
-  });
+  testWidgets(
+    'unknown parent ids remain visible, inert on tap, and removable',
+    (tester) async {
+      const orphan = NoteRef(
+        id: 'orphan',
+        path: 'notes/orphan.typ',
+        title: 'Orphan',
+        kind: 'person',
+        outgoingLinks: [],
+        partOf: ['missing-parent'],
+      );
+      String? opened;
+      String? removed;
+      await tester.pumpWidget(
+        mount(
+          note: orphan,
+          index: indexFor([orphan]),
+          onAdd: () {},
+          onRemove: (id) => removed = id,
+          onOpen: (path) => opened = path,
+        ),
+      );
+      expect(find.text('missing-parent'), findsOneWidget);
+      await tester.tap(find.text('missing-parent'));
+      expect(opened, isNull);
+      await tester.longPress(find.text('missing-parent'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('part-of-remove')));
+      await tester.pumpAndSettle();
+      expect(removed, 'missing-parent');
+    },
+  );
 
   testWidgets('parent and add controls meet the 48 dp target', (tester) async {
     await tester.pumpWidget(
@@ -197,9 +208,15 @@ void main() {
     final hitTargets = find.byKey(const Key('property-pill-hit'));
     expect(hitTargets, findsNWidgets(2));
     for (final target in hitTargets.evaluate()) {
-      expect(tester.getSize(find.byWidget(target.widget)).height, greaterThanOrEqualTo(kMinTapTarget));
+      expect(
+        tester.getSize(find.byWidget(target.widget)).height,
+        greaterThanOrEqualTo(kMinTapTarget),
+      );
     }
-    expect(tester.getSize(find.text('+ add')).height, greaterThanOrEqualTo(kMinTapTarget));
+    expect(
+      tester.getSize(find.widgetWithText(TextButton, '+ add')).height,
+      greaterThanOrEqualTo(kMinTapTarget),
+    );
   });
 
   testWidgets('long parent title stays one line and ellipsized on a phone', (
@@ -269,7 +286,7 @@ void main() {
       kind: 'person',
       outgoingLinks: [],
       properties: {
-        'organization': '[[lab|Lab]]',
+        'organization': ['[[lab|Lab]]'],
       },
     );
     await tester.pumpWidget(
@@ -277,7 +294,14 @@ void main() {
         home: Scaffold(
           body: EntityRelationships(
             note: lab,
-            index: indexFor([lab, child, incoming]),
+            index: VaultIndex(
+              notesByPath: {
+                for (final n in [lab, child, incoming]) n.path: n,
+              },
+              backlinksByTarget: {
+                lab.path: [incoming.path],
+              },
+            ),
             ontology: ontology,
             onAdd: () {},
             onRemove: (_) {},
@@ -289,6 +313,6 @@ void main() {
     expect(find.text('Contains 1'), findsOneWidget);
     expect(find.text('Part of'), findsOneWidget);
     expect(find.text('person · 1'), findsOneWidget);
-    expect(find.byType(PropertyPill), findsOneWidget);
+    expect(find.byType(PropertyPill), findsNothing);
   });
 }
