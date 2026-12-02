@@ -436,7 +436,7 @@ void main() {
           kindTitle: kindTitle,
         ),
       );
-      await tester.tap(find.text('People (Organization) · 3'));
+      await tester.tap(find.text('People · 3'));
       await tester.pumpAndSettle();
       expect(find.text('Organization is Acme'), findsOneWidget);
     });
@@ -493,6 +493,7 @@ void main() {
         kCoreOntology,
         {
           'slots': {
+            'organization': {'type': 'entity', 'range': 'organization'},
             'employer': {
               'type': 'entity',
               'range': 'organization',
@@ -500,7 +501,7 @@ void main() {
             },
           },
           'classes': {
-            'person': {'fields': ['employer']},
+            'person': {'fields': ['organization', 'employer']},
           },
         },
       ]);
