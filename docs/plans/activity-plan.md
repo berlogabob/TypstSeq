@@ -2020,7 +2020,7 @@ Release 2a, group 6: picker (after W56.20)
 - [x] W56.36 (luna) test first: adding and removing one link in a link cell (`linkAdded`, `linkRemoved`) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.36b (terra) `linkAdded`, `linkRemoved` (after W56.36) (gpt-6.1-terra, 1 min, attempt 1)
 Release 2a, group 7: fields and grid (after W56.23b)
-- [ ] W56.24 (luna) test first: link pills in a field have a remove control and "+ add"; read-only and locked fields have neither
+- [x] W56.24 (luna) test first: link pills in a field have a remove control and "+ add"; read-only and locked fields have neither (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.24b (Sonnet) interactive link pills in `PropertyField` (after W56.24)
 - [ ] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo
 - [ ] W56.25b (Sonnet) picker in sheet and panel (after W56.25)

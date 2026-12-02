@@ -20,6 +20,8 @@ class PropertyField extends StatefulWidget {
     this.onOpen,
     this.columnValues,
     this.onCopy,
+    this.onPickLink,
+    this.fixedLinks = const {},
   });
 
   final TableColumn column;
@@ -36,6 +38,13 @@ class PropertyField extends StatefulWidget {
 
   /// Makes a value that cannot be edited tappable; called with that value.
   final void Function(String value)? onCopy;
+
+  /// Asks the user for one note to link (a link field's "+ add"). When null,
+  /// a link field cannot be edited.
+  final Future<({String id, String title})?> Function()? onPickLink;
+
+  /// Link targets that cannot be removed here (shown without a remove control).
+  final Set<String> fixedLinks;
 
   @override
   State<PropertyField> createState() => _PropertyFieldState();
