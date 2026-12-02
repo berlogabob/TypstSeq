@@ -32,3 +32,5 @@ W56.13	luna	test/note_rename_test.dart	docs/plans/w56/briefs/W56.13.md	bash tool
 W56.13b	sonnet	lib/workspace_note_rename.dart	docs/plans/w56/briefs/W56.13b.md	bash tool/w56_gate.sh app test/note_rename_test.dart test/namespace_migration_test.dart	pass
 W56.14	luna	test/note_merge_test.dart	docs/plans/w56/briefs/W56.14.md	bash tool/w56_gate.sh tf test/note_merge_test.dart	pass
 W56.14b	sonnet	lib/workspace_note_merge.dart	docs/plans/w56/briefs/W56.14b.md	bash tool/w56_gate.sh app test/note_merge_test.dart test/note_rename_test.dart	pass
+W56.18	luna	test/w56/relation_cell_edit_test.dart	docs/plans/w56/briefs/W56.18.md	bash tool/w56_gate.sh tf test/w56/relation_cell_edit_test.dart	pass
+W56.18b	sonnet	lib/table/table_grid.dart,lib/table/cell_editor.dart,lib/widgets/ds/property_field.dart	docs/plans/w56/briefs/W56.18b.md	bash tool/w56_gate.sh app test/w56/relation_cell_edit_test.dart test/ds_components_test.dart test/database_peek_test.dart test/database_file_table_test.dart	pass
