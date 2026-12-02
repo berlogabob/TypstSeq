@@ -386,7 +386,13 @@ void main() {
 
     testWidgets('opens the filtered reverse relation sheet', (tester) async {
       await tester.pumpWidget(
-        page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
+        page(
+          note: acme,
+          suppliedOntology: ontology,
+          kindTitle: kindTitle,
+          // The button exists only with this callback (rule 5).
+          onOpenRelationTable: (_, _) {},
+        ),
       );
       await tester.tap(find.text('People (Organization) · 3'));
       await tester.pumpAndSettle();
