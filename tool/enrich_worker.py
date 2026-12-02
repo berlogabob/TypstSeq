@@ -96,6 +96,11 @@ def base_kinds(vault):
     return bases
 
 
+def domain_mention_types(vault):
+    """Domain classes the model may name as a mention's `type`: the keys of base_kinds(vault) that are not already in MENTION_TYPES, sorted."""
+    raise NotImplementedError
+
+
 def known_entities(index, bases=None):
     bases = bases or {}
     return [{"id": note["id"], "title": note["title"], "kind": kind,
@@ -215,7 +220,7 @@ def load_markers(vault, task, index):
              "not": [text[:200] for text in rejected[id][-4:]]} for id in ids]
 
 
-def parse_reply(reply, lines, markers=()):
+def parse_reply(reply, lines, markers=(), domain_types=()):
     """Validate mentions, loans and markers against the journal lines."""
     reply = reply.strip()
     if reply.startswith("```"):
@@ -342,7 +347,7 @@ def _numbered_lines(lines):
     return numbered
 
 
-def build_messages(lines, candidates, markers=()):
+def build_messages(lines, candidates, markers=(), domain_types=()):
     numbered = _numbered_lines(lines)
     parts = []
     if markers:

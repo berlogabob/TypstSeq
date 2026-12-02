@@ -427,3 +427,61 @@ def test_research_purpose_is_accepted():
                         "loans": [{"line": 1, "borrower": "José", "purpose": "research"}]})
     assert enrich.parse_reply(reply, [(1, "José uses Quest 3 for research")])[3] == [
         {"line": 1, "borrower": "José", "purpose": "research"}]
+
+
+def test_domain_mention_types_are_sorted_and_exclude_core_types(tmp_path):
+    folder = tmp_path / "_system/settings/ontology"
+    folder.mkdir(parents=True)
+    (folder / "techlab.json").write_text(json.dumps({"schema": 1, "classes": {
+        "lab": {"is_a": "place"}, "room": {"is_a": "place"},
+        "booking": {"is_a": "event"}, "fablab": {"is_a": "lab"},
+        "loop": {"is_a": "loop"}, "place": {"is_a": "thing"},
+        "event": {"is_a": "thing"}}}))
+    assert enrich.domain_mention_types(tmp_path) == ["booking", "fablab", "lab", "room"]
+    assert enrich.domain_mention_types(tmp_path / "no-ontology") == []
+
+
+def test_domain_mention_parse_reply_accepts_domain_types():
+    reply = json.dumps({"mentions": [{"surface": "FabLab", "type": "lab", "line": 3}]})
+    parsed = enrich.parse_reply(reply, [(3, "FabLab visit")], domain_types=["lab"])
+    assert len(parsed) == 4
+    assert parsed[0][0]["type"] == "lab"
+    assert enrich.parse_reply(reply, [(3, "FabLab visit")])[0][0]["type"] == "topic"
+    other = json.dumps({"mentions": [{"surface": "FabLab", "type": "unknown", "line": 3}]})
+    assert enrich.parse_reply(other, [(3, "FabLab visit")], domain_types=["lab"])[0][0]["type"] == "topic"
+
+
+def test_domain_mention_build_messages_include_extra_types():
+    messages = enrich.build_messages([(3, "FabLab visit")], [], (), domain_types=["lab", "room"])
+    assert 'EXTRA MENTION TYPES: ["lab", "room"]' in messages[1]["content"]
+    assert "type may also be one of EXTRA MENTION TYPES" in messages[0]["content"]
+
+
+def test_domain_mention_build_messages_without_types_are_unchanged():
+    lines, candidates, markers = [(3, "FabLab visit")], [], ()
+    assert enrich.build_messages(lines, candidates, markers, domain_types=()) == enrich.build_messages(
+        lines, candidates, markers)
+    assert enrich.SYSTEM_PROMPT == enrich.build_messages(lines, candidates)[0]["content"]
+
+
+@pytest.mark.parametrize("with_ontology,expected", [(True, "lab"), (False, "topic")])
+def test_domain_mention_run_once_writes_expected_type(tmp_path, with_ontology, expected):
+    vault, note = vault_with(tmp_path)
+    note.write_text("= Day\n\nFabLab visit\n", encoding="utf-8")
+    os.utime(note, (0, 0))
+    if with_ontology:
+        folder = vault / "_system/settings/ontology"
+        folder.mkdir(parents=True)
+        (folder / "techlab.json").write_text(json.dumps({"schema": 1, "classes": {
+            "lab": {"is_a": "place"}}}))
+
+    def chat(messages):
+        return json.dumps({"mentions": [{"surface": "FabLab", "type": "lab", "line": 3}]}), "m", "c"
+
+    assert enrich.run_once(vault, chat=chat, state_path=tmp_path / "s.json") == 1
+    out = json.loads((vault / "_system/enrich/mentions/daily/2026/10/2026-10-22.json").read_text())
+    assert out["mentions"][0]["type"] == expected
+
+
+def test_domain_mention_prompt_version_stays_at_eight():
+    assert enrich.PROMPT_VERSION == 8
