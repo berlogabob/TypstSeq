@@ -1,0 +1,247 @@
+{
+ "name": "People board chips · Light",
+ "page": "Databases",
+ "mode": "light",
+ "source": "design/figcraft frame db_board_chips",
+ "slot": 16,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People · 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 2,
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "name": "Quick filters viewport",
+   "h": 48,
+   "w": "fill",
+   "clip": true,
+   "c": [
+    {
+     "t": "row",
+     "name": "Quick filters",
+     "gap": "s8",
+     "cross": "center",
+     "c": [
+      {
+       "t": "chip",
+       "v": "All",
+       "count": 89,
+       "sel": true
+      },
+      {
+       "t": "chip",
+       "v": "Recent",
+       "count": 6
+      },
+      {
+       "t": "chip",
+       "v": "No organization",
+       "count": 31
+      },
+      {
+       "t": "chip",
+       "v": "No email",
+       "count": 12
+      },
+      {
+       "t": "box",
+       "bg": "outlineVariant",
+       "w": 1,
+       "h": 24,
+       "name": "Divider"
+      },
+      {
+       "t": "chip",
+       "v": "My contacts"
+      },
+      {
+       "t": "chip",
+       "v": "Lab"
+      }
+     ],
+     "abs": [
+      -300,
+      0
+     ],
+     "w": 900,
+     "h": 48
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "name": "Board",
+   "w": "fill",
+   "h": "fill",
+   "clip": true,
+   "c": [
+    {
+     "t": "col",
+     "name": "Column/Harbor Press",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "abs": [
+      -188,
+      16
+     ],
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "Harbor Press",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Dr. Alexandra Wojciechowska-Lindqvist",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": "Editor in chief"
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": "a.wojciechowska-lindqvist@example.net"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Column/No value",
+     "w": 260,
+     "bg": "surfaceContainer",
+     "radius": "medium",
+     "pad": "s8",
+     "gap": "s8",
+     "abs": [
+      84,
+      16
+     ],
+     "c": [
+      {
+       "t": "row",
+       "cross": "center",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "No value",
+         "style": "titleSmall",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "badge",
+         "v": "1",
+         "bg": "secondaryContainer",
+         "color": "onSecondaryContainer"
+        }
+       ]
+      },
+      {
+       "t": "recordcard",
+       "title": "Teo Brandt",
+       "style": "notion",
+       "box": true,
+       "stack": true,
+       "fields": [
+        {
+         "label": "Role",
+         "kind": "select",
+         "v": "Designer"
+        },
+        {
+         "label": "Email",
+         "kind": "email",
+         "v": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}
