@@ -12,6 +12,7 @@ class _Source implements TableSource {
   SaveResult nextResult = SaveResult.saved;
   final saveCalls = <TableChanges>[];
   int loadCalls = 0;
+  Completer<TableData>? pendingLoad;
   bool throwOnSave = false;
   bool throwOnCopy = false;
   bool throwOnSettings = false;
@@ -34,7 +35,7 @@ class _Source implements TableSource {
   @override
   Future<TableData> load() async {
     loadCalls++;
-    return _data;
+    return pendingLoad == null ? _data : await pendingLoad!.future;
   }
 
   @override
@@ -104,6 +105,105 @@ TableData _initialData({Map<int, String> lockedRows = const {}}) => TableData(
 );
 
 void main() {
+  group('links-to preset', () {
+    _Source source() => _Source(initial: _linksToData());
+
+    test('filters visible rows and puts linksTo in the working view', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+
+      controller.showLinksTo('organization', 'o1');
+
+      expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+        'Mara',
+        'Jun',
+      ]);
+      expect(
+        controller.view.filter?.toJson(),
+        const FilterCondition('organization', FilterOp.linksTo, 'o1').toJson(),
+      );
+    });
+
+    test('applies when called before load completes', () async {
+      final dataSource = source();
+      final pending = Completer<TableData>();
+      dataSource.pendingLoad = pending;
+      final controller = DatabaseController(dataSource);
+
+      final loading = controller.load();
+      controller.showLinksTo('organization', 'o1');
+      pending.complete(_linksToData());
+      await loading;
+
+      expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+        'Mara',
+        'Jun',
+      ]);
+    });
+
+    test('survives reload of the same controller', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.showLinksTo('organization', 'o1');
+
+      await controller.reload();
+
+      expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+        'Mara',
+        'Jun',
+      ]);
+    });
+
+    test(
+      'keeps the preset through sorting and searching; clearing shows all',
+      () async {
+        final controller = DatabaseController(source());
+        await controller.load();
+        controller.showLinksTo('organization', 'o1');
+        final filter = controller.view.filter!.toJson();
+
+        controller.setView(DatabaseView(
+          id: controller.view.id,
+          name: controller.view.name,
+          filter: controller.view.filter,
+          sort: const [SortKey('Name', ascending: false)],
+        ));
+        expect(controller.view.filter!.toJson(), filter);
+        expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+          'Jun',
+          'Mara',
+        ]);
+        controller.setSearch('jun');
+        expect(controller.view.filter!.toJson(), filter);
+        expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+          'Jun',
+        ]);
+
+        // This is the Display sheet's clear-filter operation: replace the view
+        // with one whose filter is null.
+        controller.setView(DatabaseView(
+          id: controller.view.id,
+          name: controller.view.name,
+          sort: controller.view.sort,
+        ));
+        controller.setSearch('');
+        expect(controller.rows, [0, 1, 2]);
+      },
+    );
+
+    test('notifies listeners once per call', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      controller.showLinksTo('organization', 'o1');
+      expect(notifications, 1);
+      controller.showLinksTo('organization', 'o1');
+      expect(notifications, 2);
+    });
+  });
+
   group('DatabaseController', () {
     test('keeps the row extras of the source', () async {
       final source = _Source(
@@ -518,6 +618,19 @@ void main() {
     });
   });
 }
+
+TableData _linksToData() => TableData(
+  title: 'Organizations',
+  columns: const [
+    TableColumn('Name', ColumnType.text),
+    TableColumn('organization', ColumnType.entity, multiple: true),
+  ],
+  rows: const [
+    ['Mara', '[[o1|Acme]]'],
+    ['Jun', '[[o2|Beta]], [[o1|Acme]]'],
+    ['Teo', ''],
+  ],
+);
 
 TableData _twoColumnData({
   List<List<String>> rows = const [['a1', 'b1'], ['a2', 'b2']],
