@@ -160,11 +160,12 @@ void main() {
       }
     });
 
-    testWidgets('without a resolver shows the stored link targets', (tester) async {
+    testWidgets('without a resolver shows the stored link targets', (
+      tester,
+    ) async {
       await pumpHeader(tester);
-      // As before W56.26b: the link target shows, not the resolved title.
-      expect(find.text('o1'), findsOneWidget);
-      expect(find.text('Nobody'), findsOneWidget);
+      // As before W56.26b: without a resolver the targets show as plain text.
+      expect(find.text('o1, Nobody'), findsOneWidget);
       expect(find.text('Acme'), findsNothing);
     });
   });
