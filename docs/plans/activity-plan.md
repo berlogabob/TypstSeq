@@ -2071,7 +2071,7 @@ Release 2a, group 9a: fixes for the device pass findings
 - [x] W56.67b (Sonnet) each removable pill in a 48 high slot (after W56.67) (removable pill in a 48 high slot (private _RemovablePill), PropertyPill showClose draws glyph only; no test changed; gate green 19:47)
 - [x] W56.G9a (2026-12-02 19:55, Claude) checkpoint after the fix rows 60 to 67b: the runner stopped once on a guard test Claude had committed without running the analyzer (fixed, pitfall added); codex wrote every test row, was blocked on W56.62 (the runner wrote those tests) and its W56.66 tests carried three call-count expectations nobody asked for (removed by Claude). Review note taken up: W56.T18. Gates: analyze clean, core 1,005 pass, `flutter test -j 4` 3,103 pass, typed-edit check 0 failures. Pushed eceb7a87.
 - [x] W56.68 (luna) test first: kinds have a plural name for database titles and chips (W56.T14) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.68b (Sonnet) `pluralLabelForKind`, used for the database title and the incoming chips (after W56.68)
+- [x] W56.68b (Sonnet) `pluralLabelForKind`, used for the database title and the incoming chips (after W56.68) (pluralLabelForKind implemented; used for kind database title and EntityRelationships kindTitle; no existing test changed; gate green 20:30)
 - [ ] W56.69 (luna) test first: the incoming chips and sheet name a field the way the table does (W56.T19)
 - [ ] W56.69b (Sonnet) one rule for a field's shown name (after W56.69)
 - [ ] W56.70 (luna) test first: the links-to filter shows as a chip that can be removed (W56.T20)

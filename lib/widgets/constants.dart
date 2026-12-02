@@ -297,5 +297,28 @@ String labelForKind(String kind, {KindRegistry? registry}) {
 /// `People`, `Organizations`. The registry entry's `plural` wins; a built-in
 /// kind whose label the registry does not change has a built-in plural; any
 /// other kind keeps [labelForKind].
-String pluralLabelForKind(String kind, {KindRegistry? registry}) =>
-    throw UnimplementedError();
+String pluralLabelForKind(String kind, {KindRegistry? registry}) {
+  final entry = (registry ?? kindRegistry.value)[kind];
+  final plural = entry is Map ? entry['plural'] : null;
+  if (plural is String && plural.trim().isNotEmpty) return plural;
+  final label = entry is Map ? entry['label'] : null;
+  if (label is String && label.trim().isNotEmpty) return label;
+  return switch (kind) {
+    'note' => 'Notes',
+    'article' => 'Articles',
+    'task' => 'Tasks',
+    'file' => 'Files',
+    'project' => 'Projects',
+    'idea' => 'Ideas',
+    'screenshot' => 'Screenshots',
+    'person' => 'People',
+    'org' || 'organization' || 'company' => 'Organizations',
+    'place' => 'Places',
+    'website' => 'Websites',
+    'event' => 'Events',
+    'paper' => 'Papers',
+    'chapter' => 'Chapters',
+    'typst-file' => 'Typst files',
+    _ => labelForKind(kind, registry: registry),
+  };
+}

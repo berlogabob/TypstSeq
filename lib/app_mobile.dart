@@ -2913,9 +2913,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           leading: BackButton(onPressed: _back),
           controller: _databaseController!,
-          title: labelForKind(_databaseTarget!.kind) == 'Entity'
+          title: pluralLabelForKind(_databaseTarget!.kind) == 'Entity'
               ? _databaseTarget!.kind
-              : labelForKind(_databaseTarget!.kind),
+              : pluralLabelForKind(_databaseTarget!.kind),
           kind: _databaseTarget!.kind,
           icon: iconForKind(_databaseTarget!.kind),
           store: _databaseViews,
@@ -3447,8 +3447,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   _openEntityKindTable(kind, partOfId: currentNote.id),
                 ),
                 ontology: kindOntology,
-                kindTitle: (kind) =>
-                    labelForKind(kind) == 'Entity' ? kind : labelForKind(kind),
+                kindTitle: (kind) => pluralLabelForKind(kind) == 'Entity'
+                    ? kind
+                    : pluralLabelForKind(kind),
                 onOpenRelationTable: (kind, field) => unawaited(
                   _openEntityKindTable(
                     kind,
