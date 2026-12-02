@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/relation_picker.dart';
+import 'package:tylog/table/record_peek.dart' show PickRelation;
 import 'package:tylog/widgets/ds/ds.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
@@ -228,6 +229,180 @@ void main() {
       await tester.pumpAndSettle();
       expect(await picker.result, isNull);
       expect(picker.createCalls(), 0);
+    });
+  });
+
+  group('relationPickerFor', () {
+    Future<({Future<NoteRef?> result, int Function() createCalls})> openPicker(
+      WidgetTester tester, {
+      required TableColumn column,
+      required String cell,
+      List<NoteRef>? notes,
+      Size size = const Size(800, 600),
+      Rect? anchor,
+      Future<NoteRef?> Function(String title, String kind)? create,
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      Future<NoteRef?>? result;
+      var calls = 0;
+      final PickRelation picker = relationPickerFor(
+        notes: () => notes ?? _notes,
+        ontology: _ontology,
+        createNote: (title, kind) {
+          calls++;
+          return create?.call(title, kind) ?? Future.value(null);
+        },
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => result = picker(
+                  context,
+                  column,
+                  cell,
+                  anchor: anchor,
+                ),
+                child: const Text('Open picker'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open picker'));
+      await tester.pumpAndSettle();
+      return (result: result!, createCalls: () => calls);
+    }
+
+    const organization = TableColumn(
+      'organization',
+      ColumnType.entity,
+      label: 'Organization',
+      range: 'organization',
+      multiple: true,
+    );
+
+    testWidgets('lists matching kinds and excludes linked notes', (tester) async {
+      await openPicker(
+        tester,
+        column: organization,
+        cell: '[[org1|Acme]]',
+      );
+      expect(find.text('Northwind'), findsOneWidget);
+      expect(find.text('Acme'), findsNothing);
+      expect(find.text('Ada'), findsNothing);
+    });
+
+    testWidgets('tapping a listed note returns it', (tester) async {
+      final picker = await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+      );
+      await tester.tap(find.text('Acme'));
+      await tester.pumpAndSettle();
+      expect(await picker.result, same(_notes.first));
+    });
+
+    testWidgets('typed title creates a note of the range once', (tester) async {
+      final created = _note('new', 'Quill Gui', 'organization');
+      final picker = await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+        create: (_, _) async => created,
+      );
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      expect(picker.createCalls(), 1);
+      expect(await picker.result, same(created));
+    });
+
+    testWidgets('existing exact title is returned even when not offered', (
+      tester,
+    ) async {
+      final person = _note('person2', 'Quill Gui', 'person');
+      final personPicker = await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+        notes: [..._notes, person],
+        create: (_, _) async => _note('new', 'Quill Gui', 'organization'),
+      );
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Quill Gui'"), findsOneWidget);
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      expect(personPicker.createCalls(), 1);
+      expect((await personPicker.result)?.kind, 'organization');
+
+      final linkedOrganization = _note('org2', 'Quill Gui', 'company');
+      final linkedPicker = await openPicker(
+        tester,
+        column: organization,
+        cell: '[[org2|Quill Gui]]',
+        notes: [..._notes, linkedOrganization],
+      );
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Quill Gui'"), findsOneWidget);
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      expect(linkedPicker.createCalls(), 0);
+      expect(await linkedPicker.result, same(linkedOrganization));
+    });
+
+    testWidgets('unranged field lists entities and never offers creation', (
+      tester,
+    ) async {
+      await openPicker(
+        tester,
+        column: const TableColumn(
+          'part_of',
+          ColumnType.entity,
+          label: 'Part of',
+          multiple: true,
+        ),
+        cell: '',
+      );
+      expect(find.text('Acme'), findsOneWidget);
+      expect(find.text('Ada'), findsOneWidget);
+      expect(find.text('A note'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Quill Gui'"), findsNothing);
+    });
+
+    testWidgets('null create result is returned as null', (tester) async {
+      final picker = await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+      );
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      expect(await picker.result, isNull);
+    });
+
+    testWidgets('wide anchored picker uses a popover', (tester) async {
+      await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+        size: const Size(1280, 800),
+        anchor: Rect.fromLTWH(100, 100, 48, 48),
+      );
+      expect(find.byKey(const ValueKey('note-picker-popover')), findsOneWidget);
     });
   });
 }

@@ -2024,7 +2024,7 @@ Release 2a, group 7: fields and grid (after W56.23b)
 - [x] W56.24b (Sonnet) interactive link pills in `PropertyField` (after W56.24) (link pills with remove and + add; lockedReason disables link edit; gate green 18:15)
 - [x] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo (gpt-6-luna, 1 min, attempt 2)
 - [ ] W56.25b (Sonnet) picker in sheet and panel (after W56.25)
-- [ ] W56.37 (luna) test first: the database screen asks the app for a relation picker and applies its answer (one replaces, several add)
+- [x] W56.37 (luna) test first: the database screen asks the app for a relation picker and applies its answer (one replaces, several add) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.37b (Sonnet) app wiring: candidates by the field's range, create writes a note of the range kind, an existing same-title note is used instead (after W56.37, W56.23b, W56.25b)
 - [ ] W56.D1 (Claude) device pass on the A24 and P30 test packages with a fake vault (after W56.25b)
 - [ ] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker

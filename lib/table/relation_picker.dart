@@ -2,9 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
 
+import 'record_peek.dart' show PickRelation;
 import '../widgets/constants.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/note_picker_sheet.dart';
+
+/// The picker for a database: offers [relationCandidates] of the field, and
+/// its create row makes a note of the field's range with [createNote], unless
+/// a note with that title already exists, which is then used. A field
+/// without a range offers no create row.
+PickRelation relationPickerFor({
+  required Iterable<NoteRef> Function() notes,
+  required Ontology ontology,
+  required Future<NoteRef?> Function(String title, String kind) createNote,
+}) => throw UnimplementedError();
 
 /// The notes [column] may link to: notes whose kind is the column's range or a
 /// subclass of it; when the column has no range, every note whose kind is not
