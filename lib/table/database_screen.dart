@@ -42,6 +42,7 @@ class DatabaseScreen extends StatefulWidget {
     this.onViewChanged,
     this.onCopySaved,
     this.leading,
+    this.pickRelation,
   });
 
   final DatabaseController controller;
@@ -56,6 +57,8 @@ class DatabaseScreen extends StatefulWidget {
   final void Function(DatabaseView)? onViewChanged;
   final void Function(String path)? onCopySaved;
   final Widget? leading;
+  /// Picks a note for a link field; without it link fields are read-only.
+  final PickRelation? pickRelation;
   final Future<AddFieldStatus> Function({
     required String key,
     required String type,
