@@ -46,3 +46,4 @@ W56.14	gpt-6-luna	17:08	1	test/note_merge_test.dart	0	fail	1
 W56.14	gpt-6-luna	17:09	0	test/note_merge_test.dart	0	fail	2
 W56.14	gpt-6.1-terra	17:10	1	test/note_merge_test.dart	0	fail	1
 W56.14	gpt-6.1-terra	17:11	1	test/note_merge_test.dart	0	fail	2
+W56.14b	sonnet-runner	17:14	12	lib/workspace_note_merge.dart	0	pass	1

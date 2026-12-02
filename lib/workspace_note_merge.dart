@@ -174,7 +174,27 @@ extension _DuplicateMerge on WorkspaceController {
           // removed title becomes an alias of the page that is kept.
           labelTitle: remove.title,
         );
-        if (updated.contains(typstString(remove.id))) {
+        updated = retargetLinks(
+          updated,
+          links: {for (final t in targets) t: keep.id},
+          keepWords: true,
+          plain: {for (final t in targets) t: keep.id},
+          plainKeys: const {'part_of'},
+        );
+        final parents = scanNote(n.path, updated).properties['part_of'];
+        if (parents is List) {
+          final unique = {
+            for (final p in parents)
+              if (!(n.path == survivor && p == keep.id)) p,
+          }.toList();
+          if (unique.length != parents.length) {
+            updated = unique.isEmpty
+                ? removeNoteProperty(updated, 'part_of')
+                : replaceNoteProperty(updated, 'part_of', unique);
+          }
+        }
+        if (updated.contains(typstString(remove.id)) ||
+            updated.contains('[[${remove.id}')) {
           throw StateError(
             'An unsupported reference to the page ID remains in ${n.path}.',
           );
@@ -253,7 +273,10 @@ extension _DuplicateMerge on WorkspaceController {
             'aliases':
                 '(${aliases.map(typstString).map((s) => '$s,').join(' ')})',
           });
-          final parents = {...metadata.partOf, ...remove.partOf}.toList();
+          final parents = {
+            ...metadata.partOf,
+            ...remove.partOf,
+          }.where((p) => p != keep.id).toList();
           // Neither page has a parent: writing an empty `part_of` is noise.
           if (parents.isNotEmpty) {
             updated = replaceNotePartOf(

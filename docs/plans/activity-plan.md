@@ -1995,7 +1995,7 @@ Release 2a, group 3: rename, merge, incoming
 - [x] W56.13 (luna) test first: rename keeps title links and plain-title parents resolving (W56.T1) (gpt-6-luna, 1 min, attempt 2)
 - [x] W56.13b (Sonnet) rename through `retargetLinks` (after W56.13, W56.12b) (rename adds partOf referrers and applies retargetLinks; no test change; gate green 17:08)
 - [ ] W56.14 (luna) test first: merge retargets the removed id, also inside `[[id|…]]` (W56.T2)
-- [ ] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b)
+- [x] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b) (merge applies retargetLinks, dedupes part_of, drops self-parent, guard catches [[id; no test change; gate green 17:14)
 - [x] W56.15 (luna) test first: `incomingRelations` by kind and field (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.15b (terra) `incomingRelations` from backlinks (after W56.15) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI
