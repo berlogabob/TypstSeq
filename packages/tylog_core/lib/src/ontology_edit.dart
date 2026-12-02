@@ -46,9 +46,6 @@ Future<AddFieldStatus> addOntologyField(
         return AddFieldStatus.exists;
       }
     }
-    if (fieldExists) {
-      return type == 'string' ? AddFieldStatus.exists : AddFieldStatus.conflict;
-    }
 
     final classes = (document['classes'] ??= <String, dynamic>{}) as Map;
     final classDocument = (classes[kind] ??= <String, dynamic>{}) as Map;
