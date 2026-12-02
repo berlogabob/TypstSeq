@@ -55,4 +55,26 @@ Future<Map<String, LinkStatus>> loadLinkStatuses(
   VaultStorage storage,
   VaultIndex index,
   String path,
-) => throw UnimplementedError();
+) async {
+  final note = index.notesByPath[path];
+  if (note == null) return {};
+
+  final feedback = await loadEnrichFeedback(storage);
+  final ledger = await loadDecisions(storage, includeEnrichment: false);
+  final notes = index.notes;
+  final byId = <String, NoteRef>{};
+  final byTitle = <String, NoteRef>{};
+  for (final target in notes) {
+    byId.putIfAbsent(target.id, () => target);
+    byTitle.putIfAbsent(target.title.toLowerCase(), () => target);
+  }
+
+  final statuses = <String, LinkStatus>{};
+  for (final link in note.outgoingLinks) {
+    final target = byId[link] ?? byTitle[link.toLowerCase()];
+    if (target != null) {
+      statuses[link] = linkStatus(path, target.id, ledger, index, feedback);
+    }
+  }
+  return statuses;
+}

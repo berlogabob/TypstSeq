@@ -2168,7 +2168,7 @@ Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they
 - [x] W57.4 (luna) unlinkRefNote, the undo of linkMentionInline: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.4b (terra) unlinkRefNote implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W57.5 (luna) loadLinkStatuses for the links panel: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.5b (terra) loadLinkStatuses implemented (terra)
+- [x] W57.5b (terra) loadLinkStatuses implemented (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W57.6 (luna) links panel badge and Undo button, widget level: test first (luna)
 - [ ] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet)
 
