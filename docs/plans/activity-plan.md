@@ -2128,7 +2128,7 @@ Release 2b, group 13: board (after W56.46b)
 - [x] W56.57b (Sonnet) the chip row fills the width (after W56.57) (chip row width infinity; no test change; gate green 23:01)
 Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonnet agent, read by Claude). Claude's calls: Part of on the note page as plain pills and `+ add` as frame `main_entity_page_reverse` shows, removal by long press on a pill (a menu with Remove); Group by leaves out the title column (L9); hidden chips stored as `hiddenQuickFilters` in the views file (an older app may drop the key when it rewrites the file: the setting is lost, no data); the incoming-link sheet shows `role` when the record has one, else the kind.
 - [x] W56.71 (luna) test first: the table grid shows rows under group headers (serves W56.L1, part 1 of 3 pairs) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.71b (Sonnet) TableGrid `groups` with header rows (after W56.71; serves W56.L1)
+- [x] W56.71b (Sonnet) TableGrid `groups` with header rows (after W56.71; serves W56.L1) (group headers in TableGrid; gate green 23:08)
 - [ ] W56.72 (luna) test first: the Table layout passes the view's groups to the grid (serves W56.L1, pair 2 of 3)
 - [ ] W56.72b (Sonnet) the screen passes `groups` to the grid (after W56.72, W56.71b; serves W56.L1)
 - [ ] W56.73 (luna) test first: the Display sheet's Group row has no note in the Table layout (serves W56.L1, pair 3 of 3; after W56.52b)

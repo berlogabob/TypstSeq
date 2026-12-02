@@ -36,10 +36,7 @@ bool _isPills(ColumnType type) =>
 /// column nor a link to other records.
 bool cellEditableInPlace(TableData data, int row, int column) {
   final col = data.columns[column];
-  return column != 0 &&
-      !data.readOnly &&
-      !data.isLocked(row) &&
-      !col.readOnly;
+  return column != 0 && !data.readOnly && !data.isLocked(row) && !col.readOnly;
 }
 
 class TableGrid extends StatefulWidget {
@@ -57,6 +54,7 @@ class TableGrid extends StatefulWidget {
 
   final TableData data;
   final List<int> order;
+
   /// Rows shown under a header per group; null shows `order` as one list.
   final List<RowGroup>? groups;
   final void Function(int row, int column)? onCellTap;
@@ -145,6 +143,18 @@ class _TableGridState extends State<TableGrid> {
         (body.height ?? 1);
     final rowExtent = kMinTapTarget + (widget.rowLines - 1) * lineHeight;
     final widths = _columnWidths(context);
+    // One item per shown line: a group header (row null) or a data row.
+    final groups = widget.groups;
+    final items = <({int group, int? row})>[
+      if (groups == null)
+        for (final r in order) (group: -1, row: r)
+      else
+        for (var g = 0; g < groups.length; g++)
+          if (groups[g].rows.isNotEmpty) ...[
+            (group: g, row: null),
+            for (final r in groups[g].rows) (group: g, row: r),
+          ],
+    ];
 
     Widget content(int column, int? rowIndex) {
       final col = data.columns[column];
@@ -231,14 +241,39 @@ class _TableGridState extends State<TableGrid> {
       pinnedRowCount: 1,
       pinnedColumnCount: 1,
       columnCount: data.columns.length,
-      rowCount: order.length + 1,
+      rowCount: items.length + 1,
       columnBuilder: (column) =>
           TableSpan(extent: FixedTableSpanExtent(widths[column])),
       rowBuilder: (_) => TableSpan(extent: FixedTableSpanExtent(rowExtent)),
       cellBuilder: (context, vicinity) {
         final column = vicinity.column;
         final header = vicinity.row == 0;
-        final rowIndex = header ? null : order[vicinity.row - 1];
+        final item = header ? null : items[vicinity.row - 1];
+        final rowIndex = item?.row;
+        if (item != null && rowIndex == null) {
+          final group = groups![item.group];
+          return TableViewCell(
+            child: ColoredBox(
+              color: scheme.surfaceContainerLow,
+              child: column == 0
+                  ? Padding(
+                      key: Key('grid-group-${item.group}'),
+                      padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '${group.name.isEmpty ? 'No value' : group.name}'
+                          ' · ${group.rows.length}',
+                          style: theme.textTheme.labelLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          );
+        }
         return TableViewCell(
           child: Builder(
             builder: (cellContext) => InkWell(
