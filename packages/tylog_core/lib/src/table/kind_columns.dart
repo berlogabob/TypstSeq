@@ -25,6 +25,12 @@ String readableFieldName(String key) {
       : spaced[0].toUpperCase() + spaced.substring(1);
 }
 
+/// A field's shown name: the slot's label unless it equals the key, else [readableFieldName].
+String fieldTitle(Map<String, Object?>? slot, String key) =>
+    slot?['label'] is String && slot?['label'] != key
+        ? slot!['label'] as String
+        : readableFieldName(key);
+
 List<TableColumn> columnsForKind(
   Ontology ontology,
   String kind,
@@ -57,9 +63,7 @@ List<TableColumn> columnsForKind(
         key,
         type,
         options: options,
-        label: slot?['label'] is String && slot?['label'] != key
-            ? slot!['label'] as String
-            : readableFieldName(key),
+        label: fieldTitle(slot, key),
         range: type == ColumnType.entity && slot?['range'] is String
             ? slot!['range'] as String
             : null,

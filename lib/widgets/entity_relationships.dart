@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart' show fieldTitle;
 import 'package:tylog_core/tylog_core.dart' show Ontology, incomingRelations;
 
 import '../models.dart';
@@ -106,11 +107,8 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
   static String _matchKey(NoteRef n) =>
       [n.path, n.id, n.title, ...n.aliases].join('\u0000');
 
-  static String _fieldLabel(Ontology ontology, String kind, String field) {
-    final label = ontology.slotFor(kind, field)?['label'];
-    if (label is String && label.isNotEmpty) return label;
-    return field.isEmpty ? field : field[0].toUpperCase() + field.substring(1);
-  }
+  static String _fieldLabel(Ontology ontology, String kind, String field) =>
+      fieldTitle(ontology.slotFor(kind, field), field);
 
   void _openIncoming(BuildContext context, _Incoming item) =>
       showAppSheet<void>(
