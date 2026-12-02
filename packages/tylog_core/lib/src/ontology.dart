@@ -477,7 +477,41 @@ List<IncomingRelation> incomingRelations(
   VaultIndex index,
   NoteRef note,
   Ontology ontology,
-) => throw UnimplementedError();
+) {
+  final names = {
+    for (final name in [note.title, ...note.aliases]) name.toLowerCase(),
+  };
+  final groups = <(String, String), List<NoteRef>>{};
+  for (final path in index.backlinksByTarget[note.path] ?? <String>[]) {
+    final source = index.notesByPath[path];
+    if (source == null) continue;
+    for (final property in source.properties.entries) {
+      if (property.key == 'part_of' ||
+          ontology.slotFor(source.kind, property.key)?['type'] != 'entity') {
+        continue;
+      }
+      if (Ontology.slotValues(property.value, entity: true).any(
+        (value) => value == note.id || names.contains(value.toLowerCase()),
+      )) {
+        (groups[(source.kind, property.key)] ??= []).add(source);
+      }
+    }
+  }
+  final relations = [
+    for (final entry in groups.entries)
+      (kind: entry.key.$1, field: entry.key.$2, notes: entry.value),
+  ];
+  for (final relation in relations) {
+    relation.notes.sort(
+      (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+    );
+  }
+  relations.sort((a, b) {
+    final kind = a.kind.compareTo(b.kind);
+    return kind != 0 ? kind : a.field.compareTo(b.field);
+  });
+  return relations;
+}
 
 /// One field of application as files: the "information blob" a small model can
 /// be fitted or evaluated on, and the same content as OWL for Protégé.

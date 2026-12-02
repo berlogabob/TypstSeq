@@ -20,3 +20,4 @@ W56.7	gpt-6-luna	16:01	1	packages/tylog_core/lib/src/table/table_query.dart,pack
 W56.7b	gpt-6.1-terra	16:02	0	packages/tylog_core/lib/src/table/table_query.dart	0	pass	1
 W56.35	gpt-6-luna	16:03	1	test/w56/link_pills_test.dart	0	pass	1
 W56.15	gpt-6-luna	16:04	1	packages/tylog_core/lib/src/ontology.dart,packages/tylog_core/test/incoming_relations_test.dart	0	pass	1
+W56.15b	gpt-6.1-terra	16:06	1	packages/tylog_core/lib/src/ontology.dart	0	pass	1
