@@ -2007,7 +2007,7 @@ Release 2a, group 4: riders
 - [x] W56.18b (Sonnet) CSV relation cells editable (after W56.18) (relation cells edit as text in grid and PropertyField; no test change; gate green 17:16)
 Release 2a, group 5: frames
 - [x] W56.19 (Sonnet frames lane; done 2026-12-02 15:42, two commits fd03ff67 and 98b548ed merged; 10 specs pass `check` and `dryrun`; pictures read by Claude, four fixes asked and made; the pill with x and the page chips are hand-built in the specs) frames, fake data, light and dark: relation picker as phone sheet and desktop popover; record sheet and side panel with removable relation pills and "+ add"; entity page with reverse chips and list sheet, also two fields of one kind pointing at one note
-- [ ] W56.20 (Claude with the user) frames approved; UI rows W56.21 to W56.30 wait for this
+- [x] W56.20 (Claude with the user) frames approved; UI rows W56.21 to W56.30 wait for this **User 2026-12-02 17:47: "frames ok" (both sets shown together as four overview pictures). Approved as drawn: `db_relation_picker_phone`, `db_peek_relations`, `db_relation_picker_desktop`, `main_entity_page_reverse`, `db_reverse_list_sheet`. Claude's two calls in them stand: records already linked are left out of the picker; the linked page shows chips, not the tile list of the older `main_entity_page` frame.**
 - [x] W56.G4 (2026-12-02 17:42, Claude) checkpoint for the frame-independent rows 36, 36b, 40, 40b, 41, 41b, 42, 42b, 43, 43b: codex passed 9 of 10 first attempt (43 on the second), also the two app rows given to terra (42b, 43b: pure logic, no widgets). Code read by Claude. Gates: analyze clean, core 996 pass, `flutter test -j 4` 3,002 pass. Everything that needs no screen is done for 2a and for the model side of 2b; rows 21 to 30 and 46 to 52 wait for the user's word on the frames (W56.20, W56.45). Briefs for 21 to 23 are queued.
 Release 2a, group 6: picker (after W56.20)
 - [ ] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5)
@@ -2056,7 +2056,7 @@ Release 2b, group 10: core and model
 - [x] W56.43b (terra) `quickFilters`, `quickFilterRows` (after W56.43, W56.42b) (gpt-6.1-terra, 1 min, attempt 1)
 Release 2b, group 11: frames
 - [x] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field **Done 2026-12-02 17:37 (Sonnet frames lane, commits 3d75f0ef and 51c96834 merged): `db_board_chips`, `db_board_drag`, `db_board_readonly`, `db_board_no_group`, `db_people_grid_desktop_chips`, each light and dark; `check` and `dryrun` clean; pictures read by Claude, two fixes asked and made (no "No <field>" chip for a field the app fills in; a real hint in the empty state). One line added to `build.py` (rotation, for the lifted card). Sent to the user with the 2a frames; approval is W56.45.**
-- [ ] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this
+- [x] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this **User 2026-12-02 17:47: "frames ok". Approved as drawn: `db_board_chips`, `db_board_drag`, `db_board_readonly`, `db_board_no_group`, `db_people_grid_desktop_chips`.**
 Release 2b, group 12: screen (after W56.45)
 - [ ] W56.46 (luna) test first: layout switch with three segments; a saved view keeps `board`
 - [ ] W56.46b (Sonnet) layout state as `ViewLayout` (after W56.46)
