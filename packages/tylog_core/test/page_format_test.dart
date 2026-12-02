@@ -85,9 +85,21 @@ void main() {
     });
 
     test('enforces proposal size limits', () {
+      // Sources whose lines really match, so only the size rule can say no.
+      const six = 'a\nb\nc\nd\ne\nf\n';
       expect(
-        modelFixFinding(source, proposal(original: 'a\nb\nc\nd\ne\nf')),
+        modelFixFinding(
+          six,
+          proposal(line: 1, original: 'a\nb\nc\nd\ne\nf', fix: 'z'),
+        ),
         isNull,
+      );
+      expect(
+        modelFixFinding(
+          six,
+          proposal(line: 1, original: 'a\nb\nc\nd\ne', fix: 'z'),
+        ),
+        isNotNull,
       );
       expect(
         modelFixFinding(source, proposal(fix: List.filled(9, 'x').join('\n'))),
@@ -98,8 +110,19 @@ void main() {
 
     test('protects the note header', () {
       const header = '#show: tylog.note.with(id: "d")';
-      expect(modelFixFinding(source, proposal(original: header)), isNull);
-      expect(modelFixFinding(source, proposal(fix: header)), isNull);
+      const headerLine = '#show: tylog.note.with(id: "d", title: "D")';
+      // original matches line 2 exactly, so only the header rule can say no.
+      expect(
+        modelFixFinding(
+          source,
+          proposal(line: 2, original: headerLine, fix: '$headerLine // x'),
+        ),
+        isNull,
+      );
+      expect(
+        modelFixFinding(source, proposal(fix: '$proposalFix\n$header')),
+        isNull,
+      );
     });
 
     test('rejects newly introduced dangerous calls', () {
@@ -150,10 +173,10 @@ void main() {
 
   group('firstTypstError', () {
     test('reads the first error line and message', () {
-      expect(
-        firstTypstError('notes/a.typ:12:5: error: unclosed delimiter\n'),
-        (line: 12, message: 'unclosed delimiter'),
-      );
+      expect(firstTypstError('notes/a.typ:12:5: error: unclosed delimiter\n'), (
+        line: 12,
+        message: 'unclosed delimiter',
+      ));
     });
 
     test('handles a Windows path', () {
@@ -165,7 +188,9 @@ void main() {
 
     test('skips warnings and returns null for warnings only', () {
       expect(
-        firstTypstError('notes/a.typ:2:1: warning: caution\nnotes/a.typ:4:2: error: broken'),
+        firstTypstError(
+          'notes/a.typ:2:1: warning: caution\nnotes/a.typ:4:2: error: broken',
+        ),
         (line: 4, message: 'broken'),
       );
       expect(firstTypstError('notes/a.typ:2:1: warning: caution'), isNull);
@@ -180,24 +205,26 @@ void main() {
 
     test('skips hints and blank lines', () {
       expect(
-        firstTypstError('\n  hint: try this\n\nnotes/a.typ:6:2: error: failed\n'),
+        firstTypstError(
+          '\n  hint: try this\n\nnotes/a.typ:6:2: error: failed\n',
+        ),
         (line: 6, message: 'failed'),
       );
       expect(firstTypstError(''), isNull);
     });
 
     test('uses the last two numeric path segments before error', () {
-      expect(
-        firstTypstError('notes/a:2:3.typ:7:9: error: x'),
-        (line: 7, message: 'x'),
-      );
+      expect(firstTypstError('notes/a:2:3.typ:7:9: error: x'), (
+        line: 7,
+        message: 'x',
+      ));
     });
 
     test('trims trailing message spaces and keeps embedded colon text', () {
-      expect(
-        firstTypstError('a.typ:1:1: error: expected: value   '),
-        (line: 1, message: 'expected: value'),
-      );
+      expect(firstTypstError('a.typ:1:1: error: expected: value   '), (
+        line: 1,
+        message: 'expected: value',
+      ));
     });
   });
 
