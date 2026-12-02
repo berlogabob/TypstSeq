@@ -2292,7 +2292,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       range: range,
     );
     if (status != AddFieldStatus.added) return status;
-    final ontology = (await loadOntology(v.storage)).ontology;
+    await workspace.reloadKindRegistry();
     final packs = await installedPackPaths(v.storage);
     // Same kind still open: swap in a source built on the new ontology.
     if (!mounted || _databaseTarget != target) return status;
@@ -2301,7 +2301,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       target.kind,
       target.partOfId,
       packs,
-      ontology,
+      kindOntology,
     );
     // The screen hands the old view and search to the new controller.
     unawaited(controller.load());

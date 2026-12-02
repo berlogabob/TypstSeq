@@ -20,10 +20,13 @@ Future<KindRegistry> readKindRegistry(VaultStorage storage) async {
 
 /// kinds.json over the domain ontologies' classes, for display: a domain kind
 /// gets its icon, label and `is_a` without an entry in kinds.json.
-Future<KindRegistry> readKindsWithOntology(VaultStorage storage) async {
+Future<KindRegistry> readKindsWithOntology(
+  VaultStorage storage, {
+  List<Object?>? domains,
+}) async {
   final merged = <String, dynamic>{};
   for (final document in [
-    ...(await loadOntology(storage)).domains,
+    ...(domains ?? (await loadOntology(storage)).domains),
     {'classes': await readKindRegistry(storage)},
   ]) {
     final classes = (document as Map)['classes'];

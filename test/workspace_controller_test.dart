@@ -139,6 +139,62 @@ void main() {
       isNot(firstFetcher.cache.path),
     );
   });
+  test(
+    'vault ontology documents reach kindOntology until the vault closes',
+    () async {
+      final root = await Directory.systemTemp.createTemp('ontology-open');
+      addTearDown(() => deleteTempDir(root));
+      final storage = LocalVaultStorage(Directory('${root.path}/vault'));
+      final entry = VaultEntry(
+        id: 'onto',
+        name: 'Onto',
+        path: '${root.path}/vault',
+      );
+      // An empty folder becomes a vault on first open; the document comes after.
+      final setup = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _FakeInspector(),
+        reconcileTasks: (_) async {},
+      );
+      addTearDown(setup.dispose);
+      await setup.openVault(entry, storage: storage);
+      setup.close('Closed');
+      await storage.writeText(
+        '_system/settings/ontology/user.json',
+        jsonEncode({
+          'schema': 1,
+          'id': 'user',
+          'classes': {
+            'person': {
+              'fields': ['email', 'organization'],
+            },
+          },
+          'slots': {
+            'organization': {
+              'type': 'entity',
+              'label': 'Organization',
+              'range': 'organization',
+              'domain': ['person'],
+            },
+          },
+        }),
+      );
+      final controller = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        inspector: _FakeInspector(),
+        reconcileTasks: (_) async {},
+      );
+      addTearDown(controller.dispose);
+      addTearDown(() {
+        kindRegistry.value = const {};
+        ontologyDomains.value = const [];
+      });
+      await controller.openVault(entry, storage: storage);
+      expect(kindOntology.slotFor('person', 'organization')?['type'], 'entity');
+      controller.close('Closed');
+      expect(kindOntology.slotFor('person', 'organization'), isNull);
+    },
+  );
   test('vault publishes before mount settings become readable', () async {
     final storage = _GatedMountStorage();
     final controller = WorkspaceController(

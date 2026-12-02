@@ -20,7 +20,12 @@ import 'package:tylog_core/safe_file_name.dart';
 
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show Decision, decisionsDir, encodeDecisions, redirectDecisionSource;
+    show
+        Decision,
+        decisionsDir,
+        encodeDecisions,
+        loadOntology,
+        redirectDecisionSource;
 
 import 'bot_vault/decisions.dart' show checkBotManifest;
 import 'calendar_feeds.dart';
@@ -33,7 +38,8 @@ import 'package:tylog_core/tylog_core.dart'
     show ModulePack, listInstalledModules, moduleRecordPath;
 import 'github/mount_fetcher.dart';
 import 'kind_registry.dart';
-import 'widgets/constants.dart' show kindRegistry, kindIconPalette;
+import 'widgets/constants.dart'
+    show kindRegistry, kindIconPalette, ontologyDomains;
 import 'database/note_persistence.dart';
 import 'database/revision_publisher.dart';
 import 'database/tylog_database.dart';
@@ -725,6 +731,7 @@ class WorkspaceController extends ChangeNotifier {
     feedEvents = [];
     calendarSettings = {};
     kindRegistry.value = const {};
+    ontologyDomains.value = const [];
     mounts = const [];
     githubConflicts = [];
     _mountPaths = const {};
@@ -850,6 +857,7 @@ class WorkspaceController extends ChangeNotifier {
       calendarSettings = {};
       vault = opened;
       kindRegistry.value = const {};
+      ontologyDomains.value = const [];
       await reloadKindRegistry();
       await reloadClusterSnapshot();
       if (!_owns(opened, generation)) return;
@@ -1194,8 +1202,15 @@ class WorkspaceController extends ChangeNotifier {
     final generation = _vaultGeneration;
     if (opened == null) return;
     try {
-      final registry = await readKindsWithOntology(opened.storage);
-      if (_owns(opened, generation)) kindRegistry.value = registry;
+      final domains = (await loadOntology(opened.storage)).domains;
+      final registry = await readKindsWithOntology(
+        opened.storage,
+        domains: domains,
+      );
+      if (_owns(opened, generation)) {
+        ontologyDomains.value = domains;
+        kindRegistry.value = registry;
+      }
     } catch (error) {
       if (!_owns(opened, generation)) return;
       status = 'Could not read kind registry: $error';

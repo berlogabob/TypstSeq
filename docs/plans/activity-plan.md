@@ -2050,7 +2050,7 @@ Release 2a, group 8: reverse side (after W56.15b, W56.20)
 - [x] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b) (showLinksTo; _openEntityKindTable linksTo + keyed screen; EntityRelationships wired (no widget test, device pass); linksTo condition is editable-path (listed with remove), one test added; gate green 18:50)
 Release 2a, group 9a: fixes for the device pass findings
 - [x] W56.60 (luna) test first: the app-wide ontology includes the vault's own documents (W56.T17) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.60b (Sonnet) `kindOntology` from core, vault documents and the registry; reloaded with the registry and after Add field (after W56.60)
+- [x] W56.60b (Sonnet) `kindOntology` from core, vault documents and the registry; reloaded with the registry and after Add field (after W56.60) (kindOntology includes vault documents; reloadKindRegistry loads them once (optional domains param on readKindsWithOntology); Add field reloads registry; one controller test added; gate green 19:20)
 - [ ] W56.61 (luna) test first: the picker sheet stays above the keyboard; the create row has its second line (W56.T15, T16)
 - [ ] W56.61b (Sonnet) picker sheet inset and create subtitle (after W56.61)
 - [ ] W56.62 (luna) test first: the picker never offers the record being edited (W56.T11)

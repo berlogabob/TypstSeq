@@ -224,14 +224,19 @@ final ontologyDomains = ValueNotifier<List<Object?>>(const []);
 /// through it is what stops "note" being `Icons.notes` on one screen and
 /// `Icons.description_outlined` on the next.
 KindRegistry? _kindOntologyFor;
+List<Object?>? _kindOntologyDomains;
 Ontology _kindOntology = Ontology.core;
 
-/// The core ontology refined by the kind registry; rebuilt when it changes.
+/// The core ontology, the vault's documents and the kind registry; rebuilt
+/// when either notifier holds a different instance.
 Ontology get kindOntology {
-  if (!identical(_kindOntologyFor, kindRegistry.value)) {
+  if (!identical(_kindOntologyFor, kindRegistry.value) ||
+      !identical(_kindOntologyDomains, ontologyDomains.value)) {
     _kindOntologyFor = kindRegistry.value;
+    _kindOntologyDomains = ontologyDomains.value;
     _kindOntology = Ontology([
       kCoreOntology,
+      ...ontologyDomains.value,
       {'classes': kindRegistry.value},
     ]);
   }
