@@ -28,6 +28,13 @@ List<EntityLink> entityLinks(String text) {
   return links;
 }
 
+/// The link text for note [id], labelled with [title] cleaned for a header string.
+String entityLinkText(String id, String title) => throw UnimplementedError();
+
+/// What an entity cell shows: each link's label (its target when there is no
+/// label), joined with ", ".
+String entityDisplay(String text) => throw UnimplementedError();
+
 final class RemoveProperty {
   const RemoveProperty();
 }

@@ -173,4 +173,41 @@ void main() {
       expect(entityLinks('[[|x]]'), isEmpty);
     });
   });
+
+  group('entityLinkText', () {
+    test('cleans titles and produces parseable note links', () {
+      final results = [
+        (title: 'Northwind Labs', expected: '[[id1|Northwind Labs]]'),
+        (title: 'News | Site, daily', expected: '[[id1|News | Site, daily]]'),
+        (title: 'A [x] B', expected: '[[id1|A (x) B]]'),
+        (title: 'the `ls` tool', expected: "[[id1|the 'ls' tool]]"),
+        (title: 'a // b', expected: '[[id1|a / b]]'),
+        (title: 'https://x.y', expected: '[[id1|https:/x.y]]'),
+        (title: ' A\n\tB ', expected: '[[id1|A B]]'),
+        (title: ' \n\t ', expected: '[[id1]]'),
+      ];
+
+      for (final result in results) {
+        final link = entityLinkText('id1', result.title);
+        expect(link, result.expected);
+        expect(entityLinks(link).single.target, 'id1');
+      }
+    });
+  });
+
+  group('entityDisplay', () {
+    test('shows link labels and falls back to targets', () {
+      expect(entityDisplay('[[id1|Northwind Labs]]'), 'Northwind Labs');
+      expect(
+        entityDisplay('[[a|Smith, John]], [[b|Acme]]'),
+        'Smith, John, Acme',
+      );
+      expect(entityDisplay('[[Ana]]'), 'Ana');
+    });
+
+    test('shows trimmed plain text', () {
+      expect(entityDisplay(' Ana '), 'Ana');
+      expect(entityDisplay(''), '');
+    });
+  });
 }
