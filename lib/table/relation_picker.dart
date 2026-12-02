@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
 
+import '../widgets/constants.dart';
+import '../widgets/ds/app_sheet.dart';
+import '../widgets/note_picker_sheet.dart';
+
 /// The notes [column] may link to: notes whose kind is the column's range or a
 /// subclass of it; when the column has no range, every note whose kind is not
 /// structural ([structuralNoteKinds]). Notes already linked in [cell] (by id)
@@ -11,7 +15,19 @@ List<NoteRef> relationCandidates(
   Ontology ontology,
   TableColumn column,
   String cell,
-) => throw UnimplementedError();
+) {
+  final range = column.range;
+  final linked = {for (final link in entityLinks(cell)) link.target};
+  return [
+    for (final note in notes)
+      if (note.id.isNotEmpty &&
+          !linked.contains(note.id) &&
+          (range == null
+              ? !structuralNoteKinds.contains(note.kind)
+              : ontology.isA(note.kind, range)))
+        note,
+  ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+}
 
 /// Lets the user pick one note for [column]: a bottom sheet, or a popover at
 /// [anchor] when one is given and the screen is at least [kSidePeekMinWidth]
@@ -22,4 +38,33 @@ Future<NoteRef?> pickRelation(
   required List<NoteRef> candidates,
   required Future<NoteRef?> Function(String title) create,
   Rect? anchor,
-}) => throw UnimplementedError();
+}) async {
+  String subtitle(NoteRef note) => note.kind.isEmpty
+      ? ''
+      : note.kind[0].toUpperCase() + note.kind.substring(1);
+  String createLabel(String typed) => "Create '$typed'";
+  final wide = MediaQuery.sizeOf(context).width >= kSidePeekMinWidth;
+  final chosen = anchor != null && wide
+      ? await showNotePickerPopover(
+          context,
+          anchor: anchor,
+          notes: candidates,
+          heading: column.title,
+          createLabelFor: createLabel,
+          subtitleFor: subtitle,
+        )
+      : await showAppSheet<Object>(
+          context,
+          isScrollControlled: true,
+          builder: (_) => NotePickerSheet(
+            notes: candidates,
+            heading: column.title,
+            createLabelFor: createLabel,
+            showDismissHint: false,
+            subtitleFor: subtitle,
+          ),
+        );
+  if (chosen is NoteRef) return chosen;
+  if (chosen is NotePickerCreate) return create(chosen.text);
+  return null;
+}
