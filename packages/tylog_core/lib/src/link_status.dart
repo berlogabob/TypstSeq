@@ -1,6 +1,7 @@
 import 'attention.dart';
 import 'enrich.dart';
 import 'models.dart';
+import 'storage.dart';
 
 enum LinkStatus { source, machine, user, outdated }
 
@@ -44,3 +45,14 @@ LinkStatus linkStatus(
   }
   return status;
 }
+
+/// For each entry of the outgoing links of the note at [path] that names a
+/// note in [index] (by id or by title, ignoring case), its [linkStatus], read
+/// from the enrichment feedback and the decision ledger in [storage]. A link
+/// that names no note is not in the map; a note that is not in [index] gives
+/// an empty map. The key is the link text exactly as the note lists it.
+Future<Map<String, LinkStatus>> loadLinkStatuses(
+  VaultStorage storage,
+  VaultIndex index,
+  String path,
+) => throw UnimplementedError();
