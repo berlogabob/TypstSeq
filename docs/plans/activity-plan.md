@@ -2156,7 +2156,7 @@ F2 answers, user 2026-12-02 22:01: the eleven try-it lines (278, 294, 295, 330, 
 Branch `w57-leftovers` in the checkout `.claude/worktrees/w57`, from the 0.30.0 release head 86d82726. Rows and briefs in `docs/plans/w57/` were drafted by a Sonnet agent from the plan lines and the code, read by Claude; tools `tool/w57_gate.sh`, `tool/w57_tick.sh`, `tool/w57_preflight.sh` are copies of the Wave 56 ones; the pitfalls list stays `docs/plans/w56/pitfalls.md`. Lanes: rows whose files are all under `packages/tylog_core` or `tool/` run in this checkout (no Flutter here); app rows run in the main tree after release 2b. Not drafted, they go with W42 P4 in Wave 60: partOf edges in the Structure map, atlas docs P6. Open decision for the user: what vault-health makes of `[[olt-…]]` link cells (W57.27, W57.28).
 Wave 57, 1. W51.13 daily append keeps the user's bytes
 - [x] W57.1 (luna) trailing spaces of the daily's last line are kept: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.1b (terra) appendAboveAutoBlock removes only trailing line breaks (terra)
+- [x] W57.1b (terra) appendAboveAutoBlock removes only trailing line breaks (terra) (gpt-6.1-terra, 0 min, attempt 1)
 
 Wave 57, 2. search ranking for date and number queries
 - [ ] W57.2 (luna) date and number queries rank the exact token sequence first: test first (luna)
