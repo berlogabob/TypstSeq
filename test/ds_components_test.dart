@@ -1792,7 +1792,8 @@ void main() {
           }
         }
       }
-      expect(colors, contains(scheme.primaryContainer));
+      // The band of the approved frame `db_bulk_bar` (W55.T41).
+      expect(colors, contains(scheme.secondaryContainer));
       final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
       expect(checkbox.value, isTrue);
 

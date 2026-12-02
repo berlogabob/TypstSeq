@@ -17,6 +17,7 @@ import '../widgets/snack.dart';
 import '../widgets/loading.dart';
 import 'add_field_dialog.dart';
 import 'column_menu.dart';
+import 'cell_editor.dart';
 import 'conflict_dialog.dart';
 import 'database_controller.dart';
 import 'database_view_store.dart';
@@ -175,6 +176,33 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     } else {
       unawaited(_panel.currentState?.show(row));
     }
+  }
+
+  /// A mouse click edits an editable cell in place, any other cell opens the
+  /// record.
+  Future<void> _cellClick(int row, int column, Rect cell) async {
+    final data = _c.data;
+    if (data == null) return;
+    if (!cellEditableInPlace(data, row, column)) return _peek(row);
+    final old = column < data.rows[row].length ? data.rows[row][column] : '';
+    final next = await editCellInPlace(
+      context,
+      cell: cell,
+      column: data.columns[column],
+      value: old,
+      columnValues: data.fixedColumns
+          ? null
+          : [for (final r in data.rows) column < r.length ? r[column] : ''],
+    );
+    if (!mounted || next == null || next == old || !identical(_c.data, data)) {
+      return;
+    }
+    final values = [
+      ...data.rows[row],
+      for (var i = data.rows[row].length; i < data.columns.length; i++) '',
+    ];
+    values[column] = next;
+    await commitRowWithSnack(context, _c, row, values, count: 1);
   }
 
   /// Commits the shown record, removes the panel, then opens [path].
@@ -583,6 +611,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                         data: data,
                         order: _c.rows,
                         onCellTap: (row, _) => _peek(row),
+                        onCellClick: _cellClick,
+                        rowLines: rowLinesOf(_c.view),
+                        showAddHint: _wide,
                         onHeaderLongPress: _fileTable && !data.readOnly
                             ? (column) => showColumnMenu(context, _c, column)
                             : null,

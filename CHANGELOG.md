@@ -9,6 +9,8 @@ their history is in the commit log and the GitHub release notes.
 
 - Databases: every kind of note (people, organizations, places, papers, articles, screenshots, notes) opens as a database. In Library > Notes pick a kind chip, then "Open database"; an entity page offers the same from "Contains". Cards on a phone, a table on a desktop, with search, filters, sort, grouping (cards) and saved views.
 - Record peek: tap a card or a row to see and edit its fields in a sheet: text, number, date, checkbox, select and multi-select. Changes save when the sheet closes, with Undo. Links and emails open from the sheet.
+- Wide windows: a record opens in a panel beside the records instead of the sheet, and each field change saves at once. A mouse click on a table cell edits it in place (text, number, link, select, date, checkbox); a click on the name opens the record. Empty cells you can fill show "+ add".
+- Table rows can show 1, 2 or 3 lines (Display > Row height); the choice is saved with a view.
 - Fields come from the ontology. "Add field" adds one to a kind; it is stored in the vault (`_system/settings/ontology/user.json`). Fields written by the app or a pipeline (source link, author, processed and the like) show a lock; your own fields (status, relevance, rating and any field you add) are editable, also on articles and screenshots. Imported files, installed packs and lab records stay locked.
 - CSV files and tables inside a note open on the same screen, with the same cards, table and peek. The old row list and the Edit switch are gone.
 - Today: the panels above and below the note are replaced by a dock at the bottom (Agenda, Reading, Incoming, Refs), so the note keeps the screen.
@@ -28,10 +30,11 @@ their history is in the commit log and the GitHub release notes.
 - Sheets stop below the status bar, and the field being edited stays above the keyboard.
 - The timestamp button reuses an empty bullet instead of adding another line. Text typed after the Reading list stays where it was when a reading line is added, and a rating replaces its own line only.
 - Converting an old `type` property to a kind changes only those two values; other properties keep their text.
+- Two notes that share an id are both listed in the Library and in the note pickers; one of them was hidden.
 
 ### Notes
 
-- The index format changed (version 27): each device rebuilds its index once after the update. A device still on 0.28.1 keeps working and ignores the newer shared index file.
+- The index format changed (version 27): each device rebuilds its index once after the update. A device still on 0.28.1 keeps working next to updated ones.
 - CSV files have no saved views yet: 0.28.1 would drop a file's column types when it meets the newer settings format, so that waits until every device is updated.
 
 ## 0.28.1+186

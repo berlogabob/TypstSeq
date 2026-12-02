@@ -68,6 +68,104 @@ String _spelling(Iterable<String> values, bool checked) {
   return usesBool ? (checked ? 'true' : 'false') : (checked ? 'Yes' : 'No');
 }
 
+/// The checkbox value after switching to [on]: the column's own spelling when
+/// [columnValues] is known, else the spelling of [current].
+String toggledCheckbox(
+  String current,
+  bool on, {
+  Iterable<String>? columnValues,
+}) {
+  if (columnValues != null) return _spelling(columnValues, on);
+  final pair = switch (current) {
+    'yes' || 'no' => ('yes', 'no'),
+    'Yes' || 'No' => ('Yes', 'No'),
+    _ => ('true', 'false'),
+  };
+  return on ? pair.$1 : pair.$2;
+}
+
+Future<String?> _askNewValue(BuildContext context) {
+  var value = '';
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('New value'),
+      content: TextField(
+        autofocus: true,
+        decoration: const InputDecoration(border: kFieldBorder),
+        onChanged: (text) => value = text,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, value.trim()),
+          child: const Text('Add'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The select menu (options, then "New value…") at [position]; the chosen
+/// option, or null when nothing was chosen.
+Future<String?> pickSelectOption(
+  BuildContext context,
+  TableColumn column,
+  RelativeRect position,
+) async {
+  final choice = await showMenu<int>(
+    context: context,
+    position: position,
+    items: [
+      for (var i = 0; i < column.options.length; i++)
+        PopupMenuItem(value: i, child: Text(column.options[i])),
+      PopupMenuItem(
+        value: column.options.length,
+        child: const Text('New value…'),
+      ),
+    ],
+  );
+  if (choice == null || !context.mounted) return null;
+  final value = choice == column.options.length
+      ? await _askNewValue(context)
+      : column.options[choice];
+  return value == null || value.isEmpty ? null : value;
+}
+
+/// The field value after [picked]: a multi-select toggles it in [current].
+String selectedValue(TableColumn column, String current, String picked) {
+  if (column.type != ColumnType.multiSelect) return picked;
+  final selected = splitMultiSelect(current);
+  if (selected.contains(picked)) {
+    selected.remove(picked);
+  } else {
+    selected.add(picked);
+  }
+  return joinMultiSelect(selected);
+}
+
+/// The date picker; the picked date written like [columnValues] (ISO when
+/// they are unknown), or null when cancelled.
+Future<String?> pickDateValue(
+  BuildContext context,
+  String current, {
+  Iterable<String>? columnValues,
+}) async {
+  final date = await showDatePicker(
+    context: context,
+    initialDate: parseTableDate(current) ?? DateTime.now(),
+    firstDate: DateTime(1),
+    lastDate: DateTime(9999),
+  );
+  if (date == null) return null;
+  return columnValues == null
+      ? date.toIso8601String().substring(0, 10)
+      : formatTableDate(date, columnValues.toList());
+}
+
 class _PropertyFieldState extends State<PropertyField> {
   late String _value = widget.value;
   final _controller = TextEditingController();
@@ -122,31 +220,6 @@ class _PropertyFieldState extends State<PropertyField> {
     _change(value);
   }
 
-  Future<String?> _newValue() {
-    var value = '';
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('New value'),
-        content: TextField(
-          autofocus: true,
-          decoration: const InputDecoration(border: kFieldBorder),
-          onChanged: (text) => value = text,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, value.trim()),
-            child: const Text('Add'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _selectValue() async {
     // The menu opens at the value, not over the field names at the left edge.
     final box =
@@ -160,34 +233,9 @@ class _PropertyFieldState extends State<PropertyField> {
       ),
       Offset.zero & overlay.size,
     );
-    final choice = await showMenu<int>(
-      context: context,
-      position: position,
-      items: [
-        for (var i = 0; i < widget.column.options.length; i++)
-          PopupMenuItem(value: i, child: Text(widget.column.options[i])),
-        PopupMenuItem(
-          value: widget.column.options.length,
-          child: const Text('New value…'),
-        ),
-      ],
-    );
-    if (!mounted || choice == null) return;
-    final value = choice == widget.column.options.length
-        ? await _newValue()
-        : widget.column.options[choice];
-    if (!mounted || value == null || value.isEmpty || !_editable) return;
-    if (widget.column.type == ColumnType.multiSelect) {
-      final selected = splitMultiSelect(_value);
-      if (selected.contains(value)) {
-        selected.remove(value);
-      } else {
-        selected.add(value);
-      }
-      _change(joinMultiSelect(selected));
-    } else {
-      _change(value);
-    }
+    final value = await pickSelectOption(context, widget.column, position);
+    if (!mounted || value == null || !_editable) return;
+    _change(selectedValue(widget.column, _value, value));
   }
 
   Future<void> _activate() async {
@@ -199,20 +247,12 @@ class _PropertyFieldState extends State<PropertyField> {
         _controller.text = _value;
         setState(() => _editing = true);
       case ColumnType.date:
-        final date = await showDatePicker(
-          context: context,
-          initialDate: parseTableDate(_value) ?? DateTime.now(),
-          firstDate: DateTime(1),
-          lastDate: DateTime(9999),
+        final text = await pickDateValue(
+          context,
+          _value,
+          columnValues: widget.columnValues,
         );
-        if (mounted && date != null && _editable) {
-          final others = widget.columnValues;
-          _change(
-            others == null
-                ? date.toIso8601String().substring(0, 10)
-                : formatTableDate(date, others.toList()),
-          );
-        }
+        if (mounted && text != null && _editable) _change(text);
       case ColumnType.select:
       case ColumnType.multiSelect:
         await _selectValue();
@@ -257,20 +297,13 @@ class _PropertyFieldState extends State<PropertyField> {
           value: checked,
           onChanged: !_editable
               ? null
-              : (next) {
-                  final on = next == true;
-                  final others = widget.columnValues;
-                  if (others != null) {
-                    _change(_spelling(others, on));
-                    return;
-                  }
-                  final pair = switch (_value) {
-                    'yes' || 'no' => ('yes', 'no'),
-                    'Yes' || 'No' => ('Yes', 'No'),
-                    _ => ('true', 'false'),
-                  };
-                  _change(on ? pair.$1 : pair.$2);
-                },
+              : (next) => _change(
+                  toggledCheckbox(
+                    _value,
+                    next == true,
+                    columnValues: widget.columnValues,
+                  ),
+                ),
         ),
       );
     }

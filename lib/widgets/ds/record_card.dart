@@ -33,7 +33,7 @@ class RecordCard extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: ColoredBox(
-        color: selected ? scheme.primaryContainer : const Color(0x00000000),
+        color: selected ? scheme.secondaryContainer : const Color(0x00000000),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: kMinTapTarget),
           child: Padding(

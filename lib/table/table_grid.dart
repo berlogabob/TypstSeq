@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'package:tylog_core/table.dart';
@@ -27,21 +28,38 @@ bool _isPills(ColumnType type) =>
     type == ColumnType.multiSelect ||
     type == ColumnType.entity;
 
+/// Whether a click on the cell edits it in place: not the first column (it
+/// opens the record), and neither a read-only table, locked row, read-only
+/// column nor a link to other records.
+bool cellEditableInPlace(TableData data, int row, int column) {
+  final col = data.columns[column];
+  return column != 0 &&
+      !data.readOnly &&
+      !data.isLocked(row) &&
+      !col.readOnly &&
+      col.type != ColumnType.entity &&
+      col.type != ColumnType.relation;
+}
+
 class TableGrid extends StatefulWidget {
   const TableGrid({
     super.key,
     required this.data,
     required this.order,
     this.onCellTap,
+    this.onCellClick,
     this.onHeaderLongPress,
     this.rowLines = 1,
+    this.showAddHint = false,
   }) : assert(rowLines >= 1 && rowLines <= 3);
 
   final TableData data;
   final List<int> order;
   final void Function(int row, int column)? onCellTap;
+  final void Function(int row, int column, Rect cell)? onCellClick;
   final void Function(int column)? onHeaderLongPress;
   final int rowLines;
+  final bool showAddHint;
 
   @override
   State<TableGrid> createState() => _TableGridState();
@@ -50,6 +68,7 @@ class TableGrid extends StatefulWidget {
 class _TableGridState extends State<TableGrid> {
   List<double>? _widths;
   TextScaler? _scaler;
+  PointerDeviceKind? _tapKind;
 
   // Widths come from the header and the first rows only, so a late long cell
   // never widens a column (shortcut: theme changes do not invalidate them).
@@ -149,7 +168,16 @@ class _TableGridState extends State<TableGrid> {
       final locked = data.isLocked(rowIndex);
       final muted = locked ? scheme.onSurfaceVariant : null;
       final Widget main;
-      if (col.type == ColumnType.checkbox) {
+      if (widget.showAddHint &&
+          value.isEmpty &&
+          col.type != ColumnType.checkbox &&
+          cellEditableInPlace(data, rowIndex, column)) {
+        main = Text(
+          '+ add',
+          style: body.copyWith(color: scheme.onSurfaceVariant),
+          maxLines: 1,
+        );
+      } else if (col.type == ColumnType.checkbox) {
         final on = const {'true', 'yes'}.contains(value.trim().toLowerCase());
         main = Icon(
           on ? Icons.check_box : Icons.check_box_outline_blank,
@@ -208,21 +236,40 @@ class _TableGridState extends State<TableGrid> {
         final header = vicinity.row == 0;
         final rowIndex = header ? null : order[vicinity.row - 1];
         return TableViewCell(
-          child: InkWell(
-            key: header
-                ? Key('grid-header-${data.columns[column].name}')
-                : Key('grid-cell-$rowIndex-$column'),
-            onTap: header || widget.onCellTap == null
-                ? null
-                : () => widget.onCellTap!(rowIndex!, column),
-            onLongPress: header && widget.onHeaderLongPress != null
-                ? () => widget.onHeaderLongPress!(column)
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: content(column, rowIndex),
+          child: Builder(
+            builder: (cellContext) => InkWell(
+              key: header
+                  ? Key('grid-header-${data.columns[column].name}')
+                  : Key('grid-cell-$rowIndex-$column'),
+              onTapDown: (details) => _tapKind = details.kind,
+              onTap:
+                  header ||
+                      (widget.onCellTap == null && widget.onCellClick == null)
+                  ? null
+                  : () {
+                      final click = widget.onCellClick;
+                      if (click != null &&
+                          _tapKind == PointerDeviceKind.mouse) {
+                        final box =
+                            cellContext.findRenderObject()! as RenderBox;
+                        click(
+                          rowIndex!,
+                          column,
+                          box.localToGlobal(Offset.zero) & box.size,
+                        );
+                      } else {
+                        widget.onCellTap?.call(rowIndex!, column);
+                      }
+                    },
+              onLongPress: header && widget.onHeaderLongPress != null
+                  ? () => widget.onHeaderLongPress!(column)
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: content(column, rowIndex),
+                ),
               ),
             ),
           ),

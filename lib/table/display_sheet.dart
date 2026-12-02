@@ -19,6 +19,7 @@ DatabaseView viewWith(
   List<String>? fields,
   String? name,
   String? id,
+  int? rowLines,
 }) => DatabaseView(
   id: id ?? v.id,
   name: name ?? v.name,
@@ -28,8 +29,14 @@ DatabaseView viewWith(
   group: clearGroup ? null : (group ?? v.group),
   fields: fields ?? v.fields,
   widths: v.widths,
-  extra: v.extra,
+  extra: rowLines == null ? v.extra : {...v.extra, 'rowLines': rowLines},
 );
+
+/// Lines per grid row a view asks for; anything but 1, 2 or 3 reads as 1.
+int rowLinesOf(DatabaseView v) {
+  final lines = v.extra['rowLines'];
+  return lines is int && lines >= 1 && lines <= 3 ? lines : 1;
+}
 
 /// Asks for a view name (Cancel, filled Save); null when cancelled or blank.
 Future<String?> askViewName(BuildContext context, {required String initial}) =>
@@ -363,6 +370,21 @@ class _DisplayBodyState extends State<_DisplayBody> {
               widget.onLayout(s.first);
             },
           ),
+          if (_layout == ViewLayout.table) ...[
+            _heading('Row height'),
+            SegmentedButton<int>(
+              key: const Key('display-row-lines'),
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 1, label: Text('1 line')),
+                ButtonSegment(value: 2, label: Text('2 lines')),
+                ButtonSegment(value: 3, label: Text('3 lines')),
+              ],
+              selected: {rowLinesOf(view)},
+              onSelectionChanged: (s) =>
+                  _update(viewWith(view, rowLines: s.first)),
+            ),
+          ],
           _heading('Fields'),
           for (final c in data.columns.skip(1))
             SwitchListTile(

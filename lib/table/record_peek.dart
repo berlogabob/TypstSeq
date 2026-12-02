@@ -47,6 +47,37 @@ Future<void> showRecordPeek(
   if (path != null) onOpenPath?.call(path);
 }
 
+/// Saves [values] as [row] and tells the user how it went ([count] changes).
+Future<SaveResult> commitRowWithSnack(
+  BuildContext snackContext,
+  DatabaseController controller,
+  int row,
+  List<String> values, {
+  required int count,
+}) async {
+  final result = await controller.commitRow(row, values);
+  if (!snackContext.mounted) return result;
+  // A new message replaces the old one instead of queueing behind it.
+  ScaffoldMessenger.of(snackContext).clearSnackBars();
+  switch (result) {
+    case SaveResult.saved:
+      showSnack(
+        snackContext,
+        'Saved $count ${count == 1 ? 'change' : 'changes'}',
+        action: SnackBarAction(label: 'Undo', onPressed: controller.undo),
+        persist: false,
+        duration: const Duration(seconds: 6),
+        bottomInset: kSnackAboveFab,
+      );
+    case SaveResult.failed:
+      showSnack(snackContext, 'Could not save.', bottomInset: kSnackAboveFab);
+    // The screen's conflict dialog reports a refused save.
+    case SaveResult.changedOnDisk || SaveResult.readOnly:
+      break;
+  }
+  return result;
+}
+
 String lockReasonText(String code) => switch (code) {
   'ext' => 'Imported file',
   'pack' => 'Installed pack',
@@ -162,7 +193,13 @@ class _PeekState extends State<_Peek> {
       (i) => i,
     ).where((i) => i >= original.length || sent[i] != original[i]).length;
     if (count == 0 && sent.length == original.length) return;
-    final result = await controller.commitRow(_loadedRow, sent);
+    final result = await commitRowWithSnack(
+      widget.snackContext,
+      controller,
+      _loadedRow,
+      sent,
+      count: count,
+    );
     if (result == SaveResult.saved) {
       _loaded = sent;
     } else if (widget.panel && mounted && !_stale) {
@@ -171,29 +208,6 @@ class _PeekState extends State<_Peek> {
         _draft = List.of(_loaded);
         _revision++;
       });
-    }
-    if (!widget.snackContext.mounted) return;
-    // A new message replaces the old one instead of queueing behind it.
-    ScaffoldMessenger.of(widget.snackContext).clearSnackBars();
-    switch (result) {
-      case SaveResult.saved:
-        showSnack(
-          widget.snackContext,
-          'Saved $count ${count == 1 ? 'change' : 'changes'}',
-          action: SnackBarAction(label: 'Undo', onPressed: controller.undo),
-          persist: false,
-          duration: const Duration(seconds: 6),
-          bottomInset: kSnackAboveFab,
-        );
-      case SaveResult.failed:
-        showSnack(
-          widget.snackContext,
-          'Could not save.',
-          bottomInset: kSnackAboveFab,
-        );
-      // The screen's conflict dialog reports a refused save.
-      case SaveResult.changedOnDisk || SaveResult.readOnly:
-        break;
     }
   }
 

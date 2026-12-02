@@ -1,0 +1,168 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/table.dart';
+
+import '../widgets/constants.dart';
+import '../widgets/ds/property_field.dart';
+
+const _kMinEditorWidth = 240.0;
+
+/// Edits one grid cell where it is. Returns the new text, or null when
+/// nothing changes. [cell] is the cell's rectangle in global coordinates;
+/// [columnValues] is that column's values when the table spells them freely.
+Future<String?> editCellInPlace(
+  BuildContext context, {
+  required Rect cell,
+  required TableColumn column,
+  required String value,
+  Iterable<String>? columnValues,
+}) async {
+  switch (column.type) {
+    case ColumnType.select || ColumnType.multiSelect:
+      final overlay =
+          Overlay.of(context).context.findRenderObject()! as RenderBox;
+      final picked = await pickSelectOption(
+        context,
+        column,
+        RelativeRect.fromRect(
+          overlay.globalToLocal(cell.topLeft) & cell.size,
+          Offset.zero & overlay.size,
+        ),
+      );
+      return picked == null ? null : selectedValue(column, value, picked);
+    case ColumnType.date:
+      return pickDateValue(context, value, columnValues: columnValues);
+    case ColumnType.checkbox:
+      final on = const {'true', 'yes'}.contains(value.trim().toLowerCase());
+      return toggledCheckbox(value, !on, columnValues: columnValues);
+    case ColumnType.entity || ColumnType.relation:
+      return null;
+    case ColumnType.text ||
+        ColumnType.number ||
+        ColumnType.url ||
+        ColumnType.email:
+      // The route fills its navigator, which need not start at the window's
+      // corner.
+      final navigator = Navigator.of(context);
+      final area = navigator.context.findRenderObject()! as RenderBox;
+      return navigator.push<String>(
+        PageRouteBuilder<String>(
+          opaque: false,
+          barrierColor: const Color(0x00000000),
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (_, _, _) => _TextEditor(
+            cell: area.globalToLocal(cell.topLeft) & cell.size,
+            bounds: area.size,
+            type: column.type,
+            value: value,
+          ),
+        ),
+      );
+  }
+}
+
+class _TextEditor extends StatefulWidget {
+  const _TextEditor({
+    required this.cell,
+    required this.bounds,
+    required this.type,
+    required this.value,
+  });
+
+  final Rect cell;
+
+  /// The size of the area the route fills; the box stays inside it.
+  final Size bounds;
+  final ColumnType type;
+  final String value;
+
+  @override
+  State<_TextEditor> createState() => _TextEditorState();
+}
+
+class _TextEditorState extends State<_TextEditor> {
+  late final _controller = TextEditingController(text: widget.value)
+    ..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: widget.value.length,
+    );
+  bool _closed = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _close(String? result) {
+    if (_closed) return;
+    _closed = true;
+    Navigator.of(context).pop(result);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final screen = widget.bounds;
+    final width = widget.cell.width < _kMinEditorWidth
+        ? _kMinEditorWidth
+        : widget.cell.width;
+    final left =
+        (widget.cell.left + width > screen.width
+                ? screen.width - width
+                : widget.cell.left)
+            .clamp(0.0, double.infinity);
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => _close(null),
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _close(_controller.text),
+            ),
+          ),
+          Positioned(
+            left: left,
+            top: widget.cell.top,
+            width: width,
+            height: widget.cell.height,
+            child: Material(
+              color: scheme.surfaceContainerHigh,
+              elevation: 2,
+              borderRadius: BorderRadius.circular(kRadiusSmall),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextField(
+                  key: const Key('cell-edit'),
+                  controller: _controller,
+                  autofocus: true,
+                  // The cell's own text size, so the text does not jump.
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  keyboardType: switch (widget.type) {
+                    ColumnType.number => const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    ColumnType.email => TextInputType.emailAddress,
+                    ColumnType.url => TextInputType.url,
+                    _ => TextInputType.text,
+                  },
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: kSpace12),
+                  ),
+                  onSubmitted: _close,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
