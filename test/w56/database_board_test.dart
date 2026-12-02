@@ -50,7 +50,7 @@ void main() {
     await pumpBoard(
       tester,
       groups: const [
-        RowGroup('Doing', [0, 1], key: 'doing'),
+        RowGroup('Active', [0, 1], key: 'doing'),
         RowGroup('', [], key: 'empty'),
       ],
     );
@@ -64,7 +64,7 @@ void main() {
     expect(tester.getSize(first).width, 260);
     expect(tester.getSize(second).width, 260);
     expect(
-      find.descendant(of: first, matching: find.text('Doing')),
+      find.descendant(of: first, matching: find.text('Active')),
       findsOneWidget,
     );
     expect(
