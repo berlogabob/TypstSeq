@@ -10,6 +10,8 @@ void main() {
   test(
     'prebuilt Android and macOS Typst libraries are newer than the bridge',
     () {
+      // On CI file times mean nothing (fresh checkout, cached libraries); the release jobs run tool/assert_source_built.sh.
+      if (Platform.environment['CI'] == 'true') return;
       const package = 'packages/typst_flutter';
       final prebuilt = Directory('$package/.typst_flutter_prebuilt');
       if (!prebuilt.existsSync()) return; // No native build on this machine.
