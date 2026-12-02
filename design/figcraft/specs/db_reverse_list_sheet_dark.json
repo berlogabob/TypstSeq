@@ -1,0 +1,343 @@
+{
+ "name": "Reverse list sheet \u00b7 Dark",
+ "page": "Sheets & Dialogs",
+ "mode": "dark",
+ "source": "design/figcraft frame db_reverse_list_sheet",
+ "slot": 13,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Organizations",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "row",
+     "gap": "s16",
+     "cross": "center",
+     "c": [
+      {
+       "t": "avatar",
+       "icon": "business",
+       "size": 48
+      },
+      {
+       "t": "text",
+       "v": "Northwind Labs",
+       "style": "headlineSmall",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "wrap": true,
+     "c": [
+      {
+       "t": "text",
+       "v": "Part of",
+       "style": "labelMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug"
+      },
+      {
+       "t": "row",
+       "name": "Pill",
+       "bg": "surfaceContainerHighest",
+       "radius": "small",
+       "pad": [
+        "s4",
+        "s8"
+       ],
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "Harbor Group",
+         "style": "labelMedium",
+         "color": "onSurface",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "v": "+ add",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant",
+       "w": "hug",
+       "name": "Add"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "name": "Reverse chips",
+     "gap": "s8",
+     "crossGap": "s8",
+     "wrap": true,
+     "w": "fill",
+     "c": [
+      {
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "Contains \u00b7 3",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "People \u00b7 12",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "People (Employer) \u00b7 3",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "name": "Chip",
+       "h": 32,
+       "radius": "small",
+       "pad": [
+        0,
+        "s12"
+       ],
+       "cross": "center",
+       "border": "outlineVariant",
+       "c": [
+        {
+         "t": "text",
+         "v": "Papers \u00b7 4",
+         "style": "labelLarge",
+         "color": "onSurfaceVariant",
+         "w": "hug",
+         "name": "Label"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Website",
+     "kind": "url",
+     "v": "northwind.example.org"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Industry",
+     "kind": "select",
+     "v": "Software"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Founded",
+     "kind": "date",
+     "v": "4 Sep 2014"
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "col",
+   "gap": "s8",
+   "pad": [
+    "s16",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Product studio building planning tools for small research teams.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
+    },
+    {
+     "t": "text",
+     "v": "Main contact for the 2026 partnership is Mara Voss.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
+    },
+    {
+     "t": "text",
+     "v": "Quarterly review is the first Tuesday of each month.",
+     "style": "bodyMedium",
+     "color": "onSurface",
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "max",
+    "pad": 0,
+    "c": [
+     {
+      "t": "sheet",
+      "title": "People \u00b7 12",
+      "sub": "Organization is Northwind Labs",
+      "gap": 0,
+      "c": [
+       {
+        "t": "tile",
+        "lead": "person",
+        "title": "Mara Voss",
+        "sub": "Engineer",
+        "name": "Row/Mara Voss"
+       },
+       {
+        "t": "tile",
+        "lead": "person",
+        "title": "Ines Okafor",
+        "sub": "Designer",
+        "name": "Row/Ines Okafor"
+       },
+       {
+        "t": "tile",
+        "lead": "person",
+        "title": "Omar Reyes",
+        "sub": "Advisor",
+        "name": "Row/Omar Reyes"
+       },
+       {
+        "t": "tile",
+        "lead": "person",
+        "title": "Hana Kovac",
+        "sub": "Engineer",
+        "name": "Row/Hana Kovac"
+       },
+       {
+        "t": "tile",
+        "lead": "person",
+        "title": "Sven Lindgren",
+        "sub": "Editor",
+        "name": "Row/Sven Lindgren"
+       },
+       {
+        "t": "spacer",
+        "size": "s8"
+       },
+       {
+        "t": "button",
+        "kind": "tonal",
+        "v": "Open database",
+        "icon": "open_in_new",
+        "w": "fill"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
