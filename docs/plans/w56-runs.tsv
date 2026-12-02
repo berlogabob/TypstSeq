@@ -181,3 +181,4 @@ W56.83	gpt-6-luna	23:40	1	test/w56/incoming_role_test.dart	0	pass	1
 W56.83b	sonnet-runner	23:44	12	lib/widgets/entity_relationships.dart	0	pass	1
 W56.84	gpt-6-luna	23:44	1	test/w56/part_of_row_test.dart	0	fail	1
 W56.84	gpt-6-luna	23:46	0	test/w56/part_of_row_test.dart	0	pass	2
+W56.84b	sonnet-runner	23:49	25	lib/widgets/entity_relationships.dart,test/entity_relationships_test.dart,test/widget_test.dart	0	pass	1

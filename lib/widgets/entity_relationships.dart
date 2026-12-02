@@ -4,8 +4,8 @@ import 'package:tylog_core/tylog_core.dart' show Ontology, incomingRelations;
 
 import '../models.dart';
 import 'constants.dart';
-import 'app_icons.dart';
 import 'ds/app_sheet.dart';
+import 'ds/property_pill.dart';
 
 /// Parent chips and the reverse, grouped view of an entity's children.
 class EntityRelationships extends StatefulWidget {
@@ -183,31 +183,44 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
           Builder(
             builder: (context) {
               final parent = _byId[parentId] ?? _byName[parentId.toLowerCase()];
-              return InputChip(
-                avatar: Icon(
-                  iconForKind(parent?.kind ?? 'note'),
-                  size: kIconDense,
+              final title = parent?.title ?? parentId;
+              return GestureDetector(
+                onLongPress: () => showAppSheet<void>(
+                  context,
+                  builder: (sheetContext) => AppSheet(
+                    title: title,
+                    children: [
+                      ListTile(
+                        key: const Key('part-of-remove'),
+                        title: const Text('Remove from Part of'),
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          widget.onRemove(parentId);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                label: Text(
-                  parent?.title ?? parentId,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: PropertyPill(
+                  title,
+                  // An unknown parent stays tappable so the pill keeps its
+                  // 48 dp area for the long press; the tap does nothing.
+                  onTap: () {
+                    if (parent != null) widget.onOpen(parent.path);
+                  },
                 ),
-                deleteIcon: const Icon(AppIcons.close, size: kIconDense),
-                visualDensity: VisualDensity.compact,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                onPressed: parent == null
-                    ? null
-                    : () => widget.onOpen(parent.path),
-                onDeleted: () => widget.onRemove(parentId),
               );
             },
           ),
-        IconButton(
-          tooltip: 'Add parent',
-          visualDensity: VisualDensity.compact,
-          onPressed: widget.onAdd,
-          icon: const Icon(Icons.add),
+        Tooltip(
+          message: 'Add parent',
+          child: TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(kMinTapTarget, kMinTapTarget),
+            ),
+            onPressed: widget.onAdd,
+            child: const Text('+ add'),
+          ),
         ),
         ActionChip(
           label: Text('Contains ${children.length}'),

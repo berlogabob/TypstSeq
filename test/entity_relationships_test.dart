@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog_core/tylog_core.dart';
 import 'package:tylog/widgets/constants.dart';
+import 'package:tylog/widgets/ds/property_pill.dart';
 import 'package:tylog/widgets/entity_relationships.dart';
 
 void main() {
@@ -65,14 +66,14 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(InputChip), findsNWidgets(2));
-    expect(find.byIcon(iconForKind(lab.kind)), findsOneWidget);
+    expect(find.byType(PropertyPill), findsNWidgets(2));
+    expect(find.byIcon(iconForKind(lab.kind)), findsNothing);
     await tester.tap(find.text('University'));
     expect(opened, university.path);
-    final chip = find.widgetWithText(InputChip, 'Lab');
-    await tester.tap(
-      find.descendant(of: chip, matching: find.byIcon(Icons.close)),
-    );
+    await tester.longPress(find.text('Lab'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
+    await tester.pumpAndSettle();
     expect(removed, 'lab');
     await tester.tap(find.byTooltip('Add parent'));
     expect(added, isTrue);
@@ -156,7 +157,10 @@ void main() {
     expect(parentLabel.overflow, TextOverflow.ellipsis);
     await tester.tap(find.text(parent.title));
     expect(opened, parent.path);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.longPress(find.text(parent.title));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
+    await tester.pumpAndSettle();
     expect(removed, parent.id);
     await tester.tap(find.text('Contains 0'));
     await tester.pumpAndSettle();
@@ -214,11 +218,9 @@ void main() {
         ),
       ),
     );
-    final chip = find.widgetWithText(InputChip, 'Lab');
-    expect(tester.widget<InputChip>(chip).onDeleted, isNotNull);
-    await tester.tap(
-      find.descendant(of: chip, matching: find.byIcon(Icons.close)),
-    );
+    await tester.longPress(find.text('Lab'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
     await tester.pump();
     await saveOnRemove;
     final saved = await tester.runAsync(file.readAsString);
@@ -425,7 +427,9 @@ void main() {
             },
           },
           'classes': {
-            'person': {'fields': ['organization']},
+            'person': {
+              'fields': ['organization'],
+            },
           },
         },
       ]);
@@ -471,7 +475,9 @@ void main() {
             'home_org': {'type': 'entity', 'range': 'organization'},
           },
           'classes': {
-            'person': {'fields': ['organization', 'home_org']},
+            'person': {
+              'fields': ['organization', 'home_org'],
+            },
           },
         },
       ]);
@@ -501,7 +507,9 @@ void main() {
             },
           },
           'classes': {
-            'person': {'fields': ['organization', 'employer']},
+            'person': {
+              'fields': ['organization', 'employer'],
+            },
           },
         },
       ]);

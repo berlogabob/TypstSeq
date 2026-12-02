@@ -3556,10 +3556,9 @@ void main() {
         added,
         source.replaceFirst('part_of: ("lab",)', '"part_of": ("lab", "uni",)'),
       );
-      final chip = find.widgetWithText(InputChip, 'Lab');
-      await tester.tap(
-        find.descendant(of: chip, matching: find.byIcon(Icons.close)),
-      );
+      await tester.longPress(find.text('Lab'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove from Part of'));
       await tester.pumpAndSettle();
       expect(
         home.sourceController.text,
