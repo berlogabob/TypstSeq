@@ -66,10 +66,11 @@ void main() {
       final orig = Directory('$dir/orig');
       final work = '$dir/work';
       final failures = <String>[];
+      final failedNotes = <String, Set<String>>{};
       final edits = <String, int>{};
       var skipped = 0, notes = 0, compiledBefore = 0, compiledAfter = 0;
       var restored = 0, takenOut = 0;
-      final residue = <String>[];
+      var residueNotes = 0;
 
       final files =
           orig
@@ -162,6 +163,137 @@ void main() {
           cumulative = applyTypedProperty(cumulative, relative, column, text);
         }
 
+        // Entity links are exercised separately because their cell syntax
+        // contains commas and the stored value is a list of links.
+        const linkKey = 'zz_link_test';
+        const linkColumn = TableColumn(
+          linkKey,
+          ColumnType.entity,
+          multiple: true,
+        );
+        const linkText =
+            '[[zz-id-1|Smith, John | "quoted" \\ back]], [[zz-id-2|Acme]]';
+        const linkValues = [
+          '[[zz-id-1|Smith, John | "quoted" \\ back]]',
+          '[[zz-id-2|Acme]]',
+        ];
+        const oneLinkText = '[[zz-id-2|Acme]]';
+        const oneLinkValue = ['[[zz-id-2|Acme]]'];
+        final where = '$relative [$linkKey, link]';
+        void checkLinkSpan(String original, String edited, String text) {
+          var prefix = 0;
+          while (prefix < original.length &&
+              prefix < edited.length &&
+              original[prefix] == edited[prefix]) {
+            prefix++;
+          }
+          var suffix = 0;
+          while (suffix < original.length - prefix &&
+              suffix < edited.length - prefix &&
+              original[original.length - 1 - suffix] ==
+                  edited[edited.length - 1 - suffix]) {
+            suffix++;
+          }
+          final changed = original.length - prefix - suffix;
+          final allowed = text.length * 2 + linkKey.length + 24;
+          if (changed > allowed) {
+            failures.add('$where: link edit changed too much text');
+            failedNotes
+                .putIfAbsent('changed span too large', () => {})
+                .add(relative);
+          }
+          if (original
+              .substring(prefix, original.length - suffix)
+              .contains('\n')) {
+            failures.add('$where: link edit crosses a line break');
+            failedNotes
+                .putIfAbsent('span crosses line break', () => {})
+                .add(relative);
+          }
+        }
+        edits['link'] = (edits['link'] ?? 0) + 1;
+        final linked = applyTypedProperty(
+          source,
+          relative,
+          linkColumn,
+          linkText,
+        );
+        checkLinkSpan(source, linked, linkText);
+        final linkedProperties = scanNote(relative, linked).properties;
+        final linkedScan = scanNote(relative, linked);
+        if (!_same(linkedProperties[linkKey], linkValues)) {
+          failures.add('$where: multiple links stored incorrectly');
+          failedNotes.putIfAbsent('stored link list', () => {}).add(relative);
+        }
+        if (!linkedScan.outgoingLinks.toSet().containsAll([
+          'zz-id-1',
+          'zz-id-2',
+        ])) {
+          failures.add('$where: outgoing links missing');
+          failedNotes.putIfAbsent('outgoing links', () => {}).add(relative);
+        }
+        for (final other in before.keys) {
+          if (!_same(before[other], linkedProperties[other])) {
+            failures.add('$where: also changed an original property');
+            failedNotes
+                .putIfAbsent('other properties changed', () => {})
+                .add(relative);
+            break;
+          }
+        }
+        final single = applyTypedProperty(
+          linked,
+          relative,
+          linkColumn,
+          oneLinkText,
+        );
+        checkLinkSpan(linked, single, oneLinkText);
+        final singleProperties = scanNote(relative, single).properties;
+        edits['link'] = edits['link']! + 1;
+        if (!_same(singleProperties[linkKey], oneLinkValue)) {
+          failures.add('$where: single link stored incorrectly');
+          failedNotes.putIfAbsent('stored single link', () => {}).add(relative);
+        }
+        for (final other in before.keys) {
+          if (!_same(before[other], singleProperties[other])) {
+            failures.add('$where: also changed an original property');
+            failedNotes
+                .putIfAbsent('other properties changed', () => {})
+                .add(relative);
+            break;
+          }
+        }
+        final emptied = applyTypedProperty(single, relative, linkColumn, '');
+        checkLinkSpan(single, emptied, '');
+        final emptiedProperties = scanNote(relative, emptied).properties;
+        edits['link'] = edits['link']! + 1;
+        if (emptiedProperties.containsKey(linkKey)) {
+          failures.add('$where: empty link property was not removed');
+          failedNotes.putIfAbsent('empty property removal', () => {}).add(relative);
+        }
+        for (final other in before.keys) {
+          if (!_same(before[other], emptiedProperties[other])) {
+            failures.add('$where: also changed an original property');
+            failedNotes
+                .putIfAbsent('other properties changed', () => {})
+                .add(relative);
+            break;
+          }
+        }
+        cumulative = applyTypedProperty(
+          cumulative,
+          relative,
+          linkColumn,
+          linkText,
+        );
+        cumulative = applyTypedProperty(
+          cumulative,
+          relative,
+          linkColumn,
+          oneLinkText,
+        );
+        cumulative = applyTypedProperty(cumulative, relative, linkColumn, '');
+
         // The vault holds almost no numbers and no booleans, so add one of
         // each to every real header, change it, and take it out again.
         for (final (column, first, second) in [
@@ -204,24 +336,8 @@ void main() {
           }
           if (cleared == source) {
             restored++;
-          } else if (residue.length < 4) {
-            var a = 0;
-            while (a < source.length &&
-                a < cleared.length &&
-                source[a] == cleared[a]) {
-              a++;
-            }
-            var z = 0;
-            while (z < source.length - a &&
-                z < cleared.length - a &&
-                source[source.length - 1 - z] ==
-                    cleared[cleared.length - 1 - z]) {
-              z++;
-            }
-            residue.add(
-              '$where: ${source.substring(a, source.length - z).replaceAll('\n', r'\n')}'
-              ' -> ${cleared.substring(a, cleared.length - z).replaceAll('\n', r'\n')}',
-            );
+          } else {
+            residueNotes++;
           }
           takenOut++;
           cumulative = applyTypedProperty(
@@ -244,16 +360,25 @@ void main() {
         }
       }
 
+      final existingRuleFailures = <String>{};
+      for (final failure in failures) {
+        final propertyStart = failure.indexOf(' [');
+        final separator = propertyStart >= 0 ? propertyStart : failure.indexOf(':');
+        if (separator > 0) existingRuleFailures.add(failure.substring(0, separator));
+      }
       final report = [
         'notes: $notes',
         'edits by type: $edits',
         'properties not edited (links, empty, other types): $skipped',
         'notes that compile before: $compiledBefore, still after: $compiledAfter',
         'add, change, take out: $takenOut; note text identical afterwards: $restored',
-        'left behind after taking out (original -> now), first cases:',
-        ...residue,
+        'notes with text residue after taking out: $residueNotes',
         'failures: ${failures.length}',
-        ...failures,
+        if (failures.isNotEmpty)
+          'typed edit and compile rules: ${existingRuleFailures.length} notes',
+        ...failedNotes.entries.map(
+          (entry) => '${entry.key}: ${entry.value.length} notes',
+        ),
       ].join('\n');
       File('$dir/report.txt').writeAsStringSync('$report\n');
       // ignore: avoid_print

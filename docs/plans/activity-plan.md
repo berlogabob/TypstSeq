@@ -2071,7 +2071,7 @@ Release 2a, group 9a: fixes for the device pass findings
 Release 2a, group 9: phase end
 - [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen
 - [ ] W56.32 (Claude) pictures compared with the frames; every difference a line here, fixed or accepted by the user
-- [ ] W56.33 (luna) typed-edit check on the vault copy extended with link writes
+- [x] W56.33 (luna) typed-edit check on the vault copy extended with link writes (gpt-6-luna, 0 min, attempt 2)
 - [ ] W56.33b (Sonnet) whatever the extended check finds (after W56.33)
 - [ ] W56.34 (Claude) phase gates, mixed-version check with the 0.29.0 core, second device pass, Mac build on a vault copy, changelog, handoff; release 0.30.0 only when the user asks
 - [x] W56.C7 (2026-12-02 17:31, Claude's call changed) "Recent" does not get a "Modified" column: the app has no notion of a column that is hidden by default (a view with no field list shows every column), so a new column would appear in every table. The change time travels beside the rows (`TableData.rowModified`) and only the chip uses it. At most four "No <field>" chips, in column order; a field that is empty in every row gets none.
