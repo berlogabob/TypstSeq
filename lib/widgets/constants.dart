@@ -292,3 +292,10 @@ String labelForKind(String kind, {KindRegistry? registry}) {
     _ => 'Entity',
   };
 }
+
+/// The name of a kind's database and of chips that count its notes:
+/// `People`, `Organizations`. The registry entry's `plural` wins; a built-in
+/// kind whose label the registry does not change has a built-in plural; any
+/// other kind keeps [labelForKind].
+String pluralLabelForKind(String kind, {KindRegistry? registry}) =>
+    throw UnimplementedError();
