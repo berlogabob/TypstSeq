@@ -4,10 +4,17 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:tylog_core/table.dart';
 
+import 'quick_filters.dart';
+
 class DatabaseController extends ChangeNotifier {
-  DatabaseController(this.source);
+  DatabaseController(this.source, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final TableSource source;
+
+  /// "Now" for the automatic chips; tests pass a fixed time.
+  // ignore: unused_field
+  final DateTime Function() _clock;
   TableData? _data;
   Object? _loadError;
   DatabaseView _view = const DatabaseView(id: 'all', name: 'All');
@@ -27,6 +34,16 @@ class DatabaseController extends ChangeNotifier {
 
   TableData? get data => _data;
   Object? get loadError => _loadError;
+
+  /// The automatic chips of the loaded data at the clock's time. Empty before a load.
+  List<QuickFilter> get quickFilters => throw UnimplementedError();
+
+  /// The automatic chip that narrows the rows, or null. Never part of a view.
+  QuickFilter? get quickFilter => throw UnimplementedError();
+
+  /// Narrows the rows to those [filter] keeps, on top of the view's filter and
+  /// the search; null removes the narrowing.
+  void setQuickFilter(QuickFilter? filter) => throw UnimplementedError();
 
   Future<void> load() async {
     _pendingChanges = null;

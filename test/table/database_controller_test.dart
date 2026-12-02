@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog/table/database_controller.dart';
+import 'package:tylog/table/quick_filters.dart';
 
 class _Source implements TableSource {
   _Source({TableData? initial, this._settings = const TableSettings()})
@@ -105,6 +107,125 @@ TableData _initialData({Map<int, String> lockedRows = const {}}) => TableData(
 );
 
 void main() {
+  group('quick filter', () {
+    final now = DateTime.utc(2026, 12, 2);
+
+    _Source source() => _Source(initial: _quickFilterData(now));
+
+    test('computes chips from loaded data at the fixed clock time', () async {
+      final controller = DatabaseController(source(), clock: () => now);
+      expect(controller.quickFilters, isEmpty);
+      await controller.load();
+
+      final expected = quickFilters(controller.data!, now);
+      expect(
+        [
+          for (final filter in controller.quickFilters)
+            (filter.field, filter.label, filter.count),
+        ],
+        [
+          for (final filter in expected)
+            (filter.field, filter.label, filter.count),
+        ],
+      );
+      expect(
+        [for (final filter in controller.quickFilters) filter.label],
+        ['Recent', 'No organization', 'No email'],
+      );
+      expect(
+        [for (final filter in controller.quickFilters) filter.count],
+        [2, 3, 1],
+      );
+    });
+
+    test(
+      'narrows rows, groups and board groups without changing the view',
+      () async {
+        final controller = DatabaseController(source(), clock: () => now);
+        await controller.load();
+        controller.setView(
+          const DatabaseView(
+            id: 'open',
+            name: 'Open',
+            filter: FilterCondition('Status', FilterOp.equals, 'open'),
+            sort: [SortKey('Name')],
+            group: 'Status',
+          ),
+        );
+        controller.setSearch('a');
+        final before = jsonEncode(controller.view.toJson());
+        final missing = controller.quickFilters.firstWhere(
+          (filter) => filter.field == 'organization',
+        );
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        controller.setQuickFilter(missing);
+
+        expect(controller.quickFilter?.field, 'organization');
+        expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+          'Ada',
+          'Cal',
+        ]);
+        expect(
+          [for (final group in controller.groups) group.rows],
+          [
+            [1, 3],
+          ],
+        );
+        expect(
+          [for (final group in controller.boardGroups) group.rows],
+          [
+            [1, 3],
+            [],
+          ],
+        );
+        expect(notifications, 1);
+        expect(jsonEncode(controller.view.toJson()), before);
+
+        controller.setQuickFilter(null);
+        expect(controller.quickFilter, isNull);
+        expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+          'Ada',
+          'Cal',
+        ]);
+        expect(notifications, 2);
+        expect(jsonEncode(controller.view.toJson()), before);
+      },
+    );
+
+    test('changing view clears the automatic chip', () async {
+      final controller = DatabaseController(source(), clock: () => now);
+      await controller.load();
+      controller.setQuickFilter(controller.quickFilters.last);
+      controller.setView(const DatabaseView(id: 'other', name: 'Other'));
+      expect(controller.quickFilter, isNull);
+    });
+
+    test('editing a gap updates rows and the automatic chip count', () async {
+      final controller = DatabaseController(source(), clock: () => now);
+      await controller.load();
+      final missing = controller.quickFilters.firstWhere(
+        (filter) => filter.field == 'organization',
+      );
+      final count = missing.count;
+      controller.setQuickFilter(missing);
+
+      expect(
+        await controller.commitRow(0, ['Zed', '[[org|Northwind]]', '', 'open']),
+        SaveResult.saved,
+      );
+
+      expect(controller.rows, isNot(contains(0)));
+      expect(
+        controller.quickFilters
+            .firstWhere((filter) => filter.field == 'organization')
+            .count,
+        count - 1,
+      );
+    });
+  });
+
   group('links-to preset', () {
     _Source source() => _Source(initial: _linksToData());
 
@@ -745,6 +866,30 @@ TableData _linksToData() => TableData(
     ['Mara', '[[o1|Acme]]'],
     ['Jun', '[[o2|Beta]], [[o1|Acme]]'],
     ['Teo', ''],
+  ],
+);
+
+TableData _quickFilterData(DateTime now) => TableData(
+  title: 'People',
+  columns: const [
+    TableColumn('Name', ColumnType.text),
+    TableColumn('organization', ColumnType.entity, label: 'Organization'),
+    TableColumn('Email', ColumnType.email),
+    TableColumn('Status', ColumnType.select, options: ['open', 'done']),
+  ],
+  rows: const [
+    ['Zed', '', 'zed@example.org', 'open'],
+    ['Ada', '', '', 'open'],
+    ['Bob', '[[org|Northwind]]', 'bob@example.org', 'done'],
+    ['Cal', '', 'cal@example.org', 'open'],
+    ['Dee', '[[org|Northwind]]', 'dee@example.org', 'done'],
+  ],
+  rowModified: [
+    now.subtract(const Duration(days: 2)).millisecondsSinceEpoch,
+    now.subtract(const Duration(days: 8)).millisecondsSinceEpoch,
+    now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
+    null,
+    null,
   ],
 );
 

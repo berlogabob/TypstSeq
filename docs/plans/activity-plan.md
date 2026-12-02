@@ -2112,7 +2112,7 @@ Release 2b, group 12: screen (after W56.45)
 - [x] W56.46b (Sonnet) layout state as `ViewLayout` (after W56.46) (layout is a ViewLayout, Board third segment, boardGroups, chooseGroupField shared; changed expectations: database_views_test (3 segments, Board sheet text, saved board view shows the board), database_screen_test (3 segments, SegmentedButton<ViewLayout>); gate green 22:29)
 - [x] W56.47 (luna) test first: wide header as in frame `db_people_grid_desktop`; the phone keeps the floating New (W55.T115) (tests written by the runner (loop preflight blocked by duplicate plan ids); wide rules fail on Expected, narrow and read-only rules already hold 22:29)
 - [x] W56.47b (Sonnet) wide header (after W56.47, W56.46b) (wide toolbar with switch, Row height and filled New; floating New only on narrow; changed expectation: test/w55/side_panel_test.dart 'New sits left of the panel' now 'New sits in the toolbar above the panel'; gate green 22:31)
-- [ ] W56.48 (luna) test first: quick-filter chips before the saved views; a tap writes no view file
+- [x] W56.48 (luna) test first: quick-filter chips before the saved views; a tap writes no view file (gpt-6-luna, 4 min, attempt 1)
 - [ ] W56.48b (Sonnet) quick-filter chip row (after W56.48, W56.43b)
 Release 2b, group 13: board (after W56.46b)
 - [x] W56.49 (luna) test first: Board columns, count badge, cards, tap opens the record, empty state without a group field (gpt-6.1-terra, 1 min, attempt 1)
