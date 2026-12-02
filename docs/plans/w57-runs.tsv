@@ -5,3 +5,4 @@ W57.2	gpt-6-luna	22:27	1	packages/tylog_core/test/search_index_test.dart	0	pass	
 W57.2b	gpt-6.1-terra	22:29	1	packages/tylog_core/lib/src/search_index.dart,packages/tylog_core/lib/src/maintenance.dart	0	pass	1
 W57.3	gpt-6-luna	22:30	1	packages/tylog_core/lib/src/link_status.dart,packages/tylog_core/lib/tylog_core.dart,packages/tylog_core/test/link_status_test.dart	0	pass	1
 W57.3b	gpt-6.1-terra	22:32	0	packages/tylog_core/lib/src/link_status.dart	0	pass	1
+W57.4	gpt-6-luna	22:33	0	packages/tylog_core/lib/src/enrich.dart,packages/tylog_core/test/unlink_ref_note_test.dart	0	pass	1

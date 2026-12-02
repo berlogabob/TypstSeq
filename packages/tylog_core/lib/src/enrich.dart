@@ -1119,6 +1119,11 @@ String linkMentionInline(String source, EnrichMention mention, NoteRef target) {
   return lines.join('\n');
 }
 
+/// Turns every `#tylog.ref-note("<targetId>")[Text]` back into `Text`: the
+/// undo of [linkMentionInline]. A call with another id, with extra arguments
+/// (`label:`), or inside backticks is left alone; every other byte is kept.
+String unlinkRefNote(String source, String targetId) => throw UnimplementedError();
+
 /// Adds literal tags without rewriting unrelated header fields.
 String addEnrichHeaderTags(String source, String path, List<String> tags) {
   if (tags.isEmpty) return source;
