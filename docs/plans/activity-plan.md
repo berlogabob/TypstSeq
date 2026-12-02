@@ -2145,7 +2145,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [ ] W56.78b (Sonnet) `filterOpsFor(entity)` and `describeCondition` for linksTo; changes one older ops test (after W56.78; serves W56.L5)
 - [ ] W56.79 (luna) test first: adding a "links to" filter in the Display sheet through the relation picker (serves W56.L5, pair 2 of 2)
 - [ ] W56.79b (Sonnet) Display sheet `pickRelation` and the links-to value (after W56.79, W56.78b; serves W56.L5)
-- [ ] W56.80 (luna) test first: the Library's kind chips use plural names (serves W56.L6)
+- [x] W56.80 (luna) test first: the Library's kind chips use plural names (serves W56.L6) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W56.80b (Sonnet) plural chip labels in `work_surface.dart`; changes the w50 and w52 tests (after W56.80; serves W56.L6)
 - [ ] W56.80c (Sonnet) `test/unified_notes_test.dart` follows the plural chip labels (after W56.80b; serves W56.L6)
 - [x] W56.81 (luna) test first: the header count reads "<shown> of <total>" while records are hidden (serves W56.L7) (gpt-6-luna, 0 min, attempt 2)
