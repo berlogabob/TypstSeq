@@ -52,9 +52,13 @@ class _Source implements TableSource {
       }
       var columns = List<TableColumn>.of(_data.columns);
       if (changes.header != null) {
-        columns = [for (final name in changes.header!) TableColumn(name, ColumnType.text)];
+        columns = [
+          for (final name in changes.header!)
+            TableColumn(name, ColumnType.text),
+        ];
       }
-      for (final index in changes.deleted.toList()..sort((a, b) => b.compareTo(a))) {
+      for (final index
+          in changes.deleted.toList()..sort((a, b) => b.compareTo(a))) {
         rows.removeAt(index);
       }
       rows.addAll(changes.added.map(List<String>.of));
@@ -178,6 +182,7 @@ void main() {
           [
             [1, 3],
             [],
+            [],
           ],
         );
         expect(notifications, 1);
@@ -229,25 +234,33 @@ void main() {
   group('links-to preset', () {
     _Source source() => _Source(initial: _linksToData());
 
-    test('exposes and clears the links-to preset while keeping other view state', () async {
-      final controller = DatabaseController(source());
-      await controller.load();
-      controller.showLinksTo('organization', 'o1', title: 'Acme');
-      expect(controller.linksToPreset,
-          (field: 'organization', id: 'o1', title: 'Acme'));
+    test(
+      'exposes and clears the links-to preset while keeping other view state',
+      () async {
+        final controller = DatabaseController(source());
+        await controller.load();
+        controller.showLinksTo('organization', 'o1', title: 'Acme');
+        expect(controller.linksToPreset, (
+          field: 'organization',
+          id: 'o1',
+          title: 'Acme',
+        ));
 
-      controller.setView(DatabaseView(
-        id: controller.view.id,
-        name: controller.view.name,
-        filter: controller.view.filter,
-        sort: const [SortKey('Name')],
-      ));
-      controller.clearLinksTo();
+        controller.setView(
+          DatabaseView(
+            id: controller.view.id,
+            name: controller.view.name,
+            filter: controller.view.filter,
+            sort: const [SortKey('Name')],
+          ),
+        );
+        controller.clearLinksTo();
 
-      expect(controller.linksToPreset, isNull);
-      expect(controller.rows, [1, 0, 2]);
-      expect(controller.view.sort.single.field, 'Name');
-    });
+        expect(controller.linksToPreset, isNull);
+        expect(controller.rows, [1, 0, 2]);
+        expect(controller.view.sort.single.field, 'Name');
+      },
+    );
 
     test('clearing keeps a search and notifies once', () async {
       final controller = DatabaseController(source());
@@ -261,7 +274,9 @@ void main() {
 
       expect(notifications, 1);
       expect(controller.search, 'jun');
-      expect(controller.rows.map((row) => controller.data!.rows[row][0]), ['Jun']);
+      expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
+        'Jun',
+      ]);
     });
 
     test('a view without the links-to condition clears the preset', () async {
@@ -326,12 +341,16 @@ void main() {
         controller.showLinksTo('organization', 'o1');
         final filter = controller.view.filter!.toJson();
 
-        controller.setView(DatabaseView(
-          id: controller.view.id,
-          name: controller.view.name,
-          filter: controller.view.filter,
-          sort: const [SortKey('Name')], // ascending: Jun before Mara (file order is Mara, Jun)
-        ));
+        controller.setView(
+          DatabaseView(
+            id: controller.view.id,
+            name: controller.view.name,
+            filter: controller.view.filter,
+            sort: const [
+              SortKey('Name'),
+            ], // ascending: Jun before Mara (file order is Mara, Jun)
+          ),
+        );
         expect(controller.view.filter!.toJson(), filter);
         expect(controller.rows.map((row) => controller.data!.rows[row][0]), [
           'Jun',
@@ -345,11 +364,13 @@ void main() {
 
         // This is the Display sheet's clear-filter operation: replace the view
         // with one whose filter is null.
-        controller.setView(DatabaseView(
-          id: controller.view.id,
-          name: controller.view.name,
-          sort: controller.view.sort,
-        ));
+        controller.setView(
+          DatabaseView(
+            id: controller.view.id,
+            name: controller.view.name,
+            sort: controller.view.sort,
+          ),
+        );
         controller.setSearch('');
         // All three rows, still sorted by Name (Jun, Mara, Teo).
         expect(controller.rows, [1, 0, 2]);
@@ -488,20 +509,24 @@ void main() {
       controller.setSearch('bob');
       expect(controller.rows, [1]);
       controller.setSearch('');
-      controller.setView(const DatabaseView(
-        id: 'v',
-        name: 'V',
-        filter: FilterCondition('Status', FilterOp.equals, 'open'),
-        sort: [SortKey('Qty', ascending: false)],
-      ));
+      controller.setView(
+        const DatabaseView(
+          id: 'v',
+          name: 'V',
+          filter: FilterCondition('Status', FilterOp.equals, 'open'),
+          sort: [SortKey('Qty', ascending: false)],
+        ),
+      );
       expect(controller.rows, [2, 0]);
       // Groups keep the order of the view's own sort (Qty, high to low).
-      controller.setView(const DatabaseView(
-        id: 'g',
-        name: 'G',
-        group: 'Status',
-        sort: [SortKey('Qty', ascending: false)],
-      ));
+      controller.setView(
+        const DatabaseView(
+          id: 'g',
+          name: 'G',
+          group: 'Status',
+          sort: [SortKey('Qty', ascending: false)],
+        ),
+      );
       expect(controller.groups.map((group) => group.name), ['done', 'open']);
       expect(controller.groups.map((group) => group.rows).toList(), [
         [1],
@@ -531,11 +556,19 @@ void main() {
       final source = _Source();
       final controller = DatabaseController(source);
       await controller.load();
-      expect(await controller.commitRow(1, ['Bob', '3', 'done']), SaveResult.saved);
-      expect(source.saveCalls.single.edited, {1: ['Bob', '3', 'done']});
+      expect(
+        await controller.commitRow(1, ['Bob', '3', 'done']),
+        SaveResult.saved,
+      );
+      expect(source.saveCalls.single.edited, {
+        1: ['Bob', '3', 'done'],
+      });
       expect(controller.data!.rows[1], ['Bob', '3', 'done']);
       expect(controller.canUndo, isTrue);
-      expect(await controller.commitRow(1, ['Bob', '3', 'done']), SaveResult.saved);
+      expect(
+        await controller.commitRow(1, ['Bob', '3', 'done']),
+        SaveResult.saved,
+      );
       expect(source.saveCalls, hasLength(1));
       expect(controller.canUndo, isTrue);
     });
@@ -546,7 +579,9 @@ void main() {
       await controller.load();
       await controller.commitRow(1, ['Bob', '3', 'done']);
       expect(await controller.undo(), SaveResult.saved);
-      expect(source.saveCalls[1].edited, {1: ['Bob', '2', 'done']});
+      expect(source.saveCalls[1].edited, {
+        1: ['Bob', '2', 'done'],
+      });
       expect(controller.data!.rows[1], ['Bob', '2', 'done']);
       expect(controller.canUndo, isFalse);
 
@@ -562,7 +597,10 @@ void main() {
       final controller = DatabaseController(source);
       await controller.load();
       source.nextResult = SaveResult.changedOnDisk;
-      expect(await controller.commitRow(0, ['Ann', '11', 'open']), SaveResult.changedOnDisk);
+      expect(
+        await controller.commitRow(0, ['Ann', '11', 'open']),
+        SaveResult.changedOnDisk,
+      );
       expect(controller.hasConflict, isTrue);
       expect(controller.data!.rows[0], ['Ann', '10', 'open']);
       expect(controller.canUndo, isFalse);
@@ -582,7 +620,10 @@ void main() {
       final controller = DatabaseController(source);
       await controller.load();
       source.nextResult = SaveResult.failed;
-      expect(await controller.commitRow(0, ['Ann', '11', 'open']), SaveResult.failed);
+      expect(
+        await controller.commitRow(0, ['Ann', '11', 'open']),
+        SaveResult.failed,
+      );
       expect(controller.data!.rows[0], ['Ann', '10', 'open']);
       expect(controller.canUndo, isFalse);
       source.nextResult = SaveResult.saved;
@@ -592,16 +633,24 @@ void main() {
       expect(controller.canUndo, isTrue);
       source.nextResult = SaveResult.saved;
       source.throwOnSave = true;
-      expect(await controller.commitRow(2, ['Cy', '31', 'open']), SaveResult.failed);
+      expect(
+        await controller.commitRow(2, ['Cy', '31', 'open']),
+        SaveResult.failed,
+      );
     });
 
     test('guards invalid, locked, and concurrent commits', () async {
-      final source = _Source(initial: _initialData(lockedRows: const {2: 'pack'}));
+      final source = _Source(
+        initial: _initialData(lockedRows: const {2: 'pack'}),
+      );
       final controller = DatabaseController(source);
       await controller.load();
       expect(await controller.commitRow(9, ['x', 'x', 'x']), SaveResult.failed);
       expect(await controller.commitRow(0, ['Ann']), SaveResult.failed);
-      expect(await controller.commitRow(2, ['Cy', '31', 'open']), SaveResult.readOnly);
+      expect(
+        await controller.commitRow(2, ['Cy', '31', 'open']),
+        SaveResult.readOnly,
+      );
       expect(source.saveCalls, isEmpty);
 
       final pending = Completer<SaveResult>();
@@ -609,27 +658,37 @@ void main() {
       source.pendingSave = pending;
       final first = controller.commitRow(0, ['Ann', '11', 'open']);
       expect(controller.busy, isTrue);
-      expect(await controller.commitRow(1, ['Bob', '3', 'done']), SaveResult.failed);
+      expect(
+        await controller.commitRow(1, ['Bob', '3', 'done']),
+        SaveResult.failed,
+      );
       pending.complete(SaveResult.saved);
       expect(await first, SaveResult.saved);
       expect(controller.busy, isFalse);
     });
 
-    test('adds rows, skips empty rows, and rejects invalid or read-only adds', () async {
-      final source = _Source(initial: _twoColumnData());
-      final controller = DatabaseController(source);
-      await controller.load();
-      expect(await controller.addRow(['a3', 'b3']), SaveResult.saved);
-      expect(source.saveCalls.single.added, [['a3', 'b3']]);
-      expect(controller.data!.rows, hasLength(3));
-      expect(controller.rows, [0, 1, 2]);
-      expect(await controller.addRow(['', '']), SaveResult.saved);
-      expect(source.saveCalls, hasLength(1));
-      expect(await controller.addRow(['wrong']), SaveResult.failed);
-      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
-      await ro.load();
-      expect(await ro.addRow(['x', 'y']), SaveResult.readOnly);
-    });
+    test(
+      'adds rows, skips empty rows, and rejects invalid or read-only adds',
+      () async {
+        final source = _Source(initial: _twoColumnData());
+        final controller = DatabaseController(source);
+        await controller.load();
+        expect(await controller.addRow(['a3', 'b3']), SaveResult.saved);
+        expect(source.saveCalls.single.added, [
+          ['a3', 'b3'],
+        ]);
+        expect(controller.data!.rows, hasLength(3));
+        expect(controller.rows, [0, 1, 2]);
+        expect(await controller.addRow(['', '']), SaveResult.saved);
+        expect(source.saveCalls, hasLength(1));
+        expect(await controller.addRow(['wrong']), SaveResult.failed);
+        final ro = DatabaseController(
+          _Source(initial: _twoColumnData(readOnly: true)),
+        );
+        await ro.load();
+        expect(await ro.addRow(['x', 'y']), SaveResult.readOnly);
+      },
+    );
 
     test('deletes rows and clears undo history', () async {
       final source = _Source(initial: _twoColumnData());
@@ -638,38 +697,63 @@ void main() {
       await controller.commitRow(0, ['changed', 'b1']);
       expect(await controller.deleteRow(0), SaveResult.saved);
       expect(source.saveCalls.last.deleted, {0});
-      expect(controller.data!.rows, [['a2', 'b2']]);
+      expect(controller.data!.rows, [
+        ['a2', 'b2'],
+      ]);
       expect(controller.canUndo, isFalse);
       expect(await controller.deleteRow(2), SaveResult.failed);
       expect(source.saveCalls, hasLength(2));
-      final forbidden = DatabaseController(_Source(initial: _twoColumnData(canDeleteRows: false)));
+      final forbidden = DatabaseController(
+        _Source(initial: _twoColumnData(canDeleteRows: false)),
+      );
       await forbidden.load();
       expect(await forbidden.deleteRow(0), SaveResult.readOnly);
-      final locked = DatabaseController(_Source(initial: _twoColumnData(lockedRows: const {0: 'locked'})));
+      final locked = DatabaseController(
+        _Source(initial: _twoColumnData(lockedRows: const {0: 'locked'})),
+      );
       await locked.load();
       expect(await locked.deleteRow(0), SaveResult.readOnly);
-      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
+      final ro = DatabaseController(
+        _Source(initial: _twoColumnData(readOnly: true)),
+      );
       await ro.load();
       expect(await ro.deleteRow(0), SaveResult.readOnly);
     });
 
     test('renames columns with all rows and migrates sidecar keys', () async {
-      final source = _Source(initial: _twoColumnData(), settings: const TableSettings(
-        types: {'A': ColumnType.number}, options: {'A': ['x']},
-        listColumns: ['A'], sortColumn: 'A', filters: {'A': ['x']},
-      ));
+      final source = _Source(
+        initial: _twoColumnData(),
+        settings: const TableSettings(
+          types: {'A': ColumnType.number},
+          options: {
+            'A': ['x'],
+          },
+          listColumns: ['A'],
+          sortColumn: 'A',
+          filters: {
+            'A': ['x'],
+          },
+        ),
+      );
       final controller = DatabaseController(source);
       await controller.load();
       expect(await controller.renameColumn(0, ' X '), SaveResult.saved);
       expect(source.saveCalls.single.header, ['X', 'B']);
-      expect(source.saveCalls.single.allRows, [['a1', 'b1'], ['a2', 'b2']]);
+      expect(source.saveCalls.single.allRows, [
+        ['a1', 'b1'],
+        ['a2', 'b2'],
+      ]);
       expect(controller.data!.columns.first.name, 'X');
       expect(source.settingsCalls, hasLength(1));
       expect(source.settingsCalls.single.types, {'X': ColumnType.number});
-      expect(source.settingsCalls.single.options, {'X': ['x']});
+      expect(source.settingsCalls.single.options, {
+        'X': ['x'],
+      });
       expect(source.settingsCalls.single.listColumns, ['X']);
       expect(source.settingsCalls.single.sortColumn, 'X');
-      expect(source.settingsCalls.single.filters, {'X': ['x']});
+      expect(source.settingsCalls.single.filters, {
+        'X': ['x'],
+      });
       expect(await controller.renameColumn(0, 'X'), SaveResult.saved);
       expect(await controller.renameColumn(0, '  '), SaveResult.failed);
       expect(await controller.renameColumn(0, 'B'), SaveResult.failed);
@@ -696,7 +780,10 @@ void main() {
       await controller.commitRow(0, ['changed', 'b1']);
       expect(await controller.addColumn('C'), SaveResult.saved);
       expect(source.saveCalls.last.header, ['A', 'B', 'C']);
-      expect(source.saveCalls.last.allRows, [['changed', 'b1', ''], ['a2', 'b2', '']]);
+      expect(source.saveCalls.last.allRows, [
+        ['changed', 'b1', ''],
+        ['a2', 'b2', ''],
+      ]);
       expect(controller.data!.columns.last.type, ColumnType.text);
       expect(controller.canUndo, isFalse);
       expect(await controller.addColumn('C'), SaveResult.failed);
@@ -705,7 +792,17 @@ void main() {
       expect(source.saveCalls.last.header, ['B', 'C']);
       expect(controller.data!.columns, hasLength(2));
       expect(controller.canUndo, isFalse);
-      final only = DatabaseController(_Source(initial: TableData(title: 'one', columns: const [TableColumn('A', ColumnType.text)], rows: const [['x']])));
+      final only = DatabaseController(
+        _Source(
+          initial: TableData(
+            title: 'one',
+            columns: const [TableColumn('A', ColumnType.text)],
+            rows: const [
+              ['x'],
+            ],
+          ),
+        ),
+      );
       await only.load();
       expect(await only.deleteColumn(0), SaveResult.failed);
     });
@@ -717,126 +814,176 @@ void main() {
       await controller.commitRow(0, ['changed', 'b1']);
       expect(await controller.deleteColumn(0), SaveResult.saved);
       expect(source.saveCalls.last.header, ['B']);
-      expect(source.saveCalls.last.allRows, [['b1'], ['b2']]);
+      expect(source.saveCalls.last.allRows, [
+        ['b1'],
+        ['b2'],
+      ]);
       expect(controller.data!.columns, hasLength(1));
-      expect(controller.data!.rows, [['b1'], ['b2']]);
+      expect(controller.data!.rows, [
+        ['b1'],
+        ['b2'],
+      ]);
       expect(controller.canUndo, isFalse);
     });
 
-    test('guards fixed and read-only columns and changes types in settings', () async {
-      final fixedSource = _Source(initial: _twoColumnData(fixedColumns: true));
-      final fixed = DatabaseController(fixedSource);
-      await fixed.load();
-      expect(await fixed.renameColumn(0, 'X'), SaveResult.readOnly);
-      expect(await fixed.addColumn('C'), SaveResult.readOnly);
-      expect(await fixed.deleteColumn(0), SaveResult.readOnly);
-      expect(await fixed.setColumnType(0, ColumnType.number), isFalse);
-      expect(fixedSource.saveCalls, isEmpty);
-      expect(fixedSource.settingsCalls, isEmpty);
-      final ro = DatabaseController(_Source(initial: _twoColumnData(readOnly: true)));
-      await ro.load();
-      expect(await ro.renameColumn(0, 'X'), SaveResult.readOnly);
-      expect(await ro.addColumn('C'), SaveResult.readOnly);
-      expect(await ro.deleteColumn(0), SaveResult.readOnly);
-      final typedSource = _Source(initial: _twoColumnData(), settings: const TableSettings(types: {'A': ColumnType.text}));
-      final typed = DatabaseController(typedSource);
-      await typed.load();
-      expect(await typed.setColumnType(1, ColumnType.number), isTrue);
-      expect(typedSource.settingsCalls.single.types, {'A': ColumnType.text, 'B': ColumnType.number});
-      expect(typed.data!.columns[1].type, ColumnType.number);
-    });
+    test(
+      'guards fixed and read-only columns and changes types in settings',
+      () async {
+        final fixedSource = _Source(
+          initial: _twoColumnData(fixedColumns: true),
+        );
+        final fixed = DatabaseController(fixedSource);
+        await fixed.load();
+        expect(await fixed.renameColumn(0, 'X'), SaveResult.readOnly);
+        expect(await fixed.addColumn('C'), SaveResult.readOnly);
+        expect(await fixed.deleteColumn(0), SaveResult.readOnly);
+        expect(await fixed.setColumnType(0, ColumnType.number), isFalse);
+        expect(fixedSource.saveCalls, isEmpty);
+        expect(fixedSource.settingsCalls, isEmpty);
+        final ro = DatabaseController(
+          _Source(initial: _twoColumnData(readOnly: true)),
+        );
+        await ro.load();
+        expect(await ro.renameColumn(0, 'X'), SaveResult.readOnly);
+        expect(await ro.addColumn('C'), SaveResult.readOnly);
+        expect(await ro.deleteColumn(0), SaveResult.readOnly);
+        final typedSource = _Source(
+          initial: _twoColumnData(),
+          settings: const TableSettings(types: {'A': ColumnType.text}),
+        );
+        final typed = DatabaseController(typedSource);
+        await typed.load();
+        expect(await typed.setColumnType(1, ColumnType.number), isTrue);
+        expect(typedSource.settingsCalls.single.types, {
+          'A': ColumnType.text,
+          'B': ColumnType.number,
+        });
+        expect(typed.data!.columns[1].type, ColumnType.number);
+      },
+    );
 
     test('loads short rows padded and commits the padded shape', () async {
-      final controller = DatabaseController(_Source(initial: _twoColumnData(rows: const [['a1', 'b1'], ['a2']])));
+      final controller = DatabaseController(
+        _Source(
+          initial: _twoColumnData(
+            rows: const [
+              ['a1', 'b1'],
+              ['a2'],
+            ],
+          ),
+        ),
+      );
       await controller.load();
       expect(controller.data!.rows[1], ['a2', '']);
       expect(await controller.commitRow(1, ['a2', 'x']), SaveResult.saved);
     });
 
-    test('retains refused changes for Save as copy and clears them on resolution', () async {
-      final source = _Source(initial: _twoColumnData());
-      final controller = DatabaseController(source);
-      await controller.load();
-      source.nextResult = SaveResult.changedOnDisk;
-      expect(await controller.addRow(['a3', 'b3']), SaveResult.changedOnDisk);
-      expect(controller.hasConflict, isTrue);
-      expect(controller.pendingChanges!.added, [['a3', 'b3']]);
-      expect(controller.data!.rows, [['a1', 'b1'], ['a2', 'b2']]);
-      expect(await controller.saveCopy(), '/copy.csv');
-      expect(source.copyCalls.single.added, [['a3', 'b3']]);
-      expect(controller.hasConflict, isFalse);
-      expect(controller.pendingChanges, isNull);
-      expect(await controller.saveCopy(), isNull);
-      expect(source.copyCalls, hasLength(1));
+    test(
+      'retains refused changes for Save as copy and clears them on resolution',
+      () async {
+        final source = _Source(initial: _twoColumnData());
+        final controller = DatabaseController(source);
+        await controller.load();
+        source.nextResult = SaveResult.changedOnDisk;
+        expect(await controller.addRow(['a3', 'b3']), SaveResult.changedOnDisk);
+        expect(controller.hasConflict, isTrue);
+        expect(controller.pendingChanges!.added, [
+          ['a3', 'b3'],
+        ]);
+        expect(controller.data!.rows, [
+          ['a1', 'b1'],
+          ['a2', 'b2'],
+        ]);
+        expect(await controller.saveCopy(), '/copy.csv');
+        expect(source.copyCalls.single.added, [
+          ['a3', 'b3'],
+        ]);
+        expect(controller.hasConflict, isFalse);
+        expect(controller.pendingChanges, isNull);
+        expect(await controller.saveCopy(), isNull);
+        expect(source.copyCalls, hasLength(1));
 
-      source.nextResult = SaveResult.changedOnDisk;
-      await controller.commitRow(0, ['changed', 'b1']);
-      expect(controller.pendingChanges!.edited, {0: ['changed', 'b1']});
-      controller.clearConflict();
-      expect(controller.pendingChanges, isNull);
-      source.nextResult = SaveResult.changedOnDisk;
-      await controller.renameColumn(0, 'X');
-      expect(controller.pendingChanges!.header, ['X', 'B']);
-      await controller.reload();
-      expect(controller.pendingChanges, isNull);
-      source.nextResult = SaveResult.changedOnDisk;
-      await controller.deleteRow(0);
-      expect(controller.pendingChanges!.deleted, {0});
-      source.copyPath = null;
-      expect(await controller.saveCopy(), isNull);
-      expect(controller.pendingChanges!.deleted, {0});
-      source.throwOnCopy = true;
-      expect(await controller.saveCopy(), isNull);
-    });
+        source.nextResult = SaveResult.changedOnDisk;
+        await controller.commitRow(0, ['changed', 'b1']);
+        expect(controller.pendingChanges!.edited, {
+          0: ['changed', 'b1'],
+        });
+        controller.clearConflict();
+        expect(controller.pendingChanges, isNull);
+        source.nextResult = SaveResult.changedOnDisk;
+        await controller.renameColumn(0, 'X');
+        expect(controller.pendingChanges!.header, ['X', 'B']);
+        await controller.reload();
+        expect(controller.pendingChanges, isNull);
+        source.nextResult = SaveResult.changedOnDisk;
+        await controller.deleteRow(0);
+        expect(controller.pendingChanges!.deleted, {0});
+        source.copyPath = null;
+        expect(await controller.saveCopy(), isNull);
+        expect(controller.pendingChanges!.deleted, {0});
+        source.throwOnCopy = true;
+        expect(await controller.saveCopy(), isNull);
+      },
+    );
 
-    test('missing brief cases: empty add, kept column type, no-call guards', () async {
-      final empty = _Source(initial: _twoColumnData());
-      final emptyController = DatabaseController(empty);
-      await emptyController.load();
-      expect(await emptyController.addRow(['', '']), SaveResult.saved);
-      expect(emptyController.data!.rows, hasLength(2));
-      expect(await emptyController.addRow(['wrong']), SaveResult.failed);
-      expect(empty.saveCalls, isEmpty);
+    test(
+      'missing brief cases: empty add, kept column type, no-call guards',
+      () async {
+        final empty = _Source(initial: _twoColumnData());
+        final emptyController = DatabaseController(empty);
+        await emptyController.load();
+        expect(await emptyController.addRow(['', '']), SaveResult.saved);
+        expect(emptyController.data!.rows, hasLength(2));
+        expect(await emptyController.addRow(['wrong']), SaveResult.failed);
+        expect(empty.saveCalls, isEmpty);
 
-      final typed = _Source(
-        initial: TableData(
-          title: 'typed',
-          columns: const [
-            TableColumn('A', ColumnType.select, options: ['x']),
-            TableColumn('B', ColumnType.text),
-          ],
-          rows: const [['x', 'b1']],
-        ),
-      );
-      final typedController = DatabaseController(typed);
-      await typedController.load();
-      expect(await typedController.renameColumn(0, 'X'), SaveResult.saved);
-      final column = typedController.data!.columns.first;
-      expect(column.name, 'X');
-      expect(column.type, ColumnType.select);
-      expect(column.options, ['x']);
+        final typed = _Source(
+          initial: TableData(
+            title: 'typed',
+            columns: const [
+              TableColumn('A', ColumnType.select, options: ['x']),
+              TableColumn('B', ColumnType.text),
+            ],
+            rows: const [
+              ['x', 'b1'],
+            ],
+          ),
+        );
+        final typedController = DatabaseController(typed);
+        await typedController.load();
+        expect(await typedController.renameColumn(0, 'X'), SaveResult.saved);
+        final column = typedController.data!.columns.first;
+        expect(column.name, 'X');
+        expect(column.type, ColumnType.select);
+        expect(column.options, ['x']);
 
-      final only = _Source(
-        initial: TableData(
-          title: 'one',
-          columns: const [TableColumn('A', ColumnType.text)],
-          rows: const [['x']],
-        ),
-      );
-      final onlyController = DatabaseController(only);
-      await onlyController.load();
-      expect(await onlyController.deleteColumn(0), SaveResult.failed);
-      expect(only.saveCalls, isEmpty);
+        final only = _Source(
+          initial: TableData(
+            title: 'one',
+            columns: const [TableColumn('A', ColumnType.text)],
+            rows: const [
+              ['x'],
+            ],
+          ),
+        );
+        final onlyController = DatabaseController(only);
+        await onlyController.load();
+        expect(await onlyController.deleteColumn(0), SaveResult.failed);
+        expect(only.saveCalls, isEmpty);
 
-      final readOnly = _Source(initial: _twoColumnData(readOnly: true));
-      final readOnlyController = DatabaseController(readOnly);
-      await readOnlyController.load();
-      expect(await readOnlyController.renameColumn(0, 'X'), SaveResult.readOnly);
-      expect(await readOnlyController.addColumn('C'), SaveResult.readOnly);
-      expect(await readOnlyController.deleteColumn(0), SaveResult.readOnly);
-      expect(readOnly.saveCalls, isEmpty);
-      expect(readOnly.settingsCalls, isEmpty);
-    });
+        final readOnly = _Source(initial: _twoColumnData(readOnly: true));
+        final readOnlyController = DatabaseController(readOnly);
+        await readOnlyController.load();
+        expect(
+          await readOnlyController.renameColumn(0, 'X'),
+          SaveResult.readOnly,
+        );
+        expect(await readOnlyController.addColumn('C'), SaveResult.readOnly);
+        expect(await readOnlyController.deleteColumn(0), SaveResult.readOnly);
+        expect(readOnly.saveCalls, isEmpty);
+        expect(readOnly.settingsCalls, isEmpty);
+      },
+    );
 
     test('rejects concurrent structural saves while busy', () async {
       final source = _Source(initial: _twoColumnData());
@@ -878,7 +1025,7 @@ TableData _quickFilterData(DateTime now) => TableData(
     TableColumn('Status', ColumnType.select, options: ['open', 'done']),
   ],
   rows: const [
-    ['Zed', '', 'zed@example.org', 'open'],
+    ['Zed', '', 'zed@zed.org', 'open'],
     ['Ada', '', '', 'open'],
     ['Bob', '[[org|Northwind]]', 'bob@example.org', 'done'],
     ['Cal', '', 'cal@example.org', 'open'],
@@ -894,14 +1041,20 @@ TableData _quickFilterData(DateTime now) => TableData(
 );
 
 TableData _twoColumnData({
-  List<List<String>> rows = const [['a1', 'b1'], ['a2', 'b2']],
+  List<List<String>> rows = const [
+    ['a1', 'b1'],
+    ['a2', 'b2'],
+  ],
   bool readOnly = false,
   bool canDeleteRows = true,
   bool fixedColumns = false,
   Map<int, String> lockedRows = const {},
 }) => TableData(
   title: 'Two',
-  columns: const [TableColumn('A', ColumnType.text), TableColumn('B', ColumnType.text)],
+  columns: const [
+    TableColumn('A', ColumnType.text),
+    TableColumn('B', ColumnType.text),
+  ],
   rows: rows,
   readOnly: readOnly,
   canDeleteRows: canDeleteRows,

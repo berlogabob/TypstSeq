@@ -149,7 +149,7 @@ void main() {
         find.byKey(const Key('database-chip-all')),
         find.byKey(const Key('quick-chip-recent')),
         find.byKey(const Key('quick-chip-organization')),
-        find.byKey(const Key('quick-chip-email')),
+        find.byKey(const Key('quick-chip-Email')),
         find.byKey(const Key('chips-divider')),
         find.byKey(const Key('database-chip-saved')),
       ];
@@ -214,6 +214,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-chip-organization')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('database-chip-saved')));
     await tester.tap(find.byKey(const Key('database-chip-saved')));
     await tester.pumpAndSettle();
     expect(controller.quickFilter, isNull);
@@ -258,6 +259,10 @@ void main() {
   for (final layout in [ViewLayout.table, ViewLayout.board]) {
     testWidgets('$layout follows the automatic filter', (tester) async {
       final controller = await _controller();
+      // A Board needs a group field; the link field has a "No value" column.
+      controller.setView(
+        const DatabaseView(id: 'all', name: 'All', group: 'organization'),
+      );
       await _pump(tester, controller, layout: layout);
       await tester.tap(find.byKey(const Key('quick-chip-organization')));
       await tester.pumpAndSettle();
