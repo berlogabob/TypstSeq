@@ -423,6 +423,105 @@ void main() {
     });
   });
 
+  group('link cells', () {
+    final linkData = TableData(
+      title: 'Link cells',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn('Org', ColumnType.entity, multiple: true),
+      ],
+      rows: const [
+        ['Mara', '[[id-b|Northwind Labs]]'],
+        ['Jun', '[[id-a|Harbor Press]], [[id-c|Quill, Guild]]'],
+        ['Teo', ''],
+        ['Ines', '[[id-z|acme]]'],
+      ],
+    );
+
+    test('searches titles and never link ids', () {
+      expect(queryRows(linkData, search: 'northwind'), [0]);
+      expect(queryRows(linkData, search: 'id-b'), isEmpty);
+    });
+
+    test('contains and equals use link titles', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.contains, 'press'),
+        ),
+        [1],
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.contains, 'id-a'),
+        ),
+        isEmpty,
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition(
+            'Org',
+            FilterOp.equals,
+            'Northwind Labs',
+          ),
+        ),
+        [0],
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.equals, 'Quill, Guild'),
+        ),
+        [1],
+      );
+    });
+
+    test('anyOf and emptiness use link presence and titles', () {
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.anyOf, [
+            'Harbor Press',
+            'acme',
+          ]),
+        ),
+        [1, 3],
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.isEmpty),
+        ),
+        [2],
+      );
+      expect(
+        queryRows(
+          linkData,
+          filter: const FilterCondition('Org', FilterOp.isNotEmpty),
+        ),
+        [0, 1, 3],
+      );
+    });
+
+    test('sorts by shown titles case-insensitively with empty last', () {
+      expect(queryRows(linkData, sort: [const SortKey('Org')]), [3, 1, 0, 2]);
+    });
+
+    test('treats link-like text in a non-entity column as plain text', () {
+      final plainTextData = TableData(
+        title: 'Plain text',
+        columns: const [TableColumn('Text', ColumnType.text)],
+        rows: const [
+          ['[[x|y]]'],
+          ['ordinary'],
+        ],
+      );
+      expect(queryRows(plainTextData, search: 'x'), [0]);
+    });
+  });
+
   group('filter and sort JSON', () {
     test('round trips supported shapes and rejects unknown data', () {
       const condition = FilterCondition('Qty', FilterOp.gt, '5');

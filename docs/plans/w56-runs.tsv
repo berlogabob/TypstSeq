@@ -10,3 +10,4 @@ W56.4	gpt-6-luna	15:50	0	test/w56/entity_link_compile_test.dart	0	fail	2
 W56.4	gpt-6.1-terra	15:51	0	test/w56/entity_link_compile_test.dart	0	fail	1
 W56.4	gpt-6.1-terra	15:52	0	test/w56/entity_link_compile_test.dart	0	fail	2
 W56.4	gpt-6-luna, corrected by claude	15:53	4	test/w56/entity_link_compile_test.dart	0	pass	1
+W56.5	gpt-6-luna	15:54	1	packages/tylog_core/test/table/table_query_test.dart	0	pass	1
