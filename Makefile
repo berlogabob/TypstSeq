@@ -117,9 +117,19 @@ build-android:
 
 install-indexer:
 	@mkdir -p "$(HOME)/.local/bin" "$(HOME)/.local/share/tylog/typst"
-	@cd packages/tylog_core && dart compile exe bin/tylog.dart -o "$(HOME)/.local/bin/tylog"
+	@cd packages/tylog_core && dart compile exe bin/tylog.dart -o "$(HOME)/.local/bin/tylog.new"
+	@mv -f "$(HOME)/.local/bin/tylog.new" "$(HOME)/.local/bin/tylog"
 	@rsync -a --delete typst/ "$(HOME)/.local/share/tylog/typst/"
-	@launchctl kickstart -k gui/$$(id -u)/org.tylog.indexer || true
+	@# macOS refuses the first start of a replaced binary under a job registered
+	@# with the old one ("AMFI: Launch Constraint Violation", W55.T118), so the
+	@# job is registered again before it is started.
+	@plist="$(HOME)/Library/LaunchAgents/org.tylog.indexer.plist"; \
+	if [ -f "$$plist" ]; then \
+		launchctl bootout gui/$$(id -u)/org.tylog.indexer 2>/dev/null || true; \
+		sleep 2; \
+		launchctl bootstrap gui/$$(id -u) "$$plist" || true; \
+		launchctl kickstart gui/$$(id -u)/org.tylog.indexer || true; \
+	fi
 
 release:
 	@if [ -z "$(SKIP_BUMP)" ]; then $(MAKE) bump-version; else echo "Skipping bump"; fi
