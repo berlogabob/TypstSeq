@@ -2152,3 +2152,89 @@ Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the s
 - [ ] W56.L2 one file form for links and W56.L3 `olt:` entities in the picker: in F2 (keep or drop)
 F2 answers, user 2026-12-02 22:01: the eleven try-it lines (278, 294, 295, 330, 398, 407, W36.15, W37.5, W38.3, W39.2, phrase notes) closed as passed; the four optional lines kept as work (E11 rule, thinking-on enrich pass, daily-format model fallback, Territory lens colour with a search-dims-only mode): E11, the model fallback and the lens go into Wave 57, the thinking-on pass into F8 (Studio); W56.L2 one link form as its own wave with a mixed-version check (Wave 61), W56.L3 `olt:` picker in Wave 57; big waves in the order Typst tables (58), self-healing (59), design pipeline (60).
 
+## Wave 57: small leftovers in pairs (finish plan F4; user 2026-12-02)
+Branch `w57-leftovers` in the checkout `.claude/worktrees/w57`, from the 0.30.0 release head 86d82726. Rows and briefs in `docs/plans/w57/` were drafted by a Sonnet agent from the plan lines and the code, read by Claude; tools `tool/w57_gate.sh`, `tool/w57_tick.sh`, `tool/w57_preflight.sh` are copies of the Wave 56 ones; the pitfalls list stays `docs/plans/w56/pitfalls.md`. Lanes: rows whose files are all under `packages/tylog_core` or `tool/` run in this checkout (no Flutter here); app rows run in the main tree after release 2b. Not drafted, they go with W42 P4 in Wave 60: partOf edges in the Structure map, atlas docs P6. Open decision for the user: what vault-health makes of `[[olt-…]]` link cells (W57.27, W57.28).
+Wave 57, 1. W51.13 daily append keeps the user's bytes
+- [ ] W57.1 (luna) trailing spaces of the daily's last line are kept: test first (luna)
+- [ ] W57.1b (terra) appendAboveAutoBlock removes only trailing line breaks (terra)
+
+Wave 57, 2. search ranking for date and number queries
+- [ ] W57.2 (luna) date and number queries rank the exact token sequence first: test first (luna)
+- [ ] W57.2b (terra) number phrase terms in the search index and the phrase tie-break (terra)
+
+Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they need)
+- [ ] W57.3 (luna) linkStatus: source / machine / user / outdated at read time: test first (luna)
+- [ ] W57.3b (terra) linkStatus implemented (terra)
+- [ ] W57.4 (luna) unlinkRefNote, the undo of linkMentionInline: test first (luna)
+- [ ] W57.4b (terra) unlinkRefNote implemented (terra)
+- [ ] W57.5 (luna) loadLinkStatuses for the links panel: test first (luna)
+- [ ] W57.5b (terra) loadLinkStatuses implemented (terra)
+- [ ] W57.6 (luna) links panel badge and Undo button, widget level: test first (luna)
+- [ ] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet)
+
+Wave 57, 4. W47.3 a degraded build keeps the old index
+- [ ] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna)
+- [ ] W57.7b (terra) holdIndexPublish and the index-publish-held problem (terra)
+
+Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
+- [ ] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna)
+- [ ] W57.8b (terra) line and context in sampled rows (terra)
+- [ ] W57.9 (luna) cluster history files, last 60: test first (luna)
+- [ ] W57.9b (terra) runClusterStep keeps the last 60 dated snapshots (terra)
+- [ ] W57.10 (luna) clusterDiffReport and the `tylog cluster-diff` command: test first (luna)
+- [ ] W57.10b (terra) clusterDiffReport and `tylog cluster-diff` implemented (terra)
+
+Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
+- [ ] W57.11 (luna) competency question 4 as a test (luna)
+- [ ] W57.12 (luna) competency question 5: linkEvidence: test first (luna)
+- [ ] W57.12b (terra) linkEvidence implemented, README says five tests (terra)
+- [ ] W57.13 (luna) domain classes as mention types in the worker: test first (luna)
+- [ ] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet)
+
+Wave 57, 7. App screen for the connection priority (model, then the screen)
+- [ ] W57.14 (luna) AiSettings priority per task: test first (luna)
+- [ ] W57.14b (sonnet) AiSettings priority implemented and written back (sonnet)
+- [ ] W57.15 (luna) connection order block on the AI Servers page: test first (luna)
+- [ ] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet)
+
+Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)
+- [ ] W57.16 (luna) saved atlas views file: test first (luna)
+- [ ] W57.16b (sonnet) atlas views read and write (sonnet)
+- [ ] W57.17 (luna) GraphNode.modifiedMillis: test first (luna)
+- [ ] W57.17b (terra) note nodes carry their modified time (terra)
+- [ ] W57.18 (luna) Recency lens colour and fade: test first (luna)
+- [ ] W57.18b (sonnet) Recency lens implemented (sonnet)
+- [ ] W57.19 (luna) territoryLensColors: test first (luna)
+- [ ] W57.19b (sonnet) territoryLensColors implemented (sonnet)
+- [ ] W57.20 (luna) Territory cell fill seam and lens fills: test first (luna)
+- [ ] W57.20b (sonnet) Territory cells painted by the lens and the lens menu on every map (sonnet)
+- [ ] W57.21 (luna) graph search dims only: test first (luna)
+- [ ] W57.21b (sonnet) graph search dims non-matching nodes (sonnet)
+- [ ] W57.22 (luna) views menu on the graph bar: test first (luna)
+- [ ] W57.22b (sonnet) saved views wired to the graph screen (sonnet)
+
+Wave 57, 9. Daily format: optional model fallback for Typst compile errors without a scripted fix
+- [ ] W57.23 (luna) firstTypstError: test first (luna)
+- [ ] W57.23b (terra) compile-error issues carry line and message (terra)
+- [ ] W57.24 (luna) modelFixFinding safety rules: test first (luna)
+- [ ] W57.24b (terra) modelFixFinding implemented (terra)
+- [ ] W57.25 (luna) format-fix worker: opt-in, no network without a connection: test first (luna)
+- [ ] W57.25b (sonnet) format-fix worker implemented (sonnet)
+- [ ] W57.26 (luna) proposal loader and the health findings that show it: test first (luna)
+- [ ] W57.26b (sonnet) proposal loader and review queue wiring (sonnet)
+
+Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
+- [ ] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna)
+- [ ] W57.27b (sonnet) oltEntityNotes implemented (sonnet)
+- [ ] W57.28 (luna) external notes in relationCandidates and relationPickerFor: test first (luna)
+- [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
+
+Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger, board assets, mentions file)
+- [ ] W57.29 (luna) appendDecisions: test first (luna)
+- [ ] W57.29b (sonnet) appendDecisions implemented; entity_board and github_project_board use it (sonnet)
+- [ ] W57.30 (luna) storeBoardAsset: test first (luna)
+- [ ] W57.30b (sonnet) storeBoardAsset implemented; whiteboard uses it (sonnet)
+- [ ] W57.31 (luna) retargetMentions: test first (luna)
+- [ ] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet)
+- [ ] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only)
+
