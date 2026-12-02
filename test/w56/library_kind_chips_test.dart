@@ -94,7 +94,9 @@ void main() {
   testWidgets('registry plural overrides the kind chip label', (tester) async {
     final previous = kindRegistry.value;
     addTearDown(() => kindRegistry.value = previous);
-    kindRegistry.value = {'gadget': {'plural': 'Gadgets'}};
+    kindRegistry.value = {
+      'gadget': {'plural': 'Gadgets'},
+    };
 
     await tester.pumpWidget(library());
     await tester.pumpAndSettle();
