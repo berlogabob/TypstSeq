@@ -107,3 +107,4 @@ W56.63b	sonnet-runner	19:29	3	lib/table/database_screen.dart,lib/widgets/entity_
 W56.64	gpt-6-luna	19:29	1	test/w56/link_field_test.dart	0	pass	1
 W56.64b	sonnet-runner	19:32	8	lib/widgets/ds/property_pill.dart	0	pass	1
 W56.65	gpt-6-luna	19:32	0	packages/tylog_core/test/table/kind_columns_test.dart,packages/tylog_core/test/ontology_edit_test.dart	0	pass	1
+W56.65b	gpt-6.1-terra	19:34	1	packages/tylog_core/lib/src/table/kind_columns.dart,packages/tylog_core/lib/src/ontology_edit.dart	0	pass	1

@@ -57,7 +57,7 @@ List<TableColumn> columnsForKind(
         key,
         type,
         options: options,
-        label: slot?['label'] is String
+        label: slot?['label'] is String && slot?['label'] != key
             ? slot!['label'] as String
             : readableFieldName(key),
         range: type == ColumnType.entity && slot?['range'] is String

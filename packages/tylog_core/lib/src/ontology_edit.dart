@@ -35,14 +35,19 @@ Future<AddFieldStatus> addOntologyField(
     final document = Map<String, dynamic>.from(decoded);
     final loaded = await loadOntology(storage);
     final existing = loaded.ontology.slotFor(kind, key);
+    final fieldExists = loaded.ontology.fieldsFor(kind).contains(key);
+    if (label == key) label = null;
     if (existing != null) {
       if ((existing['type'] ?? 'string') != type) {
         return AddFieldStatus.conflict;
       }
       // `part_of` is on every kind without being a class field.
-      if (key == 'part_of' || loaded.ontology.fieldsFor(kind).contains(key)) {
+      if (key == 'part_of' || fieldExists) {
         return AddFieldStatus.exists;
       }
+    }
+    if (fieldExists) {
+      return type == 'string' ? AddFieldStatus.exists : AddFieldStatus.conflict;
     }
 
     final classes = (document['classes'] ??= <String, dynamic>{}) as Map;
