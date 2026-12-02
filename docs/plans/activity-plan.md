@@ -1993,7 +1993,7 @@ Release 2a, group 3: rename, merge, incoming
 - [ ] W56.13b (Sonnet) rename through `retargetLinks` (after W56.13, W56.12b)
 - [ ] W56.14 (luna) test first: merge retargets the removed id, also inside `[[id|…]]` (W56.T2)
 - [ ] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b)
-- [ ] W56.15 (luna) test first: `incomingRelations` by kind and field
+- [x] W56.15 (luna) test first: `incomingRelations` by kind and field (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.15b (terra) `incomingRelations` from backlinks (after W56.15)
 - [ ] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI
 Release 2a, group 4: riders

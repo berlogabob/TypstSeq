@@ -467,6 +467,18 @@ List<NoteRef> pointingInto(VaultIndex index, String slot, String id) {
   ];
 }
 
+/// Notes that link to a note through one link field, for its reverse side.
+typedef IncomingRelation = ({String kind, String field, List<NoteRef> notes});
+
+/// The notes that link to [note] through a link field (a slot of type
+/// `entity`), grouped by the linking note's kind and the field. `part_of` is
+/// left out: the page shows it as "Contains".
+List<IncomingRelation> incomingRelations(
+  VaultIndex index,
+  NoteRef note,
+  Ontology ontology,
+) => throw UnimplementedError();
+
 /// One field of application as files: the "information blob" a small model can
 /// be fitted or evaluated on, and the same content as OWL for Protégé.
 ///
