@@ -376,6 +376,9 @@ class _PeekState extends State<_Peek> {
                     context,
                     data.columns[index],
                     _draft[index],
+                    rowPath: !isNew && _loadedRow < data.rowPaths.length
+                        ? data.rowPaths[_loadedRow]
+                        : null,
                   );
                   return note == null || note.id.isEmpty
                       ? null

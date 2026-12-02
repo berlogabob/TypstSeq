@@ -10,7 +10,7 @@ import '../widgets/note_picker_sheet.dart';
 /// The notes [column] may link to: notes whose kind is the column's range or a
 /// subclass of it; when the column has no range, every note whose kind is not
 /// structural ([structuralNoteKinds]). Notes already linked in [cell] (by id)
-/// are left out. Sorted by title, ignoring case.
+/// are left out, and so is the note at [exceptPath]. Sorted by title, ignoring case.
 List<NoteRef> relationCandidates(
   Iterable<NoteRef> notes,
   Ontology ontology,
@@ -24,6 +24,7 @@ List<NoteRef> relationCandidates(
     for (final note in notes)
       if (note.id.isNotEmpty &&
           !linked.contains(note.id) &&
+          note.path != exceptPath &&
           (range == null
               ? !structuralNoteKinds.contains(note.kind)
               : ontology.isA(note.kind, range)))
@@ -96,7 +97,13 @@ PickRelation relationPickerFor({
   return pickRelation(
     context,
     column: column,
-    candidates: relationCandidates(all, ontology, column, cell),
+    candidates: relationCandidates(
+      all,
+      ontology,
+      column,
+      cell,
+      exceptPath: rowPath,
+    ),
     anchor: anchor,
     allowCreate: range != null,
     create: (title) async {

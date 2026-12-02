@@ -101,3 +101,4 @@ W56.62	gpt-6-luna	19:24	0	lib/table/record_peek.dart,lib/table/relation_picker.d
 W56.62	gpt-6.1-terra	19:24	1	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	1
 W56.62	gpt-6.1-terra	19:25	0	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	fail	2
 W56.62	sonnet-runner	19:27	20	lib/table/record_peek.dart,lib/table/relation_picker.dart,test/w56/relation_picker_test.dart,test/w56/peek_links_test.dart,test/entity_page_test.dart,test/w56/link_cell_click_test.dart,test/w56/part_of_edit_check_test.dart	0	pass	1
+W56.62b	sonnet-runner	19:28	4	lib/table/relation_picker.dart,lib/table/record_peek.dart	0	pass	1
