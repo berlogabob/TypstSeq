@@ -415,7 +415,8 @@ void main() {
       await _pumpPropertyField(
         tester,
         column: const TableColumn('people', ColumnType.entity),
-        value: 'Ana, Bo',
+        // Link cells hold link text; plain text is one link (W56.T3).
+        value: '[[a|Ana]], [[b|Bo]]',
         onChanged: (_) => changes++,
       );
       expect(find.byType(PropertyPill), findsNWidgets(2));

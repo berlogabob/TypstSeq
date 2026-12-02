@@ -141,7 +141,8 @@ void main() {
         TableColumn('done', ColumnType.checkbox),
       ],
       rows: [
-        ['Engineer', 'a, b', 'Ana, Bo', 'a@example.com', 'true'],
+        // Link cells hold link text; plain text is one link (W56.T3).
+        ['Engineer', 'a, b', '[[a|Ana]], [[b|Bo]]', 'a@example.com', 'true'],
         ['', '', '', '', 'yes'],
         ['', '', '', '', 'false'],
         ['', '', '', '', 'other'],
