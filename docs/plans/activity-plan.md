@@ -2042,7 +2042,7 @@ Release 2a, group 9: phase end
 - [ ] W56.33b (Sonnet) whatever the extended check finds (after W56.33)
 - [ ] W56.34 (Claude) phase gates, mixed-version check with the 0.29.0 core, second device pass, Mac build on a vault copy, changelog, handoff; release 0.30.0 only when the user asks
 Release 2b, group 10: core and model
-- [ ] W56.40 (luna) test first: `groupRows` can show every option as a column, "No value" last
+- [x] W56.40 (luna) test first: `groupRows` can show every option as a column, "No value" last (gpt-6-luna, 0 min, attempt 1)
 - [ ] W56.40b (terra) all-options grouping (after W56.40, W56.6b)
 - [ ] W56.41 (luna) test first: `movedCell` for select, multi-select, link, checkbox and text
 - [ ] W56.41b (terra) `movedCell` (after W56.41)

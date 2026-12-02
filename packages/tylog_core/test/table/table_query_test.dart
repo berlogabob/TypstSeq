@@ -504,6 +504,79 @@ void main() {
     });
   });
 
+  group('groupRows with all options', () {
+    final data = TableData(
+      title: 'All option grouping',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn(
+          'Role',
+          ColumnType.select,
+          options: ['Engineer', 'Designer', 'Advisor'],
+        ),
+        TableColumn(
+          'Tags',
+          ColumnType.multiSelect,
+          options: ['a', 'b'],
+        ),
+        TableColumn('Org', ColumnType.entity),
+      ],
+      rows: const [
+        ['Mara', 'Engineer', 'a', '[[o1|Acme]]'],
+        ['Teo', '', '', ''],
+        ['Ines', 'Other', 'a, c', '[[o1|Acme]]'],
+      ],
+    );
+
+    test('includes unused select options and puts empty last', () {
+      final groups = groupRows(data, [0, 1, 2], 'Role', allOptions: true);
+      expect(groups.map((group) => group.name), [
+        'Engineer',
+        'Designer',
+        'Advisor',
+        'Other',
+        '',
+      ]);
+      expect(groups.map((group) => group.rows), [
+        [0],
+        [],
+        [],
+        [2],
+        [1],
+      ]);
+
+      final noEmptyRows = groupRows(data, [0, 2], 'Role', allOptions: true);
+      expect(noEmptyRows.last.name, '');
+      expect(noEmptyRows.last.rows, isEmpty);
+    });
+
+    test('includes unused multi-select options and observed extra values', () {
+      final groups = groupRows(data, [0, 1, 2], 'Tags', allOptions: true);
+      expect(groups.map((group) => group.name), ['a', 'b', 'c', '']);
+      expect(groups.map((group) => group.rows), [
+        [0, 2],
+        [],
+        [2],
+        [1],
+      ]);
+    });
+
+    test('groups entity links by target and includes empty', () {
+      final groups = groupRows(data, [0, 1, 2], 'Org', allOptions: true);
+      expect(groups.map((group) => group.name), ['Acme', '']);
+      expect(groups.map((group) => group.key), ['o1', '']);
+      expect(groups.map((group) => group.rows), [
+        [0, 2],
+        [1],
+      ]);
+    });
+
+    test('keeps observed groups only when allOptions is false', () {
+      final groups = groupRows(data, [0, 2], 'Role');
+      expect(groups.map((group) => group.name), ['Engineer', 'Other']);
+    });
+  });
+
   group('grouping by a link field', () {
     final linkData = TableData(
       title: 'Link grouping',

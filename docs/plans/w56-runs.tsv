@@ -53,3 +53,4 @@ W56.18b	sonnet-runner	17:16	6	lib/table/table_grid.dart,lib/table/cell_editor.da
 W56.14	gpt-6-luna and gpt-6.1-terra, ticked by claude	17:19	6	test/note_merge_test.dart	0	pass	1
 W56.36	gpt-6-luna	17:23	1	packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/test/table/cell_codec_test.dart	0	pass	1
 W56.36b	gpt-6.1-terra	17:25	1	packages/tylog_core/lib/src/table/cell_codec.dart	0	pass	1
+W56.40	gpt-6-luna	17:26	0	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart	0	pass	1

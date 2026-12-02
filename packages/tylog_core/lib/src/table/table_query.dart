@@ -282,7 +282,12 @@ List<int> queryRows(
   return result;
 }
 
-List<RowGroup> groupRows(TableData data, List<int> rows, String field) {
+List<RowGroup> groupRows(
+  TableData data,
+  List<int> rows,
+  String field, {
+  bool allOptions = false,
+}) {
   final index = data.columns.indexWhere((column) => column.name == field);
   if (index < 0) return [RowGroup('', List.of(rows))];
   final column = data.columns[index];
