@@ -411,6 +411,111 @@ void main() {
       expect(labels.indexOf('Bo'), lessThan(labels.indexOf('Cy')));
     });
 
+    testWidgets('a label equal to its field key uses the field title', (
+      tester,
+    ) async {
+      final duplicateLabelOntology = Ontology([
+        kCoreOntology,
+        {
+          'slots': {
+            'organization': {
+              'type': 'entity',
+              'range': 'organization',
+              'label': 'organization',
+            },
+          },
+          'classes': {
+            'person': {'fields': ['organization']},
+          },
+        },
+      ]);
+      await tester.pumpWidget(
+        page(
+          note: acme,
+          suppliedOntology: duplicateLabelOntology,
+          kindTitle: kindTitle,
+        ),
+      );
+      await tester.tap(find.text('People (Organization) · 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('Organization is Acme'), findsOneWidget);
+    });
+
+    testWidgets('unnamed underscore fields use the field title in chips', (
+      tester,
+    ) async {
+      const homeOrgPerson = NoteRef(
+        id: 'home-org-person',
+        path: 'notes/home-org-person.typ',
+        title: 'Dee',
+        kind: 'person',
+        outgoingLinks: [],
+        properties: {
+          'organization': '[[acme|Acme]]',
+          'home_org': '[[acme|Acme]]',
+        },
+      );
+      final homeOrgIndex = VaultIndex(
+        notesByPath: {
+          for (final note in [acme, homeOrgPerson]) note.path: note,
+        },
+        backlinksByTarget: {
+          acme.path: [homeOrgPerson.path],
+        },
+      );
+      final homeOrgOntology = Ontology([
+        kCoreOntology,
+        {
+          'slots': {
+            'organization': {'type': 'entity', 'range': 'organization'},
+            'home_org': {'type': 'entity', 'range': 'organization'},
+          },
+          'classes': {
+            'person': {'fields': ['organization', 'home_org']},
+          },
+        },
+      ]);
+      await tester.pumpWidget(
+        page(
+          note: acme,
+          suppliedIndex: homeOrgIndex,
+          suppliedOntology: homeOrgOntology,
+          kindTitle: kindTitle,
+        ),
+      );
+      expect(find.text('People (Home org) · 1'), findsOneWidget);
+    });
+
+    testWidgets('keeps a real field label in the chip and sheet', (
+      tester,
+    ) async {
+      final employerOntology = Ontology([
+        kCoreOntology,
+        {
+          'slots': {
+            'employer': {
+              'type': 'entity',
+              'range': 'organization',
+              'label': 'Employer of record',
+            },
+          },
+          'classes': {
+            'person': {'fields': ['employer']},
+          },
+        },
+      ]);
+      await tester.pumpWidget(
+        page(
+          note: acme,
+          suppliedOntology: employerOntology,
+          kindTitle: kindTitle,
+        ),
+      );
+      await tester.tap(find.text('People (Employer of record) · 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Employer of record is Acme'), findsOneWidget);
+    });
+
     testWidgets('opens a person from the reverse relation sheet', (
       tester,
     ) async {
