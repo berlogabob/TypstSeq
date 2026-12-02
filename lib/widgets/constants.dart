@@ -146,6 +146,9 @@ const kSnackAboveFab = kSpace16 + kMinTapTarget + kSpace16 + kSpace8;
 const kSidePeekMinWidth = 840.0;
 const kSidePeekWidth = 360.0;
 
+/// A Board column of a database: every column is this wide.
+const kBoardColumnWidth = 260.0;
+
 /// The note picker as a popover at a cell: a fixed width, a capped height.
 const kPickerPopoverWidth = 320.0;
 const kPickerPopoverMaxHeight = 360.0;
