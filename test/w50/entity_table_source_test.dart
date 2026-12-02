@@ -120,36 +120,44 @@ void main() {
     ]);
   });
 
-  test('the Part of cell shows parent titles, an unknown value as it is', () async {
-    files['notes/proj.typ'] = replaceNoteHeader(
-      '',
-      const NoteMetadataDraft(
-        id: 'proj-1',
-        title: 'Thesis project',
-        kind: 'project',
-      ),
-    );
-    files['notes/carla.typ'] = replaceNoteHeader(
-      '',
-      const NoteMetadataDraft(
-        id: 'carla',
-        title: 'Carla',
-        kind: 'person',
-        properties: {'part_of': ['proj-1', 'no-such-note']},
-      ),
-    );
+  test(
+    'the Part of cell shows parent titles, an unknown value as it is',
+    () async {
+      files['notes/proj.typ'] = replaceNoteHeader(
+        '',
+        const NoteMetadataDraft(
+          id: 'proj-1',
+          title: 'Thesis project',
+          kind: 'project',
+        ),
+      );
+      files['notes/carla.typ'] = replaceNoteHeader(
+        '',
+        const NoteMetadataDraft(
+          id: 'carla',
+          title: 'Carla',
+          kind: 'person',
+          properties: {
+            'part_of': ['proj-1', 'no-such-note'],
+          },
+        ),
+      );
 
-    source = makeSource();
-    final data = await source.load();
-    final column = data.columns.indexWhere((c) => c.name == 'part_of');
+      source = makeSource();
+      final data = await source.load();
+      final column = data.columns.indexWhere((c) => c.name == 'part_of');
 
-    expect(column, isNot(-1));
-    expect(data.rows.firstWhere((row) => row.first == 'Ana')[column], 'Thesis project');
-    expect(
-      data.rows.firstWhere((row) => row.first == 'Carla')[column],
-      'Thesis project, no-such-note',
-    );
-  });
+      expect(column, isNot(-1));
+      expect(
+        data.rows.firstWhere((row) => row.first == 'Ana')[column],
+        'Thesis project',
+      );
+      expect(
+        data.rows.firstWhere((row) => row.first == 'Carla')[column],
+        'Thesis project, no-such-note',
+      );
+    },
+  );
 
   test(
     'saves an edited property without changing other notes or identity',
@@ -775,7 +783,9 @@ void main() {
             'organization': {'type': 'entity', 'range': 'organization'},
           },
           'classes': {
-            'person': {'fields': ['organization']},
+            'person': {
+              'fields': ['organization'],
+            },
           },
         },
       ]);
@@ -798,12 +808,34 @@ void main() {
         ),
         for (final (id, title, properties)
             in <(String, String, Map<String, Object>)>[
-              ('ana', 'Ana', {'organization': ['[[org1|Old label]]']}),
-              ('bo', 'Bo', {
-                'organization': ['[[Acme]]', 'Beta, Inc.'],
-              }),
-              ('cy', 'Cy', {'organization': ['org2']}),
-              ('di', 'Di', {'organization': ['[[Nobody]]']}),
+              (
+                'ana',
+                'Ana',
+                {
+                  'organization': ['[[org1|Old label]]'],
+                },
+              ),
+              (
+                'bo',
+                'Bo',
+                {
+                  'organization': ['[[Acme]]', 'Beta, Inc.'],
+                },
+              ),
+              (
+                'cy',
+                'Cy',
+                {
+                  'organization': ['org2'],
+                },
+              ),
+              (
+                'di',
+                'Di',
+                {
+                  'organization': ['[[Nobody]]'],
+                },
+              ),
               ('ed', 'Ed', {}),
             ])
           'notes/$id.typ': replaceNoteHeader(
@@ -833,6 +865,232 @@ void main() {
       expect(entityDisplay(cell('Bo')), 'Acme, Beta, Inc.');
       expect(organizationColumn.type, ColumnType.entity);
       expect(organizationColumn.readOnly, isFalse);
+    });
+  });
+  group('saving link cells', () {
+    late Ontology ontology;
+
+    setUp(() {
+      ontology = Ontology([
+        kCoreOntology,
+        {
+          'slots': {
+            'organization': {'type': 'entity', 'range': 'organization'},
+          },
+          'classes': {
+            'person': {
+              'fields': ['organization'],
+            },
+          },
+        },
+      ]);
+      files = {
+        'notes/acme.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'org1',
+            title: 'Acme',
+            kind: 'organization',
+          ),
+        ),
+        'notes/beta.typ': replaceNoteHeader(
+          '',
+          const NoteMetadataDraft(
+            id: 'org2',
+            title: 'Beta, Inc.',
+            kind: 'organization',
+          ),
+        ),
+        for (final (id, title, properties)
+            in <(String, String, Map<String, Object>)>[
+              (
+                'ana',
+                'Ana',
+                {
+                  'organization': ['[[org1|Old label]]'],
+                },
+              ),
+              (
+                'bo',
+                'Bo',
+                {
+                  'organization': ['[[Acme]]', 'Beta, Inc.'],
+                },
+              ),
+              (
+                'cy',
+                'Cy',
+                {
+                  'organization': ['org2'],
+                },
+              ),
+              (
+                'di',
+                'Di',
+                {
+                  'organization': ['[[Nobody]]'],
+                },
+              ),
+              ('ed', 'Ed', {}),
+            ])
+          'notes/$id.typ': replaceNoteHeader(
+            '',
+            NoteMetadataDraft(
+              id: id,
+              title: title,
+              kind: 'person',
+              properties: properties,
+            ),
+          ),
+      };
+      source = makeSource(ontology: ontology);
+    });
+
+    List<String> edit(TableData table, int row, String field, String value) {
+      final values = List<String>.of(table.rows[row]);
+      values[table.columns.indexWhere((column) => column.name == field)] =
+          value;
+      return values;
+    }
+
+    testWidgets('adds a stored link without changing other lines', (
+      tester,
+    ) async {
+      files['notes/ed.typ'] = files['notes/ed.typ']!.replaceFirst(
+        '  properties: (:),\n',
+        '',
+      );
+      final table = await source.load();
+      final row = table.rows.indexWhere((row) => row.first == 'Ed');
+      final before = files['notes/ed.typ']!;
+      expect(
+        await source.save(
+          TableChanges(
+            edited: {row: edit(table, row, 'organization', '[[org1|Acme]]')},
+          ),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/ed.typ']!;
+      expect(scanNote('notes/ed.typ', after).properties['organization'], [
+        '[[org1|Acme]]',
+      ]);
+      final propertyLines = RegExp(
+        r'^.*"organization".*\n',
+        multiLine: true,
+      ).allMatches(after).toList();
+      expect(propertyLines, hasLength(1));
+      final line = propertyLines.single;
+      expect(after.replaceRange(line.start, line.end, ''), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    test('stores multiple links including a comma in a label', () async {
+      final table = await source.load();
+      final row = table.rows.indexWhere((row) => row.first == 'Ana');
+      expect(
+        await source.save(
+          TableChanges(
+            edited: {
+              row: edit(
+                table,
+                row,
+                'organization',
+                '[[org1|Acme]], [[org2|Beta, Inc.]]',
+              ),
+            },
+          ),
+        ),
+        SaveResult.saved,
+      );
+      expect(
+        scanNote(
+          'notes/ana.typ',
+          files['notes/ana.typ']!,
+        ).properties['organization'],
+        ['[[org1|Acme]]', '[[org2|Beta, Inc.]]'],
+      );
+    });
+
+    test('clearing a link cell removes the property', () async {
+      final table = await source.load();
+      final row = table.rows.indexWhere((row) => row.first == 'Ana');
+      expect(
+        await source.save(
+          TableChanges(edited: {row: edit(table, row, 'organization', '')}),
+        ),
+        SaveResult.saved,
+      );
+      expect(
+        scanNote(
+          'notes/ana.typ',
+          files['notes/ana.typ']!,
+        ).properties.containsKey('organization'),
+        isFalse,
+      );
+    });
+
+    test('detects an outside edit to a link cell', () async {
+      final table = await source.load();
+      final row = table.rows.indexWhere((row) => row.first == 'Ana');
+      files['notes/ana.typ'] = replaceNoteProperty(
+        files['notes/ana.typ']!,
+        'organization',
+        ['[[org2|Beta, Inc.]]'],
+      );
+      final outside = files['notes/ana.typ']!;
+      expect(
+        await source.save(
+          TableChanges(
+            edited: {
+              row: edit(
+                table,
+                row,
+                'organization',
+                '[[org1|Acme]], [[org2|Beta, Inc.]]',
+              ),
+            },
+          ),
+        ),
+        SaveResult.changedOnDisk,
+      );
+      expect(files['notes/ana.typ'], outside);
+      expect(scanNote('notes/ana.typ', outside).properties['organization'], [
+        '[[org2|Beta, Inc.]]',
+      ]);
+    });
+
+    test('preserves an unchanged link when another field changes', () async {
+      files['notes/ana.typ'] = replaceNoteProperty(
+        files['notes/ana.typ']!,
+        'email',
+        'old@example.com',
+      );
+      final table = await source.load();
+      final row = table.rows.indexWhere((row) => row.first == 'Ana');
+      final before = files['notes/ana.typ']!;
+      final organizationLine = before
+          .split('\n')
+          .singleWhere((line) => line.contains('"organization"'));
+      expect(organizationLine, contains('[[org1|Old label]]'));
+      expect(
+        await source.save(
+          TableChanges(
+            edited: {row: edit(table, row, 'email', 'ana@example.com')},
+          ),
+        ),
+        SaveResult.saved,
+      );
+      expect(
+        scanNote('notes/ana.typ', files['notes/ana.typ']!).properties['email'],
+        'ana@example.com',
+      );
+      // The header keeps all properties on one line, so that line changes
+      // with the email; the link's own text must stay as it was written.
+      expect(
+        files['notes/ana.typ']!,
+        contains('"organization": ("[[org1|Old label]]",)'),
+      );
     });
   });
 }

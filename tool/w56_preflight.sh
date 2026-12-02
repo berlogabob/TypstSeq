@@ -3,7 +3,8 @@
 # Each check is a problem that already cost time in an earlier wave:
 #   duplicate task ids (W55.T50), a brief that defers work to "later" without a
 #   plan line (W55.T111, T113), a row without a brief or a DONE WHEN, a code row
-#   queued before its test row, a row that spans too many files, a full disk.
+#   queued before its test row, a row that spans too many files, a gate that
+#   names a test file that does not exist (W56.35b), a full disk.
 # Usage: tool/w56_preflight.sh        exit 0 clean, 1 with a list of problems
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -53,6 +54,12 @@ for r in rows:
         problems.append(f'{tid}: {len(files)} files in one row (limit 3): split it')
     if r['worker'] not in ('luna', 'terra', 'ornith', 'claude', 'sonnet'):
         problems.append(f'{tid}: unknown worker {r["worker"]}')
+    # Every test path a gate names must exist, or be written by this or an
+    # earlier row (W56.35b named a file that was not there).
+    for path in re.findall(r'(?<![\w/.])(test/[\w/.-]+\.dart)', r['gate']):
+        made = any(path == f or f.endswith('/' + path) for q in rows[: rows.index(r) + 1] for f in q['files'].split(','))
+        if not (made or os.path.exists(path) or os.path.exists('packages/tylog_core/' + path)):
+            problems.append(f'{tid}: the gate names {path}, which does not exist')
     if tid.endswith('b') and tid[:-1] not in seen:
         problems.append(f'{tid}: its test row {tid[:-1]} is not queued before it')
     seen.add(tid)
