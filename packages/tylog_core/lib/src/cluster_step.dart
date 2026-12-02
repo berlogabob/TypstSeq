@@ -160,3 +160,16 @@ Future<_ClusterChangeDecisions> _clusterChangeDecisions(
   }
   return _ClusterChangeDecisions(accepted, rejected);
 }
+
+/// Reads `_system/clusters/history/<from>.json` and `<to>.json` (dates as
+/// `YYYY-MM-DD`) and describes the change with [matchClusters], one line per
+/// change, in the order of its `changes`: `appeared <label>` (kind `new`),
+/// `gone <label>`, `renamed <a> -> <b>`, `merged <a>+<b> -> <c>`,
+/// `split <a> -> <b>+<c>` (labels in the order of `from` / `to`). `no changes`
+/// when there are none. A missing file throws [ArgumentError] whose message
+/// holds the date.
+Future<String> clusterDiffReport(
+  VaultStorage storage,
+  String from,
+  String to,
+) => throw UnimplementedError();
