@@ -96,6 +96,28 @@ void main() {
     });
   });
 
+  test('a real label is written; an existing slot gains no key-equal label', () async {
+    await addOntologyField(
+      storage,
+      kind: 'person',
+      key: 'organization',
+      label: 'Organization',
+    );
+    await addOntologyField(
+      storage,
+      kind: 'company',
+      key: 'organization',
+      label: 'organization',
+    );
+
+    final slots = (await readUser())['slots'] as Map<String, dynamic>;
+    expect(slots['organization'], {
+      'label': 'Organization',
+      'domain': ['person'],
+    });
+    expect((slots['company.organization'] as Map?)?['label'], isNull);
+  });
+
   test('writes select and entity facets with cardinality', () async {
     await addOntologyField(
       storage,
