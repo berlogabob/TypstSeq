@@ -76,3 +76,4 @@ W56.25	gpt-6-luna	18:15	2	lib/table/record_peek.dart,lib/widgets/ds/record_prope
 W56.25	gpt-6-luna	18:18	1	lib/table/record_peek.dart,lib/widgets/ds/record_properties.dart,test/w56/peek_links_test.dart	0	pass	2
 W56.27	gpt-6-luna	18:23	1	lib/table/database_screen.dart,test/w56/link_cell_click_test.dart	0	pass	1
 W56.37	gpt-6-luna	18:26	1	lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	pass	1
+W56.25b	sonnet-runner, unblocked by claude	18:32	15	lib/widgets/ds/record_properties.dart,lib/table/record_peek.dart,lib/table/database_controller.dart	0	pass	1

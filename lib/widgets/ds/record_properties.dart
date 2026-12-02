@@ -40,11 +40,16 @@ class RecordProperties extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (var index = includeFirst ? 0 : 1; index < columns.length; index++)
+        // An empty link field stays when it can be filled through the picker.
         if (!hidesEmptyField(
-          columns[index],
-          index < values.length ? values[index] : '',
-          readOnly: readOnly || columns[index].readOnly || lockedReason != null,
-        ))
+              columns[index],
+              index < values.length ? values[index] : '',
+              readOnly:
+                  readOnly || columns[index].readOnly || lockedReason != null,
+            ) ||
+            (onPickLink != null &&
+                columns[index].type == ColumnType.entity &&
+                !(readOnly || columns[index].readOnly || lockedReason != null)))
           PropertyField(
             column: columns[index],
             columnValues: columnValues?.call(index),
@@ -54,6 +59,8 @@ class RecordProperties extends StatelessWidget {
             readOnly:
                 readOnly || columns[index].readOnly || lockedReason != null,
             lockedReason: lockedReason,
+            onPickLink: onPickLink == null ? null : () => onPickLink!(index),
+            fixedLinks: fixedLinks?.call(index) ?? const {},
             onOpen: onOpenUrl == null
                 ? null
                 : () {

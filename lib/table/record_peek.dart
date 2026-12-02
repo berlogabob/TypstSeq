@@ -48,6 +48,7 @@ Future<void> showRecordPeek(
             row: isNew ? -1 : row,
             snackContext: context,
             onOpenUrl: onOpenUrl,
+            pickRelation: pickRelation,
             onReady: (state) => peek = state,
             onClose: (path) => Navigator.of(sheet).pop(path),
           ),
@@ -105,11 +106,13 @@ class _Peek extends StatefulWidget {
     required this.onClose,
     this.panel = false,
     this.onOpenUrl,
+    this.pickRelation,
   });
 
   final DatabaseController controller;
   final int row;
   final BuildContext snackContext;
+  final PickRelation? pickRelation;
   final void Function(_PeekState) onReady;
 
   /// Closes the sheet or the panel; [path] is the page to open afterwards.
@@ -364,6 +367,22 @@ class _PeekState extends State<_Peek> {
           onCopy: file ? _copy : null,
           onOpenUrl: widget.onOpenUrl,
           lockedReason: reason == null ? null : lockReasonText(reason),
+          onPickLink: widget.pickRelation == null
+              ? null
+              : (index) async {
+                  final note = await widget.pickRelation!(
+                    context,
+                    data.columns[index],
+                    _draft[index],
+                  );
+                  return note == null || note.id.isEmpty
+                      ? null
+                      : (id: note.id, title: note.title);
+                },
+          fixedLinks: (index) => isNew
+              ? const {}
+              : data.fixedLinks[_loadedRow]?[data.columns[index].name] ??
+                    const {},
           onChanged: (index, text) {
             setState(() => _draft[index] = text);
             if (widget.panel) unawaited(_changed());
@@ -472,6 +491,7 @@ class RecordSidePanelState extends State<RecordSidePanel> {
     row: widget.row,
     snackContext: widget.snackContext,
     onOpenUrl: widget.onOpenUrl,
+    pickRelation: widget.pickRelation,
     panel: true,
     onReady: (state) => _peek = state,
     onClose: widget.onClose,

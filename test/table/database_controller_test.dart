@@ -105,6 +105,32 @@ TableData _initialData({Map<int, String> lockedRows = const {}}) => TableData(
 
 void main() {
   group('DatabaseController', () {
+    test('keeps the row extras of the source', () async {
+      final source = _Source(
+        initial: TableData(
+          title: 'People',
+          columns: const [
+            TableColumn('Name', ColumnType.text),
+            TableColumn('part_of', ColumnType.entity, multiple: true),
+          ],
+          rows: const [
+            ['Cy', '[[lab-1|Lab]]'],
+            ['Di', ''],
+          ],
+          fixedLinks: const {
+            0: {
+              'part_of': {'lab-1'},
+            },
+          },
+          rowModified: const [1000, null],
+        ),
+      );
+      final controller = DatabaseController(source);
+      await controller.load();
+      expect(controller.data!.fixedLinks[0]!['part_of'], {'lab-1'});
+      expect(controller.data!.rowModified, [1000, null]);
+    });
+
     test('loads and notifies listeners', () async {
       final controller = DatabaseController(_Source());
       var notifications = 0;

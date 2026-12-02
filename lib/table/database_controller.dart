@@ -47,6 +47,9 @@ class DatabaseController extends ChangeNotifier {
         fixedColumns: loaded.fixedColumns,
         rowPaths: List.of(loaded.rowPaths),
         lockedRows: Map.of(loaded.lockedRows),
+        // Row-keyed extras of the source travel with the rows.
+        fixedLinks: loaded.fixedLinks,
+        rowModified: List.of(loaded.rowModified),
       );
       _loadError = null;
       _undoStack.clear();
