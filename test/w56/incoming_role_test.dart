@@ -56,7 +56,9 @@ void main() {
     title: 'Cy',
     kind: 'person',
     outgoingLinks: [],
-    properties: {'organization': ['[[acme|Acme]]']},
+    properties: {
+      'organization': ['[[acme|Acme]]'],
+    },
   );
   const dee = NoteRef(
     id: 'dee',
@@ -86,7 +88,9 @@ void main() {
     title: 'Paper',
     kind: 'paper',
     outgoingLinks: [],
-    properties: {'organization': ['[[acme|Acme]]']},
+    properties: {
+      'organization': ['[[acme|Acme]]'],
+    },
   );
   final index = VaultIndex(
     notesByPath: {
@@ -101,6 +105,9 @@ void main() {
     tester,
   ) async {
     String? opened;
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -120,8 +127,10 @@ void main() {
     await tester.tap(find.text('People · 5'));
     await tester.pumpAndSettle();
     final sheet = find.byType(BottomSheet);
-    expect(find.descendant(of: sheet, matching: find.text('People · 5')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text('People · 5')),
+      findsOneWidget,
+    );
 
     final expected = <String, String>{
       'Ana': 'Engineer',
@@ -135,7 +144,10 @@ void main() {
         of: find.descendant(of: sheet, matching: find.text(entry.key)),
         matching: find.byType(ListTile),
       );
-      expect(find.descendant(of: row, matching: find.text(entry.key)), findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.text(entry.key)),
+        findsOneWidget,
+      );
       final tile = tester.widget<ListTile>(row);
       expect((tile.subtitle! as Text).data, entry.value);
     }
@@ -176,7 +188,9 @@ void main() {
       of: find.descendant(of: sheet, matching: find.text('Paper')),
       matching: find.byType(ListTile),
     );
-    final tile = tester.widget<ListTile>(row);
+    // The title and the subtitle both read "Paper": both finds reach one tile.
+    final tile = tester.widget<ListTile>(row.first);
+    expect((tile.title! as Text).data, 'Paper');
     expect((tile.subtitle! as Text).data, 'Paper');
   });
 }
