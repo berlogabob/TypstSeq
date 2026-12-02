@@ -323,4 +323,9 @@ void main() {
       lessThan(const Duration(minutes: 1)),
     );
   });
+
+  test('citekey may be published like citation-key', () {
+    expect(donorSafeProperties, contains('citekey'));
+    expect(donorSafeProperties, contains('citation-key'));
+  });
 }
