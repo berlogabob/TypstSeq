@@ -87,7 +87,8 @@ void main() {
   test('entities are wrapped and preserve scalar or list shape', () {
     expect(storedValue('Ana', ent), '[[Ana]]');
     expect(storedValue('Ana', ent, previous: '[[Old]]'), '[[Ana]]');
-    expect(storedValue('Ana, Bo', ents), ['[[Ana]]', '[[Bo]]']);
+    // Plain entity text containing a comma is one link.
+    expect(storedValue('Ana, Bo', ents), ['[[Ana, Bo]]']);
     expect(storedValue('Ana', ent, previous: ['[[X]]']), ['[[Ana]]']);
     expect(storedValue('[[Ana]]', ent), '[[Ana]]');
   });
@@ -208,6 +209,72 @@ void main() {
     test('shows trimmed plain text', () {
       expect(entityDisplay(' Ana '), 'Ana');
       expect(entityDisplay(''), '');
+    });
+  });
+
+  group('entity cells with a resolver', () {
+    ({String id, String title})? r(String target) => switch (target) {
+      'id1' || 'Ana' || 'ana' => (id: 'id1', title: 'Ana Silva'),
+      'id2' || 'Acme, Inc.' => (id: 'id2', title: 'Acme, Inc.'),
+      _ => null,
+    };
+
+    test('resolves links and plain targets to live titles', () {
+      expect(cellText('[[Ana]]', ent, resolve: r), '[[id1|Ana Silva]]');
+      expect(
+        cellText('[[id1|Old Name]]', ent, resolve: r),
+        '[[id1|Ana Silva]]',
+      );
+      expect(cellText('ana', ent, resolve: r), '[[id1|Ana Silva]]');
+      expect(cellText('id2', ent, resolve: r), '[[id2|Acme, Inc.]]');
+      expect(
+        cellText(['[[id1|x]]', 'Acme, Inc.'], ents, resolve: r),
+        '[[id1|Ana Silva]], [[id2|Acme, Inc.]]',
+      );
+    });
+
+    test('keeps unresolved values as written', () {
+      expect(cellText('[[Nobody]]', ent, resolve: r), '[[Nobody]]');
+      expect(cellText('[[zz|Label]]', ent, resolve: r), '[[zz|Label]]');
+      expect(cellText('Nobody', ent, resolve: r), '[[Nobody]]');
+    });
+
+    test('handles empty values and ignores resolver on other columns', () {
+      expect(cellText(null, ent, resolve: r), '');
+      expect(cellText([], ents, resolve: r), '');
+      expect(cellText('[[Ana]]', ent), 'Ana');
+      expect(cellText('[[Ana]]', text, resolve: r), '[[Ana]]');
+    });
+
+    test('stores resolved link text without losing labels', () {
+      expect(storedValue('[[id1|Ana Silva]]', ent), '[[id1|Ana Silva]]');
+      expect(
+        storedValue('[[id1|Ana Silva]], [[id2|Acme, Inc.]]', ents),
+        ['[[id1|Ana Silva]]', '[[id2|Acme, Inc.]]'],
+      );
+      expect(storedValue('[[id1|Ana Silva]]', ents), ['[[id1|Ana Silva]]']);
+      expect(
+        storedValue('[[id1|Ana Silva]]', ent, previous: ['[[x]]']),
+        ['[[id1|Ana Silva]]'],
+      );
+      expect(storedValue('Smith, John', ent), '[[Smith, John]]');
+      expect(storedValue('Smith, John', ents), ['[[Smith, John]]']);
+      expect(storedValue('[[id1|A]], [[id2|B]]', ent), '[[id1|A]]');
+      expect(identical(storedValue('', ents), removeProperty), isTrue);
+    });
+
+    test('resolved display is a round trip after storage', () {
+      final cases = <(String, TableColumn)>[
+        ('[[Ana]]', ent),
+        ('[[id1|Old Name]]', ent),
+        ('ana', ent),
+        ('id2', ent),
+        (['[[id1|x]]', 'Acme, Inc.'].join(', '), ents),
+      ];
+      for (final (value, column) in cases) {
+        final display = cellText(value, column, resolve: r);
+        expect(cellText(storedValue(display, column), column, resolve: r), display);
+      }
     });
   });
 }

@@ -4,6 +4,7 @@ import 'table_data.dart';
 /// One link of an entity cell. [target] is a note id, a title or an alias;
 /// [label] is the text after the first `|`, or null when there is none.
 typedef EntityLink = ({String target, String? label});
+typedef ResolveLink = ({String id, String title})? Function(String target);
 
 final _entityLinkPattern = RegExp(
   r'\[\[((?:(?!\]\]|\|)[\s\S])*)(?:\|((?:(?!\]\])[\s\S])*))?\]\]',
@@ -52,7 +53,7 @@ final class RemoveProperty {
 /// Returned by [storedValue] for empty text: delete the property.
 const removeProperty = RemoveProperty();
 
-String cellText(Object? stored, TableColumn column) {
+String cellText(Object? stored, TableColumn column, {ResolveLink? resolve}) {
   if (stored == null) return '';
   if (stored is List) return stored.map((v) => cellText(v, column)).join(', ');
   if (stored is String && column.type == ColumnType.entity) {
