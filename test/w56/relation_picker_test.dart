@@ -80,7 +80,8 @@ void main() {
         const TableColumn('related', ColumnType.entity),
         '',
       );
-      expect(result.map((note) => note.id), ['org1', 'company1', 'person1']);
+      // sorted by title: Acme, Ada, Northwind
+      expect(result.map((note) => note.id), ['org1', 'person1', 'company1']);
     });
 
     test('sorts case-insensitively and omits empty ids', () {
@@ -153,7 +154,16 @@ void main() {
     ) async {
       await openPicker(tester);
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.text('Organization'), findsOneWidget);
+      // 'Organization' is also the subtitle of a row: look for the header.
+      expect(
+        find.ancestor(
+          of: find.text('Organization'),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.header == true,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Dismiss to use no filter'), findsNothing);
     });
 
