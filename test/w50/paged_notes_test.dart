@@ -50,4 +50,25 @@ void main() {
     addLivePagedNote(notes, summary, null);
     expect(notes['one.typ']!.kind, 'note');
   });
+
+  // W55.T102: two files that share an id have one row between them, so the
+  // Library counted 5,097 articles where the index held 5,099.
+  test('index notes without a row of their own are listed too', () {
+    const twin = NoteRef(
+      id: 'one',
+      path: 'one copy.typ',
+      title: 'Live title',
+      kind: 'person',
+      outgoingLinks: [],
+    );
+    final live = {'one.typ': liveNote, 'one copy.typ': twin};
+    final notes = <String, NoteRef>{};
+    addLivePagedNote(notes, summary, live);
+    addIndexOnlyNotes(notes, live);
+    expect(notes.keys, unorderedEquals(['one.typ', 'one copy.typ']));
+    // The row's note is kept as it is.
+    expect(notes['one.typ']!.id, 'one');
+    addIndexOnlyNotes(notes, null);
+    expect(notes, hasLength(2));
+  });
 }

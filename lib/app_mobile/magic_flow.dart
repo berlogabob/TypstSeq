@@ -161,6 +161,7 @@ extension _MagicFlow on _HomeScreenState {
         }
         cursor = page.nextCursor;
       } while (cursor != null);
+      addIndexOnlyNotes(notes, live);
       return [
         for (final note in notes.values)
           if (kind == null || note.kind == kind) note,

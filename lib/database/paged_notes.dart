@@ -25,3 +25,9 @@ void addLivePagedNote(
     notes[path] = NoteRef.fromJson(json);
   }
 }
+
+/// Adds the index notes that have no row of their own: two files that share an
+/// id have one row between them, and a new file has none until it is projected.
+void addIndexOnlyNotes(Map<String, NoteRef> notes, Map<String, NoteRef>? live) {
+  live?.forEach((path, note) => notes.putIfAbsent(path, () => note));
+}
