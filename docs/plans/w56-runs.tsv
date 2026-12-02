@@ -137,3 +137,5 @@ W56.50	gpt-6-luna	22:40	2	lib/table/database_board.dart,test/w56/board_drag_test
 W56.50b	sonnet-runner	22:45	20	lib/table/database_board.dart,lib/table/database_screen.dart	0	pass	1
 W56.51	gpt-6-luna	22:52	1	test/w56/board_edge_scroll_test.dart	0	pass	1
 W56.51b	sonnet-runner	22:54	6	lib/table/database_board.dart,lib/widgets/constants.dart	0	pass	1
+W56.52	gpt-6-luna	22:54	0	test/w56/display_group_wording_test.dart	0	fail	1
+W56.52	gpt-6-luna	22:55	0	test/w56/display_group_wording_test.dart	0	pass	2
