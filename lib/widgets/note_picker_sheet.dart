@@ -6,6 +6,12 @@ import 'constants.dart';
 import 'ds/app_search_field.dart';
 import 'ds/app_sheet.dart';
 
+/// Returned by [NotePickerSheet] when its typed-text create row is tapped.
+class NotePickerCreate {
+  const NotePickerCreate(this.text);
+  final String text;
+}
+
 /// Bottom-sheet note picker with a filter field. The magic-menu choosers used
 /// to render every note in the vault as one unsearchable ListView — unusable
 /// at a few thousand notes. Returns the chosen [NoteRef], or
@@ -16,6 +22,8 @@ class NotePickerSheet extends StatefulWidget {
     required this.notes,
     this.heading,
     this.createLabel,
+    this.createLabelFor,
+    this.showDismissHint = true,
     this.subtitleFor = _idSubtitle,
   });
 
@@ -26,6 +34,14 @@ class NotePickerSheet extends StatefulWidget {
 
   /// Label for the create row; null hides it.
   final String? createLabel;
+
+  /// When set, a last row offers to create a note from the typed text; shown
+  /// only when the text is not empty and matches no title or alias exactly. A
+  /// tap returns a [NotePickerCreate].
+  final String Function(String typed)? createLabelFor;
+
+  /// False hides the line 'Dismiss to use no filter'.
+  final bool showDismissHint;
   final String Function(NoteRef) subtitleFor;
 
   static String _idSubtitle(NoteRef note) => note.id;

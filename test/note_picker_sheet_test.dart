@@ -1,14 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/widgets/note_picker_sheet.dart';
+import 'package:tylog/widgets/ds/app_sheet.dart';
 import 'package:tylog_core/models.dart';
 
-NoteRef _note(String id, String title, {List<String> aliases = const []}) =>
+NoteRef _note(
+  String id,
+  String title, {
+  List<String> aliases = const [],
+  String? kind,
+}) =>
     NoteRef(
       id: id,
       path: 'notes/$id.typ',
       title: title,
       aliases: aliases,
+      kind: kind ?? 'note',
       outgoingLinks: const [],
     );
 
@@ -98,5 +105,122 @@ void main() {
     await tester.tap(find.text('Load more (1)'));
     await tester.pump();
     expect(find.text('Note 50'), findsOneWidget);
+  });
+
+  group('typed-text create row', () {
+    final createNotes = [
+      _note('guild', 'Quill Guild'),
+      _note('studio', 'Quill Guild Studio'),
+      _note('acme', 'Acme', kind: 'organization'),
+    ];
+
+    Future<void> pumpPicker(
+      WidgetTester tester, {
+      String? heading,
+      String Function(String)? createLabelFor,
+      String? createLabel,
+      bool showDismissHint = true,
+      void Function(Future<Object?> result)? onOpen,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => onOpen?.call(showAppSheet<Object?>(
+                  context,
+                  isScrollControlled: true,
+                  builder: (_) => NotePickerSheet(
+                    notes: createNotes,
+                    heading: heading,
+                    createLabelFor: createLabelFor,
+                    createLabel: createLabel,
+                    showDismissHint: showDismissHint,
+                  ),
+                )),
+                child: const Text('open picker'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open picker'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('does not show a create row for empty text', (tester) async {
+      await pumpPicker(tester, createLabelFor: (t) => "Create '$t'");
+      expect(find.text("Create ''"), findsNothing);
+    });
+
+    testWidgets('shows matching notes followed by the create row', (
+      tester,
+    ) async {
+      await pumpPicker(tester, createLabelFor: (t) => "Create '$t'");
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pump();
+      final titles = tester
+          .widgetList<ListTile>(find.byType(ListTile))
+          .map((tile) => (tile.title as Text).data!)
+          .toList();
+      expect(titles, [
+        'Quill Guild',
+        'Quill Guild Studio',
+        "Create 'Quill Gui'",
+      ]);
+    });
+
+    for (final query in ['Acme', 'acme']) {
+      testWidgets('exact title $query suppresses create row', (tester) async {
+        await pumpPicker(tester, createLabelFor: (t) => "Create '$t'");
+        await tester.enterText(find.byType(TextField), query);
+        await tester.pump();
+        expect(find.text('Acme'), findsOneWidget);
+        expect(find.text("Create '$query'"), findsNothing);
+      });
+    }
+
+    testWidgets('create tap returns trimmed typed text', (tester) async {
+      Object? result;
+      await pumpPicker(
+        tester,
+        createLabelFor: (t) => "Create '$t'",
+        onOpen: (future) => future.then((value) => result = value),
+      );
+      await tester.enterText(find.byType(TextField), '  Quill Gui  ');
+      await tester.pump();
+      await tester.tap(find.text("Create 'Quill Gui'"));
+      await tester.pumpAndSettle();
+      expect(result, isA<NotePickerCreate>());
+      expect((result! as NotePickerCreate).text, 'Quill Gui');
+    });
+
+    testWidgets('dismiss hint can be hidden and is shown by default', (
+      tester,
+    ) async {
+      await pumpPicker(tester, heading: 'Choose a note', showDismissHint: false);
+      expect(find.text('Dismiss to use no filter'), findsNothing);
+      await pumpPicker(tester, heading: 'Choose a note');
+      expect(find.text('Dismiss to use no filter'), findsOneWidget);
+    });
+
+    testWidgets('legacy create row stays first and returns its sentinel', (
+      tester,
+    ) async {
+      Object? result;
+      await pumpPicker(
+        tester,
+        createLabel: 'Create note',
+        onOpen: (future) => future.then((value) => result = value),
+      );
+      final titles = tester
+          .widgetList<ListTile>(find.byType(ListTile))
+          .map((tile) => (tile.title as Text).data!)
+          .toList();
+      expect(titles.first, 'Create note');
+      await tester.tap(find.text('Create note'));
+      await tester.pumpAndSettle();
+      expect(result, NotePickerSheet.createSentinel);
+    });
   });
 }

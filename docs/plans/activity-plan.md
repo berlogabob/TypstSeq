@@ -2011,7 +2011,7 @@ Release 2a, group 5: frames
 - [x] W56.20 (Claude with the user) frames approved; UI rows W56.21 to W56.30 wait for this **User 2026-12-02 17:47: "frames ok" (both sets shown together as four overview pictures). Approved as drawn: `db_relation_picker_phone`, `db_peek_relations`, `db_relation_picker_desktop`, `main_entity_page_reverse`, `db_reverse_list_sheet`. Claude's two calls in them stand: records already linked are left out of the picker; the linked page shows chips, not the tile list of the older `main_entity_page` frame.**
 - [x] W56.G4 (2026-12-02 17:42, Claude) checkpoint for the frame-independent rows 36, 36b, 40, 40b, 41, 41b, 42, 42b, 43, 43b: codex passed 9 of 10 first attempt (43 on the second), also the two app rows given to terra (42b, 43b: pure logic, no widgets). Code read by Claude. Gates: analyze clean, core 996 pass, `flutter test -j 4` 3,002 pass. Everything that needs no screen is done for 2a and for the model side of 2b; rows 21 to 30 and 46 to 52 wait for the user's word on the frames (W56.20, W56.45). Briefs for 21 to 23 are queued.
 Release 2a, group 6: picker (after W56.20)
-- [ ] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5)
+- [x] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W56.21b (Sonnet) picker sheet changes (after W56.21)
 - [ ] W56.22 (luna) test first: the picker as a popover anchored at a cell on wide screens
 - [ ] W56.22b (Sonnet) popover form (after W56.22)
