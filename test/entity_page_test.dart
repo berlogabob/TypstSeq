@@ -67,8 +67,12 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Details (1)'));
-      await tester.pump();
+      // The expanded state is kept per note id for the session, so only the
+      // first pump of this note finds the collapsed toggle.
+      if (find.text('Details (1)').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Details (1)'));
+        await tester.pump();
+      }
     }
 
     testWidgets('resolves link labels without exposing stored ids', (
@@ -156,9 +160,12 @@ void main() {
       }
     });
 
-    testWidgets('without a resolver retains stored link text', (tester) async {
+    testWidgets('without a resolver shows the stored link targets', (tester) async {
       await pumpHeader(tester);
-      expect(find.text('[[o1|Old label]], [[Nobody]]'), findsOneWidget);
+      // As before W56.26b: the link target shows, not the resolved title.
+      expect(find.text('o1'), findsOneWidget);
+      expect(find.text('Nobody'), findsOneWidget);
+      expect(find.text('Acme'), findsNothing);
     });
   });
 
