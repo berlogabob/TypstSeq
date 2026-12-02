@@ -280,8 +280,29 @@ class _EntityHeaderState extends State<EntityHeader> {
                   values: [
                     note.title,
                     for (final column in columns.skip(1))
-                      cellText(note.properties[column.name], column),
+                      cellText(
+                        note.properties[column.name],
+                        column,
+                        resolve: widget.resolveLink,
+                      ),
                   ],
+                  onPickLink: widget.pickRelation == null
+                      ? null
+                      : (index) async {
+                          final column = columns[index];
+                          final picked = await widget.pickRelation!(
+                            context,
+                            column,
+                            cellText(
+                              note.properties[column.name],
+                              column,
+                              resolve: widget.resolveLink,
+                            ),
+                          );
+                          return picked == null || picked.id.isEmpty
+                              ? null
+                              : (id: picked.id, title: picked.title);
+                        },
                   onOpenUrl: onOpenUrl,
                   lockedReason: widget.lockedReason == null
                       ? null

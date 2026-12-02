@@ -3343,6 +3343,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               note: currentNote,
               columns: headerColumns,
               lockedReason: headerLock,
+              resolveLink: (target) {
+                final resolution = resolver?.resolve(target);
+                if (resolution?.status != LinkResolutionStatus.resolved) {
+                  return null;
+                }
+                final linked = index?.notesByPath[resolution!.path];
+                return linked == null ||
+                        linked.id.isEmpty ||
+                        linked.title.trim().isEmpty
+                    ? null
+                    : (id: linked.id, title: linked.title);
+              },
+              pickRelation: relationPickerFor(
+                notes: () => index?.notes ?? const [],
+                ontology: kindOntology,
+                createNote: (title, kind) => _writeEntityNote(title, kind),
+              ),
               onPropertyChanged: (key, text) {
                 if (headerLock != null) {
                   showSnack(context, 'This record is locked.');
