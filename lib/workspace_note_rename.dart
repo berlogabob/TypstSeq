@@ -57,6 +57,13 @@ extension _NoteRename on WorkspaceController {
         targets.add(target);
       }
     }
+    // A parent given as a plain title is not a backlink.
+    final lowered = targets.map((t) => t.toLowerCase()).toSet();
+    for (final n in currentIndex.notes) {
+      if (n.partOf.any((p) => lowered.contains(p.toLowerCase()))) {
+        referrers.add(n.path);
+      }
+    }
     // The editor buffer can contain references absent from the disk index.
     if (note case final openPath?) referrers.add(openPath);
     referrers.remove(path);
@@ -130,7 +137,14 @@ extension _NoteRename on WorkspaceController {
         }
         if (!await mutateNote(
           other,
-          (text) => _renameReferences(text, targets, oldNote.title, title),
+          (text) => retargetLinks(
+            _renameReferences(text, targets, oldNote.title, title),
+            links: {for (final t in targets) t: title},
+            plain: oldNote.id.isEmpty
+                ? const {}
+                : {for (final t in targets) t: oldNote.id},
+            plainKeys: const {'part_of'},
+          ),
         )) {
           throw StateError('Could not update references in $other');
         }
