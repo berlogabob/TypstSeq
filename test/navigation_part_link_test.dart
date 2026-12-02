@@ -396,8 +396,18 @@ void main() {
     }
     await tester.tap(find.byType(TyLogRichEditor).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add to note'));
-    await tester.pumpAndSettle();
+    // The project loads with real IO after the chapter opens; until it has,
+    // the menu has no Draft note (W56.T9, same cause as W55.T119).
+    for (var i = 0; ; i++) {
+      await tester.tap(find.byTooltip('Add to note'));
+      await tester.pumpAndSettle();
+      if (find.text('Draft note').evaluate().isNotEmpty || i == 100) break;
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
     await tester.tap(find.text('Draft note'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'check the sample');
