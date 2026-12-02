@@ -5,6 +5,7 @@ import 'package:tylog/widgets/ds/property_pill.dart';
 import 'package:tylog/widgets/ds/record_properties.dart';
 import 'package:tylog/widgets/entity_header.dart';
 import 'package:tylog/widgets/linked_references.dart';
+import 'package:tylog/table/record_peek.dart' show PickRelation;
 import 'package:tylog_core/table.dart';
 
 NoteRef _note({
@@ -24,6 +25,143 @@ NoteRef _note({
 );
 
 void main() {
+  group('link fields', () {
+    const organization = TableColumn(
+      'organization',
+      ColumnType.entity,
+      label: 'Organization',
+      multiple: true,
+    );
+    NoteRef note() => _note(
+      id: 'link-header',
+      title: 'Link header',
+      properties: {
+        'organization': ['[[o1|Old label]]', '[[Nobody]]'],
+      },
+    );
+    ({String id, String title})? resolve(String target) =>
+        target == 'o1' ? (id: 'o1', title: 'Acme') : null;
+
+    Future<void> pumpHeader(
+      WidgetTester tester, {
+      ResolveLink? resolver,
+      PickRelation? picker,
+      String? lockedReason,
+      void Function(String, String)? changed,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: EntityHeader(
+              note: note(),
+              onOpenUrl: (_) {},
+              columns: const [
+                TableColumn('Title', ColumnType.text, readOnly: true),
+                organization,
+              ],
+              resolveLink: resolver,
+              pickRelation: picker,
+              lockedReason: lockedReason,
+              onPropertyChanged: changed,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Details (1)'));
+      await tester.pump();
+    }
+
+    testWidgets('resolves link labels without exposing stored ids', (
+      tester,
+    ) async {
+      await pumpHeader(tester, resolver: resolve);
+      expect(find.text('Acme'), findsOneWidget);
+      expect(find.text('Nobody'), findsOneWidget);
+      final pageText = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data ?? '')
+          .join(' ');
+      expect(pageText, isNot(contains('o1')));
+      expect(pageText, isNot(contains('Old label')));
+      expect(pageText, isNot(contains('[[')));
+    });
+
+    testWidgets('picker enables remove and add controls', (tester) async {
+      await pumpHeader(
+        tester,
+        resolver: resolve,
+        picker: (_, _, _, {anchor}) async => null,
+      );
+      expect(find.byKey(const Key('link-remove-o1')), findsOneWidget);
+      expect(find.byKey(const Key('link-add-organization')), findsOneWidget);
+    });
+
+    testWidgets('adding a relation sends the resolved cell and appends it', (
+      tester,
+    ) async {
+      final changed = <(String, String)>[];
+      final picks = <(TableColumn, String)>[];
+      await pumpHeader(
+        tester,
+        resolver: resolve,
+        picker: (_, column, cell, {anchor}) async {
+          picks.add((column, cell));
+          return NoteRef(
+            id: 'o2',
+            path: 'notes/o2.typ',
+            title: 'Beta, Inc.',
+            kind: 'organization',
+            outgoingLinks: const [],
+          );
+        },
+        changed: (key, text) => changed.add((key, text)),
+      );
+      await tester.tap(find.byKey(const Key('link-add-organization')));
+      await tester.pump();
+      expect(picks, [(organization, '[[o1|Acme]], [[Nobody]]')]);
+      expect(changed, [
+        ('organization', '[[o1|Acme]], [[Nobody]], [[o2|Beta, Inc.]]'),
+      ]);
+    });
+
+    testWidgets('removing a relation keeps the remaining serialized link', (
+      tester,
+    ) async {
+      final changed = <(String, String)>[];
+      await pumpHeader(
+        tester,
+        resolver: resolve,
+        picker: (_, _, _, {anchor}) async => null,
+        changed: (key, text) => changed.add((key, text)),
+      );
+      await tester.tap(find.byKey(const Key('link-remove-o1')));
+      expect(changed, [('organization', '[[Nobody]]')]);
+    });
+
+    testWidgets('locked or unpickable links have no edit controls', (
+      tester,
+    ) async {
+      for (final options in [
+        (picker: true, locked: true),
+        (picker: false, locked: false),
+      ]) {
+        await pumpHeader(
+          tester,
+          resolver: resolve,
+          picker: options.picker ? (_, _, _, {anchor}) async => null : null,
+          lockedReason: options.locked ? 'pack' : null,
+        );
+        expect(find.byKey(const Key('link-remove-o1')), findsNothing);
+        expect(find.byKey(const Key('link-add-organization')), findsNothing);
+      }
+    });
+
+    testWidgets('without a resolver retains stored link text', (tester) async {
+      await pumpHeader(tester);
+      expect(find.text('[[o1|Old label]], [[Nobody]]'), findsOneWidget);
+    });
+  });
+
   testWidgets('narrow header keeps title and actions accessible', (
     tester,
   ) async {
@@ -211,7 +349,11 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: EntityHeader(
-            note: _note(id: 'locked-header', title: 'Locked', properties: {'role': 'Writer'}),
+            note: _note(
+              id: 'locked-header',
+              title: 'Locked',
+              properties: {'role': 'Writer'},
+            ),
             onOpenUrl: (_) {},
             columns: const [
               TableColumn('Title', ColumnType.text, readOnly: true),
@@ -234,39 +376,45 @@ void main() {
     expect(changed, isEmpty);
   });
 
-  testWidgets('typed URL and email properties open, empty values have no button', (tester) async {
-    final opened = <String>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: EntityHeader(
-            note: _note(
-              id: 'typed-links',
-              title: 'Typed links',
-              properties: {'website': 'https://example.com', 'email': 'a@example.com'},
+  testWidgets(
+    'typed URL and email properties open, empty values have no button',
+    (tester) async {
+      final opened = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: EntityHeader(
+              note: _note(
+                id: 'typed-links',
+                title: 'Typed links',
+                properties: {
+                  'website': 'https://example.com',
+                  'email': 'a@example.com',
+                },
+              ),
+              onOpenUrl: opened.add,
+              columns: const [
+                TableColumn('Title', ColumnType.text, readOnly: true),
+                TableColumn('website', ColumnType.url),
+                TableColumn('email', ColumnType.email),
+                TableColumn('empty', ColumnType.url),
+              ],
             ),
-            onOpenUrl: opened.add,
-            columns: const [
-              TableColumn('Title', ColumnType.text, readOnly: true),
-              TableColumn('website', ColumnType.url),
-              TableColumn('email', ColumnType.email),
-              TableColumn('empty', ColumnType.url),
-            ],
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Details (2)'));
-    await tester.pump();
-    final website = find.byKey(const Key('property-open-website'));
-    final email = find.byKey(const Key('property-open-email'));
-    expect(website, findsOneWidget);
-    expect(email, findsOneWidget);
-    expect(find.byKey(const Key('property-open-empty')), findsNothing);
-    await tester.tap(website);
-    await tester.tap(email);
-    expect(opened, ['https://example.com', 'mailto:a@example.com']);
-  });
+      );
+      await tester.tap(find.text('Details (2)'));
+      await tester.pump();
+      final website = find.byKey(const Key('property-open-website'));
+      final email = find.byKey(const Key('property-open-email'));
+      expect(website, findsOneWidget);
+      expect(email, findsOneWidget);
+      expect(find.byKey(const Key('property-open-empty')), findsNothing);
+      await tester.tap(website);
+      await tester.tap(email);
+      expect(opened, ['https://example.com', 'mailto:a@example.com']);
+    },
+  );
 
   testWidgets('columns null preserves legacy property rows', (tester) async {
     await tester.pumpWidget(

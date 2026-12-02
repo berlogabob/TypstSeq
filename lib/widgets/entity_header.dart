@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../table/record_peek.dart' show lockReasonText;
+import '../table/record_peek.dart' show PickRelation;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
 
@@ -33,6 +34,8 @@ class EntityHeader extends StatefulWidget {
     this.columns,
     this.onPropertyChanged,
     this.lockedReason,
+    this.resolveLink,
+    this.pickRelation,
   });
 
   /// Opens the one metadata editor (`key:: value` lines).
@@ -52,6 +55,8 @@ class EntityHeader extends StatefulWidget {
   final List<TableColumn>? columns;
   final void Function(String key, String text)? onPropertyChanged;
   final String? lockedReason;
+  final ResolveLink? resolveLink;
+  final PickRelation? pickRelation;
 
   @override
   State<EntityHeader> createState() => _EntityHeaderState();

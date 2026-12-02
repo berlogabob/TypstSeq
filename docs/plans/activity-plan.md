@@ -2027,7 +2027,7 @@ Release 2a, group 7: fields and grid (after W56.23b)
 - [x] W56.37 (luna) test first: the database screen asks the app for a relation picker and applies its answer (one replaces, several add) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.37b (Sonnet) app wiring: candidates by the field's range, create writes a note of the range kind, an existing same-title note is used instead (after W56.37, W56.23b, W56.25b) (code committed earlier; gate green after W56.27b 18:33)
 - [ ] W56.D1 (Claude) device pass on the A24 and P30 test packages with a fake vault (after W56.25b)
-- [ ] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker
+- [x] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.26b (Sonnet) entity header (after W56.26)
 - [x] W56.27 (luna) test first: a mouse click on a link cell opens the popover; a touch opens the record (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.27b (Sonnet) link cells in the grid (after W56.27, W56.22b) (entity cells editable in place; click opens pickRelation, linkAdded commit; pickRelation passed to peek and panel; relation_cell_edit_test line flipped to isTrue; gate green 18:33)

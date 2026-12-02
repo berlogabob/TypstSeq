@@ -79,3 +79,4 @@ W56.37	gpt-6-luna	18:26	1	lib/table/relation_picker.dart,test/w56/relation_picke
 W56.25b	sonnet-runner, unblocked by claude	18:32	15	lib/widgets/ds/record_properties.dart,lib/table/record_peek.dart,lib/table/database_controller.dart	0	pass	1
 W56.27b	sonnet-runner	18:33	10	lib/table/table_grid.dart,lib/table/database_screen.dart,test/w56/relation_cell_edit_test.dart	0	pass	1
 W56.37b	sonnet-runner	18:33	10	lib/table/relation_picker.dart,lib/app_mobile.dart	0	pass	1
+W56.26	gpt-6-luna	18:33	1	lib/widgets/entity_header.dart,test/entity_page_test.dart	0	pass	1
