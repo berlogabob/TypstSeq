@@ -2038,7 +2038,7 @@ Release 2a, group 8: reverse side (after W56.15b, W56.20)
 - [x] W56.29 (luna) test first: reverse chips per kind and field, list sheet, two fields kept apart (gpt-6-luna, 2 min, attempt 1)
 - [x] W56.29b (Sonnet) reverse chips in `EntityRelationships` (after W56.29) (incoming chips computed in _indexNotes, list sheet with Open database; rule 3 test given the callback (W56.29 commit); gate green 18:46)
 - [x] W56.30 (luna) test first: "Open database" opens the kind with an unsaved "links to" preset (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b)
+- [x] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b) (showLinksTo; _openEntityKindTable linksTo + keyed screen; EntityRelationships wired (no widget test, device pass); linksTo condition is editable-path (listed with remove), one test added; gate green 18:50)
 Release 2a, group 9: phase end
 - [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen
 - [ ] W56.32 (Claude) pictures compared with the frames; every difference a line here, fixed or accepted by the user

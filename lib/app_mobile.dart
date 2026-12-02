@@ -2221,6 +2221,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   ({String kind, String? partOfId})? _databaseTarget;
+  ({String field, String id})? _databaseLinksTo;
   DatabaseController? _databaseController;
   DatabaseViewStore? _databaseViews;
 
@@ -2311,7 +2312,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return status;
   }
 
-  Future<void> _openEntityKindTable(String kind, {String? partOfId}) async {
+  Future<void> _openEntityKindTable(
+    String kind, {
+    String? partOfId,
+    ({String field, String id})? linksTo,
+  }) async {
     final v = vault;
     if (v == null) return;
     final packs = await installedPackPaths(v.storage);
@@ -2319,9 +2324,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _closeDatabase();
     final controller = _databaseSource(kind, partOfId, packs, kindOntology);
     unawaited(controller.load());
+    if (linksTo != null) controller.showLinksTo(linksTo.field, linksTo.id);
     final views = DatabaseViewStore(v.storage, kind);
     unawaited(views.load());
     _databaseTarget = (kind: kind, partOfId: partOfId);
+    _databaseLinksTo = linksTo;
     _databaseController = controller;
     _databaseViews = views;
     primaryDestination = 2;
@@ -2901,6 +2908,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       'database' when _databaseController != null => SafeArea(
         bottom: false,
         child: DatabaseScreen(
+          key: ValueKey(
+            'links-to:${_databaseLinksTo?.field}:${_databaseLinksTo?.id}',
+          ),
           leading: BackButton(onPressed: _back),
           controller: _databaseController!,
           title: labelForKind(_databaseTarget!.kind) == 'Entity'
@@ -3435,6 +3445,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 onOpen: _openPath,
                 onOpenKindTable: (kind) => unawaited(
                   _openEntityKindTable(kind, partOfId: currentNote.id),
+                ),
+                ontology: kindOntology,
+                kindTitle: (kind) =>
+                    labelForKind(kind) == 'Entity' ? kind : labelForKind(kind),
+                onOpenRelationTable: (kind, field) => unawaited(
+                  _openEntityKindTable(
+                    kind,
+                    linksTo: (field: field, id: currentNote.id),
+                  ),
                 ),
               ),
               onOpenBoard: v != null && index != null

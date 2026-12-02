@@ -67,7 +67,21 @@ class DatabaseController extends ChangeNotifier {
 
   /// Shows only the rows whose [field] links to the note with [id], until the
   /// user changes the view. Not saved with any view.
-  void showLinksTo(String field, String id) => throw UnimplementedError();
+  void showLinksTo(String field, String id) {
+    final v = _view;
+    _view = DatabaseView(
+      id: v.id,
+      name: v.name,
+      layout: v.layout,
+      filter: FilterCondition(field, FilterOp.linksTo, id),
+      sort: v.sort,
+      group: v.group,
+      fields: v.fields,
+      widths: v.widths,
+      extra: v.extra,
+    );
+    notifyListeners();
+  }
 
   void setView(DatabaseView view) {
     if (jsonEncode(_view.toJson()) == jsonEncode(view.toJson())) return;

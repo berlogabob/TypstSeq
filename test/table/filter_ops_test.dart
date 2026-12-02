@@ -117,6 +117,13 @@ void main() {
     );
   });
 
+  test('a linksTo condition is listed with its remove button', () {
+    const links = FilterCondition('Role', FilterOp.linksTo, 'o1');
+    expect(isEditableFilter(links), isTrue);
+    expect(conditionsOf(links), [same(links)]);
+    expect(describeCondition(links, data), 'Role links to o1');
+  });
+
   test('conditionsOf and filterFrom handle editable flat AND filters', () {
     const a = FilterCondition('Role', FilterOp.equals, 'Engineer');
     const b = FilterCondition('Qty', FilterOp.gt, 5);
