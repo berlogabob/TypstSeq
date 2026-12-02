@@ -20,7 +20,11 @@ class _Source implements TableSource {
       ['Bo', '[[org|Northwind]]', 'bo@example.org'],
       ['Cal', '', 'cal@example.org'],
     ],
-    rowModified: [_now.subtract(const Duration(days: 1)).millisecondsSinceEpoch, null, null],
+    rowModified: [
+      _now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
+      null,
+      null,
+    ],
   );
 
   @override
@@ -63,7 +67,9 @@ Finder get _count => find.byKey(const Key('database-count'));
 String _countText(WidgetTester tester) => tester.widget<Text>(_count).data!;
 
 void main() {
-  testWidgets('count shows total when no filter narrows the rows', (tester) async {
+  testWidgets('count shows total when no filter narrows the rows', (
+    tester,
+  ) async {
     await _pump(tester, await _controller());
     expect(_countText(tester), ' · 3');
   });
@@ -153,8 +159,11 @@ void main() {
     final count = tester.widget<Text>(_count);
     final theme = Theme.of(tester.element(_count));
     expect(count.maxLines, 1);
-    expect(count.style, theme.textTheme.titleMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    ));
+    expect(
+      count.style,
+      theme.textTheme.titleMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
   });
 }
