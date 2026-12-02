@@ -103,4 +103,16 @@ void main() {
       labelForKind('mystery-kind', registry: const {}),
     );
   });
+
+  test('a registry label that only repeats the built-in name keeps the plural', () {
+    // Real vaults carry {"person": {"label": "Person"}} in kinds.json (W56.T23).
+    const registry = <String, dynamic>{
+      'person': {'label': 'Person'},
+      'organization': {'label': 'organization'},
+      'place': {'label': ' Place '},
+    };
+    expect(pluralLabelForKind('person', registry: registry), 'People');
+    expect(pluralLabelForKind('organization', registry: registry), 'Organizations');
+    expect(pluralLabelForKind('place', registry: registry), 'Places');
+  });
 }
