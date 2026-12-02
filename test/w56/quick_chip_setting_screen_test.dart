@@ -25,7 +25,11 @@ class _Source implements TableSource {
       ['Bo', '[[org|Northwind]]', 'bo@example.org'],
       ['Cal', '', 'cal@example.org'],
     ],
-    rowModified: [_now.subtract(const Duration(days: 1)).millisecondsSinceEpoch, null, null],
+    rowModified: [
+      _now.subtract(const Duration(days: 1)).millisecondsSinceEpoch,
+      null,
+      null,
+    ],
   );
 
   @override
@@ -47,7 +51,8 @@ class _MemStorage extends Fake implements VaultStorage {
   @override
   Future<void> createDirectory(String path) async {}
   @override
-  Future<void> writeText(String path, String value) async => files[path] = value;
+  Future<void> writeText(String path, String value) async =>
+      files[path] = value;
 }
 
 class _CountingStore extends DatabaseViewStore {
@@ -61,10 +66,7 @@ class _CountingStore extends DatabaseViewStore {
 }
 
 Future<DatabaseController> _controller() async {
-  final controller = DatabaseController(
-    _Source(),
-    clock: () => _now,
-  );
+  final controller = DatabaseController(_Source(), clock: () => _now);
   await controller.load();
   addTearDown(controller.dispose);
   return controller;
@@ -78,16 +80,18 @@ Future<void> _pump(
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: DatabaseScreen(
-        controller: controller,
-        title: 'People',
-        icon: Icons.people,
-        store: store,
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: DatabaseScreen(
+          controller: controller,
+          title: 'People',
+          icon: Icons.people,
+          store: store,
+        ),
       ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -99,7 +103,7 @@ Future<void> _openDisplay(WidgetTester tester) async {
 }
 
 Future<void> _closeSheet(WidgetTester tester) async {
-  await tester.pageBack();
+  await tester.tapAt(const Offset(400, 5)); // the sheet's barrier
   await tester.pumpAndSettle();
 }
 
@@ -110,50 +114,66 @@ Future<_CountingStore> _store(_MemStorage storage) async {
 }
 
 void main() {
-  testWidgets('quick chip visibility is saved and restored from the views file', (tester) async {
-    final storage = _MemStorage();
-    final store = await _store(storage);
-    final controller = await _controller();
-    await _pump(tester, controller, store: store);
+  testWidgets(
+    'quick chip visibility is saved and restored from the views file',
+    (tester) async {
+      final storage = _MemStorage();
+      final store = await _store(storage);
+      final controller = await _controller();
+      await _pump(tester, controller, store: store);
 
-    final recent = find.byKey(const Key('quick-chip-recent'));
-    final organization = find.byKey(const Key('quick-chip-organization'));
-    final email = find.byKey(const Key('quick-chip-Email'));
-    expect(recent, findsOneWidget);
-    expect(organization, findsOneWidget);
-    expect(email, findsOneWidget);
+      final recent = find.byKey(const Key('quick-chip-recent'));
+      final organization = find.byKey(const Key('quick-chip-organization'));
+      final email = find.byKey(const Key('quick-chip-Email'));
+      expect(recent, findsOneWidget);
+      expect(organization, findsOneWidget);
+      expect(email, findsOneWidget);
 
-    final viewsBefore = jsonEncode([
-      for (final view in store.views.views) view.toJson(),
-    ]);
-    await _openDisplay(tester);
-    final emailSwitch = find.byKey(const Key('quick-switch-Email'));
-    expect(emailSwitch, findsOneWidget);
-    await tester.tap(emailSwitch);
-    await tester.pumpAndSettle();
-    await _closeSheet(tester);
+      final viewsBefore = jsonEncode([
+        for (final view in store.views.views) view.toJson(),
+      ]);
+      await _openDisplay(tester);
+      final emailSwitch = find.byKey(const Key('quick-switch-Email'));
+      expect(emailSwitch, findsOneWidget);
+      await tester.tap(emailSwitch);
+      await tester.pumpAndSettle();
+      await _closeSheet(tester);
 
-    expect(find.byKey(const Key('quick-chip-Email')), findsNothing);
-    expect(find.byKey(const Key('quick-chip-recent')), findsOneWidget);
-    expect(find.byKey(const Key('quick-chip-organization')), findsOneWidget);
-    final text = storage.files[DatabaseViewStore.pathFor('people')]!;
-    expect(text, contains('"hiddenQuickFilters":["Email"]'));
-    expect(text, contains('"schema":1'));
-    expect(jsonEncode([for (final view in store.views.views) view.toJson()]), viewsBefore);
+      expect(find.byKey(const Key('quick-chip-Email')), findsNothing);
+      expect(find.byKey(const Key('quick-chip-recent')), findsOneWidget);
+      expect(find.byKey(const Key('quick-chip-organization')), findsOneWidget);
+      final text = storage.files[DatabaseViewStore.pathFor('people')]!;
+      expect(text, contains('"hiddenQuickFilters":["Email"]'));
+      expect(text, contains('"schema":1'));
+      expect(
+        jsonEncode([for (final view in store.views.views) view.toJson()]),
+        viewsBefore,
+      );
 
-    final reloadedStore = await _store(storage);
-    await _pump(tester, await _controller(), store: reloadedStore);
-    expect(find.byKey(const Key('quick-chip-Email')), findsNothing);
-    await _openDisplay(tester);
-    expect(tester.widget<SwitchListTile>(find.byKey(const Key('quick-switch-Email'))).value, isFalse);
-    await tester.tap(find.byKey(const Key('quick-switch-Email')));
-    await tester.pumpAndSettle();
-    await _closeSheet(tester);
-    expect(find.byKey(const Key('quick-chip-Email')), findsOneWidget);
-    expect(jsonDecode(storage.files[DatabaseViewStore.pathFor('people')]!), isNot(contains('hiddenQuickFilters')));
-  });
+      final reloadedStore = await _store(storage);
+      await _pump(tester, await _controller(), store: reloadedStore);
+      expect(find.byKey(const Key('quick-chip-Email')), findsNothing);
+      await _openDisplay(tester);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('quick-switch-Email')))
+            .value,
+        isFalse,
+      );
+      await tester.tap(find.byKey(const Key('quick-switch-Email')));
+      await tester.pumpAndSettle();
+      await _closeSheet(tester);
+      expect(find.byKey(const Key('quick-chip-Email')), findsOneWidget);
+      expect(
+        jsonDecode(storage.files[DatabaseViewStore.pathFor('people')]!),
+        isNot(contains('hiddenQuickFilters')),
+      );
+    },
+  );
 
-  testWidgets('hiding selected chip clears its filter and shows every record', (tester) async {
+  testWidgets('hiding selected chip clears its filter and shows every record', (
+    tester,
+  ) async {
     final storage = _MemStorage();
     final store = await _store(storage);
     final controller = await _controller();
@@ -171,42 +191,57 @@ void main() {
     expect(find.byType(RecordCard), findsNWidgets(3));
   });
 
-  testWidgets('hiding every quick chip removes the chip row without views or preset', (tester) async {
-    final storage = _MemStorage();
-    final store = await _store(storage);
-    await _pump(tester, await _controller(), store: store);
-    for (final id in ['recent', 'organization', 'Email']) {
+  testWidgets(
+    'hiding every quick chip removes the chip row without views or preset',
+    (tester) async {
+      final storage = _MemStorage();
+      final store = await _store(storage);
+      await _pump(tester, await _controller(), store: store);
+      for (final id in ['recent', 'organization', 'Email']) {
+        await _openDisplay(tester);
+        final quickSwitch = find.byKey(Key('quick-switch-$id'));
+        expect(quickSwitch, findsOneWidget);
+        await tester.tap(quickSwitch);
+        await tester.pumpAndSettle();
+        await _closeSheet(tester);
+      }
+      expect(find.byKey(const Key('database-view-chips')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'blocked views file restores the switch and leaves chip visible',
+    (tester) async {
+      final storage = _MemStorage()
+        ..files[DatabaseViewStore.pathFor('people')] =
+            '{"schema":2,"views":[]}';
+      final store = await _store(storage);
+      final controller = await _controller();
+      await _pump(tester, controller, store: store);
       await _openDisplay(tester);
-      final quickSwitch = find.byKey(Key('quick-switch-$id'));
-      expect(quickSwitch, findsOneWidget);
-      await tester.tap(quickSwitch);
+      final emailSwitch = find.byKey(const Key('quick-switch-Email'));
+      expect(emailSwitch, findsOneWidget);
+      await tester.tap(emailSwitch);
       await tester.pumpAndSettle();
       await _closeSheet(tester);
-    }
-    expect(find.byKey(const Key('database-view-chips')), findsNothing);
-  });
+      expect(find.text('Views file is unreadable. Not saved.'), findsOneWidget);
+      expect(find.byKey(const Key('quick-chip-Email')), findsOneWidget);
+      await _openDisplay(tester);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('quick-switch-Email')))
+            .value,
+        isTrue,
+      );
+    },
+  );
 
-  testWidgets('blocked views file restores the switch and leaves chip visible', (tester) async {
-    final storage = _MemStorage()
-      ..files[DatabaseViewStore.pathFor('people')] = '{"schema":2,"views":[]}';
-    final store = await _store(storage);
-    final controller = await _controller();
-    await _pump(tester, controller, store: store);
-    await _openDisplay(tester);
-    final emailSwitch = find.byKey(const Key('quick-switch-Email'));
-    expect(emailSwitch, findsOneWidget);
-    await tester.tap(emailSwitch);
-    await tester.pumpAndSettle();
-    await _closeSheet(tester);
-    expect(find.text('Views file is unreadable. Not saved.'), findsOneWidget);
-    expect(find.byKey(const Key('quick-chip-Email')), findsOneWidget);
-    await _openDisplay(tester);
-    expect(tester.widget<SwitchListTile>(find.byKey(const Key('quick-switch-Email'))).value, isTrue);
-  });
-
-  testWidgets('without a view store the display sheet omits quick filter settings', (tester) async {
-    await _pump(tester, await _controller());
-    await _openDisplay(tester);
-    expect(find.text('Quick filters'), findsNothing);
-  });
+  testWidgets(
+    'without a view store the display sheet omits quick filter settings',
+    (tester) async {
+      await _pump(tester, await _controller());
+      await _openDisplay(tester);
+      expect(find.text('Quick filters'), findsNothing);
+    },
+  );
 }
