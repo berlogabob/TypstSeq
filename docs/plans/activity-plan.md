@@ -2071,8 +2071,9 @@ Release 2a, group 9a: fixes for the device pass findings
 Release 2a, group 9: phase end
 - [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen
 - [ ] W56.32 (Claude) pictures compared with the frames; every difference a line here, fixed or accepted by the user
-- [x] W56.33 (luna) typed-edit check on the vault copy extended with link writes (gpt-6-luna, 0 min, attempt 2)
-- [ ] W56.33b (Sonnet) whatever the extended check finds (after W56.33)
+- [x] W56.33 (luna) typed-edit check on the vault copy extended with link writes (gpt-6-luna, 0 min, attempt 2) **Run by Claude 2026-12-02 20:19 on the private copy: 600 edits on 58 real notes (text 244, link 174, number 66, checkbox 58, multi-select 58), 0 failures, 48 of 48 notes that compiled before still compile. The first run showed 24 "changed too much text": the check measured a shrinking value against the new, shorter text; Claude corrected the allowance. A separate probe: adding the link property changes 0 characters of the existing text in all 58 notes.**
+- [x] W56.33b (Sonnet) whatever the extended check finds (after W56.33) **Closed as not needed: the check is green.**
+- [x] W56.A1 (2026-12-02 20:19, Claude) vault audit with the new core code, read-only on the real vault, 19 minutes: identity failures 0 of 11,559 notes; edit safety 0 reverts of 50,773 edits (phase 1 baseline 0 of 52,994).
 - [ ] W56.34 (Claude) phase gates, mixed-version check with the 0.29.0 core, second device pass, Mac build on a vault copy, changelog, handoff; release 0.30.0 only when the user asks
 - [x] W56.C7 (2026-12-02 17:31, Claude's call changed) "Recent" does not get a "Modified" column: the app has no notion of a column that is hidden by default (a view with no field list shows every column), so a new column would appear in every table. The change time travels beside the rows (`TableData.rowModified`) and only the chip uses it. At most four "No <field>" chips, in column order; a field that is empty in every row gets none.
 Release 2b, group 10: core and model

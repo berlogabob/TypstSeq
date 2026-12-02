@@ -247,7 +247,8 @@ void main() {
           linkColumn,
           oneLinkText,
         );
-        checkLinkSpan(linked, single, oneLinkText);
+        // Shrinking a value removes the longer old text: allow for that one.
+        checkLinkSpan(linked, single, linkText);
         final singleProperties = scanNote(relative, single).properties;
         edits['link'] = edits['link']! + 1;
         if (!_same(singleProperties[linkKey], oneLinkValue)) {
@@ -264,7 +265,7 @@ void main() {
           }
         }
         final emptied = applyTypedProperty(single, relative, linkColumn, '');
-        checkLinkSpan(single, emptied, '');
+        checkLinkSpan(single, emptied, oneLinkText);
         final emptiedProperties = scanNote(relative, emptied).properties;
         edits['link'] = edits['link']! + 1;
         if (emptiedProperties.containsKey(linkKey)) {
