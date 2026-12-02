@@ -222,4 +222,84 @@ void main() {
     expect(find.byKey(const Key('link-remove-Home')), findsNothing);
     expect(find.byKey(const Key('link-remove-Work')), findsNothing);
   });
+
+  testWidgets('removable link pills stay compact with separate tap targets', (
+    tester,
+  ) async {
+    var linkValue = _value;
+    await tester.pumpWidget(
+      _app(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: PropertyField(
+                column: _orgs,
+                value: linkValue,
+                onChanged: (value) => linkValue = value,
+                onPickLink: () async => null,
+              ),
+            ),
+            Expanded(
+              child: PropertyField(column: _multi, value: 'Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Finder pillFor(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byType(PropertyPill),
+    );
+
+    final linkPill = pillFor('Acme');
+    final multiPill = pillFor('Home');
+    expect(
+      tester.getSize(linkPill).height,
+      lessThanOrEqualTo(tester.getSize(multiPill).height + 4),
+    );
+
+    final firstRemove = find.byKey(const Key('link-remove-o1'));
+    final secondRemove = find.byKey(const Key('link-remove-o2'));
+    _expectTapSize(tester, firstRemove);
+    _expectTapSize(tester, secondRemove);
+    final firstPillRect = tester.getRect(pillFor('Acme'));
+    final secondPillRect = tester.getRect(pillFor('Beta, Inc.'));
+    expect(firstPillRect.overlaps(secondPillRect), isFalse);
+    expect(
+      tester.getRect(firstRemove).overlaps(tester.getRect(secondRemove)),
+      isFalse,
+    );
+
+    final removeButton = tester.widget<IconButton>(firstRemove);
+    expect(removeButton.iconSize, lessThanOrEqualTo(kIconSmall));
+
+    await tester.tapAt(tester.getCenter(firstRemove));
+    expect(linkValue, '[[o2|Beta, Inc.]]');
+    await tester.pumpWidget(
+      _app(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: PropertyField(
+                column: _orgs,
+                value: linkValue,
+                onChanged: (value) => linkValue = value,
+                onPickLink: () async => null,
+              ),
+            ),
+            Expanded(
+              child: PropertyField(column: _multi, value: 'Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final remainingRemove = find.byKey(const Key('link-remove-o2'));
+    _expectTapSize(tester, remainingRemove);
+    await tester.tapAt(tester.getCenter(remainingRemove));
+    expect(linkValue, '');
+  });
 }
