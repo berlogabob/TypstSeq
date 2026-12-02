@@ -1998,7 +1998,7 @@ Release 2a, group 3: rename, merge, incoming
 - [x] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b) (merge applies retargetLinks, dedupes part_of, drops self-parent, guard catches [[id; no test change; gate green 17:14)
 - [x] W56.15 (luna) test first: `incomingRelations` by kind and field (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.15b (terra) `incomingRelations` from backlinks (after W56.15) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI
+- [x] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI **Done 2026-12-02 17:23. Rows 12, 12b, 13, 13b, 14, 14b, 18, 18b: codex passed 12 and 12b first attempt, 13 on the second (the first hung on real file I/O and the gate cut it after 600 s), 14 could not be ticked by its gate; the runner wrote 13b, 14b, 18b. Writer diffs read by Claude: two review fixes (W56.13c alias links stay as written, W56.14c merge parses only notes that mention the removed page). Gates: analyze clean, core 976 pass, `flutter test -j 4` 2,995 pass. CI on 1e00b970 (groups 1 and 2) green, run 46929177814.**
 Release 2a, group 4: riders
 - [x] W56.16 (luna) test first: `citekey` is a donor-safe property (W55.T19) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.16b (terra) `citekey` in `donorSafeProperties`; vault audit rerun by Claude (after W56.16) (gpt-6.1-terra, 0 min, attempt 1)
@@ -2015,6 +2015,8 @@ Release 2a, group 6: picker (after W56.20)
 - [ ] W56.22b (Sonnet) popover form (after W56.22)
 - [ ] W56.23 (luna) test first: `pickRelation` offers the field's range and its subclasses, an existing same-title note first, and creates a note of the range kind
 - [ ] W56.23b (Sonnet) `pickRelation` (after W56.23, W56.21b)
+- [ ] W56.36 (luna) test first: adding and removing one link in a link cell (`linkAdded`, `linkRemoved`)
+- [ ] W56.36b (terra) `linkAdded`, `linkRemoved` (after W56.36)
 Release 2a, group 7: fields and grid (after W56.23b)
 - [ ] W56.24 (luna) test first: link pills in a field have a remove control and "+ add"; read-only and locked fields have neither
 - [ ] W56.24b (Sonnet) interactive link pills in `PropertyField` (after W56.24)
