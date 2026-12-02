@@ -322,7 +322,27 @@ Future<LinkEvidence> linkEvidence(
   VaultStorage storage,
   String notePath,
   String entityId,
-) => throw UnimplementedError();
+) async {
+  final decisions = (await loadEnrichFeedback(storage))
+      .where((event) => event.note == notePath && event.entity == entityId)
+      .toList();
+  final surfaces = decisions.map((event) => enrichKey(event.surface)).toSet();
+  EnrichMentions? parsed;
+  try {
+    parsed = EnrichMentions.tryParse(
+      jsonDecode(await storage.readText(enrichMentionsPath(notePath))),
+    );
+  } catch (_) {}
+  return LinkEvidence(
+    [
+      for (final mention in parsed?.mentions ?? <EnrichMention>[])
+        if (mention.entity == entityId ||
+            surfaces.contains(enrichKey(mention.surface)))
+          mention,
+    ],
+    decisions,
+  );
+}
 
 /// Reads device ledgers with the app's best-effort handling of unavailable files.
 Future<List<EnrichFeedback>> loadEnrichFeedback(VaultStorage storage) =>

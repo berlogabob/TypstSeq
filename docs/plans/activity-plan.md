@@ -2187,7 +2187,7 @@ Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
 Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
 - [x] W57.11 (luna) competency question 4 as a test (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.12 (luna) competency question 5: linkEvidence: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.12b (terra) linkEvidence implemented, README says five tests (terra)
+- [x] W57.12b (terra) linkEvidence implemented, README says five tests (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W57.13 (luna) domain classes as mention types in the worker: test first (luna)
 - [ ] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet)
 
