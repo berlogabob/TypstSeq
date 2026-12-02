@@ -45,8 +45,7 @@ Future<void> _showGrid(
   await tester.pumpAndSettle();
 }
 
-Finder _cell(int row, int column) =>
-    find.byKey(Key('grid-cell-$row-$column'));
+Finder _cell(int row, int column) => find.byKey(Key('grid-cell-$row-$column'));
 Finder _group(int index) => find.byKey(Key('grid-group-$index'));
 
 void main() {
@@ -79,9 +78,18 @@ void main() {
     expect(_group(0), findsOneWidget);
     expect(_group(1), findsOneWidget);
     expect(_group(2), findsOneWidget);
-    expect(find.descendant(of: _group(0), matching: find.text('Engineer · 2')), findsOneWidget);
-    expect(find.descendant(of: _group(1), matching: find.text('Designer · 1')), findsOneWidget);
-    expect(find.descendant(of: _group(2), matching: find.text('No value · 1')), findsOneWidget);
+    expect(
+      find.descendant(of: _group(0), matching: find.text('Engineer · 2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _group(1), matching: find.text('Designer · 1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _group(2), matching: find.text('No value · 1')),
+      findsOneWidget,
+    );
 
     final ordered = [
       find.byKey(const Key('grid-header-Name')),
@@ -94,7 +102,10 @@ void main() {
       _cell(2, 0),
     ];
     for (var index = 0; index < ordered.length - 1; index++) {
-      expect(tester.getTopLeft(ordered[index]).dy, lessThan(tester.getTopLeft(ordered[index + 1]).dy));
+      expect(
+        tester.getTopLeft(ordered[index]).dy,
+        lessThan(tester.getTopLeft(ordered[index + 1]).dy),
+      );
     }
   });
 
@@ -132,7 +143,10 @@ void main() {
   ) async {
     await _showGrid(
       tester,
-      groups: const [RowGroup('A', [0, 1]), RowGroup('B', [1])],
+      groups: const [
+        RowGroup('A', [0, 1]),
+        RowGroup('B', [1]),
+      ],
     );
 
     expect(_cell(1, 0), findsNWidgets(2));
@@ -141,7 +155,10 @@ void main() {
   testWidgets('empty groups do not render headers', (tester) async {
     await _showGrid(
       tester,
-      groups: const [RowGroup('A', [0]), RowGroup('Empty', [])],
+      groups: const [
+        RowGroup('A', [0]),
+        RowGroup('Empty', []),
+      ],
     );
 
     expect(_group(0), findsOneWidget);
