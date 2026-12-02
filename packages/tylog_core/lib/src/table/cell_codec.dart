@@ -5,8 +5,28 @@ import 'table_data.dart';
 /// [label] is the text after the first `|`, or null when there is none.
 typedef EntityLink = ({String target, String? label});
 
+final _entityLinkPattern = RegExp(
+  r'\[\[((?:(?!\]\]|\|)[\s\S])*)(?:\|((?:(?!\]\])[\s\S])*))?\]\]',
+);
+
 /// The links in an entity cell's text.
-List<EntityLink> entityLinks(String text) => throw UnimplementedError();
+List<EntityLink> entityLinks(String text) {
+  if (!text.contains('[[')) {
+    final target = text.trim();
+    return target.isEmpty ? [] : [(target: target, label: null)];
+  }
+  final links = <EntityLink>[];
+  for (final match in _entityLinkPattern.allMatches(text)) {
+    final target = match[1]!.trim();
+    if (target.isEmpty) continue;
+    final label = match[2]?.trim();
+    links.add((
+      target: target,
+      label: label == null || label.isEmpty ? null : label,
+    ));
+  }
+  return links;
+}
 
 final class RemoveProperty {
   const RemoveProperty();

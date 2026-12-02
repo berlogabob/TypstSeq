@@ -1960,7 +1960,7 @@ Routing (from `docs/plans/w55-runs.tsv`): luna writes every test row; terra impl
 
 Release 2a, group 1: core link form
 - [x] W56.1 (luna) test first: `entityLinks` reads every form of a link cell (gpt-6-luna, 1 min, attempt 1)
-- [ ] W56.1b (terra) `entityLinks` (after W56.1)
+- [x] W56.1b (terra) `entityLinks` (after W56.1) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.2 (luna) test first: `entityLinkText` label cleaning and `entityDisplay`
 - [ ] W56.2b (terra) `entityLinkText`, `entityDisplay` (after W56.2)
 - [ ] W56.3 (luna) test first: `cellText` keeps links when given a resolver; `storedValue` writes them
