@@ -37,6 +37,11 @@ void main() {
         'places:: [[Room 1]]\nstarts_at:: 2026-11-23T10:00',
       ),
       'Tour': ('booking', 'places:: [[FabLab]]\nstarts_at:: 2026-11-24T09:00'),
+      'Atlas': ('project', ''),
+      'Ada': ('person', 'Works on [[Atlas]].'),
+      'Ben': ('person', 'Reviewed [[Atlas]] last week.'),
+      'Cleo': ('person', 'Knows Ben.'),
+      'Notes on Atlas': ('note', '[[Atlas]]'),
     };
     for (final entry in notes.entries) {
       await storage.writeText(
@@ -122,5 +127,21 @@ void main() {
       'FabLab',
     ).where((n) => '${n.properties['starts_at']}'.startsWith('2026-11-23'));
     expect(ids(onDay), {'Workshop'});
+  });
+
+  test('CQ4: which people are linked to project P?', () {
+    final atlas = index.notes.singleWhere((n) => n.id == 'Atlas');
+    final backlinkPaths = index.backlinksByTarget[atlas.path] ?? const <String>[];
+    final linkedPeople = index.notes
+        .where(
+          (note) =>
+              backlinkPaths.contains(note.path) && note.kind == 'person',
+        )
+        .map((note) => note.id)
+        .toSet();
+
+    expect(linkedPeople, {'Ada', 'Ben'});
+    expect(linkedPeople, isNot(contains('Cleo')));
+    expect(linkedPeople, isNot(contains('Notes on Atlas')));
   });
 }
