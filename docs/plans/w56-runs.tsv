@@ -116,3 +116,4 @@ W56.67	gpt-6-luna	19:43	0	test/w56/link_field_test.dart	0	pass	1
 W56.67b	sonnet-runner	19:47	12	lib/widgets/ds/property_field.dart,lib/widgets/ds/property_pill.dart	0	pass	1
 W56.33	gpt-6-luna	20:14	1	test/w55/typed_edit_vault_copy_test.dart	0	fail	1
 W56.33	gpt-6-luna	20:16	0	test/w55/typed_edit_vault_copy_test.dart	0	pass	2
+W56.31	sonnet-runner	20:21	25	test/w56/relations_render_test.dart	0	pass	1
