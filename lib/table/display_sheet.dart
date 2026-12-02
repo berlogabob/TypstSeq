@@ -443,7 +443,6 @@ class _DisplayBodyState extends State<_DisplayBody> {
                     if (c.name == view.group) c.title].firstOrNull ?? 'None'}',
             ),
             subtitle: switch (_layout) {
-              ViewLayout.table => const Text('Groups show in Cards and Board'),
               ViewLayout.board => const Text("The board's columns"),
               _ => null,
             },

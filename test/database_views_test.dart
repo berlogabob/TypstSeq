@@ -342,13 +342,11 @@ void main() {
     expect(controller.view.group, isNull);
   });
 
-  testWidgets('the Group row says groups show in Cards in the Table layout (T79)', (
-    tester,
-  ) async {
+  testWidgets('the Group row has no note in the Table layout', (tester) async {
     final controller = await _controller();
     await _pump(tester, controller, layout: ViewLayout.table);
     await _open(tester);
-    expect(_sheetText('Groups show in Cards and Board'), findsOneWidget);
+    expect(_sheetText('Groups show in Cards and Board'), findsNothing);
     await _tap(tester, 'Cards');
     expect(_sheetText('Groups show in Cards and Board'), findsNothing);
   });
@@ -480,34 +478,33 @@ void main() {
     },
   );
 
-  testWidgets(
-    'selecting saved views applies layout, including the board',
-    (tester) async {
-      final controller = await _controller();
-      final store = DatabaseViewStore(await _storage(), 'people');
-      await store.load();
-      expect(
-        await store.save(
-          const DatabaseViews([
-            DatabaseView(id: 'all', name: 'All'),
-            DatabaseView(id: 'table', name: 'Grid', layout: ViewLayout.table),
-            DatabaseView(
-              id: 'board',
-              name: 'Board view',
-              layout: ViewLayout.board,
-            ),
-          ]),
-        ),
-        ViewSaveResult.saved,
-      );
-      await _pump(tester, controller, store: store);
-      await _tap(tester, 'Grid');
-      expect(find.byType(TableGrid), findsOneWidget);
-      await _tap(tester, 'Board view');
-      expect(find.byKey(const Key('database-board')), findsOneWidget);
-      expect(find.byType(TableGrid), findsNothing);
-    },
-  );
+  testWidgets('selecting saved views applies layout, including the board', (
+    tester,
+  ) async {
+    final controller = await _controller();
+    final store = DatabaseViewStore(await _storage(), 'people');
+    await store.load();
+    expect(
+      await store.save(
+        const DatabaseViews([
+          DatabaseView(id: 'all', name: 'All'),
+          DatabaseView(id: 'table', name: 'Grid', layout: ViewLayout.table),
+          DatabaseView(
+            id: 'board',
+            name: 'Board view',
+            layout: ViewLayout.board,
+          ),
+        ]),
+      ),
+      ViewSaveResult.saved,
+    );
+    await _pump(tester, controller, store: store);
+    await _tap(tester, 'Grid');
+    expect(find.byType(TableGrid), findsOneWidget);
+    await _tap(tester, 'Board view');
+    expect(find.byKey(const Key('database-board')), findsOneWidget);
+    expect(find.byType(TableGrid), findsNothing);
+  });
 
   for (final entry in <ViewSaveResult, String>{
     ViewSaveResult.blocked: 'Views file is unreadable. Not saved.',

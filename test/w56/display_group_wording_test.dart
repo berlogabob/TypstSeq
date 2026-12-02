@@ -10,7 +10,9 @@ class _Source implements TableSource {
   Future<TableData> load() async => TableData(
     title: 'People',
     columns: const [TableColumn('Name', ColumnType.text)],
-    rows: const [<String>['Ana']],
+    rows: const [
+      <String>['Ana'],
+    ],
   );
 
   @override
@@ -67,7 +69,8 @@ void main() {
     addTearDown(controller.dispose);
     await _openSheet(tester, controller, ViewLayout.table);
 
-    expect(_sheetText('Groups show in Cards and Board'), findsOneWidget);
+    expect(tester.widget<ListTile>(_groupRow()).subtitle, isNull);
+    expect(_sheetText('Groups show in Cards and Board'), findsNothing);
     expect(_sheetText('The board\'s columns'), findsNothing);
 
     await tester.tap(_sheetText('Board'));

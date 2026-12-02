@@ -2132,7 +2132,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.72 (luna) test first: the Table layout passes the view's groups to the grid (serves W56.L1, pair 2 of 3) (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W56.72b (Sonnet) the screen passes `groups` to the grid (after W56.72, W56.71b; serves W56.L1) (screen passes groups to grid; gate green 23:12)
 - [x] W56.73 (luna) test first: the Display sheet's Group row has no note in the Table layout (serves W56.L1, pair 3 of 3; after W56.52b) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.73b (Sonnet) Group row wording after grid groups; changes two older wording tests (after W56.73, W56.52b; serves W56.L1)
+- [x] W56.73b (Sonnet) Group row wording after grid groups; changes two older wording tests (after W56.73, W56.52b; serves W56.L1) (Table subtitle removed; two old wording tests changed as briefed; gate green 23:13)
 - [x] W56.74 (luna) test first: Group by does not offer the title column (serves W56.L9) (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.74b (Sonnet) `chooseGroupField` skips column 0, for the Display sheet and the Board button (after W56.74; serves W56.L9) (title column skipped in chooseGroupField; gate green 23:06)
 - [ ] W56.75 (luna) test first: helpers for hidden quick-filter chips in the views file (serves W56.L4, pair 1 of 3)
