@@ -14,4 +14,33 @@ LinkStatus linkStatus(
   List<Decision> ledger,
   VaultIndex index,
   List<EnrichFeedback> enrichFeedback,
-) => throw UnimplementedError();
+) {
+  if (!index.notesByPath.values.any((note) => note.id == target)) {
+    return LinkStatus.outdated;
+  }
+
+  String? latestAt;
+  var status = LinkStatus.source;
+  void consider(String at, bool accepted, bool automatic) {
+    if (latestAt == null || at.compareTo(latestAt!) >= 0) {
+      latestAt = at;
+      status = !accepted
+          ? LinkStatus.outdated
+          : automatic
+          ? LinkStatus.machine
+          : LinkStatus.user;
+    }
+  }
+
+  for (final row in ledger) {
+    if (row.item == path && row.target == target && row.source != 'enrich') {
+      consider(row.at, row.action == 'accepted', false);
+    }
+  }
+  for (final row in enrichFeedback) {
+    if (!row.shown && row.note == path && row.entity == target) {
+      consider(row.at, row.accepted, row.proposedBy == 'auto');
+    }
+  }
+  return status;
+}
