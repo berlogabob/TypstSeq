@@ -57,7 +57,9 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
   void didUpdateWidget(EntityRelationships oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.index, widget.index) ||
-        !identical(oldWidget.note, widget.note) ||
+        // The app passes a freshly scanned NoteRef on every build, so compare
+        // what incomingRelations reads, not the instance.
+        _matchKey(oldWidget.note) != _matchKey(widget.note) ||
         !identical(oldWidget.ontology, widget.ontology)) {
       _indexNotes();
     }
@@ -100,6 +102,9 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
           return kind != 0 ? kind : a.fieldLabel.compareTo(b.fieldLabel);
         });
   }
+
+  static String _matchKey(NoteRef n) =>
+      [n.path, n.id, n.title, ...n.aliases].join('\u0000');
 
   static String _fieldLabel(Ontology ontology, String kind, String field) {
     final label = ontology.slotFor(kind, field)?['label'];
