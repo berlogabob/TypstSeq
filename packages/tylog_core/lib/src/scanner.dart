@@ -16,6 +16,7 @@ part 'scanner/task_mutation.dart';
 part 'scanner/issues.dart';
 part 'scanner/header_repair.dart';
 part 'scanner/link_resolution.dart';
+part 'scanner/link_retarget.dart';
 part 'scanner/passages.dart';
 
 /// `outdated` is a managed helper stamped with an older package version:
