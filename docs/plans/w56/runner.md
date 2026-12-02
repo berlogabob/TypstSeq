@@ -16,6 +16,7 @@ Each row is a line of `docs/plans/w56/tasks.tsv`: id, worker, files, brief, gate
 4. Tick it: `tool/w56_tick.sh <id> sonnet-runner <minutes> <files,comma,separated> "<note>"`. Commit the changed files, `docs/plans/activity-plan.md` and `docs/plans/w56-runs.tsv` as `W56.<n>: <short title>` with the two trailer lines.
 
 ## Rules
+- Run each pair to the end before the next test row: the `app` gate runs every test under `test/w56`, so a test row left without its code row turns the gate of every later row red. If a code row has to stop, do not start a later test row whose tests are in `test/w56`.
 - One Flutter or Dart job at a time. Never start a gate while another runs.
 - A row's brief names the tests that may change. If the gate needs a change to any other existing test, or to a file outside the row's list, STOP that row: do not tick it, restore your changes to files outside the list, and report which test or file and why. Go on with the next row only if it does not depend on the stopped one.
 - No pushes, no phone, no `adb`, no app run, no `flutter build`, no `make`, no `git stash`, no `git add -A`. Do not edit `docs/plans/` by hand, `CHANGELOG.md`, `pubspec.yaml`, or anything under `design/`.

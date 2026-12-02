@@ -30,3 +30,4 @@ Pitfalls seen in Waves 55 and 56 (apply to every task):
 - A gate may only name test files that exist: check each path in a row's gate with `ls` before the row is queued (W56.35b named `test/table_grid_test.dart`; the file is `test/w49/table_grid_test.dart`).
 - `test/release_config_test.dart` pins lines of `Makefile` and `.github/workflows/release.yml` as text: a change to either file must change that test in the same commit (W56.17 broke it and only the full suite showed it).
 - A check piped into `tail` or `head` loses its exit code: `bash tool/w56_preflight.sh | tail -1 && git commit` commits even when the preflight failed. Run a check on its own line and read its exit code (seen at W56.G4).
+- `DatabaseController.load()` copies the source's `TableData` field by field: a new field of `TableData` must be added there too, with a controller test, or the screen never sees it (W56.25b: `fixedLinks` and `rowModified` were dropped).
