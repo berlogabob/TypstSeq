@@ -80,11 +80,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final people = find.widgetWithText(ChoiceChip, 'People · 2');
+    await tester.ensureVisible(people);
     await tester.tap(people);
     await tester.pumpAndSettle();
     expect(visibleTitles(tester), ['Ann', 'Bea']);
     expect(tester.widget<ChoiceChip>(people).selected, isTrue);
 
+    await tester.ensureVisible(people);
     await tester.tap(people);
     await tester.pumpAndSettle();
     expect(visibleTitles(tester), ['Ann', 'Bea', 'Cora', 'Dax', 'Eli', 'Fay']);
@@ -110,7 +112,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'People · 2'));
+    final people = find.widgetWithText(ChoiceChip, 'People · 2');
+    await tester.ensureVisible(people);
+    await tester.tap(people);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('notes-kind-table')));
     expect(openedKind, 'person');
