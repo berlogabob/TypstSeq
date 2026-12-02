@@ -82,11 +82,12 @@ void main() {
     expect(find.text('Organization: o1'), findsOneWidget);
   });
 
-  testWidgets('has no links-to chip and no chip row without a preset or saved view', (tester) async {
+  testWidgets('has no links-to chip without a preset; the gap gives an automatic chip row', (tester) async {
     final controller = await _controller();
     await _pump(tester, controller);
     expect(find.byKey(const Key('links-to-chip')), findsNothing);
-    expect(find.byKey(const Key('database-view-chips')), findsNothing);
+    expect(find.byKey(const Key('database-view-chips')), findsOneWidget);
+    expect(find.byKey(const Key('quick-chip-organization')), findsOneWidget);
   });
 
   testWidgets('keeps the chip when the screen gets a new controller', (tester) async {

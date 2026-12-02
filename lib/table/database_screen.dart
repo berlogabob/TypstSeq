@@ -349,6 +349,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
 
   void _select(DatabaseView v) {
     setState(() => _layout = v.layout);
+    _c.setQuickFilter(null);
     _c.setView(v);
   }
 
@@ -518,6 +519,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   /// "All" alone is not worth a row; chips appear with the first saved view.
   bool get _hasSavedViews =>
       _c.linksToPreset != null ||
+      _c.quickFilters.isNotEmpty ||
       (widget.store?.views.views ?? [_c.view]).any((v) => v.id != 'all');
 
   /// The links-to filter of a note's incoming-link sheet, removable here.
@@ -536,6 +538,23 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     );
   }
 
+  Widget _viewChip(DatabaseView v) => Padding(
+    padding: const EdgeInsets.only(right: kSpace8),
+    child: GestureDetector(
+      onLongPressStart: widget.store == null || v.id == 'all'
+          ? null
+          : (d) => _chipMenu(v, d.globalPosition),
+      child: LibraryFilterChip(
+        key: Key('database-chip-${v.id}'),
+        label: v.name,
+        count: v.id == 'all' ? _c.data?.rows.length : null,
+        selected:
+            _c.view.id == v.id && (v.id != 'all' || _c.quickFilter == null),
+        onSelected: (_) => _select(v),
+      ),
+    ),
+  );
+
   Widget _chips() {
     final views = widget.store?.views.views ?? [_c.view];
     final all = views.where((v) => v.id == 'all');
@@ -543,31 +562,39 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         ? const DatabaseView(id: 'all', name: 'All')
         : all.first;
     final preset = _c.linksToPreset;
+    final quick = _c.quickFilters;
+    final saved = views.where((v) => v.id != 'all');
     return SizedBox(
       key: const Key('database-view-chips'),
       height: kMinTapTarget,
-      child: ListView(
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: kSpace16),
-        children: [
-          if (preset != null) _linksToChip(preset),
-          for (final v in [allView, ...views.where((v) => v.id != 'all')])
-            Padding(
-              padding: const EdgeInsets.only(right: kSpace8),
-              child: GestureDetector(
-                onLongPressStart: widget.store == null || v.id == 'all'
-                    ? null
-                    : (d) => _chipMenu(v, d.globalPosition),
+        child: Row(
+          children: [
+            if (preset != null) _linksToChip(preset),
+            _viewChip(allView),
+            for (final f in quick)
+              Padding(
+                padding: const EdgeInsets.only(right: kSpace8),
                 child: LibraryFilterChip(
-                  key: Key('database-chip-${v.id}'),
-                  label: v.name,
-                  count: v.id == 'all' ? _c.data?.rows.length : null,
-                  selected: _c.view.id == v.id,
-                  onSelected: (_) => _select(v),
+                  key: Key('quick-chip-${f.field ?? 'recent'}'),
+                  label: f.label,
+                  count: f.count,
+                  selected: _c.quickFilter?.label == f.label,
+                  onSelected: (_) => _c.setQuickFilter(
+                    _c.quickFilter?.label == f.label ? null : f,
+                  ),
                 ),
               ),
-            ),
-        ],
+            if (quick.isNotEmpty && saved.isNotEmpty)
+              const Padding(
+                padding: EdgeInsets.only(right: kSpace8),
+                child: VerticalDivider(key: Key('chips-divider'), width: 1),
+              ),
+            for (final v in saved) _viewChip(v),
+          ],
+        ),
       ),
     );
   }

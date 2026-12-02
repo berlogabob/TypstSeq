@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tylog_core/table.dart';
 
 import 'quick_filters.dart';
+import 'quick_filters.dart' as qf show quickFilters;
 
 class DatabaseController extends ChangeNotifier {
   DatabaseController(this.source, {DateTime Function()? clock})
@@ -13,7 +14,6 @@ class DatabaseController extends ChangeNotifier {
   final TableSource source;
 
   /// "Now" for the automatic chips; tests pass a fixed time.
-  // ignore: unused_field
   final DateTime Function() _clock;
   TableData? _data;
   Object? _loadError;
@@ -36,14 +36,30 @@ class DatabaseController extends ChangeNotifier {
   Object? get loadError => _loadError;
 
   /// The automatic chips of the loaded data at the clock's time. Empty before a load.
-  List<QuickFilter> get quickFilters => throw UnimplementedError();
+  List<QuickFilter> get quickFilters {
+    final data = _data;
+    if (data == null) return const [];
+    if (_quickKey != _dataVersion) {
+      _quickFilters = qf.quickFilters(data, _clock());
+      _quickKey = _dataVersion;
+    }
+    return _quickFilters;
+  }
+
+  int? _quickKey;
+  List<QuickFilter> _quickFilters = const [];
+  QuickFilter? _quickFilter;
 
   /// The automatic chip that narrows the rows, or null. Never part of a view.
-  QuickFilter? get quickFilter => throw UnimplementedError();
+  QuickFilter? get quickFilter => _quickFilter;
 
   /// Narrows the rows to those [filter] keeps, on top of the view's filter and
   /// the search; null removes the narrowing.
-  void setQuickFilter(QuickFilter? filter) => throw UnimplementedError();
+  void setQuickFilter(QuickFilter? filter) {
+    if (identical(_quickFilter, filter)) return;
+    _quickFilter = filter;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     _pendingChanges = null;
@@ -134,6 +150,7 @@ class DatabaseController extends ChangeNotifier {
   void setView(DatabaseView view) {
     if (jsonEncode(_view.toJson()) == jsonEncode(view.toJson())) return;
     _view = view;
+    _quickFilter = null;
     notifyListeners();
   }
 
@@ -145,8 +162,11 @@ class DatabaseController extends ChangeNotifier {
     notifyListeners();
   }
 
-  (int, String, String) get _key =>
-      (_dataVersion, jsonEncode(_view.toJson()), _search);
+  (int, String, String) get _key => (
+    _dataVersion,
+    jsonEncode(_view.toJson()),
+    '$_search\u0000${_quickFilter?.field}\u0000${_quickFilter?.label}',
+  );
 
   List<int> get rows {
     final data = _data;
@@ -159,6 +179,14 @@ class DatabaseController extends ChangeNotifier {
         filter: _view.filter,
         sort: _view.sort,
       );
+      final quick = _quickFilter;
+      if (quick != null) {
+        final keep = quickFilterRows(data, quick, _clock()).toSet();
+        _rows = [
+          for (final row in _rows)
+            if (keep.contains(row)) row,
+        ];
+      }
       _queryComputations++;
       _rowsKey = key;
     }

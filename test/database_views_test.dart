@@ -472,8 +472,11 @@ void main() {
         ['All'],
       );
       expect(controller.view.id, 'all');
-      // With no saved view left, "All" is the only chip and the row is gone.
-      expect(find.byKey(const Key('database-chip-all')), findsNothing);
+      // The deleted view's chip is gone; the row stays for the automatic chips.
+      expect(
+        find.byKey(Key('database-chip-${saved.views.last.id}')),
+        findsNothing,
+      );
     },
   );
 

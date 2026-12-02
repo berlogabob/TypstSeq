@@ -310,8 +310,17 @@ void main() {
     expect(find.byKey(const Key('database-new')), findsNothing);
   });
 
-  testWidgets('no saved views: the chip row is not shown (T89)', (tester) async {
-    final state = await _loaded();
+  testWidgets('no saved views and no gaps: the chip row is not shown (T89)', (tester) async {
+    // Every Role is filled, so no automatic "No role" chip turns up.
+    final full = _people();
+    final state = await _loaded(
+      data: TableData(
+        title: 'People',
+        columns: full.columns,
+        rows: [for (final r in full.rows) [r[0], r[1], 'Engineer', ...r.skip(3)]],
+        fixedColumns: true,
+      ),
+    );
     await _pump(tester, state.controller);
     expect(find.byKey(const Key('database-chip-all')), findsNothing);
     expect(find.text('All · 6'), findsNothing);
