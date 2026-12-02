@@ -18,3 +18,10 @@ W56.15b	terra	packages/tylog_core/lib/src/ontology.dart	docs/plans/w56/briefs/W5
 W56.16	luna	packages/tylog_core/test/index_donor_test.dart	docs/plans/w56/briefs/W56.16.md	bash tool/w56_gate.sh tf-core test/index_donor_test.dart	pass
 W56.16b	terra	packages/tylog_core/lib/src/index_donor.dart	docs/plans/w56/briefs/W56.16b.md	bash tool/w56_gate.sh core test/index_donor_test.dart test/phone_donor_test.dart	pass
 W56.35b	sonnet	lib/table/table_grid.dart,lib/widgets/ds/property_field.dart	docs/plans/w56/briefs/W56.35b.md	bash tool/w56_gate.sh app test/w56/link_pills_test.dart test/table_grid_test.dart test/ds_components_test.dart test/database_screen_test.dart test/database_peek_test.dart	pass
+W56.8	luna	test/w50/entity_table_source_test.dart	docs/plans/w56/briefs/W56.8.md	bash tool/w56_gate.sh tf test/w50/entity_table_source_test.dart	pass
+W56.8b	sonnet	lib/table/entity_table_source.dart	docs/plans/w56/briefs/W56.8b.md	bash tool/w56_gate.sh app test/w50/entity_table_source_test.dart test/database_screen_test.dart test/database_peek_test.dart	pass
+W56.9	luna	test/w50/entity_table_source_test.dart	docs/plans/w56/briefs/W56.9.md	flutter analyze test/w50 && bash tool/w56_gate.sh check test/w50/entity_table_source_test.dart	pass
+W56.10	luna	packages/tylog_core/lib/src/table/table_data.dart,test/w50/entity_table_source_test.dart	docs/plans/w56/briefs/W56.10.md	(cd packages/tylog_core && dart analyze lib test) && bash tool/w56_gate.sh tf test/w50/entity_table_source_test.dart	pass
+W56.10b	sonnet	lib/table/entity_table_source.dart	docs/plans/w56/briefs/W56.10b.md	bash tool/w56_gate.sh app test/w50/entity_table_source_test.dart test/database_screen_test.dart test/database_peek_test.dart test/entity_relationships_test.dart	pass
+W56.11	luna	test/w50/entity_table_source_test.dart	docs/plans/w56/briefs/W56.11.md	bash tool/w56_gate.sh tf test/w50/entity_table_source_test.dart	pass
+W56.11b	sonnet	lib/table/entity_table_source.dart	docs/plans/w56/briefs/W56.11b.md	bash tool/w56_gate.sh app test/w50/entity_table_source_test.dart test/entity_relationships_test.dart	pass
