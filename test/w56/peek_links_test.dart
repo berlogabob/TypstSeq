@@ -214,7 +214,7 @@ void main() {
       state.source.saves.single.edited[0]![1],
       '[[o1|Acme]], [[o2|Beta, Inc.]]',
     );
-    expect(find.byKey(_panel), findsOneWidget);
+    expect(find.byType(RecordSidePanel), findsOneWidget);
     expect(find.text('Acme'), findsOneWidget);
     expect(find.text('Beta, Inc.'), findsOneWidget);
     await tester.tap(find.text('Undo'));
