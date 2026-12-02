@@ -100,6 +100,7 @@ NoteGraph buildNoteGraph(VaultIndex index) {
         noteKind: note.kind,
         origin: originOf(note),
         problemCount: problemCounts[note.path] ?? 0,
+        modifiedMillis: note.modifiedMillis,
       ),
   ];
 
@@ -519,6 +520,7 @@ NoteGraph buildTimelineGraph(
         title: note.title,
         noteKind: note.kind,
         origin: originOf(note),
+        modifiedMillis: note.modifiedMillis,
       ),
   ];
   edges.sort((a, b) {
