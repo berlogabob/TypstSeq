@@ -132,3 +132,4 @@ W55.78	sonnet-implementer	15:43	6	lib/reading_log.dart,lib/app_mobile/reading_fl
 W55.79	gpt-6-luna	15:44	5	lib/table/typed_property.dart,lib/widgets/entity_header.dart,lib/table/database_screen.dart,test/database_review_fixes_test.dart,test/entity_page_test.dart,test/table/database_controller_test.dart	0	pass	1
 W55.80	sonnet-implementer	15:55	10	lib/widgets/ds/property_field.dart,lib/table/typed_property.dart,lib/table/entity_table_source.dart,lib/widgets/entity_header.dart,lib/app_mobile.dart,lib/table/record_peek.dart,lib/table/database_screen.dart,lib/table/display_sheet.dart,lib/table/table_entry.dart,lib/table/database_controller.dart,test/database_review_fixes_test.dart,test/entity_page_test.dart	0	pass	1
 W55.H2	gpt-6-luna	15:11	0	test/native_libs_fresh_test.dart	0	pass	1
+W55.H3	gpt-6-luna	15:11	0	test/w50/entity_table_source_test.dart	0	pass	1

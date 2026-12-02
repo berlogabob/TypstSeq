@@ -120,6 +120,37 @@ void main() {
     ]);
   });
 
+  test('the Part of cell shows parent titles, an unknown value as it is', () async {
+    files['notes/proj.typ'] = replaceNoteHeader(
+      '',
+      const NoteMetadataDraft(
+        id: 'proj-1',
+        title: 'Thesis project',
+        kind: 'project',
+      ),
+    );
+    files['notes/carla.typ'] = replaceNoteHeader(
+      '',
+      const NoteMetadataDraft(
+        id: 'carla',
+        title: 'Carla',
+        kind: 'person',
+        properties: {'part_of': ['proj-1', 'no-such-note']},
+      ),
+    );
+
+    source = makeSource();
+    final data = await source.load();
+    final column = data.columns.indexWhere((c) => c.name == 'part_of');
+
+    expect(column, isNot(-1));
+    expect(data.rows.firstWhere((row) => row.first == 'Ana')[column], 'Thesis project');
+    expect(
+      data.rows.firstWhere((row) => row.first == 'Carla')[column],
+      'Thesis project, no-such-note',
+    );
+  });
+
   test(
     'saves an edited property without changing other notes or identity',
     () async {
