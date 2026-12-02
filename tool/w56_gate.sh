@@ -1,7 +1,9 @@
 #!/bin/bash
 # Gates for Wave 56 tasks (run by tool/wave_loop.sh 56, outside the codex sandbox).
 #   tf-core <test>    test-first, tylog_core: analyze clean, the test FAILS on an
-#                     assertion or the UnimplementedError stub, and it compiles
+#                     assertion or the UnimplementedError stub, and it compiles;
+#                     TF_ALSO=<pattern> in the row's gate also accepts a failure on
+#                     an error the code throws on purpose (W56.14)
 #   core <test>...    tylog_core: analyze clean, the given tests + test/table pass
 #   tf <test>         test-first, app: same rule as tf-core with flutter
 #   check <test>      app: the given test passes as written (no fails-first)
@@ -24,18 +26,18 @@ fails_first() {
     echo "FAIL: the new test passes before the fix (it proves nothing)"
     return 1
   fi
-  if grep -qE "Failed to load|Compilation failed|Error: " "$log" && ! grep -qE "Expected:|UnimplementedError" "$log"; then
+  if grep -qE "Failed to load|Compilation failed|Error: " "$log" && ! grep -qE "Expected:|UnimplementedError${TF_ALSO:+|$TF_ALSO}" "$log"; then
     echo "FAIL: the test does not compile:"
     grep -E "Error|error" "$log" | head -15
     return 1
   fi
-  if ! grep -qE "Expected:|UnimplementedError" "$log"; then
+  if ! grep -qE "Expected:|UnimplementedError${TF_ALSO:+|$TF_ALSO}" "$log"; then
     echo "FAIL: the test fails for another reason:"
     tail -25 "$log"
     return 1
   fi
   echo "ok: test fails first as intended"
-  grep -m3 -E "Expected:|UnimplementedError" "$log"
+  grep -m3 -E "Expected:|UnimplementedError${TF_ALSO:+|$TF_ALSO}" "$log"
 }
 
 case "$mode" in
