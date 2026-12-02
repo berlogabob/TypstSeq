@@ -88,4 +88,16 @@ void main() {
     expect(find.byKey(const Key('links-to-chip')), findsNothing);
     expect(find.byKey(const Key('database-view-chips')), findsNothing);
   });
+
+  testWidgets('keeps the chip when the screen gets a new controller', (tester) async {
+    // Add field reloads the kind and hands the screen a fresh controller.
+    await _pump(tester, await _controller(preset: true));
+    final next = await _controller();
+    await _pump(tester, next);
+    await tester.pumpAndSettle();
+
+    expect(next.linksToPreset, (field: 'organization', id: 'o1', title: 'Acme'));
+    expect(find.text('Organization: Acme'), findsOneWidget);
+    expect(find.byType(RecordCard), findsOneWidget);
+  });
 }
