@@ -88,3 +88,8 @@ W56.29	gpt-6-luna	18:42	2	lib/widgets/entity_relationships.dart,test/entity_rela
 W56.29b	sonnet-runner	18:46	15	lib/widgets/entity_relationships.dart	0	pass	1
 W56.30	gpt-6-luna	18:46	1	lib/table/database_controller.dart,test/table/database_controller_test.dart	0	pass	1
 W56.30b	sonnet-runner	18:50	20	lib/table/database_controller.dart,lib/app_mobile.dart,test/table/filter_ops_test.dart	0	pass	1
+W56.60	gpt-6-luna	19:10	1	lib/widgets/constants.dart,test/kind_ontology_test.dart	0	fail	1
+W56.60	gpt-6-luna	19:12	0	lib/widgets/constants.dart,test/kind_ontology_test.dart	0	fail	2
+W56.60	gpt-6.1-terra	19:12	1	lib/widgets/constants.dart,test/kind_ontology_test.dart	0	fail	1
+W56.60	gpt-6.1-terra	19:13	0	lib/widgets/constants.dart,test/kind_ontology_test.dart	0	fail	2
+W56.60	gpt-6-luna	19:16	0	lib/widgets/constants.dart,test/kind_ontology_test.dart	0	pass	1

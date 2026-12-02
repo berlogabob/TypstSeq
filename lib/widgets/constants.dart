@@ -212,6 +212,10 @@ const kindIconPalette = <String, IconData>{
 /// The active vault's registry. HomeScreen listens for changes to repaint icons.
 final kindRegistry = ValueNotifier<KindRegistry>(const {});
 
+/// The active vault's ontology documents (without the core), `user.json` last,
+/// as `loadOntology` returns them in `domains`.
+final ontologyDomains = ValueNotifier<List<Object?>>(const []);
+
 /// The icon representing a note of the given [kind] — person/place/org entities
 /// and structural kinds. Used by inline reference chips and entity lists so
 /// person, place, project, etc. reads at a glance.
