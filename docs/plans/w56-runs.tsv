@@ -176,3 +176,4 @@ W56.79	gpt-6-luna	23:30	1	test/w56/display_links_to_filter_test.dart,lib/table/d
 W56.79b	sonnet-runner	23:33	6	lib/table/display_sheet.dart,lib/table/database_screen.dart	0	pass	1
 W56.82	gpt-6-luna	23:34	1	test/w56/picker_part_of_test.dart,lib/table/relation_picker.dart	0	fail	2
 W56.82	gpt-6.1-terra	23:35	1	test/w56/picker_part_of_test.dart,lib/table/relation_picker.dart	0	pass	1
+W56.82b	sonnet-runner	23:39	6	lib/table/relation_picker.dart	0	pass	1

@@ -45,9 +45,27 @@ Future<NoteRef?> pickRelation(
   Rect? anchor,
   bool allowCreate = true,
 }) async {
-  String subtitle(NoteRef note) => note.kind.isEmpty
-      ? ''
-      : note.kind[0].toUpperCase() + note.kind.substring(1);
+  final known = <String, NoteRef>{};
+  for (final note in [...allNotes, ...candidates]) {
+    known.putIfAbsent(note.id, () => note);
+    known.putIfAbsent(note.title.toLowerCase(), () => note);
+    for (final alias in note.aliases) {
+      known.putIfAbsent(alias.toLowerCase(), () => note);
+    }
+  }
+  String subtitle(NoteRef note) {
+    final parents = [
+      for (final ref in note.partOf)
+        if (known[ref] ?? known[ref.toLowerCase()] case final parent?)
+          parent.title,
+    ];
+    return [
+      if (note.kind.isNotEmpty)
+        note.kind[0].toUpperCase() + note.kind.substring(1),
+      if (parents.isNotEmpty) 'part of ${parents.join(', ')}',
+    ].join(' · ');
+  }
+
   String createLabel(String typed) => "Create '$typed'";
   final createSubtitle = column.range == null ? null : 'New ${column.range}';
   final wide = MediaQuery.sizeOf(context).width >= kSidePeekMinWidth;
@@ -105,6 +123,7 @@ PickRelation relationPickerFor({
       cell,
       exceptPath: rowPath,
     ),
+    allNotes: all,
     anchor: anchor,
     allowCreate: range != null,
     create: (title) async {
