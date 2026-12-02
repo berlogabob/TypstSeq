@@ -302,7 +302,13 @@ String pluralLabelForKind(String kind, {KindRegistry? registry}) {
   final plural = entry is Map ? entry['plural'] : null;
   if (plural is String && plural.trim().isNotEmpty) return plural;
   final label = entry is Map ? entry['label'] : null;
-  if (label is String && label.trim().isNotEmpty) return label;
+  final own = label is String ? label.trim().toLowerCase() : '';
+  // A label that only repeats the key or the built-in name keeps the plural.
+  if (own.isNotEmpty &&
+      own != kind.toLowerCase() &&
+      own != labelForKind(kind, registry: const {}).toLowerCase()) {
+    return label as String;
+  }
   return switch (kind) {
     'note' => 'Notes',
     'article' => 'Articles',
