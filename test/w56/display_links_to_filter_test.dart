@@ -121,12 +121,14 @@ void main() {
     await _openOperatorChoices(tester);
 
     expect(
-      tester.widgetList<ListTile>(
-        find.descendant(
-          of: find.byType(AppSheet).last,
-          matching: find.byType(ListTile),
-        ),
-      ).map((tile) => (tile.title! as Text).data),
+      tester
+          .widgetList<ListTile>(
+            find.descendant(
+              of: find.byType(AppSheet).last,
+              matching: find.byType(ListTile),
+            ),
+          )
+          .map((tile) => (tile.title! as Text).data),
       ['links to', 'contains', 'is', 'is empty', 'is not empty'],
     );
   });
@@ -158,6 +160,7 @@ void main() {
     await _openSheet(tester, controller, pickRelation: picker.pick);
     await _addLinksTo(tester);
 
+    expect(picker.calls, hasLength(1));
     expect(controller.view.filter, isNull);
     expect(controller.rows, [0, 1, 2]);
   });
@@ -170,12 +173,14 @@ void main() {
     await _openOperatorChoices(tester);
 
     expect(
-      tester.widgetList<ListTile>(
-        find.descendant(
-          of: find.byType(AppSheet).last,
-          matching: find.byType(ListTile),
-        ),
-      ).map((tile) => (tile.title! as Text).data),
+      tester
+          .widgetList<ListTile>(
+            find.descendant(
+              of: find.byType(AppSheet).last,
+              matching: find.byType(ListTile),
+            ),
+          )
+          .map((tile) => (tile.title! as Text).data),
       ['contains', 'is', 'is empty', 'is not empty'],
     );
   });
@@ -221,8 +226,10 @@ void main() {
 
     expect(picker.calls, hasLength(1));
     expect(picker.calls.single.column.name, 'organization');
-    expect(controller.view.filter!.toJson(),
-        const FilterCondition('organization', FilterOp.linksTo, 'o2').toJson());
+    expect(
+      controller.view.filter!.toJson(),
+      const FilterCondition('organization', FilterOp.linksTo, 'o2').toJson(),
+    );
     expect(_sheetText('Organization links to Quill Guild'), findsOneWidget);
     expect(controller.rows, [1]);
   });
