@@ -2052,7 +2052,7 @@ Release 2b, group 10: core and model
 - [x] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps (gpt-6-luna, 0 min, attempt 2)
 - [x] W56.43b (terra) `quickFilters`, `quickFilterRows` (after W56.43, W56.42b) (gpt-6.1-terra, 1 min, attempt 1)
 Release 2b, group 11: frames
-- [ ] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field
+- [x] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field **Done 2026-12-02 17:37 (Sonnet frames lane, commits 3d75f0ef and 51c96834 merged): `db_board_chips`, `db_board_drag`, `db_board_readonly`, `db_board_no_group`, `db_people_grid_desktop_chips`, each light and dark; `check` and `dryrun` clean; pictures read by Claude, two fixes asked and made (no "No <field>" chip for a field the app fills in; a real hint in the empty state). One line added to `build.py` (rotation, for the lifted card). Sent to the user with the 2a frames; approval is W56.45.**
 - [ ] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this
 Release 2b, group 12: screen (after W56.45)
 - [ ] W56.46 (luna) test first: layout switch with three segments; a saved view keeps `board`
