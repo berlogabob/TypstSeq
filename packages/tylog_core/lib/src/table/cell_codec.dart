@@ -44,11 +44,29 @@ String entityLinkText(String id, String title) {
 /// [text] with the link to note [id] (labelled [title]) added. A column that
 /// allows one link gets exactly that link; a column that allows several gets
 /// it appended, unless a link to [id] is already there.
-String linkAdded(String text, TableColumn column, String id, String title) =>
-    throw UnimplementedError();
+String linkAdded(String text, TableColumn column, String id, String title) {
+  final added = entityLinkText(id, title);
+  if (!column.multiple) return added;
+  final links = entityLinks(text);
+  final result = links.map((link) {
+    if (link.target == id) return added;
+    return link.label == null
+        ? '[[${link.target}]]'
+        : '[[${link.target}|${link.label}]]';
+  }).toList();
+  if (!links.any((link) => link.target == id)) result.add(added);
+  return result.join(', ');
+}
 
 /// [text] without its links to [target].
-String linkRemoved(String text, String target) => throw UnimplementedError();
+String linkRemoved(String text, String target) => entityLinks(text)
+    .where((link) => link.target != target)
+    .map(
+      (link) => link.label == null
+          ? '[[${link.target}]]'
+          : '[[${link.target}|${link.label}]]',
+    )
+    .join(', ');
 
 /// What an entity cell shows: each link's label (its target when there is no
 /// label), joined with ", ".
