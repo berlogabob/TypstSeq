@@ -3,6 +3,34 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.30.0+189
+
+### New
+
+- Link records to each other. A field that links to another record (for example a person's Organization, or Part of) shows each linked record as a pill. In the record sheet or the side panel, "+ add" opens a picker with the records the field may point to; the x on a pill removes the link. On a wide window a mouse click on a link cell opens the picker at that cell.
+- The picker can create a missing record: type a name that does not exist and choose "Create 'Name'". The new record gets the right kind, is linked at once, and you stay where you are.
+- Part of can be changed from a database, the record sheet and the side panel, through the same picker. A parent that comes from a note's old project line is shown but cannot be removed there.
+- A record's own page shows who links to it: beside "Contains" there is one chip per kind and field, for example "People · 12". A tap lists those records, and "Open database" opens that kind's database filtered to them.
+- Add field: "Link to" with "Several" for a field that holds more than one link.
+- A CSV cell of the kind "Name (link)" can be edited as text.
+
+### Changed
+
+- A link is written into the note as the linked note's id with its title beside it, so it keeps working when that note is renamed, and when two notes share a title. The title beside the id may lag behind a rename until the field is next saved; the app always shows the current title.
+- Renaming a note also updates links to it that were written by title, in the text and in the fields of other notes, and a parent given by title. Links written with an alias stay as written.
+- Merging two notes points every link and parent of the removed note at the note that is kept.
+
+### Fixed
+
+- Android: a saved change could stay out of the index until a later scan, so a database showed the old value again after a reload and refused the next edit of that field as "changed on another device". The note itself was always saved correctly.
+- Fields added with "Add field" lost their kind when the database was opened again or the app restarted (a link field showed as plain text); the note's own page did not list them.
+- After "Add field", field names showed in lower case.
+- "Open database" from "Contains" listed fewer records than the chip counted when a parent was given by title.
+
+### Notes
+
+- Update every device before you use link fields: a device still on 0.29.x shows a link as its raw id and cannot change it, and a merge done there does not update links.
+
 ## 0.29.1+188
 
 ### Fixed
