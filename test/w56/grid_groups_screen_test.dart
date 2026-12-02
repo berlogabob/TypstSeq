@@ -139,6 +139,6 @@ void main() {
     await tester.tap(find.byKey(const Key('grid-cell-1-0')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bo'), findsWidgets);
+    expect(find.text('Bo'), findsAtLeastNWidgets(2));
   });
 }
