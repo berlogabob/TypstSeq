@@ -105,3 +105,4 @@ W56.62b	sonnet-runner	19:28	4	lib/table/relation_picker.dart,lib/table/record_pe
 W56.63	gpt-6-luna	19:28	0	test/w56/link_cell_click_test.dart,test/entity_page_test.dart	0	pass	1
 W56.63b	sonnet-runner	19:29	3	lib/table/database_screen.dart,lib/widgets/entity_header.dart	0	pass	1
 W56.64	gpt-6-luna	19:29	1	test/w56/link_field_test.dart	0	pass	1
+W56.64b	sonnet-runner	19:32	8	lib/widgets/ds/property_pill.dart	0	pass	1

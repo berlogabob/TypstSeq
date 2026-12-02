@@ -70,26 +70,40 @@ class PropertyPill extends StatelessWidget {
               ),
               child: text,
             )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
+          // The icon is small and the pill keeps an ordinary pill's height; the
+          // button keeps its 48 dp size but overflows the pill's own box.
+          : Stack(
               children: [
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: kSpace8),
-                    child: text,
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: kSpace8,
+                    right: kIconSmall + kSpace8,
+                    top: kSpace4,
+                    bottom: kSpace4,
                   ),
+                  child: text,
                 ),
-                IconButton(
-                  key: removeKey,
-                  tooltip: 'Remove',
-                  constraints: const BoxConstraints.tightFor(
-                    width: kMinTapTarget,
-                    height: kMinTapTarget,
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  width: kIconSmall + kSpace8,
+                  child: OverflowBox(
+                    maxWidth: kMinTapTarget,
+                    maxHeight: kMinTapTarget,
+                    child: IconButton(
+                      key: removeKey,
+                      tooltip: 'Remove',
+                      constraints: const BoxConstraints.tightFor(
+                        width: kMinTapTarget,
+                        height: kMinTapTarget,
+                      ),
+                      iconSize: kIconSmall,
+                      color: foreground,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: onRemove,
+                    ),
                   ),
-                  iconSize: kIconSmall,
-                  color: foreground,
-                  icon: const Icon(AppIcons.close),
-                  onPressed: onRemove,
                 ),
               ],
             ),
