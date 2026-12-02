@@ -34,3 +34,5 @@ W57.24	gpt-6-luna	23:03	2	packages/tylog_core/lib/src/page_format.dart,packages/
 W57.24b	gpt-6.1-terra	23:06	1	packages/tylog_core/lib/src/page_format.dart	0	pass	1
 W57.13	gpt-6-luna	23:07	0	tool/enrich_worker.py,tool/test_enrich_worker.py	0	pass	1
 W57.13b	sonnet-runner	23:08	5	tool/enrich_worker.py	0	pass	1
+W57.25	gpt-6-luna	23:09	2	tool/format_fix_worker.py,tool/test_format_fix_worker.py	0	QUOTA	1
+W57.25	sonnet-runner	23:11	3	tool/format_fix_worker.py,tool/test_format_fix_worker.py	0	pass	1
