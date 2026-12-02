@@ -11,7 +11,49 @@ import 'values.dart';
 PageFormatFinding? modelFixFinding(
   String source,
   Map<String, Object?> proposal,
-) => throw UnimplementedError();
+) {
+  final line = proposal['line'];
+  final original = proposal['original'];
+  final fix = proposal['fix'];
+  final error = proposal['error'];
+  if (line is! int ||
+      original is! String ||
+      fix is! String ||
+      error is! String) {
+    return null;
+  }
+  if (fix == original ||
+      fix.trim().isEmpty ||
+      original.split('\n').length > 5 ||
+      fix.split('\n').length > 8 ||
+      fix.length > 2000 ||
+      fix.contains('\u0000')) {
+    return null;
+  }
+  const header = '#show: tylog.note.with(';
+  if (original.split('\n').any((line) => line.startsWith(header)) ||
+      fix.split('\n').any((line) => line.startsWith(header))) {
+    return null;
+  }
+  for (final token in [
+    '#import',
+    '#include',
+    '#read(',
+    '#eval(',
+    '#plugin(',
+    '#sys',
+  ]) {
+    if (fix.contains(token) && !original.contains(token)) return null;
+  }
+  final finding = PageFormatFinding(
+    code: 'model-fix',
+    line: line,
+    original: original,
+    fix: fix,
+    message: 'Typst error: $error',
+  );
+  return applyPageFix(source, finding) == null ? null : finding;
+}
 
 /// The first error in `typst compile --diagnostic-format short` output.
 /// Lines look like `notes/a.typ:12:5: error: unclosed delimiter` (the path may

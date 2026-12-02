@@ -2217,7 +2217,7 @@ Wave 57, 9. Daily format: optional model fallback for Typst compile errors witho
 - [x] W57.23 (luna) firstTypstError: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.23b (terra) compile-error issues carry line and message (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W57.24 (luna) modelFixFinding safety rules: test first (luna) (gpt-6-luna, 2 min, attempt 1)
-- [ ] W57.24b (terra) modelFixFinding implemented (terra)
+- [x] W57.24b (terra) modelFixFinding implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W57.25 (luna) format-fix worker: opt-in, no network without a connection: test first (luna)
 - [ ] W57.25b (sonnet) format-fix worker implemented (sonnet)
 - [ ] W57.26 (luna) proposal loader and the health findings that show it: test first (luna)
