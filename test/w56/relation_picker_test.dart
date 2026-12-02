@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/relation_picker.dart';
 import 'package:tylog/table/record_peek.dart' show PickRelation;
 import 'package:tylog/widgets/ds/ds.dart';
+import 'package:tylog/widgets/note_picker_sheet.dart';
 import 'package:tylog_core/table.dart';
 import 'package:tylog_core/tylog_core.dart';
 
@@ -229,6 +230,118 @@ void main() {
       await tester.pumpAndSettle();
       expect(await picker.result, isNull);
       expect(picker.createCalls(), 0);
+    });
+  });
+
+  group('on a phone', () {
+    const organization = TableColumn(
+      'organization',
+      ColumnType.entity,
+      label: 'Organization',
+      range: 'organization',
+      multiple: true,
+    );
+
+    Future<void> openPhonePicker(
+      WidgetTester tester, {
+      Size size = const Size(400, 800),
+      Rect? anchor,
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => pickRelation(
+                  context,
+                  column: organization,
+                  candidates: _notes,
+                  create: (_) async => null,
+                  anchor: anchor,
+                ),
+                child: const Text('Open phone picker'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open phone picker'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sheet and visible rows stay above the keyboard', (tester) async {
+      await openPhonePicker(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      expect(tester.getBottomLeft(find.byType(TextField)).dy, lessThan(500));
+      expect(tester.getBottomLeft(find.byType(ListTile).last).dy, lessThan(500));
+    });
+
+    testWidgets('without a keyboard inset the sheet reaches the screen bottom', (
+      tester,
+    ) async {
+      await openPhonePicker(tester);
+      expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 800);
+    });
+
+    testWidgets('typed create row names the organization it creates', (
+      tester,
+    ) async {
+      await openPhonePicker(tester);
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Quill Gui'"), findsOneWidget);
+      expect(find.text('New organization'), findsOneWidget);
+    });
+
+    testWidgets('popover create row can show its subtitle', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showNotePickerPopover(
+                  context,
+                  anchor: const Rect.fromLTWH(100, 100, 48, 48),
+                  notes: const [],
+                  createLabelFor: (typed) => "Create '$typed'",
+                  createSubtitle: 'New organization',
+                ),
+                child: const Text('Open popover'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open popover'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text('New organization'), findsOneWidget);
+    });
+
+    testWidgets('createLabel alone has no second line', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: tyLogTheme(Brightness.light),
+          home: Scaffold(
+            body: NotePickerSheet(notes: const [], createLabel: 'Create note'),
+          ),
+        ),
+      );
+      expect(find.text('Create note'), findsOneWidget);
+      expect(find.text('New organization'), findsNothing);
     });
   });
 

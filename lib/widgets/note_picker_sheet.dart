@@ -23,6 +23,7 @@ Future<Object?> showNotePickerPopover(
   String? heading,
   String Function(String typed)? createLabelFor,
   String Function(NoteRef note)? subtitleFor,
+  String? createSubtitle,
 }) {
   // The route fills its navigator, which need not start at the window's corner.
   final navigator = Navigator.of(context);
@@ -121,6 +122,7 @@ class NotePickerSheet extends StatelessWidget {
     required this.notes,
     this.heading,
     this.createLabel,
+    this.createSubtitle,
     this.createLabelFor,
     this.showDismissHint = true,
     this.subtitleFor = _idSubtitle,
@@ -133,6 +135,10 @@ class NotePickerSheet extends StatelessWidget {
 
   /// Label for the create row; null hides it.
   final String? createLabel;
+
+  /// A second line under the typed-text create row, for example
+  /// `New organization`.
+  final String? createSubtitle;
 
   /// When set, a last row offers to create a note from the typed text; shown
   /// only when the text is not empty and matches no title or alias exactly. A
