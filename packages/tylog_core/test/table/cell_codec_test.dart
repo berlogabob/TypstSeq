@@ -111,4 +111,66 @@ void main() {
       );
     }
   });
+
+  group('entityLinks', () {
+    test('empty text gives no links', () {
+      expect(entityLinks(''), isEmpty);
+      expect(entityLinks('   '), isEmpty);
+    });
+
+    test('parses an id and label', () {
+      expect(
+        entityLinks('[[f4a45b50b8cb4539|Northwind Labs]]'),
+        equals([(target: 'f4a45b50b8cb4539', label: 'Northwind Labs')]),
+      );
+    });
+
+    test('parses a target without a label', () {
+      expect(entityLinks('[[Ana]]'), equals([(target: 'Ana', label: null)]));
+    });
+
+    test('only the first pipe separates target and label', () {
+      expect(
+        entityLinks('[[id1|News | Site]]'),
+        equals([(target: 'id1', label: 'News | Site')]),
+      );
+    });
+
+    test('parses several links regardless of separating text', () {
+      expect(
+        entityLinks('[[a|Smith, John]], [[b|Acme]]'),
+        equals([
+          (target: 'a', label: 'Smith, John'),
+          (target: 'b', label: 'Acme'),
+        ]),
+      );
+      expect(
+        entityLinks('[[a]][[b]]'),
+        equals([(target: 'a', label: null), (target: 'b', label: null)]),
+      );
+    });
+
+    test('plain text is one trimmed target and is never split', () {
+      expect(
+        entityLinks('Smith, John'),
+        equals([(target: 'Smith, John', label: null)]),
+      );
+      expect(
+        entityLinks(' f4a45b50b8cb4539 '),
+        equals([(target: 'f4a45b50b8cb4539', label: null)]),
+      );
+    });
+
+    test('trims spaces around target and label', () {
+      expect(
+        entityLinks('[[ id1 | A B ]]'),
+        equals([(target: 'id1', label: 'A B')]),
+      );
+    });
+
+    test('empty label is null and empty target is skipped', () {
+      expect(entityLinks('[[id1|]]'), equals([(target: 'id1', label: null)]));
+      expect(entityLinks('[[|x]]'), isEmpty);
+    });
+  });
 }

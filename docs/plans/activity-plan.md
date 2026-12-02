@@ -1959,7 +1959,7 @@ Decisions (user 2026-12-02, each the recommended option): P2-D1 two releases, 2a
 Routing (from `docs/plans/w55-runs.tsv`): luna writes every test row; terra implements core rows, one attempt; a Sonnet pair runner implements app and widget rows and finishes blocked rows; frames by a Sonnet lane; Claude writes briefs, reads every diff that writes notes or files, does device passes and releases. Trace of a task: row in `docs/plans/w56/tasks.tsv`, brief in `docs/plans/w56/briefs/`, row in `docs/plans/w56-runs.tsv`, the ticked line here, one commit `W56.<n>: …`. `tool/w56_preflight.sh` runs before every loop start. A pair is `W56.n` (test, must fail first) and `W56.nb` (code).
 
 Release 2a, group 1: core link form
-- [ ] W56.1 (luna) test first: `entityLinks` reads every form of a link cell
+- [x] W56.1 (luna) test first: `entityLinks` reads every form of a link cell (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.1b (terra) `entityLinks` (after W56.1)
 - [ ] W56.2 (luna) test first: `entityLinkText` label cleaning and `entityDisplay`
 - [ ] W56.2b (terra) `entityLinkText`, `entityDisplay` (after W56.2)

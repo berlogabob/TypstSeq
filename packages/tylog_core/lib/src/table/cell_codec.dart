@@ -1,6 +1,13 @@
 import 'column_types.dart';
 import 'table_data.dart';
 
+/// One link of an entity cell. [target] is a note id, a title or an alias;
+/// [label] is the text after the first `|`, or null when there is none.
+typedef EntityLink = ({String target, String? label});
+
+/// The links in an entity cell's text.
+List<EntityLink> entityLinks(String text) => throw UnimplementedError();
+
 final class RemoveProperty {
   const RemoveProperty();
 }
