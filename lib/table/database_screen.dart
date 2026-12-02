@@ -365,7 +365,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   }
 
   void _select(DatabaseView v) {
-    setState(() => _layout = v.layout);
+    // The layout chosen with the switch is not stored in the view: keep it
+    // when the view already shown is selected again.
+    if (v.id != _c.view.id) setState(() => _layout = v.layout);
     _c.setQuickFilter(null);
     _c.setView(v);
   }
