@@ -1953,3 +1953,125 @@ Issues found while planning (2026-12-02 15:10), each fixed by the 2a row named:
 - [ ] W56.T4 "Open database" from "Contains N" lists fewer rows than the chip counts: the row filter matches ids only, the chip also counts parents given by title (row 11)
 - [ ] W56.T5 `NotePickerSheet` prints "Dismiss to use no filter" under any heading, and its create row does not return the typed text (row 21)
 - [ ] W56.T6 for 90 notes of the real vault the parent comes from `project:` or a body line, not from the header `part_of`: an editable Part of cell cannot remove those (row 10: shown without a remove control)
+- [ ] W56.T7 (2026-12-02 15:42, low, from the frames lane) `design/figcraft/contrast.py` fails on one palette pair: `warning` on `surface` in the light theme is 4.05:1, below 4.5:1. It reads only the token files, so it was failing before these frames. Check where the app puts `warning` text on `surface`.
+
+Decisions (user 2026-12-02, each the recommended option): P2-D1 two releases, 2a relations (0.30.0) then 2b Board with quick filters and the desktop header (0.31.0); P2-D2 a rendered picture of each framed screen is compared with its frame before the task closes, the full pipeline (W55.F1) after phase 2; P2-D3 complex Typst tables (W55.T5) in their own wave; P2-D4 the app writes a link as `"[[<note id>|<Title>]]"` (a list when the field allows several), the label may lag behind a rename; P2-D5 the picker may create a missing record; P2-D6 reverse side as chips beside "Contains"; P2-D7 automatic quick-filter chips "Recent" and "No <field>" with counts, then the saved views; P2-D8 phone Board moves a card by long-press drag; P2-D9 hot-fix 0.29.1 first; P2-D10 executors are codex luna and terra and simpler Claude models, tasks small and traceable, earlier problems carried in as checks.
+Routing (from `docs/plans/w55-runs.tsv`): luna writes every test row; terra implements core rows, one attempt; a Sonnet pair runner implements app and widget rows and finishes blocked rows; frames by a Sonnet lane; Claude writes briefs, reads every diff that writes notes or files, does device passes and releases. Trace of a task: row in `docs/plans/w56/tasks.tsv`, brief in `docs/plans/w56/briefs/`, row in `docs/plans/w56-runs.tsv`, the ticked line here, one commit `W56.<n>: …`. `tool/w56_preflight.sh` runs before every loop start. A pair is `W56.n` (test, must fail first) and `W56.nb` (code).
+
+Release 2a, group 1: core link form
+- [ ] W56.1 (luna) test first: `entityLinks` reads every form of a link cell
+- [ ] W56.1b (terra) `entityLinks` (after W56.1)
+- [ ] W56.2 (luna) test first: `entityLinkText` label cleaning and `entityDisplay`
+- [ ] W56.2b (terra) `entityLinkText`, `entityDisplay` (after W56.2)
+- [ ] W56.3 (luna) test first: `cellText` keeps links when given a resolver; `storedValue` writes them
+- [ ] W56.3b (terra) resolver path of `cellText`, link path of `storedValue` (after W56.3)
+- [ ] W56.4 (luna) check: a written link compiles, scans to its id, survives the page formatter (after W56.2b, W56.3b)
+- [ ] W56.4b (Sonnet) fixes for what the check W56.4 finds; closed as not needed when W56.4 is green
+- [ ] W56.5 (luna) test first: search, text filters and sort use what a link cell shows
+- [ ] W56.5b (terra) search, filters and sort on the shown text (after W56.5, W56.2b)
+- [ ] W56.6 (luna) test first: grouping by a link field keys on the target
+- [ ] W56.6b (terra) `groupRows` for link fields (after W56.6)
+- [ ] W56.7 (luna) test first: filter operator "links to"
+- [ ] W56.7b (terra) "links to" matching (after W56.7)
+- [ ] W56.G1 (Claude) checkpoint group 1: diffs read, core `dart test` and `flutter analyze` clean, branch pushed, CI green
+Release 2a, group 2: source and Part of
+- [ ] W56.35 (luna) test first: fields, cards and the grid show a link cell as pills with titles (display only)
+- [ ] W56.35b (Sonnet) link pills from `entityLinks` in `PropertyField`, `RecordCard`, `TableGrid` (after W56.35)
+- [ ] W56.8 (luna) test first: the source turns stored links into `[[id|live title]]` at load
+- [ ] W56.8b (Sonnet) resolver closure into `EntityTableSource` (after W56.8, W56.35b)
+- [ ] W56.9 (luna) test first: saving a link cell writes the link form, checks conflicts, changes no other byte, compiles
+- [ ] W56.9b (Sonnet) link writes in `EntityTableSource.save` (after W56.9)
+- [ ] W56.10 (luna) test first: Part of from the header value, written as bare ids, other parents not removable
+- [ ] W56.10b (Sonnet) editable Part of in the source (after W56.10)
+- [ ] W56.11 (luna) test first: the Part of row filter lists what "Contains N" counts (W56.T4)
+- [ ] W56.11b (Sonnet) row filter through the resolver (after W56.11)
+- [ ] W56.G2 (Claude) checkpoint group 2: writer diffs read, typed-edit check, push, CI
+Release 2a, group 3: rename, merge, incoming
+- [ ] W56.12 (luna) test first: `retargetLinks` rewrites wiki targets and plain values, leaves code and comments
+- [ ] W56.12b (terra) `retargetLinks` (after W56.12)
+- [ ] W56.13 (luna) test first: rename keeps title links and plain-title parents resolving (W56.T1)
+- [ ] W56.13b (Sonnet) rename through `retargetLinks` (after W56.13, W56.12b)
+- [ ] W56.14 (luna) test first: merge retargets the removed id, also inside `[[id|…]]` (W56.T2)
+- [ ] W56.14b (Sonnet) merge through `retargetLinks` (after W56.14, W56.13b)
+- [ ] W56.15 (luna) test first: `incomingRelations` by kind and field
+- [ ] W56.15b (terra) `incomingRelations` from backlinks (after W56.15)
+- [ ] W56.G3 (Claude) checkpoint group 3: writer diffs read, push, CI
+Release 2a, group 4: riders
+- [ ] W56.16 (luna) test first: `citekey` is a donor-safe property (W55.T19)
+- [ ] W56.16b (terra) `citekey` in `donorSafeProperties`; vault audit rerun by Claude (after W56.16)
+- [ ] W56.17 (Claude) W55.T118: reproduce the code-signing kill, then `install-indexer` compiles to a new file and moves it over; install run twice
+- [ ] W56.18 (luna) test first: a CSV relation cell edits as text in the cell and the sheet (W55.T96)
+- [ ] W56.18b (Sonnet) CSV relation cells editable (after W56.18)
+Release 2a, group 5: frames
+- [x] W56.19 (Sonnet frames lane; done 2026-12-02 15:42, two commits fd03ff67 and 98b548ed merged; 10 specs pass `check` and `dryrun`; pictures read by Claude, four fixes asked and made; the pill with x and the page chips are hand-built in the specs) frames, fake data, light and dark: relation picker as phone sheet and desktop popover; record sheet and side panel with removable relation pills and "+ add"; entity page with reverse chips and list sheet, also two fields of one kind pointing at one note
+- [ ] W56.20 (Claude with the user) frames approved; UI rows W56.21 to W56.30 wait for this
+Release 2a, group 6: picker (after W56.20)
+- [ ] W56.21 (luna) test first: the picker's create row returns the typed text; neutral hint (W56.T5)
+- [ ] W56.21b (Sonnet) picker sheet changes (after W56.21)
+- [ ] W56.22 (luna) test first: the picker as a popover anchored at a cell on wide screens
+- [ ] W56.22b (Sonnet) popover form (after W56.22)
+- [ ] W56.23 (luna) test first: `pickRelation` offers the field's range and its subclasses, an existing same-title note first, and creates a note of the range kind
+- [ ] W56.23b (Sonnet) `pickRelation` (after W56.23, W56.21b)
+Release 2a, group 7: fields and grid (after W56.23b)
+- [ ] W56.24 (luna) test first: link pills in a field have a remove control and "+ add"; read-only and locked fields have neither
+- [ ] W56.24b (Sonnet) interactive link pills in `PropertyField` (after W56.24)
+- [ ] W56.25 (luna) test first: record sheet and side panel link through the picker: one replaces, several add; commit and Undo
+- [ ] W56.25b (Sonnet) picker in sheet and panel (after W56.25)
+- [ ] W56.D1 (Claude) device pass on the A24 and P30 test packages with a fake vault (after W56.25b)
+- [ ] W56.26 (luna) test first: the entity page header shows and edits links with the same codec and picker
+- [ ] W56.26b (Sonnet) entity header (after W56.26)
+- [ ] W56.27 (luna) test first: a mouse click on a link cell opens the popover; a touch opens the record
+- [ ] W56.27b (Sonnet) link cells in the grid (after W56.27, W56.22b)
+- [ ] W56.28 (luna) test first: Part of in sheet, panel and grid uses the picker; fixed parents have no remove control (W56.T6)
+- [ ] W56.28b (Sonnet) Part of editing in the UI (after W56.28, W56.10b)
+- [ ] W56.G7 (Claude) checkpoint groups 6 and 7: diffs read, push, CI
+Release 2a, group 8: reverse side (after W56.15b, W56.20)
+- [ ] W56.29 (luna) test first: reverse chips per kind and field, list sheet, two fields kept apart
+- [ ] W56.29b (Sonnet) reverse chips in `EntityRelationships` (after W56.29)
+- [ ] W56.30 (luna) test first: "Open database" opens the kind with an unsaved "links to" preset
+- [ ] W56.30b (Sonnet) preset through `_openEntityKindTable` (after W56.30, W56.7b)
+Release 2a, group 9: phase end
+- [ ] W56.31 (Sonnet) rendered pictures of each framed 2a screen
+- [ ] W56.32 (Claude) pictures compared with the frames; every difference a line here, fixed or accepted by the user
+- [ ] W56.33 (luna) typed-edit check on the vault copy extended with link writes
+- [ ] W56.33b (Sonnet) whatever the extended check finds (after W56.33)
+- [ ] W56.34 (Claude) phase gates, mixed-version check with the 0.29.0 core, second device pass, Mac build on a vault copy, changelog, handoff; release 0.30.0 only when the user asks
+Release 2b, group 10: core and model
+- [ ] W56.40 (luna) test first: `groupRows` can show every option as a column, "No value" last
+- [ ] W56.40b (terra) all-options grouping (after W56.40, W56.6b)
+- [ ] W56.41 (luna) test first: `movedCell` for select, multi-select, link, checkbox and text
+- [ ] W56.41b (terra) `movedCell` (after W56.41)
+- [ ] W56.42 (luna) test first: a "Modified" column from the index, hidden by default
+- [ ] W56.42b (Sonnet) "Modified" column; Claude checks the values on the A24 after a sync (after W56.42)
+- [ ] W56.43 (luna) test first: `quickFilters` gives "Recent" and "No <field>" with counts and leaves out fields with no gaps
+- [ ] W56.43b (Sonnet) `quickFilters` (after W56.43, W56.42b)
+Release 2b, group 11: frames
+- [ ] W56.44 (Sonnet frames lane) Board and desktop frames redrawn where the decisions change them: automatic chips with counts, a card being dragged, a read-only board, a board with no group field
+- [ ] W56.45 (Claude with the user) frames approved; UI rows W56.46 to W56.52 wait for this
+Release 2b, group 12: screen (after W56.45)
+- [ ] W56.46 (luna) test first: layout switch with three segments; a saved view keeps `board`
+- [ ] W56.46b (Sonnet) layout state as `ViewLayout` (after W56.46)
+- [ ] W56.47 (luna) test first: wide header as in frame `db_people_grid_desktop`; the phone keeps the floating New (W55.T115)
+- [ ] W56.47b (Sonnet) wide header (after W56.47, W56.46b)
+- [ ] W56.48 (luna) test first: quick-filter chips before the saved views; a tap writes no view file
+- [ ] W56.48b (Sonnet) quick-filter chip row (after W56.48, W56.43b)
+Release 2b, group 13: board (after W56.46b)
+- [ ] W56.49 (luna) test first: Board columns, count badge, cards, tap opens the record, empty state without a group field
+- [ ] W56.49b (Sonnet) Board widget (after W56.49, W56.40b)
+- [ ] W56.50 (luna) test first: drag and drop writes the group field, goes back on refusal, no drop while busy, no drag on a field that cannot be edited
+- [ ] W56.50b (Sonnet) drag and drop (after W56.50, W56.41b)
+- [ ] W56.D2 (Claude) device pass on the A24 and P30 test packages (after W56.50b)
+- [ ] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge
+- [ ] W56.51b (Sonnet) edge auto-scroll (after W56.51)
+- [ ] W56.52 (luna) test first: Display sheet Group by wording for Board and Table
+- [ ] W56.52b (Sonnet) Display sheet wording (after W56.52)
+Release 2b, group 14: phase end
+- [ ] W56.53 (Sonnet) rendered pictures of each framed 2b screen
+- [ ] W56.54 (Claude) pictures compared with the frames; differences logged here
+- [ ] W56.55 (Claude) phase gates, device pass, Mac build on a vault copy, changelog, handoff; release 0.31.0 only when the user asks
+Later (not in phase 2; a brief that defers work names one of these lines)
+- [ ] W56.L1 rows grouped inside the table grid (from W55.T79)
+- [ ] W56.L2 one file form for Part of and other links (needs a scanner change and an index version bump)
+- [ ] W56.L3 links to external `olt:` entities in the picker
+- [ ] W56.L4 a setting for which quick-filter chips show
+- [ ] W56.L5 offering "links to" in the Display sheet's filter editor

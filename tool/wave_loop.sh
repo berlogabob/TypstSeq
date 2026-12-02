@@ -1,10 +1,10 @@
 #!/bin/bash
 # Run a wave's tasks one by one with cheap coding models and gate each result.
 # Usage: tool/wave_loop.sh <wave> [--dry-run] [--only ID]
-# Workers: ornith (Studio, pi), luna (codex gpt-6-luna), terra (codex gpt-6.1-terra), claude (stop).
+# Workers: ornith (Studio, pi), luna (codex gpt-6-luna), terra (codex gpt-6.1-terra), claude and sonnet (stop: done outside the loop).
 # A failed task (2 attempts) escalates ornith -> luna -> terra -> BLOCKED (exit 2).
 # The task list is re-read after every task, so rows added mid-run are picked up.
-# Exit: 0 all done, 2 blocked, 3 a claude task is next, 4 codex quota.
+# Exit: 0 all done, 1 preflight failed, 2 blocked, 3 a claude or sonnet task is next, 4 codex quota.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
@@ -110,8 +110,8 @@ process_task() {
     return
   fi
 
-  if [ "$worker" = claude ]; then
-    echo "STOP: $id needs Claude"
+  if [ "$worker" = claude ] || [ "$worker" = sonnet ]; then
+    echo "STOP: $id needs $worker"
     exit 3
   fi
 
@@ -280,6 +280,12 @@ next_task() {
   done < "$TASKS"
   return 1
 }
+
+# A wave may bring its own checks of the task table (duplicate ids, briefs that
+# defer work without a plan line, ...); they run before the first task.
+if [ "$DRY" -eq 0 ] && [ -f "tool/w${WAVE}_preflight.sh" ]; then
+  bash "tool/w${WAVE}_preflight.sh" || exit 1
+fi
 
 DONE_IDS=""
 while line="$(next_task)"; do

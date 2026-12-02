@@ -1,0 +1,20 @@
+id	worker	files	brief	gate	expect
+W56.1	luna	packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/test/table/cell_codec_test.dart	docs/plans/w56/briefs/W56.1.md	bash tool/w56_gate.sh tf-core test/table/cell_codec_test.dart	pass
+W56.1b	terra	packages/tylog_core/lib/src/table/cell_codec.dart	docs/plans/w56/briefs/W56.1b.md	bash tool/w56_gate.sh core test/table/cell_codec_test.dart	pass
+W56.2	luna	packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/test/table/cell_codec_test.dart	docs/plans/w56/briefs/W56.2.md	bash tool/w56_gate.sh tf-core test/table/cell_codec_test.dart	pass
+W56.2b	terra	packages/tylog_core/lib/src/table/cell_codec.dart	docs/plans/w56/briefs/W56.2b.md	bash tool/w56_gate.sh core test/table/cell_codec_test.dart	pass
+W56.3	luna	packages/tylog_core/lib/src/table/cell_codec.dart,packages/tylog_core/test/table/cell_codec_test.dart	docs/plans/w56/briefs/W56.3.md	bash tool/w56_gate.sh tf-core test/table/cell_codec_test.dart	pass
+W56.3b	terra	packages/tylog_core/lib/src/table/cell_codec.dart	docs/plans/w56/briefs/W56.3b.md	bash tool/w56_gate.sh core test/table/cell_codec_test.dart && flutter analyze lib test	pass
+W56.4	luna	test/w56/entity_link_compile_test.dart	docs/plans/w56/briefs/W56.4.md	flutter analyze test/w56 && bash tool/w56_gate.sh check test/w56/entity_link_compile_test.dart	pass
+W56.5	luna	packages/tylog_core/test/table/table_query_test.dart	docs/plans/w56/briefs/W56.5.md	bash tool/w56_gate.sh tf-core test/table/table_query_test.dart	pass
+W56.5b	terra	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/lib/src/table/column_types.dart	docs/plans/w56/briefs/W56.5b.md	bash tool/w56_gate.sh core test/table/table_query_test.dart	pass
+W56.6	luna	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart	docs/plans/w56/briefs/W56.6.md	bash tool/w56_gate.sh tf-core test/table/table_query_test.dart	pass
+W56.6b	terra	packages/tylog_core/lib/src/table/table_query.dart	docs/plans/w56/briefs/W56.6b.md	bash tool/w56_gate.sh core test/table/table_query_test.dart && flutter analyze lib test	pass
+W56.7	luna	packages/tylog_core/lib/src/table/table_query.dart,packages/tylog_core/test/table/table_query_test.dart,lib/table/filter_ops.dart	docs/plans/w56/briefs/W56.7.md	bash tool/w56_gate.sh tf-core test/table/table_query_test.dart && flutter analyze lib test	pass
+W56.7b	terra	packages/tylog_core/lib/src/table/table_query.dart	docs/plans/w56/briefs/W56.7b.md	bash tool/w56_gate.sh core test/table/table_query_test.dart && flutter analyze lib test	pass
+W56.35	luna	test/w56/link_pills_test.dart	docs/plans/w56/briefs/W56.35.md	bash tool/w56_gate.sh tf test/w56/link_pills_test.dart	pass
+W56.15	luna	packages/tylog_core/lib/src/ontology.dart,packages/tylog_core/test/incoming_relations_test.dart	docs/plans/w56/briefs/W56.15.md	bash tool/w56_gate.sh tf-core test/incoming_relations_test.dart	pass
+W56.15b	terra	packages/tylog_core/lib/src/ontology.dart	docs/plans/w56/briefs/W56.15b.md	bash tool/w56_gate.sh core test/incoming_relations_test.dart test/ontology_test.dart	pass
+W56.16	luna	packages/tylog_core/test/index_donor_test.dart	docs/plans/w56/briefs/W56.16.md	bash tool/w56_gate.sh tf-core test/index_donor_test.dart	pass
+W56.16b	terra	packages/tylog_core/lib/src/index_donor.dart	docs/plans/w56/briefs/W56.16b.md	bash tool/w56_gate.sh core test/index_donor_test.dart test/phone_donor_test.dart	pass
+W56.35b	sonnet	lib/table/table_grid.dart,lib/widgets/ds/property_field.dart	docs/plans/w56/briefs/W56.35b.md	bash tool/w56_gate.sh app test/w56/link_pills_test.dart test/table_grid_test.dart test/ds_components_test.dart test/database_screen_test.dart test/database_peek_test.dart	pass
