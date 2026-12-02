@@ -63,7 +63,12 @@ void main() {
     expect(chip, findsOneWidget);
     expect(find.descendant(of: chip, matching: find.text('Organization: Acme')), findsOneWidget);
     expect(find.descendant(of: chip, matching: find.byTooltip('Remove filter')), findsOneWidget);
-    expect(find.ancestor(of: chip, matching: find.byType(ListView)), findsOneWidget);
+    // No saved view exists here, and the row is shown for the preset alone.
+    expect(
+      find.ancestor(of: chip, matching: find.byKey(const Key('database-view-chips'))),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('database-chip-all')), findsOneWidget);
 
     await tester.tap(find.byTooltip('Remove filter'));
     await tester.pumpAndSettle();
@@ -77,10 +82,10 @@ void main() {
     expect(find.text('Organization: o1'), findsOneWidget);
   });
 
-  testWidgets('has no links-to chip without a preset and shows the chip row', (tester) async {
+  testWidgets('has no links-to chip and no chip row without a preset or saved view', (tester) async {
     final controller = await _controller();
     await _pump(tester, controller);
     expect(find.byKey(const Key('links-to-chip')), findsNothing);
-    expect(find.byKey(const Key('database-view-chips')), findsOneWidget);
+    expect(find.byKey(const Key('database-view-chips')), findsNothing);
   });
 }

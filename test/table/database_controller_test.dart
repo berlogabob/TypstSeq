@@ -128,6 +128,21 @@ void main() {
       expect(controller.view.sort.single.field, 'Name');
     });
 
+    test('clearing keeps a search and notifies once', () async {
+      final controller = DatabaseController(source());
+      await controller.load();
+      controller.showLinksTo('organization', 'o1', title: 'Acme');
+      controller.setSearch('jun');
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      controller.clearLinksTo();
+
+      expect(notifications, 1);
+      expect(controller.search, 'jun');
+      expect(controller.rows.map((row) => controller.data!.rows[row][0]), ['Jun']);
+    });
+
     test('a view without the links-to condition clears the preset', () async {
       final controller = DatabaseController(source());
       await controller.load();
