@@ -4,9 +4,9 @@ import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/table/database_view_store.dart';
 import 'package:tylog/table/table_grid.dart';
+import 'package:tylog/widgets/constants.dart';
 import 'package:tylog/widgets/ds/library_toolbar.dart';
 import 'package:tylog/widgets/ds/record_card.dart';
-import 'package:tylog/widgets/constants.dart';
 import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
@@ -20,7 +20,12 @@ class _Source implements TableSource {
   @override
   Future<TableData> load() async => TableData(
     title: 'People',
-    columns: withAutomaticChips
+    columns: withEmptyField
+        ? const [
+            TableColumn('Name', ColumnType.text),
+            TableColumn('Role', ColumnType.text),
+          ]
+        : withAutomaticChips
         ? const [
             TableColumn('Name', ColumnType.text),
             TableColumn(
@@ -33,8 +38,8 @@ class _Source implements TableSource {
         : const [TableColumn('Name', ColumnType.text)],
     rows: withEmptyField
         ? const [
-            [''],
-            [''],
+            ['Ada', ''],
+            ['Bo', 'Engineer'],
           ]
         : withAutomaticChips
         ? const [
@@ -161,7 +166,7 @@ void main() {
     final all = find.byKey(const Key('database-chip-all'));
     expect(row, findsOneWidget);
     expect(all, findsOneWidget);
-    expect(find.text('No Name · 2'), findsOneWidget);
+    expect(find.text('No role · 1'), findsOneWidget);
     expect(tester.getTopLeft(all).dx, lessThanOrEqualTo(kSpace16 + 1));
     expect(tester.getSize(row).width, tester.view.physicalSize.width);
   });
