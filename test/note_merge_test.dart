@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +33,157 @@ class _DelayedStorage extends LocalVaultStorage {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('links to the removed page', () {
+    test('repoints links and parents without creating a self-parent', () async {
+      final root = await Directory.systemTemp.createTemp('merge-links-');
+      final storage = LocalVaultStorage(root);
+      final vault = Vault.withStorage(storage);
+      await vault.ensureCreated();
+      final workspace = WorkspaceController(
+        taskScheduler: TaskScheduler(),
+        reconcileTasks: (_) async {},
+      )..vault = vault;
+      addTearDown(() async {
+        workspace.dispose();
+        await deleteTempDir(root);
+      });
+      final notes = {
+        'notes/keep.typ': replaceNoteHeader(
+          'Keep body.\n',
+          const NoteMetadataDraft(id: 'keep-1', title: 'Keep'),
+        ),
+        'notes/gone.typ': replaceNoteHeader(
+          'Gone body.\n',
+          const NoteMetadataDraft(
+            id: 'gone-1',
+            title: 'Gone',
+            properties: {
+              'part_of': ['keep-1'],
+            },
+          ),
+        ),
+        'notes/a.typ': replaceNoteHeader(
+          'A body.\n',
+          const NoteMetadataDraft(
+            id: 'a',
+            title: 'A',
+            properties: {
+              'organization': ['[[gone-1|Gone]]'],
+            },
+          ),
+        ),
+        'notes/b.typ': replaceNoteHeader(
+          'B body.\n',
+          const NoteMetadataDraft(
+            id: 'b',
+            title: 'B',
+            properties: {
+              'part_of': ['gone-1'],
+            },
+          ),
+        ),
+        'notes/c.typ': replaceNoteHeader(
+          'See [[Gone]].\n',
+          const NoteMetadataDraft(id: 'c', title: 'C'),
+        ),
+        'notes/d.typ': replaceNoteHeader(
+          'D body.\n',
+          const NoteMetadataDraft(
+            id: 'd',
+            title: 'D',
+            properties: {
+              'part_of': ['gone-1', 'keep-1'],
+            },
+          ),
+        ),
+      };
+      for (final entry in notes.entries) {
+        await storage.writeText(entry.key, entry.value);
+      }
+      workspace.index = await scanVaultStorage(storage);
+      await expectLater(
+        workspace
+            .previewDuplicateMerge('notes/keep.typ', 'notes/gone.typ')
+            .then(workspace.mergeDuplicate),
+        completes,
+      );
+
+      final a = await storage.readText('notes/a.typ');
+      final b = await storage.readText('notes/b.typ');
+      final c = await storage.readText('notes/c.typ');
+      final d = await storage.readText('notes/d.typ');
+      final keep = await storage.readText('notes/keep.typ');
+      expect(scanNote('notes/a.typ', a).properties['organization'], [
+        '[[keep-1|Gone]]',
+      ]);
+      expect(scanNote('notes/b.typ', b).partOf, ['keep-1']);
+      expect(c, contains('[[keep-1|Gone]]'));
+      expect(scanNote('notes/d.typ', d).partOf, ['keep-1']);
+      expect(
+        scanNote('notes/keep.typ', keep).partOf,
+        isNot(contains('keep-1')),
+      );
+      expect(await storage.exists('notes/gone.typ'), isFalse);
+
+      String outsideProperties(String text) => text
+          .split('\n')
+          .where((line) => !line.trimLeft().startsWith('properties:'))
+          .join('\n');
+      for (final entry in {
+        'notes/a.typ': a,
+        'notes/b.typ': b,
+        'notes/d.typ': d,
+      }.entries) {
+        expect(
+          outsideProperties(entry.value),
+          outsideProperties(notes[entry.key]!),
+        );
+      }
+      expect(
+        c,
+        notes['notes/c.typ']!.replaceFirst('[[Gone]]', '[[keep-1|Gone]]'),
+      );
+
+      await for (final entity in root.list(recursive: true)) {
+        if (entity is! File) continue;
+        final content = utf8.decode(
+          await entity.readAsBytes(),
+          allowMalformed: true,
+        );
+        for (final line in const LineSplitter().convert(content)) {
+          if (!line.contains('gone-1')) continue;
+          if (entity.path.contains('/_system/decisions/')) {
+            final row = jsonDecode(line) as Map<String, dynamic>;
+            expect(row['source'], redirectDecisionSource);
+            expect(row['item'], 'gone-1');
+            expect(row['target'], 'keep-1');
+          } else {
+            expect(
+              line.trimLeft(),
+              startsWith('aliases:'),
+              reason: entity.path,
+            );
+          }
+        }
+      }
+      for (final path in [
+        'notes/keep.typ',
+        'notes/a.typ',
+        'notes/b.typ',
+        'notes/c.typ',
+        'notes/d.typ',
+      ]) {
+        final compile = Process.runSync('typst', [
+          'compile',
+          '--root',
+          root.path,
+          '${root.path}/$path',
+          '${root.path}/out.pdf',
+        ]);
+        expect(compile.exitCode, 0, reason: '$path: ${compile.stderr}');
+      }
+    });
+  });
   test(
     "a kept page with the short header takes the removed page's properties",
     () async {

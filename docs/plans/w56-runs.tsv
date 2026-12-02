@@ -42,3 +42,7 @@ W56.12b	gpt-6.1-terra	16:53	1	packages/tylog_core/lib/src/scanner/link_retarget.
 W56.13	gpt-6-luna	16:54	11	test/note_rename_test.dart	0	fail	1
 W56.13	gpt-6-luna	17:05	1	test/note_rename_test.dart	0	pass	2
 W56.13b	sonnet-runner	17:08	5	lib/workspace_note_rename.dart	0	pass	1
+W56.14	gpt-6-luna	17:08	1	test/note_merge_test.dart	0	fail	1
+W56.14	gpt-6-luna	17:09	0	test/note_merge_test.dart	0	fail	2
+W56.14	gpt-6.1-terra	17:10	1	test/note_merge_test.dart	0	fail	1
+W56.14	gpt-6.1-terra	17:11	1	test/note_merge_test.dart	0	fail	2
