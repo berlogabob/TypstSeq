@@ -2113,7 +2113,7 @@ Release 2b, group 12: screen (after W56.45)
 - [ ] W56.48 (luna) test first: quick-filter chips before the saved views; a tap writes no view file
 - [ ] W56.48b (Sonnet) quick-filter chip row (after W56.48, W56.43b)
 Release 2b, group 13: board (after W56.46b)
-- [ ] W56.49 (luna) test first: Board columns, count badge, cards, tap opens the record, empty state without a group field
+- [x] W56.49 (luna) test first: Board columns, count badge, cards, tap opens the record, empty state without a group field (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W56.49b (Sonnet) Board widget (after W56.49, W56.40b)
 - [ ] W56.50 (luna) test first: drag and drop writes the group field, goes back on refusal, no drop while busy, no drag on a field that cannot be edited
 - [ ] W56.50b (Sonnet) drag and drop (after W56.50, W56.41b)
