@@ -334,8 +334,18 @@ void main() {
       '#tylog.ref-note("projects/thesis/thesis/chapters/01-intro")[x]',
     );
     await settle();
-    await tester.tap(find.text('More').last);
-    await tester.pumpAndSettle();
+    // The project loads with real IO after the chapter opens; until it has,
+    // the menu has no Build PDF.
+    for (var i = 0; ; i++) {
+      await tester.tap(find.text('More').last);
+      await tester.pumpAndSettle();
+      if (find.text('Build PDF').evaluate().isNotEmpty || i == 100) break;
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
     await tester.tap(find.text('Build PDF'));
     await settle();
     expect(find.text('Draft'), findsOneWidget);
