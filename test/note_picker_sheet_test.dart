@@ -9,15 +9,14 @@ NoteRef _note(
   String title, {
   List<String> aliases = const [],
   String? kind,
-}) =>
-    NoteRef(
-      id: id,
-      path: 'notes/$id.typ',
-      title: title,
-      aliases: aliases,
-      kind: kind ?? 'note',
-      outgoingLinks: const [],
-    );
+}) => NoteRef(
+  id: id,
+  path: 'notes/$id.typ',
+  title: title,
+  aliases: aliases,
+  kind: kind ?? 'note',
+  outgoingLinks: const [],
+);
 
 void main() {
   final notes = [
@@ -127,17 +126,20 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () => onOpen?.call(showAppSheet<Object?>(
-                  context,
-                  isScrollControlled: true,
-                  builder: (_) => NotePickerSheet(
-                    notes: createNotes,
-                    heading: heading,
-                    createLabelFor: createLabelFor,
-                    createLabel: createLabel,
-                    showDismissHint: showDismissHint,
-                  ),
-                )),
+                onPressed: () {
+                  final result = showAppSheet<Object?>(
+                    context,
+                    isScrollControlled: true,
+                    builder: (_) => NotePickerSheet(
+                      notes: createNotes,
+                      heading: heading,
+                      createLabelFor: createLabelFor,
+                      createLabel: createLabel,
+                      showDismissHint: showDismissHint,
+                    ),
+                  );
+                  onOpen?.call(result);
+                },
                 child: const Text('open picker'),
               ),
             ),
@@ -175,7 +177,13 @@ void main() {
         await pumpPicker(tester, createLabelFor: (t) => "Create '$t'");
         await tester.enterText(find.byType(TextField), query);
         await tester.pump();
-        expect(find.text('Acme'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ListTile),
+            matching: find.text('Acme'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text("Create '$query'"), findsNothing);
       });
     }
@@ -198,8 +206,13 @@ void main() {
     testWidgets('dismiss hint can be hidden and is shown by default', (
       tester,
     ) async {
-      await pumpPicker(tester, heading: 'Choose a note', showDismissHint: false);
+      await pumpPicker(
+        tester,
+        heading: 'Choose a note',
+        showDismissHint: false,
+      );
       expect(find.text('Dismiss to use no filter'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
       await pumpPicker(tester, heading: 'Choose a note');
       expect(find.text('Dismiss to use no filter'), findsOneWidget);
     });
