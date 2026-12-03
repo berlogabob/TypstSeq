@@ -362,6 +362,112 @@ void main() {
     });
   });
 
+  group('fixed rows and merged rows', () {
+    final dataA = TableData(
+      title: 'Fixed footer',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn('Qty', ColumnType.text),
+      ],
+      rows: const [
+        ['a', '3'],
+        ['b', '1'],
+        ['c', '2'],
+        ['Total', '6'],
+      ],
+      fixedRows: const {3: 'Footer'},
+    );
+
+    test('keeps fixed rows visible and in position during sort and filtering', () {
+      expect(queryRows(dataA, sort: const [SortKey('Qty')]), [1, 2, 0, 3]);
+      expect(
+        queryRows(dataA, sort: const [SortKey('Qty', ascending: false)]),
+        [0, 2, 1, 3],
+      );
+      expect(
+        queryRows(
+          dataA,
+          filter: const FilterGroup([
+            FilterCondition('Name', FilterOp.anyOf, ['a']),
+          ]),
+        ),
+        [0, 3],
+      );
+      expect(queryRows(dataA, search: 'zzz'), [3]);
+    });
+
+    test('keeps fixed header rows before movable rows', () {
+      final dataB = TableData(
+        title: 'Fixed header and footer',
+        columns: dataA.columns,
+        rows: const [
+          ['x', 'y'],
+          ['a', '3'],
+          ['b', '1'],
+          ['Total', '6'],
+        ],
+        fixedRows: const {0: 'Header', 3: 'Footer'},
+        namesRow: 1,
+      );
+      expect(queryRows(dataB, sort: const [SortKey('Qty')]), [0, 2, 1, 3]);
+    });
+
+    test('disables querying for body rowspans but not other merges', () {
+      final bodyRowspan = TableData(
+        title: 'Body rowspan',
+        columns: dataA.columns,
+        rows: dataA.rows,
+        merges: const [TableMerge(row: 2, column: 0, rowSpan: 2, colSpan: 1)],
+        namesRow: 0,
+      );
+      expect(
+        queryRows(bodyRowspan, sort: const [SortKey('Qty')], search: 'zzz'),
+        [0, 1, 2, 3],
+      );
+
+      final fixedRowspan = TableData(
+        title: 'Fixed footer rowspan',
+        columns: dataA.columns,
+        rows: dataA.rows,
+        fixedRows: const {3: 'Footer'},
+        merges: const [TableMerge(row: 4, column: 0, rowSpan: 2, colSpan: 1)],
+      );
+      expect(
+        queryRows(fixedRowspan, sort: const [SortKey('Qty')]),
+        [1, 2, 0, 3],
+      );
+
+      final colspan = TableData(
+        title: 'Body colspan',
+        columns: dataA.columns,
+        rows: dataA.rows,
+        merges: const [TableMerge(row: 1, column: 0, rowSpan: 1, colSpan: 2)],
+      );
+      expect(queryRows(colspan, sort: const [SortKey('Qty')]), [1, 2, 0, 3]);
+
+      final namesRowMerge = TableData(
+        title: 'Names row merge',
+        columns: dataA.columns,
+        rows: dataA.rows,
+        merges: const [TableMerge(row: 0, column: 0, rowSpan: 2, colSpan: 1)],
+        namesRow: 0,
+      );
+      expect(
+        queryRows(namesRowMerge, sort: const [SortKey('Qty')]),
+        [1, 2, 0, 3],
+      );
+    });
+
+    test('keeps ordinary unmerged tables unchanged', () {
+      final ordinary = TableData(
+        title: 'Ordinary rows',
+        columns: dataA.columns,
+        rows: dataA.rows.sublist(0, 3),
+      );
+      expect(queryRows(ordinary, sort: const [SortKey('Qty')]), [1, 2, 0]);
+    });
+  });
+
   group('links to', () {
     final linkData = TableData(
       title: 'Link targets',
