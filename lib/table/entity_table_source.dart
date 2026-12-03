@@ -7,6 +7,8 @@ import 'package:tylog_core/tylog_core.dart'
         LinkResolutionStatus,
         LinkResolver,
         childrenByParent,
+        partOfTargets,
+        partOfValue,
         Ontology,
         NoteRef,
         kCoreOntology,
@@ -55,6 +57,8 @@ class EntityTableSource implements TableSource {
   List<TableColumn> _columns = [];
   Map<int, String> _lockedRows = {};
   Map<int, Map<String, Set<String>>> _fixedLinks = {};
+  // The resolver of the last load, so a save writes what that load saw.
+  ({String id, String title})? Function(String target)? _resolveLink;
 
   @override
   Future<TableData> load() async {
@@ -63,8 +67,14 @@ class EntityTableSource implements TableSource {
     final byPath = {for (final note in all) note.path: note};
     ({String id, String title})? resolveLink(String target) {
       final resolution = resolver.resolve(target);
-      if (resolution.status != LinkResolutionStatus.resolved) return null;
-      final note = byPath[resolution.path];
+      if (resolution.status == LinkResolutionStatus.unresolved) return null;
+      // A title shared by several notes resolves to the first of them.
+      final path = resolution.status == LinkResolutionStatus.resolved
+          ? resolution.path
+          : all
+                .map((note) => note.path)
+                .firstWhere(resolution.candidates.contains, orElse: () => '');
+      final note = byPath[path];
       if (note == null || note.id.isEmpty || note.title.trim().isEmpty) {
         return null;
       }
@@ -99,14 +109,11 @@ class EntityTableSource implements TableSource {
     }
     // Part of: header parents first, then parents from `project` or the text,
     // which the table cannot remove.
+    _resolveLink = resolveLink;
     final partOfTexts = <String>[];
     _fixedLinks = {};
     for (var i = 0; i < matching.length; i++) {
-      final header = switch (matching[i].properties['part_of']) {
-        final String v => [v],
-        final List v => [for (final e in v) e.toString()],
-        _ => <String>[],
-      };
+      final header = partOfTargets(matching[i].properties['part_of']);
       final seen = <String>{};
       final links = <String>[];
       final fixed = <String>{};
@@ -243,13 +250,15 @@ class EntityTableSource implements TableSource {
           final column = _columns[i];
           final Object? value;
           if (column.name == 'part_of') {
-            // Bare ids; parents from `project` or the text stay where they are.
+            // Parents from `project` or the text stay where they are.
             final fixed = _fixedLinks[entry.key]?['part_of'] ?? const {};
             final ids = [
               for (final link in entityLinks(entry.value[i]))
                 if (!fixed.contains(link.target)) link.target,
             ];
-            value = ids.isEmpty ? removeProperty : ids;
+            value = ids.isEmpty
+                ? removeProperty
+                : partOfValue(ids, _resolveLink ?? (_) => null);
           } else {
             value = storedValue(
               entry.value[i],
