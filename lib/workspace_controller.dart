@@ -20,7 +20,13 @@ import 'package:tylog_core/safe_file_name.dart';
 
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show Decision, appendDecisions, loadOntology, redirectDecisionSource;
+    show
+        Decision,
+        HealOutcome,
+        HealRecord,
+        appendDecisions,
+        loadOntology,
+        redirectDecisionSource;
 
 import 'bot_vault/decisions.dart' show checkBotManifest;
 import 'calendar_feeds.dart';
@@ -55,6 +61,7 @@ import 'vault_storage.dart';
 import 'vault_worker.dart';
 import 'thesis/project_bibliography.dart';
 import 'package:tylog_core/values.dart';
+import 'widgets/heal_cards.dart' show HealCard;
 
 part 'workspace_note_rename.dart';
 part 'workspace_note_merge.dart';
@@ -1809,6 +1816,19 @@ class WorkspaceController extends ChangeNotifier {
       // Decision logging is best effort and must not fail the user operation.
     }
   }
+
+  /// Tier-2 cards the user can act on, and the fixes applied by the healer in the last 30 days (newest first).
+  /// [refused] is the reason when the index is degraded (cards empty then).
+  Future<({List<HealCard> cards, List<HealRecord> recent, String? refused})>
+  loadHealCards({DateTime? now}) => throw UnimplementedError();
+  Future<HealOutcome> acceptHealCard(HealCard card, {DateTime? now}) =>
+      throw UnimplementedError();
+  Future<void> declineHealCard(HealCard card, {DateTime? now}) =>
+      throw UnimplementedError(); // 'rejected'
+  Future<void> laterHealCard(HealCard card, {DateTime? now}) =>
+      throw UnimplementedError(); // 'ignored'
+  Future<HealOutcome> undoHealFix(HealRecord record, {DateTime? now}) =>
+      throw UnimplementedError();
 
   Future<bool> _queueNoteMutation(String path, Future<bool> Function() mutate) {
     final previous = _noteMutations[path];
