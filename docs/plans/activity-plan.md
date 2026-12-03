@@ -2362,7 +2362,7 @@ Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
 - [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
 
 Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger, board assets, mentions file)
-- [ ] W57.29 (luna) appendDecisions: test first (luna)
+- [x] W57.29 (luna) appendDecisions: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.29b (sonnet) appendDecisions implemented; entity_board and github_project_board use it (sonnet)
 - [ ] W57.30 (luna) storeBoardAsset: test first (luna)
 - [ ] W57.30b (sonnet) storeBoardAsset implemented; whiteboard uses it (sonnet)

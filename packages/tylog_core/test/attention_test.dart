@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -53,6 +54,12 @@ NoteRef _note(String kind, [Map<String, Object?> properties = const {}]) =>
       outgoingLinks: const [],
       properties: properties,
     );
+
+Future<LocalVaultStorage> _localStorage() async {
+  final directory = await Directory.systemTemp.createTemp('attention-test-');
+  addTearDown(() => directory.delete(recursive: true));
+  return LocalVaultStorage(directory);
+}
 
 void main() {
   test('storage fallback appends to missing and existing files', () async {
@@ -120,6 +127,104 @@ void main() {
     );
     expect(encodeDecisions([row]), endsWith('\n'));
   });
+
+  test('appendDecisions creates and writes the named ledger', () async {
+    final storage = await _localStorage();
+    const d1 = Decision(
+      at: '2026-10-29T10:00:00Z',
+      device: 'phone',
+      item: 'daily/today.typ',
+      source: 'today',
+      action: 'scheduled',
+    );
+
+    await appendDecisions(storage, 'github', [d1]);
+
+    expect(
+      await storage.readText('$decisionsDir/github.jsonl'),
+      encodeDecisions([d1]),
+    );
+  });
+
+  test('appendDecisions appends rows in order', () async {
+    final storage = await _localStorage();
+    const d1 = Decision(
+      at: 'one',
+      device: 'phone',
+      item: 'item/one.typ',
+      source: 'github',
+      action: 'seen',
+    );
+    const d2 = Decision(
+      at: 'two',
+      device: 'phone',
+      item: 'item/two.typ',
+      source: 'github',
+      action: 'accepted',
+    );
+    const d3 = Decision(
+      at: 'three',
+      device: 'phone',
+      item: 'item/three.typ',
+      source: 'github',
+      action: 'rejected',
+    );
+
+    await appendDecisions(storage, 'github', [d1]);
+    await appendDecisions(storage, 'github', [d2, d3]);
+
+    final text = await storage.readText('$decisionsDir/github.jsonl');
+    expect(text, encodeDecisions([d1]) + encodeDecisions([d2, d3]));
+    expect(
+      Decision.parseLog(text).map((row) => row.toJson()),
+      [d1, d2, d3].map((row) => row.toJson()),
+    );
+  });
+
+  test('appendDecisions does nothing for empty rows', () async {
+    final storage = await _localStorage();
+
+    await appendDecisions(storage, 'github', []);
+    expect(await storage.exists(decisionsDir), isFalse);
+    expect(await storage.exists('$decisionsDir/github.jsonl'), isFalse);
+
+    await storage.createDirectory(decisionsDir);
+    await storage.writeText('$decisionsDir/github.jsonl', 'existing\n');
+    await appendDecisions(storage, 'github', []);
+
+    expect(await storage.readText('$decisionsDir/github.jsonl'), 'existing\n');
+  });
+
+  test(
+    'appendDecisions uses the file name and loadDecisions reads ledgers',
+    () async {
+      final storage = await _localStorage();
+      const github = Decision(
+        at: 'one',
+        device: 'phone',
+        item: 'issue/one',
+        source: 'github',
+        action: 'sent',
+      );
+      const device = Decision(
+        at: 'two',
+        device: 'laptop',
+        item: 'issue/two',
+        source: 'manual',
+        action: 'ignored',
+      );
+
+      await appendDecisions(storage, 'dev-1', [github]);
+      await appendDecisions(storage, 'other-device', [device]);
+
+      expect(await storage.exists('$decisionsDir/dev-1.jsonl'), isTrue);
+      expect(
+        (await loadDecisions(storage, includeEnrichment: false))
+            .map((row) => row.toJson()),
+        unorderedEquals([github.toJson(), device.toJson()]),
+      );
+    },
+  );
 
   test('decision parser skips malformed and unknown action rows', () {
     final valid = const Decision(

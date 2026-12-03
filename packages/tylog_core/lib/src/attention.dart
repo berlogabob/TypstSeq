@@ -28,6 +28,16 @@ String? attentionOf(NoteRef note) {
 }
 
 const decisionsDir = '_system/decisions';
+
+/// Appends [rows] to `_system/decisions/<file>.jsonl` (creating the folder);
+/// nothing at all when [rows] is empty.
+Future<void> appendDecisions(
+  VaultStorage storage,
+  String file,
+  List<Decision> rows,
+) =>
+    throw UnimplementedError();
+
 const redirectDecisionSource = 'redirect';
 const decisionActions = [
   'sent',
