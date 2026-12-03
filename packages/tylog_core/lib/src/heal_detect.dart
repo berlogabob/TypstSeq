@@ -633,3 +633,5 @@ String? findHeading(String text, String heading) {
   }
   return null;
 }
+
+Future<List<HealRecord>> detectRedirect(HealContext context) => throw UnimplementedError();
