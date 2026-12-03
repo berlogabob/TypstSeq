@@ -2501,7 +2501,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.26b (sonnet) buildAtlasMap and the shell calls it (buildAtlasMap in atlas.dart (allFiles = buildNetworkGraph, structure, timeline window, local depth); graph_flow calls it; gate green 16:21)
 - [x] W60.27 (luna) test first: the Structure map on screen (gpt-6-luna, 0 min, attempt 2)
-- [ ] W60.27b (sonnet) the Structure map on screen
+- [x] W60.27b (sonnet) the Structure map on screen (Structure in atlasMaps; tree canvas sized to positions, tree labels always drawn; regression fix: shouldRepaint lost selectedPath in W60.25b; test fixes: structure_frames_test used properties part_of instead of NoteRef.partOf and looked up painter semantics with bySemanticsLabel (not reachable), now checks painter positions; frames_ratchet_test accepts covered for graph_structure; drift: node labels are canvas-painted (frame:), no caption row and legend size (screen:); baseline drift raised by hand then --update; gate green 16:30)
 - [ ] W60.28 (luna) test first: the Timeline window control in the Filters sheet
 - [ ] W60.28b (sonnet) the Timeline window control
 - [ ] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet

@@ -24,6 +24,7 @@ const atlasMaps = <String, String>{
   'allFiles': 'Network',
   'local': 'Neighbourhood',
   'timeline': 'Timeline',
+  'structure': 'Structure',
 };
 
 const atlasWindows = [7, 30, 45, 90];

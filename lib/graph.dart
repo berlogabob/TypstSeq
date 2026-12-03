@@ -1118,6 +1118,14 @@ Size graphCanvasSize(
 }) {
   final n = graph.nodes.length;
   if (n == 0) return viewport;
+  if (layout == GraphLayout.tree) {
+    // Positions do not depend on the canvas; size it to enclose them.
+    final bounds = boundsCanvas(instantPositions(layout!, graph, viewport)!);
+    return Size(
+      math.max(viewport.width, bounds.width),
+      math.max(viewport.height, bounds.height),
+    );
+  }
   if ((layout ?? _sniffLayout(graph)) == GraphLayout.timeline) {
     final days = graph.nodes.where((x) => x.kind == GraphNodeKind.day).length;
     final length = (days * 150 + 200).toDouble();
@@ -1536,7 +1544,9 @@ class GraphPainter extends CustomPainter {
     // right of the node (the vertical timeline reads like a list), each note
     // is drawn joined only to the day it is listed under, and its other days
     // go on a second label line instead of long crossing lines.
-    final timeline = (layout ?? _sniffLayout(graph)) == GraphLayout.timeline;
+    final activeLayout = layout ?? _sniffLayout(graph);
+    final timeline = activeLayout == GraphLayout.timeline;
+    final alwaysLabel = timeline || activeLayout == GraphLayout.tree;
     final sideLabels = timeline && size.height > size.width;
     final rowDay = <String, String>{};
     final dayNotes = <String, List<String>>{};
@@ -1654,7 +1664,7 @@ class GraphPainter extends CustomPainter {
 
       // Note labels appear only near the selection to cut clutter; concept/work
       // hubs are always labelled so the map reads as a set of named topics.
-      if (!related && !isEntity && !timeline) continue;
+      if (!related && !isEntity && !alwaysLabel) continue;
       final title = node.kind == GraphNodeKind.concept
           ? prettyGraphLabel(node.title)
           : node.title;
@@ -1746,7 +1756,7 @@ class GraphPainter extends CustomPainter {
   bool shouldRepaint(covariant GraphPainter oldDelegate) =>
       graph != oldDelegate.graph ||
       positions != oldDelegate.positions ||
-      query != oldDelegate.query ||
+      selectedPath != oldDelegate.selectedPath ||
       layout != oldDelegate.layout ||
       query != oldDelegate.query ||
       colorScheme != oldDelegate.colorScheme ||

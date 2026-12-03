@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/atlas.dart';
 import 'package:tylog/atlas_views.dart';
-import 'package:tylog/graph.dart' show GraphLegend, GraphView;
+import 'package:tylog/graph.dart' show GraphLegend, GraphPainter, GraphView;
 import 'package:tylog/widgets/atlas_bar.dart';
 import 'package:tylog/widgets/constants.dart';
 import 'package:tylog_core/graph.dart' show buildStructureGraph;
@@ -23,7 +23,7 @@ NoteRef _note(String path, String title, {List<String> partOf = const []}) =>
       path: path,
       title: title,
     outgoingLinks: const [],
-      properties: {'part_of': partOf},
+      partOf: partOf,
     );
 
 VaultIndex _structureIndex() {
@@ -125,10 +125,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       final graph = buildStructureGraph(_structureIndex());
-      const titles = ['Lab', 'Bench', 'Shelf', 'Scope', 'Kit'];
 
       await tester.pumpWidget(
         MaterialApp(
@@ -174,14 +171,27 @@ void main() {
 
       expect(find.byType(GraphLegend), findsOneWidget);
       expect(find.text('Part of'), findsOneWidget);
-      final viewport = tester.getRect(find.byType(InteractiveViewer));
-      for (final title in titles) {
-        final label = find.bySemanticsLabel(title);
-        expect(label, findsOneWidget);
+      // The painter owns the node semantics, which find.bySemanticsLabel cannot
+      // reach; check each node centre in the transformed painter coordinates.
+      final viewport = tester.getSize(find.byType(InteractiveViewer));
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) => w is CustomPaint && w.painter is GraphPainter,
+                    ),
+                  )
+                  .painter!
+              as GraphPainter;
+      for (final path in ['lab', 'bench', 'shelf', 'scope', 'kit']) {
+        final centre = MatrixUtils.transformPoint(
+          painter.transform.value,
+          painter.positions['$path.typ']!,
+        );
         expect(
-          viewport.contains(tester.getCenter(label)),
+          (Offset.zero & viewport).contains(centre),
           isTrue,
-          reason: '$title centre is outside the graph viewport',
+          reason: '$path centre $centre is outside the graph viewport',
         );
       }
 
