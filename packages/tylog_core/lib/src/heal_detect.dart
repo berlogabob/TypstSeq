@@ -395,3 +395,5 @@ String plainNameKind(String name) {
   }
   return 'other';
 }
+
+Future<List<HealRecord>> detectCaseOnly(HealContext context) => throw UnimplementedError();
