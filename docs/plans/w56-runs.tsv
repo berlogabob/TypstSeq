@@ -185,3 +185,7 @@ W56.84b	sonnet-runner	23:49	25	lib/widgets/entity_relationships.dart,test/entity
 W56.85	gpt-6-luna	23:49	0	test/w56/side_panel_nav_test.dart	0	pass	1
 W56.85b	sonnet-runner	23:52	5	lib/table/record_peek.dart	0	pass	1
 W56.53	sonnet	23:56	20	test/w56/board_render_test.dart	0	pass	1
+W56.86	gpt-6-luna	00:07	1	test/w56/board_card_form_test.dart	0	fail	1
+W56.86	gpt-6-luna	00:08	0	test/w56/board_card_form_test.dart	0	fail	2
+W56.86	gpt-6.1-terra	00:09	0	test/w56/board_card_form_test.dart	0	fail	1
+W56.86	gpt-6.1-terra	00:10	0	test/w56/board_card_form_test.dart	0	pass	2
