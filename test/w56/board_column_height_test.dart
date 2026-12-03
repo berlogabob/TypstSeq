@@ -9,7 +9,9 @@ const _owner = TableColumn('owner', ColumnType.text);
 final _data = TableData(
   title: 'Tasks',
   columns: const [_title, _owner],
-  rows: [for (var i = 0; i < 14; i++) ['Task $i', 'Ada']],
+  rows: [
+    for (var i = 0; i < 14; i++) ['Task $i', 'Ada'],
+  ],
 );
 
 void main() {
@@ -54,11 +56,12 @@ void main() {
     expect(tester.getSize(long).height, greaterThan(500));
     expect(tester.getBottomLeft(long).dy, lessThanOrEqualTo(736));
 
-    final longList = find.descendant(
-      of: long,
-      matching: find.byType(ListView),
+    final longList = find.descendant(of: long, matching: find.byType(ListView));
+    // The column's centre is off screen at 400 wide: drag at its visible edge.
+    await tester.dragFrom(
+      tester.getTopLeft(longList) + const Offset(40, 200),
+      const Offset(0, -2000),
     );
-    await tester.drag(longList, const Offset(0, -2000));
     await tester.pumpAndSettle();
     final lastCard = find.byKey(const Key('board-card-long-13'));
     expect(lastCard, findsOneWidget);
