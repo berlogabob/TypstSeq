@@ -4,3 +4,4 @@ W60.1b	sonnet	14:30	10	tool/design_tokens_gen.dart	0	pass	1
 W60.2	gpt-6-luna	14:30	0	test/design/tokens_fresh_test.dart	0	pass	1
 W60.2b	sonnet	14:32	15	lib/widgets/tokens.g.dart,lib/widgets/constants.dart,test/design_tokens_test.dart	0	pass	1
 W60.3	sonnet	14:32	3	tool/export_design_tokens_test.dart	0	pass	1
+W60.4	gpt-6-luna	14:32	1	test/design/support/frame_digest.dart,test/design/frame_digest_test.dart	0	pass	1
