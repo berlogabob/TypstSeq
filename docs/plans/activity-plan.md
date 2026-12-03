@@ -2464,7 +2464,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [ ] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark
 - [ ] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark
 ### Wave 60, design pipeline (W55.F1): tokens, frame digest, screen compare, ratchet
-- [ ] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source)
+- [x] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.1b (sonnet) generateTokensDart
 - [ ] W60.2 (luna) test first: tokens.json drives the theme (generated file is fresh, theme equals the JSON)
 - [ ] W60.2b (sonnet) tokens.g.dart generated and used by constants.dart
