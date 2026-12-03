@@ -2406,7 +2406,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.2b (terra) applyEdits, revertEdits, healSha and healPreview (W46.2): implemented (terra impl kept; test fix: 'X X' with offset 0 matches per brief so apply gives 'Y X'; changed ambiguous case to 'a X X'; gate green 09:59)
 - [x] W59.3 (luna) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): test first (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.3b (terra) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): implemented (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W59.4 (luna) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): test first
+- [x] W59.4 (luna) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): test first (gpt-6-luna, 2 min, attempt 1)
 - [ ] W59.4b (terra) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): implemented
 - [ ] W59.5 (luna) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): test first
 - [ ] W59.5b (terra) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): implemented
