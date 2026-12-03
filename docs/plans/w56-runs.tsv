@@ -207,3 +207,5 @@ W56.92	gpt-6-luna	00:29	0	test/w56/table_look_test.dart	0	fail	1
 W56.92	gpt-6-luna	00:29	0	test/w56/table_look_test.dart	0	fail	2
 W56.92	gpt-6.1-terra	00:30	0	test/w56/table_look_test.dart	0	pass	1
 W56.92b	sonnet-runner	00:32	10	lib/table/table_grid.dart,test/w49/table_grid_test.dart	0	pass	1
+W56.93	gpt-6-luna	00:32	1	test/w56/date_display_test.dart,test/ds_components_test.dart,test/database_review_fixes_test.dart	0	fail	1
+W56.93	gpt-6-luna	00:33	0	test/w56/date_display_test.dart,test/ds_components_test.dart,test/database_review_fixes_test.dart	0	pass	2

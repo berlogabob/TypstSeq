@@ -226,7 +226,9 @@ void main() {
       );
       await tester.tap(find.text('Entry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(existing.isEmpty ? '+ add' : existing).last);
+      await tester.tap(
+        find.text(existing.isEmpty ? '+ add' : '5 Dec 2026').last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('20').last);
       await tester.tap(find.text('OK'));

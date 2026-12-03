@@ -547,7 +547,7 @@ void main() {
         value: '2026-03-12',
         onChanged: changes.add,
       );
-      await tester.tap(find.text('2026-03-12'));
+      await tester.tap(find.text('12 Mar 2026'));
       await tester.pumpAndSettle();
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tap(find.text('20').last);
@@ -556,7 +556,7 @@ void main() {
       final picked = parseTableDate(changes.single);
       expect(picked, DateTime(2026, 3, 20));
 
-      await tester.tap(find.text(changes.single));
+      await tester.tap(find.text('20 Mar 2026'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
