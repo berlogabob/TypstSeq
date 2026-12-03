@@ -2452,3 +2452,109 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [ ] W59.26 (claude, user yes) first real-vault run at FR: copy the real vault, `tylog heal --json` on the copy (counts), backup, the user's yes, `tylog heal --claim` and `--apply` on the real vault with the Mac app closed; broken links not up, compile failures 0, thesis sha unchanged; `make install-indexer` with the release; runs at the final release step FR (W46.20)
 - [ ] W59.27 (claude) after one clean week on the real vault (and FR): delete the ported Python functions and their tests (`plan_repairs` groups, `plan_dates`, `plan_literal`, `same_page_map`, `plan_map`, `plan_pages`, `plan_drops`) and `tool/heal_parity.py`; keep `vault_dedupe.py`, `vault_filenames.py`, `vault_junk_articles.py`; `uv run --with pytest pytest tool` green; runs after FR (W46.21)
 - [ ] W59.G1 (claude) gates on `w59-heal`: `bash tool/w59_preflight.sh`, core `dart test`, `flutter analyze lib test`, `bash tool/w59_gate.sh app` with no extra tests, `python3 -I tool/heal_parity.py ~/.tylog/w46-vault --detector D` for every Python-twin detector, `bash tool/w46_metrics.sh ~/.tylog/w46-vault`
+
+## Wave 60: design pipeline, graph atlas P4, small-model hand-over, IADE class packs (plan F7; order approved by the user 2026-12-02)
+Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in `docs/plans/w60/`, gate `tool/w60_gate.sh`, drafted by a Sonnet agent from the code, read by Claude. No device pass and no release in this wave: one release after all waves (user 2026-12-03). Rows marked (waits) start only after the user approves the frames W60.F1 to W60.F4; a pair runs straight through (W60.20 and W60.20b with no flutter gate between them).
+### Wave 60, gate
+- [ ] W60.0 (claude) tool/w60_gate.sh: gate modes for Wave 60
+### Wave 60, frames (the user approves each pair before its screen rows start)
+- [ ] W60.F1 (sonnet) frames: the Structure map, light and dark
+- [ ] W60.F2 (sonnet) frames: the Timeline window control in the Filters sheet, light and dark
+- [ ] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark
+- [ ] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark
+### Wave 60, design pipeline (W55.F1): tokens, frame digest, screen compare, ratchet
+- [ ] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source)
+- [ ] W60.1b (sonnet) generateTokensDart
+- [ ] W60.2 (luna) test first: tokens.json drives the theme (generated file is fresh, theme equals the JSON)
+- [ ] W60.2b (sonnet) tokens.g.dart generated and used by constants.dart
+- [ ] W60.3 (sonnet) export_design_tokens_test is check-only
+- [ ] W60.4 (luna) test first: frameDigest (what a FigCraft frame says the screen shows)
+- [ ] W60.4b (sonnet) frameDigest
+- [ ] W60.5 (luna) test first: compareScreen (a rendered screen against a frame digest)
+- [ ] W60.5b (sonnet) compareScreen
+- [ ] W60.6 (luna) test first: the ratchet (a screen that matches its frame cannot drift)
+- [ ] W60.6b (sonnet) design ratchet
+- [ ] W60.7 (luna) test first: design/screens.json passes the ratchet for the real frames
+- [ ] W60.7b (sonnet) design/screens.json
+- [ ] W60.8 (luna) frames compared with their screens: typst
+- [ ] W60.9 (luna) frames compared with their screens: board
+- [ ] W60.10 (luna) frames compared with their screens: cards
+- [ ] W60.11 (luna) frames compared with their screens: desktop_grid
+- [ ] W60.12 (luna) frames compared with their screens: peek
+- [ ] W60.13 (luna) frames compared with their screens: relations
+- [ ] W60.14 (sonnet) docs: the design pipeline in docs/design-system.md
+- [ ] W60.15 (sonnet) remove the provisional tokens fallback
+### Wave 60, graph atlas P4 and P6 (Structure map, Network ranking, Timeline window, Neighbourhood depth, docs)
+- [ ] W60.20 (luna) test first: the partOf edge kind (colour, legend, reason)
+- [ ] W60.20b (sonnet) partOf edge: colours, legend, reason, default visible kinds
+- [ ] W60.21 (luna) test first: layoutTreeIds (tree layout over plain ids)
+- [ ] W60.21b (terra) layoutTreeIds
+- [ ] W60.22 (luna) test first: buildStructureGraph (notes in part-of relations)
+- [ ] W60.22b (terra) buildStructureGraph
+- [ ] W60.23 (luna) test first: buildNetworkGraph (Network ranked by notes)
+- [ ] W60.23b (terra) buildNetworkGraph
+- [ ] W60.24 (luna) test first: AtlasState carries the Timeline window and the Neighbourhood depth
+- [ ] W60.24b (sonnet) window and depth in AtlasState and saved views
+- [ ] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes
+- [ ] W60.25b (sonnet) GraphLayout and instantPositions
+- [ ] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph)
+- [ ] W60.26b (sonnet) buildAtlasMap and the shell calls it
+- [ ] W60.27 (luna) test first: the Structure map on screen (waits)
+- [ ] W60.27b (sonnet) the Structure map on screen (waits)
+- [ ] W60.28 (luna) test first: the Timeline window control in the Filters sheet (waits)
+- [ ] W60.28b (sonnet) the Timeline window control (waits)
+- [ ] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet (waits)
+- [ ] W60.29b (sonnet) the Neighbourhood depth control (waits)
+- [ ] W60.30 (sonnet) docs: manual and changelog for the atlas
+- [ ] W60.31 (sonnet) docs: ADR 0002, conceptual model, vault format for the atlas
+- [ ] W60.32 (sonnet) docs: PLAN, CONTEXT and the atlas README status
+### Wave 60, small-model hand-over (Wave 40 P4 rest)
+- [ ] W60.40 (luna) test first: slmGuard (keep a small model only if it matches the general one)
+- [ ] W60.40b (terra) slmGuard
+- [ ] W60.41 (luna) test first: ai.json keeps a small-model connection per class
+- [ ] W60.41b (sonnet) SlmBinding in AiSettings and ai.json
+- [ ] W60.42 (luna) test first: the Small models review queue reads readiness and writes the answer
+- [ ] W60.42b (sonnet) Small models queue type, loader and answer
+- [ ] W60.43 (luna) test first: the Small models card (waits)
+- [ ] W60.43b (sonnet) the Small models card in the review queue (waits)
+- [ ] W60.44 (sonnet) docs: what Wave 60 built of the small-model hand-over
+### Wave 60, IADE class packs (Wave 45)
+- [ ] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack)
+- [ ] W60.50b (terra) planClassPack
+- [ ] W60.51 (luna) test first: buildClassPack (a self-contained .tylogpack from imported notes)
+- [ ] W60.51b (terra) buildClassPack
+- [ ] W60.52 (luna) test first: tylog pack-build (CLI)
+- [ ] W60.52b (terra) pack-build command
+- [ ] W60.53 (sonnet) docs: building a class pack from imported notes
+### Wave 60, steps that need the user
+- [ ] W60.16 (claude) read the `screen:` entries of `knownDrift` in `design/screens.json` after W60.8 to W60.13 and queue one test row and one code row per finding in `docs/plans/w60/tasks.tsv` (fixing the screen, then removing the entry and running `dart run tool/design_ratchet.dart --update`)
+- [ ] W60.54 (user + Claude) IADE packs, real run: `pack-build --dry-run` per class on the real vault index (read-only), the user confirms the class list (grouping decided 2026-12-03: one pack per class, languages inside), packs written to `~/.tylog/backups/w60-packs/`, installed into a COPY of the vault first and checked (notes compile, no dangling links), then, only with the user's yes, loose notes of each class moved out (backup first) and the pack installed in the real vault; nothing in this step runs from a row
+- [ ] W60.55 (user + Claude) fitting a model for a ready class (Wave 40 P4): user 2026-12-03 "Leave open": stays open until a class is ready; no row
+
+## Wave 61: one link form
+Design: `docs/superpowers/specs/2026-12-03-one-link-form-design.md`. Rows and briefs in `docs/plans/w61/`, gate `tool/w61_gate.sh`. `part_of` is read in every form (bare id, plain title, `[[Title]]`, `[[id|Title]]`) from the first build on (scanner change, `kVaultIndexVersion` 28, derive-only); every writer goes through one core function behind the switch `partOfWritesLinks`, default off, because a device on 0.30.0 does not read a link-form parent and its table edit would corrupt it (proved against the 0.30.0 core in W61.5).
+No device pass or release in this wave; one release after all waves (plan line FR). User 2026-12-03 (L1): "On in the release": W61.14 flips the switch before FR, so the release writes the link form; the changelog tells the user to update every device (a 0.30.0 app that edits a Part of cell written in the new form saves a broken `[[id` value, which self-healing can repair).
+- [ ] W61.1 (luna) test first: `partOfTargets`, `partOfValue` and the switch
+- [ ] W61.1b (terra) `partOfTargets`, `partOfValue`
+- [ ] W61.2 (luna) test first: the scanner reads every form of `part_of`
+- [ ] W61.2b (terra) scanner: `part_of` targets
+- [ ] W61.3 (luna) test first: index version 28, derive-only
+- [ ] W61.3b (terra) `kVaultIndexVersion` 28
+- [ ] W61.4 (luna) test first: core writers on the link form compile and change only `part_of`
+- [ ] W61.4b (terra) `typstCompiles` test helper
+- [ ] W61.5 (luna) test first: mixed versions, the 0.30.0 core reads what the new code writes
+- [ ] W61.5b (terra) `runOldCore` for the mixed-version test
+- [ ] W61.6 (luna) test first: the table reads and writes `part_of` in every form
+- [ ] W61.6b (sonnet) table: Part of reads targets and writes through `partOfValue`
+- [ ] W61.7 (luna) test first: the Details card reads and writes `part_of` in every form
+- [ ] W61.7b (sonnet) Details card: targets in, `partOfValue` out
+- [ ] W61.8 (luna) test first: entity header add and remove parent, and a new entity with a parent
+- [ ] W61.8b (sonnet) header: `_updatePartOf` and `_writeEntityNote` use the targets and `partOfValue`
+- [ ] W61.9 (luna) test first: merge keeps one parent in one form
+- [ ] W61.9b (sonnet) merge: compare and write `part_of` through the targets
+- [ ] W61.10 (luna) check: rename follows a parent in every form
+- [ ] W61.11 (luna) test first: namespace migration keeps parents in one form
+- [ ] W61.11b (sonnet) namespace migration: `partOfValue` at both writes
+- [ ] W61.12 (luna) check: every reader of `NoteRef.partOf` shows a link-form parent
+- [ ] W61.13 (claude) vault copy check: old and new rules resolve the same parents (counts only)
+- [ ] W61.14 (claude) flip: `partOfWritesLinks = true` before FR (user 2026-12-03 "On in the release"); changelog line: update every device
