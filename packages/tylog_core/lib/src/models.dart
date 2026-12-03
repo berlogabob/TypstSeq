@@ -568,7 +568,8 @@ const standardNoteKinds = {...structuralNoteKinds, ...entityNoteKinds};
 /// 26: a `source::` value already written as `#tylog.ref-note(…)` links is not
 ///    also one page name (derive-only).
 /// 27: the fallback property parser decodes string arrays for every key, not only part_of (derive-only).
-const kVaultIndexVersion = 27;
+/// 28: header `part_of` values in link form (`[[id|Title]]`, `[[Title]]`) are stored as their targets (derive-only).
+const kVaultIndexVersion = 28;
 
 /// Version of the *Typst query output* a cached entry was built from — the
 /// expensive half.
