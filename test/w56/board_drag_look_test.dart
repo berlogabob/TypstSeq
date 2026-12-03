@@ -37,7 +37,7 @@ Future<void> _pumpBoard(WidgetTester tester) async {
         body: DatabaseBoard(
           data: _data,
           groups: _groups,
-          fields: const [_name, _role],
+          fields: const [_role],
           onOpen: (_) {},
           canMove: (_) => true,
           onMove: (_, _, _) {},
@@ -119,10 +119,10 @@ void main() {
     tester,
   ) async {
     await _pumpBoard(tester);
-    final sourceMaterial = find.descendant(
-      of: _card('Engineer', 0),
-      matching: find.byType(Material),
-    );
+    // The card's Material wraps the keyed RecordCard.
+    final sourceMaterial = find
+        .ancestor(of: _card('Engineer', 0), matching: find.byType(Material))
+        .first;
     expect(tester.widget<Material>(sourceMaterial).elevation, 0);
     final gesture = await tester.startGesture(
       tester.getCenter(_card('Engineer', 0)),
@@ -170,10 +170,7 @@ void main() {
         theme.colorScheme.surfaceContainerHigh,
       ),
     );
-    expect(
-      tester.getSize(_column('Designer')).height,
-      targetHeightBefore,
-    );
+    expect(tester.getSize(_column('Designer')).height, targetHeightBefore);
 
     await gesture.up();
     await tester.pumpAndSettle();
