@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/graph.dart' show NoteOrigin;
 
 import '../atlas.dart';
+import '../atlas_views.dart';
 import 'constants.dart';
 import 'app_icons.dart';
 import 'ds/app_sheet.dart';
@@ -26,6 +27,10 @@ class AtlasBar extends StatefulWidget {
     required this.origins,
     this.unlinked = 0,
     this.hasSuggestions = false,
+    this.views,
+    this.onSaveView,
+    this.onApplyView,
+    this.onDeleteView,
   });
 
   final AtlasState atlas;
@@ -38,6 +43,10 @@ class AtlasBar extends StatefulWidget {
   /// Notes with no edges in the current map, before the unlinked filter.
   final int unlinked;
   final bool hasSuggestions;
+  final List<AtlasView>? views;
+  final ValueChanged<String>? onSaveView;
+  final ValueChanged<AtlasView>? onApplyView;
+  final ValueChanged<AtlasView>? onDeleteView;
 
   @override
   State<AtlasBar> createState() => _AtlasBarState();

@@ -57,3 +57,5 @@ W57.20	gpt-6-luna	01:24	1	lib/voronoi_view.dart,test/voronoi_view_test.dart	0	pa
 W57.20b	sonnet-runner	01:29	20	lib/voronoi_view.dart,lib/app_mobile/graph_flow.dart,lib/widgets/atlas_bar.dart	0	pass	1
 W57.21	gpt-6-luna	01:29	0	lib/atlas.dart,test/atlas_state_test.dart	0	pass	1
 W57.21b	sonnet-runner	01:31	15	lib/atlas.dart,lib/graph.dart,lib/widgets/atlas_bar.dart	0	pass	1
+W57.22	gpt-6-luna	01:32	1	lib/widgets/atlas_bar.dart,test/atlas_bar_views_test.dart	0	fail	1
+W57.22	gpt-6-luna	01:33	0	lib/widgets/atlas_bar.dart,test/atlas_bar_views_test.dart	0	pass	2
