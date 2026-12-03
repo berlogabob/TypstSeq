@@ -81,6 +81,7 @@ def main():
     ap.add_argument("--epochs", type=float, default=2); ap.add_argument("--tag", required=True)
     ap.add_argument("--data", default=str(Path.home() / "distill")); ap.add_argument("--limit-eval", type=int)
     ap.add_argument("--max-len", type=int, default=4096); ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--save", action="store_true", help="keep the LoRA adapter in DIR/runs/<tag>/adapter")
     ap.add_argument("--baseline", action="store_true", help="skip training: stock model")
     a = ap.parse_args()
     data, run = Path(a.data), Path(a.data) / "runs" / a.tag
@@ -106,6 +107,8 @@ def main():
         t = time.monotonic(); result = trainer.train(); metrics["train_s"] = round(time.monotonic() - t)
         metrics["train_loss"] = round(result.training_loss, 4)
         del trainer
+        if a.save:
+            model.save_pretrained(str(run / "adapter")); tok.save_pretrained(str(run / "adapter"))
     FastModel.for_inference(model)
     held = read(data / "heldout.jsonl", a.limit_eval); check = read(data / "check.jsonl", a.limit_eval)
     outputs = []

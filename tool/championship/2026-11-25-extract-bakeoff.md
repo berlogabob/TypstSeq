@@ -62,9 +62,13 @@ QLoRA on Ornith's mention files, short prompt (numbered day lines only), 200 new
 | Gemma 4 E2B | 300 | 0.57 | 0.61 | 0.93 | 0.19 | 5.9 |
 | Gemma 4 E2B | 1000 | 0.68 | 0.65 | 0.97 | 0.14 | 7.1 |
 | Gemma 4 E2B | 3000 | 0.73 | 0.68 | 0.99 | 0.10 | 7.2 |
+| Gemma 4 E2B | 3414 (all), 2 epochs | 0.72 | 0.69 | 0.98 | 0.12 | 8.3 |
+| Gemma 4 E2B | 3414 (all), 3 epochs | stopped at 741 of 1281 steps (step time doubled), no metrics | | | | |
 | gemma-3-1b-it | 100 | 0.16 | 0.24 | 0.64 | 1.20 | 14.5 |
 | gemma-3-1b-it | 300 | 0.20 | 0.34 | 0.63 | 0.90 | 17.8 |
 | gemma-3-1b-it | 1000 | 0.24 | 0.29 | 0.73 | 1.16 | 19.6 |
 | gemma-3-1b-it | 3000 | 0.40 | 0.32 | 0.88 | 1.96 | 9.2 |
 
 Check set (28 days, E10 + decision days), E2B 3000: recall 0.73, precision 0.77. Invalid JSON counts as zero recall. Precision is against Ornith's list, so it understates correct extra mentions. One run per point, no seeds repeated. Qwen3.5-0.8B was not run (needs a C compiler for its kernels on Windows).
+
+2026-12-03: all 3,414 notes x 2 epochs: check set recall 0.66, precision 0.80, valid JSON 1.00; the curve has flattened below the 80% target. P30 (D4): the merged Q4_K_M GGUF (3.43 GB) did not finish one day in 41 min (RSS stuck at 1.1 GB, the rest paged from flash); target 60 s per day. A phone model must fit in about 1 GB.
