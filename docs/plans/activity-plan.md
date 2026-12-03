@@ -2538,7 +2538,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ## Wave 61: one link form
 Design: `docs/superpowers/specs/2026-12-03-one-link-form-design.md`. Rows and briefs in `docs/plans/w61/`, gate `tool/w61_gate.sh`. `part_of` is read in every form (bare id, plain title, `[[Title]]`, `[[id|Title]]`) from the first build on (scanner change, `kVaultIndexVersion` 28, derive-only); every writer goes through one core function behind the switch `partOfWritesLinks`, default off, because a device on 0.30.0 does not read a link-form parent and its table edit would corrupt it (proved against the 0.30.0 core in W61.5).
 No device pass or release in this wave; one release after all waves (plan line FR). User 2026-12-03 (L1): "On in the release": W61.14 flips the switch before FR, so the release writes the link form; the changelog tells the user to update every device (a 0.30.0 app that edits a Part of cell written in the new form saves a broken `[[id` value, which self-healing can repair).
-- [ ] W61.1 (luna) test first: `partOfTargets`, `partOfValue` and the switch
+- [x] W61.1 (luna) test first: `partOfTargets`, `partOfValue` and the switch (gpt-6-luna, 1 min, attempt 1)
 - [ ] W61.1b (terra) `partOfTargets`, `partOfValue`
 - [ ] W61.2 (luna) test first: the scanner reads every form of `part_of`
 - [ ] W61.2b (terra) scanner: `part_of` targets

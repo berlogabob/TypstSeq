@@ -110,4 +110,84 @@ void main() {
       });
     },
   );
+
+  group('partOfTargets', () {
+    test('accepts a bare string or a list', () {
+      expect(partOfTargets('abc-1'), ['abc-1']);
+      expect(partOfTargets(['a', 'b']), ['a', 'b']);
+    });
+
+    test('extracts targets from wiki links', () {
+      expect(partOfTargets('[[abc-1|Parent One]]'), ['abc-1']);
+      expect(partOfTargets(['[[a|A]]', '[[b]]', 'c']), ['a', 'b', 'c']);
+    });
+
+    test('drops empty and unsupported values', () {
+      expect(partOfTargets(null), []);
+      expect(partOfTargets(''), []);
+      expect(partOfTargets(['  ', '[[|x]]']), []);
+      expect(partOfTargets(5), []);
+    });
+
+    test('keeps order and drops exact duplicates', () {
+      expect(partOfTargets(['a', '[[a|A]]', 'a']), ['a']);
+    });
+
+    test('keeps a comma inside a link title', () {
+      expect(partOfTargets('[[id-9|Smith, John]]'), ['id-9']);
+    });
+
+    test('trims link target spaces', () {
+      expect(partOfTargets(' [[ a | A ]] '), ['a']);
+    });
+  });
+
+  ({String id, String title})? resolvePartOf(String target) =>
+      target == 'a' || target == 'Alpha' ? (id: 'a', title: 'Alpha') : null;
+
+  group('partOfValue with links disabled', () {
+    test('keeps targets as supplied by default', () {
+      expect(partOfWritesLinks, isFalse);
+      expect(partOfValue(['a', 'Zed'], resolvePartOf), ['a', 'Zed']);
+    });
+  });
+
+  group('partOfValue with links enabled', () {
+    setUp(() {
+      partOfWritesLinks = true;
+      addTearDown(() => partOfWritesLinks = false);
+    });
+
+    test('writes resolved and unresolved links', () {
+      expect(
+        partOfValue(['a', 'Zed'], resolvePartOf),
+        ['[[a|Alpha]]', '[[Zed]]'],
+      );
+    });
+
+    test('deduplicates a parent supplied by id and title', () {
+      expect(partOfValue(['Alpha', 'a'], resolvePartOf), ['[[a|Alpha]]']);
+    });
+
+    test('cleans brackets from a resolved title', () {
+      expect(
+        partOfValue(
+          ['a'],
+          (target) => target == 'a' ? (id: 'a', title: 'Plan [v2]') : null,
+        ),
+        ['[[a|Plan (v2)]]'],
+      );
+    });
+
+    test('returns an empty list for empty input', () {
+      expect(partOfValue([], resolvePartOf), []);
+    });
+
+    test('refreshes labels on round trip', () {
+      expect(
+        partOfValue(partOfTargets(['[[a|Old label]]']), resolvePartOf),
+        ['[[a|Alpha]]'],
+      );
+    });
+  });
 }
