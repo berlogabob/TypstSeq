@@ -19,4 +19,42 @@ class ClassPackPlan {
   final List<String> claimedElsewhere;   // matched notes that `claimed` already holds
 }
 
-ClassPackPlan planClassPack(VaultIndex index, ClassPackSpec spec, {Set<String> claimed = const {}}) => throw UnimplementedError();
+ClassPackPlan planClassPack(VaultIndex index, ClassPackSpec spec, {Set<String> claimed = const {}}) {
+  if (spec.sourceMarkers.isEmpty || spec.sourceMarkers.any((marker) => marker.isEmpty)) {
+    throw ArgumentError('Source markers must not be empty');
+  }
+
+  final notes = <NoteRef>[];
+  final claimedElsewhere = <String>[];
+  for (final note in index.notes) {
+    final source = note.properties['import_source_path'];
+    if (source is! String || !spec.sourceMarkers.any(source.replaceAll(r'\', '/').contains)) continue;
+    if (claimed.contains(note.path)) {
+      claimedElsewhere.add(note.path);
+    } else {
+      notes.add(note);
+    }
+  }
+
+  final notePaths = notes.map((note) => note.path).toList();
+  final paths = notePaths.toSet();
+  final assetPaths = <String>{
+    for (final note in notes)
+      for (final attachment in note.attachments)
+        if (attachment.path.startsWith('assets/')) attachment.path,
+  }.toList()..sort();
+  final externalLinks = <ExternalRef>[
+    for (final note in notes)
+      for (final target in note.outgoingLinks)
+        if (!paths.contains(target)) ExternalRef(note.path, target),
+  ]..sort((a, b) {
+      final byPath = a.fromPath.compareTo(b.fromPath);
+      return byPath != 0 ? byPath : a.target.compareTo(b.target);
+    });
+  return ClassPackPlan(
+    notePaths: notePaths,
+    assetPaths: assetPaths,
+    externalLinks: externalLinks,
+    claimedElsewhere: claimedElsewhere,
+  );
+}
