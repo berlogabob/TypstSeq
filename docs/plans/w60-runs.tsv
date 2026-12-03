@@ -77,3 +77,4 @@ W60.52b	sonnet	17:18	8	packages/tylog_core/bin/tylog.dart,docs/tylog-ecosystem.m
 W60.53	sonnet	17:19	3	docs/modules/AUTHORING.md	0	pass	1
 W60.59	sonnet	18:34	5	tool/design_drift_drop.py,docs/plans/w60/drift-entries.tsv	0	pass	1
 W60.60	gpt-6-luna	18:34	1	test/design/screen_compare_test.dart,test/design/frame_digest_test.dart	0	pass	1
+W60.60b	sonnet	18:37	20	test/design/support/frame_digest.dart,test/design/support/screen_compare.dart,design/screens.json,test/design/frame_digest_test.dart	0	pass	1

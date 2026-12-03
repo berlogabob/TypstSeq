@@ -1,8 +1,9 @@
 class FrameText {
-  const FrameText(this.text, {this.style, this.color});
+  const FrameText(this.text, {this.style, this.color, this.prefix = false});
   final String text;
   final String? style; // a Material text style name from the spec, or null
   final String? color; // a palette name from the spec, or null
+  final bool prefix; // the screen may add ` · <count>` after the text (chips)
 
   @override
   bool operator ==(Object other) =>
@@ -30,7 +31,7 @@ const _textKeys = <String, List<String>>{
   'text': ['v'],
   'appbar': ['v', 'sub'],
   'button': ['v'],
-  'chip': ['v', 'count'],
+  'chip': ['v'],
   'pill': ['v'],
   'badge': ['v'],
   'input': ['label', 'hint', 'v'],
@@ -82,13 +83,13 @@ FrameDigest frameDigest(Map<String, Object?> spec) {
     final type = node['t'];
     final name = node['name'];
     if (name is String) repeats[name] = (repeats[name] ?? 0) + 1;
-    void add(Object? v, {String? style, String? color}) {
+    void add(Object? v, {String? style, String? color, bool prefix = false}) {
       if (v is List) {
         for (final item in v) {
           add(item, style: style, color: color);
         }
       } else if (v is String || v is num) {
-        texts.add(FrameText('$v', style: style, color: color));
+        texts.add(FrameText('$v', style: style, color: color, prefix: prefix));
       }
     }
 
@@ -103,7 +104,9 @@ FrameDigest frameDigest(Map<String, Object?> spec) {
         add(node['v'],
             style: node['style'] as String?, color: node['color'] as String?);
       } else {
-        add(node[key], style: type == 'appbar' && key == 'v' ? 'titleLarge' : null);
+        add(node[key],
+            style: type == 'appbar' && key == 'v' ? 'titleLarge' : null,
+            prefix: type == 'chip');
       }
     }
     for (final key in _iconKeys[type] ?? const <String>[]) {

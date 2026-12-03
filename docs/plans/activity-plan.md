@@ -2536,7 +2536,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [ ] W60.F7 (found 17:20) `compareScreen` cannot see canvas-painted text (graph node labels) or text a `Text` widget renders inside `CustomPaint`; the Structure, Timeline and Neighbourhood frames list those labels as `frame:` drift
 - [x] W60.59 (sonnet) drift-entry drop tool (drop tool + 264-line entries; ZZ prints removed 0, screens.json unchanged; 18:34)
 - [x] W60.60 (luna) test first: chip text with a count (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.60b (sonnet) chip text with a count: digest and compare
+- [x] W60.60b (sonnet) chip text with a count: digest and compare (chips emit v only + prefix match; A1 dropped (5 put back with screen: reasons in board frames, 4 chip-count '1'); frame_digest_test chip count expectation fixed to match brief; drift 463->391; 18:37)
 - [ ] W60.61 (luna) test first: overlay, dialog and side-panel texts
 - [ ] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare
 - [ ] W60.62 (luna) test first: title and count as two texts

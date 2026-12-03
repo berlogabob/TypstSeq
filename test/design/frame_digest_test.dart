@@ -115,7 +115,7 @@ void main() {
     final digest = frameDigest({'body': nodes});
 
     expect(digest.texts.map((text) => text.text), [
-      'App title', 'App sub', 'Button', 'Chip', '3', 'Pill', 'Badge',
+      'App title', 'App sub', 'Button', 'Chip', 'Pill', 'Badge',
       'Input label', 'Input hint', 'Input value', 'Tile title', 'Tile sub', 'Tile trail',
       'Section', 'See all', 'One', 'Two', 'Tab A', 'Tab B', 'Snack', 'Undo',
       'Dialog', 'Save', 'Cancel', 'No cancel', 'Continue', 'Sheet', 'Sheet sub',

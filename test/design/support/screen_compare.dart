@@ -71,7 +71,10 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
     if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
     final role = t.color == null ? null : _palette[t.color];
     if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
-    final at = screen.indexWhere((s) => s.toPlainText() == t.text, next);
+    final at = screen.indexWhere(
+      (s) => s.toPlainText() == t.text || (t.prefix && s.toPlainText().startsWith('${t.text} · ')),
+      next,
+    );
     if (at < 0) {
       missing.add(t.text);
       continue;

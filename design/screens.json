@@ -9,10 +9,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Ines Okafor",
         "Add field",
@@ -35,10 +31,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Add field": "screen: text is not rendered as the frame shows it",
@@ -65,27 +57,21 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Harbor Press",
-        "1",
         "Dr. Alexandra Wojciechowska-Lindqvist",
-        "Teo Brandt"
+        "Teo Brandt",
+        "No organization",
+        "1"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
-        "1": "frame: placeholder data (89 people, sample names, counts)",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
-        "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)"
+        "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)",
+        "No organization": "screen: the quick-filter row has no `No organization` chip for this fake data (the chip needs a row without the field)",
+        "1": "screen: the board column count `1` is not drawn as a separate text in the screen"
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -93,33 +79,19 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "6",
-        "No organization",
-        "31",
-        "No email",
-        "12",
         "My contacts",
         "Lab",
         "No value",
+        "No email",
         "1"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "6": "frame: placeholder data (89 people, sample names, counts)",
-        "No organization": "screen: text is not rendered as the frame shows it",
-        "31": "frame: placeholder data (89 people, sample names, counts)",
-        "No email": "screen: text is not rendered as the frame shows it",
-        "12": "frame: placeholder data (89 people, sample names, counts)",
         "My contacts": "screen: text is not rendered as the frame shows it",
         "Lab": "screen: text is not rendered as the frame shows it",
         "No value": "screen: text is not rendered as the frame shows it",
-        "1": "frame: placeholder data (89 people, sample names, counts)"
+        "No email": "screen: the quick-filter row has no `No email` chip for this fake data (the chip needs a row without the field)",
+        "1": "screen: the board column count `1` is not drawn as a separate text in the screen"
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -127,61 +99,37 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "6",
-        "No organization",
-        "31",
-        "No email",
-        "12",
         "My contacts",
         "Lab",
-        "1",
         "Harbor Press",
         "2",
         "Noor Haddad",
-        "Mara Voss"
+        "Mara Voss",
+        "No organization",
+        "No email",
+        "1"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "6": "frame: placeholder data (89 people, sample names, counts)",
-        "No organization": "screen: text is not rendered as the frame shows it",
-        "31": "frame: placeholder data (89 people, sample names, counts)",
-        "No email": "screen: text is not rendered as the frame shows it",
-        "12": "frame: placeholder data (89 people, sample names, counts)",
         "My contacts": "screen: text is not rendered as the frame shows it",
         "Lab": "screen: text is not rendered as the frame shows it",
-        "1": "frame: placeholder data (89 people, sample names, counts)",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
         "2": "frame: placeholder data (89 people, sample names, counts)",
         "Noor Haddad": "frame: placeholder data (89 people, sample names, counts)",
-        "Mara Voss": "frame: placeholder data (89 people, sample names, counts)"
+        "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
+        "No organization": "screen: the quick-filter row has no `No organization` chip for this fake data (the chip needs a row without the field)",
+        "No email": "screen: the quick-filter row has no `No email` chip for this fake data (the chip needs a row without the field)",
+        "1": "screen: the board column count `1` is not drawn as a separate text in the screen"
       },
       "test": "test/design/board_frames_test.dart"
     },
     "db_board_no_group": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "6",
-        "No organization",
-        "31"
+        "People · 89"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "6": "frame: placeholder data (89 people, sample names, counts)",
-        "No organization": "screen: text is not rendered as the frame shows it",
-        "31": "frame: placeholder data (89 people, sample names, counts)"
+        "People · 89": "frame: placeholder data (89 people, sample names, counts)"
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -189,35 +137,29 @@
       "status": "covered",
       "knownDrift": [
         "Articles · 214",
-        "All",
-        "214",
         "Recent",
-        "9",
         "No rating",
-        "180",
         "To read",
         "Cards cannot be moved here: Source is filled in by the app.",
         "nature.com",
-        "1",
         "Reef recovery after bleaching",
         "No value",
-        "A field guide to tide pools"
+        "A field guide to tide pools",
+        "All",
+        "1"
       ],
       "driftReasons": {
         "Articles · 214": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "214": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "9": "frame: placeholder data (89 people, sample names, counts)",
         "No rating": "screen: text is not rendered as the frame shows it",
-        "180": "frame: placeholder data (89 people, sample names, counts)",
         "To read": "screen: text is not rendered as the frame shows it",
         "Cards cannot be moved here: Source is filled in by the app.": "screen: text is not rendered as the frame shows it",
         "nature.com": "screen: text is not rendered as the frame shows it",
-        "1": "frame: placeholder data (89 people, sample names, counts)",
         "Reef recovery after bleaching": "screen: text is not rendered as the frame shows it",
         "No value": "screen: text is not rendered as the frame shows it",
-        "A field guide to tide pools": "screen: text is not rendered as the frame shows it"
+        "A field guide to tide pools": "screen: text is not rendered as the frame shows it",
+        "All": "screen: this read-only view shows no `All` view chip",
+        "1": "screen: the board column count `1` is not drawn as a separate text in the screen"
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -229,10 +171,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Teo Brandt",
@@ -250,10 +188,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)",
@@ -274,12 +208,10 @@
     "db_locked_rows": {
       "status": "covered",
       "knownDrift": [
-        "Storage · 12",
-        "12"
+        "Storage · 12"
       ],
       "driftReasons": {
-        "Storage · 12": "frame: placeholder count (12 storage rows); the screen renders title and count separately.",
-        "12": "frame: placeholder storage count; the fake screen has three rows."
+        "Storage · 12": "frame: placeholder count (12 storage rows); the screen renders title and count separately."
       },
       "test": "test/design/cards_frames_test.dart"
     },
@@ -287,7 +219,6 @@
       "status": "covered",
       "knownDrift": [
         "Papers · 214",
-        "214",
         "All",
         "To read",
         "Read",
@@ -295,7 +226,6 @@
       ],
       "driftReasons": {
         "Papers · 214": "frame: placeholder count (214 papers); the screen renders title and count separately.",
-        "214": "frame: placeholder paper count; the fake screen has three rows.",
         "All": "screen: the screen hides the All chip when no quick or saved filters are available.",
         "To read": "screen: the frame uses saved status filters that this screen does not show as quick filters.",
         "Read": "screen: the frame uses saved status filters that this screen does not show as quick filters.",
@@ -307,10 +237,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Ines Okafor",
         "Mara Voss",
@@ -331,10 +257,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
@@ -359,10 +281,7 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
         "Recent",
-        "No organization",
         "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Mara Voss",
@@ -383,10 +302,7 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
@@ -411,10 +327,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Ines Okafor",
         "Mara Voss",
@@ -432,10 +344,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
@@ -457,20 +365,12 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "89",
         "Has email",
-        "All",
-        "Recent",
-        "No organization",
         "Ines Okafor"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder count (89 people); the screen renders title and count separately.",
-        "89": "frame: placeholder people count; the fake screen has four rows.",
         "Has email": "screen: the quick filter is named “No email” by the screen, while the frame says “Has email”.",
-        "All": "screen: the screen omits the All filter chip when no quick or saved filters are configured.",
-        "Recent": "screen: the screen does not provide the Recent quick filter shown in the frame.",
-        "No organization": "screen: the screen does not provide the No organization quick filter shown in the frame.",
         "Ines Okafor": "screen: the fourth card falls below the visible screen because the preceding long card consumes more vertical space than in the frame."
       },
       "test": "test/design/cards_frames_test.dart"
@@ -483,10 +383,6 @@
         "2 lines",
         "3 lines",
         "New",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Mara Voss",
         "mara.voss@example.org",
@@ -544,10 +440,6 @@
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
         "New": "screen: text is not rendered as the frame shows it",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "mara.voss@example.org": "screen: text is not rendered as the frame shows it",
@@ -609,14 +501,6 @@
         "2 lines",
         "3 lines",
         "New",
-        "All",
-        "89",
-        "Recent",
-        "6",
-        "No organization",
-        "31",
-        "No email",
-        "12",
         "My contacts",
         "Lab",
         "Mara Voss",
@@ -675,14 +559,6 @@
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
         "New": "screen: text is not rendered as the frame shows it",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "6": "frame: placeholder data (89 people, sample names, counts)",
-        "No organization": "screen: text is not rendered as the frame shows it",
-        "31": "frame: placeholder data (89 people, sample names, counts)",
-        "No email": "screen: text is not rendered as the frame shows it",
-        "12": "frame: placeholder data (89 people, sample names, counts)",
         "My contacts": "screen: text is not rendered as the frame shows it",
         "Lab": "screen: text is not rendered as the frame shows it",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
@@ -745,10 +621,7 @@
         "2 lines",
         "3 lines",
         "New",
-        "All",
-        "89",
         "Recent",
-        "No organization",
         "Has email",
         "Created",
         "2 Feb 2026",
@@ -811,10 +684,7 @@
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
         "New": "screen: text is not rendered as the frame shows it",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Created": "screen: text is not rendered as the frame shows it",
         "2 Feb 2026": "frame: placeholder data (89 people, sample names, counts)",
@@ -877,10 +747,7 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
         "Recent",
-        "No organization",
         "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Organization",
@@ -890,10 +757,7 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Organization": "screen: text is not rendered as the frame shows it",
@@ -965,10 +829,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "All",
-        "89",
-        "Recent",
-        "No organization",
         "Has email",
         "Ines Okafor",
         "Saved 1 change",
@@ -976,10 +836,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "All": "screen: text is not rendered as the frame shows it",
-        "89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No organization": "screen: text is not rendered as the frame shows it",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Saved 1 change": "frame: placeholder data (89 people, sample names, counts)",
@@ -1223,7 +1079,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 463,
+    "drift": 391,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
