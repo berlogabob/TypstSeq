@@ -2555,7 +2555,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.72b (sonnet) entity header styles (header title headlineSmall onSurface; Part of/+ add/Contains/incoming chip text styled on the Text widget (labelStyle would leave Text.style null, the luna test reads it); C3 dropped; entity tests green; 18:56)
 - [x] W60.73 (luna) test first: Structure map caption (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.73b (terra) Structure map caption (Structure caption row (bodySmall onSurfaceVariant, ); C4 dropped but Part of kept in knownDrift per brief until W60.78; drift 311->310; 18:58)
-- [ ] W60.74 (luna) test first: note table notice below the grid, header colour
+- [x] W60.74 (luna) test first: note table notice below the grid, header colour (gpt-6-luna, 0 min, attempt 2)
 - [ ] W60.74b (terra) note table notice below the grid, header colour
 - [ ] W60.76 (luna) test first: four people cards fit as the frame
 - [ ] W60.76b (sonnet) four people cards fit as the frame
