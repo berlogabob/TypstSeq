@@ -1381,25 +1381,25 @@ Plan: `~/.claude/plans/serene-hatching-adleman-of-a5072ba0-16d7-4657-a00e-b72135
 
 Tiered (user 2026-11-29): tier 1 lossless rule fixes apply automatically with a log and one-tap undo; tier 2 = review card; tier 0 = shadow, never applied. Primitive `HealRecord` (`packages/tylog_core/lib/src/heal_record.dart`), ledger `_system/heal/<device>.jsonl` (append-only, synced; newest line per id wins; ignored expires after 7 days; rejected/reverted never re-proposed; ledger line before the file write). Never under `projects/thesis/`. Acceptance per detector: `python3 -I tool/heal_parity.py ~/.tylog/w46-vault --detector D` -> `missing 0 extra 0`, touched files compile; W45.0 93/93 IADE links covered.
 
-- [ ] W46.1 (luna) heal_record.dart: parse/encode, status resolution, ignored expiry, bad lines skipped
-- [ ] W46.2 (terra) heal_apply.dart: `applyEdits`/`revertEdits` by exact span (shifted offsets, duplicates, sha mismatch, thesis throws, re-apply no-op)
-- [ ] W46.3 (luna) `refNoteCalls(source)` in link_resolution.dart on `locateTypstCalls`
-- [ ] W46.4 (Ornith) `tool/heal_parity.py` + `tool/w46_metrics.sh`; `~/.tylog/w46-vault` from the pre-W44 backup
-- [ ] W46.5 (luna) heal_detect.dart skeleton + empty-target + `tylog heal --json` dry run; refuses a degraded index
-- [ ] W46.6 (terra) `tylog heal --apply/--claim/--undo`: healer host, app closed, backup, ledger first, compile before/after, revert on regression, reindex
-- [ ] W46.7 (luna) detector journal-date (tier 1)
-- [ ] W46.8 (luna) detector literal-code (tier 1)
-- [ ] W46.9 (luna) detector case-only (tier 1)
-- [ ] W46.10 (luna) detector md-path (tier 1 if unique, else card)
-- [ ] W46.11 (luna) detector anchor (tier 1 if heading exists)
-- [ ] W46.12 (luna) detector redirect (tier 1; needs W45.13)
-- [ ] W46.13 (luna) detector raw-ref, new rule (tier 1)
-- [ ] W46.14 (luna) detector same-name (card)
-- [ ] W46.15 (luna) detector create-page (card; findExistingPage + serializeNoteHeader)
-- [ ] W46.16 (luna) detectors needs-import, drop-link, deleted-target (cards); W45.0 93/93
+- [x] W46.1 (luna) heal_record.dart: parse/encode, status resolution, ignored expiry, bad lines skipped **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.2 (terra) heal_apply.dart: `applyEdits`/`revertEdits` by exact span (shifted offsets, duplicates, sha mismatch, thesis throws, re-apply no-op) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.3 (luna) `refNoteCalls(source)` in link_resolution.dart on `locateTypstCalls` **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.4 (Ornith) `tool/heal_parity.py` + `tool/w46_metrics.sh`; `~/.tylog/w46-vault` from the pre-W44 backup **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.5 (luna) heal_detect.dart skeleton + empty-target + `tylog heal --json` dry run; refuses a degraded index **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.6 (terra) `tylog heal --apply/--claim/--undo`: healer host, app closed, backup, ledger first, compile before/after, revert on regression, reindex **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.7 (luna) detector journal-date (tier 1) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.8 (luna) detector literal-code (tier 1) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.9 (luna) detector case-only (tier 1) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.10 (luna) detector md-path (tier 1 if unique, else card) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.11 (luna) detector anchor (tier 1 if heading exists) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.12 (luna) detector redirect (tier 1; needs W45.13) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.13 (luna) detector raw-ref, new rule (tier 1) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.14 (luna) detector same-name (card) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.15 (luna) detector create-page (card; findExistingPage + serializeNoteHeader) **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.16 (luna) detectors needs-import, drop-link, deleted-target (cards); W45.0 93/93 **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
 - [ ] W46.17 (Claude) LaunchAgent `tylog index V && tylog heal V --apply`; `make install-indexer`
-- [ ] W46.18 (luna) `ReviewQueueType.heal('Repairs')` cards + "Recently auto-fixed" with Undo
-- [ ] W46.19 (terra) app accept/undo via `mutateNote`; healer-host tier 1 after refreshIndex (<= every 15 min); two-device accept test: one edit, one `outdated`
+- [x] W46.18 (luna) `ReviewQueueType.heal('Repairs')` cards + "Recently auto-fixed" with Undo **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
+- [x] W46.19 (terra) app accept/undo via `mutateNote`; healer-host tier 1 after refreshIndex (<= every 15 min); two-device accept test: one edit, one `outdated` **Done in Wave 59 (W59 rows); ticked 2026-12-03.**
 - [ ] W46.20 (Claude, user yes) first real-vault `tylog heal --apply`: backup, broken links not up, compile failures 0, thesis sha unchanged
 - [ ] W46.21 (luna) delete the ported Python functions after one clean week
 
