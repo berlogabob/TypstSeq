@@ -2475,7 +2475,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.5b (sonnet) compareScreen (compareScreen implemented (RichText sorted by top-left, kTypeTokens sizes, palette map); no test changes; gate green 14:38)
 - [x] W60.6 (luna) test first: the ratchet (a screen that matches its frame cannot drift) (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.6b (sonnet) design ratchet (specHash/checkRatchet/updatedBaseline + main(--update); no test changes; gate green 14:43)
-- [ ] W60.7 (luna) test first: design/screens.json passes the ratchet for the real frames
+- [x] W60.7 (luna) test first: design/screens.json passes the ratchet for the real frames (gpt-6-luna, 0 min, attempt 1)
 - [ ] W60.7b (sonnet) design/screens.json
 - [ ] W60.8 (luna) frames compared with their screens: typst
 - [ ] W60.9 (luna) frames compared with their screens: board

@@ -1,0 +1,49 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import '../../tool/design_ratchet.dart';
+
+void main() {
+  test('screens.json passes the ratchet for every real frame', () {
+    final screensFile = File('design/screens.json');
+    expect(screensFile.existsSync(), isTrue);
+
+    final screens =
+        (jsonDecode(screensFile.readAsStringSync()) as Map).cast<String, Object?>();
+    final specHashes = <String, String>{};
+    final specsDirectory = Directory('design/figcraft/specs');
+    for (final entity in specsDirectory.listSync(recursive: true)) {
+      if (entity is! File || entity.path.contains('/alternatives/')) continue;
+      final name = entity.uri.pathSegments.last;
+      if (!name.endsWith('_light.json')) continue;
+      final frame = name.substring(0, name.length - '_light.json'.length);
+      final darkFile = File('${entity.path.substring(0, entity.path.length - '_light.json'.length)}_dark.json');
+      if (!darkFile.existsSync()) continue;
+      Map<String, Object?> readSpec(File file) =>
+          (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+      specHashes[frame] = specHash(readSpec(entity), readSpec(darkFile));
+    }
+
+    final violations = checkRatchet(
+      screens: screens,
+      specHashes: specHashes,
+      readTest: (path) => File(path).existsSync() ? File(path).readAsStringSync() : null,
+    );
+    expect(violations, isEmpty, reason: violations.join('\n'));
+
+    final frames = ((screens['frames'] as Map?) ?? const {}).cast<String, Object?>();
+    final planned = <String>{
+      'graph_structure',
+      'graph_timeline_window',
+      'graph_local_depth',
+      'review_slm_card',
+    };
+    expect(frames.keys.toSet(), equals({...specHashes.keys, ...planned}));
+    expect(specHashes, hasLength(42));
+    expect(frames, hasLength(46));
+    for (final name in planned) {
+      expect((frames[name] as Map)['status'], 'pending', reason: '$name is planned by W60.F1 to W60.F4');
+    }
+  });
+}

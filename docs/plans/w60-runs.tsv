@@ -11,3 +11,4 @@ W60.5b	sonnet	14:38	10	test/design/support/screen_compare.dart	0	pass	1
 W60.6	gpt-6-luna	14:38	1	tool/design_ratchet.dart,test/design/ratchet_test.dart	0	fail	1
 W60.6	gpt-6-luna	14:40	0	tool/design_ratchet.dart,test/design/ratchet_test.dart	0	pass	2
 W60.6b	sonnet	14:43	12	tool/design_ratchet.dart	0	pass	1
+W60.7	gpt-6-luna	14:43	0	test/design/frames_ratchet_test.dart	0	pass	1
