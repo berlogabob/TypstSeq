@@ -2180,7 +2180,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.93b (sonnet) Dates show as `2 Feb 2026` in panel, peek, cards, table (W56.54a item 7) (dayMonthYear in field and grid; date test corrected (stored '12 Mar 2026' is unparseable); gate green 00:36)
 - [x] W56.94 (luna) Entity page: chip order and `Contains · 3` (test first) (W56.54a item 8) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.94b (sonnet) Entity page: chip order and `Contains · 3` (W56.54a item 8) (Contains dot, chips sorted by kind total; 3 existing tests updated as briefed; gate green 00:38)
-- [ ] W56.95 (luna) View chips without check, vertical more icon, full-width layout switch (test first) (W56.54a item 9)
+- [x] W56.95 (luna) View chips without check, vertical more icon, full-width layout switch (test first) (W56.54a item 9) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.95b (sonnet) View chips without check, vertical more icon, full-width layout switch (W56.54a item 9)
 - [x] W56.96 (luna) Board empty-state button tonal, `Group by…` (test first) (W56.54a item 9) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.96b (sonnet) Board empty-state button tonal, reads `Group by…` (W56.54a item 9) (tonal Group by… button; layout_switch_test line 165 taps the new label (the brief's grep allowance); gate green 00:28)
