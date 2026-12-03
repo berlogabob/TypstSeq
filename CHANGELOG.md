@@ -3,6 +3,44 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.31.0+190
+
+### New
+
+- A database can show a Board: its records sit in columns, grouped by any field you choose with "Group by…". Each column shows how many records it holds, and a tap on a card opens the record.
+- Hold a card and drag it to another column to change its field. The columns scroll sideways, and the board scrolls when the card reaches an edge.
+- In a database you cannot edit, the Board shows a line that says why cards cannot move, and "New" is left out.
+- Quick filters sit before the saved views: "Recent" shows the records changed in the last 7 days, and "No <field>" shows the records that have no value in that field. Each chip shows its count. "Quick filters" in the Display sheet chooses which chips show.
+- A link field can be filtered with "links to": pick the record, and the chip shows its title and can be removed.
+- On a wide window the header holds the layout switch, "Row height" and "New". On a phone "New" stays a floating button.
+- The Display sheet offers three layouts: Table, Cards and Board.
+
+### Changed
+
+- The Display sheet has a new look: a "Layout" label, dividers, grey section labels, an icon on each row and a full-width switch.
+- In the Table layout, rows are grouped under their own header lines. "Group by" does not offer the title column.
+- When a view is narrowed, the header count reads "<shown> of <total>".
+- A condition with one value reads "Role is Engineer".
+- The Library's kind chips use plural names: "People", "Organizations".
+- A link picker row says what the record is part of under its name, and the incoming-link sheet shows the role.
+- The "Part of" row on a note page uses plain pills and "+ add", and a part is removed by a long press.
+- The side panel has no previous and next arrows.
+- On the Board a card shows each label above its value, and the columns end under their last card. A card being dragged tilts and lifts, and a faded copy stays where it came from.
+- The table on a wide window has cell borders and a filled header row; a column the app fills in shows a lock.
+- Dates show as "2 Feb 2026" in the table, the side panel, the record sheet and on cards. The note keeps the date as it was written.
+- A select value has the same colour in the table as in the side panel and on cards.
+- On a note's page the link chips start with "Contains", then the kinds with the most links, and read "Contains · 3" like the others.
+- The view chips have no check mark, the database menu is the vertical "⋮", and the layout switch spans the screen.
+
+### Fixed
+
+- Tapping the chip of the view already shown keeps the layout you chose, so "All" on a Board with a quick filter no longer switches to Cards.
+- The quick-filter chips start at the left edge of the screen instead of being centred.
+
+### Notes
+
+- Update every device: a device still on 0.30.0 does not know the Board layout or the quick filters.
+
 ## 0.30.0+189
 
 ### New
