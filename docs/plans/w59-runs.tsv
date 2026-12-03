@@ -18,3 +18,4 @@ W59.6b	gpt-6.1-terra	10:14	1	packages/tylog_core/lib/src/heal_actions.dart,packa
 W59.7	gpt-6-luna	10:16	0	packages/tylog_core/lib/src/heal_run.dart,packages/tylog_core/test/heal_guards_test.dart	0	pass	1
 W59.7b	gpt-6.1-terra	10:17	1	packages/tylog_core/lib/src/heal_run.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W59.8	gpt-6-luna	10:18	2	packages/tylog_core/lib/src/heal_run.dart,packages/tylog_core/test/heal_run_test.dart	0	pass	1
+W59.8b	gpt-6.1-terra	10:20	1	packages/tylog_core/lib/src/heal_run.dart	0	pass	1
