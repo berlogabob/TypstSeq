@@ -419,6 +419,20 @@ Future<void> writeBoard(VaultStorage storage, Board board) async {
   await storage.writeText(boardPath(board.id), encodeBoard(board));
 }
 
+/// Writes an image card's file to
+/// `assets/boards/&lt;boardId&gt;/&lt;first 8 hex of sha256(bytes)&gt;.&lt;extension
+/// lowercased&gt;` and returns that path. The same
+/// bytes give the same path and are written once. Throws [ArgumentError] (and
+/// writes nothing) when the lowercased [extension] is not `[a-z0-9]+` or
+/// [boardId] is empty or contains `/`, `\\` or `..`.
+Future<String> storeBoardAsset(
+  VaultStorage storage,
+  String boardId,
+  List<int> bytes,
+  String extension,
+) =>
+    throw UnimplementedError();
+
 List<TaskRef> tasksForEntity(String entityId, VaultIndex index) {
   final children = childrenByParent(index.notes);
   final ids = <String>{entityId};

@@ -3,7 +3,87 @@ import 'package:tylog_core/tylog_core.dart';
 import 'package:tylog_core/sync_paths.dart';
 import 'dart:io';
 
+class _CountingVaultStorage extends LocalVaultStorage {
+  _CountingVaultStorage(super.root);
+
+  int writeBytesCalls = 0;
+
+  @override
+  Future<void> writeBytes(String path, List<int> bytes) {
+    writeBytesCalls++;
+    return super.writeBytes(path, bytes);
+  }
+}
+
 void main() {
+  group('storeBoardAsset', () {
+    test('stores bytes under their content hash path', () async {
+      final dir = await Directory.systemTemp.createTemp('board-asset-test');
+      addTearDown(() => dir.delete(recursive: true));
+      final storage = LocalVaultStorage(dir);
+
+      final path = await storeBoardAsset(storage, 'b1', [1, 2, 3], 'png');
+
+      expect(path, 'assets/boards/b1/039058c6.png');
+      expect(await storage.readBytes(path), [1, 2, 3]);
+    });
+
+    test('lowercases the extension', () async {
+      final dir = await Directory.systemTemp.createTemp('board-asset-test');
+      addTearDown(() => dir.delete(recursive: true));
+      final storage = LocalVaultStorage(dir);
+
+      expect(
+        await storeBoardAsset(storage, 'b1', [1, 2, 3], 'PNG'),
+        'assets/boards/b1/039058c6.png',
+      );
+    });
+
+    test('different bytes produce a different path', () async {
+      final dir = await Directory.systemTemp.createTemp('board-asset-test');
+      addTearDown(() => dir.delete(recursive: true));
+      final storage = LocalVaultStorage(dir);
+
+      final first = await storeBoardAsset(storage, 'b1', [1, 2, 3], 'png');
+      final second = await storeBoardAsset(storage, 'b1', [1, 2, 4], 'png');
+
+      expect(second, isNot(first));
+    });
+
+    test('identical bytes use the same path and are written once', () async {
+      final dir = await Directory.systemTemp.createTemp('board-asset-test');
+      addTearDown(() => dir.delete(recursive: true));
+      final storage = _CountingVaultStorage(dir);
+
+      final first = await storeBoardAsset(storage, 'b1', [1, 2, 3], 'png');
+      final second = await storeBoardAsset(storage, 'b1', [1, 2, 3], 'png');
+
+      expect(second, first);
+      expect(storage.writeBytesCalls, 1);
+    });
+
+    test('rejects invalid extensions and board ids without creating assets', () async {
+      final dir = await Directory.systemTemp.createTemp('board-asset-test');
+      addTearDown(() => dir.delete(recursive: true));
+      final storage = LocalVaultStorage(dir);
+
+      for (final extension in ['', 'p/g', 'p.g', 'p g']) {
+        await expectLater(
+          storeBoardAsset(storage, 'b1', [1, 2, 3], extension),
+          throwsArgumentError,
+        );
+        expect(await storage.exists('assets/boards'), isFalse);
+      }
+      for (final boardId in ['', '../x', 'a/b']) {
+        await expectLater(
+          storeBoardAsset(storage, boardId, [1, 2, 3], 'png'),
+          throwsArgumentError,
+        );
+        expect(await storage.exists('assets/boards'), isFalse);
+      }
+    });
+  });
+
   test(
     'scope includes project and transitive containing notes, and handles cycles',
     () {
