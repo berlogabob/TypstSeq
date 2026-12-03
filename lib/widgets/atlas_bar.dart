@@ -6,6 +6,7 @@ import '../atlas_views.dart';
 import 'constants.dart';
 import 'app_icons.dart';
 import 'ds/app_sheet.dart';
+import 'ds/library_toolbar.dart';
 
 const _originLabels = {
   NoteOrigin.typed: 'Typed',
@@ -13,9 +14,6 @@ const _originLabels = {
   NoteOrigin.institutional: 'Institutional',
   NoteOrigin.imported: 'Imported',
 };
-
-String _capital(String s) =>
-    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
 /// One bar for every map: which map, what colour means, and what is included.
 class AtlasBar extends StatefulWidget {
@@ -303,10 +301,10 @@ class _AtlasBarState extends State<AtlasBar> {
                 children: [
                   for (final origin in NoteOrigin.values)
                     if (origins[origin] case final count?)
-                      FilterChip(
-                        showCheckmark: false,
+                      LibraryFilterChip(
                         avatar: _Swatch(originColor(origin, scheme)),
-                        label: Text('${_originLabels[origin]} ($count)'),
+                        label: '${_originLabels[origin]}',
+                        count: count,
                         selected: !state.hiddenOrigins.contains(origin),
                         onSelected: (_) => set(
                           state.copyWith(
@@ -322,10 +320,10 @@ class _AtlasBarState extends State<AtlasBar> {
                 runSpacing: kSpace8,
                 children: [
                   for (final kind in kindOrder)
-                    FilterChip(
-                      showCheckmark: false,
+                    LibraryFilterChip(
                       avatar: _Swatch(kindColor(kind, scheme)),
-                      label: Text('${_capital(kind)} (${kinds[kind]})'),
+                      label: kind,
+                      count: kinds[kind],
                       selected: !state.hiddenKinds.contains(kind),
                       onSelected: (_) => set(
                         state.copyWith(

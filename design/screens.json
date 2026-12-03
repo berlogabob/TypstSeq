@@ -875,12 +875,7 @@
         "Extracted",
         "Institutional",
         "Imported",
-        "article",
-        "12",
-        "audio",
-        "3",
-        "daily",
-        "40"
+        "daily"
       ],
       "driftReasons": {
         "Reef notes": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
@@ -891,12 +886,7 @@
         "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "article": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "12": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "audio": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "3": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "daily": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "40": "screen: filter chips read Label (count) in one text, the frame shows label and count separately"
+        "daily": "screen: the Kind chips are sorted by count (daily, article, audio) while the frame lists article, audio, daily."
       }
     },
     "graph_local_depth": {
@@ -911,12 +901,7 @@
         "Extracted",
         "Institutional",
         "Imported",
-        "article",
-        "12",
-        "audio",
-        "3",
-        "daily",
-        "40"
+        "daily"
       ],
       "driftReasons": {
         "Scope": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
@@ -927,12 +912,7 @@
         "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "article": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "12": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "audio": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "3": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "daily": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "40": "screen: filter chips read Label (count) in one text, the frame shows label and count separately"
+        "daily": "screen: the Kind chips are sorted by count (daily, article, audio) while the frame lists article, audio, daily."
       }
     },
     "review_slm_card": {
@@ -949,7 +929,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 326,
+    "drift": 316,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",

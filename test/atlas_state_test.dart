@@ -450,13 +450,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
-    expect(find.text('Article (2)'), findsOneWidget);
-    expect(find.text('Extracted (1)'), findsOneWidget);
-    expect(find.text('Typed (0)'), findsNothing);
-    await tester.tap(find.text('Audio (1)'));
+    expect(find.text('article · 2'), findsOneWidget);
+    expect(find.text('Extracted · 1'), findsOneWidget);
+    expect(find.text('Typed · 0'), findsNothing);
+    await tester.tap(find.text('audio · 1'));
     await tester.pumpAndSettle();
     expect(atlas.hiddenKinds, {'audio'});
-    await tester.tap(find.text('Imported (2)'));
+    await tester.tap(find.text('Imported · 2'));
     await tester.tap(find.text('Only unlinked notes (1)'));
     await tester.pumpAndSettle();
     expect(atlas.hiddenOrigins, {NoteOrigin.imported});

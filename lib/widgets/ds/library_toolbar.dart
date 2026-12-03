@@ -120,9 +120,11 @@ class LibraryFilterChip extends StatelessWidget {
     this.count,
     this.icon,
     this.showCheck = true,
+    this.avatar,
   });
 
   final String label;
+  final Widget? avatar; // replaces [icon], e.g. a colour swatch
   final int? count;
   final IconData? icon;
   final bool showCheck;
@@ -131,11 +133,11 @@ class LibraryFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChoiceChip(
-    avatar: icon == null ? null : Icon(icon, size: kIconSmall),
+    avatar: avatar ?? (icon == null ? null : Icon(icon, size: kIconSmall)),
     label: Text(count == null ? label : '$label · $count'),
     selected: selected,
     // The icon stays readable; the fill shows the selection.
-    showCheckmark: icon == null && showCheck ? null : false,
+    showCheckmark: icon == null && avatar == null && showCheck ? null : false,
     onSelected: onSelected,
     materialTapTargetSize: MediaQuery.sizeOf(context).height < 480
         ? MaterialTapTargetSize.shrinkWrap
