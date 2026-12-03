@@ -3,7 +3,8 @@ import 'package:tylog_core/src/table/typst_table.dart';
 
 import 'typst_cli.dart';
 
-const r = '#table(\n'
+const r =
+    '#table(\n'
     '  columns: 3,\n'
     '  [*Item*], [*Owner*], [*Notes*],\n'
     '  [Loan], [Marta], [Fri],\n'
@@ -33,12 +34,29 @@ Future<void> expectAccepted(String source, String expected) async {
   await expectCompiles(result.source!);
 }
 
-Future<void> expectDeleted(String source, int row, String expected) async {
+List<String> bodies(String source) {
+  final cells = loadTypstTable(source).model!.grid.cells;
+  return [
+    for (final c in cells)
+      if (c.child != null)
+        source.substring(c.child!.body!.start, c.child!.body!.end),
+  ];
+}
+
+Future<void> expectDeleted(
+  String source,
+  int row,
+  String expected, {
+  List<String> removed = const [],
+}) async {
   final result = delete(source, row);
   expect(result.reason, isNull);
   expect(result.source, expected);
   final loaded = loadTypstTable(result.source!);
   expect(loaded.reason, isNull);
+  // The surviving cells keep their text, in order.
+  final left = bodies(source)..removeWhere(removed.contains);
+  expect(bodies(result.source!), left);
   await expectCompiles(result.source!);
 }
 
@@ -48,7 +66,8 @@ void main() {
       r,
       replaceOnce(r, '[Mon],\n)', '[Mon],\n  [], [], [],\n)'),
     );
-    const short = '#table(\n'
+    const short =
+        '#table(\n'
         '  columns: 3,\n'
         '  [a], [b], [c],\n'
         '  [d], [e],\n'
@@ -57,7 +76,8 @@ void main() {
       short,
       replaceOnce(short, '[d], [e],\n)', '[d], [e], [],\n  [], [], [],\n)'),
     );
-    const footer = '#table(\n'
+    const footer =
+        '#table(\n'
         '  columns: 2,\n'
         '  [a], [b],\n'
         '  [c], [d],\n'
@@ -70,14 +90,24 @@ void main() {
     const oneLine = '#table(columns: 2, [a], [b])';
     await expectAccepted(oneLine, '#table(columns: 2, [a], [b],\n[], [])');
     const header = '#table(columns: 2, table.header([h1], [h2]))';
-    await expectAccepted(header, '#table(columns: 2, table.header([h1], [h2]),\n[], [])');
+    await expectAccepted(
+      header,
+      '#table(columns: 2, table.header([h1], [h2]),\n[], [])',
+    );
   });
 
   test('adds after a rowspan reaching the last body row', () async {
     const full = '#table(columns: 2, table.cell(rowspan: 2)[a], [b], [c])';
-    await expectAccepted(full, '#table(columns: 2, table.cell(rowspan: 2)[a], [b], [c],\n[], [])');
-    const short = '#table(columns: 3, table.cell(rowspan: 2)[a], [b], [c], [d])';
-    await expectAccepted(short, '#table(columns: 3, table.cell(rowspan: 2)[a], [b], [c], [d], [],\n[], [], [])');
+    await expectAccepted(
+      full,
+      '#table(columns: 2, table.cell(rowspan: 2)[a], [b], [c],\n[], [])',
+    );
+    const short =
+        '#table(columns: 3, table.cell(rowspan: 2)[a], [b], [c], [d])';
+    await expectAccepted(
+      short,
+      '#table(columns: 3, table.cell(rowspan: 2)[a], [b], [c], [d], [],\n[], [], [])',
+    );
   });
 
   test('refuses adding to a table with no cells', () {
@@ -86,44 +116,98 @@ void main() {
   });
 
   test('deletes body rows and their exact source bytes', () async {
-    await expectDeleted(r, 1, replaceOnce(r, '  [Loan], [Marta], [Fri],\n', ''));
-    await expectDeleted(r, 2, replaceOnce(r, '  [Scans], [Rui], [Mon],\n', ''));
+    await expectDeleted(
+      r,
+      1,
+      replaceOnce(r, '  [Loan], [Marta], [Fri],\n', ''),
+      removed: ['Loan', 'Marta', 'Fri'],
+    );
+    await expectDeleted(
+      r,
+      2,
+      replaceOnce(r, '  [Scans], [Rui], [Mon],\n', ''),
+      removed: ['Scans', 'Rui', 'Mon'],
+    );
     const inline = '#table(columns: 2, [a], [b], [c], [d])';
-    await expectDeleted(inline, 1, '#table(columns: 2, [a], [b])');
+    await expectDeleted(
+      inline,
+      1,
+      '#table(columns: 2, [a], [b])',
+      removed: ['c', 'd'],
+    );
     const trailing = '#table(columns: 2, [a], [b], [c], [d],)';
-    await expectDeleted(trailing, 1, '#table(columns: 2, [a], [b],)');
+    await expectDeleted(
+      trailing,
+      1,
+      '#table(columns: 2, [a], [b],)',
+      removed: ['c', 'd'],
+    );
   });
 
   test('protects the names row', () {
     final result = delete(r, 0);
-    expect(result.reason, 'The first row holds the column names and cannot be deleted.');
+    expect(
+      result.reason,
+      'The first row holds the column names and cannot be deleted.',
+    );
     expect(result.source, isNull);
     const header = '#table(columns: 2, table.header([h1], [h2]), [a], [b])';
     final headerResult = delete(header, 0);
-    expect(headerResult.reason, 'The first row holds the column names and cannot be deleted.');
+    expect(
+      headerResult.reason,
+      'The first row holds the column names and cannot be deleted.',
+    );
     expect(headerResult.source, isNull);
   });
 
   test('deletes footer rows', () async {
-    const multiline = '#table(\n'
+    const multiline =
+        '#table(\n'
         '  columns: 2,\n'
         '  [h1], [h2],\n'
         '  [a], [b],\n'
         '  table.footer([f1], [f2]),\n'
         ')';
-    await expectDeleted(multiline, 2, replaceOnce(multiline, '  table.footer([f1], [f2]),\n', ''));
-    const inline = '#table(columns: 2, [h1], [h2], table.footer([f1], [f2], [g1], [g2]))';
-    await expectDeleted(inline, 3, '#table(columns: 2, [h1], [h2], table.footer([f1], [f2]))');
+    await expectDeleted(
+      multiline,
+      2,
+      replaceOnce(multiline, '  table.footer([f1], [f2]),\n', ''),
+      removed: ['f1', 'f2'],
+    );
+    const inline =
+        '#table(columns: 2, [h1], [h2], table.footer([f1], [f2], [g1], [g2]))';
+    // Rows: 0 [h1][h2], 1 [f1][f2], 2 [g1][g2] (the brief said row 3, which does not exist).
+    await expectDeleted(
+      inline,
+      2,
+      '#table(columns: 2, [h1], [h2], table.footer([f1], [f2]))',
+      removed: ['g1', 'g2'],
+    );
   });
 
   test('shrinks a crossing rowspan and removes starting merged cells', () async {
-    const rowspan = '#table(columns: 2, [h1], [h2], table.cell(rowspan: 3)[a], [b], [c], [d], [e])';
-    await expectDeleted(rowspan, 2, '#table(columns: 2, [h1], [h2], table.cell(rowspan: 2)[a], [b], [d], [e])');
+    const rowspan =
+        '#table(columns: 2, [h1], [h2], table.cell(rowspan: 3)[a], [b], [c], [d], [e])';
+    await expectDeleted(
+      rowspan,
+      2,
+      '#table(columns: 2, [h1], [h2], table.cell(rowspan: 2)[a], [b], [d], [e])',
+      removed: ['c'],
+    );
     final refused = delete(rowspan, 1);
-    expect(refused.reason, "This row holds a merged cell: edit the table's source to delete it.");
+    expect(
+      refused.reason,
+      "This row holds a merged cell: edit the table's source to delete it.",
+    );
     expect(refused.source, isNull);
-    const colspan = '#table(columns: 2, [h1], [h2], table.cell(colspan: 2)[wide], [x], [y])';
-    await expectDeleted(colspan, 1, '#table(columns: 2, [h1], [h2], [x], [y])');
+    const colspan =
+        '#table(columns: 2, [h1], [h2], table.cell(colspan: 2)[wide], [x], [y])';
+    await expectDeleted(
+      colspan,
+      1,
+      '#table(columns: 2, [h1], [h2], [x], [y])',
+      removed: ['wide'],
+    );
   });
 
   test('refuses rows outside the grid', () {
