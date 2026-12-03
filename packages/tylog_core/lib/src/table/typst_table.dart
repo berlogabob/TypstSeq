@@ -1,3 +1,5 @@
+import '../scanner.dart';
+
 /// A half-open range of UTF-16 offsets into the source string.
 class TypstRange {
   const TypstRange(this.start, this.end);
@@ -492,4 +494,85 @@ class TypstCellText {
 }
 
 /// [body] is the source between the brackets of a cell.
-TypstCellText typstCellText(String body) => throw UnimplementedError();
+TypstCellText typstCellText(String body) {
+  final raw = body.trim();
+  final emphasis = RegExp(
+    r'(?<!\\)(?!(?<=[\p{L}\p{N}])[*_][\p{L}\p{N}])([*_])(.+?)(?<!\\)(?!(?<=[\p{L}\p{N}])\1[\p{L}\p{N}])\1',
+    dotAll: true,
+    unicode: true,
+  );
+  bool hasUnescaped(String value, String chars) {
+    for (var i = 0; i < value.length; i++) {
+      if (value[i] == r'\') {
+        i++;
+      } else if (chars.contains(value[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  final matches = emphasis.allMatches(raw).toList();
+  final bold = matches.length == 1 &&
+      matches.single.start == 0 &&
+      matches.single.end == raw.length &&
+      matches.single[1] == '*' &&
+      !hasUnescaped(matches.single[2]!, '*');
+  var plain = !hasUnescaped(raw, r'#$') && (matches.isEmpty || bold);
+
+  String? flatten(String value) {
+    final result = StringBuffer();
+    var pos = 0;
+    var depth = 0;
+    while (pos < value.length) {
+      if (value[pos] == r'\' && pos + 1 < value.length) {
+        result.write(value.substring(pos, pos + 2));
+        pos += 2;
+        continue;
+      }
+      if (value[pos] == '#') {
+        final rest = value.substring(pos);
+        final spacer = RegExp(r'^#h\([^()\[\]]*\)').firstMatch(rest);
+        if (spacer != null) {
+          pos += spacer.end;
+          continue;
+        }
+        final match = RegExp(
+          r'^#(?:strong|emph|underline)\[|^#link\("(?:\\.|[^"\\])*"\)\[',
+        ).firstMatch(rest);
+        if (match == null) return null;
+        final start = pos + match.end;
+        var end = start;
+        var innerDepth = 1;
+        while (end < value.length && innerDepth > 0) {
+          if (value[end] == r'\') {
+            end += 2;
+            continue;
+          }
+          if (value[end] == '[') innerDepth++;
+          if (value[end] == ']') innerDepth--;
+          end++;
+        }
+        if (innerDepth != 0) return null;
+        final inner = flatten(value.substring(start, end - 1));
+        if (inner == null) return null;
+        result.write(inner);
+        pos = end;
+        continue;
+      }
+      if (value[pos] == r'$') return null;
+      if (value[pos] == '[') depth++;
+      if (value[pos] == ']' && --depth < 0) return null;
+      result.write(value[pos++]);
+    }
+    if (depth != 0) return null;
+    return result.toString().replaceAllMapped(emphasis, (match) => match[2]!);
+  }
+
+  final flattened = flatten(raw);
+  if (flattened == null) {
+    plain = false;
+    return TypstCellText(raw, bold: bold, plain: plain);
+  }
+  return TypstCellText(unescapeMarkup(flattened), bold: bold, plain: plain);
+}
