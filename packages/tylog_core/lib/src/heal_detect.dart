@@ -248,3 +248,7 @@ Future<List<HealRecord>> detectEmptyTarget(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectJournalDate(HealContext context) => throw UnimplementedError();
+/// ISO date a journal-title link means, or null (port of `_date`, plain_names.py:24-31).
+String? journalDate(String name) => throw UnimplementedError();
