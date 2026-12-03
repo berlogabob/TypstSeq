@@ -156,16 +156,60 @@ class _TableGridState extends State<TableGrid> {
     final widths = _columnWidths(context);
     // One item per shown line: a group header (row null) or a data row.
     final groups = widget.groups;
+    // Fixed rows above the names row are pinned over it, in the order shown.
+    final lead = groups == null
+        ? [
+            for (final r in order)
+              if (r < data.namesRow && data.fixedRows.containsKey(r)) r,
+          ]
+        : const <int>[];
     final items = <({int group, int? row})>[
-      if (groups == null)
-        for (final r in order) (group: -1, row: r)
-      else
+      if (groups == null) ...[
+        for (final r in lead) (group: -1, row: r),
+        for (final r in order)
+          if (!lead.contains(r)) (group: -1, row: r),
+      ] else
         for (var g = 0; g < groups.length; g++)
           if (groups[g].rows.isNotEmpty) ...[
             (group: g, row: null),
             for (final r in groups[g].rows) (group: g, row: r),
           ],
     ];
+
+    final namesAt = lead.length;
+    // Visual row of an item: the names row sits at [namesAt].
+    int visualOf(int item) => item < namesAt ? item : item + 1;
+    final visualRow = <int, int>{
+      for (var i = 0; i < items.length; i++)
+        if (items[i].row != null) items[i].row!: visualOf(i),
+    };
+    // Merges by their first visual slot; a merge that cannot be drawn as one
+    // cell (rows apart in the shown order, across the names row) stays plain.
+    final merges = <(int, int), ({int rows, int columns})>{};
+    for (final m in data.merges) {
+      if (m.row == data.namesRow || m.column >= data.columns.length) continue;
+      final first = m.row < data.namesRow ? m.row : m.row - 1;
+      final start = visualRow[first];
+      if (start == null) continue;
+      var rows = m.rowSpan;
+      if (rows > 1) {
+        final crossesNames =
+            m.row < data.namesRow && m.row + rows > data.namesRow;
+        var consecutive = !crossesNames;
+        for (var k = 1; consecutive && k < rows; k++) {
+          consecutive = visualRow[first + k] == start + k;
+        }
+        if (!consecutive || (start <= namesAt && start + rows > namesAt + 1)) {
+          rows = 1;
+        }
+      }
+      final columns = (m.column + m.colSpan > data.columns.length)
+          ? data.columns.length - m.column
+          : m.colSpan;
+      if (rows > 1 || columns > 1) {
+        merges[(start, m.column)] = (rows: rows, columns: columns);
+      }
+    }
 
     Widget content(int column, int? rowIndex) {
       final col = data.columns[column];
@@ -260,8 +304,11 @@ class _TableGridState extends State<TableGrid> {
       // TableView.builder does not yet expose scrollCacheExtent.
       // ignore: deprecated_member_use
       cacheExtent: kMinTapTarget * 2,
-      pinnedRowCount: 1,
-      pinnedColumnCount: 1,
+      pinnedRowCount: namesAt + 1,
+      // A merge may not span pinned and unpinned columns, so a table with a
+      // colspan from the first column scrolls it with the rest.
+      pinnedColumnCount:
+          merges.keys.any((k) => k.$2 == 0 && merges[k]!.columns > 1) ? 0 : 1,
       columnCount: data.columns.length,
       rowCount: items.length + 1,
       columnBuilder: (column) =>
@@ -269,8 +316,10 @@ class _TableGridState extends State<TableGrid> {
       rowBuilder: (_) => TableSpan(extent: FixedTableSpanExtent(rowExtent)),
       cellBuilder: (context, vicinity) {
         final column = vicinity.column;
-        final header = vicinity.row == 0;
-        final item = header ? null : items[vicinity.row - 1];
+        final header = vicinity.row == namesAt;
+        final item = header
+            ? null
+            : items[vicinity.row < namesAt ? vicinity.row : vicinity.row - 1];
         final rowIndex = item?.row;
         if (item != null && rowIndex == null) {
           final group = groups![item.group];
@@ -297,7 +346,12 @@ class _TableGridState extends State<TableGrid> {
           );
         }
         final side = BorderSide(color: scheme.outlineVariant);
+        final merge = merges[(vicinity.row, column)];
         return TableViewCell(
+          rowMergeStart: merge == null ? null : vicinity.row,
+          rowMergeSpan: merge?.rows,
+          columnMergeStart: merge == null ? null : column,
+          columnMergeSpan: merge?.columns,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: header ? scheme.surfaceContainerHigh : null,
