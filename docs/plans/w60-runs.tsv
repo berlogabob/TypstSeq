@@ -64,3 +64,5 @@ W60.41b	sonnet	16:49	15	lib/ai/ai_settings.dart,test/w60/ai_slm_binding_test.dar
 W60.42	gpt-6-luna	16:49	1	lib/review_queue.dart,test/w60/slm_cards_test.dart	0	fail	1
 W60.42	gpt-6-luna	16:51	2	lib/review_queue.dart,test/w60/slm_cards_test.dart	0	pass	2
 W60.42b	sonnet	16:54	8	lib/review_queue.dart,test/review_queue_test.dart	0	pass	1
+W60.43	gpt-6-luna	16:54	2	lib/widgets/slm_card.dart,test/design/slm_card_frames_test.dart	0	fail	1
+W60.43	gpt-6-luna	16:56	1	lib/widgets/slm_card.dart,test/design/slm_card_frames_test.dart	0	pass	2
