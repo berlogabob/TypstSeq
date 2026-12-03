@@ -169,7 +169,8 @@ const healDetectors = <String, HealDetector>{
   'case-only': detectCaseOnly,
   'md-path': detectMdPath,
   'anchor': detectAnchor,
-  // redirect, raw-ref,
+  'redirect': detectRedirect,
+  // raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -634,4 +635,62 @@ String? findHeading(String text, String heading) {
   return null;
 }
 
-Future<List<HealRecord>> detectRedirect(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectRedirect(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    if (isHealProtectedPath(problem.path)) continue;
+    var target = problem.target;
+    final seen = <String>{};
+    var hops = 0;
+    while (context.redirects[target]?.isNotEmpty == true) {
+      if (!seen.add(target) || ++hops > 5) break;
+      target = context.redirects[target]!;
+    }
+    if (hops == 0 ||
+        hops > 5 ||
+        seen.contains(target) ||
+        !context.notes.any((note) => note.id == target)) {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: '#tylog.ref-note(${typstString(target)})[$label]',
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'redirect',
+          tier: detectorTier['redirect']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}

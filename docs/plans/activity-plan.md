@@ -2431,7 +2431,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.15 (luna) detector anchor (W46.11): test first (gpt-6-luna, 1 min, attempt 1)
 - [x] W59.15b (terra) detector anchor (W46.11): implemented (terra detector kept; test fix: escaped-heading case put the self-anchor calls in notes/self.typ (a.typ is unindexed so brief's self-note lookup gives none); anchor parity python 446 dart 446 missing 0 extra 0; gate green 10:54)
 - [x] W59.16 (luna) detector redirect (W46.12): test first (gpt-6-luna, 1 min, attempt 2)
-- [ ] W59.16b (terra) detector redirect (W46.12): implemented
+- [x] W59.16b (terra) detector redirect (W46.12): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W59.17 (luna) detector raw-ref (W46.13): test first
 - [ ] W59.17b (terra) detector raw-ref (W46.13): implemented
 - [ ] W59.18 (luna) detector same-name (W46.14): test first
