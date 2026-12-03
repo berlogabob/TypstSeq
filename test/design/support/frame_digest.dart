@@ -3,6 +3,19 @@ class FrameText {
   final String text;
   final String? style; // a Material text style name from the spec, or null
   final String? color; // a palette name from the spec, or null
+
+  @override
+  bool operator ==(Object other) =>
+      other is FrameText &&
+      other.text == text &&
+      other.style == style &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(text, style, color);
+
+  @override
+  String toString() => 'FrameText($text, $style, $color)';
 }
 
 class FrameDigest {
@@ -12,4 +25,110 @@ class FrameDigest {
   final Map<String, int> repeats; // value of a node's `name` -> how many nodes carry it
 }
 
-FrameDigest frameDigest(Map<String, Object?> spec) => throw UnimplementedError();
+// Node type -> keys read as text, in reading order. A new node type is one line.
+const _textKeys = <String, List<String>>{
+  'text': ['v'],
+  'appbar': ['v', 'sub'],
+  'button': ['v'],
+  'chip': ['v', 'count'],
+  'pill': ['v'],
+  'badge': ['v'],
+  'input': ['label', 'hint', 'v'],
+  'tile': ['title', 'sub', 'trail'],
+  'section': ['v', 'action'],
+  'segmented': ['items'],
+  'tabs': ['items'],
+  'snackbar': ['v', 'action'],
+  'dialog': ['title', 'action', 'cancel'],
+  'sheet': ['title', 'sub'],
+  'emptystate': ['title', 'hint', 'action'],
+  'searchfield': ['hint', 'v'],
+  'fab': ['v'],
+  'field': ['label', 'v'],
+  'recordcard': ['title'],
+};
+
+// Node type -> keys that name icons, in reading order.
+const _iconKeys = <String, List<String>>{
+  'icon': ['v'],
+  'iconbtn': ['v'],
+  'button': ['icon'],
+  'chip': ['icon'],
+  'pill': ['icon'],
+  'input': ['icon'],
+  'fab': ['icon'],
+  'emptystate': ['icon'],
+  'dialog': ['icon'],
+  'appbar': ['leading', 'actions'],
+  'tile': ['lead'],
+  'segmented': ['icons'],
+};
+
+FrameDigest frameDigest(Map<String, Object?> spec) {
+  final texts = <FrameText>[];
+  final icons = <String>[];
+  final repeats = <String, int>{};
+
+  void walk(Object? node) {
+    if (node is String) {
+      texts.add(FrameText(node, style: 'bodyMedium'));
+      return;
+    }
+    if (node is List) {
+      node.forEach(walk);
+      return;
+    }
+    if (node is! Map) return;
+    final type = node['t'];
+    final name = node['name'];
+    if (name is String) repeats[name] = (repeats[name] ?? 0) + 1;
+    void add(Object? v, {String? style, String? color}) {
+      if (v is List) {
+        for (final item in v) {
+          add(item, style: style, color: color);
+        }
+      } else if (v is String || v is num) {
+        texts.add(FrameText('$v', style: style, color: color));
+      }
+    }
+
+    for (final key in _textKeys[type] ?? const <String>[]) {
+      if (type == 'dialog' && key == 'cancel') {
+        final cancel = node['cancel'] ?? 'Cancel';
+        if (cancel != '') add(cancel);
+      } else if (type == 'field' && key == 'v') {
+        final v = node['v'];
+        add(v is List && v.isEmpty || v == null ? '+ add' : v);
+      } else if (type == 'text') {
+        add(node['v'],
+            style: node['style'] as String?, color: node['color'] as String?);
+      } else {
+        add(node[key], style: type == 'appbar' && key == 'v' ? 'titleLarge' : null);
+      }
+    }
+    for (final key in _iconKeys[type] ?? const <String>[]) {
+      final v = node[key];
+      if (v is String) icons.add(v);
+      if (v is List) icons.addAll(v.whereType<String>());
+    }
+    if (type == 'gridtable') {
+      for (final col in node['cols'] as List? ?? const []) {
+        if (col is Map) add(col['title']);
+      }
+      for (final row in node['rows'] as List? ?? const []) {
+        for (final cell in row as List) {
+          cell is String ? add(cell) : walk(cell);
+        }
+      }
+    }
+    walk(node['c']);
+  }
+
+  for (final part in ['top', 'body', 'bottom']) {
+    walk(spec[part]);
+  }
+  for (final o in spec['overlay'] as List? ?? const []) {
+    if (o is Map) walk(o['node']);
+  }
+  return FrameDigest(texts: texts, icons: icons, repeats: repeats);
+}
