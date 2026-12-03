@@ -2489,7 +2489,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.20 (luna) test first: the partOf edge kind (colour, legend, reason) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.20b (sonnet) partOf edge: colours, legend, reason, default visible kinds (partOf colours, legend, default visible kind, reason; test fix: frames_ratchet_test expects 46 spec hashes since the four W60.F frames now have specs (brief said 42); gate green 15:56)
 - [x] W60.21 (luna) test first: layoutTreeIds (tree layout over plain ids) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W60.21b (terra) layoutTreeIds
+- [x] W60.21b (terra) layoutTreeIds (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W60.22 (luna) test first: buildStructureGraph (notes in part-of relations)
 - [ ] W60.22b (terra) buildStructureGraph
 - [ ] W60.23 (luna) test first: buildNetworkGraph (Network ranked by notes)

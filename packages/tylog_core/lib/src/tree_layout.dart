@@ -21,6 +21,23 @@ TreeLayout layoutTree(
   String root,
   Map<String, List<NoteRef>> childrenByParent,
 ) {
+  return layoutTreeIds(
+    root,
+    childrenByParent.map(
+      (parent, children) =>
+          MapEntry(parent, children.map((child) => child.id).toList()),
+    ),
+  );
+}
+
+/// [children] maps an id to its child ids in order. Same layout as layoutTree: first discovered parent wins (breadth first),
+/// every relationship stays an edge, leaf x = 32 + n * leafGap, y = 32 + depth * levelGap.
+TreeLayout layoutTreeIds(
+  String root,
+  Map<String, List<String>> children, {
+  double leafGap = 280,
+  double levelGap = 180,
+}) {
   final discovered = <String>{root};
   final queue = <String>[root];
   final tree = <String, List<String>>{};
@@ -29,14 +46,14 @@ TreeLayout layoutTree(
   final edgeKeys = <(String, String)>{};
   for (var i = 0; i < queue.length; i++) {
     final parent = queue[i];
-    for (final child in childrenByParent[parent] ?? <NoteRef>[]) {
-      if (edgeKeys.add((parent, child.id))) {
-        edges.add(TreeEdge(parent, child.id));
+    for (final child in children[parent] ?? <String>[]) {
+      if (edgeKeys.add((parent, child))) {
+        edges.add(TreeEdge(parent, child));
       }
-      if (discovered.add(child.id)) {
-        (tree[parent] ??= []).add(child.id);
-        depths[child.id] = depths[parent]! + 1;
-        queue.add(child.id);
+      if (discovered.add(child)) {
+        (tree[parent] ??= []).add(child);
+        depths[child] = depths[parent]! + 1;
+        queue.add(child);
       }
     }
   }
@@ -46,7 +63,7 @@ TreeLayout layoutTree(
     final children = tree[id] ?? <String>[];
     final double x;
     if (children.isEmpty) {
-      x = 32.0 + nextLeaf++ * 280;
+      x = 32.0 + nextLeaf++ * leafGap;
     } else {
       final first = place(children.first);
       var last = first;
@@ -55,15 +72,10 @@ TreeLayout layoutTree(
       }
       x = (first + last) / 2;
     }
-    positions[id] = TreePosition(x, 32.0 + depths[id]! * 180);
+    positions[id] = TreePosition(x, 32.0 + depths[id]! * levelGap);
     return x;
   }
 
   place(root);
   return TreeLayout(positions, edges);
 }
-
-/// [children] maps an id to its child ids in order. Same layout as layoutTree: first discovered parent wins (breadth first),
-/// every relationship stays an edge, leaf x = 32 + n * leafGap, y = 32 + depth * levelGap.
-TreeLayout layoutTreeIds(String root, Map<String, List<String>> children, {double leafGap = 280, double levelGap = 180}) =>
-    throw UnimplementedError();

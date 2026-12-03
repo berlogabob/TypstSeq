@@ -34,3 +34,4 @@ W60.F4	sonnet	15:52	5	design/figcraft/specs/review_slm_card_light.json,design/fi
 W60.20	gpt-6-luna	15:52	1	packages/tylog_core/lib/src/graph.dart,lib/graph.dart,test/w60/graph_part_of_test.dart	0	pass	1
 W60.20b	sonnet	15:56	8	lib/graph.dart,test/design/frames_ratchet_test.dart	0	pass	1
 W60.21	gpt-6-luna	15:56	0	packages/tylog_core/lib/src/tree_layout.dart,packages/tylog_core/test/tree_layout_ids_test.dart	0	pass	1
+W60.21b	gpt-6.1-terra	15:57	0	packages/tylog_core/lib/src/tree_layout.dart	0	pass	1
