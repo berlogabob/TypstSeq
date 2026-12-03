@@ -32,6 +32,7 @@ their history is in the commit log and the GitHub release notes.
 - Appending to a daily note keeps the trailing spaces of its last line.
 - An OpenLabTwin link is no longer reported as a broken link.
 - A search index rebuild that finds problems keeps the last good index instead of replacing it.
+- In a record, tapping "+ add" on a second field while another is being edited now moves the keyboard there; before, the typing landed in the first field.
 
 ### Notes
 
