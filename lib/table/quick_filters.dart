@@ -44,6 +44,8 @@ List<QuickFilter> visibleQuickFilters(
 /// last 7 days before [now], then `No <field>` chips in column order.
 List<QuickFilter> quickFilters(TableData data, DateTime now) {
   final filters = <QuickFilter>[];
+  if (keepsFileOrder(data)) return filters; // filters are off for this table
+  final records = data.rows.length - data.fixedRows.length;
   final recentCount = quickFilterRows(
     data,
     const QuickFilter.recent(0),
@@ -57,7 +59,7 @@ List<QuickFilter> quickFilters(TableData data, DateTime now) {
     final label = 'No ${column.title.toLowerCase()}';
     final filter = QuickFilter.noField(column.name, label, 0);
     final count = quickFilterRows(data, filter, now).length;
-    if (count == 0 || count == data.rows.length) continue;
+    if (count == 0 || count == records) continue;
     filters.add(QuickFilter.noField(column.name, label, count));
     if (++fieldCount == 4) break;
   }
@@ -76,13 +78,15 @@ List<int> quickFilterRows(TableData data, QuickFilter filter, DateTime now) {
   final latest = now.millisecondsSinceEpoch;
   return [
     for (var i = 0; i < data.rows.length; i++)
-      if (field == null
-          ? i < data.rowModified.length &&
-                data.rowModified[i] != null &&
-                data.rowModified[i]! >= cutoff &&
-                data.rowModified[i]! <= latest
-          : column >= data.rows[i].length ||
-                data.rows[i][column].trim().isEmpty)
+      // Header and footer rows of a note table are not records.
+      if (!data.fixedRows.containsKey(i) &&
+          (field == null
+              ? i < data.rowModified.length &&
+                    data.rowModified[i] != null &&
+                    data.rowModified[i]! >= cutoff &&
+                    data.rowModified[i]! <= latest
+              : column >= data.rows[i].length ||
+                    data.rows[i][column].trim().isEmpty))
         i,
   ];
 }

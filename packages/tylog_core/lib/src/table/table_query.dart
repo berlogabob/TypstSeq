@@ -128,6 +128,15 @@ class RowGroup {
   final List<int> rows;
 }
 
+/// A merged cell spans body rows, so the rows stay in file order: sort, filter
+/// and search are off (a span inside a header or footer row is fine).
+bool keepsFileOrder(TableData data) => data.merges.any((merge) {
+  final row = merge.row;
+  return merge.rowSpan > 1 &&
+      row != data.namesRow &&
+      !data.fixedRows.containsKey(row < data.namesRow ? row : row - 1);
+});
+
 List<int> queryRows(
   TableData data, {
   String search = '',
@@ -135,12 +144,7 @@ List<int> queryRows(
   List<SortKey> sort = const [],
   DateTime? today,
 }) {
-  if (data.merges.any((merge) {
-    final row = merge.row;
-    return merge.rowSpan > 1 &&
-        row != data.namesRow &&
-        !data.fixedRows.containsKey(row < data.namesRow ? row : row - 1);
-  })) {
+  if (keepsFileOrder(data)) {
     return List.generate(data.rows.length, (index) => index);
   }
   // shortcut: parses cells per call, add a per-load cache if 5,000-row builds are slow

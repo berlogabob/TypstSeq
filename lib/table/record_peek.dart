@@ -12,6 +12,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/ds/app_sheet.dart';
 import '../widgets/ds/record_properties.dart';
 import '../widgets/snack.dart';
+import 'cell_editor.dart';
 import 'database_controller.dart';
 
 /// Asks the user for one note to link in [column]; [cell] is the cell's current text.
@@ -132,8 +133,9 @@ class _PeekState extends State<_Peek> {
   late int _loadedRow;
   late List<String> _draft;
   late List<String> _loaded; // values as opened or last saved
-  late final TableData
+  late TableData
   _opened; // a reload makes the controller's data another instance
+  bool _following = false; // a reload this sheet asked for and follows
   // Bumped when the panel's values are reset, so a field that already holds
   // the refused text rebuilds from them.
   int _revision = 0;
@@ -260,6 +262,54 @@ class _PeekState extends State<_Peek> {
     }
   }
 
+  /// A rich note-table cell: the draft is saved first, then its Typst source is
+  /// edited in the dialog; the sheet follows the reloaded table.
+  Future<void> _editRich(int column) async {
+    if (_busy || _loadedRow < 0) return;
+    _busy = true;
+    try {
+      await _unfocus();
+      await _commit();
+      final data = widget.controller.data;
+      final row = _loadedRow;
+      final source = data?.richSources[row]?[column];
+      if (!mounted || _stale || data == null || source == null) return;
+      final saved = await editRichCell(
+        context,
+        source: source,
+        submit: (text) async {
+          final values = [
+            ...data.rows[row],
+            for (var i = data.rows[row].length; i < data.columns.length; i++)
+              '',
+          ];
+          values[column] = text;
+          return await widget.controller.commitRow(row, values) ==
+                  SaveResult.saved
+              ? null
+              : widget.controller.refusal ?? 'Could not save.';
+        },
+      );
+      if (!saved || !mounted) return;
+      _following = true;
+      try {
+        await widget.controller.reload();
+      } finally {
+        _following = false;
+      }
+      final next = widget.controller.data;
+      if (!mounted || next == null || row >= next.rows.length) return;
+      setState(() {
+        _opened = next;
+        _loaded = List.of(next.rows[row]);
+        _draft = List.of(_loaded);
+        _revision++;
+      });
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _copy(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!widget.snackContext.mounted) return;
@@ -315,7 +365,7 @@ class _PeekState extends State<_Peek> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
     builder: (context, _) {
-      if (_stale) {
+      if (_stale && !_following) {
         // The rows were reloaded under the sheet: drop the draft unsaved.
         if (!_closingCommitted) {
           _closingCommitted = true;
@@ -386,6 +436,10 @@ class _PeekState extends State<_Peek> {
                       ? null
                       : (id: note.id, title: note.title);
                 },
+          onEditRich: (index) =>
+              !isNew && data.richSources[_loadedRow]?[index] != null
+              ? () => unawaited(_editRich(index))
+              : null,
           fixedLinks: (index) => isNew
               ? const {}
               : data.fixedLinks[_loadedRow]?[data.columns[index].name] ??

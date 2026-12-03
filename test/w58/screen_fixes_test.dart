@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/quick_filters.dart';
 import 'package:tylog_core/table.dart';
 
 const _reason =
@@ -10,6 +11,7 @@ const _reason =
 
 class _Source implements TableSource, RefusingTableSource {
   String? _refusal;
+  final saved = <TableChanges>[];
 
   @override
   String? get lastRefusal => _refusal;
@@ -29,10 +31,14 @@ class _Source implements TableSource, RefusingTableSource {
     ],
     fixedRows: const {0: 'Header', 3: 'Footer'},
     namesRow: 1,
+    richSources: const {
+      2: {1: '#strong[Desi]gner'},
+    },
   );
 
   @override
   Future<SaveResult> save(TableChanges changes) async {
+    saved.add(changes);
     _refusal = changes.deleted.isEmpty ? null : _reason;
     return changes.deleted.isEmpty ? SaveResult.saved : SaveResult.failed;
   }
@@ -50,12 +56,13 @@ class _Source implements TableSource, RefusingTableSource {
 Future<DatabaseController> _mount(
   WidgetTester tester,
   Size size,
-  ViewLayout layout,
-) async {
+  ViewLayout layout, {
+  _Source? source,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final controller = DatabaseController(_Source());
+  final controller = DatabaseController(source ?? _Source());
   await controller.load();
   await tester.pumpWidget(
     MaterialApp(
@@ -87,18 +94,19 @@ void main() {
     tester,
   ) async {
     await _mount(tester, const Size(1280, 800), ViewLayout.table);
-    Color? fill(String key) => (tester
-                .widget<DecoratedBox>(
-                  find
-                      .ancestor(
-                        of: find.byKey(Key(key)),
-                        matching: find.byType(DecoratedBox),
-                      )
-                      .first,
-                )
-                .decoration
-            as BoxDecoration)
-        .color;
+    Color? fill(String key) =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find
+                          .ancestor(
+                            of: find.byKey(Key(key)),
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color;
     final high = Theme.of(
       tester.element(find.byKey(const Key('grid-header-Name'))),
     ).colorScheme.surfaceContainerHigh;
@@ -121,5 +129,117 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete row'), findsNothing);
     expect(find.text(_reason), findsOneWidget);
+  });
+
+  test('quick filters leave out header and footer rows', () {
+    TableData table(
+      List<List<String>> rows, {
+      List<TableMerge> merges = const [],
+    }) => TableData(
+      title: 'Roster',
+      columns: const [
+        TableColumn('Name', ColumnType.text),
+        TableColumn('Role', ColumnType.text),
+      ],
+      rows: rows,
+      fixedRows: const {0: 'Header', 3: 'Footer'},
+      namesRow: 1,
+      merges: merges,
+    );
+    final now = DateTime(2026, 12, 3);
+    final one = quickFilters(
+      table([
+        ['Team', ''],
+        ['Mara', ''],
+        ['Ines', 'Designer'],
+        ['Total', ''],
+      ]),
+      now,
+    );
+    expect([for (final f in one) '${f.label} · ${f.count}'], ['No role · 1']);
+    expect(
+      quickFilterRows(
+        table([
+          ['Team', ''],
+          ['Mara', ''],
+          ['Ines', 'Designer'],
+          ['Total', ''],
+        ]),
+        one.single,
+        now,
+      ),
+      [1],
+    );
+    // Only the footer is empty: no chip.
+    expect(
+      quickFilters(
+        table([
+          ['Team', 'X'],
+          ['Mara', 'Engineer'],
+          ['Ines', 'Designer'],
+          ['Total', ''],
+        ]),
+        now,
+      ),
+      isEmpty,
+    );
+    // A body cell spans rows: filters are off, so there are no chips.
+    expect(
+      quickFilters(
+        table(
+          [
+            ['Team', 'X'],
+            ['Mara', ''],
+            ['Ines', 'Designer'],
+            ['Total', ''],
+          ],
+          merges: const [TableMerge(row: 2, column: 0, rowSpan: 2, colSpan: 1)],
+        ),
+        now,
+      ),
+      isEmpty,
+    );
+  });
+
+  testWidgets('a rich cell opens its Typst source from the record sheet', (
+    tester,
+  ) async {
+    final source = _Source();
+    await _mount(
+      tester,
+      const Size(400, 800),
+      ViewLayout.cards,
+      source: source,
+    );
+    await tester.tap(find.byKey(const Key('record-card-2')));
+    await tester.pumpAndSettle();
+    // The rich value is not a plain text field the user could type over.
+    expect(
+      find.descendant(
+        of: find.byType(TextField),
+        matching: find.text('Designer'),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text('Designer').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit as Typst'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('rich-cell-field')))
+          .controller!
+          .text,
+      '#strong[Desi]gner',
+    );
+    await tester.enterText(
+      find.byKey(const Key('rich-cell-field')),
+      '#strong[Desi]gners',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit as Typst'), findsNothing);
+    expect(source.saved.last.edited[2]?[1], '#strong[Desi]gners');
+    // The sheet follows the reloaded table and stays open.
+    expect(find.text('Delete row'), findsOneWidget);
   });
 }

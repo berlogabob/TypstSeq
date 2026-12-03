@@ -18,6 +18,7 @@ class RecordProperties extends StatelessWidget {
     this.onCopy,
     this.onPickLink,
     this.fixedLinks,
+    this.onEditRich,
   });
 
   final List<TableColumn> columns;
@@ -34,6 +35,10 @@ class RecordProperties extends StatelessWidget {
 
   final Future<({String id, String title})?> Function(int column)? onPickLink;
   final Set<String> Function(int column)? fixedLinks;
+
+  /// The editor of a rich note-table cell for [column] (its Typst source), or
+  /// null when the column's value is plain text.
+  final VoidCallback? Function(int column)? onEditRich;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -53,11 +58,15 @@ class RecordProperties extends StatelessWidget {
           PropertyField(
             column: columns[index],
             columnValues: columnValues?.call(index),
-            onCopy: onCopy,
+            // A rich cell is never typed over as plain text: a tap opens its source.
+            onCopy: _rich(index) == null ? onCopy : (_) => _rich(index)!(),
             value: index < values.length ? values[index] : '',
             onChanged: (text) => onChanged(index, text),
             readOnly:
-                readOnly || columns[index].readOnly || lockedReason != null,
+                readOnly ||
+                columns[index].readOnly ||
+                lockedReason != null ||
+                _rich(index) != null,
             lockedReason: lockedReason,
             onPickLink: onPickLink == null ? null : () => onPickLink!(index),
             fixedLinks: fixedLinks?.call(index) ?? const {},
@@ -74,4 +83,9 @@ class RecordProperties extends StatelessWidget {
           ),
     ],
   );
+
+  VoidCallback? _rich(int index) =>
+      readOnly || columns[index].readOnly || lockedReason != null
+      ? null
+      : onEditRich?.call(index);
 }
