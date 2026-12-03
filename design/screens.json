@@ -61,21 +61,17 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "My contacts",
-        "Lab",
-        "No value",
         "No email",
         "1",
-        "New"
+        "New",
+        "No value"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "My contacts": "screen: text is not rendered as the frame shows it",
-        "Lab": "screen: text is not rendered as the frame shows it",
-        "No value": "screen: text is not rendered as the frame shows it",
         "No email": "screen: the quick-filter row has no `No email` chip for this fake data (the chip needs a row without the field)",
         "1": "screen: the board column count `1` is not drawn as a separate text in the screen",
-        "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
+        "New": "screen: the New button is in the main screen, while the frame places it in the overlay.",
+        "No value": "screen: the `No value` column is outside the horizontally built board columns in this test (dragging the board does not bring it in)."
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -83,8 +79,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "My contacts",
-        "Lab",
         "Harbor Press",
         "2",
         "Noor Haddad",
@@ -95,8 +89,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "My contacts": "screen: text is not rendered as the frame shows it",
-        "Lab": "screen: text is not rendered as the frame shows it",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
         "2": "frame: placeholder data (89 people, sample names, counts)",
         "Noor Haddad": "frame: placeholder data (89 people, sample names, counts)",
@@ -121,9 +113,7 @@
       "status": "covered",
       "knownDrift": [
         "Articles · 214",
-        "Recent",
         "No rating",
-        "To read",
         "nature.com",
         "Reef recovery after bleaching",
         "No value",
@@ -133,13 +123,11 @@
       ],
       "driftReasons": {
         "Articles · 214": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
-        "No rating": "screen: text is not rendered as the frame shows it",
-        "To read": "screen: text is not rendered as the frame shows it",
-        "nature.com": "screen: text is not rendered as the frame shows it",
-        "Reef recovery after bleaching": "screen: text is not rendered as the frame shows it",
-        "No value": "screen: text is not rendered as the frame shows it",
-        "A field guide to tide pools": "screen: text is not rendered as the frame shows it",
+        "No rating": "screen: quick filters omit fields that are empty in every row",
+        "nature.com": "screen: the comparer orders column headers ahead of cards in preceding columns",
+        "Reef recovery after bleaching": "screen: the comparer has already passed this card while matching the preceding column",
+        "No value": "screen: the comparer orders column headers ahead of cards in preceding columns",
+        "A field guide to tide pools": "screen: the comparer has already passed this card while matching the preceding column",
         "All": "screen: this read-only view shows no `All` view chip",
         "1": "screen: the board column count `1` is not drawn as a separate text in the screen"
       },
@@ -835,7 +823,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 275,
+    "drift": 269,
     "hashes": {
       "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",

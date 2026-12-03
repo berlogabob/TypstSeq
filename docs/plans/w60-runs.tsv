@@ -112,3 +112,4 @@ W60.81	gpt-6-luna	19:13	2	test/design/relations_frames_test.dart,design/screens.
 W60.81	gpt-6-luna	19:15	3	test/design/relations_frames_test.dart,design/screens.json	0	fail	2
 W60.81	gpt-6.1-terra	19:19	1	test/design/relations_frames_test.dart,design/screens.json	0	fail	1
 W60.81	gpt-6.1-terra	19:20	1	test/design/relations_frames_test.dart,design/screens.json	0	pass	2
+W60.82	sonnet	19:29	8	test/design/board_frames_test.dart,design/screens.json	0	pass	1

@@ -2565,7 +2565,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.79 (sonnet) a new covered frame admits its drift without hand edits (W60.F5) (updatedBaseline admits the drift of a new covered frame; two ratchet cases added; ratchet passes; 19:06)
 - [x] W60.80 (luna) desktop grid: mouse click and saved views (kept terra's test edits (mouse tap opens the side panel; memory view store for the chips frame); B1 dropped, Created / mara.voss / Part of put back with screen: reasons; baseline reset to 295 then lowered to 287; 19:13)
 - [x] W60.81 (luna) relations: modified times and entity page data (gpt-6.1-terra, 1 min, attempt 2)
-- [ ] W60.82 (luna) board: saved views, scrolling and the read-only fixture
+- [x] W60.82 (luna) board: saved views, scrolling and the read-only fixture (kept terra's test edits (memory view stores with saved views, Rating column + rowModified for articles); B3/B4 dropped, db_board_chips No value put back (column not built); baseline reset to 275 then lowered to 269; 19:29)
 - [ ] W60.83 (luna) papers cards: saved views
 - [ ] W60.84 (luna) atlas window and depth frames: origin chips
 

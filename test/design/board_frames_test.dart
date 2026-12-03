@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/database_view_store.dart';
 import 'package:tylog/widgets/constants.dart';
+import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
 import 'support/frame_digest.dart';
@@ -51,6 +53,19 @@ class _Source implements TableSource {
   TableSettings get settings => const TableSettings();
   @override
   Future<void> saveSettings(TableSettings settings) async {}
+}
+
+class _MemStorage extends Fake implements VaultStorage {
+  final files = <String, String>{};
+  @override
+  Future<bool> exists(String path) async => files.containsKey(path);
+  @override
+  Future<String> readText(String path) async => files[path]!;
+  @override
+  Future<void> createDirectory(String path) async {}
+  @override
+  Future<void> writeText(String path, String value) async =>
+      files[path] = value;
 }
 
 const _northwind = '[[o1|Northwind Labs]]';
@@ -149,13 +164,15 @@ final _articles = TableData(
     TableColumn('title', ColumnType.text, label: 'Title', readOnly: true),
     _source,
     _status,
+    TableColumn('rating', ColumnType.number, label: 'Rating'),
   ],
   rows: const [
-    ['Sparse attention at scale', 'arxiv.org', 'Reading'],
-    ['Notes on lock-free queues', 'arxiv.org', 'Unread'],
-    ['Reef recovery after bleaching', 'nature.com', 'Done'],
-    ['A field guide to tide pools', '', 'Unread'],
+    ['Sparse attention at scale', 'arxiv.org', 'Reading', ''],
+    ['Notes on lock-free queues', 'arxiv.org', 'Unread', ''],
+    ['Reef recovery after bleaching', 'nature.com', 'Done', ''],
+    ['A field guide to tide pools', '', 'Unread', ''],
   ],
+  rowModified: [_ago(2), null, null, null],
   fixedColumns: true,
 );
 
@@ -213,6 +230,24 @@ void main() {
             : frame == 'db_board_no_group'
             ? noGroup
             : board;
+        final store =
+            frame == 'db_board_chips' || frame == 'db_board_drag' || articles
+            ? DatabaseViewStore(_MemStorage(), articles ? 'articles' : 'people')
+            : null;
+        if (store != null) {
+          await store.load();
+          await store.save(
+            DatabaseViews([
+              view,
+              if (articles)
+                const DatabaseView(id: 'to_read', name: 'To read')
+              else ...[
+                const DatabaseView(id: 'contacts', name: 'My contacts'),
+                const DatabaseView(id: 'lab', name: 'Lab'),
+              ],
+            ]),
+          );
+        }
         final controller = DatabaseController(
           _Source(
             articles ? _articles : _people(dragging: frame == 'db_board_drag'),
@@ -229,6 +264,7 @@ void main() {
               body: SafeArea(
                 child: DatabaseScreen(
                   controller: controller,
+                  store: store,
                   title: articles ? 'Articles' : 'People',
                   icon: articles ? Icons.menu_book : Icons.people,
                   initialLayout: view.layout,
@@ -246,6 +282,12 @@ void main() {
             find.byKey(const Key('database-view-chips')),
             const Offset(-300, 0),
           );
+          await tester.drag(
+            find.byKey(const Key('database-board')),
+            const Offset(-600, 0),
+          );
+          await tester.pumpAndSettle();
+        } else if (articles) {
           await tester.drag(
             find.byKey(const Key('database-board')),
             const Offset(-600, 0),
