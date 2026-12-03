@@ -8,6 +8,11 @@ import 'graph.dart' show colorForSlot, clusterLabelOf;
 /// What colour means on a map. Append only: saved views store the names.
 enum AtlasLens { topic, kind, origin, recency }
 
+/// Node arrangement selected by an atlas map.
+enum GraphLayout { force, timeline, tree }
+
+GraphLayout layoutOf(String map) => throw UnimplementedError();
+
 /// Map ids stay as they were; only the labels changed (graph atlas plan).
 const atlasMaps = <String, String>{
   'voronoi': 'Territory',

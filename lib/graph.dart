@@ -705,6 +705,14 @@ class _GraphViewState extends State<GraphView>
 bool isTimelineGraph(NoteGraph graph) =>
     graph.nodes.any((n) => n.kind == GraphNodeKind.day);
 
+/// Positions for layouts that do not need force simulation; null for force.
+Map<String, Offset>? instantPositions(
+  GraphLayout layout,
+  NoteGraph graph,
+  Size canvas,
+) =>
+    throw UnimplementedError();
+
 /// Chronological layout: day nodes on the x-axis by date, articles pulled toward
 /// the day(s) they connect to and staggered vertically to reduce overlap. O(n),
 /// deterministic — no physics needed for a timeline.

@@ -2496,7 +2496,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.23b (terra) buildNetworkGraph (terra blocked; kept terra buildNetworkGraph; test fixed to the brief: hub cap is maxNotes ~/ 4 so maxNotes 6 keeps one hub (bridge) while the default keeps both; gate green 16:08)
 - [x] W60.24 (luna) test first: AtlasState carries the Timeline window and the Neighbourhood depth (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.24b (sonnet) window and depth in AtlasState and saved views (windowDays/depth in copyWith, graphKey, saved views; defaults (45, 2) are not written so existing atlas_views_test stays unchanged; gate green 16:13)
-- [ ] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes
+- [x] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.25b (sonnet) GraphLayout and instantPositions
 - [ ] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph)
 - [ ] W60.26b (sonnet) buildAtlasMap and the shell calls it

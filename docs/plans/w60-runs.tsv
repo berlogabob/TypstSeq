@@ -42,3 +42,4 @@ W60.23b	sonnet	16:08	10	packages/tylog_core/lib/src/graph.dart,packages/tylog_co
 W60.24	gpt-6-luna	16:08	1	lib/atlas.dart,test/w60/atlas_window_depth_test.dart	0	fail	1
 W60.24	gpt-6-luna	16:10	0	lib/atlas.dart,test/w60/atlas_window_depth_test.dart	0	pass	2
 W60.24b	sonnet	16:13	8	lib/atlas.dart,lib/atlas_views.dart	0	pass	1
+W60.25	gpt-6-luna	16:13	1	lib/atlas.dart,lib/graph.dart,test/w60/graph_layout_test.dart	0	pass	1
