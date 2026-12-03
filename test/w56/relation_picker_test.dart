@@ -13,6 +13,8 @@ final _ontology = Ontology(const [
       'organization': {'label': 'Organization'},
       'company': {'is_a': 'organization'},
       'person': {'label': 'Person'},
+      'place': {'label': 'Place'},
+      'booking': {'label': 'Booking'},
     },
   },
 ]);
@@ -31,6 +33,30 @@ final _notes = [
   _note('person1', 'Ada', 'person'),
   _note('note1', 'A note', 'note'),
   _note('daily1', 'A day', 'daily'),
+];
+
+final _externalNotes = [
+  NoteRef(
+    id: 'olt-activity-3',
+    path: 'olt:activities/3',
+    title: 'Workshop',
+    kind: 'booking',
+    outgoingLinks: const [],
+  ),
+  NoteRef(
+    id: 'olt-place-7',
+    path: 'olt:places/7',
+    title: 'Main lab',
+    kind: 'place',
+    outgoingLinks: const [],
+  ),
+  NoteRef(
+    id: 'olt-idea-9',
+    path: 'olt:ideas/9',
+    title: 'An idea',
+    kind: 'idea',
+    outgoingLinks: const [],
+  ),
 ];
 
 void main() {
@@ -121,6 +147,75 @@ void main() {
         '',
       );
       expect(result.map((note) => note.title), ['apple', 'Mango', 'zebra']);
+    });
+
+    test('unranged fields include external non-structural notes in title order', () {
+      final result = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn('related', ColumnType.entity),
+        '',
+        external: _externalNotes,
+      );
+      expect(result.map((note) => note.title), [
+        'Acme',
+        'Ada',
+        'An idea',
+        'Main lab',
+        'Northwind',
+        'Workshop',
+      ]);
+    });
+
+    test('external notes follow the field range', () {
+      final place = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn('place', ColumnType.entity, range: 'place'),
+        '',
+        external: _externalNotes,
+      );
+      final organization = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn(
+          'organization',
+          ColumnType.entity,
+          range: 'organization',
+        ),
+        '',
+        external: _externalNotes,
+      );
+      final booking = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn('booking', ColumnType.entity, range: 'booking'),
+        '',
+        external: _externalNotes,
+      );
+      expect(place.map((note) => note.id), ['olt-place-7']);
+      expect(organization.map((note) => note.id), isEmpty);
+      expect(booking.map((note) => note.id), ['olt-activity-3']);
+    });
+
+    test('excludes linked and exceptPath external notes', () {
+      final linked = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn('place', ColumnType.entity, range: 'place'),
+        '[[olt-place-7|Main lab]]',
+        external: _externalNotes,
+      );
+      final excepted = relationCandidates(
+        _notes,
+        _ontology,
+        const TableColumn('place', ColumnType.entity, range: 'place'),
+        '',
+        exceptPath: 'olt:places/7',
+        external: _externalNotes,
+      );
+      expect(linked, isEmpty);
+      expect(excepted, isEmpty);
     });
   });
 
@@ -372,6 +467,7 @@ void main() {
       Rect? anchor,
       String? rowPath,
       Future<NoteRef?> Function(String title, String kind)? create,
+      Iterable<NoteRef> Function()? external,
     }) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -381,6 +477,7 @@ void main() {
       var calls = 0;
       final PickRelation picker = relationPickerFor(
         notes: () => notes ?? _notes,
+        external: external,
         ontology: _ontology,
         createNote: (title, kind) {
           calls++;
@@ -548,6 +645,47 @@ void main() {
         anchor: Rect.fromLTWH(100, 100, 48, 48),
       );
       expect(find.byKey(const ValueKey('note-picker-popover')), findsOneWidget);
+    });
+
+    testWidgets('external entities reach the picker only when supplied', (
+      tester,
+    ) async {
+      const place = TableColumn(
+        'place',
+        ColumnType.entity,
+        label: 'Place',
+        range: 'place',
+      );
+      await openPicker(
+        tester,
+        column: place,
+        cell: '',
+        external: () => _externalNotes,
+      );
+      expect(find.text('Main lab'), findsOneWidget);
+
+      await openPicker(tester, column: place, cell: '');
+      expect(find.text('Main lab'), findsNothing);
+    });
+
+    testWidgets('external entities do not satisfy or reuse the create row', (
+      tester,
+    ) async {
+      const place = TableColumn(
+        'place',
+        ColumnType.entity,
+        label: 'Place',
+        range: 'place',
+      );
+      await openPicker(
+        tester,
+        column: place,
+        cell: '',
+        external: () => _externalNotes,
+      );
+      await tester.enterText(find.byType(TextField), 'Main lab');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Main lab'"), findsOneWidget);
     });
   });
 }
