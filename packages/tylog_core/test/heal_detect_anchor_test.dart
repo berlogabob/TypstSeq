@@ -60,12 +60,11 @@ void main() {
       final records = await run(detectAnchor, healCtx(
         notes: notes,
         files: {
-          'notes/self.typ': '= C\\# notes\n= He said "hi"\n',
-          'notes/a.typ': '#tylog.ref-note("#C# notes")[one]\n#tylog.ref-note("#He said \\\"hi\\\"")[two]',
+          'notes/self.typ': '= C\\# notes\n= He said "hi"\n#tylog.ref-note("#C# notes")[one]\n#tylog.ref-note("#He said \\\"hi\\\"")[two]',
         },
         broken: const [
-          ('notes/a.typ', '#C# notes'),
-          ('notes/a.typ', '#He said "hi"'),
+          ('notes/self.typ', '#C# notes'),
+          ('notes/self.typ', '#He said "hi"'),
         ],
       ));
 

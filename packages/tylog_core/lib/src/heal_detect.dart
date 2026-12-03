@@ -168,7 +168,8 @@ const healDetectors = <String, HealDetector>{
   'literal-code': detectLiteralCode,
   'case-only': detectCaseOnly,
   'md-path': detectMdPath,
-  // anchor, redirect, raw-ref,
+  'anchor': detectAnchor,
+  // redirect, raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -419,9 +420,12 @@ Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
       final basename = note.path.split('/').last;
       final dot = basename.lastIndexOf('.');
       final stem = dot > 0 ? basename.substring(0, dot) : basename;
-      return [note.id, note.title, ...note.aliases, stem].any(
-        (name) => name.isNotEmpty && name.toLowerCase() == folded,
-      );
+      return [
+        note.id,
+        note.title,
+        ...note.aliases,
+        stem,
+      ].any((name) => name.isNotEmpty && name.toLowerCase() == folded);
     });
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
@@ -433,14 +437,16 @@ Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
       }
       final before = source.substring(call.start, call.end);
       final label = source.substring(call.labelStart!, call.labelEnd!);
-      groups.putIfAbsent(before, () => []).add(
-        HealEdit(
-          path: problem.path,
-          start: call.start,
-          before: before,
-          after: '#tylog.ref-note(${typstString(note.id)})[$label]',
-        ),
-      );
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: '#tylog.ref-note(${typstString(note.id)})[$label]',
+            ),
+          );
     }
     for (final edits in groups.values) {
       records.add(
@@ -472,10 +478,10 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
         isHealProtectedPath(problem.path)) {
       continue;
     }
-    final name = problem.target.split('/').last.replaceFirst(
-      RegExp(r'(?:\.md)+$', caseSensitive: false),
-      '',
-    );
+    final name = problem.target
+        .split('/')
+        .last
+        .replaceFirst(RegExp(r'(?:\.md)+$', caseSensitive: false), '');
     final candidates = <String, NoteRef>{};
     for (final note in notes) {
       final basename = note.path.split('/').last;
@@ -497,14 +503,16 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
         }
         final before = source.substring(call.start, call.end);
         final label = source.substring(call.labelStart!, call.labelEnd!);
-        groups.putIfAbsent(before, () => []).add(
-          HealEdit(
-            path: problem.path,
-            start: call.start,
-            before: before,
-            after: '#tylog.ref-note(${typstString(note.id)})[$label]',
-          ),
-        );
+        groups
+            .putIfAbsent(before, () => [])
+            .add(
+              HealEdit(
+                path: problem.path,
+                start: call.start,
+                before: before,
+                after: '#tylog.ref-note(${typstString(note.id)})[$label]',
+              ),
+            );
       }
       for (final edits in groups.values) {
         records.add(
@@ -530,6 +538,98 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectAnchor(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectAnchor(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    final notes = context.notes;
+    if (healGroup(problem.target, notes) != 'anchor' ||
+        isHealProtectedPath(problem.path)) {
+      continue;
+    }
+    final hash = problem.target.indexOf('#');
+    final page = problem.target.substring(0, hash);
+    NoteRef? note;
+    if (page.isEmpty) {
+      note = context.index.notesByPath[problem.path];
+    } else {
+      final candidates = <String, NoteRef>{};
+      for (final candidate in notes) {
+        final basename = candidate.path.split('/').last;
+        final dot = basename.lastIndexOf('.');
+        final stem = dot > 0 ? basename.substring(0, dot) : basename;
+        if (candidate.id == page ||
+            candidate.title == page ||
+            candidate.aliases.contains(page) ||
+            stem == page) {
+          candidates[candidate.id] = candidate;
+        }
+      }
+      if (candidates.length == 1) note = candidates.values.single;
+    }
+    if (note == null) continue;
+    final heading = findHeading(
+      await context.text(note.path),
+      problem.target.substring(hash + 1),
+    );
+    if (heading == null) continue;
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after:
+                  '#tylog.ref-note(${typstString(note.id)}, heading: ${typstString(heading)})[$label]',
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'anchor',
+          tier: detectorTier['anchor']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
+
 /// The heading of [text] that equals [heading] after dropping backslashes before punctuation, or null (port of `_heading`).
-String? findHeading(String text, String heading) => throw UnimplementedError();
+String? findHeading(String text, String heading) {
+  // shortcut: unicode-aware \w
+  String normalise(String value) => value
+      .replaceAll(RegExp(r'\\(?=[^\p{L}\p{N}_\s])', unicode: true), '')
+      .trim();
+  final wanted = normalise(heading);
+  final pattern = RegExp(r'^=+\s+(.*?)\s*$');
+  for (final line in text.split('\n')) {
+    final match = pattern.firstMatch(line);
+    if (match != null) {
+      final found = normalise(match[1]!);
+      if (found == wanted) return found;
+    }
+  }
+  return null;
+}
