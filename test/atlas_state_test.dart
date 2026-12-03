@@ -151,18 +151,9 @@ void main() {
       recencyFade(now.millisecondsSinceEpoch - (182.5 * day).round(), now),
       closeTo(0.6, 0.001),
     );
-    expect(
-      recencyFade(now.millisecondsSinceEpoch - 365 * day, now),
-      0.2,
-    );
-    expect(
-      recencyFade(now.millisecondsSinceEpoch - 400 * day, now),
-      0.2,
-    );
-    expect(
-      recencyFade(now.millisecondsSinceEpoch + day, now),
-      1.0,
-    );
+    expect(recencyFade(now.millisecondsSinceEpoch - 365 * day, now), 0.2);
+    expect(recencyFade(now.millisecondsSinceEpoch - 400 * day, now), 0.2);
+    expect(recencyFade(now.millisecondsSinceEpoch + day, now), 1.0);
     expect(recencyFade(null, now), 0.2);
   });
 
