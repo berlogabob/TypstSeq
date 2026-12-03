@@ -22,6 +22,104 @@ class _CountingStorage extends LocalVaultStorage {
 }
 
 void main() {
+  Future<(Directory, LocalVaultStorage)> healthVault({
+    required Map<String, Object?> issue,
+    required String source,
+    Map<String, Object?>? proposal,
+  }) async {
+    final dir = await Directory.systemTemp.createTemp('health-model-fix');
+    final storage = LocalVaultStorage(dir);
+    await storage.writeText('notes/a.typ', source);
+    await storage.writeText(
+      '_system/health/2026-11-29.json',
+      jsonEncode({
+        'issues': [issue],
+      }),
+    );
+    if (proposal != null) {
+      await storage.writeText(
+        '_system/format/proposals/f461baa702a69ae6a2fed71a945358d78a294a41.json',
+        jsonEncode(proposal),
+      );
+    }
+    return (dir, storage);
+  }
+
+  Map<String, Object?> compileIssue() => {
+    'path': 'notes/a.typ',
+    'code': 'typst-compile-error',
+    'line': 3,
+    'message': 'unclosed delimiter',
+  };
+
+  Map<String, Object?> modelProposal({String original = '- broken'}) => {
+    'schema': 1,
+    'path': 'notes/a.typ',
+    'line': 3,
+    'original': original,
+    'fix': '- fixed',
+    'error': 'unclosed delimiter',
+    'model': 'm',
+    'content_sha': 'sha',
+    'at': 'now',
+  };
+
+  test('compile errors use a current model proposal', () async {
+    final (dir, storage) = await healthVault(
+      issue: compileIssue(),
+      source: 'first\nsecond\n- broken\n',
+      proposal: modelProposal(),
+    );
+    addTearDown(() => deleteTempDir(dir));
+    final finding = (await loadHealthFindings(storage)).single;
+    expect(finding.format?.code, 'model-fix');
+    expect(finding.label, 'Typst error: unclosed delimiter');
+  });
+
+  test('compile errors without a proposal retain the report label', () async {
+    final (dir, storage) = await healthVault(
+      issue: compileIssue(),
+      source: 'first\nsecond\n- broken\n',
+    );
+    addTearDown(() => deleteTempDir(dir));
+    final finding = (await loadHealthFindings(storage)).single;
+    expect(finding.format, isNull);
+    expect(finding.label, 'typst-compile-error');
+  });
+
+  test('stale model proposals do not become format findings', () async {
+    final (dir, storage) = await healthVault(
+      issue: compileIssue(),
+      source: 'first\nsecond\n- changed\n',
+      proposal: modelProposal(),
+    );
+    addTearDown(() => deleteTempDir(dir));
+    final finding = (await loadHealthFindings(storage)).single;
+    expect(finding.format, isNull);
+  });
+
+  test('scripted format findings are unchanged', () async {
+    final issue = {
+      'path': 'notes/a.typ',
+      'code': 'markdown-heading',
+      'line': 1,
+      'original': '## Heading',
+      'fix': '= Heading',
+      'message': 'A Markdown heading; Typst headings start with =',
+    };
+    final (dir, storage) = await healthVault(
+      issue: issue,
+      source: '## Heading\n',
+      proposal: modelProposal(),
+    );
+    addTearDown(() => deleteTempDir(dir));
+    final finding = (await loadHealthFindings(storage)).single;
+    expect(finding.code, 'markdown-heading');
+    expect(finding.format?.code, 'markdown-heading');
+    expect(finding.format?.fix, '= Heading');
+    expect(finding.label, 'A Markdown heading; Typst headings start with =');
+  });
+
   test('Incoming registry lists each review section in display order', () {
     expect(reviewQueueTypes.map((type) => type.label), [
       'Enrich mentions',

@@ -4,6 +4,20 @@
 library;
 
 import 'values.dart';
+import 'storage.dart';
+
+/// `_system/format/proposals/<sha1 hex of the note path's UTF-8>.json`, where
+/// `tool/format_fix_worker.py` writes its proposal for that note.
+String modelFixProposalPath(String notePath) => throw UnimplementedError();
+
+/// The proposal for [path] as a reviewable finding ([modelFixFinding]) for the
+/// current [source]; `[]` when there is no proposal, it is malformed, its
+/// `path` is another note, or it is stale. Never throws.
+Future<List<PageFormatFinding>> loadModelFixes(
+  VaultStorage storage,
+  String path,
+  String source,
+) => throw UnimplementedError();
 
 /// A reviewable [PageFormatFinding] (code `model-fix`) from a model's proposal
 /// `{line, original, fix, error, model}` for the note text [source], or null
