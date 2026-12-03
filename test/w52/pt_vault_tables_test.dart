@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tylog/controlled_editor.dart' show typstTableDisplayCells;
 import 'package:tylog/rich_editor.dart';
+import 'package:tylog_core/table.dart' show loadTypstTable;
 
 // Real-vault check: every table in the installed PT course opens in the table
 // view. Run with TYLOG_PT_LESSONS=<vault>/projects/pt-pt-a2b1.
@@ -29,7 +29,7 @@ void main() {
         final source = block.originalSource.trim();
         if (!block.isProtected || !source.startsWith('#table(')) continue;
         tables++;
-        if (typstTableDisplayCells(source) == null) {
+        if (loadTypstTable(source).model == null) {
           failures.add(
             '${file.uri.pathSegments.last}: ${source.split('\n').first}',
           );
