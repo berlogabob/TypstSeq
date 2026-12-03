@@ -1174,8 +1174,40 @@
       }
     },
     "graph_local_depth": {
-      "status": "pending",
-      "reason": "frame W60.F3 drawn; screen row W60.29 and W60.29b"
+      "status": "covered",
+      "test": "test/design/atlas_depth_frames_test.dart",
+      "knownDrift": [
+        "Scope",
+        "Bench",
+        "Lab",
+        "Shelf",
+        "Typed",
+        "Extracted",
+        "Institutional",
+        "Imported",
+        "article",
+        "12",
+        "audio",
+        "3",
+        "daily",
+        "40"
+      ],
+      "driftReasons": {
+        "Scope": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Bench": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Lab": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Shelf": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Typed": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "article": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "12": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "audio": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "3": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "daily": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "40": "screen: filter chips read Label (count) in one text, the frame shows label and count separately"
+      }
     },
     "review_slm_card": {
       "status": "pending",
@@ -1183,9 +1215,9 @@
     }
   },
   "baseline": {
-    "covered": 25,
+    "covered": 26,
     "manual": 17,
-    "drift": 448,
+    "drift": 462,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
@@ -1211,7 +1243,8 @@
       "db_typst_merged": "130d4d43b383cbbc0fefae766ac2b2cd78e9bc0f7dba4772f72cab795a7cc009",
       "db_typst_rich_cell": "1acfa21927da8404a7702ea1f141576fe97a1267d8ba6b6898d47e71b643bdcb",
       "graph_structure": "7cb202f3d4b0e6f2c64af955dcef7e874d2cf30e607db664bb8978bddf2466d3",
-      "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d"
+      "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",
+      "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186"
     }
   }
 }

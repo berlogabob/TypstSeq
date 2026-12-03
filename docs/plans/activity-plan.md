@@ -2505,7 +2505,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.28 (luna) test first: the Timeline window control in the Filters sheet (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.28b (sonnet) the Timeline window control (Window section (SegmentedButton atlas-window) in the timeline Filters sheet; test fix: sheet closed by tapping its barrier (pageBack found no back button); drift: canvas labels (frame:), chip texts (screen:); frame covered, baseline drift raised by hand then --update; gate green 16:35)
 - [x] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.29b (sonnet) the Neighbourhood depth control
+- [x] W60.29b (sonnet) the Neighbourhood depth control (Depth section (atlas-depth) in the Neighbourhood Filters sheet; drift as for the Timeline frame; frame covered, baseline drift raised by hand then --update; gate green 16:39)
 - [ ] W60.30 (sonnet) docs: manual and changelog for the atlas
 - [ ] W60.31 (sonnet) docs: ADR 0002, conceptual model, vault format for the atlas
 - [ ] W60.32 (sonnet) docs: PLAN, CONTEXT and the atlas README status

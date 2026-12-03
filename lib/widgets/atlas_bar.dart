@@ -272,6 +272,30 @@ class _AtlasBarState extends State<AtlasBar> {
                   ),
                 ),
               ],
+              if (state.map == 'local') ...[
+                _SectionTitle('Depth'),
+                SegmentedButton<int>(
+                  key: const Key('atlas-depth'),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final hops in atlasDepths)
+                      ButtonSegment(
+                        value: hops,
+                        label: Text(hops == 1 ? '1 hop' : '$hops hops'),
+                      ),
+                  ],
+                  selected: {state.depth},
+                  onSelectionChanged: (hops) =>
+                      set(state.copyWith(depth: hops.single)),
+                ),
+                const SizedBox(height: kSpace4),
+                Text(
+                  'How far from the open note the map reaches.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               _SectionTitle('Origin'),
               Wrap(
                 spacing: kSpace8,
