@@ -840,7 +840,6 @@
         "Shelf",
         "Scope",
         "Kit",
-        "5 notes in part-of relations",
         "Part of"
       ],
       "driftReasons": {
@@ -849,8 +848,7 @@
         "Shelf": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
         "Scope": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
         "Kit": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
-        "5 notes in part-of relations": "screen: the Structure map has no caption row yet",
-        "Part of": "screen: the legend label is not labelMedium"
+        "Part of": "screen: the legend chip label is not labelMedium in onSurfaceVariant; the frame is redrawn with chips in W60.78."
       }
     },
     "graph_timeline_window": {
@@ -919,7 +917,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 311,
+    "drift": 310,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",

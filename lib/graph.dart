@@ -390,6 +390,19 @@ class _GraphViewState extends State<GraphView>
             ],
           ),
         ),
+        if (widget.atlas.map == 'structure')
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${displayGraph.nodes.length} notes in part-of relations',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
         // The advisory banner and the selected-node bar float over the
         // canvas: appearing in the Column reflowed (and re-laid-out) the
         // whole graph on every node tap or dismiss.
