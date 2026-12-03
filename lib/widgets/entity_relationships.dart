@@ -187,6 +187,7 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
     final muted = theme.colorScheme.onSurfaceVariant;
     return Wrap(
       spacing: kSpace8,
+      runSpacing: kSpace4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
