@@ -102,6 +102,7 @@ class _People implements TableSource {
       ],
     ],
     rowPaths: const ['notes/mara.typ', 'notes/teo.typ', 'notes/ines.typ'],
+    rowModified: [DateTime(2026, 3, 29).millisecondsSinceEpoch, null, null],
     fixedLinks: const {
       0: {
         'part_of': {'t1'},
@@ -204,16 +205,34 @@ void main() {
       'Northwind Labs',
       'organization',
       partOf: ['hg'],
+      properties: {
+        'Website': 'northwind.example.org',
+        'Industry': 'Software',
+        'Founded': '2014-09-04',
+      },
     );
     final people = [
       for (var i = 0; i < 12; i++)
         _note(
           'p$i',
-          ['Mara Voss', 'Ines Okafor', 'Omar Reyes', 'Hana Kovac'][i % 4] +
-              (i < 4 ? '' : ' $i'),
+          [
+                'Mara Voss',
+                'Ines Okafor',
+                'Omar Reyes',
+                'Hana Kovac',
+                'Sven Lindgren',
+              ][i % 5] +
+              (i < 5 ? '' : ' $i'),
           'person',
           properties: {
             'organization': ['[[o1|Northwind Labs]]'],
+            'role': [
+              'Engineer',
+              'Designer',
+              'Advisor',
+              'Engineer',
+              'Editor',
+            ][i % 5],
             if (i < 3) 'employer': '[[o1|Northwind Labs]]',
           },
         ),
@@ -251,23 +270,48 @@ void main() {
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
-            child: EntityHeader(
-              note: northwind,
-              onOpenUrl: (_) {},
-              relationships: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-                child: EntityRelationships(
-                  note: northwind,
-                  index: index,
-                  ontology: _ontology,
-                  kindTitle: (kind) =>
-                      {'person': 'People', 'paper': 'Papers'}[kind] ?? kind,
-                  onAdd: () {},
-                  onRemove: (_) {},
-                  onOpen: (_) {},
-                  onOpenRelationTable: (_, _) {},
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Builder(
+                  builder: (context) => Text(
+                    'Organizations',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-              ),
+                EntityHeader(
+                  note: northwind,
+                  onOpenUrl: (_) {},
+                  relationships: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                    child: EntityRelationships(
+                      note: northwind,
+                      index: index,
+                      ontology: _ontology,
+                      kindTitle: (kind) =>
+                          {
+                            'person': 'People',
+                            'paper': 'Papers',
+                            'organization': 'Organizations',
+                          }[kind] ??
+                          kind,
+                      onAdd: () {},
+                      onRemove: (_) {},
+                      onOpen: (_) {},
+                      onOpenRelationTable: (_, _) {},
+                    ),
+                  ),
+                ),
+                const Text(
+                  'Product studio building planning tools for small research teams.',
+                ),
+                const Text(
+                  'Main contact for the 2026 partnership is Mara Voss.',
+                ),
+                const Text(
+                  'Quarterly review is the first Tuesday of each month.',
+                ),
+              ],
             ),
           ),
         ),
@@ -297,11 +341,16 @@ void main() {
             : const Size(360, 800);
         if (frame == 'db_reverse_list_sheet') {
           await entityPage(tester, brightness);
+          if (find.text('Hide details').evaluate().isEmpty) {
+            await tester.tap(find.byKey(const Key('entity-details-toggle')));
+            await tester.pumpAndSettle();
+          }
           await tester.tap(find.textContaining('People (Organization)'));
           await tester.pumpAndSettle();
         } else {
           final controller = DatabaseController(
             _People(peek: frame == 'db_peek_relations'),
+            clock: () => DateTime(2026, 3, 30),
           );
           await controller.load();
           addTearDown(controller.dispose);

@@ -229,7 +229,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Recent",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Mara Voss",
         "Northwind Labs",
@@ -241,7 +240,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "Northwind Labs": "frame: placeholder data (89 people, sample names, counts)",
@@ -476,7 +474,6 @@
         "1 line",
         "2 lines",
         "3 lines",
-        "Recent",
         "2 Feb 2026",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Harbor Press",
@@ -536,7 +533,6 @@
         "1 line": "frame: placeholder data (89 people, sample names, counts)",
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
         "2 Feb 2026": "frame: placeholder data (89 people, sample names, counts)",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
@@ -597,7 +593,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Recent",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Quill Gui",
         "Quill Guild",
@@ -606,7 +601,6 @@
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Recent": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Quill Gui": "frame: placeholder data (89 people, sample names, counts)",
         "Quill Guild": "frame: placeholder data (89 people, sample names, counts)",
@@ -618,22 +612,13 @@
     "db_reverse_list_sheet": {
       "status": "covered",
       "knownDrift": [
-        "Organizations",
         "People (Employer) · 3",
         "Papers · 4",
-        "Website",
-        "northwind.example.org",
-        "Industry",
-        "Software",
-        "Founded",
         "4 Sep 2014",
-        "Product studio building planning tools for small research teams.",
         "Main contact for the 2026 partnership is Mara Voss.",
-        "Quarterly review is the first Tuesday of each month.",
         "People · 12",
         "Mara Voss",
         "Engineer",
-        "Designer",
         "Omar Reyes",
         "Advisor",
         "Hana Kovac",
@@ -641,27 +626,18 @@
         "Editor"
       ],
       "driftReasons": {
-        "Organizations": "screen: text is not rendered as the frame shows it",
         "People (Employer) · 3": "frame: placeholder data (89 people, sample names, counts)",
         "Papers · 4": "frame: placeholder data (89 people, sample names, counts)",
-        "Website": "screen: text is not rendered as the frame shows it",
-        "northwind.example.org": "screen: text is not rendered as the frame shows it",
-        "Industry": "screen: text is not rendered as the frame shows it",
-        "Software": "screen: text is not rendered as the frame shows it",
-        "Founded": "screen: text is not rendered as the frame shows it",
         "4 Sep 2014": "frame: placeholder data (89 people, sample names, counts)",
-        "Product studio building planning tools for small research teams.": "screen: text is not rendered as the frame shows it",
         "Main contact for the 2026 partnership is Mara Voss.": "frame: placeholder data (89 people, sample names, counts)",
-        "Quarterly review is the first Tuesday of each month.": "screen: text is not rendered as the frame shows it",
         "People · 12": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
-        "Engineer": "screen: text is not rendered as the frame shows it",
-        "Designer": "screen: text is not rendered as the frame shows it",
+        "Engineer": "screen: the reverse list sorts people by title and shows different rows first",
         "Omar Reyes": "frame: placeholder data (89 people, sample names, counts)",
-        "Advisor": "screen: text is not rendered as the frame shows it",
+        "Advisor": "screen: the reverse list sorts people by title and shows different rows first",
         "Hana Kovac": "frame: placeholder data (89 people, sample names, counts)",
         "Sven Lindgren": "frame: placeholder data (89 people, sample names, counts)",
-        "Editor": "screen: text is not rendered as the frame shows it"
+        "Editor": "screen: the reverse list sorts people by title and shows different rows first"
       },
       "test": "test/design/relations_frames_test.dart"
     },
@@ -859,7 +835,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 287,
+    "drift": 275,
     "hashes": {
       "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",
