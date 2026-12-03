@@ -71,6 +71,9 @@ String describeCondition(FilterCondition condition, TableData data) {
   final description = '$title ${filterOpLabel(condition.op)}';
   if (!filterOpNeedsValue(condition.op)) return description;
   final value = condition.value;
+  if (condition.op == FilterOp.anyOf && value is List && value.length == 1) {
+    return '$title is ${value.first}';
+  }
   if (condition.op == FilterOp.linksTo) {
     final index = data.columns.indexWhere((c) => c.name == condition.field);
     for (final row in data.rows) {

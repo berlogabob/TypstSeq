@@ -252,10 +252,10 @@ void main() {
     await _tap(tester, 'Role');
     await _tap(tester, 'is any of');
     await _tap(tester, 'Engineer');
-    expect(_sheetText('Role is any of Engineer'), findsOneWidget);
+    expect(_sheetText('Role is Engineer'), findsOneWidget);
     expect(controller.rows, [0, 2]);
     final row = find.ancestor(
-      of: _sheetText('Role is any of Engineer'),
+      of: _sheetText('Role is Engineer'),
       matching: find.byType(ListTile),
     );
     await tester.tap(
@@ -263,7 +263,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(controller.rows, [0, 1, 2, 3, 4, 5]);
-    expect(_sheetText('Role is any of Engineer'), findsNothing);
+    expect(_sheetText('Role is Engineer'), findsNothing);
   });
 
   testWidgets('number filter compares numerically', (tester) async {
