@@ -391,6 +391,27 @@ void main() {
       );
     });
 
+    test('a derive-only bump normalizes part_of without recompiling', () async {
+      final inspector = _PartOfInspector();
+      final first = await scanVaultStorage(storage, inspector: inspector);
+      final olderDerivation = VaultIndex(
+        version: kVaultIndexVersion - 1,
+        notesByPath: first.notesByPath,
+        backlinksByTarget: first.backlinksByTarget,
+      );
+
+      inspector.inspected.clear();
+      final second = await scanVaultStorage(
+        storage,
+        inspector: inspector,
+        previous: olderDerivation,
+      );
+
+      expect(inspector.inspected, isEmpty);
+      expect(second.notesByPath['notes/a.typ']?.partOf, ['par-1']);
+      expect(second.version, kVaultIndexVersion);
+    });
+
     test('an entry with no query facts is still a total miss', () async {
       // Pre-version-10 entries have nothing to re-derive from.
       final inspector = _CountingInspector();
@@ -433,6 +454,30 @@ void main() {
       expect(inspector.inspected, hasLength(2));
     });
   });
+}
+
+class _PartOfInspector implements TypstInspector {
+  final inspected = <String>[];
+
+  @override
+  Future<List<TypstMetadataRecord>> inspect(TypstDocumentInput input) async {
+    inspected.add(input.path);
+    return [
+      const TypstMetadataRecord(
+        label: '<tylog-note>',
+        value: {
+          'schema': 1,
+          'entity': 'note',
+          'id': 'a',
+          'title': 'Alpha',
+          'kind': 'note',
+          'properties': {
+            'part_of': ['[[par-1|Parent One]]'],
+          },
+        },
+      ),
+    ];
+  }
 }
 
 /// The scan reads each note once and hashes those same bytes. If that hash
