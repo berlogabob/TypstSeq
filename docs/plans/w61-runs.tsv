@@ -35,3 +35,4 @@ W61.12	gpt-6-luna	18:21	0	test/w61/part_of_readers_test.dart	0	fail	2
 W61.12	gpt-6.1-terra	18:22	1	test/w61/part_of_readers_test.dart	0	fail	1
 W61.12	gpt-6.1-terra	18:23	0	test/w61/part_of_readers_test.dart	0	pass	2
 W61.13	claude	18:26	12	packages/tylog_core/test/part_of_vault_copy_test.dart	0	pass	1
+W61.14	sonnet	18:34	40	packages/tylog_core/lib/src/part_of.dart,packages/tylog_core/test/part_of_test.dart,packages/tylog_core/test/part_of_mixed_test.dart,test/w61/part_of_header_test.dart,test/w61/part_of_lines_test.dart,test/w61/part_of_merge_test.dart,test/w61/part_of_namespace_test.dart,test/w61/part_of_table_test.dart,test/w50/entity_table_source_test.dart,test/w56/part_of_edit_check_test.dart,test/widget_test.dart,CHANGELOG.md,test/w61/part_of_rename_test.dart	0	pass	1

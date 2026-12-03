@@ -149,7 +149,7 @@ void main() {
 
   testWidgets('link mode writes the full parent list and compiles', (tester) async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     final storage = await _vault();
     final (s, home) = await _mount(tester, storage, 'notes/b.typ');
     final before = await _read(tester, s, 'notes/b.typ');
@@ -225,7 +225,7 @@ void main() {
     testWidgets('new Contains entity stores canonical parent (links: $links)', (tester) async {
       if (links) {
         partOfWritesLinks = true;
-        addTearDown(() => partOfWritesLinks = false);
+        addTearDown(() => partOfWritesLinks = true);
       }
       final storage = await _vault();
       final (s, home) = await _mount(tester, storage);

@@ -146,8 +146,9 @@ void main() {
       target == 'a' || target == 'Alpha' ? (id: 'a', title: 'Alpha') : null;
 
   group('partOfValue with links disabled', () {
-    test('keeps targets as supplied by default', () {
-      expect(partOfWritesLinks, isFalse);
+    test('keeps targets as supplied', () {
+      partOfWritesLinks = false;
+      addTearDown(() => partOfWritesLinks = true);
       expect(partOfValue(['a', 'Zed'], resolvePartOf), ['a', 'Zed']);
     });
   });
@@ -155,7 +156,6 @@ void main() {
   group('partOfValue with links enabled', () {
     setUp(() {
       partOfWritesLinks = true;
-      addTearDown(() => partOfWritesLinks = false);
     });
 
     test('writes resolved and unresolved links', () {

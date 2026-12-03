@@ -30,7 +30,7 @@ void main() {
     group(links ? 'link writes' : 'bare writes', () {
       setUp(() {
         partOfWritesLinks = links;
-        addTearDown(() => partOfWritesLinks = false);
+        addTearDown(() => partOfWritesLinks = true);
       });
 
       testWidgets('rename follows each parent form', (tester) async {

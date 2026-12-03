@@ -127,7 +127,7 @@ void main() {
     expect(pickerCalls, 1, reason: 'Rule 2');
     final diAfter = files['notes/di.typ']!;
     expect(scanNote('notes/di.typ', diAfter).properties['part_of'], [
-      'lab-1',
+      '[[lab-1|Lab]]',
     ], reason: 'Rule 2');
     expect(
       _withoutPropertiesLine(diAfter),
@@ -193,7 +193,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       scanNote('notes/ana.typ', files['notes/ana.typ']!).properties['part_of'],
-      ['proj-1'],
+      ['[[proj-1|Thesis project]]'],
       reason: 'Rule 5',
     );
     expect(

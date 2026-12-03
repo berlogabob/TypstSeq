@@ -52,7 +52,7 @@ void main() {
       if (links) {
         setUp(() {
           partOfWritesLinks = true;
-          addTearDown(() => partOfWritesLinks = false);
+          addTearDown(() => partOfWritesLinks = true);
         });
       }
 

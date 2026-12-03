@@ -82,7 +82,7 @@ void main() {
       }
 
       partOfWritesLinks = false;
-      addTearDown(() => partOfWritesLinks = false);
+      addTearDown(() => partOfWritesLinks = true);
 
       final parentDraft = NoteMetadataDraft(
         id: 'par-1',

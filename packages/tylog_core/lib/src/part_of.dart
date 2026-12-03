@@ -1,7 +1,7 @@
 import 'table/cell_codec.dart';
 
 /// Writers store the `[[id|Title]]` form only while this is true (default false, see W61.14).
-bool partOfWritesLinks = false;
+bool partOfWritesLinks = true;
 
 /// The targets (id, title or alias) in a header `part_of` value: a string or a list whose items are bare, `[[Title]]` or `[[id|Title]]`.
 List<String> partOfTargets(Object? raw) {

@@ -3554,7 +3554,7 @@ void main() {
       final added = home.sourceController.text as String;
       expect(
         added,
-        source.replaceFirst('part_of: ("lab",)', '"part_of": ("lab", "uni",)'),
+        source.replaceFirst('part_of: ("lab",)', '"part_of": ("[[lab|Lab]]", "[[uni|University]]",)'),
       );
       await tester.longPress(find.text('Lab'));
       await tester.pumpAndSettle();
@@ -3562,7 +3562,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         home.sourceController.text,
-        source.replaceFirst('part_of: ("lab",)', '"part_of": ("uni",)'),
+        source.replaceFirst('part_of: ("lab",)', '"part_of": ("[[uni|University]]",)'),
       );
       await tester.pumpWidget(const SizedBox());
     },

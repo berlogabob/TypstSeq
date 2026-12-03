@@ -69,7 +69,7 @@ void main() {
     tester,
   ) async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     const note = NoteRef(
       id: 'child-1',
       path: 'notes/child.typ',
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     final note = _child(['legacy'], project: 'legacy');
     const source =
         '#show: tylog.note.with(id: "child-1", title: "A/B", project: "legacy", properties: ())\nBody.\n';
@@ -108,7 +108,7 @@ void main() {
     ) async {
       if (links) {
         partOfWritesLinks = true;
-        addTearDown(() => partOfWritesLinks = false);
+        addTearDown(() => partOfWritesLinks = true);
       }
       const child = NoteRef(
         id: 'child-1',

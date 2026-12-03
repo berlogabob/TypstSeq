@@ -32,7 +32,7 @@ void main() {
     group(links ? 'link writes' : 'bare writes', () {
       setUp(() {
         partOfWritesLinks = links;
-        addTearDown(() => partOfWritesLinks = false);
+        addTearDown(() => partOfWritesLinks = true);
       });
 
       Future<void> checkMerge(

@@ -3,6 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Changed
+
+- Part of is now written as `[[id|Title]]` links; update every device to this version (older versions show such a value as a raw id).
+
 ## 0.32.0+191
 
 ### New

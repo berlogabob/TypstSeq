@@ -1246,7 +1246,7 @@ void main() {
       },
     );
 
-    testWidgets('writes a new parent as a bare id and compiles', (
+    testWidgets('writes a new parent as a link and compiles', (
       tester,
     ) async {
       final s = makePartOfSource();
@@ -1264,8 +1264,32 @@ void main() {
         SaveResult.saved,
       );
       final after = files['notes/di.typ']!;
-      expect(scanNote('notes/di.typ', after).properties['part_of'], ['proj-1']);
+      expect(scanNote('notes/di.typ', after).partOf, ['proj-1']);
+      expect(after, contains('"part_of": ("[[proj-1|Thesis project]]",)'));
       expect(removeNoteProperty(after, 'part_of'), before);
+      await expectTypstCompiles(tester, after);
+    });
+
+    testWidgets('switch-off writes a new parent as a bare id and compiles', (
+      tester,
+    ) async {
+      partOfWritesLinks = false;
+      addTearDown(() => partOfWritesLinks = true);
+      final s = makePartOfSource();
+      final data = await s.load();
+      final row = rowNamed(data, 'Di');
+      expect(
+        await s.save(
+          TableChanges(
+            edited: {
+              row: editCell(data, row, 'part_of', '[[proj-1|Thesis project]]'),
+            },
+          ),
+        ),
+        SaveResult.saved,
+      );
+      final after = files['notes/di.typ']!;
+      expect(after, contains('"part_of": ("proj-1",)'));
       await expectTypstCompiles(tester, after);
     });
 
@@ -1292,7 +1316,7 @@ void main() {
         SaveResult.saved,
       );
       final after = files['notes/ana.typ']!;
-      expect(scanNote('notes/ana.typ', after).properties['part_of'], [
+      expect(scanNote('notes/ana.typ', after).partOf, [
         'proj-1',
         'lab-1',
       ]);
@@ -1346,7 +1370,10 @@ void main() {
         SaveResult.saved,
       );
       final after = files['notes/cy.typ']!;
-      expect(scanNote('notes/cy.typ', after).properties['part_of'], ['proj-1']);
+      expect(
+        partOfTargets(scanNote('notes/cy.typ', after).properties['part_of']),
+        ['proj-1'],
+      );
       expect(scanNote('notes/cy.typ', after).project, 'lab-1');
       expect(removeNoteProperty(after, 'part_of'), before);
       await expectTypstCompiles(tester, after);

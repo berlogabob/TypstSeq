@@ -106,7 +106,9 @@ void main() {
     );
   });
 
-  testWidgets('default writes bare ids and changes only part_of', (tester) async {
+  testWidgets('switch-off writes bare ids and changes only part_of', (tester) async {
+    partOfWritesLinks = false;
+    addTearDown(() => partOfWritesLinks = true);
     files['notes/ana.typ'] = _note(
       'ana', 'Ana', 'person', properties: {'email': 'ana@x.pt'},
     );
@@ -124,7 +126,7 @@ void main() {
 
   testWidgets('link mode writes links, preserves other bytes, and scans to ids', (tester) async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     files['notes/ana.typ'] = _note(
       'ana', 'Ana', 'person', properties: {'email': 'ana@x.pt'},
     );
@@ -143,7 +145,7 @@ void main() {
 
   test('link mode leaves an untouched bare-id value byte for byte', () async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     files['notes/ana.typ'] = _note(
       'ana', 'Ana', 'person', properties: {'part_of': ['proj-1'], 'email': 'old'},
     );
@@ -161,7 +163,7 @@ void main() {
 
   testWidgets('link mode removes the last parent without writing an empty list', (tester) async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     files['notes/ana.typ'] = _note(
       'ana', 'Ana', 'person', properties: {'part_of': ['proj-1']},
     );
@@ -187,7 +189,7 @@ void main() {
 
   test('link mode detects an external part_of edit after load', () async {
     partOfWritesLinks = true;
-    addTearDown(() => partOfWritesLinks = false);
+    addTearDown(() => partOfWritesLinks = true);
     files['notes/ana.typ'] = _note(
       'ana', 'Ana', 'person', properties: {'part_of': ['proj-1']},
     );
