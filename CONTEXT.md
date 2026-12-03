@@ -63,9 +63,13 @@ _Avoid_: Page, block, graph mode
 An addressable typed relationship between two nodes. Its validity period describes the relationship, independently of when TyLog stored it.
 _Avoid_: Link record, diagram line
 
+**Structure map**:
+The graph map of notes that are part of something, drawn as a tree from `part_of`. It is a reading of the vault and never changes files.
+_Avoid_: Hierarchy view, outline
+
 **Source**:
 External evidence with a stable identity, such as a document, book, article, recording, or dataset. Changes to its bytes create source versions without changing that identity.
-The provenance property named `source` on a note means origin, not this term. A graph node's note kind is `GraphNode.noteKind`.
+The provenance property named `source` on a note means origin, not this term. A graph node's note kind is `GraphNode.noteKind`. A graph map is not a Source.
 _Avoid_: Attachment, note
 
 **Item**:

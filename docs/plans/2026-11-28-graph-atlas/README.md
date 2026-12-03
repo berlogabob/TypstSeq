@@ -1,6 +1,6 @@
 # Graph atlas: redesign plan
 
-Status: P1–P3 built on `feat/graph-atlas`. Written 2026-11-28.
+Status: P1 to P6 built (P4 built 2026-12-03: Structure map, Network ranked by notes, Timeline window). Written 2026-11-28.
 Audit: [docs/audits/2026-11-28-graph.md](../../audits/2026-11-28-graph.md).
 Thesis text: [docs/thesis/2026-11-28-graph-atlas.typ](../../thesis/2026-11-28-graph-atlas.typ).
 
@@ -171,6 +171,4 @@ flutter test test/rich_editor_test.dart test/widget_test.dart test/graph_test.da
 | Force layout on the UI thread | isolate above 100 connected nodes; confirm with frame timings |
 | Voronoi rebuilds on every filter toggle | search only dims; keep old cells until new ones land |
 
-## Start here next session
-
-P4: Structure map (`partOf` edges), Network ranked by notes, Timeline window.
+Nothing is left in this plan.
