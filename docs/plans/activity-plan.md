@@ -2395,3 +2395,60 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns **Done 2026-12-03 00:57: luna ran W56.86 to W56.96 again on 2026-12-03, quota is back**
 - [x] S1 phrases model switched to gemma-4-26B-A4B with the pt-PT word list (user 2026-12-03) **vault _system/settings/ai.json tasks.phrases.model = unsloth/gemma-4-26B-A4B-it-qat-GGUF (backup ~/.tylog/backups/ai-settings-20261203-000142.json); list is phrase_notes.PT_LIST in every phrase prompt (test added); deployed phrase_notes.py to ~/.tylog/worker; dry run on a copy of the vault: 3 notes, 3 compile, 0 Brazilian forms in the output; the worker swaps models itself (ensure_context loads the task's model, enrich's chat loads Ornith back)**
 - [x] S2 thinking-on enrich sample, 50 days (user 2026-12-03) **23 of 50 thinking-on replies empty (8000-token cap used up), 3.6 s -> 42.8 s per day, valid days find 31 extra / miss 10-20; no full thinking-on pass; numbers in tool/championship/2026-11-25-extract-bakeoff.md**
+
+## Wave 59: self-healing engine (plan F6; design docs/superpowers/specs/2026-11-29-self-healing-design.md)
+Design approved by the user 2026-11-29 (Waves 45 to 47); Wave 45 (prevention) and Wave 47 (link status, publish gate, cluster history) are done and reused, not planned again. Rows and briefs in `docs/plans/w59/`, branch `w59-heal`, executors as in Wave 58 (luna tests, terra core code, a Sonnet runner for `lib/` rows, Claude for the lines marked Claude). No device pass and no release in this wave (user 2026-12-03); it joins FR. The W46.1 to W46.21 lines above stay as the id register (`tool/w59_preflight.sh` checks the ids the briefs name); each row below names the W46 id it covers.
+Deviations from the design found in the code while drafting (accepted by Claude unless the user objects): `read` is async (`Future<String> Function(String)`, app reads are SAF-async); `index-publish-held` is only a validation-report problem and never reaches the saved index, so the degraded check rests on more than 100 `metadata-fallback` problems; `tylog heal --json` takes a file (`--json OUT`, mode 600) so stdout shows counts only; `outdated` also never overrides `rejected` or `reverted`; raw-ref reads every imported note, not only files with problems; `ambiguous-link` problems have no detector; deleted-target has no Python twin (unit tests only); create-page parity compares page titles because ids and paths differ on purpose; merge cards and the enrich-feedback adapter named in design section 1 are not in the W46 task list and are not planned.
+Claude's calls 2026-12-03 on the drafter's two questions: a held index does not get a hard block (heal reads the previous good index, every write is guarded by the span check and the ledger); in-app tier 1 on the healer Mac has no compile check: its records come from the same detectors whose fixes compile on the test vault in every parity row, and a stale span writes `outdated` and edits nothing.
+- [ ] W59.1 (luna) HealRecord, the ledger and its status rules (W46.1): test first
+- [ ] W59.1b (terra) HealRecord, the ledger and its status rules (W46.1): implemented
+- [ ] W59.2 (luna) applyEdits, revertEdits, healSha and healPreview (W46.2): test first
+- [ ] W59.2b (terra) applyEdits, revertEdits, healSha and healPreview (W46.2): implemented
+- [ ] W59.3 (luna) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): test first
+- [ ] W59.3b (terra) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): implemented
+- [ ] W59.4 (luna) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): test first
+- [ ] W59.4b (terra) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): implemented
+- [ ] W59.5 (luna) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): test first
+- [ ] W59.5b (terra) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): implemented
+- [ ] W59.6 (luna) apply, undo and decline of one record through a write callback; two devices accept once (W46.19 core, W46.6): test first
+- [ ] W59.6b (terra) apply, undo and decline of one record through a write callback; two devices accept once (W46.19 core, W46.6): implemented
+- [ ] W59.7 (luna) healer host claim and the apply guards (W46.6): test first
+- [ ] W59.7b (terra) healer host claim and the apply guards (W46.6): implemented
+- [ ] W59.8 (luna) runHealApply: backup, ledger first, compile before and after, whole-run revert (W46.6): test first
+- [ ] W59.8b (terra) runHealApply: backup, ledger first, compile before and after, whole-run revert (W46.6): implemented
+- [ ] W59.9 (luna) `tylog heal --claim`, `--apply`, `--undo ID` (W46.6): test first
+- [ ] W59.9b (terra) `tylog heal --claim`, `--apply`, `--undo ID` (W46.6): implemented
+- [ ] W59.10 (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): test first
+- [ ] W59.10b (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): implemented
+- [ ] W59.11 (luna) detector journal-date (W46.7): test first
+- [ ] W59.11b (terra) detector journal-date (W46.7): implemented
+- [ ] W59.12 (luna) detector literal-code (W46.8): test first
+- [ ] W59.12b (terra) detector literal-code (W46.8): implemented
+- [ ] W59.13 (luna) detector case-only (W46.9): test first
+- [ ] W59.13b (terra) detector case-only (W46.9): implemented
+- [ ] W59.14 (luna) detector md-path (W46.10): test first
+- [ ] W59.14b (terra) detector md-path (W46.10): implemented
+- [ ] W59.15 (luna) detector anchor (W46.11): test first
+- [ ] W59.15b (terra) detector anchor (W46.11): implemented
+- [ ] W59.16 (luna) detector redirect (W46.12): test first
+- [ ] W59.16b (terra) detector redirect (W46.12): implemented
+- [ ] W59.17 (luna) detector raw-ref (W46.13): test first
+- [ ] W59.17b (terra) detector raw-ref (W46.13): implemented
+- [ ] W59.18 (luna) detector same-name (W46.14): test first
+- [ ] W59.18b (terra) detector same-name (W46.14): implemented
+- [ ] W59.19 (luna) detector create-page (W46.15): test first
+- [ ] W59.19b (terra) detector create-page (W46.15): implemented
+- [ ] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first
+- [ ] W59.20b (terra) detectors needs-import, drop-link and deleted-target (W46.16): implemented
+- [ ] W59.21 (luna) Repairs cards widget and the Repairs review type (W46.18): test first
+- [ ] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented
+- [ ] W59.22 (luna) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): test first
+- [ ] W59.22b (sonnet) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): implemented
+- [ ] W59.23 (luna) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): test first
+- [ ] W59.23b (sonnet) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): implemented
+- [ ] W59.24 (luna) Repairs section in the Incoming sheet: load, render, accept, decline, later, undo (W46.18): test first
+- [ ] W59.24b (sonnet) Repairs section in the Incoming sheet: load, render, accept, decline, later, undo (W46.18): implemented
+- [ ] W59.25 (claude) LaunchAgent template: `tool/launchd/org.tylog.indexer.plist.template` runs `/bin/sh -c '"@HOME@/.local/bin/tylog" index "@HOME@/Nextcloud/TyLogVault" && "@HOME@/.local/bin/tylog" heal "@HOME@/Nextcloud/TyLogVault" --apply'` (only the template; `plutil -lint` on a rendered copy; no install, no `make install-indexer`; the first `--apply` refuses until the healer host is claimed) (W46.17)
+- [ ] W59.26 (claude, user yes) first real-vault run at FR: copy the real vault, `tylog heal --json` on the copy (counts), backup, the user's yes, `tylog heal --claim` and `--apply` on the real vault with the Mac app closed; broken links not up, compile failures 0, thesis sha unchanged; `make install-indexer` with the release; runs at the final release step FR (W46.20)
+- [ ] W59.27 (claude) after one clean week on the real vault (and FR): delete the ported Python functions and their tests (`plan_repairs` groups, `plan_dates`, `plan_literal`, `same_page_map`, `plan_map`, `plan_pages`, `plan_drops`) and `tool/heal_parity.py`; keep `vault_dedupe.py`, `vault_filenames.py`, `vault_junk_articles.py`; `uv run --with pytest pytest tool` green; runs after FR (W46.21)
+- [ ] W59.G1 (claude) gates on `w59-heal`: `bash tool/w59_preflight.sh`, core `dart test`, `flutter analyze lib test`, `bash tool/w59_gate.sh app` with no extra tests, `python3 -I tool/heal_parity.py ~/.tylog/w46-vault --detector D` for every Python-twin detector, `bash tool/w46_metrics.sh ~/.tylog/w46-vault`
