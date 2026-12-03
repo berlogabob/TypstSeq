@@ -2357,7 +2357,7 @@ Wave 57, 9. Daily format: optional model fallback for Typst compile errors witho
 
 Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
 - [x] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.27b (sonnet) oltEntityNotes implemented (sonnet)
+- [x] W57.27b (sonnet) oltEntityNotes implemented (sonnet) (oltEntityNotes implemented, idea-title rule shared with oltIncomingOnDay; no test changed; gate green 01:56)
 - [ ] W57.28 (luna) external notes in relationCandidates and relationPickerFor: test first (luna)
 - [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
 

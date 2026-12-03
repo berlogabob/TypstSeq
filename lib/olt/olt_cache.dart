@@ -234,14 +234,11 @@ List<NoteRef> oltIncomingOnDay(
     if (!pending && localDay(row['created_at']) != day) continue;
     final id = 'olt-idea-${row['id']}';
     if (decided.contains(id)) continue;
-    final body = '${row['body'] ?? ''}';
     result.add(
       NoteRef(
         id: id,
         path: 'olt:ideas/${row['id']}',
-        title:
-            row['ai_title'] as String? ??
-            (body.length <= 60 ? body : body.substring(0, 60)),
+        title: _oltIdeaTitle(row),
         kind: 'idea',
         date: day,
         outgoingLinks: const [],
@@ -257,4 +254,35 @@ List<NoteRef> oltIncomingOnDay(
 /// activity `olt-activity-<id>` (path `olt:activities/<id>`, kind `booking`, title `title`),
 /// idea `olt-idea-<id>` (path `olt:ideas/<id>`, kind `idea`, title `ai_title`, else the first 60 characters of `body`).
 /// All carry `properties['source'] == 'openlabtwin'` and no outgoing links. Rows without an id or with an empty title are skipped.
-List<NoteRef> oltEntityNotes(Map<String, List> cache) => throw UnimplementedError();
+List<NoteRef> oltEntityNotes(Map<String, List> cache) {
+  final result = <NoteRef>[];
+  void add(String table, String slug, String kind, String Function(Map) title) {
+    for (final row in cache[table] ?? const []) {
+      if (row is! Map || row['id'] == null) continue;
+      final text = title(row);
+      if (text.isEmpty) continue;
+      result.add(
+        NoteRef(
+          id: 'olt-$slug-${row['id']}',
+          path: 'olt:$table/${row['id']}',
+          title: text,
+          kind: kind,
+          outgoingLinks: const [],
+          properties: {'source': 'openlabtwin'},
+        ),
+      );
+    }
+  }
+
+  add('places', 'place', 'place', (row) => '${row['name'] ?? ''}');
+  add('activities', 'activity', 'booking', (row) => '${row['title'] ?? ''}');
+  add('ideas', 'idea', 'idea', _oltIdeaTitle);
+  return result;
+}
+
+String _oltIdeaTitle(Map row) {
+  final aiTitle = row['ai_title'] as String?;
+  if (aiTitle != null) return aiTitle;
+  final body = '${row['body'] ?? ''}';
+  return body.length <= 60 ? body : body.substring(0, 60);
+}
