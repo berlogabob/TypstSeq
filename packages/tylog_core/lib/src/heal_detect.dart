@@ -741,3 +741,9 @@ Future<List<HealRecord>> detectRawRef(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectSameName(HealContext context) => throw UnimplementedError();
+/// Broken target -> id of the one page it plainly means (port of `same_page_map`); ambiguous targets are left out.
+Map<String, String> sameNameMap(HealContext context) => throw UnimplementedError();
+/// NFKC, runs of non-letters/digits to one space, lower case, trimmed (port of `norm`).
+String normPageName(String text) => throw UnimplementedError();
