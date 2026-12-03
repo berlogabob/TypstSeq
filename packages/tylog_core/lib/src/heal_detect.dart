@@ -1,3 +1,5 @@
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
+
 import 'attention.dart';
 import 'heal_record.dart';
 import 'heal_apply.dart';
@@ -171,7 +173,8 @@ const healDetectors = <String, HealDetector>{
   'anchor': detectAnchor,
   'redirect': detectRedirect,
   'raw-ref': detectRawRef,
-  // same-name, create-page, needs-import, drop-link, deleted-target.
+  'same-name': detectSameName,
+  // create-page, needs-import, drop-link, deleted-target.
 };
 
 Future<List<HealRecord>> detectHeal(
@@ -720,9 +723,17 @@ Future<List<HealRecord>> detectRawRef(HealContext context) async {
       final after = label == call.target
           ? '[[${call.target}]]'
           : '[[${call.target}|$label]]';
-      groups.putIfAbsent(before, () => (call.target, [])).$2.add(
-        HealEdit(path: note.path, start: call.start, before: before, after: after),
-      );
+      groups
+          .putIfAbsent(before, () => (call.target, []))
+          .$2
+          .add(
+            HealEdit(
+              path: note.path,
+              start: call.start,
+              before: before,
+              after: after,
+            ),
+          );
     }
     for (final (target, edits) in groups.values) {
       records.add(
@@ -734,7 +745,11 @@ Future<List<HealRecord>> detectRawRef(HealContext context) async {
           subject: note.path,
           edits: edits,
           shaBefore: {note.path: healSha(source)},
-          evidence: {'problem': 'broken-link', 'target': target, 'by': 'heal/1'},
+          evidence: {
+            'problem': 'broken-link',
+            'target': target,
+            'by': 'heal/1',
+          },
         ),
       );
     }
@@ -742,8 +757,90 @@ Future<List<HealRecord>> detectRawRef(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectSameName(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectSameName(HealContext context) async {
+  final records = <HealRecord>[];
+  final matches = sameNameMap(context);
+  for (final problem in context.problems) {
+    final candidate = matches[problem.target];
+    if (candidate == null || isHealProtectedPath(problem.path)) continue;
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: '#tylog.ref-note(${typstString(candidate)})[$label]',
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'same-name',
+          tier: detectorTier['same-name']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'candidate': candidate,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
+
 /// Broken target -> id of the one page it plainly means (port of `same_page_map`); ambiguous targets are left out.
-Map<String, String> sameNameMap(HealContext context) => throw UnimplementedError();
+Map<String, String> sameNameMap(HealContext context) {
+  final notes = context.notes;
+  final byTitle = <String, Set<String>>{};
+  for (final note in notes) {
+    for (final name in [note.title, ...note.aliases]) {
+      for (final key in [name, normPageName(name)]) {
+        byTitle.putIfAbsent(key, () => {}).add(note.id);
+      }
+    }
+  }
+  final result = <String, String>{};
+  for (final problem in context.problems) {
+    final target = problem.target;
+    final group = healGroup(target, notes);
+    if ((group != 'plain_name' && group != 'namespace') ||
+        plainNameKind(target) != 'other') {
+      continue;
+    }
+    for (final key in [target.replaceAll('/', '___'), normPageName(target)]) {
+      final ids = byTitle[key];
+      if (ids != null && ids.length == 1) {
+        result[target] = ids.single;
+        break;
+      }
+    }
+  }
+  return result;
+}
+
 /// NFKC, runs of non-letters/digits to one space, lower case, trimmed (port of `norm`).
-String normPageName(String text) => throw UnimplementedError();
+String normPageName(String text) => unorm
+    .nfkc(text)
+    // shortcut: Python \W also treats combining marks as separators
+    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+    .toLowerCase()
+    .trim();

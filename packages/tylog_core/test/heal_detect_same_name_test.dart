@@ -43,15 +43,15 @@ void main() {
     final ambiguous = healCtx(
       notes: notes,
       files: const {},
-      broken: const [('notes/a.typ', 'Twin Name')],
+      broken: const [('notes/a.typ', 'twin name')],
     );
-    expect(sameNameMap(ambiguous), isNot(contains('Twin Name')));
+    expect(sameNameMap(ambiguous), isNot(contains('twin name')));
 
     // The literal namespace key is unique even though the folded key is shared.
     final namespaceNotes = [
       healNote('namespace-id', 'ns.typ', 'a___b'),
       ...notes.where((note) => note.id != 'a-id'),
-      healNote('fold-collision', 'collision.typ', 'a/b'),
+      healNote('fold-collision', 'collision.typ', 'A b'),
     ];
     final fallback = healCtx(
       notes: namespaceNotes,
@@ -72,7 +72,7 @@ void main() {
         ('notes/a.typ', '[[damaged]]'),
       ],
     );
-    expect(plainNameKind('[[damaged]]'), 'other');
+    expect(plainNameKind('[[damaged]]'), 'damaged');
     expect(sameNameMap(context), isEmpty);
   });
 
@@ -98,12 +98,12 @@ void main() {
     final context = healCtx(
       notes: notes,
       files: const {
-        'thesis/chapter.typ': 'see #tylog.ref-note("Foo-Bar")[fb]',
+        'projects/thesis/chapter.typ': 'see #tylog.ref-note("Foo-Bar")[fb]',
         'notes/a.typ':
             'see #tylog.ref-note("Foo-Bar", heading: "Heading")[fb]',
       },
       broken: const [
-        ('thesis/chapter.typ', 'Foo-Bar'),
+        ('projects/thesis/chapter.typ', 'Foo-Bar'),
         ('notes/a.typ', 'Foo-Bar'),
       ],
     );

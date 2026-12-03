@@ -48,3 +48,6 @@ W59.17b	gpt-6.1-terra	11:00	1	packages/tylog_core/lib/src/heal_detect.dart	0	fai
 W59.17b	gpt-6.1-terra	11:02	0	packages/tylog_core/lib/src/heal_detect.dart	0	fail	2
 W59.17b	sonnet	11:04	6	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_raw_ref_test.dart	0	pass	1
 W59.18	gpt-6-luna	11:04	1	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_same_name_test.dart	0	pass	1
+W59.18b	gpt-6.1-terra	11:05	1	packages/tylog_core/lib/src/heal_detect.dart	0	fail	1
+W59.18b	gpt-6.1-terra	11:06	0	packages/tylog_core/lib/src/heal_detect.dart	0	fail	2
+W59.18b	sonnet	11:09	8	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_same_name_test.dart	0	pass	1
