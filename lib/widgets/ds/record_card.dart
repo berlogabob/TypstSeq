@@ -10,6 +10,7 @@ import 'property_field.dart';
 class RecordCard extends StatelessWidget {
   const RecordCard({
     super.key,
+    this.label,
     required this.title,
     required this.fields,
     this.locked = false,
@@ -20,6 +21,7 @@ class RecordCard extends StatelessWidget {
   });
 
   final String title;
+  final String? label;
   final List<({TableColumn column, String value})> fields;
   final bool locked;
   final bool selected;
