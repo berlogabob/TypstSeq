@@ -137,7 +137,6 @@ class _TableGridState extends State<TableGrid> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final body = theme.textTheme.bodyMedium ?? const TextStyle();
-    final headerStyle = body.copyWith(fontWeight: FontWeight.bold);
     final lineHeight =
         MediaQuery.textScalerOf(context).scale(body.fontSize ?? 0) *
         (body.height ?? 1);
@@ -164,12 +163,15 @@ class _TableGridState extends State<TableGrid> {
             Icon(
               fieldTypeIcon(col.type, locked: col.managed),
               size: kIconSmall,
+              color: scheme.onSurfaceVariant,
             ),
             const SizedBox(width: kSpace4),
             Expanded(
               child: Text(
                 col.title,
-                style: headerStyle,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -274,40 +276,47 @@ class _TableGridState extends State<TableGrid> {
             ),
           );
         }
+        final side = BorderSide(color: scheme.outlineVariant);
         return TableViewCell(
-          child: Builder(
-            builder: (cellContext) => InkWell(
-              key: header
-                  ? Key('grid-header-${data.columns[column].name}')
-                  : Key('grid-cell-$rowIndex-$column'),
-              onTapDown: (details) => _tapKind = details.kind,
-              onTap:
-                  header ||
-                      (widget.onCellTap == null && widget.onCellClick == null)
-                  ? null
-                  : () {
-                      final click = widget.onCellClick;
-                      if (click != null &&
-                          _tapKind == PointerDeviceKind.mouse) {
-                        final box =
-                            cellContext.findRenderObject()! as RenderBox;
-                        click(
-                          rowIndex!,
-                          column,
-                          box.localToGlobal(Offset.zero) & box.size,
-                        );
-                      } else {
-                        widget.onCellTap?.call(rowIndex!, column);
-                      }
-                    },
-              onLongPress: header && widget.onHeaderLongPress != null
-                  ? () => widget.onHeaderLongPress!(column)
-                  : null,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: content(column, rowIndex),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: header ? scheme.surfaceContainerHigh : null,
+              border: Border(right: side, bottom: side),
+            ),
+            child: Builder(
+              builder: (cellContext) => InkWell(
+                key: header
+                    ? Key('grid-header-${data.columns[column].name}')
+                    : Key('grid-cell-$rowIndex-$column'),
+                onTapDown: (details) => _tapKind = details.kind,
+                onTap:
+                    header ||
+                        (widget.onCellTap == null && widget.onCellClick == null)
+                    ? null
+                    : () {
+                        final click = widget.onCellClick;
+                        if (click != null &&
+                            _tapKind == PointerDeviceKind.mouse) {
+                          final box =
+                              cellContext.findRenderObject()! as RenderBox;
+                          click(
+                            rowIndex!,
+                            column,
+                            box.localToGlobal(Offset.zero) & box.size,
+                          );
+                        } else {
+                          widget.onCellTap?.call(rowIndex!, column);
+                        }
+                      },
+                onLongPress: header && widget.onHeaderLongPress != null
+                    ? () => widget.onHeaderLongPress!(column)
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: content(column, rowIndex),
+                  ),
                 ),
               ),
             ),

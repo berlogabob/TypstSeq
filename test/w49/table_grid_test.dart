@@ -66,7 +66,7 @@ void main() {
   Finder inside(Finder parent, Finder child) =>
       find.descendant(of: parent, matching: child);
 
-  testWidgets('headers show type icons before bold column titles', (
+  testWidgets('headers show type icons before small grey column titles', (
     tester,
   ) async {
     const columns = [
@@ -95,7 +95,10 @@ void main() {
       expect(icon, findsOneWidget);
       expect(title, findsOneWidget);
       expect(tester.getTopLeft(icon).dx, lessThan(tester.getTopLeft(title).dx));
-      expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.bold);
+      expect(
+        tester.widget<Text>(title).style?.fontWeight,
+        isNot(FontWeight.bold),
+      );
     }
   });
 
