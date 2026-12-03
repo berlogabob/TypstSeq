@@ -132,7 +132,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Contains 2'));
+    await tester.tap(find.text('Contains · 2'));
     await tester.pumpAndSettle();
     final tableEntry = find.byKey(const Key('contains-table-person'));
     expect(tableEntry, findsOneWidget);
