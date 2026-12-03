@@ -2493,7 +2493,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.22 (luna) test first: buildStructureGraph (notes in part-of relations) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.22b (terra) buildStructureGraph (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W60.23 (luna) test first: buildNetworkGraph (Network ranked by notes) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.23b (terra) buildNetworkGraph
+- [x] W60.23b (terra) buildNetworkGraph (terra blocked; kept terra buildNetworkGraph; test fixed to the brief: hub cap is maxNotes ~/ 4 so maxNotes 6 keeps one hub (bridge) while the default keeps both; gate green 16:08)
 - [ ] W60.24 (luna) test first: AtlasState carries the Timeline window and the Neighbourhood depth
 - [ ] W60.24b (sonnet) window and depth in AtlasState and saved views
 - [ ] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes

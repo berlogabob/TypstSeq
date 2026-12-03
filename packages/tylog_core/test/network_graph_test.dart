@@ -65,13 +65,16 @@ void main() {
     ]));
   });
 
-  test('default and maxNotes six keep all notes and both hubs', () {
-    for (final graph in [buildNetworkGraph(index), buildNetworkGraph(index, maxNotes: 6)]) {
-      expect(graph.nodes.map((node) => node.path), [
-        'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
-        'concept:bridge', 'concept:solo',
-      ]);
-    }
+  test('default keeps all notes and both hubs; maxNotes six caps hubs at one', () {
+    expect(buildNetworkGraph(index).nodes.map((node) => node.path), [
+      'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
+      'concept:bridge', 'concept:solo',
+    ]);
+    // maxNotes ~/ 4 = 1 hub; bridge and solo tie on two notes, so the path decides.
+    expect(buildNetworkGraph(index, maxNotes: 6).nodes.map((node) => node.path), [
+      'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
+      'concept:bridge',
+    ]);
   });
 
   test('maxNotes one keeps the highest scoring note without edges', () {
@@ -88,7 +91,7 @@ void main() {
 
     expect(first.nodes.map((node) => node.path), [
       'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
-      'concept:bridge', 'concept:solo',
+      'concept:bridge',
     ]);
     expect(second.nodes.map((node) => node.path), first.nodes.map((node) => node.path));
     expect(_pairs(second), _pairs(first));
@@ -100,11 +103,11 @@ void main() {
 
     expect(withRoom.nodes.map((node) => node.path), [
       'lone.typ', 'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
-      'concept:bridge', 'concept:solo',
+      'concept:bridge',
     ]);
     expect(full.nodes.map((node) => node.path), [
       'n1.typ', 'n2.typ', 'n3.typ', 'n4.typ', 'n5.typ', 'n6.typ',
-      'concept:bridge', 'concept:solo',
+      'concept:bridge',
     ]);
   });
 

@@ -672,4 +672,51 @@ GraphStats computeGraphStats(NoteGraph graph) {
 }
 
 /// The [maxNotes] best-connected notes of [buildNoteGraph], plus the hubs that join at least two of them (at most maxNotes ~/ 4).
-NoteGraph buildNetworkGraph(VaultIndex index, {int maxNotes = 160}) => throw UnimplementedError();
+NoteGraph buildNetworkGraph(VaultIndex index, {int maxNotes = 160}) {
+  final graph = buildNoteGraph(index);
+  final notes = graph.nodes
+      .where((node) => node.kind == GraphNodeKind.note)
+      .toList();
+  final scores = {for (final note in notes) note.path: 0};
+  for (final edge in graph.edges) {
+    if (scores.containsKey(edge.from)) {
+      scores[edge.from] = scores[edge.from]! + 1;
+    }
+    if (scores.containsKey(edge.to)) scores[edge.to] = scores[edge.to]! + 1;
+  }
+  // shortcut: sorts all notes and hubs; use bounded selection if graphs grow large.
+  notes.sort((a, b) {
+    final byScore = scores[b.path]!.compareTo(scores[a.path]!);
+    return byScore != 0 ? byScore : a.path.compareTo(b.path);
+  });
+  final kept = notes
+      .take(maxNotes < 0 ? 0 : maxNotes)
+      .map((n) => n.path)
+      .toSet();
+  final hubNotes = <String, Set<String>>{};
+  final hubs = graph.nodes
+      .where(
+        (node) =>
+            node.kind == GraphNodeKind.concept ||
+            node.kind == GraphNodeKind.work,
+      )
+      .toList();
+  final hubPaths = hubs.map((node) => node.path).toSet();
+  for (final edge in graph.edges) {
+    if (kept.contains(edge.from) && hubPaths.contains(edge.to)) {
+      hubNotes.putIfAbsent(edge.to, () => {}).add(edge.from);
+    }
+    if (kept.contains(edge.to) && hubPaths.contains(edge.from)) {
+      hubNotes.putIfAbsent(edge.from, () => {}).add(edge.to);
+    }
+  }
+  hubs.removeWhere((hub) => (hubNotes[hub.path]?.length ?? 0) < 2);
+  hubs.sort((a, b) {
+    final byCount = hubNotes[b.path]!.length.compareTo(
+      hubNotes[a.path]!.length,
+    );
+    return byCount != 0 ? byCount : a.path.compareTo(b.path);
+  });
+  kept.addAll(hubs.take(maxNotes < 0 ? 0 : maxNotes ~/ 4).map((n) => n.path));
+  return restrictNoteGraph(graph, kept);
+}

@@ -38,3 +38,4 @@ W60.21b	gpt-6.1-terra	15:57	0	packages/tylog_core/lib/src/tree_layout.dart	0	pas
 W60.22	gpt-6-luna	15:59	1	packages/tylog_core/lib/src/graph.dart,packages/tylog_core/test/structure_graph_test.dart	0	pass	1
 W60.22b	gpt-6.1-terra	16:01	1	packages/tylog_core/lib/src/graph.dart	0	pass	1
 W60.23	gpt-6-luna	16:03	1	packages/tylog_core/lib/src/graph.dart,packages/tylog_core/test/network_graph_test.dart	0	pass	1
+W60.23b	sonnet	16:08	10	packages/tylog_core/lib/src/graph.dart,packages/tylog_core/test/network_graph_test.dart	0	pass	1
