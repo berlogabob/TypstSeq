@@ -26,3 +26,4 @@ W58.17	gpt-6-luna	03:57	1	lib/table/database_controller.dart,test/w58/controller
 W58.17b	sonnet-runner	04:02	8	lib/table/database_controller.dart,test/w58/controller_model_test.dart	0	pass	1
 W58.8	gpt-6-luna	04:02	1	test/w58/note_table_load_test.dart,test/w49/note_table_source_test.dart,test/w52/pt_table_plain_test.dart	0	fail	1
 W58.8	gpt-6-luna	04:03	0	test/w58/note_table_load_test.dart,test/w49/note_table_source_test.dart,test/w52/pt_table_plain_test.dart	0	pass	2
+W58.8b	sonnet-runner	04:05	12	lib/table/note_table_source.dart,test/w58/note_table_load_test.dart	0	pass	1

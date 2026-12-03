@@ -2262,7 +2262,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.17 (luna) test first: the controller carries the new fields, names the column, exposes a refusal (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.17b (sonnet) controller carries the structure fields (controller carries merges/fixedRows/namesRow/richSources, column indexes, refusal, reload on structural change; runner corrected one test expectation (deleted column rows keep the padded N cell); gate green 04:02)
 - [x] W58.8 (luna) test first: `NoteTableSource.load` reads every parsable table (flips two old tests on purpose) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W58.8b (sonnet) `NoteTableSource.load` on the model
+- [x] W58.8b (sonnet) `NoteTableSource.load` on the model (load() on loadTypstTable; save kept on old readers via _saveLocked; runner corrected the test helper (a list-marker block starts with '- #table(') and compared merges by fields (no ==); gate green 04:05)
 - [ ] W58.18 (luna) test first: `NoteTableSource.save` through the patches (flips one old test on purpose)
 - [ ] W58.18b (sonnet) `NoteTableSource.save` through the patches
 - [ ] W58.9 (luna) test first: `openNoteTable` opens every table the model loads

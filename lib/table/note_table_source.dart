@@ -20,7 +20,7 @@ class NoteTableSource implements TableSource {
   // source, so a cell that did not change is written back as it was.
   List<_Cell> _headerCells = [];
   List<List<_Cell>> _rowCells = [];
-  bool _readOnly = false;
+  bool _saveLocked = false;
   TableSettings _settings = const TableSettings();
 
   void _remember(String source, List<List<(String, bool, String)>>? cells) {
@@ -33,36 +33,110 @@ class NoteTableSource implements TableSource {
     ];
   }
 
+  // The model of the last load; the save row builds on it.
+  // ignore: unused_field
+  TypstTableModel? _model;
+
   @override
   Future<TableData> load() async {
     final source = controller.protectedSource(blockId);
+    // The old plain-cell reader still feeds `save` until W58.18b.
     final editableCells = typstTableSourceCells(source);
-    final cells =
-        editableCells ??
-        typstTableDisplayCells(source)
-            ?.map((row) => [for (final cell in row) (cell.$1, cell.$2, '')])
-            .toList();
-    _remember(source, cells);
-    _readOnly = editableCells == null || tableReadOnlyPath(notePath);
+    _remember(source, editableCells);
+    _saveLocked = editableCells == null || tableReadOnlyPath(notePath);
+    final title = notePath.split('/').last.replaceFirst(RegExp(r'\.typ$'), '');
+    final loaded = loadTypstTable(source);
+    final model = _model = loaded.model;
+    if (model == null) {
+      return TableData(
+        title: title,
+        columns: const [],
+        rows: const [],
+        readOnly: true,
+        notice: loaded.reason,
+      );
+    }
+    final grid = model.grid;
+    final text = model.table.source;
+    String body(PlacedCell cell) {
+      final range = cell.child?.body;
+      return range == null ? '' : text.substring(range.start, range.end);
+    }
+
+    PlacedCell? covering(int row, int column) {
+      for (final cell in grid.cells) {
+        if (cell.child != null &&
+            cell.row <= row &&
+            row < cell.row + cell.rowSpan &&
+            cell.column <= column &&
+            column < cell.column + cell.colSpan) {
+          return cell;
+        }
+      }
+      return null;
+    }
+
+    String shown(int row, int column) {
+      final cell = covering(row, column);
+      return cell == null ? '' : typstCellText(body(cell)).text;
+    }
+
+    bool allIn(int row, TypstGroup group) {
+      final starting = grid.cells.where((c) => c.row == row).toList();
+      return starting.isNotEmpty && starting.every((c) => c.group == group);
+    }
+
+    final rows = <List<String>>[];
+    final fixedRows = <int, String>{};
+    final rich = <int, Map<int, String>>{};
+    for (var gridRow = 0; gridRow < grid.rows; gridRow++) {
+      if (gridRow == grid.namesRow) continue;
+      final index = rows.length;
+      rows.add([for (var c = 0; c < grid.columns; c++) shown(gridRow, c)]);
+      if (allIn(gridRow, TypstGroup.header)) fixedRows[index] = 'Header';
+      if (allIn(gridRow, TypstGroup.footer)) fixedRows[index] = 'Footer';
+      for (final cell in grid.cells) {
+        if (cell.row == gridRow &&
+            cell.child != null &&
+            !typstCellText(body(cell)).plain) {
+          (rich[index] ??= {})[cell.column] = body(cell);
+        }
+      }
+    }
+    final merges = [
+      for (final cell in grid.cells)
+        if (cell.child != null && (cell.rowSpan > 1 || cell.colSpan > 1))
+          TableMerge(
+            row: cell.row,
+            column: cell.column,
+            rowSpan: cell.rowSpan,
+            colSpan: cell.colSpan,
+          ),
+    ];
+    final folderLocked = tableReadOnlyPath(notePath);
     return TableData(
-      title: notePath.split('/').last.replaceFirst(RegExp(r'\.typ$'), ''),
+      title: title,
       columns: [
-        for (final name in _header ?? <String>[])
-          TableColumn(name, ColumnType.text),
+        for (var c = 0; c < grid.columns; c++)
+          TableColumn(shown(grid.namesRow, c), ColumnType.text),
       ],
-      rows: _rows,
-      readOnly: _readOnly,
-      notice: cells == null
-          ? 'This table has formatting: edit its source'
-          : editableCells == null
-          ? 'Shown read-only: this table uses Typst formatting. Edit its source to change it.'
+      rows: rows,
+      readOnly: folderLocked,
+      notice: folderLocked
+          ? 'Tables in ${notePath.split('/').first}/ are read-only.'
+          : merges.any((m) => m.rowSpan > 1 && m.row != grid.namesRow)
+          ? 'Shown in file order: a cell in this table spans rows.'
           : null,
+      merges: merges,
+      fixedRows: fixedRows,
+      namesRow: grid.namesRow,
+      richSources: rich,
     );
   }
 
   @override
   Future<SaveResult> save(TableChanges changes) async {
-    if (_readOnly) return SaveResult.readOnly;
+    if (_saveLocked) return SaveResult.readOnly;
     final header = _header;
     if (_loadedSource == null || header == null) return SaveResult.failed;
     String currentSource;

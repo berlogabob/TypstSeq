@@ -12,9 +12,7 @@ TyLogEditingController _controller(String source) => TyLogEditingController(
 
 String _tableId(TyLogEditingController controller) => controller.document.blocks
     .firstWhere(
-      (block) =>
-          block.isProtected &&
-          block.originalSource.trimLeft().startsWith('#table('),
+      (block) => block.isProtected && block.originalSource.contains('#table('),
     )
     .id;
 
@@ -27,6 +25,10 @@ Future<TableData> _load(String text, {String path = 'notes/x.typ'}) async {
     notePath: path,
   ).load();
 }
+
+List<(int, int, int, int)> _merges(TableData d) => [
+  for (final m in d.merges) (m.row, m.column, m.rowSpan, m.colSpan),
+];
 
 void main() {
   test('loads header, footer, rich cells, and table metadata', () async {
@@ -63,28 +65,24 @@ void main() {
       ['r', 'p'],
       ['r', 'q'],
     ]);
-    expect(d.merges, [
-      const TableMerge(row: 1, column: 0, rowSpan: 2, colSpan: 1),
-    ]);
+    expect(_merges(d), [(1, 0, 2, 1)]);
     expect(d.readOnly, isFalse);
-    expect(
-      d.notice,
-      'Shown in file order: a cell in this table spans rows.',
-    );
+    expect(d.notice, 'Shown in file order: a cell in this table spans rows.');
   });
 
-  test('records a colspan and repeats the cell value across the grid', () async {
-    final d = await _load(
-      '#table(columns: 2, [a], [b], table.cell(colspan: 2)[wide])',
-    );
-    expect(d.rows, [
-      ['wide', 'wide'],
-    ]);
-    expect(d.merges, [
-      const TableMerge(row: 1, column: 0, rowSpan: 1, colSpan: 2),
-    ]);
-    expect(d.notice, isNull);
-  });
+  test(
+    'records a colspan and repeats the cell value across the grid',
+    () async {
+      final d = await _load(
+        '#table(columns: 2, [a], [b], table.cell(colspan: 2)[wide])',
+      );
+      expect(d.rows, [
+        ['wide', 'wide'],
+      ]);
+      expect(_merges(d), [(1, 0, 1, 2)]);
+      expect(d.notice, isNull);
+    },
+  );
 
   test('uses the last row of the first header as the names row', () async {
     final d = await _load(
@@ -114,9 +112,7 @@ void main() {
   });
 
   test('infers names without a header and pads a short final row', () async {
-    final d = await _load(
-      '#table(columns: 2, [*a*], [*b*], [c], [d])',
-    );
+    final d = await _load('#table(columns: 2, [*a*], [*b*], [c], [d])');
     expect(d.columns.map((column) => column.name), ['a', 'b']);
     expect(d.rows, [
       ['c', 'd'],
@@ -156,7 +152,8 @@ void main() {
   });
 
   test('makes tables in designated folders read-only', () async {
-    const source = '#table(columns: 2, [*Name*], [*Qty*], '
+    const source =
+        '#table(columns: 2, [*Name*], [*Qty*], '
         '[apples], [#strong[3]], [pears], [5], table.footer([Total], [8]))';
     for (final (path, notice) in [
       ('articles/x.typ', 'Tables in articles/ are read-only.'),
