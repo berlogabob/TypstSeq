@@ -7,7 +7,7 @@ import 'package:tylog/atlas.dart';
 import 'package:tylog/graph.dart' show GraphView;
 import 'package:tylog/widgets/atlas_bar.dart';
 import 'package:tylog/widgets/constants.dart' show tyLogTheme;
-import 'package:tylog_core/graph.dart' show buildTimelineGraph;
+import 'package:tylog_core/graph.dart' show NoteOrigin, buildTimelineGraph;
 import 'package:tylog_core/tylog_core.dart' show NoteRef, VaultIndex;
 
 import 'support/frame_digest.dart';
@@ -39,6 +39,8 @@ void main() {
     WidgetTester tester,
     AtlasState state, {
     ValueChanged<AtlasState>? onChanged,
+    Map<String, int> kinds = const {},
+    Map<NoteOrigin, int> origins = const {},
   }) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -49,8 +51,8 @@ void main() {
           body: AtlasBar(
             atlas: state,
             onChanged: onChanged ?? (_) {},
-            kinds: const {},
-            origins: const {},
+            kinds: kinds,
+            origins: origins,
           ),
         ),
       ),
@@ -61,6 +63,19 @@ void main() {
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Filter sheet shows kind and origin counts', (tester) async {
+    await pumpBar(
+      tester,
+      const AtlasState(map: 'local'),
+      kinds: const {'article': 12},
+      origins: const {NoteOrigin.typed: 5},
+    );
+    await openFilters(tester);
+
+    expect(find.text('article · 12'), findsOneWidget);
+    expect(find.text('Typed · 5'), findsOneWidget);
+  });
 
   testWidgets('Timeline Filters exposes and keeps the selected window', (
     tester,
