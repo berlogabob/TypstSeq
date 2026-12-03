@@ -1,6 +1,20 @@
 import 'column_types.dart';
 import 'table_settings.dart';
 
+class TableMerge {
+  const TableMerge({
+    required int row,
+    required int column,
+    required int rowSpan,
+    required int colSpan,
+  });
+
+  int get row => throw UnimplementedError();
+  int get column => throw UnimplementedError();
+  int get rowSpan => throw UnimplementedError();
+  int get colSpan => throw UnimplementedError();
+}
+
 class TableColumn {
   const TableColumn(
     this.name,
@@ -42,6 +56,10 @@ class TableData {
     this.lockedRows = const {},
     this.fixedLinks = const {},
     this.rowModified = const [],
+    List<TableMerge> merges = const [],
+    Map<int, String> fixedRows = const {},
+    int namesRow = 0,
+    Map<int, Map<int, String>> richSources = const {},
   });
 
   final String title;
@@ -67,6 +85,12 @@ class TableData {
 
   /// True hides Rename / Add / Delete column: columns come from the source.
   final bool fixedColumns;
+
+  List<TableMerge> get merges => throw UnimplementedError();
+  Map<int, String> get fixedRows => throw UnimplementedError();
+  int get namesRow => throw UnimplementedError();
+  Map<int, Map<int, String>> get richSources => throw UnimplementedError();
+  int gridRow(int row) => throw UnimplementedError();
 }
 
 class TableChanges {
@@ -76,6 +100,8 @@ class TableChanges {
     this.deleted = const {},
     this.header,
     this.allRows,
+    this.addedColumn,
+    this.deletedColumn,
   });
 
   final Map<int, List<String>> edited;
@@ -83,12 +109,23 @@ class TableChanges {
   final Set<int> deleted;
   final List<String>? header;
   final List<List<String>>? allRows;
+  final int? addedColumn;
+  final int? deletedColumn;
 
   bool get isEmpty =>
-      edited.isEmpty && added.isEmpty && deleted.isEmpty && header == null;
+      edited.isEmpty &&
+      added.isEmpty &&
+      deleted.isEmpty &&
+      header == null &&
+      addedColumn == null &&
+      deletedColumn == null;
 }
 
 enum SaveResult { saved, changedOnDisk, readOnly, failed }
+
+abstract interface class RefusingTableSource {
+  String? get lastRefusal;
+}
 
 abstract interface class TableSource {
   Future<TableData> load();

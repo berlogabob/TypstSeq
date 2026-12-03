@@ -2253,7 +2253,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.5b (terra) `addTypstRow` and `deleteTypstRow` (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W58.6 (luna) test first: add and delete a column (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.6b (terra) `addTypstColumn` and `deleteTypstColumn` (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W58.7 (luna) test first: `TableData` merges, fixed rows, names row, rich sources; `TableChanges` column index
+- [x] W58.7 (luna) test first: `TableData` merges, fixed rows, names row, rich sources; `TableChanges` column index (gpt-6-luna, 0 min, attempt 1)
 - [ ] W58.7b (terra) the real `TableData` structure fields
 - [ ] W58.16 (luna) test first: sort and filter keep fixed rows; a merged body cell keeps file order
 - [ ] W58.16b (terra) fixed rows and file order in `queryRows`

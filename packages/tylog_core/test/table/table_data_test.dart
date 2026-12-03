@@ -50,6 +50,66 @@ void main() {
     });
   });
 
+  group('table structure fields', () {
+    test('structure fields default to empty values', () {
+      const data = TableData(title: '', columns: [], rows: []);
+      expect(data.merges, isEmpty);
+      expect(data.fixedRows, isEmpty);
+      expect(data.namesRow, 0);
+      expect(data.richSources, isEmpty);
+    });
+
+    test('returns supplied structure fields', () {
+      const data = TableData(
+        title: '',
+        columns: [],
+        rows: [],
+        merges: [TableMerge(row: 1, column: 0, rowSpan: 2, colSpan: 1)],
+        fixedRows: {3: 'Footer'},
+        namesRow: 1,
+        richSources: {0: {2: '#strong[x]'}},
+      );
+      final merge = data.merges.single;
+      expect(merge.row, 1);
+      expect(merge.column, 0);
+      expect(merge.rowSpan, 2);
+      expect(merge.colSpan, 1);
+      expect(data.fixedRows[3], 'Footer');
+      expect(data.namesRow, 1);
+      expect(data.richSources[0]![2], '#strong[x]');
+    });
+
+    test('maps rows around the names row', () {
+      const withNamesRow = TableData(
+        title: '',
+        columns: [],
+        rows: [],
+        namesRow: 1,
+      );
+      expect(withNamesRow.gridRow(0), 0);
+      expect(withNamesRow.gridRow(1), 2);
+      expect(withNamesRow.gridRow(2), 3);
+
+      const defaults = TableData(title: '', columns: [], rows: []);
+      expect(defaults.gridRow(0), 1);
+      expect(defaults.gridRow(4), 5);
+    });
+
+    test('table changes can name an added or deleted column', () {
+      const added = TableChanges(addedColumn: 2);
+      expect(added.addedColumn, 2);
+      expect(added.deletedColumn, isNull);
+
+      const deleted = TableChanges(deletedColumn: 1);
+      expect(deleted.deletedColumn, 1);
+
+      const empty = TableChanges();
+      expect(empty.addedColumn, isNull);
+      expect(empty.deletedColumn, isNull);
+      expect(empty.isEmpty, isTrue);
+    });
+  });
+
   group('TableSettings', () {
     test('uses the table settings sidecar path', () {
       expect(TableSettings.sidecarPath('assets/a.csv'), 'assets/a.csv.table.json');
