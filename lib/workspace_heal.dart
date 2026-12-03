@@ -125,4 +125,50 @@ extension _WorkspaceHeal on WorkspaceController {
       // Ledger logging is best effort and must not fail the user operation.
     }
   }
+
+  Future<int> _healTier1IfDue(DateTime? now, String? host) async {
+    final opened = vault;
+    final current = index;
+    if (Platform.isAndroid ||
+        Platform.isIOS ||
+        opened == null ||
+        current == null) {
+      return 0;
+    }
+    final clock = now ?? DateTime.now();
+    final last = _lastHealRunAt;
+    if (last != null && clock.difference(last) < const Duration(minutes: 15)) {
+      return 0;
+    }
+    if (await readHealer(opened.storage) != (host ?? healHost())) return 0;
+    _lastHealRunAt = clock;
+    final List<HealRecord> records;
+    try {
+      records = await detectHeal(
+        current,
+        opened.readText,
+        await loadHealLedger(opened.storage, now: clock),
+        now: clock,
+        device: deviceId ?? 'unknown',
+        redirects: await loadRedirects(opened.storage),
+      );
+    } on HealRefused {
+      return 0;
+    }
+    var done = 0;
+    for (final record in records.where((r) => r.tier == 1)) {
+      final outcome = await applyHealRecord(
+        record,
+        read: (path) async =>
+            await opened.storage.exists(path) ? opened.readText(path) : null,
+        write: (path, transform) => _healWrite(opened, path, transform),
+        append: (rows) => _appendHeal(opened, rows),
+        status: 'applied',
+        device: deviceId ?? 'unknown',
+        now: clock,
+      );
+      if (outcome == HealOutcome.done) done++;
+    }
+    return done;
+  }
 }

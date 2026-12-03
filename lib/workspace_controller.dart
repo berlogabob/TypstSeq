@@ -29,6 +29,8 @@ import 'package:tylog_core/tylog_core.dart'
         applyHealRecord,
         declineHealRecord,
         detectHeal,
+        healHost,
+        readHealer,
         healPreview,
         loadHealLedger,
         loadRedirects,
@@ -1842,7 +1844,10 @@ class WorkspaceController extends ChangeNotifier {
 
   /// On the healer host (desktop, `_system/heal/healer.json` names `host`), applies the tier-1 records now,
   /// at most once per 15 minutes; returns how many were applied. Any other host returns 0.
-  Future<int> healTier1IfDue({DateTime? now, String? host}) => throw UnimplementedError();
+  Future<int> healTier1IfDue({DateTime? now, String? host}) =>
+      _healTier1IfDue(now, host);
+
+  DateTime? _lastHealRunAt;
 
   Future<bool> _queueNoteMutation(String path, Future<bool> Function() mutate) {
     final previous = _noteMutations[path];
@@ -2127,6 +2132,9 @@ class WorkspaceController extends ChangeNotifier {
     if (updateStatus && _owns(opened, generation) && _mountWarning != null) {
       status = _mountWarning!;
       notifyListeners();
+    }
+    if (updateStatus && !Platform.environment.containsKey('FLUTTER_TEST')) {
+      unawaited(healTier1IfDue().then<void>((_) {}, onError: (_, _) {}));
     }
   }
 

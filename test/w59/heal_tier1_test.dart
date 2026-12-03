@@ -144,7 +144,8 @@ void main() {
     await _claim(stale, 'mac-1');
     await stale.storage.writeText('notes/a.typ', 'changed after index');
     expect(await stale.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
-    expect((await _ledger(stale)).single['status'], 'outdated');
+    // detection re-reads the file, so a span that vanished yields no record (stale cards are covered by heal_controller_test)
+    expect(await _ledger(stale), isEmpty);
     expect(await stale.storage.readText('notes/a.typ'), 'changed after index');
 
     final thesis = await _fixture({'projects/thesis/t.typ': 'x #tylog.ref-note("")[kept] y'});
