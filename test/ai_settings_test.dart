@@ -168,11 +168,19 @@ void main() {
     test('reads supported task priorities and ignores other task fields', () {
       final settings = AiSettings.fromJson({
         'tasks': {
-          'translate': {'priority': ['studio', 7, null, 'claude']},
+          'translate': {
+            'priority': ['studio', 7, null, 'claude'],
+          },
           'enrich': {'priority': 'not a list'},
-          'phrases': {'priority': ['chatgpt']},
-          'articles': {'priority': ['ignored']},
-          'screenshots': {'priority': ['ignored']},
+          'phrases': {
+            'priority': ['chatgpt'],
+          },
+          'articles': {
+            'priority': ['ignored'],
+          },
+          'screenshots': {
+            'priority': ['ignored'],
+          },
         },
       });
       expect(settings.priorityFor('translate'), ['studio', 'claude']);
@@ -183,31 +191,46 @@ void main() {
       expect(settings.priorityFor('unknown'), isEmpty);
     });
 
-    test('withPriority deduplicates and leaves the original and other tasks', () {
-      final original = AiSettings.fromJson({
-        'tasks': {
-          'translate': {'priority': ['chatgpt']},
-          'enrich': {'priority': ['claude']},
-          'phrases': {'priority': ['studio']},
-        },
-      });
-      final changed = original.withPriority('enrich', [
-        'studio',
-        'claude',
-        'studio',
-      ]);
-      expect(changed.priorityFor('enrich'), ['studio', 'claude']);
-      expect(original.priorityFor('enrich'), ['claude']);
-      expect(changed.priorityFor('translate'), ['chatgpt']);
-      expect(changed.priorityFor('phrases'), ['studio']);
-    });
+    test(
+      'withPriority deduplicates and leaves the original and other tasks',
+      () {
+        final original = AiSettings.fromJson({
+          'tasks': {
+            'translate': {
+              'priority': ['chatgpt'],
+            },
+            'enrich': {
+              'priority': ['claude'],
+            },
+            'phrases': {
+              'priority': ['studio'],
+            },
+          },
+        });
+        final changed = original.withPriority('enrich', [
+          'studio',
+          'claude',
+          'studio',
+        ]);
+        expect(changed.priorityFor('enrich'), ['studio', 'claude']);
+        expect(original.priorityFor('enrich'), ['claude']);
+        expect(changed.priorityFor('translate'), ['chatgpt']);
+        expect(changed.priorityFor('phrases'), ['studio']);
+      },
+    );
 
     test('removeConnection removes an id from every priority list', () {
       final settings = AiSettings.fromJson({
         'tasks': {
-          'translate': {'priority': ['claude']},
-          'enrich': {'priority': ['studio', 'claude']},
-          'phrases': {'priority': ['claude', 'chatgpt']},
+          'translate': {
+            'priority': ['claude'],
+          },
+          'enrich': {
+            'priority': ['studio', 'claude'],
+          },
+          'phrases': {
+            'priority': ['claude', 'chatgpt'],
+          },
         },
       }).removeConnection('claude');
       expect(settings.priorityFor('translate'), isEmpty);
@@ -225,35 +248,41 @@ void main() {
       expect(read.priorityFor('translate'), ['studio', 'chatgpt']);
       expect(read.priorityFor('enrich'), ['claude']);
       expect(read.priorityFor('phrases'), ['chatgpt', 'studio']);
-      final tasks = (jsonDecode(await storage.readText(aiSettingsPath))
-          as Map)['tasks'] as Map;
+      final tasks =
+          (jsonDecode(await storage.readText(aiSettingsPath)) as Map)['tasks']
+              as Map;
       expect(tasks['translate']['priority'], ['studio', 'chatgpt']);
       expect(tasks['enrich']['priority'], ['claude']);
       expect(tasks['phrases']['priority'], ['chatgpt', 'studio']);
     });
 
-    test('empty priority removes only the key and keeps other task keys', () async {
-      await storage.writeText(
-        aiSettingsPath,
-        jsonEncode({
-          'tasks': {
-            'translate': {
-              'quality': 'fast',
-              'priority': ['studio'],
-              'custom': true,
+    test(
+      'empty priority removes only the key and keeps other task keys',
+      () async {
+        await storage.writeText(
+          aiSettingsPath,
+          jsonEncode({
+            'tasks': {
+              'translate': {
+                'quality': 'fast',
+                'priority': ['studio'],
+                'custom': true,
+              },
             },
-          },
-        }),
-      );
-      await writeAiSettings(
-        storage,
-        const AiSettings().withPriority('translate', []),
-      );
-      final task = (jsonDecode(await storage.readText(aiSettingsPath))
-          as Map)['tasks']['translate'] as Map;
-      expect(task.containsKey('priority'), isFalse);
-      expect(task['custom'], isTrue);
-    });
+          }),
+        );
+        await writeAiSettings(
+          storage,
+          const AiSettings().withPriority('translate', []),
+        );
+        final task =
+            (jsonDecode(await storage.readText(aiSettingsPath))
+                    as Map)['tasks']['translate']
+                as Map;
+        expect(task.containsKey('priority'), isFalse);
+        expect(task['custom'], isTrue);
+      },
+    );
 
     test('unknown task keys survive when setting phrases priority', () async {
       await storage.writeText(
@@ -276,15 +305,68 @@ void main() {
       expect(raw['tasks']['phrases']['priority'], ['studio']);
     });
 
-    test('toJson omits unset priorities and includes configured priorities', () {
-      const settings = AiSettings();
-      expect(settings.toJson()['tasks'], isNot(contains('priority')));
-      final configured = settings.withPriority('translate', ['studio']);
-      expect(
-        (configured.toJson()['tasks'] as Map)['translate']['priority'],
-        ['studio'],
-      );
-    });
+    test(
+      'an emptied list is cleared in the file and unmentioned tasks keep theirs',
+      () async {
+        await storage.writeText(
+          aiSettingsPath,
+          jsonEncode({
+            'tasks': {
+              'translate': {
+                'priority': ['claude'],
+              },
+              'enrich': {
+                'priority': ['studio'],
+              },
+              'phrases': {
+                'priority': ['chatgpt'],
+              },
+            },
+          }),
+        );
+        final loaded = await readAiSettings(storage);
+        await writeAiSettings(
+          storage,
+          loaded
+              .withPriority('translate', ['claude'])
+              .removeConnection('claude'),
+        );
+        final tasks =
+            (jsonDecode(await storage.readText(aiSettingsPath)) as Map)['tasks']
+                as Map;
+        expect((tasks['translate'] as Map).containsKey('priority'), isFalse);
+        expect(tasks['enrich']['priority'], ['studio']);
+        expect(tasks['phrases']['priority'], ['chatgpt']);
+        // A settings object that never mentioned a task keeps the file's list.
+        await storage.writeText(
+          aiSettingsPath,
+          jsonEncode({
+            'tasks': {
+              'phrases': {
+                'priority': ['chatgpt'],
+              },
+            },
+          }),
+        );
+        await writeAiSettings(storage, const AiSettings());
+        final kept =
+            (jsonDecode(await storage.readText(aiSettingsPath)) as Map)['tasks']
+                as Map;
+        expect(kept['phrases']['priority'], ['chatgpt']);
+      },
+    );
+
+    test(
+      'toJson omits unset priorities and includes configured priorities',
+      () {
+        const settings = AiSettings();
+        expect(jsonEncode(settings.toJson()), isNot(contains('priority')));
+        final configured = settings.withPriority('translate', ['studio']);
+        expect((configured.toJson()['tasks'] as Map)['translate']['priority'], [
+          'studio',
+        ]);
+      },
+    );
   });
 
   test(
