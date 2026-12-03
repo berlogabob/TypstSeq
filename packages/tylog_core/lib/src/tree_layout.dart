@@ -62,3 +62,8 @@ TreeLayout layoutTree(
   place(root);
   return TreeLayout(positions, edges);
 }
+
+/// [children] maps an id to its child ids in order. Same layout as layoutTree: first discovered parent wins (breadth first),
+/// every relationship stays an edge, leaf x = 32 + n * leafGap, y = 32 + depth * levelGap.
+TreeLayout layoutTreeIds(String root, Map<String, List<String>> children, {double leafGap = 280, double levelGap = 180}) =>
+    throw UnimplementedError();
