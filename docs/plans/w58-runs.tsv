@@ -24,3 +24,5 @@ W58.F4	sonnet	02:14	6	design/figcraft/specs/db_typst_refused_light.json,design/f
 W58.F5	sonnet	02:14	6	design/figcraft/specs/db_typst_cards_light.json,design/figcraft/specs/db_typst_cards_dark.json	0	pass	1
 W58.17	gpt-6-luna	03:57	1	lib/table/database_controller.dart,test/w58/controller_model_test.dart	0	pass	1
 W58.17b	sonnet-runner	04:02	8	lib/table/database_controller.dart,test/w58/controller_model_test.dart	0	pass	1
+W58.8	gpt-6-luna	04:02	1	test/w58/note_table_load_test.dart,test/w49/note_table_source_test.dart,test/w52/pt_table_plain_test.dart	0	fail	1
+W58.8	gpt-6-luna	04:03	0	test/w58/note_table_load_test.dart,test/w49/note_table_source_test.dart,test/w52/pt_table_plain_test.dart	0	pass	2

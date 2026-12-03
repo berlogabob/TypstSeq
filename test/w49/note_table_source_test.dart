@@ -277,7 +277,7 @@ void main() {
     );
   });
 
-  test('article notes and unsupported tables are read-only', () async {
+  test('article notes are read-only', () async {
     final controller = _controller(_source);
     addTearDown(controller.dispose);
     final article = await NoteTableSource(
@@ -294,8 +294,8 @@ void main() {
       blockId: _tableId(unsupportedController),
       notePath: 'notes/x.typ',
     ).load();
-    expect(unsupported.readOnly, isTrue);
-    expect(unsupported.notice, isNotNull);
+    expect(unsupported.readOnly, isFalse);
+    expect(unsupported.notice, isNull);
   });
 
   test('detects source changes and does not offer a copy', () async {

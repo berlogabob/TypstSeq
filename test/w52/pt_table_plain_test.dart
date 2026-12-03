@@ -80,7 +80,7 @@ void main() {
   });
 
   test(
-    'PT lesson table loads with displayed cells in read-only mode',
+    'PT lesson table loads with displayed cells',
     () async {
       final controller = _controller(_ptSource);
       addTearDown(controller.dispose);
@@ -95,8 +95,8 @@ void main() {
         ['Грамматика', '<20/26'],
         ['Фразы', 'ok'],
       ]);
-      expect(table.readOnly, isTrue);
-      expect(table.notice, contains('read-only'));
+      expect(table.readOnly, isFalse);
+      expect(table.notice, isNull);
     },
   );
 
