@@ -2425,7 +2425,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.12 (luna) detector literal-code (W46.8): test first (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.12b (terra) detector literal-code (W46.8): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W59.13 (luna) detector case-only (W46.9): test first (gpt-6-luna, 1 min, attempt 1)
-- [ ] W59.13b (terra) detector case-only (W46.9): implemented
+- [x] W59.13b (terra) detector case-only (W46.9): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W59.14 (luna) detector md-path (W46.10): test first
 - [ ] W59.14b (terra) detector md-path (W46.10): implemented
 - [ ] W59.15 (luna) detector anchor (W46.11): test first

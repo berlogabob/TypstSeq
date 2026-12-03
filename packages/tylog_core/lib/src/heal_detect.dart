@@ -4,6 +4,7 @@ import 'heal_apply.dart';
 import 'scanner.dart';
 import 'models.dart';
 import 'storage.dart';
+import 'values.dart';
 
 class HealRefused implements Exception {
   const HealRefused(this.reason);
@@ -165,7 +166,8 @@ const healDetectors = <String, HealDetector>{
   'empty-target': detectEmptyTarget,
   'journal-date': detectJournalDate,
   'literal-code': detectLiteralCode,
-  // case-only, md-path, anchor, redirect, raw-ref,
+  'case-only': detectCaseOnly,
+  // md-path, anchor, redirect, raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -396,4 +398,61 @@ String plainNameKind(String name) {
   return 'other';
 }
 
-Future<List<HealRecord>> detectCaseOnly(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    final notes = context.notes;
+    if (healGroup(problem.target, notes) != 'case_only' ||
+        isHealProtectedPath(problem.path)) {
+      continue;
+    }
+    // shortcut: toLowerCase is not full casefold (ß); upgrade if parity shows it
+    final folded = problem.target.toLowerCase();
+    final note = notes.firstWhere((note) {
+      final basename = note.path.split('/').last;
+      final dot = basename.lastIndexOf('.');
+      final stem = dot > 0 ? basename.substring(0, dot) : basename;
+      return [note.id, note.title, ...note.aliases, stem].any(
+        (name) => name.isNotEmpty && name.toLowerCase() == folded,
+      );
+    });
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups.putIfAbsent(before, () => []).add(
+        HealEdit(
+          path: problem.path,
+          start: call.start,
+          before: before,
+          after: '#tylog.ref-note(${typstString(note.id)})[$label]',
+        ),
+      );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'case-only',
+          tier: detectorTier['case-only']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
