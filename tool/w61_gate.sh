@@ -55,7 +55,7 @@ case "$mode" in
     limit flutter test "$@" ;;
   app)
     flutter analyze lib test &&
-      limit flutter test "$@" test/w49 test/w50 test/w52 test/w53 test/w55 test/w56 $([ -d test/w57 ] && echo test/w57) test/w58 $([ -d test/w59 ] && echo test/w59) $([ -d test/w60 ] && echo test/w60) $([ -d test/w61 ] && echo test/w61) test/rich_editor_test.dart ;;
+      limit flutter test "$@" test/w49 test/w50 test/w52 test/w53 test/w55 test/w56 $([ -d test/w57 ] && echo test/w57) test/w58 $([ -d test/w59 ] && echo test/w59) $([ -d test/w60 ] && echo test/w60) $([ -d test/design ] && echo test/design) $([ -d test/w61 ] && echo test/w61) test/rich_editor_test.dart ;;
   *)
     echo "unknown mode $mode" >&2
     exit 1 ;;

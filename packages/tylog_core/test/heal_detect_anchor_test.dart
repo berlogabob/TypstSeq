@@ -60,7 +60,7 @@ void main() {
       final records = await run(detectAnchor, healCtx(
         notes: notes,
         files: {
-          'notes/self.typ': '= C\\# notes\n= He said "hi"\n#tylog.ref-note("#C# notes")[one]\n#tylog.ref-note("#He said \\\"hi\\\"")[two]',
+          'notes/self.typ': '= C\\# notes\n= He said "hi"\n#tylog.ref-note("#C# notes")[one]\n#tylog.ref-note("#He said \\"hi\\"")[two]',
         },
         broken: const [
           ('notes/self.typ', '#C# notes'),
@@ -70,7 +70,7 @@ void main() {
 
       expect(records.map((record) => record.edits.single.after), containsAll([
         '#tylog.ref-note("self-id", heading: "C# notes")[one]',
-        '#tylog.ref-note("self-id", heading: "He said \\\"hi\\\"")[two]',
+        '#tylog.ref-note("self-id", heading: "He said \\"hi\\"")[two]',
       ]));
     });
 

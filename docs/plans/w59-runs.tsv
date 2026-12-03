@@ -71,3 +71,4 @@ W59.24	gpt-6-luna	11:40	11	test/w59/repairs_sheet_test.dart	0	fail	2
 W59.24	gpt-6.1-terra	11:52	11	test/w59/repairs_sheet_test.dart	0	fail	1
 W59.24	gpt-6.1-terra	12:03	2	test/w59/repairs_sheet_test.dart	0	pass	2
 W59.24b	sonnet	12:09	15	lib/app_mobile/enrich_flow.dart,lib/app_mobile.dart,test/w59/repairs_sheet_test.dart	0	pass	1
+W59.25	claude	12:17	5	tool/launchd/org.tylog.indexer.plist.template	0	pass	1

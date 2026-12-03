@@ -193,7 +193,7 @@ Future<int> _heal(List<String> args) async {
       records: records,
       device: host,
       backupDir: Directory(
-        '${Platform.environment['HOME']}/.tylog/backups/${DateTime.now().microsecondsSinceEpoch}',
+        '${Platform.environment['HOME']}/.tylog/backups/heal-${DateTime.now().microsecondsSinceEpoch}',
       ),
       compiles: (path) => typstCompiles(root, path),
       reindex: () => _republishIndexArtifacts(storage, root, announce: false),
@@ -1266,8 +1266,9 @@ Future<int> _republishIndexArtifacts(
       broken = index.problems.where((p) => p.code == 'broken-link').length;
     }
   }
-  if (announce)
+  if (announce) {
     stdout.writeln('Reindexed $notes notes; republished donor $deviceId');
+  }
   return broken;
 }
 
