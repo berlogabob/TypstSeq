@@ -2545,7 +2545,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.3 (luna) test first: index version 28, derive-only (gpt-6-luna, 0 min, attempt 1)
 - [x] W61.3b (terra) `kVaultIndexVersion` 28 (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W61.4 (luna) test first: core writers on the link form compile and change only `part_of` (gpt-6-luna, 0 min, attempt 2)
-- [ ] W61.4b (terra) `typstCompiles` test helper
+- [x] W61.4b (terra) `typstCompiles` test helper (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W61.5 (luna) test first: mixed versions, the 0.30.0 core reads what the new code writes
 - [ ] W61.5b (terra) `runOldCore` for the mixed-version test
 - [ ] W61.6 (luna) test first: the table reads and writes `part_of` in every form

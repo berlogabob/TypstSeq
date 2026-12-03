@@ -16,7 +16,26 @@ Future<bool> typstAvailable() async =>
 
 /// Compiles [source] as a note (the helper import is added) with the repo's `typst/tylog/lib.typ`
 /// as `/_system/tylog.typ`; throws [TypstError] with Typst's message when it fails.
-Future<void> typstCompiles(String source) => throw UnimplementedError();
+Future<void> typstCompiles(String source) async {
+  final dir = await Directory.systemTemp.createTemp('w61_typst_');
+  try {
+    await Directory('${dir.path}/_system').create();
+    await File('../../typst/tylog/lib.typ').copy('${dir.path}/_system/tylog.typ');
+    await File('${dir.path}/a.typ').writeAsString(
+      '#import "/_system/tylog.typ" as tylog\n$source',
+    );
+    final result = await Process.run('typst', [
+      'compile',
+      '--root',
+      dir.path,
+      '${dir.path}/a.typ',
+      '${dir.path}/a.pdf',
+    ]);
+    if (result.exitCode != 0) throw TypstError(result.stderr.toString());
+  } finally {
+    await dir.delete(recursive: true);
+  }
+}
 
 Future<List<List<int>>> typstCells(String table) async {
   final root = await Directory.systemTemp.createTemp('typst_table_query_');
