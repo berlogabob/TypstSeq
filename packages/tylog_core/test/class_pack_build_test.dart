@@ -19,7 +19,10 @@ NoteRef _note(
   title: title,
   outgoingLinks: outgoingLinks,
   attachments: attachments,
-  properties: {'import_source_path': 'vault-A/$id.md'},
+  // b* notes belong to another vault, so links to them leave the pack.
+  properties: {
+    'import_source_path': '${id.startsWith('b') ? 'vault-B' : 'vault-A'}/$id.md',
+  },
 );
 
 VaultIndex _index(List<NoteRef> notes) => VaultIndex(
