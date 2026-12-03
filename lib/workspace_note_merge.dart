@@ -150,6 +150,17 @@ extension _DuplicateMerge on WorkspaceController {
     if (!targets.contains(remove.id)) {
       throw StateError('The page ID is ambiguous.');
     }
+    // The removed page no longer exists after the merge: any target that
+    // resolved to it answers as the kept page.
+    final byPath = {for (final n in currentIndex.notes) n.path: n};
+    ({String id, String title})? resolveParent(String target) {
+      if (targets.contains(target)) return (id: keep.id, title: keep.title);
+      final path = resolver.resolve(target).path;
+      if (path == loser) return (id: keep.id, title: keep.title);
+      final found = path == null ? null : byPath[path];
+      return found == null ? null : (id: found.id, title: found.title);
+    }
+
     final before = <String, String>{loser: loserText};
     final after = <String, String>{};
     final candidates = currentIndex.notes
@@ -186,16 +197,20 @@ extension _DuplicateMerge on WorkspaceController {
             plain: {for (final t in targets) t: keep.id},
             plainKeys: const {'part_of'},
           );
-          final parents = scanNote(n.path, updated).properties['part_of'];
-          if (parents is List) {
+          final raw = scanNote(n.path, updated).properties['part_of'];
+          final parents = partOfTargets(raw);
+          if (parents.isNotEmpty) {
             final unique = {
               for (final p in parents)
-                if (!(n.path == survivor && p == keep.id)) p,
+                if (!(n.path == survivor && resolveParent(p)?.id == keep.id)) p,
             }.toList();
-            if (unique.length != parents.length) {
-              updated = unique.isEmpty
-                  ? removeNoteProperty(updated, 'part_of')
-                  : replaceNoteProperty(updated, 'part_of', unique);
+            final value = partOfValue(unique, resolveParent);
+            // A retargeted link keeps its old words, so compare the written
+            // value, not the count.
+            if (unique.isEmpty) {
+              updated = removeNoteProperty(updated, 'part_of');
+            } else if ('$value' != '${raw is List ? raw : [raw]}') {
+              updated = replaceNoteProperty(updated, 'part_of', value);
             }
           }
         }
@@ -282,13 +297,13 @@ extension _DuplicateMerge on WorkspaceController {
           final parents = {
             ...metadata.partOf,
             ...remove.partOf,
-          }.where((p) => p != keep.id).toList();
+          }.where((p) => resolveParent(p)?.id != keep.id).toList();
           // Neither page has a parent: writing an empty `part_of` is noise.
           if (parents.isNotEmpty) {
             updated = replaceNotePartOf(
               updated,
               NoteMetadataDraft.fromNote(metadata),
-              parents,
+              partOfValue(parents, resolveParent),
             );
           }
           // The removed page's own `= Title` heading would repeat inside the

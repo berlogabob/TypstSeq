@@ -158,7 +158,7 @@ void main() {
           await storage.writeText('notes/keep.typ', _note('keep-1', 'Keep'));
           await storage.writeText('notes/gone.typ', _note('gone-1', 'Gone'));
           await storage.writeText('notes/kid.typ', _note('kid', 'Kid',
-              properties: {'note': '[[gone-1|x]]'}));
+              properties: {'note': 'gone-1'}));
           workspace.index = await scanVaultStorage(storage);
           final before = await _files(root);
           await expectLater(

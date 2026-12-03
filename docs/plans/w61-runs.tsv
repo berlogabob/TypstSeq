@@ -24,3 +24,4 @@ W61.8b	sonnet	17:54	45	lib/app_mobile/magic_flow.dart,lib/app_mobile.dart,lib/me
 W61.9	gpt-6-luna	17:56	11	test/w61/part_of_merge_test.dart	0	fail	2
 W61.9	gpt-6.1-terra	18:07	1	test/w61/part_of_merge_test.dart	0	fail	1
 W61.9	gpt-6.1-terra	18:09	0	test/w61/part_of_merge_test.dart	0	pass	2
+W61.9b	sonnet	18:12	15	lib/workspace_note_merge.dart,lib/workspace_controller.dart,test/w61/part_of_merge_test.dart	0	pass	1

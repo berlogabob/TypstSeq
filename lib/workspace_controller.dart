@@ -47,7 +47,12 @@ import 'github/github_client.dart';
 import 'github/github_outbox.dart';
 import 'github/module_updates.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show ModulePack, listInstalledModules, moduleRecordPath;
+    show
+        ModulePack,
+        listInstalledModules,
+        moduleRecordPath,
+        partOfTargets,
+        partOfValue;
 import 'github/mount_fetcher.dart';
 import 'kind_registry.dart';
 import 'widgets/constants.dart'
