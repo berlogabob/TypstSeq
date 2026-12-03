@@ -1,0 +1,3 @@
+task	model	start	minutes	files	out_of_scope	gate	attempt
+W59.1	gpt-6-luna	09:51	1	packages/tylog_core/lib/src/heal_record.dart,packages/tylog_core/test/heal_record_test.dart	0	fail	1
+W59.1	gpt-6-luna	09:53	0	packages/tylog_core/lib/src/heal_record.dart,packages/tylog_core/test/heal_record_test.dart	0	pass	2
