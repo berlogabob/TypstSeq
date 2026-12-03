@@ -3,17 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased
-
-### Changed
-
-- Part of is now written as `[[id|Title]]` links; update every device to this version (older versions show such a value as a raw id).
-
-## 0.32.0+191
+## 0.32.0+192
 
 ### New
 
 - The graph has a Structure map: the notes that are part of something, drawn as a tree.
+- The Structure map has a caption under the map with the number of notes in part-of relations.
 - The Network map shows the best-connected notes, with the topics that join at least two of them.
 - The Timeline map has a window of 7, 30, 45 or 90 days in the Filters sheet.
 - The Neighbourhood map has a depth of 1 to 3 hops in the Filters sheet.
@@ -26,33 +21,14 @@ their history is in the commit log and the GitHub release notes.
 - Every table in a note opens in the table view and can be edited, including tables with header and footer rows, merged cells, and table options such as stroke and fill.
 - Add and delete rows and columns in those tables. Merged cells and the other table options stay as written.
 - A cell with bold, links or maths is edited as its Typst text in a monospace field. Text with unbalanced brackets or quotes is refused, and the editor says why.
-
-### Changed
-
-- Searching for a date or a number ranks the notes that contain that exact sequence first.
-- On the Territory view the lens menu works, and the cells take the lens colours.
-- Graph search dims the notes and links that do not match instead of hiding them.
-- Link pills, fields and grid cells that point to OpenLabTwin show a lab icon.
-- The table view draws merged cells as one box and keeps header rows pinned at the top; a footer row stays the table's last row.
-- On a card, a header or footer row carries a "Header" or "Footer" label.
-- A table with a merged cell down a body row is shown in file order, and the notice says why "Sort" and "Filter" are off.
-
-### Fixed
-
-- Appending to a daily note keeps the trailing spaces of its last line.
-- An OpenLabTwin link is no longer reported as a broken link.
-- A search index rebuild that finds problems keeps the last good index instead of replacing it.
-- In a record, tapping "+ add" on a second field while another is being edited now moves the keyboard there; before, the typing landed in the first field.
-
-### Notes
-
-- Tables in `articles/`, `projects/` and `screenshots/` stay read-only.
-- A device still on 0.31.0 or older rewrites a plain table in its old way when it edits one; update every device to keep table layout and options.
-
-## 0.31.0+190
-
-### New
-
+- The Incoming sheet has a Repairs section: each broken link comes with a proposed fix, and you accept, decline, postpone or undo it.
+- Repairs cover empty links, names that differ only in case, `.md` paths, heading anchors, redirects, same-name notes, journal dates, links written as code, missing pages that can be created, notes still to import, and links to deleted notes.
+- On a device set as the healer, the app fixes the safe broken links by itself, checking at most every 15 minutes after the index refreshes. The other broken links wait in Repairs.
+- `tylog heal` on the Mac lists the broken links without changing anything; `tylog heal --apply` fixes them after saving a backup, and `tylog heal --undo ID` reverts one fix.
+- `tylog heal --claim` names the machine that applies the fixes; `--apply` refuses until a machine is claimed.
+- Repairs never change notes in the thesis folder.
+- The Review queue has a Small models card: a class moves to a small model only when that model matches the general model on held-out decisions.
+- `tylog pack-build` builds a class pack from imported notes: one pack per class, with all its languages inside.
 - A database can show a Board: its records sit in columns, grouped by any field you choose with "Group by…". Each column shows how many records it holds, and a tap on a card opens the record.
 - Hold a card and drag it to another column to change its field. The columns scroll sideways, and the board scrolls when the card reaches an edge.
 - In a database you cannot edit, the Board shows a line that says why cards cannot move, and "New" is left out.
@@ -63,6 +39,18 @@ their history is in the commit log and the GitHub release notes.
 
 ### Changed
 
+- Part of is now written as `[[id|Title]]` links; update every device to this version (older versions show such a value as a raw id).
+- Searching for a date or a number ranks the notes that contain that exact sequence first.
+- On the Territory view the lens menu works, and the cells take the lens colours.
+- Graph search dims the notes and links that do not match instead of hiding them.
+- The graph's filter chips use the Library's chip style.
+- Link pills, fields and grid cells that point to OpenLabTwin show a lab icon.
+- The table view draws merged cells as one box and keeps header rows pinned at the top; a footer row stays the table's last row.
+- On a card, a header or footer row carries a "Header" or "Footer" label.
+- A table with a merged cell down a body row is shown in file order, and the notice says why "Sort" and "Filter" are off.
+- The notice about why "Sort" and "Filter" are off sits below the table grid.
+- The lock line names the locked field by its title.
+- The first start after this update refreshes the search index once.
 - The Display sheet has a new look: a "Layout" label, dividers, grey section labels, an icon on each row and a full-width switch.
 - In the Table layout, rows are grouped under their own header lines. "Group by" does not offer the title column.
 - When a view is narrowed, the header count reads "<shown> of <total>".
@@ -77,15 +65,18 @@ their history is in the commit log and the GitHub release notes.
 - A select value has the same colour in the table as in the side panel and on cards.
 - On a note's page the link chips start with "Contains", then the kinds with the most links, and read "Contains · 3" like the others.
 - The view chips have no check mark, the database menu is the vertical "⋮", and the layout switch spans the screen.
+- A device still on 0.31.0 or older rewrites a plain table in its old way when it edits one; update every device to keep table layout and options.
+- Tables in `articles/`, `projects/` and `screenshots/` stay read-only.
+- Update every device: a device still on 0.30.0 does not know the Board layout or the quick filters.
 
 ### Fixed
 
+- Appending to a daily note keeps the trailing spaces of its last line.
+- An OpenLabTwin link is no longer reported as a broken link.
+- A search index rebuild that finds problems keeps the last good index instead of replacing it.
+- In a record, tapping "+ add" on a second field while another is being edited now moves the keyboard there; before, the typing landed in the first field.
 - Tapping the chip of the view already shown keeps the layout you chose, so "All" on a Board with a quick filter no longer switches to Cards.
 - The quick-filter chips start at the left edge of the screen instead of being centred.
-
-### Notes
-
-- Update every device: a device still on 0.30.0 does not know the Board layout or the quick filters.
 
 ## 0.30.0+189
 
