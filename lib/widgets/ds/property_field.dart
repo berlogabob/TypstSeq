@@ -17,6 +17,7 @@ class PropertyField extends StatefulWidget {
     this.lockedReason,
     this.interactive = true,
     this.showLock = true,
+    this.stacked = false,
     this.onOpen,
     this.columnValues,
     this.onCopy,
@@ -33,6 +34,9 @@ class PropertyField extends StatefulWidget {
 
   /// False when a parent already shows one lock, as a locked record card does.
   final bool showLock;
+
+  /// Puts the value on its own line under the label (Board cards).
+  final bool stacked;
   final VoidCallback? onOpen;
   final Iterable<String>? columnValues;
 
@@ -426,56 +430,91 @@ class _PropertyFieldState extends State<PropertyField> {
         ),
       );
     }
-    Widget row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: kMinTapTarget),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: kSpace4),
-        child: Row(
-          children: [
-            Icon(
-              fieldTypeIcon(
-                widget.column.type,
-                // Only machine-owned fields and locked records get a lock; Title,
-                // Part of and Tags are merely read-only for now.
-                locked:
-                    widget.showLock &&
-                    widget.readOnly &&
-                    (widget.column.managed || widget.lockedReason != null),
-              ),
-              size: kIconSmall,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: kSpace4),
-            Expanded(
-              flex: 2,
-              child: Text(
-                widget.column.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Expanded(key: _valueKey, flex: 3, child: value),
-            if (widget.onOpen != null &&
-                (widget.column.type == ColumnType.url ||
-                    widget.column.type == ColumnType.email) &&
-                _value.isNotEmpty)
-              IconButton(
-                key: Key('property-open-${widget.column.name}'),
-                tooltip: 'Open link',
-                constraints: const BoxConstraints.tightFor(
-                  width: kMinTapTarget,
-                  height: kMinTapTarget,
-                ),
-                icon: const Icon(AppIcons.link),
-                onPressed: widget.onOpen,
-              ),
-          ],
-        ),
+    final icon = Icon(
+      fieldTypeIcon(
+        widget.column.type,
+        // Only machine-owned fields and locked records get a lock; Title,
+        // Part of and Tags are merely read-only for now.
+        locked:
+            widget.showLock &&
+            widget.readOnly &&
+            (widget.column.managed || widget.lockedReason != null),
       ),
+      size: kIconSmall,
+      color: theme.colorScheme.onSurfaceVariant,
     );
+    final openButton =
+        widget.onOpen != null &&
+            (widget.column.type == ColumnType.url ||
+                widget.column.type == ColumnType.email) &&
+            _value.isNotEmpty
+        ? IconButton(
+            key: Key('property-open-${widget.column.name}'),
+            tooltip: 'Open link',
+            constraints: const BoxConstraints.tightFor(
+              width: kMinTapTarget,
+              height: kMinTapTarget,
+            ),
+            icon: const Icon(AppIcons.link),
+            onPressed: widget.onOpen,
+          )
+        : null;
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: widget.stacked ? FontWeight.w400 : null,
+    );
+    Widget row = widget.stacked
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: kSpace4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: kSpace4),
+                    Expanded(
+                      child: Text(
+                        widget.column.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(key: _valueKey, child: value),
+                    ?openButton,
+                  ],
+                ),
+              ],
+            ),
+          )
+        : ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinTapTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: kSpace4),
+              child: Row(
+                children: [
+                  icon,
+                  const SizedBox(width: kSpace4),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      widget.column.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: labelStyle,
+                    ),
+                  ),
+                  Expanded(key: _valueKey, flex: 3, child: value),
+                  ?openButton,
+                ],
+              ),
+            ),
+          );
     if (widget.readOnly && widget.lockedReason != null) {
       row = Tooltip(message: widget.lockedReason!, child: row);
     }
@@ -487,11 +526,7 @@ class _PropertyFieldState extends State<PropertyField> {
 /// the compact pill, and the button fills the slot over the pill's right end.
 class _RemovablePill extends StatelessWidget {
   /// Creates a removable pill showing [label].
-  const _RemovablePill(
-    this.label, {
-    required this.onRemove,
-    this.removeKey,
-  });
+  const _RemovablePill(this.label, {required this.onRemove, this.removeKey});
 
   /// The text shown inside the pill.
   final String label;

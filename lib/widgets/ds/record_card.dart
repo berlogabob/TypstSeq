@@ -14,6 +14,7 @@ class RecordCard extends StatelessWidget {
     required this.fields,
     this.locked = false,
     this.selected = false,
+    this.stacked = false,
     this.onTap,
     this.onLongPress,
   });
@@ -22,6 +23,9 @@ class RecordCard extends StatelessWidget {
   final List<({TableColumn column, String value})> fields;
   final bool locked;
   final bool selected;
+
+  /// Shows each field's value under its label.
+  final bool stacked;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -78,6 +82,7 @@ class RecordCard extends StatelessWidget {
                       interactive: false,
                       readOnly: locked || f.column.readOnly,
                       showLock: !locked,
+                      stacked: stacked,
                     ),
               ],
             ),

@@ -246,6 +246,7 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
               (column: col, value: data.rows[row][data.columns.indexOf(col)]),
           ],
           locked: data.isLocked(row),
+          stacked: true,
           onTap: () => onOpen(row),
         ),
       ),
