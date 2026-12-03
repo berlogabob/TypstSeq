@@ -2421,7 +2421,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.10 (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): test first (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.10b (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): implemented (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.11 (luna) detector journal-date (W46.7): test first (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W59.11b (terra) detector journal-date (W46.7): implemented
+- [x] W59.11b (terra) detector journal-date (W46.7): implemented (terra detector kept; brief deviation: heal_parity.py now unwraps the CLI's {refused,broken,records} JSON object (it expected a bare list, crashing); journal-date parity python 90 dart 90 missing 0 extra 0; gate green 10:38)
 - [ ] W59.12 (luna) detector literal-code (W46.8): test first
 - [ ] W59.12b (terra) detector literal-code (W46.8): implemented
 - [ ] W59.13 (luna) detector case-only (W46.9): test first

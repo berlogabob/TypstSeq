@@ -27,3 +27,6 @@ W59.10b	gpt-6-luna	10:29	2	tool/heal_parity.py,tool/w46_metrics.sh	0	pass	1
 W59.11	gpt-6-luna	10:31	1	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_journal_date_test.dart	0	fail	1
 W59.11	gpt-6-luna	10:33	0	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_journal_date_test.dart	0	fail	2
 W59.11	gpt-6.1-terra	10:34	1	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_journal_date_test.dart	0	pass	1
+W59.11b	gpt-6.1-terra	10:35	1	packages/tylog_core/lib/src/heal_detect.dart	0	fail	1
+W59.11b	gpt-6.1-terra	10:36	0	packages/tylog_core/lib/src/heal_detect.dart	0	fail	2
+W59.11b	sonnet	10:38	6	packages/tylog_core/lib/src/heal_detect.dart,tool/heal_parity.py	0	pass	1

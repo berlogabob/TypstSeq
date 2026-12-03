@@ -124,6 +124,8 @@ def main(argv=None):
                 return 2
             with open(out_path, encoding='utf-8') as fh:
                 records = json.load(fh)
+            if isinstance(records, dict):  # real CLI wraps records with refused/broken
+                records = records.get('records', [])
             py = python_tuples(detector, index, read_text, _load_redirects(vault))
             dart = dart_tuples(detector, records)
             missing, extra = compare(py, dart)

@@ -163,7 +163,8 @@ Future<Map<String, String>> loadRedirects(VaultStorage storage) async =>
 typedef HealDetector = Future<List<HealRecord>> Function(HealContext context);
 const healDetectors = <String, HealDetector>{
   'empty-target': detectEmptyTarget,
-  // journal-date, literal-code, case-only, md-path, anchor, redirect, raw-ref,
+  'journal-date': detectJournalDate,
+  // literal-code, case-only, md-path, anchor, redirect, raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -249,6 +250,69 @@ Future<List<HealRecord>> detectEmptyTarget(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectJournalDate(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectJournalDate(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    final date = journalDate(problem.target);
+    if (date == null || isHealProtectedPath(problem.path)) continue;
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: '#tylog.date-ref("$date")[$label]',
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'journal-date',
+          tier: detectorTier['journal-date']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
+
 /// ISO date a journal-title link means, or null (port of `_date`, plain_names.py:24-31).
-String? journalDate(String name) => throw UnimplementedError();
+String? journalDate(String name) {
+  final match = RegExp(
+    r'^(?:(\d{4})[-_](\d{1,2})[-_](\d{1,2})(?: (?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)?|(\d{4})(\d{2})(\d{2}))$',
+  ).firstMatch(name);
+  if (match == null) return null;
+  final year = int.parse(match[1] ?? match[4]!);
+  final month = int.parse(match[2] ?? match[5]!);
+  final day = int.parse(match[3] ?? match[6]!);
+  final date = DateTime(year, month, day);
+  if (year == 0 ||
+      date.year != year ||
+      date.month != month ||
+      date.day != day) {
+    return null;
+  }
+  return '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+}
