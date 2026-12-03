@@ -335,10 +335,14 @@ class _PropertyFieldState extends State<PropertyField> {
         children: [
           for (final link in entityLinks(_value))
             if (widget.fixedLinks.contains(link.target))
-              PropertyPill(link.label ?? link.target)
+              PropertyPill(
+                link.label ?? link.target,
+                leading: isOltTarget(link.target) ? AppIcons.lab : null,
+              )
             else
               _RemovablePill(
                 link.label ?? link.target,
+                leading: isOltTarget(link.target) ? AppIcons.lab : null,
                 onRemove: () => _change(linkRemoved(_value, link.target)),
                 removeKey: Key('link-remove-${link.target}'),
               ),
@@ -374,18 +378,25 @@ class _PropertyFieldState extends State<PropertyField> {
         type == ColumnType.multiSelect ||
         type == ColumnType.entity ||
         type == ColumnType.relation) {
-      final values = type == ColumnType.select
-          ? [_value]
-          : type == ColumnType.entity
-          ? [for (final l in entityLinks(_value)) l.label ?? l.target]
-          : splitMultiSelect(_value);
+      final values = <({String text, bool olt})>[
+        if (type == ColumnType.entity)
+          for (final l in entityLinks(_value))
+            (text: l.label ?? l.target, olt: isOltTarget(l.target))
+        else
+          for (final text
+              in type == ColumnType.select
+                  ? [_value]
+                  : splitMultiSelect(_value))
+            (text: text, olt: false),
+      ];
       return Wrap(
         spacing: kSpace4,
         runSpacing: kSpace4,
         children: [
-          for (final value in values.where((value) => value.isNotEmpty))
+          for (final value in values.where((value) => value.text.isNotEmpty))
             PropertyPill(
-              value,
+              value.text,
+              leading: value.olt ? AppIcons.lab : null,
               tone: type == ColumnType.select || type == ColumnType.multiSelect
                   ? PropertyPillTone.tertiary
                   : PropertyPillTone.neutral,
@@ -529,7 +540,15 @@ class _PropertyFieldState extends State<PropertyField> {
 /// the compact pill, and the button fills the slot over the pill's right end.
 class _RemovablePill extends StatelessWidget {
   /// Creates a removable pill showing [label].
-  const _RemovablePill(this.label, {required this.onRemove, this.removeKey});
+  const _RemovablePill(
+    this.label, {
+    required this.onRemove,
+    this.removeKey,
+    this.leading,
+  });
+
+  /// Drawn before the label, as on [PropertyPill].
+  final IconData? leading;
 
   /// The text shown inside the pill.
   final String label;
@@ -551,7 +570,7 @@ class _RemovablePill extends StatelessWidget {
             padding: EdgeInsets.only(right: reach),
             child: Center(
               widthFactor: 1,
-              child: PropertyPill(label, showClose: true),
+              child: PropertyPill(label, showClose: true, leading: leading),
             ),
           ),
           Positioned(

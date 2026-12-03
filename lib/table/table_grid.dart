@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'package:tylog_core/table.dart';
 
+import '../widgets/app_icons.dart';
 import '../widgets/constants.dart';
 import '../widgets/date_format.dart';
 import '../widgets/ds/field_type_icons.dart';
@@ -12,19 +13,25 @@ const _kMinColumnWidth = 96.0;
 const _kMaxColumnWidth = 280.0;
 const _kSampleRows = 50;
 
-/// Pill text of a select-like cell; a plain select holds one value.
-List<String> _pillLabels(ColumnType type, String value) {
-  if (type == ColumnType.select) {
-    return value.trim().isEmpty ? const [] : [value.trim()];
-  }
+/// Pill text of a select-like cell; a plain select holds one value. [olt] is
+/// true for a link to an OpenLabTwin entity, which gets the lab icon.
+List<({String label, bool olt})> _pills(ColumnType type, String value) {
   if (type == ColumnType.entity) {
-    return [for (final l in entityLinks(value)) l.label ?? l.target];
+    return [
+      for (final l in entityLinks(value))
+        (label: l.label ?? l.target, olt: isOltTarget(l.target)),
+    ];
   }
-  return value
-      .split(',')
-      .map((part) => part.trim())
-      .where((part) => part.isNotEmpty)
-      .toList();
+  return [
+    for (final label
+        in type == ColumnType.select
+            ? (value.trim().isEmpty ? const <String>[] : [value.trim()])
+            : value
+                  .split(',')
+                  .map((part) => part.trim())
+                  .where((part) => part.isNotEmpty))
+      (label: label, olt: false),
+  ];
 }
 
 bool _isPills(ColumnType type) =>
@@ -107,10 +114,14 @@ class _TableGridState extends State<TableGrid> {
         final row = data.rows[index];
         if (column >= row.length) continue;
         final width = _isPills(type)
-            ? _pillLabels(type, row[column]).fold<double>(
+            ? _pills(type, row[column]).fold<double>(
                 0,
-                (sum, label) =>
-                    sum + measure(label, pill) + 2 * kSpace8 + kSpace4,
+                (sum, p) =>
+                    sum +
+                    measure(p.label, pill) +
+                    2 * kSpace8 +
+                    kSpace4 +
+                    (p.olt ? kIconSmall + kSpace4 : 0),
               )
             : measure(row[column], body);
         if (width > maxWidth) maxWidth = width;
@@ -204,12 +215,13 @@ class _TableGridState extends State<TableGrid> {
       } else if (_isPills(col.type)) {
         main = Row(
           children: [
-            for (final label in _pillLabels(col.type, value))
+            for (final p in _pills(col.type, value))
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(right: kSpace4),
                   child: PropertyPill(
-                    label,
+                    p.label,
+                    leading: p.olt ? AppIcons.lab : null,
                     tone: col.type == ColumnType.entity
                         ? PropertyPillTone.neutral
                         : PropertyPillTone.tertiary,

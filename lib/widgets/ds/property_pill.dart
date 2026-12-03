@@ -6,6 +6,10 @@ import '../constants.dart';
 /// The color treatment used by a property pill.
 enum PropertyPillTone { neutral, primary, tertiary }
 
+/// Whether a link [target] is an external OpenLabTwin entity (`olt-…`), which
+/// is drawn with the lab icon.
+bool isOltTarget(String target) => target.startsWith('olt-');
+
 /// A compact label for select, status, or relation values.
 class PropertyPill extends StatelessWidget {
   /// Creates a property pill with [label] and an optional tap callback.
@@ -70,13 +74,19 @@ class PropertyPill extends StatelessWidget {
           top: kSpace4,
           bottom: kSpace4,
         ),
-        child: showClose
+        child: showClose || leading != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (leading != null) ...[
+                    Icon(leading, size: kIconSmall, color: foreground),
+                    const SizedBox(width: kSpace4),
+                  ],
                   Flexible(child: text),
-                  const SizedBox(width: kSpace4),
-                  Icon(AppIcons.close, size: kIconSmall, color: foreground),
+                  if (showClose) ...[
+                    const SizedBox(width: kSpace4),
+                    Icon(AppIcons.close, size: kIconSmall, color: foreground),
+                  ],
                 ],
               )
             : text,
