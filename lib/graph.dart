@@ -542,6 +542,7 @@ class _GraphViewState extends State<GraphView>
                     onSelect: _setSelectedPath,
                     communities: widget.communities,
                     lens: widget.atlas.lens,
+                    query: widget.atlas.query,
                     clusterNames: widget.clusterNames,
                     clusters: _zoneCommunities == null ? null : _clusters,
                     viewport: viewport,
@@ -1310,6 +1311,7 @@ class GraphPainter extends CustomPainter {
     },
     this.communities,
     this.lens = AtlasLens.topic,
+    this.query = '',
     this.clusterNames = const {},
     this.clusters,
   }) : super(repaint: transform);
@@ -1329,6 +1331,10 @@ class GraphPainter extends CustomPainter {
 
   /// What node colour means.
   final AtlasLens lens;
+
+  /// Atlas search: nodes whose title does not match are drawn dimmed. Never
+  /// changes positions or the graph.
+  final String query;
 
   /// Cluster label -> the user's name, for zone labels.
   final Map<String, String> clusterNames;
@@ -1491,6 +1497,10 @@ class GraphPainter extends CustomPainter {
             .add('$what ${e.from.substring(9)}');
       }
     }
+    final dimmed = <String>{
+      for (final node in graph.nodes)
+        if (!atlasNodeMatches(node, query)) node.path,
+    };
     for (final edge in graph.edges) {
       if (!visibleEdgeKinds.contains(edge.kind)) continue;
       if (sideLabels && rowDay[edge.to] != edge.from) continue;
@@ -1517,6 +1527,11 @@ class GraphPainter extends CustomPainter {
             : edge.kind == GraphEdgeKind.cooccurs
             ? (1 + edge.weight / 4).clamp(1.0, 4.0)
             : 1;
+      if (dimmed.contains(edge.from) && dimmed.contains(edge.to)) {
+        paint.color = paint.color.withValues(
+          alpha: paint.color.a * kGraphDimAlpha,
+        );
+      }
       if (edge.kind == GraphEdgeKind.citation ||
           edge.status == KnowledgeStatus.proposed) {
         _drawDashedLine(canvas, from, to, paint);
@@ -1544,17 +1559,24 @@ class GraphPainter extends CustomPainter {
           (isEntity
               ? colorScheme.tertiaryContainer
               : colorScheme.secondaryContainer);
+      final dim = dimmed.contains(node.path) ? kGraphDimAlpha : 1.0;
+      Color faded(Color c) => c.withValues(alpha: c.a * dim);
       final fill = Paint()
-        ..color = selected
-            ? colorScheme.primary
-            : baseColor.withValues(
-                alpha:
-                    baseColor.a * (selectedPath == null || related ? 1 : 0.35),
-              );
+        ..color = faded(
+          selected
+              ? colorScheme.primary
+              : baseColor.withValues(
+                  alpha:
+                      baseColor.a *
+                      (selectedPath == null || related ? 1 : 0.35),
+                ),
+        );
       final stroke = Paint()
-        ..color = selected
-            ? colorScheme.primary
-            : (isEntity ? colorScheme.tertiary : colorScheme.outline)
+        ..color = faded(
+          selected
+              ? colorScheme.primary
+              : (isEntity ? colorScheme.tertiary : colorScheme.outline),
+        )
         ..style = PaintingStyle.stroke
         ..strokeWidth = selected ? 3 : 1;
       canvas.drawCircle(center, radius, fill);
@@ -1580,7 +1602,7 @@ class GraphPainter extends CustomPainter {
         text: TextSpan(
           text: title,
           style: labelStyle.copyWith(
-            color: colorScheme.onSurface,
+            color: faded(colorScheme.onSurface),
             fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
           ),
           children: [
@@ -1590,7 +1612,7 @@ class GraphPainter extends CustomPainter {
                 text: ' · ${node.count}',
                 style: TextStyle(
                   color: colorScheme.onSurface.withValues(
-                    alpha: kGraphCountAlpha,
+                    alpha: kGraphCountAlpha * dim,
                   ),
                   fontSize: labelStyle.fontSize! * kGraphCountScale,
                   fontWeight: FontWeight.w500,
@@ -1610,7 +1632,7 @@ class GraphPainter extends CustomPainter {
           text: TextSpan(
             text: days.join(' · '),
             style: labelStyle.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.6),
+              color: colorScheme.onSurface.withValues(alpha: 0.6 * dim),
               fontSize: labelStyle.fontSize! * kGraphCountScale,
             ),
           ),
@@ -1665,6 +1687,7 @@ class GraphPainter extends CustomPainter {
       graph != oldDelegate.graph ||
       positions != oldDelegate.positions ||
       selectedPath != oldDelegate.selectedPath ||
+      query != oldDelegate.query ||
       colorScheme != oldDelegate.colorScheme ||
       labelStyle != oldDelegate.labelStyle ||
       clusters != oldDelegate.clusters ||

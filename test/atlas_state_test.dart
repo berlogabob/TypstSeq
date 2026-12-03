@@ -510,4 +510,37 @@ void main() {
     expect(find.text('Origin'), findsOneWidget);
     expect(find.text('Recency'), findsOneWidget);
   });
+
+  testWidgets('atlas bar search reports the query and is hidden on Territory', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final seen = <AtlasState>[];
+    Widget bar(AtlasState atlas) => MaterialApp(
+      home: Scaffold(
+        body: AtlasBar(
+          atlas: atlas,
+          onChanged: seen.add,
+          kinds: const {},
+          origins: const {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(bar(const AtlasState()));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Search the map'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('atlas-search')), 'laser');
+    expect(seen.last.query, 'laser');
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('atlas-search')), findsNothing);
+
+    await tester.pumpWidget(bar(const AtlasState(map: 'voronoi')));
+    expect(find.byTooltip('Search the map'), findsNothing);
+  });
 }

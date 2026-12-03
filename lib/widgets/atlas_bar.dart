@@ -3,6 +3,7 @@ import 'package:tylog_core/graph.dart' show NoteOrigin;
 
 import '../atlas.dart';
 import 'constants.dart';
+import 'app_icons.dart';
 import 'ds/app_sheet.dart';
 
 const _originLabels = {
@@ -16,7 +17,7 @@ String _capital(String s) =>
     s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
 /// One bar for every map: which map, what colour means, and what is included.
-class AtlasBar extends StatelessWidget {
+class AtlasBar extends StatefulWidget {
   const AtlasBar({
     super.key,
     required this.atlas,
@@ -39,7 +40,65 @@ class AtlasBar extends StatelessWidget {
   final bool hasSuggestions;
 
   @override
+  State<AtlasBar> createState() => _AtlasBarState();
+}
+
+class _AtlasBarState extends State<AtlasBar> {
+  bool _searching = false;
+  final _search = TextEditingController();
+
+  AtlasState get atlas => widget.atlas;
+  ValueChanged<AtlasState> get onChanged => widget.onChanged;
+  Map<String, int> get kinds => widget.kinds;
+  Map<NoteOrigin, int> get origins => widget.origins;
+  int get unlinked => widget.unlinked;
+  bool get hasSuggestions => widget.hasSuggestions;
+
+  @override
+  void initState() {
+    super.initState();
+    _searching = atlas.query.isNotEmpty;
+    _search.text = atlas.query;
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _closeSearch() {
+    _search.clear();
+    setState(() => _searching = false);
+    if (atlas.query.isNotEmpty) onChanged(atlas.copyWith(query: ''));
+  }
+
+  Widget _searchField() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
+    child: TextField(
+      key: const Key('atlas-search'),
+      controller: _search,
+      autofocus: true,
+      textInputAction: TextInputAction.search,
+      onChanged: (text) => onChanged(atlas.copyWith(query: text)),
+      decoration: InputDecoration(
+        hintText: 'Search the map',
+        border: kFieldBorder,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: IconButton(
+          tooltip: 'Clear search',
+          onPressed: _closeSearch,
+          icon: const Icon(AppIcons.close),
+        ),
+      ),
+    ),
+  );
+
+  @override
   Widget build(BuildContext context) {
+    // Territory has cells, not nodes: the query does not apply there.
+    final canSearch = atlas.map != 'voronoi';
+    if (_searching && canSearch) return _searchField();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
       child: Row(
@@ -74,6 +133,12 @@ class AtlasBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          if (canSearch)
+            IconButton(
+              tooltip: 'Search the map',
+              onPressed: () => setState(() => _searching = true),
+              icon: const Icon(Icons.search),
+            ),
           IconButton(
             tooltip: 'Filters',
             onPressed: () => _openFilters(context),

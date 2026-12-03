@@ -111,6 +111,10 @@ const kOnImage = Color(0xFFFFFFFF);
 /// Brief highlight on the text a search result opened at (amber, 55%).
 const kSearchRevealFill = Color(0x8CFFC107);
 
+/// Alpha factor of a graph node (and an edge between two of them) that does
+/// not match the atlas search.
+const kGraphDimAlpha = 0.15;
+
 /// Corner-radius scale. Small = chips/inline chips, medium = list tiles, cards
 /// and popovers, large = settings-style container cards.
 const kRadiusSmall = 6.0;
