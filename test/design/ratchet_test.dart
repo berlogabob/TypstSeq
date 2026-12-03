@@ -238,6 +238,54 @@ void main() {
       expect(result['hashes'], {'a': 'new-a', 'b': 'new-b'});
     });
 
+    test('a new covered frame admits its own drift without a hand edit', () {
+      final result = updatedBaseline(
+        screens: screens(
+          frames: {
+            'a': {'status': 'covered', 'test': 'a_test.dart'},
+            'n': {
+              'status': 'covered',
+              'test': 'n_test.dart',
+              'knownDrift': ['x', 'y', 'z'],
+            },
+          },
+          baseline: {
+            'covered': 1,
+            'manual': 0,
+            'drift': 0,
+            'hashes': {'a': 'ha'},
+          },
+        ),
+        specHashes: {'a': 'ha', 'n': 'hn'},
+      );
+      expect(result['drift'], 3);
+      expect(result['hashes'], {'a': 'ha', 'n': 'hn'});
+    });
+
+    test('one more entry on a frame that already has a hash is refused', () {
+      expect(
+        () => updatedBaseline(
+          screens: screens(
+            frames: {
+              'a': {
+                'status': 'covered',
+                'test': 'a_test.dart',
+                'knownDrift': ['x'],
+              },
+            },
+            baseline: {
+              'covered': 1,
+              'manual': 0,
+              'drift': 0,
+              'hashes': {'a': 'ha'},
+            },
+          ),
+          specHashes: {'a': 'ha'},
+        ),
+        throwsStateError,
+      );
+    });
+
     test('throws when any count would get worse', () {
       expect(
         () => updatedBaseline(

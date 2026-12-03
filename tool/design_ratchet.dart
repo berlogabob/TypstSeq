@@ -94,7 +94,15 @@ Map<String, Object?> updatedBaseline({
   final c = _counts(frames);
   final base = _baseline(screens);
   int old(String k) => (base[k] as int?) ?? 0;
-  if (c['covered']! < old('covered') || c['manual']! > old('manual') || c['drift']! > old('drift')) {
+  // A new covered frame (no stored hash yet) may admit the drift it starts with.
+  final storedHashes = ((base['hashes'] as Map?) ?? const {}).cast<String, Object?>();
+  var admitted = 0;
+  for (final e in frames.entries) {
+    if (e.value['status'] == 'covered' && !storedHashes.containsKey(e.key)) {
+      admitted += ((e.value['knownDrift'] as List?) ?? const []).length;
+    }
+  }
+  if (c['covered']! < old('covered') || c['manual']! > old('manual') || c['drift']! > old('drift') + admitted) {
     throw StateError('baseline would get worse: $c against covered ${old('covered')}, manual ${old('manual')}, drift ${old('drift')}');
   }
   return {
