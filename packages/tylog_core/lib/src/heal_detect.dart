@@ -930,3 +930,7 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectNeedsImport(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectDropLink(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectDeletedTarget(HealContext context) => throw UnimplementedError();

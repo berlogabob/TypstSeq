@@ -2439,7 +2439,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.18b (terra) detector same-name (W46.14): implemented (terra detector kept; test fixes to match Python same_page_map and the code: kind of damaged target is 'damaged'; ambiguous case uses 'twin name' (as-written key 'Twin Name' is unique by design); fold collision note renamed 'A b'; thesis path is projects/thesis/; same-name parity python 23 dart 23 missing 0 extra 0; gate green 11:09)
 - [x] W59.19 (luna) detector create-page (W46.15): test first (gpt-6-luna, 0 min, attempt 2)
 - [x] W59.19b (terra) detector create-page (W46.15): implemented (terra detector fixed; brief deviations: no refs>0 requirement (Python names text-only broken targets) and existing-page check is lower-case compare of title/alias/stem, not foldPageName (parity; see W59.F1); test fixes: numbered-filename case uses 'Maria: Lopes', A#B->A*B (anchor group is excluded by brief), removed some/path from exclusions (namespace group is included); create-page parity python 659 dart 659 missing 0 extra 0; gate green 11:19)
-- [ ] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first
+- [x] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first (gpt-6-luna, 1 min, attempt 1)
 - [ ] W59.20b (terra) detectors needs-import, drop-link and deleted-target (W46.16): implemented
 - [ ] W59.21 (luna) Repairs cards widget and the Repairs review type (W46.18): test first
 - [ ] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented
