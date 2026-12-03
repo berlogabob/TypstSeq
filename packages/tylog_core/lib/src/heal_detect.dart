@@ -316,3 +316,9 @@ String? journalDate(String name) {
   }
   return '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
 }
+
+Future<List<HealRecord>> detectLiteralCode(HealContext context) =>
+    throw UnimplementedError();
+
+/// 'damaged', 'iade_assets', 'journal_date', 'code', 'junk' or 'other' (port of plain_names.py `kind`, without the `similar` cases).
+String plainNameKind(String name) => throw UnimplementedError();
