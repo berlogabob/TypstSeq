@@ -75,12 +75,13 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
     return overlay;
   }
 
-  final screen = <InlineSpan>[], overlay = <InlineSpan>[];
+  final screen = <(InlineSpan, Rect)>[], overlay = <(InlineSpan, Rect)>[];
   for (final element in found) {
-    (isOverlay(element) ? overlay : screen).add((element.widget as RichText).text);
+    final box = tester.getRect(find.byElementPredicate((e) => e == element));
+    (isOverlay(element) ? overlay : screen).add(((element.widget as RichText).text, box));
   }
   final missing = <String>[], style = <String>[], color = <String>[], drift = <String>[];
-  void compare(List<FrameText> texts, List<InlineSpan> screen) {
+  void compare(List<FrameText> texts, List<(InlineSpan, Rect)> screen) {
     var next = 0;
     for (final t in texts) {
       if (knownDrift.contains(t.text)) {
@@ -91,16 +92,29 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
       if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
       final role = t.color == null ? null : _palette[t.color];
       if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
-      final at = screen.indexWhere(
-        (s) => s.toPlainText() == t.text || (t.prefix && s.toPlainText().startsWith('${t.text} · ')),
+      var at = screen.indexWhere(
+        (s) => s.$1.toPlainText() == t.text || (t.prefix && s.$1.toPlainText().startsWith('${t.text} · ')),
         next,
       );
+      if (at < 0) {
+        // A title and its count are two texts whose boxes share a line.
+        for (var i = next; i < screen.length && at < 0; i++) {
+          for (var j = i + 1; j < screen.length; j++) {
+            if (screen[i].$2.top < screen[j].$2.bottom &&
+                screen[j].$2.top < screen[i].$2.bottom &&
+                screen[i].$1.toPlainText() + screen[j].$1.toPlainText() == t.text) {
+              at = i;
+              break;
+            }
+          }
+        }
+      }
       if (at < 0) {
         missing.add(t.text);
         continue;
       }
       next = at + 1;
-      final spanStyle = screen[at].style;
+      final spanStyle = screen[at].$1.style;
       if (token != null && spanStyle?.fontSize != token.size) style.add('${t.text}: ${t.style}');
       if (role != null && spanStyle?.color?.toARGB32() != role(scheme).toARGB32()) {
         color.add('${t.text}: ${t.color}');

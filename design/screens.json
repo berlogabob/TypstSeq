@@ -737,23 +737,21 @@
     },
     "db_typst_cards": {
       "status": "covered",
+      "test": "test/design/typst_frames_test.dart",
       "knownDrift": [
         "Roster · 4"
       ],
       "driftReasons": {
-        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text."
-      },
-      "test": "test/design/typst_frames_test.dart"
+        "Roster · 4": "screen: the test source has 2 records, so the title reads `Roster · 2` while the frame shows 4."
+      }
     },
     "db_typst_footer": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 3",
         "Team A",
         "Team B"
       ],
       "driftReasons": {
-        "Roster · 3": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Team A": "screen: The first header row uses a different text colour from the frame.",
         "Team B": "screen: The first header row uses a different text colour from the frame."
       },
@@ -762,7 +760,6 @@
     "db_typst_merged": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 4",
         "Designer",
         "Advisor",
         "Wide note",
@@ -770,7 +767,6 @@
         "Sort and filter are off: a cell in this table spans rows."
       ],
       "driftReasons": {
-        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Designer": "screen: The merged table text appears in a different reading order from the frame.",
         "Advisor": "screen: The merged table text appears in a different reading order from the frame.",
         "Wide note": "screen: The merged table text appears in a different reading order from the frame.",
@@ -786,12 +782,10 @@
     "db_typst_rich_cell": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 2",
         "Cancel",
         "Typst source"
       ],
       "driftReasons": {
-        "Roster · 2": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Cancel": "screen: the dialog buttons appear in a different order from the frame.",
         "Typst source": "screen: the Typst source label has a different text style and colour from the frame."
       },
@@ -969,7 +963,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 336,
+    "drift": 333,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",

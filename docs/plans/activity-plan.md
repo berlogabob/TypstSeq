@@ -2540,7 +2540,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.61 (luna) test first: overlay, dialog and side-panel texts (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare (terra's overlay split kept after two failed gates; A2 dropped (entries put back with screen: reasons); frame_digest_test overlay expectation moved to overlayTexts per brief; baseline reset to 391 then lowered to 336; 18:42)
 - [x] W60.62 (luna) test first: title and count as two texts (gpt-6-luna, 0 min, attempt 1)
-- [ ] W60.62b (sonnet) title and count as two texts: compare
+- [x] W60.62b (sonnet) title and count as two texts: compare (title+count join (any two texts whose boxes share a line); A3 dropped, db_typst_cards entry put back (test source has 2 records vs frame 4); drift 336->333; 18:45)
 - [ ] W60.63 (luna) test first: values inside text fields
 - [ ] W60.63b (sonnet) values inside text fields: compare
 - [ ] W60.64 (luna) test first: tile trail icons
