@@ -2482,7 +2482,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.10 (luna) frames compared with their screens: cards (gpt-6-luna, 1 min, attempt 2)
 - [x] W60.11 (luna) frames compared with their screens: desktop_grid (luna/terra blocked on drift; test kept, drift listed by script (frame: placeholder data / screen: not rendered as frame), 3 frames covered, baseline drift raised by hand then --update; gate green 15:35)
 - [x] W60.12 (luna) frames compared with their screens: peek (luna/terra blocked on drift; test kept, drift listed by script, 4 frames covered, baseline drift raised by hand then --update; gate green 15:43)
-- [ ] W60.13 (luna) frames compared with their screens: relations
+- [x] W60.13 (luna) frames compared with their screens: relations (luna/terra blocked on drift; test kept, drift listed by script, 4 frames covered, baseline drift raised by hand then --update; gate green 15:50)
 - [ ] W60.14 (sonnet) docs: the design pipeline in docs/design-system.md
 - [ ] W60.15 (sonnet) remove the provisional tokens fallback
 ### Wave 60, graph atlas P4 and P6 (Structure map, Network ranking, Timeline window, Neighbourhood depth, docs)

@@ -1,0 +1,374 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/table/database_controller.dart';
+import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/record_peek.dart';
+import 'package:tylog/table/relation_picker.dart';
+import 'package:tylog/widgets/constants.dart';
+import 'package:tylog/widgets/entity_header.dart';
+import 'package:tylog/widgets/entity_relationships.dart';
+import 'package:tylog_core/table.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+import 'support/frame_digest.dart';
+import 'support/screen_compare.dart';
+
+const _orgColumn = TableColumn(
+  'organization',
+  ColumnType.entity,
+  label: 'Organization',
+  range: 'organization',
+  multiple: true,
+);
+const _partOfColumn = TableColumn(
+  'part_of',
+  ColumnType.entity,
+  label: 'Part of',
+  multiple: true,
+);
+
+class _People implements TableSource {
+  _People({this.peek = false});
+
+  final bool peek;
+
+  @override
+  Future<TableData> load() async => TableData(
+    title: 'People',
+    columns: [
+      const TableColumn(
+        'title',
+        ColumnType.text,
+        label: 'Name',
+        readOnly: true,
+      ),
+      if (peek)
+        const TableColumn('nickname', ColumnType.text, label: 'Nickname'),
+      if (!peek) _orgColumn,
+      const TableColumn('email', ColumnType.email, label: 'Email'),
+      const TableColumn(
+        'role',
+        ColumnType.select,
+        label: 'Role',
+        options: ['Engineer', 'Designer', 'Advisor'],
+      ),
+      if (peek) _orgColumn,
+      _partOfColumn,
+      const TableColumn('phone', ColumnType.text, label: 'Phone'),
+      const TableColumn('contact', ColumnType.date, label: 'Last contact'),
+      const TableColumn('news', ColumnType.checkbox, label: 'Newsletter'),
+    ],
+    rows: [
+      [
+        'Mara Voss',
+        if (peek) 'Mara',
+        if (!peek) '[[o1|Northwind Labs]], [[o2|Harbor Press]]',
+        'mara.voss@example.org',
+        'Engineer',
+        if (peek) '[[o1|Northwind Labs]], [[o2|Harbor Press]]',
+        '[[t1|Platform team]]',
+        '',
+        '2026-03-12',
+        'true',
+      ],
+      [
+        'Teo Brandt',
+        if (peek) '',
+        if (!peek) '[[o3|Quill Guild]]',
+        'teo@example.org',
+        'Designer',
+        if (peek) '[[o3|Quill Guild]]',
+        '',
+        '',
+        '',
+        'false',
+      ],
+      [
+        'Ines Okafor',
+        if (peek) '',
+        if (!peek) '',
+        'ines@example.org',
+        'Advisor',
+        if (peek) '',
+        '',
+        '',
+        '',
+        'false',
+      ],
+    ],
+    rowPaths: const ['notes/mara.typ', 'notes/teo.typ', 'notes/ines.typ'],
+    fixedLinks: const {
+      0: {
+        'part_of': {'t1'},
+      },
+    },
+    fixedColumns: true,
+  );
+
+  @override
+  Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => null;
+  @override
+  TableSettings get settings => const TableSettings();
+  @override
+  Future<void> saveSettings(TableSettings settings) async {}
+}
+
+NoteRef _note(
+  String id,
+  String title,
+  String kind, {
+  List<String> partOf = const [],
+  Map<String, Object?> properties = const {},
+}) => NoteRef(
+  id: id,
+  path: 'notes/$id.typ',
+  title: title,
+  kind: kind,
+  outgoingLinks: const [],
+  partOf: partOf,
+  properties: properties,
+);
+
+final _ontology = Ontology([
+  kCoreOntology,
+  {
+    'slots': {
+      'organization': {
+        'type': 'entity',
+        'range': 'organization',
+        'label': 'Organization',
+      },
+      'employer': {
+        'type': 'entity',
+        'range': 'organization',
+        'label': 'Employer',
+        'max': 1,
+      },
+    },
+    'classes': {
+      'person': {
+        'fields': ['organization', 'employer'],
+      },
+      'paper': {
+        'fields': ['organization'],
+      },
+    },
+  },
+]);
+
+// Organizations the picker offers.
+final _orgs = [
+  _note('o1', 'Northwind Labs', 'organization'),
+  _note('o2', 'Harbor Press', 'organization'),
+  _note('o3', 'Quill Guild', 'organization'),
+  _note('o4', 'Quill Guild Studio', 'organization', partOf: ['o3']),
+];
+
+void main() {
+  final frames =
+      (jsonDecode(File('design/screens.json').readAsStringSync())
+              as Map)['frames']
+          as Map;
+  PickRelation picker() => relationPickerFor(
+    notes: () => _orgs,
+    ontology: _ontology,
+    createNote: (title, kind) async => null,
+  );
+
+  Future<void> setUpScreen(
+    WidgetTester tester,
+    Size size,
+    Widget home,
+    Brightness brightness, {
+    TargetPlatform? platform,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var theme = tyLogTheme(brightness);
+    if (platform != null) theme = theme.copyWith(platform: platform);
+    await tester.pumpWidget(MaterialApp(theme: theme, home: home));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> entityPage(WidgetTester tester, Brightness brightness) async {
+    final northwind = _note(
+      'o1',
+      'Northwind Labs',
+      'organization',
+      partOf: ['hg'],
+    );
+    final people = [
+      for (var i = 0; i < 12; i++)
+        _note(
+          'p$i',
+          ['Mara Voss', 'Ines Okafor', 'Omar Reyes', 'Hana Kovac'][i % 4] +
+              (i < 4 ? '' : ' $i'),
+          'person',
+          properties: {
+            'organization': ['[[o1|Northwind Labs]]'],
+            if (i < 3) 'employer': '[[o1|Northwind Labs]]',
+          },
+        ),
+    ];
+    final notes = [
+      northwind,
+      _note('hg', 'Harbor Group', 'organization'),
+      _note('c1', 'Platform team', 'team', partOf: ['o1']),
+      _note('c2', 'Press desk', 'team', partOf: ['o1']),
+      _note('c3', 'Archive', 'team', partOf: ['o1']),
+      ...people,
+      for (var i = 0; i < 4; i++)
+        _note(
+          'a$i',
+          'Paper $i',
+          'paper',
+          properties: {
+            'organization': ['[[o1|Northwind Labs]]'],
+          },
+        ),
+    ];
+    final index = VaultIndex(
+      notesByPath: {for (final n in notes) n.path: n},
+      backlinksByTarget: {
+        northwind.path: [
+          for (final n in notes)
+            if (n.properties.containsKey('organization')) n.path,
+        ],
+      },
+    );
+    await setUpScreen(
+      tester,
+      const Size(360, 800),
+      Scaffold(
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: EntityHeader(
+              note: northwind,
+              onOpenUrl: (_) {},
+              relationships: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                child: EntityRelationships(
+                  note: northwind,
+                  index: index,
+                  ontology: _ontology,
+                  kindTitle: (kind) =>
+                      {'person': 'People', 'paper': 'Papers'}[kind] ?? kind,
+                  onAdd: () {},
+                  onRemove: (_) {},
+                  onOpen: (_) {},
+                  onOpenRelationTable: (_, _) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      brightness,
+    );
+  }
+
+  for (final frame in [
+    'db_relation_picker_phone',
+    'db_relation_picker_desktop',
+    'db_reverse_list_sheet',
+    'db_peek_relations',
+  ]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('$frame ${brightness.name}', (tester) async {
+        final spec =
+            (jsonDecode(
+                      File(
+                        'design/figcraft/specs/${frame}_${brightness.name}.json',
+                      ).readAsStringSync(),
+                    )
+                    as Map)
+                .cast<String, Object?>();
+        final size = spec['size'] == 'desktop'
+            ? const Size(1280, 800)
+            : const Size(360, 800);
+        if (frame == 'db_reverse_list_sheet') {
+          await entityPage(tester, brightness);
+          await tester.tap(find.textContaining('People (Organization)'));
+          await tester.pumpAndSettle();
+        } else {
+          final controller = DatabaseController(
+            _People(peek: frame == 'db_peek_relations'),
+          );
+          await controller.load();
+          addTearDown(controller.dispose);
+          final desktop = frame == 'db_relation_picker_desktop';
+          await setUpScreen(
+            tester,
+            size,
+            Scaffold(
+              body: DatabaseScreen(
+                controller: controller,
+                title: 'People',
+                kind: 'person',
+                icon: Icons.people,
+                initialLayout: desktop ? ViewLayout.table : ViewLayout.cards,
+                onNew: () {},
+                onOpenPath: (_) {},
+                pickRelation: picker(),
+              ),
+            ),
+            brightness,
+            platform: desktop ? TargetPlatform.macOS : null,
+          );
+          final context = tester.element(find.byType(DatabaseScreen));
+          if (frame == 'db_peek_relations') {
+            unawaited(
+              showRecordPeek(
+                context,
+                controller: controller,
+                row: 0,
+                pickRelation: picker(),
+              ),
+            );
+          } else if (desktop) {
+            await tester.tap(find.byKey(const Key('grid-cell-0-0')));
+            await tester.pumpAndSettle();
+            await tester.tap(
+              find.byKey(const Key('grid-cell-0-1')),
+              kind: ui.PointerDeviceKind.mouse,
+            );
+          } else {
+            unawaited(
+              picker()(
+                context,
+                _orgColumn,
+                '[[o1|Northwind Labs]]',
+                rowPath: null,
+              ),
+            );
+          }
+          await tester.pumpAndSettle();
+          if (frame != 'db_peek_relations') {
+            await tester.enterText(find.byType(TextField).last, 'Quill Gui');
+            await tester.pumpAndSettle();
+          }
+        }
+        final drift =
+            ((frames[frame] as Map)['knownDrift'] as List? ?? const [])
+                .cast<String>()
+                .toSet();
+        final result = compareScreen(
+          tester,
+          frameDigest(spec),
+          brightness: brightness,
+          knownDrift: drift,
+        );
+        expect(result.ok, isTrue, reason: result.toString());
+      });
+    }
+  }
+}
