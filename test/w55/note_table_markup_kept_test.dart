@@ -188,18 +188,29 @@ void main() {
     await expectTypstCompiles(tester, saved);
   });
 
-  test('a table with code in a cell stays read-only', () async {
+  test('a table with code in a cell is editable and keeps that code', () async {
     final (controller, source, _) = await _load(_table);
     addTearDown(controller.dispose);
     expect(
       await source.save(
         const TableChanges(
           edited: {
-            0: ['a', 'b', 'c'],
+            0: ['Loan', 'Marta', 'Back'],
           },
         ),
       ),
-      SaveResult.readOnly,
+      SaveResult.saved,
     );
+    final id = controller.document.blocks
+        .firstWhere(
+          (block) =>
+              block.isProtected &&
+              block.originalSource.trimLeft().startsWith('#table('),
+        )
+        .id;
+    final saved = controller.protectedSource(id);
+    expect(saved, contains('[Back]'));
+    expect(saved, contains('#link("https://example.org")[site]'));
+    expect(saved, contains(r'costs 5 \* 2'));
   });
 }
