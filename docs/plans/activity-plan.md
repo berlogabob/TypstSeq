@@ -2242,7 +2242,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [ ] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark
 ### Wave 58, core table model (`packages/tylog_core`)
 - [x] W58.1 (luna) test first: parse `#table(...)` into arguments and children with source ranges (gpt-6-luna, 1 min, attempt 1)
-- [ ] W58.1b (terra) `parseTypstTable`
+- [x] W58.1b (terra) `parseTypstTable` (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W58.2 (luna) test first: place cells by Typst 0.15 rules, differential test against the Typst CLI
 - [ ] W58.2b (terra) `placeTypstTable` and `loadTypstTable`
 - [ ] W58.3 (luna) test first: cell text, whole-cell bold, plain or rich
