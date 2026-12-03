@@ -11,7 +11,11 @@ enum AtlasLens { topic, kind, origin, recency }
 /// Node arrangement selected by an atlas map.
 enum GraphLayout { force, timeline, tree }
 
-GraphLayout layoutOf(String map) => throw UnimplementedError();
+GraphLayout layoutOf(String map) => switch (map) {
+  'timeline' => GraphLayout.timeline,
+  'structure' => GraphLayout.tree,
+  _ => GraphLayout.force,
+};
 
 /// Map ids stay as they were; only the labels changed (graph atlas plan).
 const atlasMaps = <String, String>{

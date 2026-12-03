@@ -2497,7 +2497,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.24 (luna) test first: AtlasState carries the Timeline window and the Neighbourhood depth (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.24b (sonnet) window and depth in AtlasState and saved views (windowDays/depth in copyWith, graphKey, saved views; defaults (45, 2) are not written so existing atlas_views_test stays unchanged; gate green 16:13)
 - [x] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.25b (sonnet) GraphLayout and instantPositions
+- [x] W60.25b (sonnet) GraphLayout and instantPositions (layoutOf + instantPositions (tree via layoutTreeIds, cycle members become roots); GraphView/painter use the map layout; graphCanvasSize and painter keep a day-node fallback when no layout is passed so old tests stay; gate green 16:17)
 - [ ] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph)
 - [ ] W60.26b (sonnet) buildAtlasMap and the shell calls it
 - [ ] W60.27 (luna) test first: the Structure map on screen (waits)

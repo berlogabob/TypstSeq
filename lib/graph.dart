@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'widgets/constants.dart';
 import 'package:flutter/semantics.dart';
 import 'package:tylog_core/graph.dart';
-import 'package:tylog_core/tylog_core.dart' show KnowledgeStatus;
+import 'package:tylog_core/tylog_core.dart' show KnowledgeStatus, layoutTreeIds;
 
 import 'atlas.dart';
 import 'widgets/graph_label.dart';
@@ -215,11 +215,13 @@ class _GraphViewState extends State<GraphView>
 
   /// Recomputes the collapsed-view aggregates for the current positions (null
   /// when there is no community assignment or it's a timeline graph).
+  GraphLayout get _layout => layoutOf(widget.atlas.map);
+
   void _refreshClusters(NoteGraph graph) {
     final communities = _zoneCommunities;
     final positions = _positions;
     _clusters =
-        (communities == null || positions == null || isTimelineGraph(graph))
+        (communities == null || positions == null || _layout != GraphLayout.force)
         ? null
         : clusterAggregates(graph, positions, communities);
   }
@@ -229,10 +231,16 @@ class _GraphViewState extends State<GraphView>
   /// stay on screen ([_stale]) instead of a spinner.
   void _ensureLayout(NoteGraph graph, Size viewport) {
     if ((_positions != null && !_stale) || _laying) return;
-    final canvas = graphCanvasSize(graph, widget.currentPath, viewport);
-    if (isTimelineGraph(graph)) {
+    final canvas = graphCanvasSize(
+      graph,
+      widget.currentPath,
+      viewport,
+      layout: _layout,
+    );
+    final instant = instantPositions(_layout, graph, canvas);
+    if (instant != null) {
       _stale = false;
-      _positions = timelinePositions(graph, canvas);
+      _positions = instant;
       _positionsCanvas = canvas;
       return;
     }
@@ -542,6 +550,7 @@ class _GraphViewState extends State<GraphView>
                     onSelect: _setSelectedPath,
                     communities: widget.communities,
                     lens: widget.atlas.lens,
+                    layout: _layout,
                     query: widget.atlas.query,
                     clusterNames: widget.clusterNames,
                     clusters: _zoneCommunities == null ? null : _clusters,
@@ -589,7 +598,7 @@ class _GraphViewState extends State<GraphView>
   void _fit(Size viewport, Size canvas, {bool animate = false}) {
     void apply(Matrix4 end) =>
         animate ? _animateTo(end) : _transform.value = end;
-    if (isTimelineGraph(widget.graph) && canvas.height > canvas.width) {
+    if (_layout == GraphLayout.timeline && canvas.height > canvas.width) {
       // Vertical timeline: fit the width, start at the top (newest day).
       final scale = math.min(1.0, viewport.width / canvas.width);
       apply(
@@ -705,13 +714,46 @@ class _GraphViewState extends State<GraphView>
 bool isTimelineGraph(NoteGraph graph) =>
     graph.nodes.any((n) => n.kind == GraphNodeKind.day);
 
+GraphLayout _sniffLayout(NoteGraph graph) =>
+    isTimelineGraph(graph) ? GraphLayout.timeline : GraphLayout.force;
+
 /// Positions for layouts that do not need force simulation; null for force.
 Map<String, Offset>? instantPositions(
   GraphLayout layout,
   NoteGraph graph,
   Size canvas,
-) =>
-    throw UnimplementedError();
+) {
+  switch (layout) {
+    case GraphLayout.force:
+      return null;
+    case GraphLayout.timeline:
+      return timelinePositions(graph, canvas);
+    case GraphLayout.tree:
+      const top = '\u0000roots'; // synthetic root: no node has this id
+      final children = <String, List<String>>{};
+      final hasParent = <String>{};
+      for (final e in graph.edges) {
+        if (e.kind != GraphEdgeKind.partOf) continue;
+        (children[e.to] ??= []).add(e.from);
+        hasParent.add(e.from);
+      }
+      final roots = [
+        for (final n in graph.nodes)
+          if (!hasParent.contains(n.path)) n.path,
+      ];
+      // Nodes only reachable through a part-of cycle get a root of their own.
+      var placed = layoutTreeIds(top, {...children, top: roots}).positions;
+      for (final n in graph.nodes) {
+        if (placed.containsKey(n.path)) continue;
+        roots.add(n.path);
+        placed = layoutTreeIds(top, {...children, top: roots}).positions;
+      }
+      return {
+        for (final n in graph.nodes)
+          if (placed[n.path] case final p?) n.path: Offset(p.x, p.y - 180),
+      };
+  }
+}
 
 /// Chronological layout: day nodes on the x-axis by date, articles pulled toward
 /// the day(s) they connect to and staggered vertically to reduce overlap. O(n),
@@ -1068,10 +1110,15 @@ Size boundsCanvas(Map<String, Offset> pos) {
 
 /// A square canvas that grows with node count so a force layout has room to
 /// spread (no ring radii any more).
-Size graphCanvasSize(NoteGraph graph, String? focalPath, Size viewport) {
+Size graphCanvasSize(
+  NoteGraph graph,
+  String? focalPath,
+  Size viewport, {
+  GraphLayout? layout,
+}) {
   final n = graph.nodes.length;
   if (n == 0) return viewport;
-  if (isTimelineGraph(graph)) {
+  if ((layout ?? _sniffLayout(graph)) == GraphLayout.timeline) {
     final days = graph.nodes.where((x) => x.kind == GraphNodeKind.day).length;
     final length = (days * 150 + 200).toDouble();
     if (viewport.height > viewport.width) {
@@ -1320,6 +1367,7 @@ class GraphPainter extends CustomPainter {
     },
     this.communities,
     this.lens = AtlasLens.topic,
+    this.layout,
     this.query = '',
     this.clusterNames = const {},
     this.clusters,
@@ -1340,6 +1388,9 @@ class GraphPainter extends CustomPainter {
 
   /// What node colour means.
   final AtlasLens lens;
+
+  /// Null keeps the old behaviour: a graph with day nodes is a timeline.
+  final GraphLayout? layout;
 
   /// Atlas search: nodes whose title does not match are drawn dimmed. Never
   /// changes positions or the graph.
@@ -1485,7 +1536,7 @@ class GraphPainter extends CustomPainter {
     // right of the node (the vertical timeline reads like a list), each note
     // is drawn joined only to the day it is listed under, and its other days
     // go on a second label line instead of long crossing lines.
-    final timeline = isTimelineGraph(graph);
+    final timeline = (layout ?? _sniffLayout(graph)) == GraphLayout.timeline;
     final sideLabels = timeline && size.height > size.width;
     final rowDay = <String, String>{};
     final dayNotes = <String, List<String>>{};
@@ -1695,7 +1746,8 @@ class GraphPainter extends CustomPainter {
   bool shouldRepaint(covariant GraphPainter oldDelegate) =>
       graph != oldDelegate.graph ||
       positions != oldDelegate.positions ||
-      selectedPath != oldDelegate.selectedPath ||
+      query != oldDelegate.query ||
+      layout != oldDelegate.layout ||
       query != oldDelegate.query ||
       colorScheme != oldDelegate.colorScheme ||
       labelStyle != oldDelegate.labelStyle ||
