@@ -10,7 +10,10 @@ void main() {
   late AtlasView reading;
 
   setUp(() {
-    work = const AtlasView(name: 'Work', state: AtlasState(map: 'local'));
+    work = const AtlasView(
+      name: 'Work',
+      state: AtlasState(map: 'local'),
+    );
     reading = const AtlasView(
       name: 'Reading',
       state: AtlasState(map: 'allFiles'),
@@ -96,10 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     final field = find.byKey(const Key('atlas-view-name'));
     expect(field, findsOneWidget);
-    expect(
-      tester.widget<TextField>(field).decoration!.border,
-      kFieldBorder,
-    );
+    expect(tester.widget<TextField>(field).decoration!.border, kFieldBorder);
     final save = find.widgetWithText(TextButton, 'Save');
     expect(tester.widget<TextButton>(save).onPressed, isNull);
     await tester.enterText(field, '   ');
@@ -134,10 +134,7 @@ void main() {
     final target = find.byTooltip('Delete view Work');
     expect(target, findsOneWidget);
     expect(find.byTooltip('Delete view Reading'), findsOneWidget);
-    final button = find.ancestor(
-      of: target,
-      matching: find.byType(IconButton),
-    );
+    final button = find.ancestor(of: target, matching: find.byType(IconButton));
     expect(tester.getSize(button).width, greaterThanOrEqualTo(kMinTapTarget));
     expect(tester.getSize(button).height, greaterThanOrEqualTo(kMinTapTarget));
     await tester.tap(button);
