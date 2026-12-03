@@ -58,3 +58,4 @@ W60.30	sonnet	16:39	4	USER_MANUAL.md,CHANGELOG.md	0	pass	1
 W60.31	sonnet	16:39	3	docs/adr/0002-knowledge-states.md,docs/thesis/conceptual-model.md,docs/vault-format.md	0	pass	1
 W60.32	sonnet	16:39	3	PLAN.md,CONTEXT.md,docs/plans/2026-11-28-graph-atlas/README.md	0	pass	1
 W60.40	gpt-6-luna	16:39	0	packages/tylog_core/lib/src/slm_readiness.dart,packages/tylog_core/test/slm_guard_test.dart	0	pass	1
+W60.40b	gpt-6.1-terra	16:42	0	packages/tylog_core/lib/src/slm_readiness.dart	0	pass	1

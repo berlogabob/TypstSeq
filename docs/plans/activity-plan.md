@@ -2511,7 +2511,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.32 (sonnet) docs: PLAN, CONTEXT and the atlas README status (six maps in PLAN, Structure map in glossary, atlas README status; brief deviation: Status line reads 'P1 to P6 built (P4 built 2026-12-03 ...)' so the gate grep for 'P4 built' holds; gate green 16:39)
 ### Wave 60, small-model hand-over (Wave 40 P4 rest)
 - [x] W60.40 (luna) test first: slmGuard (keep a small model only if it matches the general one) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W60.40b (terra) slmGuard
+- [x] W60.40b (terra) slmGuard (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W60.41 (luna) test first: ai.json keeps a small-model connection per class
 - [ ] W60.41b (sonnet) SlmBinding in AiSettings and ai.json
 - [ ] W60.42 (luna) test first: the Small models review queue reads readiness and writes the answer

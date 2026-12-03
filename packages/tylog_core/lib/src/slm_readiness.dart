@@ -149,4 +149,18 @@ class SlmGuardResult {
   final String reason;
 }
 
-SlmGuardResult slmGuard({required HeldOutScore llm, required HeldOutScore slm}) => throw UnimplementedError();
+SlmGuardResult slmGuard({required HeldOutScore llm, required HeldOutScore slm}) {
+  if (llm.cases != slm.cases) {
+    return const SlmGuardResult(keep: false, reason: 'models were scored on different cases');
+  }
+  if (slm.cases < kSlmGuardMinCases) {
+    return SlmGuardResult(keep: false, reason: 'too few held-out cases (${slm.cases} of $kSlmGuardMinCases)');
+  }
+  if (!(slm.precision >= llm.precision - kSlmGuardMargin)) {
+    return const SlmGuardResult(keep: false, reason: 'precision below the general model');
+  }
+  if (!(slm.recall >= llm.recall - kSlmGuardMargin)) {
+    return const SlmGuardResult(keep: false, reason: 'recall below the general model');
+  }
+  return SlmGuardResult(keep: true, reason: 'matches the general model on ${slm.cases} held-out cases');
+}
