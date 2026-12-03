@@ -78,7 +78,6 @@ void main() {
         '[4], [],\n',
       ),
       before: c,
-      columnAfter: (column) => column == 1 ? -1 : column,
     );
     expect(
       add(c, 'C').source,
@@ -212,7 +211,8 @@ void main() {
       delete(colspan, 0),
       '#table(columns: 2, [b], [c], table.cell(colspan: 1)[wide], [x])',
       before: colspan,
-      columnAfter: (column) => column < 0 ? column : column - 1,
+      // 'wide' starts in column 0 and stays there with colspan 1.
+      columnAfter: (column) => column == 0 ? 0 : column - 1,
     );
     await expectAccepted(
       delete(colspan, 1),
