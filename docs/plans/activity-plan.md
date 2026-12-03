@@ -2280,7 +2280,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.12 (luna) test first: cards of header and footer rows carry a label (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.12b (sonnet) the label on a card (label drawn above the title (labelSmall, onSurfaceVariant) and passed from fixedRows; no test changed; removing the screen's label fails a test; gate green 04:28)
 ### Wave 58, cleanup and checks
-- [ ] W58.13 (luna) test first: the old table readers and the regenerating writer are gone (deletes two old tests on purpose)
+- [x] W58.13 (luna) test first: the old table readers and the regenerating writer are gone (deletes two old tests on purpose) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W58.13b (sonnet) remove the old readers and the writer
 - [ ] W58.14 (claude) vault-copy checks: every table parses and places like Typst, every edit compiles and keeps the other bytes
 - [ ] W58.15 (claude) pictures against frames, A24 and P30 pass, Mac check, mixed-version check, gates, changelog; release 0.32.0 only when asked

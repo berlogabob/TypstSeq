@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tylog/controlled_editor.dart'
-    show typstTableCells, typstTableFromRows;
 import 'package:tylog/rich_editor.dart';
 import 'package:tylog/table/note_table_source.dart';
 import 'package:tylog_core/table.dart';
@@ -252,29 +250,6 @@ void main() {
     expect(saved, startsWith('intro'));
     expect(saved, endsWith('end'));
     await expectTypstCompiles(tester, saved);
-  });
-
-  test('table row conversion preserves cells and bold headers', () {
-    const header = ['Name', 'Qty'];
-    const rows = [
-      ['apples', '3'],
-      ['pears', '5'],
-    ];
-    expect(typstTableCells(typstTableFromRows(header, rows)), [
-      [('Name', true), ('Qty', true)],
-      [('apples', false), ('3', false)],
-      [('pears', false), ('5', false)],
-    ]);
-
-    const specialRows = [
-      ['right] bracket', '#tag'],
-    ];
-    expect(
-      typstTableCells(
-        typstTableFromRows(header, specialRows),
-      )!.last.map((cell) => cell.$1),
-      specialRows.single,
-    );
   });
 
   test('article notes are read-only', () async {

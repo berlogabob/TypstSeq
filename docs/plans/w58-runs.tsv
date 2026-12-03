@@ -42,3 +42,4 @@ W58.20	gpt-6-luna	04:23	1	test/w58/rich_cell_wiring_test.dart	0	pass	1
 W58.20b	sonnet-runner	04:26	10	lib/table/database_screen.dart,test/w58/rich_cell_wiring_test.dart	0	pass	1
 W58.12	gpt-6-luna	04:26	0	lib/widgets/ds/record_card.dart,test/w58/card_labels_test.dart	0	pass	1
 W58.12b	sonnet-runner	04:28	5	lib/widgets/ds/record_card.dart,lib/table/database_screen.dart	0	pass	1
+W58.13	gpt-6-luna	04:28	0	test/w58/old_readers_gone_test.dart,test/rich_editor_test.dart,test/w49/note_table_source_test.dart	0	pass	1
