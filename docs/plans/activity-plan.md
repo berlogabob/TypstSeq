@@ -2256,7 +2256,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.7 (luna) test first: `TableData` merges, fixed rows, names row, rich sources; `TableChanges` column index (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.7b (terra) the real `TableData` structure fields (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W58.16 (luna) test first: sort and filter keep fixed rows; a merged body cell keeps file order (gpt-6-luna, 0 min, attempt 1)
-- [ ] W58.16b (terra) fixed rows and file order in `queryRows`
+- [x] W58.16b (terra) fixed rows and file order in `queryRows` (gpt-6.1-terra, 1 min, attempt 1)
 ### Wave 58, note table source and entry
 - [ ] W58.17 (luna) test first: the controller carries the new fields, names the column, exposes a refusal
 - [ ] W58.17b (sonnet) controller carries the structure fields

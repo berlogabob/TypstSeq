@@ -16,3 +16,4 @@ W58.6b	gpt-6.1-terra	02:35	1	packages/tylog_core/lib/src/table/typst_table.dart	
 W58.7	gpt-6-luna	02:37	0	packages/tylog_core/lib/src/table/table_data.dart,packages/tylog_core/test/table/table_data_test.dart	0	pass	1
 W58.7b	gpt-6.1-terra	02:38	0	packages/tylog_core/lib/src/table/table_data.dart	0	pass	1
 W58.16	gpt-6-luna	02:39	0	packages/tylog_core/test/table/table_query_test.dart	0	pass	1
+W58.16b	gpt-6.1-terra	02:40	1	packages/tylog_core/lib/src/table/table_query.dart	0	pass	1

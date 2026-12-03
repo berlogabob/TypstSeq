@@ -135,6 +135,14 @@ List<int> queryRows(
   List<SortKey> sort = const [],
   DateTime? today,
 }) {
+  if (data.merges.any((merge) {
+    final row = merge.row;
+    return merge.rowSpan > 1 &&
+        row != data.namesRow &&
+        !data.fixedRows.containsKey(row < data.namesRow ? row : row - 1);
+  })) {
+    return List.generate(data.rows.length, (index) => index);
+  }
   // shortcut: parses cells per call, add a per-load cache if 5,000-row builds are slow
   final words = _fold(search).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   final day = today ?? DateTime.now();
@@ -241,7 +249,15 @@ List<int> queryRows(
   }
 
   final result = <int>[];
+  final leadingFixed = <int>[];
+  final remainingFixed = <int>[];
+  var seenBody = false;
   for (var i = 0; i < data.rows.length; i++) {
+    if (data.fixedRows.containsKey(i)) {
+      (seenBody ? remainingFixed : leadingFixed).add(i);
+      continue;
+    }
+    seenBody = true;
     final row = data.rows[i];
     final shown = [
       for (var column = 0; column < row.length; column++)
@@ -286,7 +302,7 @@ List<int> queryRows(
       return a.compareTo(b);
     });
   }
-  return result;
+  return [...leadingFixed, ...result, ...remainingFixed];
 }
 
 /// The text of a cell of [column] after its row moved from the group with
