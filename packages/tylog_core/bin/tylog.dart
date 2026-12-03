@@ -16,7 +16,9 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln(_usage);
     exitCode = 64;
   } catch (error) {
-    stderr.writeln('tylog: $error');
+    stderr.writeln(
+      arguments.firstOrNull == 'heal' ? 'tylog: heal failed' : 'tylog: $error',
+    );
     exitCode = 1;
   }
 }
@@ -40,6 +42,7 @@ Future<int> runTylog(List<String> arguments) async {
     'loans' => _loans(args),
     'doctor' => _doctor(args),
     'vault-health' => _vaultHealth(args),
+    'heal' => _heal(args),
     'dedupe' => _dedupe(args),
     'migrate-mentions' => _migrateMentions(args),
     'export' => _export(args),
@@ -47,6 +50,80 @@ Future<int> runTylog(List<String> arguments) async {
     'mcp' => _mcp(args),
     _ => throw _UsageException('Unknown command: $command'),
   };
+}
+
+Future<int> _heal(List<String> args) async {
+  String? vault;
+  String? only;
+  String? out;
+  for (var i = 0; i < args.length; i++) {
+    final arg = args[i];
+    if (arg == '--only' || arg == '--json') {
+      if (i + 1 >= args.length ||
+          args[i + 1].startsWith('--') ||
+          (arg == '--only' ? only != null : out != null)) {
+        throw _UsageException('Invalid heal option: $arg');
+      }
+      if (arg == '--only') {
+        only = args[++i];
+      } else {
+        out = args[++i];
+      }
+    } else if (arg.startsWith('--') || vault != null) {
+      throw _UsageException('heal requires <vault> [--only D] [--json OUT]');
+    } else {
+      vault = arg;
+    }
+  }
+  if (vault == null || (only != null && !detectorTier.containsKey(only))) {
+    throw _UsageException('heal requires <vault> [--only D] [--json OUT]');
+  }
+  final storage = LocalVaultStorage(Directory(vault).absolute);
+  final index = await loadVaultIndex(storage);
+  if (index == null) {
+    stderr.writeln('Run tylog index first');
+    return 1;
+  }
+  String? refused;
+  var broken = 0;
+  var records = <HealRecord>[];
+  try {
+    broken = healContextFor(index, storage.readText).problems.length;
+    records = await detectHeal(
+      index,
+      storage.readText,
+      await loadHealLedger(storage),
+      only: only == null ? null : {only},
+    );
+  } on HealRefused catch (error) {
+    refused = error.reason;
+  }
+  if (out != null) {
+    final file = File(out);
+    if (!await file.exists()) await file.create();
+    final chmod = await Process.run('chmod', ['600', out]);
+    if (chmod.exitCode != 0) throw StateError('Could not secure JSON output');
+    await file.writeAsString(
+      jsonEncode({
+        'refused': refused,
+        'broken': broken,
+        'records': records.map((record) => record.toJson()).toList(),
+      }),
+    );
+  }
+  if (refused != null) {
+    stdout.writeln('refused: $refused');
+    return 2;
+  }
+  stdout.writeln('heal dry-run');
+  for (final detector in healDetectors.keys) {
+    final count = records.where((record) => record.detector == detector).length;
+    if (count > 0) stdout.writeln('$detector $count');
+  }
+  stdout.writeln('tier1 ${records.where((record) => record.tier == 1).length}');
+  stdout.writeln('tier2 ${records.where((record) => record.tier == 2).length}');
+  stdout.writeln('broken $broken');
+  return 0;
 }
 
 Future<int> _loans(List<String> args) async {
@@ -347,12 +424,16 @@ Future<Map<String, Object>> _checkTypstBatch(
         ], workingDirectory: root.path);
         checked++;
         if (result.exitCode != 0) {
-          final error = firstTypstError(result.stderr as String) ??
+          final error =
+              firstTypstError(result.stderr as String) ??
               firstTypstError(result.stdout as String);
           issues.add({
             'path': path,
             'code': 'typst-compile-error',
-            if (error != null) ...{'line': error.line, 'message': error.message},
+            if (error != null) ...{
+              'line': error.line,
+              'message': error.message,
+            },
           });
         }
       } on ProcessException {
@@ -1291,6 +1372,7 @@ Usage:
   tylog cluster <vault>
   tylog doctor [vault=.]
   tylog vault-health <vault>
+  tylog heal <vault> [--only D] [--json OUT]
   tylog dedupe <vault> [--apply]
   tylog migrate-mentions <vault> [--apply]
   tylog export <file.typ> [output.pdf]

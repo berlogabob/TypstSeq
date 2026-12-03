@@ -2409,7 +2409,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.4 (luna) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): test first (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.4b (terra) detectHeal skeleton, the broken-target classifier, redirects and the empty-target detector (W46.5): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W59.5 (luna) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): test first (gpt-6-luna, 1 min, attempt 1)
-- [ ] W59.5b (terra) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): implemented
+- [x] W59.5b (terra) `tylog heal` dry run: --only, --json OUT, refuses a degraded index (W46.5): implemented (gpt-6.1-terra, 2 min, attempt 1)
 - [ ] W59.6 (luna) apply, undo and decline of one record through a write callback; two devices accept once (W46.19 core, W46.6): test first
 - [ ] W59.6b (terra) apply, undo and decline of one record through a write callback; two devices accept once (W46.19 core, W46.6): implemented
 - [ ] W59.7 (luna) healer host claim and the apply guards (W46.6): test first
