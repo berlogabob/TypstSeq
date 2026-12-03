@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ai/ai_settings.dart';
 import '../audio/processing_policy.dart';
 import 'ai_connections_settings.dart';
+import 'ai_priority_settings.dart';
 import 'processing_policy_editor.dart';
 import 'processing_screen.dart';
 import 'snack.dart';
@@ -415,6 +416,11 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
               () => _discoveredModels[id] = models.map((m) => m.id).toList(),
             ),
           ),
+          if (ai.connections.isNotEmpty)
+            AiPrioritySection(
+              settings: ai,
+              onChanged: (next) => unawaited(_saveAi(next)),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: kSpace16,

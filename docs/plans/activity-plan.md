@@ -2327,7 +2327,7 @@ Wave 57, 7. App screen for the connection priority (model, then the screen)
 - [x] W57.14 (luna) AiSettings priority per task: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.14b (sonnet) AiSettings priority implemented and written back (sonnet) (AiSettings.priority, priorityFor, withPriority, removeConnection, write rule; runner changed a new test (rule 6 used translate custom key, which the existing translate-drops-unknown test forbids; now proves it on enrich); gate green 01:09)
 - [x] W57.15 (luna) connection order block on the AI Servers page: test first (luna) (gpt-6-luna, 2 min, attempt 1)
-- [ ] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet)
+- [x] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet) (AiPrioritySection built and wired after the connection list; runner fixed four wrong test expectations of the new tests (cloud counts, missing pump after tap, state reuse); gate green 01:14)
 
 Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)
 - [ ] W57.16 (luna) saved atlas views file: test first (luna)

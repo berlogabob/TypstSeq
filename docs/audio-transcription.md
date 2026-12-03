@@ -206,7 +206,7 @@ command-line client in an empty folder and passes the prompt on stdin:
 
 Mark them `"cloud": true`. With such a connection in a priority list, note text leaves the machine whenever the
 earlier connections fail. Speech (transcription, phrase audio) never uses them. The heartbeat reports them as
-reachable without probing. The app has no screen for `priority`; saving settings in the app keeps the list.
+reachable without probing. The AI > Servers page has a Connection order block for `translate`, `enrich` and `phrases`; saving settings in the app keeps the lists.
 
 ## Phrase notes (`#pt`, `#pt-audio`, `#pt-ask`)
 

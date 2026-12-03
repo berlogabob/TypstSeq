@@ -81,12 +81,12 @@ void main() {
     expect(find.text('Studio'), findsNWidgets(2));
     expect(find.text('ChatGPT'), findsOneWidget);
     expect(find.text('Claude'), findsOneWidget);
-    expect(find.text('Sends your text off-device'), findsOneWidget);
+    expect(find.text('Sends your text off-device'), findsNWidgets(2));
     expect(
       find.text(
         'Note text leaves this device when an earlier connection fails',
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
   });
 
@@ -179,12 +179,17 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('priority-translate-remove-studio')),
     );
+    await tester.pump();
     expect(changed!.priorityFor('translate'), ['chatgpt']);
     await tester.tap(
       find.byKey(const ValueKey('priority-translate-remove-chatgpt')),
     );
+    await tester.pump();
     expect(changed!.priorityFor('translate'), isEmpty);
-    expect(find.text('Not set: the task uses its own server'), findsOneWidget);
+    expect(
+      find.text('Not set: the task uses its own server'),
+      findsNWidgets(3),
+    );
     expect(find.byTooltip('Add connection'), findsNWidgets(3));
 
     await tester.tap(find.byKey(const ValueKey('priority-translate-add')));
@@ -285,6 +290,7 @@ void main() {
       expect(saved!.priorityFor('translate'), ['chatgpt', 'studio']);
 
       current = const AiSettings();
+      await tester.pumpWidget(const SizedBox());
       await pumpServers();
       expect(find.byType(AiPrioritySection), findsNothing);
     },
