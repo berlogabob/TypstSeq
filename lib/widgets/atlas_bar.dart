@@ -251,6 +251,27 @@ class _AtlasBarState extends State<AtlasBar> {
                     child: const Text('Reset'),
                   ),
             children: [
+              if (state.map == 'timeline') ...[
+                _SectionTitle('Window'),
+                SegmentedButton<int>(
+                  key: const Key('atlas-window'),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final days in atlasWindows)
+                      ButtonSegment(value: days, label: Text('$days days')),
+                  ],
+                  selected: {state.windowDays},
+                  onSelectionChanged: (days) =>
+                      set(state.copyWith(windowDays: days.single)),
+                ),
+                const SizedBox(height: kSpace4),
+                Text(
+                  'Shows the most recent days that have activity.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               _SectionTitle('Origin'),
               Wrap(
                 spacing: kSpace8,

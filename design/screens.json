@@ -1138,8 +1138,40 @@
       }
     },
     "graph_timeline_window": {
-      "status": "pending",
-      "reason": "frame W60.F2 drawn; screen row W60.28 and W60.28b"
+      "status": "covered",
+      "test": "test/design/atlas_window_frames_test.dart",
+      "knownDrift": [
+        "Reef notes",
+        "Bench log",
+        "Scope setup",
+        "Kit list",
+        "Typed",
+        "Extracted",
+        "Institutional",
+        "Imported",
+        "article",
+        "12",
+        "audio",
+        "3",
+        "daily",
+        "40"
+      ],
+      "driftReasons": {
+        "Reef notes": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Bench log": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Scope setup": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Kit list": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
+        "Typed": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "article": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "12": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "audio": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "3": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "daily": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
+        "40": "screen: filter chips read Label (count) in one text, the frame shows label and count separately"
+      }
     },
     "graph_local_depth": {
       "status": "pending",
@@ -1151,9 +1183,9 @@
     }
   },
   "baseline": {
-    "covered": 24,
+    "covered": 25,
     "manual": 17,
-    "drift": 434,
+    "drift": 448,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
@@ -1178,7 +1210,8 @@
       "db_typst_footer": "21bd013811b3bfa38ef58051c256b876d95b082d34c29449ff3f9c0303c78a84",
       "db_typst_merged": "130d4d43b383cbbc0fefae766ac2b2cd78e9bc0f7dba4772f72cab795a7cc009",
       "db_typst_rich_cell": "1acfa21927da8404a7702ea1f141576fe97a1267d8ba6b6898d47e71b643bdcb",
-      "graph_structure": "7cb202f3d4b0e6f2c64af955dcef7e874d2cf30e607db664bb8978bddf2466d3"
+      "graph_structure": "7cb202f3d4b0e6f2c64af955dcef7e874d2cf30e607db664bb8978bddf2466d3",
+      "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d"
     }
   }
 }

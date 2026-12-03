@@ -131,9 +131,9 @@ void main() {
     await openFilters(tester);
     final withoutSection = tester.getSize(find.byType(BottomSheet)).height;
     expect(tester.takeException(), isNull);
-    await tester.pageBack();
+    // Close the sheet by tapping its barrier.
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-
     await pumpBar(tester, const AtlasState(map: 'timeline'));
     await openFilters(tester);
     final withSection = tester.getSize(find.byType(BottomSheet)).height;
