@@ -16,3 +16,7 @@ W60.7b	sonnet	14:44	6	design/screens.json	0	pass	1
 W60.8	gpt-6-luna	14:57	11	test/design/typst_frames_test.dart,design/screens.json	0	fail	2
 W60.8	gpt-6.1-terra	15:08	1	test/design/typst_frames_test.dart,design/screens.json	0	fail	1
 W60.8	gpt-6.1-terra	15:10	1	test/design/typst_frames_test.dart,design/screens.json	0	pass	2
+W60.9	gpt-6-luna	15:15	4	test/design/board_frames_test.dart,design/screens.json	0	fail	2
+W60.9	gpt-6.1-terra	15:19	1	test/design/board_frames_test.dart	0	fail	1
+W60.9	gpt-6.1-terra	15:20	0	test/design/board_frames_test.dart	0	fail	2
+W60.9	sonnet	15:23	25	test/design/board_frames_test.dart,design/screens.json	0	pass	1
