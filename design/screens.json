@@ -87,23 +87,67 @@
     },
     "db_typst_cards": {
       "status": "pending",
-      "reason": "W60.8"
+      "reason": "W60.8",
+      "knownDrift": [
+        "Roster · 4"
+      ],
+      "driftReasons": {
+        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text."
+      }
     },
     "db_typst_footer": {
       "status": "pending",
-      "reason": "W60.8"
+      "reason": "W60.8",
+      "knownDrift": [
+        "Roster · 3",
+        "Team A",
+        "Team B"
+      ],
+      "driftReasons": {
+        "Roster · 3": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Team A": "screen: The first header row uses a different text colour from the frame.",
+        "Team B": "screen: The first header row uses a different text colour from the frame."
+      }
     },
     "db_typst_merged": {
       "status": "pending",
-      "reason": "W60.8"
+      "reason": "W60.8",
+      "knownDrift": [
+        "Roster · 4",
+        "Designer",
+        "Advisor",
+        "Wide note",
+        "Blue",
+        "Sort and filter are off: a cell in this table spans rows."
+      ],
+      "driftReasons": {
+        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Designer": "screen: The merged table text appears in a different reading order from the frame.",
+        "Advisor": "screen: The merged table text appears in a different reading order from the frame.",
+        "Wide note": "screen: The merged table text appears in a different reading order from the frame.",
+        "Blue": "screen: The merged table text appears in a different reading order from the frame.",
+        "Sort and filter are off: a cell in this table spans rows.": "screen: The notice appears before the table, while the frame places it after the table."
+      }
     },
     "db_typst_refused": {
       "status": "pending",
-      "reason": "W60.8"
+      "reason": "Composite frame combines an invalid Typst dialog and a merged-row deletion snackbar from separate screens; no single screen can show both states."
     },
     "db_typst_rich_cell": {
       "status": "pending",
-      "reason": "W60.8"
+      "reason": "W60.8",
+      "knownDrift": [
+        "Roster · 2",
+        "Cancel",
+        "Typst source",
+        "Typst text, saved exactly as typed."
+      ],
+      "driftReasons": {
+        "Roster · 2": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Cancel": "screen: The dialog text appears in a different order from the frame digest.",
+        "Typst source": "screen: The dialog text appears in a different order from the frame digest.",
+        "Typst text, saved exactly as typed.": "screen: The dialog text appears in a different order from the frame digest."
+      }
     },
     "main_entity_page": {
       "status": "manual",

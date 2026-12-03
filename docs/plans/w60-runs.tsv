@@ -13,3 +13,6 @@ W60.6	gpt-6-luna	14:40	0	tool/design_ratchet.dart,test/design/ratchet_test.dart	
 W60.6b	sonnet	14:43	12	tool/design_ratchet.dart	0	pass	1
 W60.7	gpt-6-luna	14:43	0	test/design/frames_ratchet_test.dart	0	pass	1
 W60.7b	sonnet	14:44	6	design/screens.json	0	pass	1
+W60.8	gpt-6-luna	14:57	11	test/design/typst_frames_test.dart,design/screens.json	0	fail	2
+W60.8	gpt-6.1-terra	15:08	1	test/design/typst_frames_test.dart,design/screens.json	0	fail	1
+W60.8	gpt-6.1-terra	15:10	1	test/design/typst_frames_test.dart,design/screens.json	0	pass	2

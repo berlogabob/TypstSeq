@@ -1,0 +1,172 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/rich_editor.dart';
+import 'package:tylog/table/database_controller.dart';
+import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/note_table_source.dart';
+import 'package:tylog/widgets/constants.dart';
+import 'package:tylog_core/table.dart';
+
+import 'support/frame_digest.dart';
+import 'support/screen_compare.dart';
+
+const _merged = '''#table(
+  columns: 3,
+  table.header([Name], [Role], [Team]),
+  [Mara], [Engineer], [Blue],
+  table.cell(rowspan: 2)[Ines], [Designer], [Blue],
+  [Advisor], [Blue],
+  table.cell(colspan: 2)[Wide note], [Blue],
+)''';
+const _footer = '''#table(
+  columns: 2,
+  table.header([Team A], [Team B], [Name], [Role]),
+  [Mara], [Engineer],
+  [Ines], [Designer],
+  [Jun], [Advisor],
+  table.footer([Total], [3]),
+)''';
+const _rich = '''#table(
+  columns: 3,
+  table.header([Name], [Role], [Team]),
+  [Mara], [#strong[Lead] engineer], [Blue],
+  [Ines], [Designer], [Blue],
+)''';
+const _cards = '''#table(
+  columns: 2,
+  table.header([Team A], [Team B], [Name], [Role]),
+  table.cell(rowspan: 2)[Ines], [Designer],
+  [Advisor],
+  table.footer([Total], [3]),
+)''';
+
+void main() {
+  final frames =
+      (jsonDecode(File('design/screens.json').readAsStringSync())
+              as Map)['frames']
+          as Map;
+
+  Future<void> compare(
+    WidgetTester tester,
+    String frame,
+    Brightness brightness,
+    String source,
+    ViewLayout layout, {
+    bool editRichCell = false,
+  }) async {
+    final spec =
+        (jsonDecode(
+                  File(
+                    'design/figcraft/specs/${frame}_${brightness.name}.json',
+                  ).readAsStringSync(),
+                )
+                as Map)
+            .cast<String, Object?>();
+    final wide = spec['size'] == 'desktop';
+    tester.view.physicalSize = wide
+        ? const Size(1280, 800)
+        : const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final editing = TyLogEditingController(
+      source: source,
+      onSourceChanged: (_) {},
+      onError: (_) {},
+      onProtectedTap: (_) {},
+    );
+    addTearDown(editing.dispose);
+    final block = editing.document.blocks.firstWhere(
+      (b) => b.isProtected && b.originalSource.contains('#table('),
+    );
+    final controller = DatabaseController(
+      NoteTableSource(
+        controller: editing,
+        blockId: block.id,
+        notePath: 'notes/roster.typ',
+      ),
+    );
+    await controller.load();
+    controller.setView(DatabaseView(id: 'all', name: 'All', layout: layout));
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: tyLogTheme(brightness),
+        home: Scaffold(
+          body: SafeArea(
+            child: DatabaseScreen(
+              controller: controller,
+              title: 'Roster',
+              icon: Icons.table_chart,
+              initialLayout: layout,
+              onNew: () {},
+              onOpenPath: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    if (editRichCell) {
+      await tester.tap(
+        find.byKey(const Key('grid-cell-0-1')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+    }
+    final drift = ((frames[frame] as Map)['knownDrift'] as List? ?? const [])
+        .cast<String>()
+        .toSet();
+    final result = compareScreen(
+      tester,
+      frameDigest(spec),
+      brightness: brightness,
+      knownDrift: drift,
+    );
+    expect(result.ok, isTrue, reason: result.toString());
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('db_typst_cards ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_typst_cards',
+        brightness,
+        _cards,
+        ViewLayout.cards,
+      );
+    });
+    testWidgets('db_typst_footer ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_typst_footer',
+        brightness,
+        _footer,
+        ViewLayout.table,
+      );
+    });
+    testWidgets('db_typst_merged ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_typst_merged',
+        brightness,
+        _merged,
+        ViewLayout.table,
+      );
+    });
+    testWidgets('db_typst_rich_cell ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_typst_rich_cell',
+        brightness,
+        _rich,
+        ViewLayout.table,
+        editRichCell: true,
+      );
+    });
+  }
+}
