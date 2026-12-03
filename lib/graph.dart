@@ -1719,6 +1719,7 @@ Color edgeColor(GraphEdgeKind kind, Brightness brightness) =>
         ), // finished-on-day = amber
         GraphEdgeKind.added => const Color(0xFFBCAAA4), // added-on-day = brown
         GraphEdgeKind.cooccurs => const Color(0xFFCE93D8), // shared notes
+        GraphEdgeKind.partOf => const Color(0xFFE0E0E0),
       }
     : switch (kind) {
         GraphEdgeKind.link => const Color(0xFF757575),
@@ -1730,6 +1731,7 @@ Color edgeColor(GraphEdgeKind kind, Brightness brightness) =>
         GraphEdgeKind.finished => const Color(0xFFE65100),
         GraphEdgeKind.added => const Color(0xFF6D4C41),
         GraphEdgeKind.cooccurs => const Color(0xFF7B1FA2),
+        GraphEdgeKind.partOf => const Color(0xFF757575),
       };
 
 void _drawDashedLine(Canvas canvas, Offset from, Offset to, Paint paint) {

@@ -6,7 +6,7 @@ import 'origin.dart';
 /// Append only: edges sort by `kind.index`.
 /// `added` joins a day to a note created then (Timeline); `cooccurs` joins two
 /// topics that share notes (Overview).
-enum GraphEdgeKind { link, citation, tag, read, finished, added, cooccurs }
+enum GraphEdgeKind { link, citation, tag, read, finished, added, cooccurs, partOf }
 
 /// A tag on fewer notes than this is a pure leaf (a hub node wired to a single
 /// note connects nothing), so it is not promoted to a concept node in the note
