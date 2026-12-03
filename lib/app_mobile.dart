@@ -67,6 +67,7 @@ import 'entity_kinds.dart';
 import 'enrich_ledger_retry.dart';
 import 'metadata_lines.dart';
 import 'graph.dart';
+import 'atlas_views.dart';
 import 'knowledge_screen.dart';
 import 'saved_searches.dart';
 import 'favorites.dart';
@@ -479,6 +480,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> sharePdfForTesting() => _sharePdf();
   // Map, lens and filters of the graph pane (see graph_flow.dart).
   AtlasState _atlas = const AtlasState();
+  List<AtlasView>? _atlasViews;
+  Vault? _atlasViewsVault;
   (Object, VaultIndex)? _atlasIndexMemo;
   (int, ({Map<String, int> kinds, Map<NoteOrigin, int> origins}))?
   _atlasCountsMemo;

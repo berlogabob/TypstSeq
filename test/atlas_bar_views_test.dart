@@ -100,11 +100,11 @@ void main() {
     final field = find.byKey(const Key('atlas-view-name'));
     expect(field, findsOneWidget);
     expect(tester.widget<TextField>(field).decoration!.border, kFieldBorder);
-    final save = find.widgetWithText(TextButton, 'Save');
-    expect(tester.widget<TextButton>(save).onPressed, isNull);
+    final save = find.widgetWithText(FilledButton, 'Save');
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
     await tester.enterText(field, '   ');
     await tester.pump();
-    expect(tester.widget<TextButton>(save).onPressed, isNull);
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
     await tester.enterText(field, '  Lab  ');
     await tester.pump();
     await tester.tap(save);

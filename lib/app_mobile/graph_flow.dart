@@ -103,7 +103,69 @@ extension _GraphFlow on _HomeScreenState {
     return result;
   }
 
+  /// Loads the saved views of the open vault once per vault.
+  void _loadAtlasViews() {
+    final v = vault;
+    if (v == null || identical(_atlasViewsVault, v)) return;
+    _atlasViewsVault = v;
+    unawaited(() async {
+      try {
+        final views = await readAtlasViews(v.storage);
+        if (mounted && identical(vault, v)) _rebuild(() => _atlasViews = views);
+      } catch (error) {
+        debugPrint('Could not read saved views: $error');
+      }
+    }());
+  }
+
+  /// Re-reads the file first so a view saved on another device is kept.
+  Future<void> _changeAtlasViews(
+    List<AtlasView> Function(List<AtlasView> current) change,
+  ) async {
+    final v = vault;
+    if (v == null) return;
+    try {
+      final next = change(await readAtlasViews(v.storage));
+      await writeAtlasViews(v.storage, next);
+      if (mounted && identical(vault, v)) {
+        _rebuild(() => _atlasViews = next);
+      }
+    } catch (error) {
+      if (mounted) showSnack(context, 'Could not save views: $error');
+    }
+  }
+
+  void _saveAtlasView(String name) {
+    final selected = _graphSelectedPath;
+    final focusId = selected == null ? null : index?.notesByPath[selected]?.id;
+    final view = AtlasView(
+      name: name,
+      state: _atlas.copyWith(query: ''),
+      focusId: focusId,
+    );
+    unawaited(_changeAtlasViews((views) => [...views, view]));
+  }
+
+  void _applyAtlasView(AtlasView view) {
+    // The search text is not part of a view: applying one clears it.
+    _setAtlas(view.state.copyWith(query: ''));
+    final id = view.focusId;
+    if (id == null) return;
+    final target = index?.notes.where((n) => n.id == id).firstOrNull;
+    if (target != null) _rebuild(() => _graphSelectedPath = target.path);
+  }
+
+  void _deleteAtlasView(AtlasView view) => unawaited(
+    _changeAtlasViews(
+      (views) => [
+        for (final v in views)
+          if (v.name.toLowerCase() != view.name.toLowerCase()) v,
+      ],
+    ),
+  );
+
   Widget _graphPane(VaultIndex? index, String? current) {
+    _loadAtlasViews();
     final communities = workspace.communities;
     final graph = index == null ? null : _memoizedGraph(index, current);
     final counts = index == null
@@ -118,6 +180,10 @@ extension _GraphFlow on _HomeScreenState {
           origins: counts.origins,
           unlinked: graph?.unlinked ?? 0,
           hasSuggestions: graph?.suggestions ?? false,
+          views: _atlasViews,
+          onSaveView: _saveAtlasView,
+          onApplyView: _applyAtlasView,
+          onDeleteView: _deleteAtlasView,
         ),
         Expanded(
           child: _atlas.map == 'voronoi' && index != null

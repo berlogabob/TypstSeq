@@ -2343,7 +2343,7 @@ Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Ter
 - [x] W57.21 (luna) graph search dims only: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.21b (sonnet) graph search dims non-matching nodes (sonnet) (atlasNodeMatches, painter dims non-matching nodes and edges at 0.15 (kGraphDimAlpha), search field in the bar (hidden on Territory); runner added one bar search test; also lib/widgets/constants.dart token (not in the row list, needed by the design guard); gate green 01:31)
 - [x] W57.22 (luna) views menu on the graph bar: test first (luna) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W57.22b (sonnet) saved views wired to the graph screen (sonnet)
+- [x] W57.22b (sonnet) saved views wired to the graph screen (sonnet) (views menu, save dialog, graph screen loads/saves/applies/deletes views (also lib/app_mobile.dart for the two state fields and import); runner changed the new test: Save is a FilledButton (design guard), menu flex 3 so 360 dp fits; gate green 01:37)
 
 Wave 57, 9. Daily format: optional model fallback for Typst compile errors without a scripted fix
 - [x] W57.23 (luna) firstTypstError: test first (luna) (gpt-6-luna, 0 min, attempt 1)

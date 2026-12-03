@@ -82,6 +82,58 @@ class _AtlasBarState extends State<AtlasBar> {
     if (atlas.query.isNotEmpty) onChanged(atlas.copyWith(query: ''));
   }
 
+  static const _saveView = Object();
+
+  Widget _viewsMenu() => PopupMenuButton<Object>(
+    tooltip: 'Views',
+    icon: const Icon(Icons.bookmarks_outlined),
+    onSelected: (value) {
+      if (value is AtlasView) {
+        widget.onApplyView?.call(value);
+      } else {
+        _askViewName();
+      }
+    },
+    itemBuilder: (menu) => [
+      for (final view in widget.views!)
+        PopupMenuItem<Object>(
+          value: view,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  view.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete view ${view.name}',
+                onPressed: () {
+                  Navigator.pop(menu);
+                  widget.onDeleteView?.call(view);
+                },
+                icon: const Icon(AppIcons.delete),
+              ),
+            ],
+          ),
+        ),
+      if (widget.views!.isNotEmpty) const PopupMenuDivider(),
+      const PopupMenuItem<Object>(
+        value: _saveView,
+        child: Text('Save current view…'),
+      ),
+    ],
+  );
+
+  Future<void> _askViewName() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const _ViewNameDialog(),
+    );
+    if (name != null) widget.onSaveView?.call(name);
+  }
+
   Widget _searchField() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
     child: TextField(
@@ -115,6 +167,7 @@ class _AtlasBarState extends State<AtlasBar> {
           // Both menus shrink with an ellipsis: the bar must fit a 360 dp
           // phone next to the filter button.
           Flexible(
+            flex: 3,
             child: PopupMenuButton<String>(
               tooltip: 'Graph view',
               initialValue: atlas.map,
@@ -127,6 +180,7 @@ class _AtlasBarState extends State<AtlasBar> {
             ),
           ),
           Flexible(
+            flex: 3,
             child: PopupMenuButton<AtlasLens>(
               tooltip: 'Colour by',
               initialValue: atlas.lens,
@@ -142,6 +196,7 @@ class _AtlasBarState extends State<AtlasBar> {
             ),
           ),
           const Spacer(),
+          if (widget.views != null) _viewsMenu(),
           if (canSearch)
             IconButton(
               tooltip: 'Search the map',
@@ -316,5 +371,49 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
+}
+
+class _ViewNameDialog extends StatefulWidget {
+  const _ViewNameDialog();
+
+  @override
+  State<_ViewNameDialog> createState() => _ViewNameDialogState();
+}
+
+class _ViewNameDialogState extends State<_ViewNameDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Save current view'),
+    content: TextField(
+      key: const Key('atlas-view-name'),
+      controller: _name,
+      autofocus: true,
+      onChanged: (_) => setState(() {}),
+      decoration: const InputDecoration(
+        labelText: 'Name',
+        border: kFieldBorder,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _name.text.trim().isEmpty
+            ? null
+            : () => Navigator.pop(context, _name.text.trim()),
+        child: const Text('Save'),
+      ),
+    ],
   );
 }
