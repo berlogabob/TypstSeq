@@ -993,3 +993,9 @@ TypstPatch deleteTypstRow(TypstTableModel model, int row) {
         ),
   );
 }
+
+/// Appends a column; the names row gets [name].
+TypstPatch addTypstColumn(TypstTableModel model, String name) => throw UnimplementedError();
+
+/// Deletes grid column [column].
+TypstPatch deleteTypstColumn(TypstTableModel model, int column) => throw UnimplementedError();
