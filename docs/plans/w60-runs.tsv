@@ -26,3 +26,4 @@ W60.11	sonnet	15:35	15	test/design/desktop_grid_frames_test.dart,design/screens.
 W60.12	sonnet	15:43	12	test/design/peek_frames_test.dart,design/screens.json	0	pass	1
 W60.13	sonnet	15:50	12	test/design/relations_frames_test.dart,design/screens.json	0	pass	1
 W60.14	sonnet	15:51	3	docs/design-system.md	0	pass	1
+W60.15	sonnet	15:51	4	design/figcraft/build.py,design/figcraft/SPEC.md,design/tokens/tokens.provisional.json	0	pass	1

@@ -9,7 +9,7 @@ Run the live commands only from the session that owns FigCraft (it must run with
   uv run --no-project python design/figcraft/build.py screen specs/x.json [--png out.png]   # live, owner only
   uv run --no-project python design/figcraft/build.py all                     # live, owner only
 Spec format: design/figcraft/SPEC.md
-Tokens: design/tokens/tokens.json when it exists, else design/tokens/tokens.provisional.json.
+Tokens: design/tokens/tokens.json.
 """
 import glob, json, math, os, re, socket, sys
 from tempfile import TemporaryDirectory
@@ -238,24 +238,10 @@ class DryTransport:
 # ---------------------------------------------------------------- tokens
 _TOKDIR = os.path.join(HERE, "..", "tokens")
 TOKENS_JSON = os.path.join(_TOKDIR, "tokens.json")
-PROVISIONAL_JSON = os.path.join(_TOKDIR, "tokens.provisional.json")
 
 
-def _load(path):
-    try:
-        with open(path) as f:
-            return json.load(f)
-    except OSError:
-        return {}
-
-
-def _full(v):  # an entry is usable when non-empty; type entries also need a size
-    return bool(v) and all(isinstance(x, dict) and x.get("size") for x in v.values()) if v is not None and isinstance(v, dict) and "bodyMedium" in v else bool(v)
-
-
-_real, _prov = _load(TOKENS_JSON), _load(PROVISIONAL_JSON)
-# Per top-level key: tokens.json when it is non-empty there, otherwise tokens.provisional.json.
-TOK = {k: (_real[k] if k in _real and _full(_real[k]) else _prov.get(k)) for k in {*_prov, *_real} if k != "provisional"}
+with open(TOKENS_JSON) as _f:
+    TOK = {k: v for k, v in json.load(_f).items() if k != "$schema"}
 PALETTE = {k: (m["light"], m["dark"]) for k, m in TOK["palette"].items()}  # name -> (light, dark)
 SPACING, RADII, ICON, SIZE = TOK["spacing"], dict(TOK["radius"], full=999), TOK["icon"], TOK["size"]
 TAP = SIZE["minTapTarget"]

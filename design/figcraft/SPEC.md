@@ -1,8 +1,7 @@
 # TyLog screen spec format
 
 One JSON file per frame in `design/figcraft/specs/`. `build.py` turns it into an auto-layout frame in FigCraft.
-Tokens come from `design/tokens/tokens.json`; any top-level key that is empty there (the type scale today) falls
-back to `design/tokens/tokens.provisional.json`.
+Tokens come from `design/tokens/tokens.json` only.
 
 ## How to run
 
