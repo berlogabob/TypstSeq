@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:tylog/app_mobile.dart';
 import 'package:tylog/vault.dart';
 import 'package:tylog/vault_registry.dart';
@@ -265,7 +267,14 @@ Future<(dynamic, _MemoryStorage)> _repairFixture(
   return (home, storage);
 }
 
+// A mutation refreshes the index, which reconciles reminders through the plugin.
+class _NoNotifications extends FlutterLocalNotificationsPlatform with MockPlatformInterfaceMixin {
+  @override
+  Future<void> cancelAll() async {}
+}
+
 void main() {
+  FlutterLocalNotificationsPlatform.instance = _NoNotifications();
   testWidgets('Incoming shows a reachable dead link repair', (tester) async {
     final (home, _) = await _repairFixture(tester);
     final cards = await home.workspace.loadHealCards();

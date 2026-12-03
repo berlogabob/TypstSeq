@@ -1101,6 +1101,11 @@ extension _EnrichIncoming on _HomeScreenState {
       return {for (final path in ordered) path: views[path]!};
     }
 
+    var healCards = (
+      cards: <HealCard>[],
+      recent: <HealRecord>[],
+      refused: null as String?,
+    );
     Future<
       (
         Map<String, _EnrichView>,
@@ -1144,6 +1149,15 @@ extension _EnrichIncoming on _HomeScreenState {
             <HealthFinding>[],
             proposalRows,
             <FillDraft>[],
+          );
+        }
+        try {
+          healCards = await workspace.loadHealCards();
+        } catch (_) {
+          healCards = (
+            cards: <HealCard>[],
+            recent: <HealRecord>[],
+            refused: null,
           );
         }
         final queue = await Future.wait<Object>([
@@ -1428,6 +1442,8 @@ extension _EnrichIncoming on _HomeScreenState {
                               audio.isEmpty &&
                               fills.isEmpty &&
                               health.isEmpty &&
+                              healCards.cards.isEmpty &&
+                              healCards.recent.isEmpty &&
                               bookings.isEmpty)
                             ListTile(
                               title: Text(
@@ -1437,6 +1453,39 @@ extension _EnrichIncoming on _HomeScreenState {
                               ),
                             ),
                           for (final type in reviewQueueTypes) ...[
+                            if (type == ReviewQueueType.heal &&
+                                (healCards.cards.isNotEmpty ||
+                                    healCards.recent.isNotEmpty)) ...[
+                              ListTile(title: Text(type.label)),
+                              HealCardsPanel(
+                                cards: healCards.cards,
+                                recent: healCards.recent,
+                                onAccept: (card) async {
+                                  await workspace.acceptHealCard(card);
+                                  setSheetState(() {
+                                    future = loadQueue();
+                                  });
+                                },
+                                onDecline: (card) async {
+                                  await workspace.declineHealCard(card);
+                                  setSheetState(() {
+                                    future = loadQueue();
+                                  });
+                                },
+                                onLater: (card) async {
+                                  await workspace.laterHealCard(card);
+                                  setSheetState(() {
+                                    future = loadQueue();
+                                  });
+                                },
+                                onUndo: (record) async {
+                                  await workspace.undoHealFix(record);
+                                  setSheetState(() {
+                                    future = loadQueue();
+                                  });
+                                },
+                              ),
+                            ],
                             if (type == ReviewQueueType.health &&
                                 health.isNotEmpty) ...[
                               ListTile(title: Text(type.label)),
