@@ -31,3 +31,4 @@ W58.18	gpt-6-luna	04:05	1	test/w58/note_table_save_test.dart,test/w55/note_table
 W58.18	gpt-6-luna	04:07	0	test/w58/note_table_save_test.dart,test/w55/note_table_markup_kept_test.dart	0	pass	2
 W58.18b	sonnet-runner	04:12	25	lib/table/note_table_source.dart,test/w58/note_table_save_test.dart	0	pass	1
 W58.9	gpt-6-luna	04:13	0	test/w49/note_table_tap_test.dart	0	pass	1
+W58.9b	sonnet-runner	04:14	6	lib/table/table_entry.dart,test/w49/note_table_tap_test.dart	0	pass	1

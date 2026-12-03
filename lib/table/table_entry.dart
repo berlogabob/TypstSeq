@@ -7,7 +7,6 @@ import 'package:tylog/platform_file_actions.dart';
 import 'package:tylog/vault_storage.dart';
 import 'package:tylog_core/table.dart';
 
-import '../controlled_editor.dart' show typstTableDisplayCells;
 import '../rich_editor.dart';
 import '../widgets/app_icons.dart';
 import 'csv_table_source.dart';
@@ -78,7 +77,7 @@ Future<bool> openNoteTable(
   String notePath, {
   bool? desktop,
 }) async {
-  if (typstTableDisplayCells(controller.protectedSource(protectedId)) == null) {
+  if (loadTypstTable(controller.protectedSource(protectedId)).model == null) {
     return false;
   }
   Navigator.of(context).push<void>(

@@ -8,12 +8,13 @@ const _source =
     '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])\n\n'
     'see #tylog.ref-note("x")[X] here';
 
-TyLogEditingController _controller([String source = _source]) => TyLogEditingController(
-  source: source,
-  onSourceChanged: (_) {},
-  onError: (_) {},
-  onProtectedTap: (_) {},
-);
+TyLogEditingController _controller([String source = _source]) =>
+    TyLogEditingController(
+      source: source,
+      onSourceChanged: (_) {},
+      onError: (_) {},
+      onProtectedTap: (_) {},
+    );
 
 Future<bool?> _tap(
   WidgetTester tester,
@@ -94,9 +95,7 @@ void main() {
       addTearDown(controller.dispose);
       final id = controller.document.blocks
           .firstWhere(
-            (b) =>
-                b.isProtected &&
-                b.originalSource.trimLeft().startsWith('#table('),
+            (b) => b.isProtected && b.originalSource.contains('#table('),
           )
           .id;
 
@@ -108,9 +107,7 @@ void main() {
   testWidgets('a table the model refuses does not open', (tester) async {
     final controller = _controller('#table(columns: 2, ..rows)');
     addTearDown(controller.dispose);
-    final id = controller.document.blocks
-        .firstWhere((b) => b.isProtected)
-        .id;
+    final id = controller.document.blocks.firstWhere((b) => b.isProtected).id;
 
     expect(await _tap(tester, controller, id), isFalse);
     expect(find.byType(DatabaseScreen), findsNothing);
