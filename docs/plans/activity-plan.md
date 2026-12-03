@@ -2540,7 +2540,7 @@ Design: `docs/superpowers/specs/2026-12-03-one-link-form-design.md`. Rows and br
 No device pass or release in this wave; one release after all waves (plan line FR). User 2026-12-03 (L1): "On in the release": W61.14 flips the switch before FR, so the release writes the link form; the changelog tells the user to update every device (a 0.30.0 app that edits a Part of cell written in the new form saves a broken `[[id` value, which self-healing can repair).
 - [x] W61.1 (luna) test first: `partOfTargets`, `partOfValue` and the switch (gpt-6-luna, 1 min, attempt 1)
 - [x] W61.1b (terra) `partOfTargets`, `partOfValue` (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W61.2 (luna) test first: the scanner reads every form of `part_of`
+- [x] W61.2 (luna) test first: the scanner reads every form of `part_of` (gpt-6-luna, 0 min, attempt 1)
 - [ ] W61.2b (terra) scanner: `part_of` targets
 - [ ] W61.3 (luna) test first: index version 28, derive-only
 - [ ] W61.3b (terra) `kVaultIndexVersion` 28
