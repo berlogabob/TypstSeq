@@ -164,7 +164,8 @@ typedef HealDetector = Future<List<HealRecord>> Function(HealContext context);
 const healDetectors = <String, HealDetector>{
   'empty-target': detectEmptyTarget,
   'journal-date': detectJournalDate,
-  // literal-code, case-only, md-path, anchor, redirect, raw-ref,
+  'literal-code': detectLiteralCode,
+  // case-only, md-path, anchor, redirect, raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -317,8 +318,80 @@ String? journalDate(String name) {
   return '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
 }
 
-Future<List<HealRecord>> detectLiteralCode(HealContext context) =>
-    throw UnimplementedError();
+Future<List<HealRecord>> detectLiteralCode(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    final group = healGroup(problem.target, context.notes);
+    final kind = plainNameKind(problem.target);
+    if ((group != 'plain_name' && group != 'namespace') ||
+        (kind != 'code' && kind != 'junk') ||
+        isHealProtectedPath(problem.path)) {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target != problem.target ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: r'\[\[' + label + r'\]\]',
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'literal-code',
+          tier: detectorTier['literal-code']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
 
 /// 'damaged', 'iade_assets', 'journal_date', 'code', 'junk' or 'other' (port of plain_names.py `kind`, without the `similar` cases).
-String plainNameKind(String name) => throw UnimplementedError();
+String plainNameKind(String name) {
+  if (name.contains('\n') ||
+      name.contains('[[') ||
+      name.contains(']]') ||
+      name.runes.length > 80) {
+    return 'damaged';
+  }
+  if (name.startsWith('IADE/') ||
+      name.startsWith('_assets/') ||
+      RegExp(
+        r'\.(pdf|png|jpe?g|pptx|docx|zip)$',
+        caseSensitive: false,
+      ).hasMatch(name)) {
+    return 'iade_assets';
+  }
+  if (journalDate(name) != null) return 'journal_date';
+  if (RegExp(r'["$=<>{}`\\%;]|!=|\*/').hasMatch(name)) return 'code';
+  if (!RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(name) ||
+      name.contains('email protected')) {
+    return 'junk';
+  }
+  return 'other';
+}

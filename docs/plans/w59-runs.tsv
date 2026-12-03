@@ -31,3 +31,4 @@ W59.11b	gpt-6.1-terra	10:35	1	packages/tylog_core/lib/src/heal_detect.dart	0	fai
 W59.11b	gpt-6.1-terra	10:36	0	packages/tylog_core/lib/src/heal_detect.dart	0	fail	2
 W59.11b	sonnet	10:38	6	packages/tylog_core/lib/src/heal_detect.dart,tool/heal_parity.py	0	pass	1
 W59.12	gpt-6-luna	10:38	2	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_literal_code_test.dart	0	pass	1
+W59.12b	gpt-6.1-terra	10:41	1	packages/tylog_core/lib/src/heal_detect.dart	0	pass	1
