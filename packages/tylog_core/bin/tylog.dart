@@ -197,7 +197,19 @@ Future<int> _heal(List<String> args) async {
         '${Platform.environment['HOME']}/.tylog/backups/heal-${DateTime.now().microsecondsSinceEpoch}',
       ),
       compiles: (path) => typstCompiles(root, path),
-      reindex: () => _republishIndexArtifacts(storage, root, announce: false),
+      // Only the healed files changed: a forced rebuild took 22 min on the
+      // real vault for 6 files (W59.28).
+      reindex: () => _republishIndexArtifacts(
+        storage,
+        root,
+        announce: false,
+        force: false,
+        stale: {
+          for (final record in records)
+            if (record.tier == 1 && record.edits.isNotEmpty)
+              record.edits.first.path,
+        },
+      ),
       brokenBefore: index.problems.where((p) => p.code == 'broken-link').length,
     );
     final counts = result.applied.entries
@@ -1314,13 +1326,16 @@ Future<int> _republishIndexArtifacts(
   LocalVaultStorage storage,
   Directory root, {
   bool announce = true,
+  bool force = true,
+  Set<String> stale = const {},
 }) async {
   final deviceId = await _cliDeviceId(storage);
   var notes = 0;
   var broken = 0;
   await for (final event in VaultMaintenance(storage, publishDonor: true).run(
     inspector: CliTypstInspector(root),
-    force: true,
+    force: force,
+    stale: stale,
     deviceId: deviceId,
     validate: false,
   )) {
