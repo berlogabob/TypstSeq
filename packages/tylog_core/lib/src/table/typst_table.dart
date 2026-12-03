@@ -994,8 +994,199 @@ TypstPatch deleteTypstRow(TypstTableModel model, int row) {
   );
 }
 
+// Edit tuple entries using the same separator handling as table children.
+List<TypstRange> _removeEntries(String source, List<TypstRange> entries) =>
+    _removeChildren(source, [
+      for (final entry in entries)
+        TypstChild(kind: TypstChildKind.cell, range: entry),
+    ]);
+
 /// Appends a column; the names row gets [name].
-TypstPatch addTypstColumn(TypstTableModel model, String name) => throw UnimplementedError();
+TypstPatch addTypstColumn(TypstTableModel model, String name) {
+  final table = model.table;
+  final grid = model.grid;
+  final source = table.source;
+  if (table.columnsValue == null) {
+    return const TypstPatch.refused(
+      "This table has no columns: argument: edit its source.",
+    );
+  }
+  const reason = "This column could not be added: edit the table's source.";
+  final edits = <(TypstRange, String)>[];
+  void appendEntry(List<TypstRange> entries, String value) {
+    final end = entries.last.end;
+    edits.add((TypstRange(end, end), ', $value'));
+  }
+
+  if (table.columnEntries case final entries?) {
+    appendEntry(entries, 'auto');
+  } else {
+    edits.add((table.columnsValue!, '${grid.columns + 1}'));
+  }
+  for (final arg in table.args) {
+    if (arg.name != 'columns' && arg.entries?.length == grid.columns) {
+      final entries = arg.entries!;
+      appendEntry(
+        entries,
+        source.substring(entries.last.start, entries.last.end),
+      );
+    }
+  }
+  var added = 0;
+  final extraRow =
+      grid.rows == 1 &&
+      grid.cells.any((c) => c.child != null && c.group == TypstGroup.body);
+  for (var row = 0; row < grid.rows; row++) {
+    final starting = grid.cells
+        .where((c) => c.row == row && c.child != null)
+        .toList();
+    final fillers = grid.cells
+        .where((c) => c.row == row && c.child == null)
+        .length;
+    if (starting.isEmpty) {
+      if (fillers > 0) return const TypstPatch.refused(reason);
+      continue;
+    }
+    final last = starting.reduce(
+      (a, b) => a.child!.range.end > b.child!.range.end ? a : b,
+    );
+    final content = row == grid.namesRow ? escapeMarkup(name) : '';
+    final bold =
+        row == grid.namesRow &&
+        typstCellText(
+          source.substring(last.child!.body!.start, last.child!.body!.end),
+        ).bold &&
+        content.isNotEmpty;
+    final value = bold ? '*$content*' : content;
+    final insertion =
+        '${List.filled(fillers, ', []').join()}, [$value]${extraRow ? ', []' : ''}';
+    final end = last.child!.range.end;
+    edits.add((TypstRange(end, end), insertion));
+    added += fillers + 1 + (extraRow ? 1 : 0);
+  }
+  edits.sort((a, b) => b.$1.start.compareTo(a.$1.start));
+  var after = source;
+  for (final edit in edits) {
+    after = after.replaceRange(edit.$1.start, edit.$1.end, edit.$2);
+  }
+  final result = _verified(
+    model,
+    after,
+    (next) =>
+        next.columns == grid.columns + 1 &&
+        next.rows == grid.rows + (extraRow ? 1 : 0) &&
+        (!extraRow ||
+            next.cells.any(
+              (c) =>
+                  c.row == 1 &&
+                  c.column == 0 &&
+                  c.child != null &&
+                  c.child!.body!.start == c.child!.body!.end,
+            )) &&
+        next.cells.where((c) => c.child != null).length ==
+            grid.cells.where((c) => c.child != null).length + added &&
+        _survivorsMatch(model, next, after, (c) => c.row) &&
+        next.cells
+                .where((c) => c.child != null && c.column == grid.columns)
+                .length ==
+            grid.cells
+                .where((c) => c.row < grid.rows && c.child != null)
+                .map((c) => c.row)
+                .toSet()
+                .length,
+  );
+  return result.source == null ? const TypstPatch.refused(reason) : result;
+}
 
 /// Deletes grid column [column].
-TypstPatch deleteTypstColumn(TypstTableModel model, int column) => throw UnimplementedError();
+TypstPatch deleteTypstColumn(TypstTableModel model, int column) {
+  final table = model.table;
+  final grid = model.grid;
+  if (column < 0 || column >= grid.columns) {
+    return const TypstPatch.refused('There is no such column.');
+  }
+  if (grid.columns == 1) {
+    return const TypstPatch.refused('A table needs at least one column.');
+  }
+  const reason = "This column could not be deleted: edit the table's source.";
+  if (table.columnsValue == null) return const TypstPatch.refused(reason);
+  final source = table.source;
+  final edits = <(TypstRange, String)>[];
+  if (table.columnEntries case final entries?) {
+    for (final range in _removeEntries(source, [entries[column]])) {
+      edits.add((range, ''));
+    }
+  } else {
+    edits.add((table.columnsValue!, '${grid.columns - 1}'));
+  }
+  for (final arg in table.args) {
+    if (arg.name != 'columns' && arg.entries?.length == grid.columns) {
+      for (final range in _removeEntries(source, [arg.entries![column]])) {
+        edits.add((range, ''));
+      }
+    }
+  }
+  final cells = grid.cells.where((c) => c.child != null).toList();
+  final removed = cells
+      .where((c) => c.column == column && c.colSpan == 1)
+      .map((c) => c.child!)
+      .toSet();
+  final children = <TypstChild>[];
+  for (final child in table.children) {
+    if (child.kind == TypstChildKind.header ||
+        child.kind == TypstChildKind.footer) {
+      final selected = child.children.where(removed.contains).toList();
+      if (selected.isNotEmpty && selected.length == child.children.length) {
+        children.add(child);
+      } else {
+        children.addAll(selected);
+      }
+    } else if (removed.contains(child)) {
+      children.add(child);
+    }
+  }
+  for (final range in _removeChildren(source, children)) {
+    edits.add((range, ''));
+  }
+  for (final cell in cells.where(
+    (c) => c.column <= column && c.column + c.colSpan > column && c.colSpan > 1,
+  )) {
+    edits.add((
+      cell.child!.args.firstWhere((a) => a.name == 'colspan').value,
+      '${cell.colSpan - 1}',
+    ));
+  }
+  edits.sort((a, b) => b.$1.start.compareTo(a.$1.start));
+  var after = source;
+  for (final edit in edits) {
+    after = after.replaceRange(edit.$1.start, edit.$1.end, edit.$2);
+  }
+  final result = _verified(model, after, (next) {
+    final survivors = next.cells.where((c) => c.child != null).toList();
+    if (next.columns != grid.columns - 1 ||
+        next.rows != grid.rows ||
+        survivors.length != cells.length - removed.length) {
+      return false;
+    }
+    for (final old in cells.where((c) => !removed.contains(c.child))) {
+      final body = old.child!.body!;
+      final text = source.substring(body.start, body.end);
+      final target = old.column > column ? old.column - 1 : old.column;
+      final span =
+          old.colSpan -
+          (old.column <= column && old.column + old.colSpan > column ? 1 : 0);
+      final index = survivors.indexWhere(
+        (c) =>
+            c.row == old.row &&
+            c.column == target &&
+            c.rowSpan == old.rowSpan &&
+            c.colSpan == span &&
+            after.substring(c.child!.body!.start, c.child!.body!.end) == text,
+      );
+      if (index < 0) return false;
+      survivors.removeAt(index);
+    }
+    return true;
+  });
+  return result.source == null ? const TypstPatch.refused(reason) : result;
+}
