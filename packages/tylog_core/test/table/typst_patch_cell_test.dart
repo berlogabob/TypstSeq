@@ -24,22 +24,28 @@ Future<void> expectAccepted(
   String expected,
   int row,
   int column,
-  String text,
-) async {
+  String text, {
+  bool shows = true,
+}) async {
   final result = patch(source, row, column, text);
   expect(result.reason, isNull);
   expect(result.source, expected);
   final loaded = loadTypstTable(result.source!);
   expect(loaded.reason, isNull);
   final cell = loaded.model!.grid.cells.singleWhere(
-    (cell) => cell.row == row && cell.column == column,
+    (cell) =>
+        cell.row <= row &&
+        row < cell.row + cell.rowSpan &&
+        cell.column <= column &&
+        column < cell.column + cell.colSpan,
   );
   expect(cell.child, isNotNull);
   final body = result.source!.substring(
     cell.child!.body!.start,
     cell.child!.body!.end,
   );
-  expect(typstCellText(body).text, text);
+  // Rich text is written as typed, so its display text differs from it.
+  if (shows) expect(typstCellText(body).text, text);
   await expectCompiles(result.source!);
 }
 
@@ -66,6 +72,7 @@ void main() {
       1,
       2,
       'Promised *soon*',
+      shows: false,
     );
     await expectAccepted(
       t,
@@ -73,6 +80,7 @@ void main() {
       1,
       2,
       'Done #1',
+      shows: false,
     );
     await expectAccepted(
       t,
@@ -80,6 +88,7 @@ void main() {
       1,
       2,
       r'a \] b',
+      shows: false,
     );
   });
 
