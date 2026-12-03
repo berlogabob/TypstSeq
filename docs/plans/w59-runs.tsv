@@ -10,3 +10,4 @@ W59.3	gpt-6-luna	09:59	2	packages/tylog_core/lib/src/scanner/link_resolution.dar
 W59.3b	gpt-6.1-terra	10:01	1	packages/tylog_core/lib/src/scanner/link_resolution.dart	0	pass	1
 W59.4	gpt-6-luna	10:03	2	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_test.dart,packages/tylog_core/test/heal_test_support.dart	0	pass	1
 W59.4b	gpt-6.1-terra	10:06	1	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
+W59.5	gpt-6-luna	10:07	1	packages/tylog_core/test/heal_cli_test.dart	0	pass	1
