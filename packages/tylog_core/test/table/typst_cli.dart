@@ -37,7 +37,8 @@ Future<List<List<int>>> typstCells(String table) async {
     }
     final decoded = jsonDecode(result.stdout.toString()) as List<dynamic>;
     return decoded.map((item) {
-      final value = item['value'] as List<dynamic>;
+      // `--field value` already yields the metadata values.
+      final value = item as List<dynamic>;
       return value.map((part) => (part as num).toInt()).toList();
     }).toList();
   } finally {

@@ -358,7 +358,128 @@ class TypstTableModel {
   final TypstGrid grid;
 }
 
-({TypstGrid? grid, String? reason}) placeTypstTable(TypstTable table) => throw UnimplementedError();
+({TypstGrid? grid, String? reason}) placeTypstTable(TypstTable table) {
+  final slots = <List<bool>>[];
+  final groups = <TypstGroup>[];
+  final cells = <PlacedCell>[];
+  var cursor = 0;
+  var namesRow = 0;
+  var foundHeader = false;
+  var footerEnd = -1;
+  var group = TypstGroup.body;
+
+  void ensureRow(int row, TypstGroup rowGroup) {
+    while (slots.length <= row) {
+      slots.add(List.filled(table.columns, false));
+      groups.add(rowGroup);
+    }
+  }
+
+  int? value(TypstChild child, String name) {
+    for (final arg in child.args) {
+      if (arg.name == name) {
+        return int.parse(table.source.substring(arg.value.start, arg.value.end));
+      }
+    }
+    return null;
+  }
+
+  void place(TypstChild child) {
+    final width = value(child, 'colspan') ?? 1;
+    final height = value(child, 'rowspan') ?? 1;
+    final x = value(child, 'x');
+    final y = value(child, 'y');
+    if (width == 0 || height == 0) throw 'number must be positive';
+    if (x != null && x >= table.columns) {
+      throw 'cell could not be placed at invalid column $x';
+    }
+    var row = y ?? (x == null ? cursor ~/ table.columns : 0);
+    var column = x ?? (y == null ? cursor % table.columns : 0);
+    ensureRow(row, group);
+    if (x == null || y == null) {
+      while (slots[row][column]) {
+        if (x != null) {
+          row++;
+        } else {
+          column++;
+          if (column == table.columns) {
+            if (y != null) {
+              throw 'cell could not be placed at invalid column $column';
+            }
+            column = 0;
+            row++;
+          }
+        }
+        ensureRow(row, group);
+      }
+    }
+    if (column + width > table.columns) {
+      throw "cell's colspan would cause it to exceed the available column(s)";
+    }
+    for (var r = row; r < row + height; r++) {
+      ensureRow(r, group);
+      for (var c = column; c < column + width; c++) {
+        if (slots[r][c]) {
+          throw 'attempted to place a second cell at column $c, row $r';
+        }
+      }
+    }
+    for (var r = row; r < row + height; r++) {
+      for (var c = column; c < column + width; c++) {
+        slots[r][c] = true;
+      }
+    }
+    cells.add(PlacedCell(child: child, row: row, column: column,
+        rowSpan: height, colSpan: width, group: group));
+    if (x == null && y == null) cursor = row * table.columns + column + width;
+  }
+
+  try {
+    for (final child in table.children) {
+      if (child.kind == TypstChildKind.cell) {
+        group = TypstGroup.body;
+        place(child);
+      } else if (child.kind == TypstChildKind.header ||
+          child.kind == TypstChildKind.footer) {
+        group = child.kind == TypstChildKind.header
+            ? TypstGroup.header : TypstGroup.footer;
+        cursor = slots.length * table.columns;
+        for (final inner in child.children) {
+          if (inner.kind == TypstChildKind.cell) place(inner);
+        }
+        if (group == TypstGroup.header && !foundHeader) {
+          namesRow = slots.isEmpty ? 0 : slots.length - 1;
+          foundHeader = true;
+        }
+        if (group == TypstGroup.footer) footerEnd = slots.length;
+        cursor = slots.length * table.columns;
+      }
+    }
+    if (footerEnd >= 0 && footerEnd != slots.length) {
+      throw 'footer must end at the last row';
+    }
+    for (var r = 0; r < slots.length; r++) {
+      for (var c = 0; c < table.columns; c++) {
+        if (!slots[r][c]) {
+          cells.add(PlacedCell(child: null, row: r, column: c, rowSpan: 1,
+              colSpan: 1, group: groups[r]));
+        }
+      }
+    }
+    cells.sort((a, b) => a.row != b.row
+        ? a.row.compareTo(b.row) : a.column.compareTo(b.column));
+    return (grid: TypstGrid(cells: cells, rows: slots.length,
+        columns: table.columns, namesRow: namesRow), reason: null);
+  } on String catch (reason) {
+    return (grid: null, reason: reason);
+  }
+}
 
 /// parseTypstTable + placeTypstTable; the first failure's reason.
-({TypstTableModel? model, String? reason}) loadTypstTable(String source) => throw UnimplementedError();
+({TypstTableModel? model, String? reason}) loadTypstTable(String source) {
+  final parsed = parseTypstTable(source);
+  if (parsed.table == null) return (model: null, reason: parsed.reason);
+  final placed = placeTypstTable(parsed.table!);
+  if (placed.grid == null) return (model: null, reason: placed.reason);
+  return (model: TypstTableModel(table: parsed.table!, grid: placed.grid!), reason: null);
+}
