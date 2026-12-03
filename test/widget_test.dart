@@ -3586,7 +3586,7 @@ void main() {
     final editor = find.byKey(const Key('rich-journal-editor'));
     expect(tester.getSize(editor).height, greaterThanOrEqualTo(316));
     final editorRect = tester.getRect(editor);
-    await tester.tap(find.text('Contains 0'));
+    await tester.tap(find.text('Contains · 0'));
     await tester.pumpAndSettle();
     expect(tester.getRect(editor), editorRect);
     await tester.pumpWidget(const SizedBox());

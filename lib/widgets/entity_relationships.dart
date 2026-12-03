@@ -87,6 +87,11 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
     for (final relation in relations) {
       fieldsOfKind[relation.kind] = (fieldsOfKind[relation.kind] ?? 0) + 1;
     }
+    final kindTotal = <String, int>{};
+    for (final relation in relations) {
+      kindTotal[relation.kind] =
+          (kindTotal[relation.kind] ?? 0) + relation.notes.length;
+    }
     _incoming =
         [
           for (final relation in relations)
@@ -99,8 +104,12 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
               notes: relation.notes,
             ),
         ]..sort((a, b) {
+          final total = kindTotal[b.kind]! - kindTotal[a.kind]!;
+          if (total != 0) return total;
           final kind = a.kindTitle.compareTo(b.kindTitle);
-          return kind != 0 ? kind : a.fieldLabel.compareTo(b.fieldLabel);
+          if (kind != 0) return kind;
+          final count = b.notes.length - a.notes.length;
+          return count != 0 ? count : a.fieldLabel.compareTo(b.fieldLabel);
         });
   }
 
@@ -223,7 +232,7 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
           ),
         ),
         ActionChip(
-          label: Text('Contains ${children.length}'),
+          label: Text('Contains · ${children.length}'),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: () => showAppSheet<void>(

@@ -99,7 +99,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Contains ${parent == lab ? 2 : 1}'));
+      await tester.tap(find.text('Contains · ${parent == lab ? 2 : 1}'));
       await tester.pumpAndSettle();
       expect(find.text('Person (1)'), findsOneWidget);
       expect(find.byIcon(iconForKind('person')), findsOneWidget);
@@ -162,7 +162,7 @@ void main() {
     await tester.tap(find.text('Remove from Part of'));
     await tester.pumpAndSettle();
     expect(removed, parent.id);
-    await tester.tap(find.text('Contains 0'));
+    await tester.tap(find.text('Contains · 0'));
     await tester.pumpAndSettle();
     expect(find.text('No children'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -353,7 +353,7 @@ void main() {
       await tester.pumpWidget(
         page(note: acme, suppliedOntology: ontology, kindTitle: kindTitle),
       );
-      expect(find.text('Contains 0'), findsOneWidget);
+      expect(find.text('Contains · 0'), findsOneWidget);
       expect(find.text('Papers · 1'), findsOneWidget);
       expect(find.text('People (Employer) · 1'), findsOneWidget);
       expect(find.text('People (Organization) · 3'), findsOneWidget);
@@ -363,16 +363,16 @@ void main() {
           .whereType<String>()
           .toList();
       expect(
-        labels.indexOf('Contains 0'),
-        lessThan(labels.indexOf('Papers · 1')),
+        labels.indexOf('Contains · 0'),
+        lessThan(labels.indexOf('People (Organization) · 3')),
       );
       expect(
-        labels.indexOf('Papers · 1'),
+        labels.indexOf('People (Organization) · 3'),
         lessThan(labels.indexOf('People (Employer) · 1')),
       );
       expect(
         labels.indexOf('People (Employer) · 1'),
-        lessThan(labels.indexOf('People (Organization) · 3')),
+        lessThan(labels.indexOf('Papers · 1')),
       );
     });
 
