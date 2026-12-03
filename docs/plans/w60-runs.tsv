@@ -7,3 +7,4 @@ W60.3	sonnet	14:32	3	tool/export_design_tokens_test.dart	0	pass	1
 W60.4	gpt-6-luna	14:32	1	test/design/support/frame_digest.dart,test/design/frame_digest_test.dart	0	pass	1
 W60.4b	sonnet	14:36	12	test/design/support/frame_digest.dart	0	pass	1
 W60.5	gpt-6-luna	14:36	1	test/design/support/screen_compare.dart,test/design/screen_compare_test.dart	0	pass	1
+W60.5b	sonnet	14:38	10	test/design/support/screen_compare.dart	0	pass	1

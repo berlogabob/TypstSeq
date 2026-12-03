@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog/widgets/constants.dart';
 
 import 'frame_digest.dart';
 
@@ -13,6 +14,74 @@ class ScreenCompare {
   @override String toString() => 'missing=$missing style=$styleMismatches color=$colorMismatches';
 }
 
+// Palette name in a frame spec -> the colour of that role in a scheme.
+final _palette = <String, Color Function(ColorScheme)>{
+  'primary': (s) => s.primary,
+  'onPrimary': (s) => s.onPrimary,
+  'primaryContainer': (s) => s.primaryContainer,
+  'onPrimaryContainer': (s) => s.onPrimaryContainer,
+  'secondary': (s) => s.secondary,
+  'onSecondary': (s) => s.onSecondary,
+  'secondaryContainer': (s) => s.secondaryContainer,
+  'onSecondaryContainer': (s) => s.onSecondaryContainer,
+  'tertiary': (s) => s.tertiary,
+  'onTertiary': (s) => s.onTertiary,
+  'tertiaryContainer': (s) => s.tertiaryContainer,
+  'onTertiaryContainer': (s) => s.onTertiaryContainer,
+  'error': (s) => s.error,
+  'onError': (s) => s.onError,
+  'errorContainer': (s) => s.errorContainer,
+  'onErrorContainer': (s) => s.onErrorContainer,
+  'surface': (s) => s.surface,
+  'onSurface': (s) => s.onSurface,
+  'onSurfaceVariant': (s) => s.onSurfaceVariant,
+  'surfaceContainerLowest': (s) => s.surfaceContainerLowest,
+  'surfaceContainerLow': (s) => s.surfaceContainerLow,
+  'surfaceContainer': (s) => s.surfaceContainer,
+  'surfaceContainerHigh': (s) => s.surfaceContainerHigh,
+  'surfaceContainerHighest': (s) => s.surfaceContainerHighest,
+  'outline': (s) => s.outline,
+  'outlineVariant': (s) => s.outlineVariant,
+  'inverseSurface': (s) => s.inverseSurface,
+  'onInverseSurface': (s) => s.onInverseSurface,
+  'inversePrimary': (s) => s.inversePrimary,
+  'scrim': (s) => s.scrim,
+  'shadow': (s) => s.shadow,
+  'warning': warningColor,
+};
+
 ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
-    {Brightness brightness = Brightness.light, Set<String> knownDrift = const {}}) =>
-    throw UnimplementedError();
+    {Brightness brightness = Brightness.light, Set<String> knownDrift = const {}}) {
+  final scheme = tyLogColorScheme(brightness);
+  final found = tester.elementList(find.byType(RichText)).toList()
+    ..sort((a, b) {
+      final pa = tester.getTopLeft(find.byElementPredicate((e) => e == a));
+      final pb = tester.getTopLeft(find.byElementPredicate((e) => e == b));
+      return pa.dy != pb.dy ? pa.dy.compareTo(pb.dy) : pa.dx.compareTo(pb.dx);
+    });
+  final screen = [for (final e in found) (e.widget as RichText).text];
+  final missing = <String>[], style = <String>[], color = <String>[], drift = <String>[];
+  var next = 0;
+  for (final t in digest.texts) {
+    if (knownDrift.contains(t.text)) {
+      drift.add(t.text);
+      continue;
+    }
+    final token = t.style == null ? null : kTypeTokens[t.style];
+    if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
+    final role = t.color == null ? null : _palette[t.color];
+    if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
+    final at = screen.indexWhere((s) => s.toPlainText() == t.text, next);
+    if (at < 0) {
+      missing.add(t.text);
+      continue;
+    }
+    next = at + 1;
+    final spanStyle = screen[at].style;
+    if (token != null && spanStyle?.fontSize != token.size) style.add('${t.text}: ${t.style}');
+    if (role != null && spanStyle?.color?.toARGB32() != role(scheme).toARGB32()) {
+      color.add('${t.text}: ${t.color}');
+    }
+  }
+  return ScreenCompare(missing: missing, styleMismatches: style, colorMismatches: color, driftUsed: drift);
+}
