@@ -226,13 +226,9 @@ extension _EnrichFlow on _HomeScreenState {
           ),
       ]);
     }
-    final file = enrichMentionsPath(path);
     final latest = await _readMentions(v, path);
     if (latest == null || latest.contentSha != mentions.contentSha) return;
-    final json = (jsonDecode(await v.storage.readText(file)) as Map)
-        .cast<String, Object?>();
-    json['content_sha'] = enrichContentSha(updated);
-    await v.storage.writeText(file, '${jsonEncode(json)}\n');
+    await retargetMentions(v.storage, path, updated);
   }
 
   Future<void> _refreshEnrichment() async {
@@ -717,11 +713,7 @@ extension _EnrichFlow on _HomeScreenState {
           (path != note || workspace.source == linked)) {
         // Same lines, new text: move the mentions file along so the worker
         // does not pay a model call to rediscover what the user just did.
-        final file = enrichMentionsPath(path);
-        final json = (jsonDecode(await v.storage.readText(file)) as Map)
-            .cast<String, Object?>();
-        json['content_sha'] = enrichContentSha(linked);
-        await v.storage.writeText(file, '${jsonEncode(json)}\n');
+        await retargetMentions(v.storage, path, linked);
       }
     }
     // Learn the name itself: "Катя" becomes an alias of her page.
@@ -816,11 +808,7 @@ extension _EnrichFlow on _HomeScreenState {
     if (mentions == null || enrichContentSha(before) != mentions.contentSha) {
       return;
     }
-    final file = enrichMentionsPath(path);
-    final json = (jsonDecode(await v.storage.readText(file)) as Map)
-        .cast<String, Object?>();
-    json['content_sha'] = enrichContentSha(after);
-    await v.storage.writeText(file, '${jsonEncode(json)}\n');
+    await retargetMentions(v.storage, path, after);
   }
 
   Future<void> _rejectEnrichTag(String path, String tag) async {
@@ -863,11 +851,7 @@ extension _EnrichFlow on _HomeScreenState {
         mentions != null &&
         enrichContentSha(source) == mentions.contentSha) {
       // Same lines: keep the worker from re-reading what the user just filed.
-      final file = enrichMentionsPath(path);
-      final json = (jsonDecode(await v.storage.readText(file)) as Map)
-          .cast<String, Object?>();
-      json['content_sha'] = enrichContentSha(marked);
-      await v.storage.writeText(file, '${jsonEncode(json)}\n');
+      await retargetMentions(v.storage, path, marked);
     }
     await _refreshEnrichDay(path);
   }

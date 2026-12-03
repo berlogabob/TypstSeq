@@ -95,8 +95,25 @@ String enrichContentSha(String source) {
 /// sets `content_sha` to [enrichContentSha] of [newSource] and keeps every
 /// other key and its order. False, writing nothing, when the file is missing or
 /// is not a JSON object.
-Future<bool> retargetMentions(VaultStorage storage, String notePath, String newSource) =>
-    throw UnimplementedError();
+Future<bool> retargetMentions(
+  VaultStorage storage,
+  String notePath,
+  String newSource,
+) async {
+  final file = enrichMentionsPath(notePath);
+  if (!await storage.exists(file)) return false;
+  final Object? json;
+  try {
+    json = jsonDecode(await storage.readText(file));
+  } on FormatException {
+    return false;
+  }
+  if (json is! Map) return false;
+  final map = json.cast<String, Object?>();
+  map['content_sha'] = enrichContentSha(newSource);
+  await storage.writeText(file, '${jsonEncode(map)}\n');
+  return true;
+}
 
 /// Lowercase, no accents, letters and digits only: "Kátia Z." -> "katiaz".
 String enrichKey(String s) => unorm
