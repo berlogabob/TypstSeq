@@ -104,7 +104,10 @@ void main() {
 
   test('query does not filter the index', () {
     expect(
-      identical(filterIndexForAtlas(_index, const AtlasState(query: 'x')), _index),
+      identical(
+        filterIndexForAtlas(_index, const AtlasState(query: 'x')),
+        _index,
+      ),
       isTrue,
     );
   });

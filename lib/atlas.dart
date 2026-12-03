@@ -88,7 +88,8 @@ class AtlasState {
 
 /// Whether [node] stays at full strength under [query]: true for an empty or
 /// blank query; otherwise [node]'s title contains the trimmed query, ignoring case.
-bool atlasNodeMatches(GraphNode node, String query) => throw UnimplementedError();
+bool atlasNodeMatches(GraphNode node, String query) =>
+    throw UnimplementedError();
 
 Set<T> toggled<T>(Set<T> set, T value) =>
     set.contains(value) ? ({...set}..remove(value)) : {...set, value};
