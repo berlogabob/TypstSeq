@@ -42,6 +42,38 @@ class LinksPanel extends StatelessWidget {
   /// Called with the link text when the user taps Undo on a machine link.
   final ValueChanged<String>? onUndoLink;
 
+  Widget _trailing(BuildContext context, String link, IconData icon) {
+    final status = statusOf?.call(link);
+    final label = switch (status) {
+      LinkStatus.machine => 'Auto',
+      LinkStatus.user => 'You',
+      LinkStatus.outdated => 'Outdated',
+      _ => null,
+    };
+    if (label == null) return Icon(icon);
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          key: Key('link-badge-$link'),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (status == LinkStatus.machine && onUndoLink != null)
+          IconButton(
+            key: Key('link-undo-$link'),
+            tooltip: 'Undo link',
+            icon: const Icon(Icons.undo),
+            onPressed: () => onUndoLink!(link),
+          ),
+        Icon(icon),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -78,7 +110,7 @@ class LinksPanel extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: kSpace8),
                 title: Text(link),
                 subtitle: Text(subtitle),
-                trailing: Icon(icon),
+                trailing: _trailing(context, link, icon),
                 shape: RoundedRectangleBorder(borderRadius: kRadiusListTile),
                 onTap: resolved.status == LinkResolutionStatus.ambiguous
                     ? null

@@ -44,6 +44,8 @@ import 'package:tylog_core/tylog_core.dart'
         decisionsDir,
         encodeDecisions,
         loadDecisions,
+        LinkStatus,
+        loadLinkStatuses,
         runClusterStep;
 import 'package:tylog_core/values.dart';
 import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
@@ -640,6 +642,61 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _oltCacheLoading = false;
   OltCacheMeta _oltMeta = const OltCacheMeta();
   bool _oltSignedOut = false;
+
+  // Link badges of the open note, cached by (vault, note, index revision).
+  Map<String, LinkStatus> _linkStatuses = const {};
+  (Vault?, String?, int)? _linkStatusKey;
+
+  void _loadLinkStatuses(Vault? v, String? path, VaultIndex? idx) {
+    if (v == null || path == null || idx == null) return;
+    final key = (v, path, workspace.indexRevision);
+    if (_linkStatusKey == key) return;
+    _linkStatusKey = key;
+    unawaited(() async {
+      Map<String, LinkStatus> loaded;
+      try {
+        loaded = await loadLinkStatuses(v.storage, idx, path);
+      } catch (error) {
+        debugPrint('Could not load link statuses: $error');
+        return;
+      }
+      // A result for a note that is no longer open is dropped.
+      if (!mounted || _linkStatusKey != key) return;
+      setState(() => _linkStatuses = loaded);
+    }());
+  }
+
+  Future<void> _undoLink(String link) async {
+    final v = vault;
+    final path = note;
+    final idx = index;
+    final device = vaultRegistry?.deviceId;
+    if (v == null || path == null || idx == null || device == null) return;
+    final lower = link.toLowerCase();
+    final target = idx.notes
+        .where((n) => n.id == link || n.title.toLowerCase() == lower)
+        .firstOrNull;
+    if (target == null) return;
+    final saved = await workspace.mutateNote(
+      path,
+      (source) => unlinkRefNote(source, target.id),
+    );
+    if (!saved) return;
+    await _appendEnrichLedger(v, enrichFeedbackDir, device, [
+      EnrichFeedback(
+        surface: link,
+        entity: target.id,
+        accepted: false,
+        note: path,
+        at: DateTime.now().toUtc().toIso8601String(),
+        proposedBy: 'user',
+      ),
+    ]);
+    _linkStatusKey = null;
+    if (!mounted) return;
+    setState(() {});
+    showSnack(context, 'Link removed');
+  }
 
   void _loadOltForToday() {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
@@ -2753,7 +2810,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     item.notePath != current,
               )
               .toList();
+    _loadLinkStatuses(v, current, index);
     final linksPanel = LinksPanel(
+      statusOf: (link) => _linkStatuses[link],
+      onUndoLink: _undoLink,
       current: current,
       outgoing: outgoing,
       backlinks: backlinks,

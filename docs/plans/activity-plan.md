@@ -2301,7 +2301,7 @@ Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they
 - [x] W57.5 (luna) loadLinkStatuses for the links panel: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.5b (terra) loadLinkStatuses implemented (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W57.6 (luna) links panel badge and Undo button, widget level: test first (luna) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet)
+- [x] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet) (badge, Undo, statuses cached per (vault, note, revision); gate green 01:05)
 
 Wave 57, 4. W47.3 a degraded build keeps the old index
 - [x] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna) (gpt-6-luna, 2 min, attempt 1)
