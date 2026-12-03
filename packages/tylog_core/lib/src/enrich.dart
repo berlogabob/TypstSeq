@@ -91,6 +91,13 @@ String enrichContentSha(String source) {
       .toString();
 }
 
+/// Moves the mentions file of [notePath] along with an edit the user made:
+/// sets `content_sha` to [enrichContentSha] of [newSource] and keeps every
+/// other key and its order. False, writing nothing, when the file is missing or
+/// is not a JSON object.
+Future<bool> retargetMentions(VaultStorage storage, String notePath, String newSource) =>
+    throw UnimplementedError();
+
 /// Lowercase, no accents, letters and digits only: "Kátia Z." -> "katiaz".
 String enrichKey(String s) => unorm
     .nfd(s)

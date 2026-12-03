@@ -2366,7 +2366,7 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.29b (sonnet) appendDecisions implemented; entity_board and github_project_board use it (sonnet) (appendDecisions implemented; 3 board writes use it; no test changed; gate green 01:45)
 - [x] W57.30 (luna) storeBoardAsset: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.30b (sonnet) storeBoardAsset implemented; whiteboard uses it (sonnet) (storeBoardAsset implemented (also fixed escaped &lt; in its doc); whiteboard uses it and writeBoard for the conflict copy (same bytes); no test changed; gate green 01:47)
-- [ ] W57.31 (luna) retargetMentions: test first (luna)
+- [x] W57.31 (luna) retargetMentions: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet)
 - [ ] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only)
 - [x] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns **Done 2026-12-03 00:57: luna ran W56.86 to W56.96 again on 2026-12-03, quota is back**

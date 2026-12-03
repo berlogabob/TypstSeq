@@ -66,3 +66,4 @@ W57.29	gpt-6-luna	01:42	1	packages/tylog_core/lib/src/attention.dart,packages/ty
 W57.29b	sonnet-runner	01:45	6	packages/tylog_core/lib/src/attention.dart,lib/widgets/entity_board.dart,lib/widgets/github_project_board.dart	0	pass	1
 W57.30	gpt-6-luna	01:45	1	packages/tylog_core/lib/src/board.dart,packages/tylog_core/test/board_test.dart	0	pass	1
 W57.30b	sonnet-runner	01:47	5	packages/tylog_core/lib/src/board.dart,lib/widgets/whiteboard.dart	0	pass	1
+W57.31	gpt-6-luna	01:47	0	packages/tylog_core/lib/src/enrich.dart,packages/tylog_core/test/retarget_mentions_test.dart	0	pass	1
