@@ -14,7 +14,80 @@ Future<bool> editRichCell(
   BuildContext context, {
   required String source,
   required Future<String?> Function(String text) submit,
-}) => throw UnimplementedError();
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (_) => _RichCellDialog(source: source, submit: submit),
+    ) ??
+    false;
+
+class _RichCellDialog extends StatefulWidget {
+  const _RichCellDialog({required this.source, required this.submit});
+
+  final String source;
+  final Future<String?> Function(String text) submit;
+
+  @override
+  State<_RichCellDialog> createState() => _RichCellDialogState();
+}
+
+class _RichCellDialogState extends State<_RichCellDialog> {
+  late final _controller = TextEditingController(text: widget.source);
+  String? _reason;
+  bool _pending = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _pending = true);
+    final reason = await widget.submit(_controller.text);
+    if (!mounted) return;
+    if (reason == null) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _pending = false;
+        _reason = reason;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Edit as Typst'),
+    content: TextField(
+      key: const Key('rich-cell-field'),
+      controller: _controller,
+      autofocus: true,
+      minLines: 3,
+      maxLines: null,
+      style: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+      decoration: InputDecoration(
+        border: kFieldBorder,
+        labelText: 'Typst source',
+        helperText: 'Typst text, saved exactly as typed.',
+        errorText: _reason,
+        errorMaxLines: 3,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(false),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _pending ? null : _save,
+        child: const Text('Save'),
+      ),
+    ],
+  );
+}
 
 /// Edits one grid cell where it is. Returns the new text, or null when
 /// nothing changes. [cell] is the cell's rectangle in global coordinates;

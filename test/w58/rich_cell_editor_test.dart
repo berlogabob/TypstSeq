@@ -139,8 +139,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    final save = tester.widget<TextButton>(
-      find.widgetWithText(TextButton, 'Save'),
+    // The primary action is a FilledButton (design guard, frame W58.F3).
+    final save = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save'),
     );
     expect(save.onPressed, isNull);
     await tester.tap(find.text('Save'), warnIfMissed: false);
