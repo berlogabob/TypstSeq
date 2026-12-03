@@ -3,16 +3,16 @@ import 'table_settings.dart';
 
 class TableMerge {
   const TableMerge({
-    required int row,
-    required int column,
-    required int rowSpan,
-    required int colSpan,
+    required this.row,
+    required this.column,
+    required this.rowSpan,
+    required this.colSpan,
   });
 
-  int get row => throw UnimplementedError();
-  int get column => throw UnimplementedError();
-  int get rowSpan => throw UnimplementedError();
-  int get colSpan => throw UnimplementedError();
+  final int row;
+  final int column;
+  final int rowSpan;
+  final int colSpan;
 }
 
 class TableColumn {
@@ -56,10 +56,10 @@ class TableData {
     this.lockedRows = const {},
     this.fixedLinks = const {},
     this.rowModified = const [],
-    List<TableMerge> merges = const [],
-    Map<int, String> fixedRows = const {},
-    int namesRow = 0,
-    Map<int, Map<int, String>> richSources = const {},
+    this.merges = const [],
+    this.fixedRows = const {},
+    this.namesRow = 0,
+    this.richSources = const {},
   });
 
   final String title;
@@ -86,11 +86,19 @@ class TableData {
   /// True hides Rename / Add / Delete column: columns come from the source.
   final bool fixedColumns;
 
-  List<TableMerge> get merges => throw UnimplementedError();
-  Map<int, String> get fixedRows => throw UnimplementedError();
-  int get namesRow => throw UnimplementedError();
-  Map<int, Map<int, String>> get richSources => throw UnimplementedError();
-  int gridRow(int row) => throw UnimplementedError();
+  /// Merged cell regions in the table grid.
+  final List<TableMerge> merges;
+
+  /// Fixed grid rows and their source text.
+  final Map<int, String> fixedRows;
+
+  /// Grid row containing the column names.
+  final int namesRow;
+
+  /// Original rich source text by row and column.
+  final Map<int, Map<int, String>> richSources;
+
+  int gridRow(int row) => row < namesRow ? row : row + 1;
 }
 
 class TableChanges {
