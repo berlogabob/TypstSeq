@@ -15,8 +15,18 @@ import 'widgets/loading.dart';
 /// A cell's fill: [base] lerped toward the surface by `0.35 + t`, where
 /// `t = (0.18 * depth + (oddSibling ? 0.07 : 0)).clamp(0, 0.6)`.
 @visibleForTesting
-Color territoryCellFill({required Color base, required int depth, required bool oddSibling, required ColorScheme scheme}) =>
-    throw UnimplementedError();
+Color territoryCellFill({
+  required Color base,
+  required int depth,
+  required bool oddSibling,
+  required ColorScheme scheme,
+}) {
+  // Deeper levels fade toward the surface; alternate siblings a notch so
+  // adjacent cells of one parent still separate without borders doing all
+  // the work.
+  final t = (0.18 * depth + (oddSibling ? 0.07 : 0.0)).clamp(0.0, 0.6);
+  return Color.lerp(base, scheme.surface, 0.35 + t)!;
+}
 
 /// A cell's children are revealed once its on-screen area exceeds this square
 /// (per-cell semantic zoom — big communities open earlier than small ones).
@@ -536,6 +546,7 @@ class _VoronoiViewState extends State<VoronoiView>
                     transform: _transform,
                     selectedPath: _selectedPath,
                     clusterNames: widget.clusterNames,
+                    lensFills: widget.lensFills,
                     onActivate: (cell) => _selectCell(cell, viewport),
                   ),
                 ),
@@ -621,6 +632,7 @@ class _VoronoiPainter extends CustomPainter {
     required this.selectedPath,
     required this.onActivate,
     required this.clusterNames,
+    required this.lensFills,
   }) : super(repaint: transform);
 
   final List<_Cell> cells;
@@ -634,6 +646,7 @@ class _VoronoiPainter extends CustomPainter {
   final TransformationController transform;
   final String? selectedPath;
   final Map<String, String> clusterNames;
+  final Map<String, Color> lensFills;
 
   /// What tapping (or activating via a screen reader) a cell does. The state
   /// handles selection and overflow cells; the painter only reports the cell.
@@ -654,17 +667,23 @@ class _VoronoiPainter extends CustomPainter {
 
   String _name(String label) => clusterNames[label] ?? prettyGraphLabel(label);
 
-  Color _fillFor(_Cell cell, int siblingIndex) {
-    final base = colorForSlot(cell.colorSlot, rootCount, colorScheme);
-    // Deeper levels fade toward the surface; alternate siblings a notch so
-    // adjacent cells of one parent still separate without borders doing all
-    // the work.
-    final t = (0.18 * cell.depth + (siblingIndex.isOdd ? 0.07 : 0.0)).clamp(
-      0.0,
-      0.6,
-    );
-    return Color.lerp(base, colorScheme.surface, 0.35 + t)!;
+  /// The root cell's label of [cell]'s tree.
+  String _rootLabel(_Cell cell) {
+    var c = cell;
+    while (c.depth > 0 && c.parent >= 0) {
+      c = cells[c.parent];
+    }
+    return c.label;
   }
+
+  Color fillFor(_Cell cell, int siblingIndex) => territoryCellFill(
+    base:
+        lensFills[_rootLabel(cell)] ??
+        colorForSlot(cell.colorSlot, rootCount, colorScheme),
+    depth: cell.depth,
+    oddSibling: siblingIndex.isOdd,
+    scheme: colorScheme,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -703,11 +722,11 @@ class _VoronoiPainter extends CustomPainter {
         Paint()
           ..color = cell.children.isNotEmpty && !cell.ready
               ? Color.lerp(
-                  _fillFor(cell, siblingIndex),
+                  fillFor(cell, siblingIndex),
                   colorScheme.surface,
                   0.5,
                 )!
-              : _fillFor(cell, siblingIndex),
+              : fillFor(cell, siblingIndex),
       );
       canvas.drawPath(cell.path, border);
       if (cell.id == selectedPath) {
@@ -880,7 +899,8 @@ class _VoronoiPainter extends CustomPainter {
       oldDelegate.selectedPath != selectedPath ||
       oldDelegate.rootCount != rootCount ||
       oldDelegate.colorScheme != colorScheme ||
-      oldDelegate.clusterNames != clusterNames;
+      oldDelegate.clusterNames != clusterNames ||
+      !mapEquals(oldDelegate.lensFills, lensFills);
 
   @override
   bool shouldRebuildSemantics(covariant _VoronoiPainter oldDelegate) =>

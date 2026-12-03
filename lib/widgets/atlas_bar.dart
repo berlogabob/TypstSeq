@@ -40,7 +40,6 @@ class AtlasBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final territory = atlas.map == 'voronoi';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
       child: Row(
@@ -59,11 +58,9 @@ class AtlasBar extends StatelessWidget {
               child: _MenuLabel(atlasMaps[atlas.map] ?? atlas.map),
             ),
           ),
-          // Territory cells are coloured by topic; the lens does not apply.
           Flexible(
             child: PopupMenuButton<AtlasLens>(
               tooltip: 'Colour by',
-              enabled: !territory,
               initialValue: atlas.lens,
               onSelected: (lens) => onChanged(atlas.copyWith(lens: lens)),
               itemBuilder: (_) => [
@@ -71,9 +68,8 @@ class AtlasBar extends StatelessWidget {
                   PopupMenuItem(value: entry.key, child: Text(entry.value)),
               ],
               child: _MenuLabel(
-                atlasLensLabels[territory ? AtlasLens.topic : atlas.lens]!,
+                atlasLensLabels[atlas.lens]!,
                 icon: Icons.palette_outlined,
-                enabled: !territory,
               ),
             ),
           ),
@@ -189,17 +185,14 @@ class AtlasBar extends StatelessWidget {
 }
 
 class _MenuLabel extends StatelessWidget {
-  const _MenuLabel(this.text, {this.icon, this.enabled = true});
+  const _MenuLabel(this.text, {this.icon});
 
   final String text;
   final IconData? icon;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final color = enabled
-        ? Theme.of(context).colorScheme.onSurface
-        : Theme.of(context).disabledColor;
+    final color = Theme.of(context).colorScheme.onSurface;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: kSpace8,

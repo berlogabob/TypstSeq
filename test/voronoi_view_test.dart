@@ -104,18 +104,13 @@ void main() {
       Color.lerp(base, scheme.surface, 0.35),
     );
     expect(
-      territoryCellFill(
-        base: base,
-        depth: 1,
-        oddSibling: true,
-        scheme: scheme,
-      ),
+      territoryCellFill(base: base, depth: 1, oddSibling: true, scheme: scheme),
       Color.lerp(base, scheme.surface, 0.35 + 0.25),
     );
     expect(
       territoryCellFill(
         base: base,
-        depth: 3,
+        depth: 4,
         oddSibling: false,
         scheme: scheme,
       ),
@@ -419,5 +414,90 @@ void main() {
   ) async {
     await tester.pumpWidget(host());
     expect(find.text('Analyzing communities…'), findsOneWidget);
+  });
+
+  group('lens fills', () {
+    Future<dynamic> pumpFills(
+      WidgetTester tester,
+      Map<String, Color> Function(ColorScheme) fills,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: VoronoiView(
+                index: index,
+                communities: communities,
+                indexRevision: 1,
+                onOpenPath: (_) {},
+                lensFills: fills(Theme.of(context).colorScheme),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _waitForLayout(tester);
+      return painter(tester);
+    }
+
+    String rootLabel(dynamic p, dynamic cell) {
+      var c = cell;
+      while (c.depth != 0) {
+        c = p.cells[c.parent];
+      }
+      return c.label as String;
+    }
+
+    testWidgets('an override colours its root cell and its descendants', (
+      tester,
+    ) async {
+      final p = await pumpFills(tester, (s) => {'__none__': s.tertiary});
+      final label = rootLabel(p, p.cells[p.roots.first]);
+      final scheme = p.colorScheme as ColorScheme;
+      final p2 = await pumpFills(tester, (s) => {label: s.tertiary});
+      for (final cell in p2.cells) {
+        final expected = rootLabel(p2, cell) == label
+            ? scheme.tertiary
+            : colorForSlot(cell.colorSlot as int, p2.rootCount as int, scheme);
+        for (final sibling in [0, 1]) {
+          expect(
+            p2.fillFor(cell, sibling),
+            territoryCellFill(
+              base: expected,
+              depth: cell.depth as int,
+              oddSibling: sibling.isOdd,
+              scheme: scheme,
+            ),
+          );
+        }
+      }
+      expect(
+        p2.cells.any((c) => c.depth > 0 && rootLabel(p2, c) == label),
+        isTrue,
+        reason: 'fixture: the overridden root has descendants',
+      );
+    });
+
+    testWidgets('without lens fills every cell keeps its slot colour', (
+      tester,
+    ) async {
+      final p = await pumpFills(tester, (_) => const {});
+      final scheme = p.colorScheme as ColorScheme;
+      for (final cell in p.cells) {
+        expect(
+          p.fillFor(cell, 0),
+          territoryCellFill(
+            base: colorForSlot(
+              cell.colorSlot as int,
+              p.rootCount as int,
+              scheme,
+            ),
+            depth: cell.depth as int,
+            oddSibling: false,
+            scheme: scheme,
+          ),
+        );
+      }
+    });
   });
 }

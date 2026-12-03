@@ -181,6 +181,14 @@ extension _GraphFlow on _HomeScreenState {
     index: _atlasIndex(index, null),
     communities: communities,
     indexRevision: Object.hash(workspace.indexRevision, _atlas.graphKey),
+    lensFills: communities == null
+        ? const {}
+        : territoryLensColors(
+            _atlasIndex(index, null),
+            communities,
+            _atlas.lens,
+            Theme.of(context).colorScheme,
+          ),
     clusterNames: workspace.clusterNames,
     onRenameCluster: workspace.renameCluster,
     initialSelectedPath: _graphSelectedPath,
