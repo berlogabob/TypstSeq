@@ -12,3 +12,5 @@ W61.4	gpt-6-luna	17:28	0	packages/tylog_core/test/table/typst_cli.dart,packages/
 W61.4b	gpt-6.1-terra	17:29	0	packages/tylog_core/test/table/typst_cli.dart	0	pass	1
 W61.5	gpt-6-luna	17:29	1	packages/tylog_core/test/part_of_mixed_test.dart,packages/tylog_core/test/fixtures/w61_old_probe_test.dart.txt	0	pass	1
 W61.5b	gpt-6.1-terra	17:31	0	packages/tylog_core/test/part_of_mixed_test.dart	0	pass	1
+W61.6	gpt-6-luna	17:32	2	test/w61/part_of_table_test.dart	0	fail	1
+W61.6	gpt-6-luna	17:34	0	test/w61/part_of_table_test.dart	0	pass	2

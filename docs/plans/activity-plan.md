@@ -2548,7 +2548,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.4b (terra) `typstCompiles` test helper (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W61.5 (luna) test first: mixed versions, the 0.30.0 core reads what the new code writes (gpt-6-luna, 1 min, attempt 1)
 - [x] W61.5b (terra) `runOldCore` for the mixed-version test (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W61.6 (luna) test first: the table reads and writes `part_of` in every form
+- [x] W61.6 (luna) test first: the table reads and writes `part_of` in every form (gpt-6-luna, 0 min, attempt 2)
 - [ ] W61.6b (sonnet) table: Part of reads targets and writes through `partOfValue`
 - [ ] W61.7 (luna) test first: the Details card reads and writes `part_of` in every form
 - [ ] W61.7b (sonnet) Details card: targets in, `partOfValue` out
