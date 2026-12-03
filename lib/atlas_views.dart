@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:tylog_core/graph.dart' show GraphEdgeKind;
 import 'package:tylog_core/storage.dart';
+import 'package:tylog_core/tylog_core.dart' show NoteOrigin;
 
 import 'atlas.dart';
 
@@ -23,12 +27,119 @@ class AtlasView {
 
 /// The saved views, in file order; `[]` when the file is missing, is not JSON,
 /// has another `schema`, or holds no usable view.
-Future<List<AtlasView>> readAtlasViews(VaultStorage storage) =>
-    throw UnimplementedError();
+Future<List<AtlasView>> readAtlasViews(VaultStorage storage) async {
+  final file = await _readFile(storage);
+  final views = file?['views'];
+  if (file == null || views is! List) return const [];
+  return [for (final item in views) ?_decode(item)];
+}
 
 /// Writes [views] as `_system/graph/views.json` (schema 1, two-space indent,
 /// final newline), keeping unknown top-level keys of the file already there
 /// and each view's [AtlasView.extra]. Two views with the same name (ignoring
 /// case): the later replaces the earlier in place.
-Future<void> writeAtlasViews(VaultStorage storage, List<AtlasView> views) =>
-    throw UnimplementedError();
+Future<void> writeAtlasViews(
+  VaultStorage storage,
+  List<AtlasView> views,
+) async {
+  final unique = <AtlasView>[];
+  for (final view in views) {
+    final at = unique.indexWhere(
+      (v) => v.name.toLowerCase() == view.name.toLowerCase(),
+    );
+    if (at < 0) {
+      unique.add(view);
+    } else {
+      unique[at] = view;
+    }
+  }
+  final all = <String, Object?>{
+    ...?await _readFile(storage),
+    'schema': 1,
+    'views': [for (final view in unique) _encode(view)],
+  };
+  await storage.createDirectory('_system/graph');
+  await storage.writeText(
+    atlasViewsPath,
+    '${const JsonEncoder.withIndent('  ').convert(all)}\n',
+  );
+}
+
+/// The file's top-level map when it is schema 1; null otherwise (missing,
+/// corrupt, other schema). An IO error on an existing file propagates.
+Future<Map<String, Object?>?> _readFile(VaultStorage storage) async {
+  if (!await storage.exists(atlasViewsPath)) return null;
+  try {
+    final data = jsonDecode(await storage.readText(atlasViewsPath));
+    if (data is Map && data['schema'] == 1) {
+      return data.cast<String, Object?>();
+    }
+  } on FormatException {
+    // A corrupt file reads as empty and is replaced on the next write.
+  }
+  return null;
+}
+
+const _known = {
+  'name',
+  'map',
+  'lens',
+  'hidden_origins',
+  'hidden_kinds',
+  'hidden_edges',
+  'show_suggestions',
+  'unlinked_only',
+  'focus',
+};
+
+AtlasView? _decode(Object? item) {
+  if (item is! Map) return null;
+  final name = item['name'];
+  if (name is! String || name.trim().isEmpty) return null;
+  List<String> names(Object? v) => [
+    if (v is List)
+      for (final e in v)
+        if (e is String) e,
+  ];
+  final map = item['map'];
+  final focus = item['focus'];
+  return AtlasView(
+    name: name,
+    focusId: focus is String ? focus : null,
+    extra: {
+      for (final e in item.entries)
+        if (!_known.contains(e.key)) e.key as String: e.value,
+    },
+    state: AtlasState(
+      map: map is String && atlasMaps.containsKey(map) ? map : 'local',
+      lens: AtlasLens.values.asNameMap()[item['lens']] ?? AtlasLens.topic,
+      hiddenOrigins: {
+        for (final n in names(item['hidden_origins']))
+          ?NoteOrigin.values.asNameMap()[n],
+      },
+      hiddenKinds: names(item['hidden_kinds']).toSet(),
+      hiddenEdges: {
+        for (final n in names(item['hidden_edges']))
+          ?GraphEdgeKind.values.asNameMap()[n],
+      },
+      showSuggestions: item['show_suggestions'] != false,
+      unlinkedOnly: item['unlinked_only'] == true,
+    ),
+  );
+}
+
+Map<String, Object?> _encode(AtlasView view) {
+  final state = view.state;
+  return {
+    ...view.extra,
+    'name': view.name,
+    'map': state.map,
+    'lens': state.lens.name,
+    'hidden_origins': [for (final o in state.hiddenOrigins) o.name]..sort(),
+    'hidden_kinds': [...state.hiddenKinds]..sort(),
+    'hidden_edges': [for (final e in state.hiddenEdges) e.name]..sort(),
+    'show_suggestions': state.showSuggestions,
+    'unlinked_only': state.unlinkedOnly,
+    'focus': ?view.focusId,
+  };
+}

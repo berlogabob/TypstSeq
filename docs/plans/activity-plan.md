@@ -2331,7 +2331,7 @@ Wave 57, 7. App screen for the connection priority (model, then the screen)
 
 Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)
 - [x] W57.16 (luna) saved atlas views file: test first (luna) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W57.16b (sonnet) atlas views read and write (sonnet)
+- [x] W57.16b (sonnet) atlas views read and write (sonnet) (readAtlasViews and writeAtlasViews; test file only reformatted by the runner; gate green 01:18)
 - [x] W57.17 (luna) GraphNode.modifiedMillis: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [x] W57.17b (terra) note nodes carry their modified time (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W57.18 (luna) Recency lens colour and fade: test first (luna)
