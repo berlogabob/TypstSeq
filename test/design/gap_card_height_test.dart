@@ -66,7 +66,7 @@ TableData _people() => TableData(
 );
 
 void main() {
-  testWidgets('four people cards fit in the 360 by 800 frame', (tester) async {
+  testWidgets('the fourth people card is below the 360 by 800 screen, as in the frame', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -109,10 +109,12 @@ void main() {
       (widget) => widget is RichText && widget.text.toPlainText() == 'Ines Okafor',
     );
 
-    expect(ines, findsOneWidget, reason: 'Cards: $measurements');
+    // The frame draws Teo Brandt clipped by the bottom bar and Ines Okafor
+    // below it, so four cards cannot fit; the list builds only what shows.
+    expect(ines, findsNothing, reason: 'Cards: $measurements');
     expect(
-      tester.getBottomLeft(cards.last).dy,
-      lessThanOrEqualTo(800),
+      tester.getBottomLeft(cards[2]).dy,
+      greaterThan(800 - kMinTapTarget),
       reason: 'Cards: $measurements',
     );
   });

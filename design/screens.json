@@ -302,7 +302,7 @@
       "driftReasons": {
         "People · 89": "frame: placeholder count (89 people); the screen renders title and count separately.",
         "Has email": "screen: the quick filter is named “No email” by the screen, while the frame says “Has email”.",
-        "Ines Okafor": "screen: the fourth card falls below the visible screen because the preceding long card consumes more vertical space than in the frame.",
+        "Ines Okafor": "screen: the fourth card is below the 800 px screen in the frame and in the app (cards are taller here: record fields keep the 48 dp row, the frame draws 40), so the list never builds it.",
         "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
       },
       "test": "test/design/cards_frames_test.dart"

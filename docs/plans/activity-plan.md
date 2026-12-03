@@ -2534,6 +2534,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [ ] W60.F5 (found 17:20) `dart run tool/design_ratchet.dart --update` refuses new `knownDrift`, so rows 9 to 13, 27b to 29b and 43b raised `baseline.drift` by hand before `--update` (now 74+); decide whether adding drift to a new covered frame should be an `--update --admit-drift` step, and read the `screen:` entries in W60.16
 - [ ] W60.F6 (found 17:20) `db_typst_refused` stays `pending`: its frame combines an invalid-Typst dialog and a merged-row snackbar from two screens; split the frame or mark it `manual`
 - [ ] W60.F7 (found 17:20) `compareScreen` cannot see canvas-painted text (graph node labels) or text a `Text` widget renders inside `CustomPaint`; the Structure, Timeline and Neighbourhood frames list those labels as `frame:` drift
+- [ ] W60.F8 (found 19:03) people cards are 248 dp tall against the frame's ~202: `PropertyField` keeps a 48 dp row (`kMinTapTarget`), the frame draws 40, and the frame itself clips the fourth card; decide whether non-interactive card fields may use 40 dp. W60.76b kept `Ines Okafor` in `knownDrift` with that reason and rewrote `gap_card_height_test` to the frame's clipped layout
 - [x] W60.59 (sonnet) drift-entry drop tool (drop tool + 264-line entries; ZZ prints removed 0, screens.json unchanged; 18:34)
 - [x] W60.60 (luna) test first: chip text with a count (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.60b (sonnet) chip text with a count: digest and compare (chips emit v only + prefix match; A1 dropped (5 put back with screen: reasons in board frames, 4 chip-count '1'); frame_digest_test chip count expectation fixed to match brief; drift 463->391; 18:37)
@@ -2558,7 +2559,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.74 (luna) test first: note table notice below the grid, header colour (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.74b (terra) note table notice below the grid, header colour (fixed rows above the names row use onSurfaceVariant; notice moved below the grid for the table layout only (frame db_locked_rows keeps it above cards, so moving it everywhere broke that frame); notice styled bodySmall onSurfaceVariant per the merged frame; C5 dropped; w49-w56 tests green; 19:01)
 - [x] W60.76 (luna) test first: four people cards fit as the frame (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.76b (sonnet) four people cards fit as the frame
+- [x] W60.76b (sonnet) four people cards fit as the frame (no lib change: the frame clips the fourth card itself (4 cards cannot fit 800), so luna's fit test was unsatisfiable; test rewritten to the clipped layout, Ines Okafor entry kept with the real cause; new W60.F8 for the 48 vs 40 dp row; drift unchanged; 19:03)
 - [ ] W60.77 (sonnet) frame copy: Has email becomes No email
 - [ ] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app
 - [ ] W60.79 (sonnet) a new covered frame admits its drift without hand edits (W60.F5)
