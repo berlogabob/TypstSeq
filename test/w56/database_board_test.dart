@@ -177,13 +177,35 @@ void main() {
       findsNothing,
     );
     expect(find.text('Choose a field to group by'), findsOneWidget);
-    await tester.tap(find.text('Group by'));
+    await tester.tap(find.text('Group by…'));
+    expect(choices, 1);
+  });
+
+  testWidgets('empty board group button is tonal and calls its callback', (
+    tester,
+  ) async {
+    var choices = 0;
+    await pumpBoard(tester, groups: null, onChooseGroup: () => choices++);
+
+    final button = find.widgetWithText(FilledButton, 'Group by…');
+    expect(button, findsOneWidget);
+    expect(find.text('Group by'), findsNothing);
+    final theme = Theme.of(tester.element(button));
+    final material = find.descendant(
+      of: button,
+      matching: find.byType(Material),
+    ).first;
+    final color = tester.widget<Material>(material).color;
+    expect(color, theme.colorScheme.secondaryContainer);
+    expect(color, isNot(theme.colorScheme.primary));
+
+    await tester.tap(button);
     expect(choices, 1);
   });
 
   testWidgets('no group omits the button without a callback', (tester) async {
     await pumpBoard(tester, groups: null);
     expect(find.text('Choose a field to group by'), findsOneWidget);
-    expect(find.text('Group by'), findsNothing);
+    expect(find.text('Group by…'), findsNothing);
   });
 }

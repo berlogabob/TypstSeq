@@ -201,3 +201,4 @@ W56.90	gpt-6-luna	00:22	0	test/table/filter_ops_test.dart	0	pass	1
 W56.90b	sonnet-runner	00:23	4	lib/table/filter_ops.dart,test/database_views_test.dart	0	pass	1
 W56.91	gpt-6-luna	00:23	1	test/w56/display_sheet_look_test.dart	0	pass	1
 W56.91b	sonnet-runner	00:25	10	lib/table/display_sheet.dart	0	pass	1
+W56.96	gpt-6-luna	00:26	0	test/w56/database_board_test.dart,test/w56/group_by_choices_test.dart	0	pass	1

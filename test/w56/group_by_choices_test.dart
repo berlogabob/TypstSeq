@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('Board group choices omit the title column', (tester) async {
     await _pump(tester, await _controller(), layout: ViewLayout.board);
-    await _tapText(tester, 'Group by');
+    await _tapText(tester, 'Group by…');
 
     expect(_choiceTitles(tester), ['None', 'Role', 'Note']);
     expect(_inLastSheet('Name'), findsNothing);
