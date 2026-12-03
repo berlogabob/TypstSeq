@@ -7,7 +7,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### New
 
-- The graph has a Structure map: the notes that are part of something, drawn as a tree.
+- The graph has a Structure map: the notes that are part of something, drawn as a tree. On a phone it is an outline, one note per line.
 - The Structure map has a caption under the map with the number of notes in part-of relations.
 - The Network map shows the best-connected notes, with the topics that join at least two of them.
 - The Timeline map has a window of 7, 30, 45 or 90 days in the Filters sheet.
@@ -21,7 +21,7 @@ their history is in the commit log and the GitHub release notes.
 - Every table in a note opens in the table view and can be edited, including tables with header and footer rows, merged cells, and table options such as stroke and fill.
 - Add and delete rows and columns in those tables. Merged cells and the other table options stay as written.
 - A cell with bold, links or maths is edited as its Typst text in a monospace field. Text with unbalanced brackets or quotes is refused, and the editor says why.
-- The Incoming sheet has a Repairs section: each broken link comes with a proposed fix, and you accept, decline, postpone or undo it.
+- The Incoming sheet has a Repairs section: each broken link comes with a proposed fix, and you accept, decline, postpone or undo it. More > Review opens the sheet on any day.
 - Repairs cover empty links, names that differ only in case, `.md` paths, heading anchors, redirects, same-name notes, journal dates, links written as code, missing pages that can be created, notes still to import, and links to deleted notes.
 - On a device set as the healer, the app fixes the safe broken links by itself, checking at most every 15 minutes after the index refreshes. The other broken links wait in Repairs.
 - `tylog heal` on the Mac lists the broken links without changing anything; `tylog heal --apply` fixes them after saving a backup, and `tylog heal --undo ID` reverts one fix.
