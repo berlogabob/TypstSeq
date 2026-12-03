@@ -26,8 +26,8 @@ const autoEntitiesMarker = '// tylog:auto-entities';
 /// Appends a user line above the generated entities block, never inside it.
 String appendAboveAutoBlock(String source, String line) {
   final auto = source.indexOf(autoEntitiesMarker);
-  if (auto < 0) return '${source.trimRight()}\n$line\n';
-  return '${source.substring(0, auto).trimRight()}\n$line\n\n'
+  if (auto < 0) return '${source.replaceFirst(RegExp(r'[\r\n]+$'), '')}\n$line\n';
+  return '${source.substring(0, auto).replaceFirst(RegExp(r'[\r\n]+$'), '')}\n$line\n\n'
       '${source.substring(auto)}';
 }
 
@@ -305,6 +305,43 @@ class EnrichFeedback {
       return null;
     }
   }
+}
+
+/// What supports the link from the note at [notePath] to [entityId]: the
+/// mentions of its mentions file whose `entity` is [entityId] or whose surface
+/// (compared with [enrichKey]) is the surface of a decision on this note and
+/// entity, and every non-shown feedback row for this note and entity, in file
+/// order.
+class LinkEvidence {
+  const LinkEvidence(this.mentions, this.decisions);
+  final List<EnrichMention> mentions;
+  final List<EnrichFeedback> decisions;
+}
+
+Future<LinkEvidence> linkEvidence(
+  VaultStorage storage,
+  String notePath,
+  String entityId,
+) async {
+  final decisions = (await loadEnrichFeedback(storage))
+      .where((event) => event.note == notePath && event.entity == entityId)
+      .toList();
+  final surfaces = decisions.map((event) => enrichKey(event.surface)).toSet();
+  EnrichMentions? parsed;
+  try {
+    parsed = EnrichMentions.tryParse(
+      jsonDecode(await storage.readText(enrichMentionsPath(notePath))),
+    );
+  } catch (_) {}
+  return LinkEvidence(
+    [
+      for (final mention in parsed?.mentions ?? <EnrichMention>[])
+        if (mention.entity == entityId ||
+            surfaces.contains(enrichKey(mention.surface)))
+          mention,
+    ],
+    decisions,
+  );
 }
 
 /// Reads device ledgers with the app's best-effort handling of unavailable files.
@@ -1117,6 +1154,77 @@ String linkMentionInline(String source, EnrichMention mention, NoteRef target) {
       '$before#tylog.ref-note(${typstString(target.id)})'
       '[${line.substring(at, at + mention.surface.length)}]${line.substring(at + mention.surface.length)}';
   return lines.join('\n');
+}
+
+/// Turns every `#tylog.ref-note("<targetId>")[Text]` back into `Text`: the
+/// undo of [linkMentionInline]. A call with another id, with extra arguments
+/// (`label:`), or inside backticks is left alone; every other byte is kept.
+String unlinkRefNote(String source, String targetId) {
+  final prefix = '#tylog.ref-note(${typstString(targetId)})[';
+  var changed = false;
+
+  String unlinkLine(String line) {
+    final out = StringBuffer();
+    var codeTicks = 0;
+    for (var i = 0; i < line.length;) {
+      if (line[i] == r'\' && i + 1 < line.length) {
+        out.write(line.substring(i, i + 2));
+        i += 2;
+      } else if (line[i] == '`') {
+        var end = i + 1;
+        while (end < line.length && line[end] == '`') {
+          end++;
+        }
+        final count = end - i;
+        if (codeTicks == 0) {
+          codeTicks = count;
+        } else if (codeTicks == count) {
+          codeTicks = 0;
+        }
+        out.write(line.substring(i, end));
+        i = end;
+      } else if (codeTicks == 0 && line.startsWith(prefix, i)) {
+        final start = i + prefix.length;
+        var depth = 1;
+        var ticks = 0;
+        var end = start;
+        while (end < line.length && depth > 0) {
+          if (line[end] == r'\' && end + 1 < line.length) {
+            end += 2;
+          } else if (line[end] == '`') {
+            var next = end + 1;
+            while (next < line.length && line[next] == '`') {
+              next++;
+            }
+            final count = next - end;
+            if (ticks == 0) {
+              ticks = count;
+            } else if (ticks == count) {
+              ticks = 0;
+            }
+            end = next;
+          } else {
+            if (ticks == 0 && line[end] == '[') depth++;
+            if (ticks == 0 && line[end] == ']') depth--;
+            end++;
+          }
+        }
+        if (depth == 0) {
+          out.write(unlinkLine(line.substring(start, end - 1)));
+          changed = true;
+          i = end;
+        } else {
+          out.write(line[i++]);
+        }
+      } else {
+        out.write(line[i++]);
+      }
+    }
+    return out.toString();
+  }
+
+  final result = source.split('\n').map(unlinkLine).join('\n');
+  return changed ? result : source;
 }
 
 /// Adds literal tags without rewriting unrelated header fields.

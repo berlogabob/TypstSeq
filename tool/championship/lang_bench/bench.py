@@ -3,6 +3,9 @@
 
     python3 tool/championship/lang_bench/bench.py <model id> [<model id> ...] [--limit N]   # appends to results.jsonl
     python3 tool/championship/lang_bench/bench.py --report                                  # table from results.jsonl
+    --ptlist    add a pt-PT word list to the phrase prompts (to_pt, fix only); rows are labelled <model>+ptlist
+    --glossary  Hy-MT3 model-card terminology prompt with glossary pairs; rows are labelled <model>+glossary
+Both flags are off by default so old rows stay comparable.
 
 Each model is loaded at the worker's context (tool/championship/model_bench/studio_load.py) and runs data.jsonl through the
 worker's own calls: phrase_notes.to_portuguese / correct and transcribe_worker.translate. Scores are automatic:
@@ -51,22 +54,41 @@ def score(item, out):
     return {"sim": sim(out, item["ref"], chars=item["target"] == "ru")}
 
 
-def hy_mt_prompt(text, target):
+PT_LIST = phrase_notes.PT_LIST  # the worker ships the list now; the default run removes it to stay comparable
+# (en, ru, pt) term triples; the model card lists them as "<source> translates to <target>" before the instruction.
+GLOSSARY = [("mobile phone", "мобильный телефон", "telemóvel"), ("breakfast", "завтрак", "pequeno-almoço"),
+            ("bathroom", "ванная", "casa de banho")]
+
+
+def ptlist_chat(chat, keep=True):
+    def wrapped(messages, json_mode=False):
+        text = messages[0]["content"].replace(PT_LIST, "")
+        first = {**messages[0], "content": text + (PT_LIST if keep else "")}
+        return chat([first, *messages[1:]], json_mode=json_mode)
+    return wrapped
+
+
+def hy_mt_prompt(text, target, source=None):
     target_name = {"pt": "European Portuguese", "ru": "Russian", "en": "English"}[target]
+    if source:  # terminology prompt of the Hy-MT3 model card
+        col = {"en": 0, "ru": 1, "pt": 2}
+        pairs = "".join(f"{term[col[source]]} translates to {term[col[target]]}\n" for term in GLOSSARY)
+        return (f"Reference the following translations:\n{pairs}\nTranslate the following text into {target_name}. "
+                f"Note that you must ONLY output the translated result without any additional explanation:\n\n{text}")
     return (f"Translate the following text into {target_name}. Note that you should only output the translated result "
             f"without any additional explanation:\n\n{text}")
 
 
-def hy_mt_chat(model):
+def hy_mt_chat(model, glossary=False):
     provider = json.load(open(os.path.expanduser("~/.pi/agent/models.json"), encoding="utf-8"))["providers"]["studio"]
     base = provider["baseUrl"].rstrip("/")
     headers = {"Authorization": "Bearer " + provider["apiKey"], "Content-Type": "application/json"}
     is_30b = "30b-a3b" in model.lower()
 
-    def call(lines, target):
+    def call(lines, target, source=None):
         outputs = []
         for line in lines:
-            body = {"model": model, "messages": [{"role": "user", "content": hy_mt_prompt(line, target)}],
+            body = {"model": model, "messages": [{"role": "user", "content": hy_mt_prompt(line, target, source if glossary else None)}],
                     "max_tokens": 512, "temperature": 0.7,
                     "top_p": 1.0 if is_30b else 0.6,
                     "repetition_penalty": 1.0 if is_30b else 1.05}
@@ -100,33 +122,37 @@ def run_window(call, items):
     return rows, 1
 
 
-def run_model(model, data):
+def run_model(model, data, ptlist=False, glossary=False):
     started = time.monotonic()
     load = subprocess.run([sys.executable, str(HERE.parent / "model_bench/studio_load.py"), model,
                            str(worker.LLM_CONTEXT)], capture_output=True, text=True, timeout=1200)
-    meta = {"model": model, "load_s": round(time.monotonic() - started, 1), "bad_windows": 0}
+    label = model + ("+ptlist" if ptlist else "") + ("+glossary" if glossary else "")
+    meta = {"model": label, "load_s": round(time.monotonic() - started, 1), "bad_windows": 0}
     if load.returncode != 0:
         return [{**meta, "load_error": (load.stderr or load.stdout).strip()[:300]}]
     settings = {"tasks": {"translate": {"model": model}}}
     is_hy_mt = "hy-mt" in model.lower()
     if is_hy_mt:
-        hy_call = hy_mt_chat(model)
+        hy_call = hy_mt_chat(model, glossary)
     else:
         _, chat = worker.llm_chat(settings)
+        chat = ptlist_chat(chat, ptlist)
     groups = {}
     for item in data:
         groups.setdefault((item["task"], item.get("src_lang") or item.get("target")), []).append(item)
     rows = []
     for (task, lang), items in groups.items():
+        if ptlist and task == "from_pt":  # the word list only changes the phrase prompts
+            continue
         if is_hy_mt and task == "fix":
             for item in items:
-                rows.append({"model": model, "id": item["id"], "task": task, "lang": lang,
+                rows.append({"model": label, "id": item["id"], "task": task, "lang": lang,
                              "out": None, "sec": 0.0, "error": "n/a"})
             print(model, task, lang, len(items), "/", len(items), flush=True)
             continue
         if is_hy_mt:
-            target = "pt" if task == "to_pt" else lang
-            call = lambda lines, target=target: hy_call(lines, target)
+            target, source = ("pt", lang) if task == "to_pt" else (lang, "pt")
+            call = lambda lines, target=target, source=source: hy_call(lines, target, source)
         else:
             call = {"to_pt": lambda lines: phrase_notes.to_portuguese(lines, lang, chat),
                     "fix": lambda lines: phrase_notes.correct(lines, chat)[0],
@@ -136,7 +162,7 @@ def run_model(model, data):
             meta["bad_windows"] += bad
             for item, out, seconds, error in done:
                 failed = out is None or out == worker.FAILED_TRANSLATION
-                rows.append({"model": model, "id": item["id"], "task": task, "lang": lang, "out": out,
+                rows.append({"model": label, "id": item["id"], "task": task, "lang": lang, "out": out,
                              "sec": round(seconds, 2), "error": error or ("failed" if failed else None),
                              **({} if failed else score(item, out))})
             print(model, task, lang, first + len(done), "/", len(items), flush=True)
@@ -173,6 +199,10 @@ def selfcheck():
                                                "without any additional explanation:\n\nHello.")
     assert hy_mt_prompt("Olá.", "ru") == ("Translate the following text into Russian. Note that you should only output the translated result "
                                              "without any additional explanation:\n\nOlá.")
+    assert PT_LIST in ptlist_chat(lambda messages, json_mode=False: messages[0]["content"])(
+        [{"role": "system", "content": "S" + PT_LIST}]) and PT_LIST not in ptlist_chat(
+        lambda messages, json_mode=False: messages[0]["content"], False)([{"role": "system", "content": "S" + PT_LIST}]) and hy_mt_prompt("Hi", "pt", "en").startswith(
+        "Reference the following translations:\nmobile phone translates to telemóvel\n")
     assert hy_mt_prompt("Olá.", "en") == ("Translate the following text into English. Note that you should only output the translated result "
                                              "without any additional explanation:\n\nOlá.")
     item = {"task": "to_pt", "ref": "Estou a trabalhar num projeto novo.", "must": ["a trabalhar"]}
@@ -191,13 +221,14 @@ if __name__ == "__main__":
     if args == ["--report"]:
         report()
         sys.exit(0)
+    ptlist, glossary = "--ptlist" in args, "--glossary" in args
     limit = int(args.pop(args.index("--limit") + 1)) if "--limit" in args else None
-    args = [arg for arg in args if arg != "--limit"]
+    args = [arg for arg in args if arg not in ("--limit", "--ptlist", "--glossary")]
     data = [json.loads(line) for line in (HERE / "data.jsonl").read_text(encoding="utf-8").splitlines()]
     if limit:  # smoke run: the first N items of each task
         seen = {}
         data = [item for item in data if seen.setdefault(item["task"], []).append(1) or len(seen[item["task"]]) <= limit]
     for model in args:
-        rows = run_model(model, data)
+        rows = run_model(model, data, ptlist, glossary)
         with RESULTS.open("a", encoding="utf-8") as stream:
             stream.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)

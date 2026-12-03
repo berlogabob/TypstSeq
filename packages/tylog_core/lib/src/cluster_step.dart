@@ -75,10 +75,31 @@ Future<ClusterStepResult> runClusterStep(
     }
   }
   final generatedAt = now.toUtc().toIso8601String();
+  final snapshot =
+      '${const JsonEncoder.withIndent('  ').convert(ClusterSnapshot(generatedAt: generatedAt, clusters: clusters).toJson())}\n';
+  await storage.writeText('_system/clusters/snapshot.json', snapshot);
+  const history = '_system/clusters/history';
   await storage.writeText(
-    '_system/clusters/snapshot.json',
-    '${const JsonEncoder.withIndent('  ').convert(ClusterSnapshot(generatedAt: generatedAt, clusters: clusters).toJson())}\n',
+    '$history/${generatedAt.substring(0, 10)}.json',
+    snapshot,
   );
+  final dated =
+      (await storage.list(path: history))
+          .where(
+            (entry) =>
+                !entry.isDirectory &&
+                RegExp(
+                  r'^\d{4}-\d{2}-\d{2}\.json$',
+                ).hasMatch(entry.path.split('/').last),
+          )
+          .map((entry) => entry.path)
+          .toList()
+        ..sort();
+  for (final path in dated.take(
+    dated.length - 60 < 0 ? 0 : dated.length - 60,
+  )) {
+    await storage.delete(path);
+  }
   final proposals = [
     for (final change in match.changes)
       if (!decisions.rejected.contains(_clusterChangeId(change)) &&
@@ -138,4 +159,46 @@ Future<_ClusterChangeDecisions> _clusterChangeDecisions(
     }
   }
   return _ClusterChangeDecisions(accepted, rejected);
+}
+
+/// Reads `_system/clusters/history/<from>.json` and `<to>.json` (dates as
+/// `YYYY-MM-DD`) and describes the change with [matchClusters], one line per
+/// change, in the order of its `changes`: `appeared <label>` (kind `new`),
+/// `gone <label>`, `renamed <a> -> <b>`, `merged <a>+<b> -> <c>`,
+/// `split <a> -> <b>+<c>` (labels in the order of `from` / `to`). `no changes`
+/// when there are none. A missing file throws [ArgumentError] whose message
+/// holds the date.
+Future<String> clusterDiffReport(
+  VaultStorage storage,
+  String from,
+  String to,
+) async {
+  Future<ClusterSnapshot> load(String date) async {
+    final path = '_system/clusters/history/$date.json';
+    if (!await storage.exists(path)) {
+      throw ArgumentError('Missing snapshot: $date');
+    }
+    return ClusterSnapshot.fromJson(
+      jsonDecode(await storage.readText(path)) as Map,
+    );
+  }
+
+  final previous = await load(from);
+  final next = await load(to);
+  final changes = matchClusters(previous.clusters, next.clusters).changes;
+  if (changes.isEmpty) return 'no changes';
+  return changes
+      .map((change) {
+        final from = change.from.join('+');
+        final to = change.to.join('+');
+        return switch (change.kind) {
+          'new' => 'appeared $to',
+          'gone' => 'gone $from',
+          'rename' => 'renamed $from -> $to',
+          'merge' => 'merged $from -> $to',
+          'split' => 'split $from -> $to',
+          _ => throw StateError('Unknown cluster change: ${change.kind}'),
+        };
+      })
+      .join('\n');
 }

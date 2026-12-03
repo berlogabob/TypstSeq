@@ -58,13 +58,29 @@ Future<List<Map<String, Object?>>> sampleLinks(
     final extracted = await _readMentions(storage, file.path);
     // A mentions file can outlive its note (renamed or deleted day).
     if (!index.notesByPath.containsKey(extracted.note)) continue;
+    var lines = <String>[];
+    try {
+      if (await storage.exists(extracted.note)) {
+        lines = const LineSplitter().convert(
+          await storage.readText(extracted.note),
+        );
+      }
+    } catch (_) {
+      // A note may be unreadable even when its mentions remain available.
+    }
     for (final mention in extracted.mentions) {
       if (!seen.add((extracted.note, mention.surface))) continue;
       final decision = _resolve(extracted, mention, index, memory);
+      var context = mention.line > 0 && mention.line <= lines.length
+          ? enrichPlainLine(lines[mention.line - 1]).trim()
+          : '';
+      if (context.length > 200) context = context.substring(0, 200);
       rows.add({
         'note': extracted.note,
         'surface': mention.surface,
         'type': mention.type,
+        'line': mention.line,
+        'context': context,
         'candidates': [
           for (final c in decision?.candidates ?? <EnrichCandidate>[])
             c.note.id,

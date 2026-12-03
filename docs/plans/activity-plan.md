@@ -1618,9 +1618,9 @@ User 2026-12-01: "wait for new model [for audio]. lets test translation comparis
 ## Next session (handoff 2026-12-01 09:20; details: docs/plans/2026-12-01-session-handoff.md)
 State: 0.28.1+186 published (A24 runs it, P30 .profiletest on 0.28.0); 9 local commits on w48-journal-fixes NOT pushed (W53.3 CI fix, W54 bench, plan/doc updates). User has not decided the items below.
 - [x] N1 (user decision) push w48-journal-fixes: brings W53.3 (tool/prefetch_pdfium.sh, curl retries for the PDFium download in release.yml android/windows) to CI before the next release; no app change (pushed 2026-12-01 09:2x at the user's word, a3788137; CI run 46616099349 started; verify it green next session)
-- [ ] U3 gemma-4-26B-A4B for `phrases`: re-run lang_bench with a pt-PT word list in the prompt (telemóvel, pequeno-almoço, casa de banho, estar a + infinitive, tu); it scored 0.85/0.83/1 Brazilian at 0.15 s/line vs champion Muse-Glimmer 0.86/0.82/0 at 7.81 s/line (~30 min)
-- [ ] U4 Hy-MT3 with its model-card terminology prompt (glossary pairs) to stop Brazilian drift; 30B-A3B already best on pt->ru 0.88 (~20 min)
-- [ ] U5 untested Unsloth GGUFs: Inkling-2-Small, MiniMax-M3.1-Flash, Nemotron-3.5-Bolt-E4B; check sizes vs the Studio GPU first, then tool/championship/run.sh
+- [x] U3 gemma-4-26B-A4B for `phrases`: re-run lang_bench with a pt-PT word list in the prompt (telemóvel, pequeno-almoço, casa de banho, estar a + infinitive, tu); it scored 0.85/0.83/1 Brazilian at 0.15 s/line vs champion Muse-Glimmer 0.86/0.82/0 at 7.81 s/line (~30 min) **2026-12-02: gemma-4-26B-A4B +ptlist 0.85/0.83/0 Brazilian, fixed 1.00, 0.15 s/line (was 0.85/0.83/1); equals Muse-Glimmer quality at 50x speed; bench.py --ptlist**
+- [x] U4 Hy-MT3 with its model-card terminology prompt (glossary pairs) to stop Brazilian drift; 30B-A3B already best on pt->ru 0.88 (~20 min) **2026-12-02: Hy-MT3-30B-A3B +glossary 0.85/0.90/1 Brazilian (was 0.74/0.59/14), pt->ru 0.92; 7B +glossary 0.81/0.80/0; cannot correct text; bench.py --glossary**
+- [x] U5 untested Unsloth GGUFs: Inkling-2-Small, MiniMax-M3.1-Flash, Nemotron-3.5-Bolt-E4B; check sizes vs the Studio GPU first, then tool/championship/run.sh **2026-12-02: Inkling-2-Small (~172 GB min) and MiniMax-M3.1-Flash (~129 GB min) skipped, far over the 16 GB GPU; Nemotron-3.5-Bolt-E4B 0.84/0.82/5 Brazilian at 0.26 s/line, coding 6/15, extract found 0.70 false link 0.47; no champion change**
 - Still open from before: U2 PT audio accent (deferred: wait for a new TTS model), W51.9 Windows CLI + MCP 2026-07-28, W51.13 trailing space, N3 showcase, W48.36 (user) Windows sync check, W47.* link-status/rerank items
 - N1 follow-up: CI run 46616176329 (head 289b86aa) green, 15m47s, checked 2026-12-01 10:21 (46616099349 was cancelled by the newer push).
 
@@ -2283,3 +2283,92 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [ ] W58.14 (claude) vault-copy checks: every table parses and places like Typst, every edit compiles and keeps the other bytes
 - [ ] W58.15 (claude) pictures against frames, A24 and P30 pass, Mac check, mixed-version check, gates, changelog; release 0.32.0 only when asked
 
+## Wave 57: small leftovers in pairs (finish plan F4; user 2026-12-02)
+Branch `w57-leftovers` in the checkout `.claude/worktrees/w57`, from the 0.30.0 release head 86d82726. Rows and briefs in `docs/plans/w57/` were drafted by a Sonnet agent from the plan lines and the code, read by Claude; tools `tool/w57_gate.sh`, `tool/w57_tick.sh`, `tool/w57_preflight.sh` are copies of the Wave 56 ones; the pitfalls list stays `docs/plans/w56/pitfalls.md`. Lanes: rows whose files are all under `packages/tylog_core` or `tool/` run in this checkout (no Flutter here); app rows run in the main tree after release 2b. Not drafted, they go with W42 P4 in Wave 60: partOf edges in the Structure map, atlas docs P6. Open decision for the user: what vault-health makes of `[[olt-…]]` link cells (W57.27, W57.28).
+Wave 57, 1. W51.13 daily append keeps the user's bytes
+- [x] W57.1 (luna) trailing spaces of the daily's last line are kept: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.1b (terra) appendAboveAutoBlock removes only trailing line breaks (terra) (gpt-6.1-terra, 0 min, attempt 1)
+
+Wave 57, 2. search ranking for date and number queries
+- [x] W57.2 (luna) date and number queries rank the exact token sequence first: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.2b (terra) number phrase terms in the search index and the phrase tie-break (terra) (gpt-6.1-terra, 1 min, attempt 1)
+
+Wave 57, 3. W47.1 and W47.2 link status and its badge (with the two helpers they need)
+- [x] W57.3 (luna) linkStatus: source / machine / user / outdated at read time: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.3b (terra) linkStatus implemented (terra) (gpt-6.1-terra, 0 min, attempt 1)
+- [x] W57.4 (luna) unlinkRefNote, the undo of linkMentionInline: test first (luna) (gpt-6-luna, 0 min, attempt 1)
+- [x] W57.4b (terra) unlinkRefNote implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W57.5 (luna) loadLinkStatuses for the links panel: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.5b (terra) loadLinkStatuses implemented (terra) (gpt-6.1-terra, 0 min, attempt 1)
+- [ ] W57.6 (luna) links panel badge and Undo button, widget level: test first (luna)
+- [ ] W57.6b (sonnet) links panel badge, Undo and the app wiring (sonnet)
+
+Wave 57, 4. W47.3 a degraded build keeps the old index
+- [x] W57.7 (luna) holdIndexPublish: a degraded build keeps the old index: test first (luna) (gpt-6-luna, 2 min, attempt 1)
+- [x] W57.7b (terra) holdIndexPublish and the index-publish-held problem (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W57.7c (2026-12-02 23:12, from the core-lane runner) the Flutter half of the W57.7b gate was not run in the checkout without Flutter: `flutter test test/vault_test.dart test/rebuild_twice_test.dart test/donor_health_test.dart` (and `test/screenshot_strip_test.dart` from W57.1b) in the main tree after the merge; the brief allows adding `force: true` where a test fails; also check W57.23b's `line`/`message` on a real `typst compile` error **Done 2026-12-02 23:59: CI 46992457749 on 44cf9068 green (Linux runs the whole Flutter suite, including vault_test, rebuild_twice, donor_health and screenshot_strip); `firstTypstError` matches real Typst 0.15.1 short output (`path:4:24: error: cell's colspan ...`), checked by Claude.**
+
+Wave 57, 5. W47.4, W47.7, W47.8 eval-links rows, cluster history, cluster-diff
+- [x] W57.8 (luna) eval-links --sample rows carry line and context: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.8b (terra) line and context in sampled rows (terra) (sampleLinks rows carry line and context (terra code, attempt 2 left in tree); runner fixed two tests: existing 'samples are deterministic' pinned the exact old row so line/context added; the 200-char test now fills 5 lines because the sampled mention line is not fixed; gate green 22:48)
+- [x] W57.9 (luna) cluster history files, last 60: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.9b (terra) runClusterStep keeps the last 60 dated snapshots (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W57.10 (luna) clusterDiffReport and the `tylog cluster-diff` command: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.10b (terra) clusterDiffReport and `tylog cluster-diff` implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
+
+Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
+- [x] W57.11 (luna) competency question 4 as a test (luna) (gpt-6-luna, 0 min, attempt 1)
+- [x] W57.12 (luna) competency question 5: linkEvidence: test first (luna) (gpt-6-luna, 1 min, attempt 1)
+- [x] W57.12b (terra) linkEvidence implemented, README says five tests (terra) (gpt-6.1-terra, 0 min, attempt 1)
+- [x] W57.13 (luna) domain classes as mention types in the worker: test first (luna) (gpt-6-luna, 0 min, attempt 1)
+- [x] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet) (domain classes accepted as mention types, default prompt byte-identical, PROMPT_VERSION kept; no test changed; gate green (47 passed) 23:08)
+
+Wave 57, 7. App screen for the connection priority (model, then the screen)
+- [ ] W57.14 (luna) AiSettings priority per task: test first (luna)
+- [ ] W57.14b (sonnet) AiSettings priority implemented and written back (sonnet)
+- [ ] W57.15 (luna) connection order block on the AI Servers page: test first (luna)
+- [ ] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet)
+
+Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)
+- [ ] W57.16 (luna) saved atlas views file: test first (luna)
+- [ ] W57.16b (sonnet) atlas views read and write (sonnet)
+- [x] W57.17 (luna) GraphNode.modifiedMillis: test first (luna) (gpt-6-luna, 2 min, attempt 1)
+- [x] W57.17b (terra) note nodes carry their modified time (terra) (gpt-6.1-terra, 0 min, attempt 1)
+- [ ] W57.18 (luna) Recency lens colour and fade: test first (luna)
+- [ ] W57.18b (sonnet) Recency lens implemented (sonnet)
+- [ ] W57.19 (luna) territoryLensColors: test first (luna)
+- [ ] W57.19b (sonnet) territoryLensColors implemented (sonnet)
+- [ ] W57.20 (luna) Territory cell fill seam and lens fills: test first (luna)
+- [ ] W57.20b (sonnet) Territory cells painted by the lens and the lens menu on every map (sonnet)
+- [ ] W57.21 (luna) graph search dims only: test first (luna)
+- [ ] W57.21b (sonnet) graph search dims non-matching nodes (sonnet)
+- [ ] W57.22 (luna) views menu on the graph bar: test first (luna)
+- [ ] W57.22b (sonnet) saved views wired to the graph screen (sonnet)
+
+Wave 57, 9. Daily format: optional model fallback for Typst compile errors without a scripted fix
+- [x] W57.23 (luna) firstTypstError: test first (luna) (gpt-6-luna, 0 min, attempt 1)
+- [x] W57.23b (terra) compile-error issues carry line and message (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W57.24 (luna) modelFixFinding safety rules: test first (luna) (gpt-6-luna, 2 min, attempt 1)
+- [x] W57.24b (terra) modelFixFinding implemented (terra) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W57.25 (luna) format-fix worker: opt-in, no network without a connection: test first (luna) (format-fix worker stub and 17 failing tests written by codex before its quota ended, read against the brief and unchanged by the runner; gate green 23:11)
+- [x] W57.25b (sonnet) format-fix worker implemented (sonnet) (propose_fixes and main implemented; test changed by the runner: 'line 1' not in prompt matched 'line 10', now a word-boundary regex; gate green (59 passed) 23:11)
+- [ ] W57.26 (luna) proposal loader and the health findings that show it: test first (luna)
+- [ ] W57.26b (sonnet) proposal loader and review queue wiring (sonnet)
+
+Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
+- [ ] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna)
+- [ ] W57.27b (sonnet) oltEntityNotes implemented (sonnet)
+- [ ] W57.28 (luna) external notes in relationCandidates and relationPickerFor: test first (luna)
+- [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
+
+Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger, board assets, mentions file)
+- [ ] W57.29 (luna) appendDecisions: test first (luna)
+- [ ] W57.29b (sonnet) appendDecisions implemented; entity_board and github_project_board use it (sonnet)
+- [ ] W57.30 (luna) storeBoardAsset: test first (luna)
+- [ ] W57.30b (sonnet) storeBoardAsset implemented; whiteboard uses it (sonnet)
+- [ ] W57.31 (luna) retargetMentions: test first (luna)
+- [ ] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet)
+- [ ] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only)
+- [ ] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns
+- [x] S1 phrases model switched to gemma-4-26B-A4B with the pt-PT word list (user 2026-12-03) **vault _system/settings/ai.json tasks.phrases.model = unsloth/gemma-4-26B-A4B-it-qat-GGUF (backup ~/.tylog/backups/ai-settings-20261203-000142.json); list is phrase_notes.PT_LIST in every phrase prompt (test added); deployed phrase_notes.py to ~/.tylog/worker; dry run on a copy of the vault: 3 notes, 3 compile, 0 Brazilian forms in the output; the worker swaps models itself (ensure_context loads the task's model, enrich's chat loads Ornith back)**
+- [x] S2 thinking-on enrich sample, 50 days (user 2026-12-03) **23 of 50 thinking-on replies empty (8000-token cap used up), 3.6 s -> 42.8 s per day, valid days find 31 extra / miss 10-20; no full thinking-on pass; numbers in tool/championship/2026-11-25-extract-bakeoff.md**

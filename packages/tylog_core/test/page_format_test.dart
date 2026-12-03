@@ -41,6 +41,193 @@ Future<ProcessResult> _compile(String source) async {
 }
 
 void main() {
+  group('modelFixFinding', () {
+    const source =
+        '= Day\n#show: tylog.note.with(id: "d", title: "D")\n- Met #tylog.ref-note("x")[Ana\n- ok\n';
+    const proposalOriginal = '- Met #tylog.ref-note("x")[Ana';
+    const proposalFix = '- Met #tylog.ref-note("x")[Ana]';
+
+    Map<String, Object?> proposal({
+      Object? line = 3,
+      Object? original = proposalOriginal,
+      Object? fix = proposalFix,
+      Object? error = 'unclosed delimiter',
+      Object? model = 'm',
+    }) => {
+      'line': line,
+      'original': original,
+      'fix': fix,
+      'error': error,
+      ...?(model == null ? null : {'model': model}),
+    };
+
+    test('builds a finding that applies the exact proposed line', () {
+      final finding = modelFixFinding(source, proposal())!;
+      expect(finding.code, 'model-fix');
+      expect(finding.line, 3);
+      expect(finding.original, proposalOriginal);
+      expect(finding.fix, proposalFix);
+      expect(finding.message, 'Typst error: unclosed delimiter');
+      expect(
+        applyPageFix(source, finding),
+        '= Day\n#show: tylog.note.with(id: "d", title: "D")\n'
+        '$proposalFix\n- ok\n',
+      );
+    });
+
+    test('rejects stale source lines', () {
+      expect(modelFixFinding(source, proposal(original: '- changed')), isNull);
+    });
+
+    test('rejects unchanged or blank fixes', () {
+      expect(modelFixFinding(source, proposal(fix: proposalOriginal)), isNull);
+      expect(modelFixFinding(source, proposal(fix: '  \n')), isNull);
+    });
+
+    test('enforces proposal size limits', () {
+      // Sources whose lines really match, so only the size rule can say no.
+      const six = 'a\nb\nc\nd\ne\nf\n';
+      expect(
+        modelFixFinding(
+          six,
+          proposal(line: 1, original: 'a\nb\nc\nd\ne\nf', fix: 'z'),
+        ),
+        isNull,
+      );
+      expect(
+        modelFixFinding(
+          six,
+          proposal(line: 1, original: 'a\nb\nc\nd\ne', fix: 'z'),
+        ),
+        isNotNull,
+      );
+      expect(
+        modelFixFinding(source, proposal(fix: List.filled(9, 'x').join('\n'))),
+        isNull,
+      );
+      expect(modelFixFinding(source, proposal(fix: 'x' * 2001)), isNull);
+    });
+
+    test('protects the note header', () {
+      const header = '#show: tylog.note.with(id: "d")';
+      const headerLine = '#show: tylog.note.with(id: "d", title: "D")';
+      // original matches line 2 exactly, so only the header rule can say no.
+      expect(
+        modelFixFinding(
+          source,
+          proposal(line: 2, original: headerLine, fix: '$headerLine // x'),
+        ),
+        isNull,
+      );
+      expect(
+        modelFixFinding(source, proposal(fix: '$proposalFix\n$header')),
+        isNull,
+      );
+    });
+
+    test('rejects newly introduced dangerous calls', () {
+      for (final token in [
+        '#import',
+        '#include',
+        '#read(',
+        '#eval(',
+        '#plugin(',
+        '#sys',
+      ]) {
+        expect(
+          modelFixFinding(source, proposal(fix: '$proposalFix $token')),
+          isNull,
+        );
+      }
+      const existing = '#import "x"\n- item';
+      expect(
+        modelFixFinding(
+          existing,
+          proposal(line: 1, original: '#import "x"', fix: '#import "y"'),
+        ),
+        isNotNull,
+      );
+    });
+
+    test(
+      'rejects malformed, out-of-range and NUL proposals without throwing',
+      () {
+        for (final invalid in [
+          proposal(line: '3'),
+          proposal(fix: null),
+          proposal(error: null),
+          proposal(line: 0),
+          proposal(line: 99),
+          proposal(fix: 'bad\u0000fix'),
+        ]) {
+          expect(modelFixFinding(source, invalid), isNull);
+        }
+      },
+    );
+
+    test('model is optional', () {
+      final finding = modelFixFinding(source, proposal(model: null));
+      expect(finding, isNotNull);
+    });
+  });
+
+  group('firstTypstError', () {
+    test('reads the first error line and message', () {
+      expect(firstTypstError('notes/a.typ:12:5: error: unclosed delimiter\n'), (
+        line: 12,
+        message: 'unclosed delimiter',
+      ));
+    });
+
+    test('handles a Windows path', () {
+      expect(
+        firstTypstError(r'C:\vault\notes\a.typ:3:1: error: expected comma'),
+        (line: 3, message: 'expected comma'),
+      );
+    });
+
+    test('skips warnings and returns null for warnings only', () {
+      expect(
+        firstTypstError(
+          'notes/a.typ:2:1: warning: caution\nnotes/a.typ:4:2: error: broken',
+        ),
+        (line: 4, message: 'broken'),
+      );
+      expect(firstTypstError('notes/a.typ:2:1: warning: caution'), isNull);
+    });
+
+    test('returns the first of multiple errors', () {
+      expect(
+        firstTypstError('a.typ:1:1: error: first\na.typ:2:1: error: second'),
+        (line: 1, message: 'first'),
+      );
+    });
+
+    test('skips hints and blank lines', () {
+      expect(
+        firstTypstError(
+          '\n  hint: try this\n\nnotes/a.typ:6:2: error: failed\n',
+        ),
+        (line: 6, message: 'failed'),
+      );
+      expect(firstTypstError(''), isNull);
+    });
+
+    test('uses the last two numeric path segments before error', () {
+      expect(firstTypstError('notes/a:2:3.typ:7:9: error: x'), (
+        line: 7,
+        message: 'x',
+      ));
+    });
+
+    test('trims trailing message spaces and keeps embedded colon text', () {
+      expect(firstTypstError('a.typ:1:1: error: expected: value   '), (
+        line: 1,
+        message: 'expected: value',
+      ));
+    });
+  });
+
   test('a pipe table without a rule row becomes one Typst table', () {
     final source = _page(
       '''- waterproof jacket

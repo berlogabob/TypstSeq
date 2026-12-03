@@ -24,7 +24,7 @@ Kinds stay open: a kind no document lists is still valid. Only declared slots ar
 `packages/tylog_core/tool/olt_places_pack.dart` builds a `.tylogpack` from OpenLabTwin exports: every row of `places` (rooms, cabinets, shelves, with their hierarchy as `part_of`) and every location named in the schedule. Each note carries `evidence` pointing at the rows it came from, and the pack ships the TechLAB ontology. Built 2026-11-23: 51 notes (21 rooms, 2 labs, 27 storage places, 1 building); installs, scans with no ontology problems, all 51 linkable. Not installed in any vault.
 
 ## Competency questions (TechLAB)
-1 to 3 are tests in `packages/tylog_core/test/competency_questions_test.dart`; 4 and 5 are not yet tested.
+All five are tests in `packages/tylog_core/test/competency_questions_test.dart`.
 1. Where is equipment X? (`location`)
 2. What equipment is in lab L, including its rooms? (`pointingInto`: `location` + transitive `part_of`)
 3. Which bookings use place P on day D? (`places`, `starts_at`)

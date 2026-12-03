@@ -25,8 +25,11 @@ BRAZILIAN = re.compile(
     r"|\b(estou|estás|está|estamos|estão|estava|estavam)\s+(?!quando\b|lindo\b|segundo\b)\w+ndo\b"
     r"|(^|[.?!—]\s+)(me|te|lhe)\s+\w+")
 
+# One source for the list: the bench strips it again for its list-free baseline (lang_bench/bench.py).
+PT_LIST = (" Use these European forms: telemóvel (not celular), pequeno-almoço (not café da manhã), "
+           "casa de banho (not banheiro), 'estar a' + infinitive (not the gerund), and tu for one person (not você).")
 PT_PT = ("Write European Portuguese as spoken in Portugal (pt-PT), never Brazilian Portuguese: "
-         "vocabulary, spelling, tu and você usage, pronoun placement, and 'estar a + infinitive' for ongoing actions.")
+         "vocabulary, spelling, tu and você usage, pronoun placement, and 'estar a + infinitive' for ongoing actions." + PT_LIST)
 EXPLAIN_LANG = "ru"  # the learner's own language
 
 

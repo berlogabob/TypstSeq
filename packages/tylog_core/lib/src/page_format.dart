@@ -5,6 +5,72 @@ library;
 
 import 'values.dart';
 
+/// A reviewable [PageFormatFinding] (code `model-fix`) from a model's proposal
+/// `{line, original, fix, error, model}` for the note text [source], or null
+/// when it is not safe to offer. Never throws.
+PageFormatFinding? modelFixFinding(
+  String source,
+  Map<String, Object?> proposal,
+) {
+  final line = proposal['line'];
+  final original = proposal['original'];
+  final fix = proposal['fix'];
+  final error = proposal['error'];
+  if (line is! int ||
+      original is! String ||
+      fix is! String ||
+      error is! String) {
+    return null;
+  }
+  if (fix == original ||
+      fix.trim().isEmpty ||
+      original.split('\n').length > 5 ||
+      fix.split('\n').length > 8 ||
+      fix.length > 2000 ||
+      fix.contains('\u0000')) {
+    return null;
+  }
+  const header = '#show: tylog.note.with(';
+  if (original.split('\n').any((line) => line.startsWith(header)) ||
+      fix.split('\n').any((line) => line.startsWith(header))) {
+    return null;
+  }
+  for (final token in [
+    '#import',
+    '#include',
+    '#read(',
+    '#eval(',
+    '#plugin(',
+    '#sys',
+  ]) {
+    if (fix.contains(token) && !original.contains(token)) return null;
+  }
+  final finding = PageFormatFinding(
+    code: 'model-fix',
+    line: line,
+    original: original,
+    fix: fix,
+    message: 'Typst error: $error',
+  );
+  return applyPageFix(source, finding) == null ? null : finding;
+}
+
+/// The first error in `typst compile --diagnostic-format short` output.
+/// Lines look like `notes/a.typ:12:5: error: unclosed delimiter` (the path may
+/// be a Windows path with a drive colon). [line] is the 1-based line, [message]
+/// the text after `error: `, trimmed. Warnings, `hint:` lines and anything else
+/// are skipped; null when there is no error line.
+({int line, String message})? firstTypstError(String diagnostics) {
+  final pattern = RegExp(r'^(.*):(\d+):(\d+): error: (.*)$');
+  for (final line in diagnostics.split('\n')) {
+    final match = pattern.firstMatch(line);
+    if (match != null) {
+      return (line: int.parse(match[2]!), message: match[4]!.trim());
+    }
+  }
+  return null;
+}
+
 class PageFormatFinding {
   const PageFormatFinding({
     required this.code,

@@ -208,12 +208,91 @@ void main() {
         'note': notePath,
         'surface': 'André',
         'type': 'person',
+        'line': 1,
+        'context': '', // the note file is not in this storage
         'candidates': ['silva', 'costa'],
         'entity': null,
       });
       await expectLater(sampleLinks(storage, index, 4), throwsStateError);
     },
   );
+
+  test('samples carry mention line and plain line context', () async {
+    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+    await storage.writeText(notePath, noteText);
+    final lines = const LineSplitter().convert(noteText);
+    final rows = await sampleLinks(storage, index, 3);
+
+    for (final row in rows) {
+      expect(row['line'], isA<int>());
+      expect(row['context'], isA<String>());
+      final line = row['line'] as int;
+      expect(row['context'], enrichPlainLine(lines[line - 1]).trim());
+    }
+    expect(rows.singleWhere((r) => r['surface'] == 'André')['line'], 1);
+    expect(
+      rows.singleWhere((r) => r['surface'] == 'André Silva')['context'],
+      'André Silva called',
+    );
+  });
+
+  test('sample context is limited to 200 characters', () async {
+    await storage.writeText(notePath, List.filled(5, 'x' * 250).join('\n'));
+    final rows = await sampleLinks(storage, index, 1);
+    expect(rows.single['context'], hasLength(200));
+  });
+
+  test('missing and out-of-range note lines have empty sample context', () async {
+    final missing = await sampleLinks(storage, index, 1);
+    expect(missing.single['context'], '');
+
+    await storage.writeText(notePath, '= Day\n');
+    await storage.writeText(
+      enrichMentionsPath(notePath),
+      jsonEncode({
+        'schema': 1,
+        'note': notePath,
+        'content_sha': 'fixture',
+        'mentions': [
+          {'surface': 'André', 'type': 'person', 'line': 2},
+        ],
+      }),
+    );
+    expect((await sampleLinks(storage, index, 1)).single['context'], '');
+  });
+
+  test('sample rows retain old values, order, and evaluate as gold rows', () async {
+    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+    await storage.writeText(notePath, noteText);
+    final first = await sampleLinks(storage, index, 3);
+    final second = await sampleLinks(storage, index, 3);
+    expect(second, first);
+    for (final row in first) {
+      expect(row, containsPair('note', notePath));
+      expect(row, contains('surface'));
+      expect(row, containsPair('type', 'person'));
+      expect(row['candidates'], isA<List<String>>());
+      expect(row, containsPair('entity', null));
+    }
+
+    final sampledGold = [
+      (await sampleLinks(storage, index, 3)).singleWhere(
+        (row) => row['surface'] == 'André',
+      ),
+    ]..single['entity'] = 'silva';
+    expect(
+      await evaluateLinks(storage, index, sampledGold.map(jsonEncode).join('\n')),
+      await evaluateLinks(storage, index, gold),
+    );
+  });
+
+  test('duplicate note and surface uses first mention line', () async {
+    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+    await storage.writeText(notePath, noteText);
+    final rows = await sampleLinks(storage, index, 3);
+    expect(rows.where((r) => r['surface'] == 'André'), hasLength(1));
+    expect(rows.singleWhere((r) => r['surface'] == 'André')['line'], 1);
+  });
 
   test(
     'CLI dispatch samples without reading gold and evaluates a saved index',

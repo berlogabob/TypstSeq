@@ -34,6 +34,7 @@ Future<int> runTylog(List<String> arguments) async {
     'index' => _index(args),
     'cluster' => _cluster(args),
     'eval-links' => _evalLinks(args),
+    'cluster-diff' => _clusterDiff(args),
     'export-domain' => _exportDomain(args),
     'slm-readiness' => _slmReadiness(args),
     'loans' => _loans(args),
@@ -346,7 +347,13 @@ Future<Map<String, Object>> _checkTypstBatch(
         ], workingDirectory: root.path);
         checked++;
         if (result.exitCode != 0) {
-          issues.add({'path': path, 'code': 'typst-compile-error'});
+          final error = firstTypstError(result.stderr as String) ??
+              firstTypstError(result.stdout as String);
+          issues.add({
+            'path': path,
+            'code': 'typst-compile-error',
+            if (error != null) ...{'line': error.line, 'message': error.message},
+          });
         }
       } on ProcessException {
         return {
@@ -519,6 +526,27 @@ Future<int> _importContacts(List<String> args) async {
   );
   stdout.writeln(
     '${write ? 'Created' : 'Would create'} ${result.created}; skipped ${result.skipped}',
+  );
+  return 0;
+}
+
+Future<int> _clusterDiff(List<String> args) async {
+  final options = <String, String>{};
+  for (var i = 0; i < args.length; i += 2) {
+    if (!const {'--vault', '--from', '--to'}.contains(args[i]) ||
+        i + 1 >= args.length ||
+        args[i + 1].startsWith('--') ||
+        options.containsKey(args[i])) {
+      throw _UsageException('Invalid cluster-diff option: ${args[i]}');
+    }
+    options[args[i]] = args[i + 1];
+  }
+  if (options.length != 3) {
+    throw _UsageException('cluster-diff requires --vault, --from and --to');
+  }
+  final storage = LocalVaultStorage(Directory(options['--vault']!).absolute);
+  stdout.writeln(
+    await clusterDiffReport(storage, options['--from']!, options['--to']!),
   );
   return 0;
 }
@@ -1267,6 +1295,7 @@ Usage:
   tylog migrate-mentions <vault> [--apply]
   tylog export <file.typ> [output.pdf]
   tylog pack-validate <file.tylogpack>
+  tylog cluster-diff --vault <dir> --from YYYY-MM-DD --to YYYY-MM-DD
   tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology]
   tylog eval-links --vault <dir> --sample N --out <file.jsonl>
   tylog export-domain --vault <dir> --id <domain|core> --out <dir> [--class <kind>]

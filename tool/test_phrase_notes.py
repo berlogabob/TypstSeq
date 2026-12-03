@@ -268,3 +268,12 @@ def test_tagged_recording_stands_for_its_transcript(tmp_path):
     (tmp_path / "notes/Audio rec1.typ").write_text("= Audio\n\n== Summary ru\n\n- 00:00 x\n\n== Transcript\n\n"
                                                    "- 00:03 Привет, Андрей.\n- 00:06 Давно не видел.\n", encoding="utf-8")
     assert phrase_notes.tagged_blocks(text, tmp_path) == [(["Привет, Андрей.", "Давно не видел."], True, False)]
+
+
+def test_pt_list_reaches_every_phrase_prompt():
+    prompts = []
+    chat = lambda messages, **kwargs: prompts.append(messages[0]["content"]) or '{"0":"x","lines":{"0":"x"},"answer":"x"}'  # noqa: E731
+    phrase_notes.to_portuguese(["a"], "en", chat)
+    phrase_notes.correct(["a"], chat)
+    phrase_notes.answer(["a"], "en", chat)
+    assert len(prompts) == 3 and all(phrase_notes.PT_LIST in prompt for prompt in prompts)

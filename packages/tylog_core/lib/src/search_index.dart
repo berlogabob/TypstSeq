@@ -319,7 +319,7 @@ class PkmsSearchIndex {
     try {
       final bytes = gzip.decode(await storage.readBytes(path));
       final json = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
-      if (json['version'] != 4) return empty();
+      if (json['version'] != 5) return empty();
       // The *derivation* the documents were built from, not the file format.
       // A document is cached against its note's content hash, so a derive-only
       // index bump — which changes tags without touching a byte of any note —
@@ -517,7 +517,7 @@ class PkmsSearchIndex {
   Future<void> saveStorage(VaultStorage storage, String path) async {
     final data = utf8.encode(
       jsonEncode({
-        'version': 4,
+        'version': 5,
         'indexVersion': kVaultIndexVersion,
         'vocabulary': _vocabulary,
         'documents': [
@@ -537,6 +537,11 @@ class PkmsSearchIndex {
     int limit = 50,
   }) {
     final queryTokens = _tokens(query).toSet();
+    final phraseTerms = <int>{
+      for (final phrase in _numberPhrases(query))
+        for (final term in _vocabularyWithPrefix(phrase))
+          if (_vocabulary[term] == phrase) term,
+    };
     // Every word a query token prefixes counts as a text hit, so a row found
     // through `lightstrip` for "lights" still says why it matched (1197).
     final terms = <int>{};
@@ -559,7 +564,7 @@ class PkmsSearchIndex {
             }, (result, values) => result..retainAll(values));
     }
     final normalized = query.trim().toLowerCase();
-    final results = <({PkmsSearchResult result, int tier})>[];
+    final results = <({PkmsSearchResult result, int tier, int phraseHits})>[];
     for (final documentId in candidates) {
       final path = _documentPaths[documentId];
       final document = _documents[path]!;
@@ -630,6 +635,9 @@ class PkmsSearchIndex {
           : 1;
       results.add((
         tier: tier,
+        phraseHits: phraseTerms
+            .where((term) => document.frequency(term) > 0)
+            .length,
         result: PkmsSearchResult(
           id: document.id,
           path: document.path,
@@ -647,6 +655,8 @@ class PkmsSearchIndex {
     results.sort((a, b) {
       final tier = b.tier.compareTo(a.tier);
       if (tier != 0) return tier;
+      final phrases = b.phraseHits.compareTo(a.phraseHits);
+      if (phrases != 0) return phrases;
       final hits = b.result.textHits.compareTo(a.result.textHits);
       return hits != 0 ? hits : a.result.title.compareTo(b.result.title);
     });
@@ -725,8 +735,15 @@ Map<String, int> _frequencies(String text) {
   for (final term in _tokens(text)) {
     frequencies.update(term, (count) => count + 1, ifAbsent: () => 1);
   }
+  for (final term in _numberPhrases(text)) {
+    frequencies.update(term, (count) => count + 1, ifAbsent: () => 1);
+  }
   return frequencies;
 }
+
+Iterable<String> _numberPhrases(String text) => RegExp(r'\d+(?:[-./:]\d+)+')
+    .allMatches(text.toLowerCase())
+    .map((match) => '~${match.group(0)!.replaceAll(RegExp(r'[-./:]'), '-')}');
 
 Iterable<String> _tokens(String text) => RegExp(
   r'[\p{L}\p{N}]+',
