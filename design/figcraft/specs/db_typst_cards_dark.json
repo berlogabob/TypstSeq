@@ -1,0 +1,203 @@
+{
+ "name": "db_typst_cards \u00b7 Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "size": "phone",
+ "source": "design/figcraft frame db_typst_cards",
+ "slot": 31,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "table_chart",
+   "leadingColor": "primary",
+   "v": "Roster \u00b7 4",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Header",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        },
+        {
+         "t": "text",
+         "v": "Team A",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "v": "Team B"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Ines",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "v": "Designer"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Ines",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "v": "Advisor"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Footer",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        },
+        {
+         "t": "text",
+         "v": "Total",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "text",
+         "v": "3"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}
