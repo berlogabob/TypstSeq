@@ -501,7 +501,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       if (data.readOnly) {
         reason = 'this database is read-only';
       } else if (data.columns.any((c) => c.name == group && c.readOnly)) {
-        reason = '$group is filled in by the app';
+        final title = data.columns.firstWhere((c) => c.name == group).title;
+        reason = '$title is filled in by the app';
       }
     }
     if (reason == null) return const SizedBox.shrink();

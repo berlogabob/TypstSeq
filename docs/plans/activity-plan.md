@@ -2550,7 +2550,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.66 (luna) test first: atlas filter chips as database chips (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.66b (sonnet) atlas filter chips as database chips (atlas Kind and Origin chips are LibraryFilterChip (added optional avatar so colour swatches stay); atlas_state_test pinned old 'Label (n)' text, updated to 'label · n'; A6 dropped, 'daily' put back in 2 frames (chip order differs); drift 326->316; 18:51)
 - [x] W60.71 (luna) test first: lock line names the field by title (gpt-6-luna, 0 min, attempt 2)
-- [ ] W60.71b (sonnet) lock line names the field by title
+- [x] W60.71b (sonnet) lock line names the field by title (lock line uses the group column title; C2 dropped; board_lock_line_test green; 18:53)
 - [ ] W60.72 (luna) test first: entity header styles
 - [ ] W60.72b (sonnet) entity header styles
 - [ ] W60.73 (luna) test first: Structure map caption
