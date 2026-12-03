@@ -54,16 +54,16 @@ def score(item, out):
     return {"sim": sim(out, item["ref"], chars=item["target"] == "ru")}
 
 
-PT_LIST = (" Use these European forms: telemóvel (not celular), pequeno-almoço (not café da manhã), "
-           "casa de banho (not banheiro), 'estar a' + infinitive (not the gerund), and tu for one person (not você).")
+PT_LIST = phrase_notes.PT_LIST  # the worker ships the list now; the default run removes it to stay comparable
 # (en, ru, pt) term triples; the model card lists them as "<source> translates to <target>" before the instruction.
 GLOSSARY = [("mobile phone", "мобильный телефон", "telemóvel"), ("breakfast", "завтрак", "pequeno-almoço"),
             ("bathroom", "ванная", "casa de banho")]
 
 
-def ptlist_chat(chat):
+def ptlist_chat(chat, keep=True):
     def wrapped(messages, json_mode=False):
-        first = {**messages[0], "content": messages[0]["content"] + PT_LIST}
+        text = messages[0]["content"].replace(PT_LIST, "")
+        first = {**messages[0], "content": text + (PT_LIST if keep else "")}
         return chat([first, *messages[1:]], json_mode=json_mode)
     return wrapped
 
@@ -136,7 +136,7 @@ def run_model(model, data, ptlist=False, glossary=False):
         hy_call = hy_mt_chat(model, glossary)
     else:
         _, chat = worker.llm_chat(settings)
-        chat = ptlist_chat(chat) if ptlist else chat
+        chat = ptlist_chat(chat, ptlist)
     groups = {}
     for item in data:
         groups.setdefault((item["task"], item.get("src_lang") or item.get("target")), []).append(item)
@@ -200,7 +200,8 @@ def selfcheck():
     assert hy_mt_prompt("Olá.", "ru") == ("Translate the following text into Russian. Note that you should only output the translated result "
                                              "without any additional explanation:\n\nOlá.")
     assert PT_LIST in ptlist_chat(lambda messages, json_mode=False: messages[0]["content"])(
-        [{"role": "system", "content": "S"}]) and hy_mt_prompt("Hi", "pt", "en").startswith(
+        [{"role": "system", "content": "S" + PT_LIST}]) and PT_LIST not in ptlist_chat(
+        lambda messages, json_mode=False: messages[0]["content"], False)([{"role": "system", "content": "S" + PT_LIST}]) and hy_mt_prompt("Hi", "pt", "en").startswith(
         "Reference the following translations:\nmobile phone translates to telemóvel\n")
     assert hy_mt_prompt("Olá.", "en") == ("Translate the following text into English. Note that you should only output the translated result "
                                              "without any additional explanation:\n\nOlá.")

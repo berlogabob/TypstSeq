@@ -38,3 +38,16 @@ takes over two minutes per note because it always reasons.
 - `linked` is about 0.2 for every model, so it measures the prompt or the labels, not the model.
 - Outputs were not read side by side; the table is the only evidence.
 - Left out: flint and LFM2.5 (failures in the language run), Qwen3.6-35B (does not load).
+
+## Thinking-on sample (2026-12-03)
+
+50 daily notes (prompt v8, Ornith 35b, 65536 context, worker prompt and 8000-token cap unchanged, thinking switched on), compared with the stored thinking-off output and with a thinking-off control rerun today. Rows in `~/.tylog/gold/enrich-thinking-sample-2026-12-03/` (outside the repo; `report.md` has the per-day table).
+
+| | thinking off | thinking on |
+|---|---|---|
+| invalid JSON (empty reply, cap used by thinking) | 0 / 50 | 23 / 50 |
+| seconds per day, mean / median | 3.6 / 2.5 | 42.8 / 54.2 (27 valid days: 22.0) |
+
+On the 27 valid days: vs stored output, found by both 29, only thinking-on 31, only stored 10; vs the control rerun, both 30, only thinking-on 30, only thinking-off 20.
+
+Recommendation: no full thinking-on pass. It costs 12x the time (about 12 GPU hours measured for 1028 days, far more with the cap raised) and fails on 46% of days at the 8000-token cap; on valid days it finds about as many extra mentions as it drops, unverified against gold.
