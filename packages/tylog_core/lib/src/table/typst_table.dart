@@ -483,3 +483,13 @@ class TypstTableModel {
   if (placed.grid == null) return (model: null, reason: placed.reason);
   return (model: TypstTableModel(table: parsed.table!, grid: placed.grid!), reason: null);
 }
+
+class TypstCellText {
+  const TypstCellText(this.text, {required this.bold, required this.plain});
+  final String text;  // what the table view shows
+  final bool bold;    // the whole cell is `*...*`
+  final bool plain;   // no unescaped `#` or `$`, no emphasis other than whole-cell bold
+}
+
+/// [body] is the source between the brackets of a cell.
+TypstCellText typstCellText(String body) => throw UnimplementedError();
