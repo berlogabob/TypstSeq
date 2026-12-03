@@ -45,3 +45,6 @@ W57.14	gpt-6-luna	01:05	1	lib/ai/ai_settings.dart,test/ai_settings_test.dart	0	p
 W57.14b	sonnet-runner	01:09	20	lib/ai/ai_settings.dart	0	pass	1
 W57.15	gpt-6-luna	01:09	2	lib/widgets/ai_priority_settings.dart,test/ai_priority_settings_test.dart	0	pass	1
 W57.15b	sonnet-runner	01:14	25	lib/widgets/ai_priority_settings.dart,lib/widgets/audio_processing_settings.dart,docs/audio-transcription.md	0	pass	1
+W57.16	gpt-6-luna	01:14	1	lib/atlas_views.dart,test/atlas_views_test.dart	0	fail	1
+W57.16	gpt-6-luna	01:15	0	lib/atlas_views.dart,test/atlas_views_test.dart	0	fail	2
+W57.16	gpt-6.1-terra	01:16	1	lib/atlas_views.dart,test/atlas_views_test.dart	0	pass	1

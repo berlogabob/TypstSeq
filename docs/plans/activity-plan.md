@@ -2330,7 +2330,7 @@ Wave 57, 7. App screen for the connection priority (model, then the screen)
 - [x] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet) (AiPrioritySection built and wired after the connection list; runner fixed four wrong test expectations of the new tests (cloud counts, missing pump after tap, state reuse); gate green 01:14)
 
 Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)
-- [ ] W57.16 (luna) saved atlas views file: test first (luna)
+- [x] W57.16 (luna) saved atlas views file: test first (luna) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W57.16b (sonnet) atlas views read and write (sonnet)
 - [x] W57.17 (luna) GraphNode.modifiedMillis: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [x] W57.17b (terra) note nodes carry their modified time (terra) (gpt-6.1-terra, 0 min, attempt 1)
