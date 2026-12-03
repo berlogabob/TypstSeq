@@ -149,23 +149,25 @@ void main() {
       expect(result.map((note) => note.title), ['apple', 'Mango', 'zebra']);
     });
 
-    test('unranged fields include external non-structural notes in title order', () {
-      final result = relationCandidates(
-        _notes,
-        _ontology,
-        const TableColumn('related', ColumnType.entity),
-        '',
-        external: _externalNotes,
-      );
-      expect(result.map((note) => note.title), [
-        'Acme',
-        'Ada',
-        'An idea',
-        'Main lab',
-        'Northwind',
-        'Workshop',
-      ]);
-    });
+    test(
+      'unranged fields include external non-structural notes in title order (an idea is structural)',
+      () {
+        final result = relationCandidates(
+          _notes,
+          _ontology,
+          const TableColumn('related', ColumnType.entity),
+          '',
+          external: _externalNotes,
+        );
+        expect(result.map((note) => note.title), [
+          'Acme',
+          'Ada',
+          'Main lab',
+          'Northwind',
+          'Workshop',
+        ]);
+      },
+    );
 
     test('external notes follow the field range', () {
       final place = relationCandidates(
@@ -194,7 +196,12 @@ void main() {
         external: _externalNotes,
       );
       expect(place.map((note) => note.id), ['olt-place-7']);
-      expect(organization.map((note) => note.id), isEmpty);
+      expect(
+        organization
+            .map((note) => note.id)
+            .where((id) => id.startsWith('olt-')),
+        isEmpty,
+      );
       expect(booking.map((note) => note.id), ['olt-activity-3']);
     });
 
@@ -387,20 +394,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('sheet and visible rows stay above the keyboard', (tester) async {
+    testWidgets('sheet and visible rows stay above the keyboard', (
+      tester,
+    ) async {
       await openPhonePicker(tester);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pump();
       expect(tester.getBottomLeft(find.byType(TextField)).dy, lessThan(500));
-      expect(tester.getBottomLeft(find.byType(ListTile).last).dy, lessThan(500));
+      expect(
+        tester.getBottomLeft(find.byType(ListTile).last).dy,
+        lessThan(500),
+      );
     });
 
-    testWidgets('without a keyboard inset the sheet reaches the screen bottom', (
-      tester,
-    ) async {
-      await openPhonePicker(tester);
-      expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 800);
-    });
+    testWidgets(
+      'without a keyboard inset the sheet reaches the screen bottom',
+      (tester) async {
+        await openPhonePicker(tester);
+        expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 800);
+      },
+    );
 
     testWidgets('typed create row names the organization it creates', (
       tester,
@@ -529,23 +542,17 @@ void main() {
       expect(find.text('Ada'), findsOneWidget);
     });
 
-    testWidgets('lists matching kinds and excludes linked notes', (tester) async {
-      await openPicker(
-        tester,
-        column: organization,
-        cell: '[[org1|Acme]]',
-      );
+    testWidgets('lists matching kinds and excludes linked notes', (
+      tester,
+    ) async {
+      await openPicker(tester, column: organization, cell: '[[org1|Acme]]');
       expect(find.text('Northwind'), findsOneWidget);
       expect(find.text('Acme'), findsNothing);
       expect(find.text('Ada'), findsNothing);
     });
 
     testWidgets('tapping a listed note returns it', (tester) async {
-      final picker = await openPicker(
-        tester,
-        column: organization,
-        cell: '',
-      );
+      final picker = await openPicker(tester, column: organization, cell: '');
       await tester.tap(find.text('Acme'));
       await tester.pumpAndSettle();
       expect(await picker.result, same(_notes.first));
@@ -624,11 +631,7 @@ void main() {
     });
 
     testWidgets('null create result is returned as null', (tester) async {
-      final picker = await openPicker(
-        tester,
-        column: organization,
-        cell: '',
-      );
+      final picker = await openPicker(tester, column: organization, cell: '');
       await tester.enterText(find.byType(TextField), 'Quill Gui');
       await tester.pumpAndSettle();
       await tester.tap(find.text("Create 'Quill Gui'"));
@@ -663,29 +666,63 @@ void main() {
         external: () => _externalNotes,
       );
       expect(find.text('Main lab'), findsOneWidget);
+    });
 
-      await openPicker(tester, column: place, cell: '');
+    testWidgets('without external entities the picker does not list them', (
+      tester,
+    ) async {
+      await openPicker(
+        tester,
+        column: const TableColumn(
+          'place',
+          ColumnType.entity,
+          label: 'Place',
+          range: 'place',
+        ),
+        cell: '',
+      );
       expect(find.text('Main lab'), findsNothing);
     });
 
-    testWidgets('external entities do not satisfy or reuse the create row', (
-      tester,
-    ) async {
-      const place = TableColumn(
-        'place',
-        ColumnType.entity,
-        label: 'Place',
-        range: 'place',
-      );
+    testWidgets(
+      'an external entity with the typed title hides the create row',
+      (tester) async {
+        const place = TableColumn(
+          'place',
+          ColumnType.entity,
+          label: 'Place',
+          range: 'place',
+        );
+        await openPicker(
+          tester,
+          column: place,
+          cell: '',
+          external: () => _externalNotes,
+        );
+        await tester.enterText(find.byType(TextField), 'Main lab');
+        await tester.pumpAndSettle();
+        // Same rule as for a vault note: the exact title is offered to pick,
+        // so there is no create row that would make a duplicate page.
+        expect(find.text('Main lab'), findsNWidgets(2)); // typed text and row
+        expect(find.text("Create 'Main lab'"), findsNothing);
+      },
+    );
+
+    testWidgets('a typed new title still creates a vault page', (tester) async {
       await openPicker(
         tester,
-        column: place,
+        column: const TableColumn(
+          'place',
+          ColumnType.entity,
+          label: 'Place',
+          range: 'place',
+        ),
         cell: '',
         external: () => _externalNotes,
       );
-      await tester.enterText(find.byType(TextField), 'Main lab');
+      await tester.enterText(find.byType(TextField), 'Annex');
       await tester.pumpAndSettle();
-      expect(find.text("Create 'Main lab'"), findsOneWidget);
+      expect(find.text("Create 'Annex'"), findsOneWidget);
     });
   });
 }

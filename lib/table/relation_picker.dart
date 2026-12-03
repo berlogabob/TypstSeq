@@ -17,6 +17,7 @@ List<NoteRef> relationCandidates(
   TableColumn column,
   String cell, {
   String? exceptPath,
+
   /// Notes that live outside the vault (OpenLabTwin `olt:` entities). They
   /// follow exactly the same range rule as vault notes.
   Iterable<NoteRef> external = const [],
@@ -24,7 +25,7 @@ List<NoteRef> relationCandidates(
   final range = column.range;
   final linked = {for (final link in entityLinks(cell)) link.target};
   return [
-    for (final note in notes)
+    for (final note in [...notes, ...external])
       if (note.id.isNotEmpty &&
           !linked.contains(note.id) &&
           note.path != exceptPath &&
@@ -126,6 +127,7 @@ PickRelation relationPickerFor({
       column,
       cell,
       exceptPath: rowPath,
+      external: external?.call() ?? const [],
     ),
     allNotes: all,
     anchor: anchor,

@@ -2992,6 +2992,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onAddField: _addDatabaseField,
           pickRelation: relationPickerFor(
             notes: () => index?.notes ?? const [],
+            external: () => oltEntityNotes(_oltCache),
             ontology: kindOntology,
             createNote: (title, kind) => _writeEntityNote(title, kind),
           ),
@@ -3432,6 +3433,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
               pickRelation: relationPickerFor(
                 notes: () => index?.notes ?? const [],
+                external: () => oltEntityNotes(_oltCache),
                 ontology: kindOntology,
                 createNote: (title, kind) => _writeEntityNote(title, kind),
               ),

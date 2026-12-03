@@ -2359,7 +2359,7 @@ Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
 - [x] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.27b (sonnet) oltEntityNotes implemented (sonnet) (oltEntityNotes implemented, idea-title rule shared with oltIncomingOnDay; no test changed; gate green 01:56)
 - [x] W57.28 (luna) external notes in relationCandidates and relationPickerFor: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
+- [x] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet) (OLT entities in the picker, both app_mobile call sites checked (unchanged by Board). Runner corrected luna's W57.28 tests: 'idea' is a structural kind so An idea is not offered unranged; organization test compared against vault orgs; second openPicker in one test hit the open sheet; Create row is hidden when an external note has the typed title (same rule as vault notes, NotePickerSheet unchanged). Removing the change fails 4 tests; gate green 02:00)
 
 Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger, board assets, mentions file)
 - [x] W57.29 (luna) appendDecisions: test first (luna) (gpt-6-luna, 1 min, attempt 1)
