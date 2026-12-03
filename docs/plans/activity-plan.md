@@ -2553,7 +2553,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.71b (sonnet) lock line names the field by title (lock line uses the group column title; C2 dropped; board_lock_line_test green; 18:53)
 - [x] W60.72 (luna) test first: entity header styles (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.72b (sonnet) entity header styles (header title headlineSmall onSurface; Part of/+ add/Contains/incoming chip text styled on the Text widget (labelStyle would leave Text.style null, the luna test reads it); C3 dropped; entity tests green; 18:56)
-- [ ] W60.73 (luna) test first: Structure map caption
+- [x] W60.73 (luna) test first: Structure map caption (gpt-6-luna, 0 min, attempt 2)
 - [ ] W60.73b (terra) Structure map caption
 - [ ] W60.74 (luna) test first: note table notice below the grid, header colour
 - [ ] W60.74b (terra) note table notice below the grid, header colour

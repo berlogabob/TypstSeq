@@ -97,3 +97,4 @@ W60.71b	sonnet	18:53	5	lib/table/database_screen.dart,design/screens.json	0	pass
 W60.72	gpt-6-luna	18:53	1	test/design/gap_entity_header_test.dart	0	fail	1
 W60.72	gpt-6-luna	18:54	0	test/design/gap_entity_header_test.dart	0	pass	2
 W60.72b	sonnet	18:56	12	lib/widgets/entity_relationships.dart,lib/widgets/entity_header.dart,design/screens.json	0	pass	1
+W60.73	gpt-6-luna	18:56	0	test/design/gap_structure_caption_test.dart	0	pass	2
