@@ -9,6 +9,8 @@ import '../kind_registry.dart';
 export 'package:tylog_core/models.dart'
     show structuralNoteKinds, entityNoteKinds, standardNoteKinds;
 
+part 'tokens.g.dart';
+
 // ---------------------------------------------------------------------------
 // Design tokens
 //
@@ -41,13 +43,17 @@ const kLightHint = Color(0xFF5F616A);
 /// cannot leave one surface behind.
 ColorScheme tyLogColorScheme(Brightness brightness) =>
     brightness == Brightness.light
-    ? ColorScheme.fromSeed(
-        seedColor: kSeedColor,
-        brightness: Brightness.light,
-        surface: kLightSurface,
-        onSurfaceVariant: kLightOnSurfaceVariant,
+    ? applyTokenPalette(
+        ColorScheme.fromSeed(
+          seedColor: kSeedColor,
+          brightness: Brightness.light,
+          surface: kLightSurface,
+          onSurfaceVariant: kLightOnSurfaceVariant,
+        ),
       )
-    : ColorScheme.fromSeed(seedColor: kSeedColor, brightness: Brightness.dark);
+    : applyTokenPalette(
+        ColorScheme.fromSeed(seedColor: kSeedColor, brightness: Brightness.dark),
+      );
 
 /// App component defaults; unspecified properties retain Material 3 defaults.
 ThemeData tyLogTheme(Brightness brightness) {
@@ -115,11 +121,8 @@ const kSearchRevealFill = Color(0x8CFFC107);
 /// not match the atlas search.
 const kGraphDimAlpha = 0.15;
 
-/// Corner-radius scale. Small = chips/inline chips, medium = list tiles, cards
-/// and popovers, large = settings-style container cards.
-const kRadiusSmall = 6.0;
-const kRadiusMedium = 12.0;
-const kRadiusLarge = 20.0;
+// Corner-radius scale. Small = chips/inline chips, medium = list tiles, cards
+// and popovers, large = settings-style container cards.
 
 /// Corner radius shared by rounded [ListTile]s (links panel, [AppTile]).
 const kRadiusListTile = BorderRadius.all(Radius.circular(kRadiusMedium));
@@ -128,18 +131,12 @@ const kRadiusListTile = BorderRadius.all(Radius.circular(kRadiusMedium));
 /// leaves fields borderless for the editor, so a dialog field sets this.
 const kFieldBorder = OutlineInputBorder(borderRadius: kRadiusListTile);
 
-/// Icon sizes. Inline = glyphs inside chips and badges, dense = leading icons
-/// of dense rows, small = compact controls, default = standard tile icons,
-/// large = the focal icon of an empty or error state.
-const kIconInline = 16.0;
-const kIconDense = 18.0;
-const kIconSmall = 20.0;
-const kIcon = 24.0;
-const kIconLarge = 48.0;
+// Icon sizes. Inline = glyphs inside chips and badges, dense = leading icons
+// of dense rows, small = compact controls, default = standard tile icons,
+// large = the focal icon of an empty or error state.
 
-/// Minimum interactive size (Material/WCAG target-size guidance). Controls that
-/// draw smaller than this must still *hit* at least this big.
-const kMinTapTarget = 48.0;
+// Minimum interactive size (Material/WCAG target-size guidance). Controls that
+// draw smaller than this must still *hit* at least this big.
 
 /// Bottom margin that floats a snack above an extended button (the database
 /// screen's New) instead of over it.
@@ -172,14 +169,8 @@ const kBoardEdgeSpeed = 600.0;
 const kPickerPopoverWidth = 320.0;
 const kPickerPopoverMaxHeight = 360.0;
 
-/// Space tokens: 4, 8, 12, 16, 24. [kEditorInset] is the one named exception:
-/// the side inset of writing surfaces.
-const kSpace4 = 4.0;
-const kSpace8 = 8.0;
-const kSpace12 = 12.0;
-const kSpace16 = 16.0;
-const kSpace24 = 24.0;
-const kEditorInset = 18.0;
+// Space tokens: 4, 8, 12, 16, 24. [kEditorInset] is the one named exception:
+// the side inset of writing surfaces.
 
 /// Height of a collapsed image's visible strip.
 const kImageFoldHeight = 64.0;
@@ -194,8 +185,8 @@ const kMotionGraphZoom = Duration(milliseconds: 260);
 /// non-text minimum. These two clear 3:1 on their own theme's surfaces
 /// (light 4.05:1, dark 10.48:1) while staying recognisably amber.
 Color warningColor(ColorScheme scheme) => scheme.brightness == Brightness.dark
-    ? const Color(0xFFFFC107)
-    : const Color(0xFFB26A00);
+    ? kWarningDark
+    : kWarningLight;
 
 /// Stable names persisted in the vault's kind registry.
 const kindIconPalette = <String, IconData>{

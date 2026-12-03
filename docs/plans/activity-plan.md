@@ -2467,7 +2467,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.1b (sonnet) generateTokensDart (generateTokensDart + main(--check) implemented; no test changes; gate green 14:30)
 - [x] W60.2 (luna) test first: tokens.json drives the theme (generated file is fresh, theme equals the JSON) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W60.2b (sonnet) tokens.g.dart generated and used by constants.dart
+- [x] W60.2b (sonnet) tokens.g.dart generated and used by constants.dart (tokens.g.dart generated, constants.dart wired (part, applyTokenPalette, warning); isConstants helper in design_tokens_test (8 places); gate green 14:32)
 - [ ] W60.3 (sonnet) export_design_tokens_test is check-only
 - [ ] W60.4 (luna) test first: frameDigest (what a FigCraft frame says the screen shows)
 - [ ] W60.4b (sonnet) frameDigest

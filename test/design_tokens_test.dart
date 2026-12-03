@@ -38,6 +38,8 @@ void main() {
   });
 
   bool isFile(String path, String name) => path.endsWith(name);
+  bool isConstants(String path) =>
+      path.endsWith('widgets/constants.dart') || path.endsWith('widgets/tokens.g.dart');
 
   Iterable<String> offenders(
     RegExp pattern, {
@@ -51,7 +53,7 @@ void main() {
     // Every file under lib/, so a new screen cannot drift the way the boards
     // and review sheets did while this only checked a list of migrated files.
     for (final MapEntry(key: path, value: source) in sources.entries) {
-      if (isFile(path, 'lib/widgets/constants.dart')) continue;
+      if (isConstants(path)) continue;
       for (final padding in RegExp(
         r'EdgeInsets(?:Directional)?\.(?:all|only|symmetric|fromLTRB)\([^)]*\)',
       ).allMatches(source)) {
@@ -90,7 +92,7 @@ void main() {
         RegExp(
           r'duration:\s*const Duration\(milliseconds:\s*(?:150|200|260)\)',
         ),
-        where: (path) => !isFile(path, 'lib/widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason: 'use kMotionDock / kMotionStatus / kMotionGraphZoom',
@@ -200,7 +202,7 @@ void main() {
     expect(
       offenders(
         RegExp('0xFF0B2F44'),
-        where: (path) => !path.endsWith('widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason:
@@ -213,7 +215,7 @@ void main() {
     expect(
       offenders(
         RegExp(r'\bColors\.(?!transparent\b|black\b|white\b)[a-z]'),
-        where: (path) => !path.endsWith('widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason:
@@ -230,7 +232,7 @@ void main() {
     expect(
       offenders(
         RegExp(r'BorderRadius\.circular\(\s*\d|Radius\.circular\(\s*\d+\s*\)'),
-        where: (path) => !isFile(path, 'lib/widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason:
@@ -256,7 +258,7 @@ void main() {
     expect(
       offenders(
         RegExp(r'\bsize:\s*(?:16|18|20|24|48)(?:\.0)?(?![\w.])'),
-        where: (path) => !isFile(path, 'lib/widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason:
@@ -382,7 +384,7 @@ void main() {
     expect(
       offenders(
         RegExp(r'\bOutlineInputBorder\('),
-        where: (path) => !isFile(path, 'lib/widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason: 'OutlineInputBorder() defaults to radius 4, off the scale',
@@ -480,7 +482,7 @@ void main() {
     expect(
       offenders(
         RegExp(r'Icons\.notes\b'),
-        where: (path) => !path.endsWith('widgets/constants.dart'),
+        where: (path) => !isConstants(path),
       ),
       isEmpty,
       reason:
