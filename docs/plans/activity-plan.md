@@ -2248,7 +2248,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.3 (luna) test first: cell text, whole-cell bold, plain or rich (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.3b (terra) `typstCellText` (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W58.4 (luna) test first: patch one cell's text and fill a filler slot (gpt-6-luna, 2 min, attempt 1)
-- [ ] W58.4b (terra) `patchTypstCellText`
+- [x] W58.4b (terra) `patchTypstCellText` (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W58.5 (luna) test first: add and delete a row
 - [ ] W58.5b (terra) `addTypstRow` and `deleteTypstRow`
 - [ ] W58.6 (luna) test first: add and delete a column

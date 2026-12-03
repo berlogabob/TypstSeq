@@ -1,4 +1,5 @@
 import '../scanner.dart';
+import '../values.dart';
 
 /// A half-open range of UTF-16 offsets into the source string.
 class TypstRange {
@@ -639,4 +640,155 @@ TypstPatch patchTypstCellText(
   int row,
   int column,
   String text,
-) => throw UnimplementedError();
+) {
+  final grid = model.grid;
+  if (row < 0 || column < 0 || row >= grid.rows || column >= grid.columns) {
+    return const TypstPatch.refused('There is no such cell.');
+  }
+  final cell = grid.cells.firstWhere(
+    (cell) =>
+        cell.row <= row &&
+        row < cell.row + cell.rowSpan &&
+        cell.column <= column &&
+        column < cell.column + cell.colSpan,
+  );
+  final source = model.table.source;
+  final body = cell.child?.body;
+  var content = escapeMarkup(text);
+  if (body != null) {
+    final old = typstCellText(source.substring(body.start, body.end));
+    if (old.plain) {
+      if (old.bold && text.isNotEmpty) content = '*$content*';
+    } else {
+      final stack = <String>[];
+      var quoted = false;
+      for (var i = 0; i < text.length; i++) {
+        final char = text[i];
+        if (char == r'\') {
+          if (++i == text.length) {
+            return const TypstPatch.refused(
+              'The text ends with a lone backslash.',
+            );
+          }
+        } else if (char == '"') {
+          quoted = !quoted;
+        } else if (!quoted) {
+          if ('([{'.contains(char)) {
+            stack.add(char);
+          } else if (')]}'.contains(char)) {
+            final index = ')]}'.indexOf(char);
+            if (stack.isEmpty || stack.removeLast() != '([{'[index]) {
+              return const TypstPatch.refused(
+                'The text has an unclosed bracket, parenthesis, brace or quote.',
+              );
+            }
+          }
+        }
+      }
+      if (quoted || stack.isNotEmpty) {
+        return const TypstPatch.refused(
+          'The text has an unclosed bracket, parenthesis, brace or quote.',
+        );
+      }
+      content = text;
+    }
+    final after = source.replaceRange(body.start, body.end, content);
+    return _verified(
+      model,
+      after,
+      (newGrid) => newGrid.cells.any(
+        (c) =>
+            c.child != null &&
+            c.row == cell.row &&
+            c.column == cell.column &&
+            c.rowSpan == cell.rowSpan &&
+            c.colSpan == cell.colSpan,
+      ),
+    );
+  }
+
+  bool atSlot(TypstGrid result, int bodyStart) => result.cells.any(
+    (c) =>
+        c.child != null &&
+        c.row == row &&
+        c.column == column &&
+        c.child!.body!.start == bodyStart &&
+        result.cells.where((other) => other.child != null).length ==
+            grid.cells.where((other) => other.child != null).length + 1,
+  );
+
+  final groupCells = grid.cells
+      .where((c) => c.group == cell.group && c.child != null)
+      .toList();
+  TypstChild? last;
+  if (cell.group == TypstGroup.body) {
+    final bodyChildren = model.table.children
+        .where(
+          (c) =>
+              c.kind != TypstChildKind.header &&
+              c.kind != TypstChildKind.footer,
+        )
+        .toList();
+    if (bodyChildren.isNotEmpty) last = bodyChildren.last;
+  } else {
+    for (final group in model.table.children) {
+      if (group.children.any(
+            (child) => groupCells.any((c) => identical(c.child, child)),
+          ) &&
+          group.children.any(
+            (child) => groupCells.any(
+              (c) => identical(c.child, child) && c.row == row,
+            ),
+          )) {
+        if (group.children.isNotEmpty) last = group.children.last;
+        break;
+      }
+    }
+  }
+  if (last != null) {
+    final after = source.replaceRange(
+      last.range.end,
+      last.range.end,
+      ', [$content]',
+    );
+    final result = _verified(
+      model,
+      after,
+      (grid) => atSlot(grid, last!.range.end + 3),
+    );
+    if (result.source != null) return result;
+  }
+  final bodyChildren = model.table.children
+      .where(
+        (c) =>
+            c.kind != TypstChildKind.header && c.kind != TypstChildKind.footer,
+      )
+      .toList();
+  if (bodyChildren.isEmpty) {
+    return const TypstPatch.refused(
+      "This change could not be applied: edit the table's source.",
+    );
+  }
+  final offset = bodyChildren.last.range.end;
+  final prefix = ', table.cell(x: $column, y: $row)[';
+  final after = source.replaceRange(offset, offset, '$prefix$content]');
+  return _verified(
+    model,
+    after,
+    (grid) => atSlot(grid, offset + prefix.length),
+  );
+}
+
+TypstPatch _verified(
+  TypstTableModel before,
+  String after,
+  bool Function(TypstGrid) check,
+) {
+  final loaded = loadTypstTable(after).model;
+  if (loaded == null || !check(loaded.grid)) {
+    return const TypstPatch.refused(
+      "This change could not be applied: edit the table's source.",
+    );
+  }
+  return TypstPatch.ok(after);
+}
