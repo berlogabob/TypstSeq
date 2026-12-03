@@ -41,7 +41,11 @@ void main() {
 
   test('missing, malformed and unsupported files read as empty', () async {
     expect(await readAtlasViews(storage), isEmpty);
-    for (final text in ['not JSON', '{"schema":2,"views":[]}', '{"schema":1}']) {
+    for (final text in [
+      'not JSON',
+      '{"schema":2,"views":[]}',
+      '{"schema":1}',
+    ]) {
       await put(text);
       expect(await readAtlasViews(storage), isEmpty);
     }
@@ -63,41 +67,55 @@ void main() {
     expect(views.last.focusId, isNull);
   });
 
-  test('writes schema, sorted lists, optional focus and formatted JSON', () async {
-    const sorted = AtlasView(
-      name: 'Sorted',
-      state: AtlasState(
-        hiddenOrigins: {NoteOrigin.typed, NoteOrigin.imported},
-        hiddenKinds: {'zeta', 'article'},
-        hiddenEdges: {GraphEdgeKind.tag, GraphEdgeKind.link},
-      ),
-    );
-    await writeAtlasViews(storage, [detailed, sorted]);
-    final text = await file.readAsString();
-    expect(text, endsWith('\n'));
-    expect(text, isNot(endsWith('\n\n')));
-    final expected = {
-      'schema': 1,
-      'views': [
-        {
-          'name': 'Research', 'map': 'allFiles', 'lens': 'kind',
-          'hidden_origins': ['imported'], 'hidden_kinds': ['article'],
-          'hidden_edges': ['cooccurs'], 'show_suggestions': false,
-          'unlinked_only': true, 'focus': 'n1',
-        },
-        {
-          'name': 'Sorted', 'map': 'local', 'lens': 'topic',
-          'hidden_origins': ['imported', 'typed'],
-          'hidden_kinds': ['article', 'zeta'],
-          'hidden_edges': ['link', 'tag'], 'show_suggestions': true,
-          'unlinked_only': false,
-        },
-      ],
-    };
-    expect(jsonDecode(text), expected);
-    expect(text, '${const JsonEncoder.withIndent('  ').convert(jsonDecode(text))}\n');
-    expect(text, isNot(contains('query')));
-  });
+  test(
+    'writes schema, sorted lists, optional focus and formatted JSON',
+    () async {
+      const sorted = AtlasView(
+        name: 'Sorted',
+        state: AtlasState(
+          hiddenOrigins: {NoteOrigin.typed, NoteOrigin.imported},
+          hiddenKinds: {'zeta', 'article'},
+          hiddenEdges: {GraphEdgeKind.tag, GraphEdgeKind.link},
+        ),
+      );
+      await writeAtlasViews(storage, [detailed, sorted]);
+      final text = await file.readAsString();
+      expect(text, endsWith('\n'));
+      expect(text, isNot(endsWith('\n\n')));
+      final expected = {
+        'schema': 1,
+        'views': [
+          {
+            'name': 'Research',
+            'map': 'allFiles',
+            'lens': 'kind',
+            'hidden_origins': ['imported'],
+            'hidden_kinds': ['article'],
+            'hidden_edges': ['cooccurs'],
+            'show_suggestions': false,
+            'unlinked_only': true,
+            'focus': 'n1',
+          },
+          {
+            'name': 'Sorted',
+            'map': 'local',
+            'lens': 'topic',
+            'hidden_origins': ['imported', 'typed'],
+            'hidden_kinds': ['article', 'zeta'],
+            'hidden_edges': ['link', 'tag'],
+            'show_suggestions': true,
+            'unlinked_only': false,
+          },
+        ],
+      };
+      expect(jsonDecode(text), expected);
+      expect(
+        text,
+        '${const JsonEncoder.withIndent('  ').convert(jsonDecode(text))}\n',
+      );
+      expect(text, isNot(contains('query')));
+    },
+  );
 
   test('preserves unknown top-level and view keys', () async {
     await put('{"schema":1,"other":1,"views":[{"name":"Work","note":"x"}]}');
@@ -110,19 +128,23 @@ void main() {
   });
 
   test('repairs unknown values and skips views without names', () async {
-    await put(jsonEncode({
-      'schema': 1,
-      'views': [
-        {
-          'name': 'Repair', 'map': 'nope', 'lens': 'sepia',
-          'hidden_origins': ['imported', 'unknown'],
-          'hidden_kinds': ['article', 42, null],
-          'hidden_edges': ['cooccurs', 'unknown'],
-        },
-        {'name': ''},
-        {'map': 'local'},
-      ],
-    }));
+    await put(
+      jsonEncode({
+        'schema': 1,
+        'views': [
+          {
+            'name': 'Repair',
+            'map': 'nope',
+            'lens': 'sepia',
+            'hidden_origins': ['imported', 'unknown'],
+            'hidden_kinds': ['article', 42, null],
+            'hidden_edges': ['cooccurs', 'unknown'],
+          },
+          {'name': ''},
+          {'map': 'local'},
+        ],
+      }),
+    );
     final views = await readAtlasViews(storage);
     expect(views, hasLength(1));
     final state = views.single.state;
@@ -143,7 +165,10 @@ void main() {
     await writeAtlasViews(storage, [
       const AtlasView(name: 'Work', state: AtlasState()),
       simple,
-      const AtlasView(name: 'work', state: AtlasState(map: 'allFiles')),
+      const AtlasView(
+        name: 'work',
+        state: AtlasState(map: 'allFiles'),
+      ),
     ]);
     final views = await readAtlasViews(storage);
     expect(views.map((v) => v.name), ['work', 'Local']);
