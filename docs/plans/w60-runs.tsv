@@ -49,3 +49,5 @@ W60.26b	sonnet	16:21	8	lib/atlas.dart,lib/app_mobile/graph_flow.dart	0	pass	1
 W60.27	gpt-6-luna	16:21	4	test/design/structure_frames_test.dart	0	fail	1
 W60.27	gpt-6-luna	16:25	0	test/design/structure_frames_test.dart	0	pass	2
 W60.27b	sonnet	16:30	25	lib/atlas.dart,lib/graph.dart,design/screens.json,test/design/structure_frames_test.dart,test/design/frames_ratchet_test.dart	0	pass	1
+W60.28	gpt-6-luna	16:30	2	test/design/atlas_window_frames_test.dart	0	fail	1
+W60.28	gpt-6-luna	16:32	0	test/design/atlas_window_frames_test.dart	0	pass	2
