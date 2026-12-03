@@ -293,12 +293,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('large-v3'), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(SegmentedButton<String>).at(1),
-        matching: find.text('Fast'),
-      ),
+    // The connection order block (W57.15b) pushes the quality switch below the fold.
+    final fast = find.descendant(
+      of: find.byType(SegmentedButton<String>).at(1),
+      matching: find.text('Fast'),
     );
+    await tester.ensureVisible(fast);
+    await tester.pump();
+    await tester.tap(fast);
     await tester.pump();
     expect(saved!.transcribe.quality, 'fast');
     expect(saved!.transcribe.connection, 'local');

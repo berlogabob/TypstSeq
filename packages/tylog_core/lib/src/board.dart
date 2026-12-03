@@ -422,8 +422,8 @@ Future<void> writeBoard(VaultStorage storage, Board board) async {
 }
 
 /// Writes an image card's file to
-/// `assets/boards/<boardId>/<first 8 hex of sha256(bytes)>.<extension
-/// lowercased>` and returns that path. The same
+/// `assets/boards/<boardId>/<hash>.<ext>` (hash: the first 8 hex of
+/// sha256(bytes); ext: [extension] lowercased) and returns that path. The same
 /// bytes give the same path and are written once. Throws [ArgumentError] (and
 /// writes nothing) when the lowercased [extension] is not `[a-z0-9]+` or
 /// [boardId] is empty or contains `/`, `\\` or `..`.
