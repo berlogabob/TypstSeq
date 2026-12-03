@@ -792,3 +792,10 @@ TypstPatch _verified(
   }
   return TypstPatch.ok(after);
 }
+
+/// Adds one empty row after the last body row (before a footer).
+TypstPatch addTypstRow(TypstTableModel model) => throw UnimplementedError();
+
+/// Deletes grid row [row].
+TypstPatch deleteTypstRow(TypstTableModel model, int row) =>
+    throw UnimplementedError();
