@@ -2417,7 +2417,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.8 (luna) runHealApply: backup, ledger first, compile before and after, whole-run revert (W46.6): test first (gpt-6-luna, 2 min, attempt 1)
 - [x] W59.8b (terra) runHealApply: backup, ledger first, compile before and after, whole-run revert (W46.6): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W59.9 (luna) `tylog heal --claim`, `--apply`, `--undo ID` (W46.6): test first (gpt-6-luna, 0 min, attempt 2)
-- [ ] W59.9b (terra) `tylog heal --claim`, `--apply`, `--undo ID` (W46.6): implemented
+- [x] W59.9b (terra) `tylog heal --claim`, `--apply`, `--undo ID` (W46.6): implemented (gpt-6.1-terra, 2 min, attempt 1)
 - [ ] W59.10 (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): test first
 - [ ] W59.10b (luna) tool/heal_parity.py and tool/w46_metrics.sh (W46.4): implemented
 - [ ] W59.11 (luna) detector journal-date (W46.7): test first

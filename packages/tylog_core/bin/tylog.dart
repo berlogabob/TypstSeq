@@ -56,18 +56,36 @@ Future<int> _heal(List<String> args) async {
   String? vault;
   String? only;
   String? out;
+  String? undo;
+  var claim = false;
+  var apply = false;
   for (var i = 0; i < args.length; i++) {
     final arg = args[i];
-    if (arg == '--only' || arg == '--json') {
+    if (arg == '--claim' || arg == '--apply') {
+      if (arg == '--claim' ? claim : apply) {
+        throw _UsageException('Invalid heal option: $arg');
+      }
+      if (arg == '--claim') {
+        claim = true;
+      } else {
+        apply = true;
+      }
+    } else if (arg == '--only' || arg == '--json' || arg == '--undo') {
       if (i + 1 >= args.length ||
           args[i + 1].startsWith('--') ||
-          (arg == '--only' ? only != null : out != null)) {
+          (arg == '--only'
+              ? only != null
+              : arg == '--json'
+              ? out != null
+              : undo != null)) {
         throw _UsageException('Invalid heal option: $arg');
       }
       if (arg == '--only') {
         only = args[++i];
-      } else {
+      } else if (arg == '--json') {
         out = args[++i];
+      } else {
+        undo = args[++i];
       }
     } else if (arg.startsWith('--') || vault != null) {
       throw _UsageException('heal requires <vault> [--only D] [--json OUT]');
@@ -75,10 +93,60 @@ Future<int> _heal(List<String> args) async {
       vault = arg;
     }
   }
-  if (vault == null || (only != null && !detectorTier.containsKey(only))) {
+  if (vault == null ||
+      (only != null && !detectorTier.containsKey(only)) ||
+      [claim, apply, undo != null].where((selected) => selected).length > 1 ||
+      ((claim || undo != null) && (only != null || out != null)) ||
+      (apply && out != null)) {
     throw _UsageException('heal requires <vault> [--only D] [--json OUT]');
   }
-  final storage = LocalVaultStorage(Directory(vault).absolute);
+  final root = Directory(vault).absolute;
+  final storage = LocalVaultStorage(root);
+  final host = healHost();
+  if (claim) {
+    await claimHealer(storage, host: host, now: DateTime.now());
+    stdout.writeln('claimed');
+    return 0;
+  }
+  if (apply) {
+    final blocker = await healApplyBlocker(
+      storage,
+      host: host,
+      appRunning: tylogAppRunning,
+    );
+    if (blocker != null) {
+      stdout.writeln('refused: $blocker');
+      return 2;
+    }
+  }
+  if (undo != null) {
+    final record = (await loadHealLedger(storage)).latest[undo];
+    if (record == null) {
+      stdout.writeln('unknown id');
+      return 4;
+    }
+    if (record.edits.any((edit) => isHealProtectedPath(edit.path))) {
+      stdout.writeln('cannot undo');
+      return 2;
+    }
+    Future<String?> read(String path) async =>
+        await storage.exists(path) ? storage.readText(path) : null;
+    final outcome = await undoHealRecord(
+      record,
+      read: read,
+      write: (path, transform) async {
+        final current = await read(path) ?? '';
+        final next = transform(current);
+        if (next != current) await storage.writeText(path, next);
+        return true;
+      },
+      append: (rows) => appendHealRecords(storage, host, rows),
+      device: host,
+      now: DateTime.now(),
+    );
+    stdout.writeln(outcome == HealOutcome.done ? 'reverted' : 'cannot undo');
+    return outcome == HealOutcome.done ? 0 : 2;
+  }
   final index = await loadVaultIndex(storage);
   if (index == null) {
     stderr.writeln('Run tylog index first');
@@ -114,6 +182,30 @@ Future<int> _heal(List<String> args) async {
   if (refused != null) {
     stdout.writeln('refused: $refused');
     return 2;
+  }
+  if (apply) {
+    if (!records.any((record) => record.tier == 1 && record.edits.isNotEmpty)) {
+      stdout.writeln('applied none');
+      return 0;
+    }
+    final result = await runHealApply(
+      storage: storage,
+      records: records,
+      device: host,
+      backupDir: Directory(
+        '${Platform.environment['HOME']}/.tylog/backups/${DateTime.now().microsecondsSinceEpoch}',
+      ),
+      compiles: (path) => typstCompiles(root, path),
+      reindex: () => _republishIndexArtifacts(storage, root, announce: false),
+      brokenBefore: index.problems.where((p) => p.code == 'broken-link').length,
+    );
+    final counts = result.applied.entries
+        .map((e) => '${e.key} ${e.value}')
+        .join(', ');
+    stdout.writeln(
+      'applied ${counts.isEmpty ? 'none' : counts}; cards ${records.where((r) => r.tier == 2).length}; broken ${result.brokenBefore} -> ${result.brokenAfter}',
+    );
+    return 0;
   }
   stdout.writeln('heal dry-run');
   for (final detector in healDetectors.keys) {
@@ -1155,21 +1247,28 @@ Future<int> _dedupe(List<String> args) async {
 ///
 /// Shared with [_index]'s tail so a command that mutates notes cannot forget
 /// half of it: the index, the donor peers read, and the search index.
-Future<void> _republishIndexArtifacts(
+Future<int> _republishIndexArtifacts(
   LocalVaultStorage storage,
-  Directory root,
-) async {
+  Directory root, {
+  bool announce = true,
+}) async {
   final deviceId = await _cliDeviceId(storage);
   var notes = 0;
+  var broken = 0;
   await for (final event in VaultMaintenance(storage, publishDonor: true).run(
     inspector: CliTypstInspector(root),
     force: true,
     deviceId: deviceId,
     validate: false,
   )) {
-    if (event case MaintenanceIndexed(:final index)) notes = index.notes.length;
+    if (event case MaintenanceIndexed(:final index)) {
+      notes = index.notes.length;
+      broken = index.problems.where((p) => p.code == 'broken-link').length;
+    }
   }
-  stdout.writeln('Reindexed $notes notes; republished donor $deviceId');
+  if (announce)
+    stdout.writeln('Reindexed $notes notes; republished donor $deviceId');
+  return broken;
 }
 
 int _compareArticleOwners(
@@ -1372,7 +1471,7 @@ Usage:
   tylog cluster <vault>
   tylog doctor [vault=.]
   tylog vault-health <vault>
-  tylog heal <vault> [--only D] [--json OUT]
+  tylog heal <vault> [--only D] [--json OUT | --apply] | --claim | --undo ID
   tylog dedupe <vault> [--apply]
   tylog migrate-mentions <vault> [--apply]
   tylog export <file.typ> [output.pdf]
