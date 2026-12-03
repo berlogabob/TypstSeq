@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -6,7 +7,66 @@ import 'package:tylog_core/tylog_core.dart';
 /// Extracts `git archive v0.30.0+189 packages/tylog_core` into a temp dir, runs `dart pub get --offline`,
 /// copies the fixture in as `test/w61_old_probe_test.dart`, runs `dart test` there with `W61_NOTES` set,
 /// and returns the `PROBE ` lines of its stdout. Throws when the tag does not exist.
-Future<List<String>> runOldCore(Map<String, String> notes) => throw UnimplementedError();
+Future<List<String>> runOldCore(Map<String, String> notes) async {
+  final dir = await Directory.systemTemp.createTemp('w61_old_core_');
+  try {
+    Future<ProcessResult> run(
+      String executable,
+      List<String> arguments, {
+      String? workingDirectory,
+      Map<String, String>? environment,
+    }) => Process.run(
+      executable,
+      arguments,
+      workingDirectory: workingDirectory,
+      environment: environment,
+    );
+
+    void check(ProcessResult result, String command) {
+      if (result.exitCode != 0) {
+        throw StateError('$command failed: ${result.stdout}\n${result.stderr}');
+      }
+    }
+
+    final root = await run('git', ['rev-parse', '--show-toplevel']);
+    check(root, 'git rev-parse');
+    final repo = (root.stdout as String).trim();
+    final archive = '${dir.path}/core.tar';
+    final archived = await run('git', [
+      'archive',
+      '--output=$archive',
+      'v0.30.0+189',
+      'packages/tylog_core',
+    ], workingDirectory: repo);
+    check(archived, 'git archive');
+    final extracted = await run('tar', ['-xf', archive, '-C', dir.path]);
+    check(extracted, 'tar');
+
+    final core = '${dir.path}/packages/tylog_core';
+    var pub = await run('dart', ['pub', 'get', '--offline'], workingDirectory: core);
+    if (pub.exitCode != 0) {
+      pub = await run('dart', ['pub', 'get'], workingDirectory: core);
+    }
+    check(pub, 'dart pub get');
+    await File('$repo/packages/tylog_core/test/fixtures/w61_old_probe_test.dart.txt')
+        .copy('$core/test/w61_old_probe_test.dart');
+    final notesPath = '${dir.path}/notes.json';
+    await File(notesPath).writeAsString(jsonEncode(notes));
+    final probe = await run(
+      'dart',
+      ['test', 'test/w61_old_probe_test.dart'],
+      workingDirectory: core,
+      environment: {'W61_NOTES': notesPath},
+    );
+    check(probe, 'dart test');
+    return const LineSplitter()
+        .convert(probe.stdout as String)
+        .where((line) => line.startsWith('PROBE '))
+        .toList();
+  } finally {
+    await dir.delete(recursive: true);
+  }
+}
 
 void main() {
   test(
