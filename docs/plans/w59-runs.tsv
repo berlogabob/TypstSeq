@@ -6,3 +6,4 @@ W59.2	gpt-6-luna	09:55	1	packages/tylog_core/lib/src/heal_apply.dart,packages/ty
 W59.2b	gpt-6.1-terra	09:56	1	packages/tylog_core/lib/src/heal_apply.dart,packages/tylog_core/lib/tylog_core.dart	0	fail	1
 W59.2b	gpt-6.1-terra	09:58	0	packages/tylog_core/lib/src/heal_apply.dart,packages/tylog_core/lib/tylog_core.dart	0	fail	2
 W59.2b	sonnet	09:59	5	packages/tylog_core/lib/src/heal_apply.dart,packages/tylog_core/lib/tylog_core.dart,packages/tylog_core/test/heal_apply_test.dart	0	pass	1
+W59.3	gpt-6-luna	09:59	2	packages/tylog_core/lib/src/scanner/link_resolution.dart,packages/tylog_core/test/ref_note_calls_test.dart	0	pass	1

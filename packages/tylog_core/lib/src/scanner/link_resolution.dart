@@ -1,5 +1,22 @@
 part of '../scanner.dart';
 
+class RefNoteCall {
+  const RefNoteCall({required this.start, required this.end, required this.target, required this.args,
+    required this.labelStart, required this.labelEnd});
+  final int start;      // `#` of the call
+  final int end;        // after the closing `]` (or `)` when there is no label)
+  final String target;  // first argument, `\\` and `\"` decoded; other escapes kept as written
+  final String args;    // source between that string and the call's closing `)`: '' or e.g. `, heading: "H"`
+  final int? labelStart, labelEnd; // inside the brackets; null when the call has no `[..]`
+}
+
+/// `#tylog.ref-note("...")` calls in markup (not in raw spans or comments), in source order.
+List<RefNoteCall> refNoteCalls(String source) => throw UnimplementedError();
+
+/// The same shape of call found INSIDE raw spans (`` `..` ``, fenced blocks) and comments (`//`, `/* */`).
+/// Offsets are into [source]. A raw span is not nested: the call must be written out in it.
+List<RefNoteCall> rawRefNoteCalls(String source) => throw UnimplementedError();
+
 String foldPageName(String s) => unorm
     .nfkd(s)
     .replaceAll(RegExp(r'\p{M}', unicode: true), '')
