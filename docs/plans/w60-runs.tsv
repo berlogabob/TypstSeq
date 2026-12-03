@@ -46,3 +46,5 @@ W60.25	gpt-6-luna	16:13	1	lib/atlas.dart,lib/graph.dart,test/w60/graph_layout_te
 W60.25b	sonnet	16:17	12	lib/atlas.dart,lib/graph.dart	0	pass	1
 W60.26	gpt-6-luna	16:17	1	lib/atlas.dart,test/w60/atlas_build_map_test.dart	0	pass	1
 W60.26b	sonnet	16:21	8	lib/atlas.dart,lib/app_mobile/graph_flow.dart	0	pass	1
+W60.27	gpt-6-luna	16:21	4	test/design/structure_frames_test.dart	0	fail	1
+W60.27	gpt-6-luna	16:25	0	test/design/structure_frames_test.dart	0	pass	2
