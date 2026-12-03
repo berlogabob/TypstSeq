@@ -297,4 +297,17 @@ void main() {
       anyOf(isNull, contains('(left, right).at(row)')),
     );
   });
+
+  // W58.14: found on a vault copy: deleting the last column left `(left,,)`.
+  test('delete last column of a two-entry align tuple with a trailing comma compiles', () async {
+    const source =
+        '#table(columns: 2, align: (x, y) => (left, right,).at(x), [a], [b])';
+    final model = loadTypstTable(source).model!;
+    final result = deleteTypstColumn(model, model.grid.columns - 1);
+    expect(result.source, contains('(left,).at(x)'));
+    await expectCompiles(result.source!);
+    final first = deleteTypstColumn(model, 0);
+    expect(first.source, contains('(right,).at(x)'));
+    await expectCompiles(first.source!);
+  });
 }

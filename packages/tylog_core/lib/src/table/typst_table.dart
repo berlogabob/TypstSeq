@@ -1191,7 +1191,9 @@ TypstPatch deleteTypstColumn(TypstTableModel model, int column) {
         edits.add((range, ''));
       }
       // `(right).at(x)` is no tuple: a function's last entry keeps a comma.
-      if (arg.entries == null && entries.length == 2) {
+      if (arg.entries == null &&
+          entries.length == 2 &&
+          !source.substring(entries.last.end).trimLeft().startsWith(',')) {
         final kept = entries[column == 0 ? 1 : 0];
         edits.add((TypstRange(kept.end, kept.end), ','));
       }
