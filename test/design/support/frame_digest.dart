@@ -20,8 +20,9 @@ class FrameText {
 }
 
 class FrameDigest {
-  const FrameDigest({required this.texts, required this.icons, required this.repeats});
-  final List<FrameText> texts;   // document order: top, body, bottom, overlay
+  const FrameDigest({required this.texts, required this.icons, required this.repeats, this.overlayTexts = const []});
+  final List<FrameText> texts;   // document order: top, body, bottom
+  final List<FrameText> overlayTexts;
   final List<String> icons;      // icon names, document order
   final Map<String, int> repeats; // value of a node's `name` -> how many nodes carry it
 }
@@ -40,7 +41,7 @@ const _textKeys = <String, List<String>>{
   'segmented': ['items'],
   'tabs': ['items'],
   'snackbar': ['v', 'action'],
-  'dialog': ['title', 'action', 'cancel'],
+  'dialog': ['title'],
   'sheet': ['title', 'sub'],
   'emptystate': ['title', 'hint', 'action'],
   'searchfield': ['hint', 'v'],
@@ -67,21 +68,25 @@ const _iconKeys = <String, List<String>>{
 
 FrameDigest frameDigest(Map<String, Object?> spec) {
   final texts = <FrameText>[];
+  final overlayTexts = <FrameText>[];
   final icons = <String>[];
   final repeats = <String, int>{};
 
-  void walk(Object? node) {
+  void walk(Object? node, [bool overlay = false]) {
     if (node is String) {
-      texts.add(FrameText(node, style: 'bodyMedium'));
+      (overlay ? overlayTexts : texts).add(FrameText(node, style: 'bodyMedium'));
       return;
     }
     if (node is List) {
-      node.forEach(walk);
+      for (final child in node) {
+        walk(child, overlay);
+      }
       return;
     }
     if (node is! Map) return;
     final type = node['t'];
     final name = node['name'];
+    overlay = overlay || name == 'Side panel';
     if (name is String) repeats[name] = (repeats[name] ?? 0) + 1;
     void add(Object? v, {String? style, String? color, bool prefix = false}) {
       if (v is List) {
@@ -89,15 +94,13 @@ FrameDigest frameDigest(Map<String, Object?> spec) {
           add(item, style: style, color: color);
         }
       } else if (v is String || v is num) {
-        texts.add(FrameText('$v', style: style, color: color, prefix: prefix));
+        (overlay ? overlayTexts : texts)
+            .add(FrameText('$v', style: style, color: color, prefix: prefix));
       }
     }
 
     for (final key in _textKeys[type] ?? const <String>[]) {
-      if (type == 'dialog' && key == 'cancel') {
-        final cancel = node['cancel'] ?? 'Cancel';
-        if (cancel != '') add(cancel);
-      } else if (type == 'field' && key == 'v') {
+      if (type == 'field' && key == 'v') {
         final v = node['v'];
         add(v is List && v.isEmpty || v == null ? '+ add' : v);
       } else if (type == 'text') {
@@ -120,18 +123,23 @@ FrameDigest frameDigest(Map<String, Object?> spec) {
       }
       for (final row in node['rows'] as List? ?? const []) {
         for (final cell in row as List) {
-          cell is String ? add(cell) : walk(cell);
+          cell is String ? add(cell) : walk(cell, overlay);
         }
       }
     }
-    walk(node['c']);
+    walk(node['c'], overlay);
+    if (type == 'dialog') {
+      add(node['action']);
+      final cancel = node['cancel'] ?? 'Cancel';
+      if (cancel != '') add(cancel);
+    }
   }
 
   for (final part in ['top', 'body', 'bottom']) {
     walk(spec[part]);
   }
   for (final o in spec['overlay'] as List? ?? const []) {
-    if (o is Map) walk(o['node']);
+    if (o is Map) walk(o['node'], true);
   }
-  return FrameDigest(texts: texts, icons: icons, repeats: repeats);
+  return FrameDigest(texts: texts, overlayTexts: overlayTexts, icons: icons, repeats: repeats);
 }

@@ -59,32 +59,55 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
       final pb = tester.getTopLeft(find.byElementPredicate((e) => e == b));
       return pa.dy != pb.dy ? pa.dy.compareTo(pb.dy) : pa.dx.compareTo(pb.dx);
     });
-  final screen = [for (final e in found) (e.widget as RichText).text];
+  bool isOverlay(Element element) {
+    final route = ModalRoute.of(element);
+    if (route != null && !route.isFirst) return true;
+    var overlay = false;
+    element.visitAncestorElements((ancestor) {
+      final widget = ancestor.widget;
+      if (widget is SnackBar || widget is PopupMenuItem ||
+          widget.key == const ValueKey('record-side-panel')) {
+        overlay = true;
+        return false;
+      }
+      return true;
+    });
+    return overlay;
+  }
+
+  final screen = <InlineSpan>[], overlay = <InlineSpan>[];
+  for (final element in found) {
+    (isOverlay(element) ? overlay : screen).add((element.widget as RichText).text);
+  }
   final missing = <String>[], style = <String>[], color = <String>[], drift = <String>[];
-  var next = 0;
-  for (final t in digest.texts) {
-    if (knownDrift.contains(t.text)) {
-      drift.add(t.text);
-      continue;
-    }
-    final token = t.style == null ? null : kTypeTokens[t.style];
-    if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
-    final role = t.color == null ? null : _palette[t.color];
-    if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
-    final at = screen.indexWhere(
-      (s) => s.toPlainText() == t.text || (t.prefix && s.toPlainText().startsWith('${t.text} · ')),
-      next,
-    );
-    if (at < 0) {
-      missing.add(t.text);
-      continue;
-    }
-    next = at + 1;
-    final spanStyle = screen[at].style;
-    if (token != null && spanStyle?.fontSize != token.size) style.add('${t.text}: ${t.style}');
-    if (role != null && spanStyle?.color?.toARGB32() != role(scheme).toARGB32()) {
-      color.add('${t.text}: ${t.color}');
+  void compare(List<FrameText> texts, List<InlineSpan> screen) {
+    var next = 0;
+    for (final t in texts) {
+      if (knownDrift.contains(t.text)) {
+        drift.add(t.text);
+        continue;
+      }
+      final token = t.style == null ? null : kTypeTokens[t.style];
+      if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
+      final role = t.color == null ? null : _palette[t.color];
+      if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
+      final at = screen.indexWhere(
+        (s) => s.toPlainText() == t.text || (t.prefix && s.toPlainText().startsWith('${t.text} · ')),
+        next,
+      );
+      if (at < 0) {
+        missing.add(t.text);
+        continue;
+      }
+      next = at + 1;
+      final spanStyle = screen[at].style;
+      if (token != null && spanStyle?.fontSize != token.size) style.add('${t.text}: ${t.style}');
+      if (role != null && spanStyle?.color?.toARGB32() != role(scheme).toARGB32()) {
+        color.add('${t.text}: ${t.color}');
+      }
     }
   }
+  compare(digest.texts, screen);
+  compare(digest.overlayTexts, overlay);
   return ScreenCompare(missing: missing, styleMismatches: style, colorMismatches: color, driftUsed: drift);
 }

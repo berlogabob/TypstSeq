@@ -101,8 +101,9 @@ void main() {
     });
 
     expect(digest.texts.map((text) => text.text), [
-      'top', 'body 1', 'body 2', 'bottom', 'overlay 1', 'overlay 2',
+      'top', 'body 1', 'body 2', 'bottom',
     ]);
+    expect(digest.overlayTexts.map((text) => text.text), ['overlay 1', 'overlay 2']);
   });
 
   test('collects text-bearing nodes in their specified field order', () {
