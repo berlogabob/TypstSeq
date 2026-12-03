@@ -67,12 +67,12 @@ void main() {
   test('load preserves the table model fields', () async {
     final source = _Source(
       _data(
-        merges: const [
-          TableMerge(row: 1, column: 0, rowSpan: 2, colSpan: 1),
-        ],
+        merges: const [TableMerge(row: 1, column: 0, rowSpan: 2, colSpan: 1)],
         fixedRows: const {2: 'Footer'},
         namesRow: 1,
-        richSources: const {0: {1: '#strong[x]'}},
+        richSources: const {
+          0: {1: '#strong[x]'},
+        },
       ),
     );
     final controller = DatabaseController(source);
@@ -85,7 +85,9 @@ void main() {
     expect(controller.data!.merges.single.colSpan, 1);
     expect(controller.data!.fixedRows, {2: 'Footer'});
     expect(controller.data!.namesRow, 1);
-    expect(controller.data!.richSources, {0: {1: '#strong[x]'}});
+    expect(controller.data!.richSources, {
+      0: {1: '#strong[x]'},
+    });
   });
 
   test('column changes name the added or deleted column', () async {
@@ -98,14 +100,18 @@ void main() {
     expect(added.addedColumn, 2);
     expect(added.deletedColumn, isNull);
     expect(added.header, ['A', 'B', 'N']);
-    expect(added.allRows, [ ['a', 'b', ''] ]);
+    expect(added.allRows, [
+      ['a', 'b', ''],
+    ]);
 
     await controller.deleteColumn(1);
     final deleted = source.saves.last;
     expect(deleted.deletedColumn, 1);
     expect(deleted.addedColumn, isNull);
     expect(deleted.header, ['A', 'N']);
-    expect(deleted.allRows, [ ['a'] ]);
+    expect(deleted.allRows, [
+      ['a', ''],
+    ]);
   });
 
   test('refusal is exposed only for the most recent refused save', () async {

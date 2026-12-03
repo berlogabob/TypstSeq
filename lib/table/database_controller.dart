@@ -30,11 +30,12 @@ class DatabaseController extends ChangeNotifier {
   final _undoStack = <(int, List<String>)>[];
   bool _hasConflict = false;
   bool _busy = false;
+  String? _refusal;
   TableChanges? _pendingChanges;
 
   TableData? get data => _data;
   Object? get loadError => _loadError;
-  String? get refusal => throw UnimplementedError();
+  String? get refusal => _refusal;
 
   /// The automatic chips of the loaded data at the clock's time. Empty before a load.
   List<QuickFilter> get quickFilters {
@@ -86,6 +87,12 @@ class DatabaseController extends ChangeNotifier {
         // Row-keyed extras of the source travel with the rows.
         fixedLinks: loaded.fixedLinks,
         rowModified: List.of(loaded.rowModified),
+        merges: List.of(loaded.merges),
+        fixedRows: Map.of(loaded.fixedRows),
+        namesRow: loaded.namesRow,
+        richSources: {
+          for (final e in loaded.richSources.entries) e.key: Map.of(e.value),
+        },
       );
       _loadError = null;
       _undoStack.clear();
@@ -261,7 +268,10 @@ class DatabaseController extends ChangeNotifier {
     if (data.readOnly) return SaveResult.readOnly;
     if (values.every((value) => value.isEmpty)) return SaveResult.saved;
     final row = List<String>.of(values);
-    return _save(TableChanges(added: [row]), () => data.rows.add(List.of(row)));
+    return _save(
+      TableChanges(added: [row]),
+      () => _afterStructural(data, () => data.rows.add(List.of(row))),
+    );
   }
 
   Future<SaveResult> deleteRow(int row) async {
@@ -272,19 +282,22 @@ class DatabaseController extends ChangeNotifier {
     if (data.readOnly || !data.canDeleteRows || data.isLocked(row)) {
       return SaveResult.readOnly;
     }
-    return _save(TableChanges(deleted: {row}), () {
-      data.rows.removeAt(row);
-      if (row < data.rowPaths.length) data.rowPaths.removeAt(row);
-      final locks = Map<int, String>.of(data.lockedRows);
-      data.lockedRows.clear();
-      for (final entry in locks.entries) {
-        if (entry.key != row) {
-          data.lockedRows[entry.key > row ? entry.key - 1 : entry.key] =
-              entry.value;
+    return _save(
+      TableChanges(deleted: {row}),
+      () => _afterStructural(data, () {
+        data.rows.removeAt(row);
+        if (row < data.rowPaths.length) data.rowPaths.removeAt(row);
+        final locks = Map<int, String>.of(data.lockedRows);
+        data.lockedRows.clear();
+        for (final entry in locks.entries) {
+          if (entry.key != row) {
+            data.lockedRows[entry.key > row ? entry.key - 1 : entry.key] =
+                entry.value;
+          }
         }
-      }
-      _undoStack.clear();
-    });
+        _undoStack.clear();
+      }),
+    );
   }
 
   Future<SaveResult> renameColumn(int index, String name) async {
@@ -358,13 +371,20 @@ class DatabaseController extends ChangeNotifier {
     for (final row in rows) {
       row.insert(data.columns.length, '');
     }
-    return _save(TableChanges(header: header, allRows: rows), () {
-      data.columns.add(TableColumn(name, ColumnType.text));
-      data.rows
-        ..clear()
-        ..addAll(rows);
-      _undoStack.clear();
-    });
+    return _save(
+      TableChanges(
+        header: header,
+        allRows: rows,
+        addedColumn: data.columns.length,
+      ),
+      () => _afterStructural(data, () {
+        data.columns.add(TableColumn(name, ColumnType.text));
+        data.rows
+          ..clear()
+          ..addAll(rows);
+        _undoStack.clear();
+      }),
+    );
   }
 
   Future<SaveResult> deleteColumn(int index) async {
@@ -379,13 +399,28 @@ class DatabaseController extends ChangeNotifier {
     for (final row in rows) {
       row.removeAt(index);
     }
-    return _save(TableChanges(header: header, allRows: rows), () {
-      data.columns.removeAt(index);
-      data.rows
-        ..clear()
-        ..addAll(rows);
-      _undoStack.clear();
-    });
+    return _save(
+      TableChanges(header: header, allRows: rows, deletedColumn: index),
+      () => _afterStructural(data, () {
+        data.columns.removeAt(index);
+        data.rows
+          ..clear()
+          ..addAll(rows);
+        _undoStack.clear();
+      }),
+    );
+  }
+
+  /// Indexes of merges, fixed rows and rich sources shift with a structural
+  /// change, so a table that has them is read again instead of patched.
+  FutureOr<void> _afterStructural(TableData data, void Function() patch) {
+    if (data.merges.isEmpty &&
+        data.fixedRows.isEmpty &&
+        data.richSources.isEmpty) {
+      patch();
+      return null;
+    }
+    return load();
   }
 
   List<List<String>> _paddedRows(TableData data) => [
@@ -471,9 +506,13 @@ class DatabaseController extends ChangeNotifier {
     FutureOr<void> Function() onSaved,
   ) async {
     _busy = true;
+    _refusal = null;
     SaveResult result;
     try {
       result = await source.save(changes);
+      if (result == SaveResult.failed && source is RefusingTableSource) {
+        _refusal = (source as RefusingTableSource).lastRefusal;
+      }
       if (result == SaveResult.saved) {
         _dataVersion++;
         await onSaved();
