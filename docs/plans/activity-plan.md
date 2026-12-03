@@ -2471,7 +2471,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.3 (sonnet) export_design_tokens_test is check-only (WRITE_TOKENS branch removed, check-only with the brief's reason; gate green 14:32)
 - [x] W60.4 (luna) test first: frameDigest (what a FigCraft frame says the screen shows) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.4b (sonnet) frameDigest (frameDigest with const key tables; FrameText got ==/hashCode (tests compare by value); no test changes; gate green 14:36)
-- [ ] W60.5 (luna) test first: compareScreen (a rendered screen against a frame digest)
+- [x] W60.5 (luna) test first: compareScreen (a rendered screen against a frame digest) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.5b (sonnet) compareScreen
 - [ ] W60.6 (luna) test first: the ratchet (a screen that matches its frame cannot drift)
 - [ ] W60.6b (sonnet) design ratchet
