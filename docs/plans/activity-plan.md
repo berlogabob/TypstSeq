@@ -2459,10 +2459,10 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, gate
 - [x] W60.0 (claude) tool/w60_gate.sh: gate modes for Wave 60 (gate copied from w58 with .w60-logs; app mode also runs test/w58 test/w59 test/design test/w60 when present; bash -n ok; w61 gate gets test/design too 12:17)
 ### Wave 60, frames (the user approves each pair before its screen rows start)
-- [x] W60.F1 (sonnet) frames: the Structure map, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
-- [x] W60.F2 (sonnet) frames: the Timeline window control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
-- [x] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
-- [x] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
+- [x] W60.F1 (sonnet) frames: the Structure map, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52) (frames approved by the user 2026-12-03)
+- [x] W60.F2 (sonnet) frames: the Timeline window control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52) (frames approved by the user 2026-12-03)
+- [x] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52) (frames approved by the user 2026-12-03)
+- [x] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52) (frames approved by the user 2026-12-03)
 ### Wave 60, design pipeline (W55.F1): tokens, frame digest, screen compare, ratchet
 - [x] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.1b (sonnet) generateTokensDart (generateTokensDart + main(--check) implemented; no test changes; gate green 14:30)
@@ -2500,12 +2500,12 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.25b (sonnet) GraphLayout and instantPositions (layoutOf + instantPositions (tree via layoutTreeIds, cycle members become roots); GraphView/painter use the map layout; graphCanvasSize and painter keep a day-node fallback when no layout is passed so old tests stay; gate green 16:17)
 - [x] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.26b (sonnet) buildAtlasMap and the shell calls it
-- [ ] W60.27 (luna) test first: the Structure map on screen (waits)
-- [ ] W60.27b (sonnet) the Structure map on screen (waits)
-- [ ] W60.28 (luna) test first: the Timeline window control in the Filters sheet (waits)
-- [ ] W60.28b (sonnet) the Timeline window control (waits)
-- [ ] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet (waits)
-- [ ] W60.29b (sonnet) the Neighbourhood depth control (waits)
+- [ ] W60.27 (luna) test first: the Structure map on screen
+- [ ] W60.27b (sonnet) the Structure map on screen
+- [ ] W60.28 (luna) test first: the Timeline window control in the Filters sheet
+- [ ] W60.28b (sonnet) the Timeline window control
+- [ ] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet
+- [ ] W60.29b (sonnet) the Neighbourhood depth control
 - [ ] W60.30 (sonnet) docs: manual and changelog for the atlas
 - [ ] W60.31 (sonnet) docs: ADR 0002, conceptual model, vault format for the atlas
 - [ ] W60.32 (sonnet) docs: PLAN, CONTEXT and the atlas README status
@@ -2516,8 +2516,8 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [ ] W60.41b (sonnet) SlmBinding in AiSettings and ai.json
 - [ ] W60.42 (luna) test first: the Small models review queue reads readiness and writes the answer
 - [ ] W60.42b (sonnet) Small models queue type, loader and answer
-- [ ] W60.43 (luna) test first: the Small models card (waits)
-- [ ] W60.43b (sonnet) the Small models card in the review queue (waits)
+- [ ] W60.43 (luna) test first: the Small models card
+- [ ] W60.43b (sonnet) the Small models card in the review queue
 - [ ] W60.44 (sonnet) docs: what Wave 60 built of the small-model hand-over
 ### Wave 60, IADE class packs (Wave 45)
 - [ ] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack)
