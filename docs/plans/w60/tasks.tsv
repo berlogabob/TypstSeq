@@ -64,3 +64,36 @@ W60.51b	terra	packages/tylog_core/lib/src/class_pack.dart	docs/plans/w60/briefs/
 W60.52	luna	packages/tylog_core/bin/tylog.dart,packages/tylog_core/test/pack_build_cli_test.dart	docs/plans/w60/briefs/W60.52.md	bash tool/w60_gate.sh tf-core test/pack_build_cli_test.dart	pass
 W60.52b	terra	packages/tylog_core/bin/tylog.dart,docs/tylog-ecosystem.md	docs/plans/w60/briefs/W60.52b.md	bash tool/w60_gate.sh core test/pack_build_cli_test.dart test/pack_validate_cli_test.dart test/class_pack_build_test.dart	pass
 W60.53	sonnet	docs/modules/AUTHORING.md	docs/plans/w60/briefs/W60.53.md	grep -q 'pack-build' docs/modules/AUTHORING.md	pass
+W60.59	sonnet	tool/design_drift_drop.py,docs/plans/w60/drift-entries.tsv	docs/plans/w60/briefs/W60.59.md	uv run --no-project python tool/design_drift_drop.py ZZ && git diff --quiet design/screens.json && test $(grep -c . docs/plans/w60/drift-entries.tsv) -eq 264	pass
+W60.60	luna	test/design/screen_compare_test.dart,test/design/frame_digest_test.dart	docs/plans/w60/briefs/W60.60.md	bash tool/w60_gate.sh tf test/design/screen_compare_test.dart test/design/frame_digest_test.dart	pass
+W60.60b	sonnet	test/design/support/frame_digest.dart,test/design/support/screen_compare.dart,design/screens.json	docs/plans/w60/briefs/W60.60b.md	bash tool/w60_gate.sh check test/design	pass
+W60.61	luna	test/design/screen_compare_test.dart,test/design/frame_digest_test.dart	docs/plans/w60/briefs/W60.61.md	bash tool/w60_gate.sh tf test/design/screen_compare_test.dart test/design/frame_digest_test.dart	pass
+W60.61b	terra	test/design/support/frame_digest.dart,test/design/support/screen_compare.dart,design/screens.json	docs/plans/w60/briefs/W60.61b.md	bash tool/w60_gate.sh check test/design	pass
+W60.62	luna	test/design/screen_compare_test.dart	docs/plans/w60/briefs/W60.62.md	bash tool/w60_gate.sh tf test/design/screen_compare_test.dart	pass
+W60.62b	sonnet	test/design/support/screen_compare.dart,design/screens.json	docs/plans/w60/briefs/W60.62b.md	bash tool/w60_gate.sh check test/design	pass
+W60.63	luna	test/design/screen_compare_test.dart	docs/plans/w60/briefs/W60.63.md	bash tool/w60_gate.sh tf test/design/screen_compare_test.dart	pass
+W60.63b	sonnet	test/design/support/screen_compare.dart,design/screens.json	docs/plans/w60/briefs/W60.63b.md	bash tool/w60_gate.sh check test/design	pass
+W60.64	luna	test/design/frame_digest_test.dart	docs/plans/w60/briefs/W60.64.md	bash tool/w60_gate.sh tf test/design/frame_digest_test.dart	pass
+W60.64b	sonnet	test/design/support/frame_digest.dart,design/screens.json	docs/plans/w60/briefs/W60.64b.md	bash tool/w60_gate.sh check test/design	pass
+W60.65	luna	test/design/screen_compare_test.dart	docs/plans/w60/briefs/W60.65.md	bash tool/w60_gate.sh tf test/design/screen_compare_test.dart	pass
+W60.65b	sonnet	test/design/support/screen_compare.dart,test/design/typst_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.65b.md	bash tool/w60_gate.sh check test/design	pass
+W60.66	luna	test/design/atlas_window_frames_test.dart	docs/plans/w60/briefs/W60.66.md	bash tool/w60_gate.sh tf test/design/atlas_window_frames_test.dart	pass
+W60.66b	sonnet	lib/widgets/atlas_bar.dart,design/screens.json	docs/plans/w60/briefs/W60.66b.md	bash tool/w60_gate.sh check test/design	pass
+W60.71	luna	test/design/gap_lock_line_test.dart	docs/plans/w60/briefs/W60.71.md	bash tool/w60_gate.sh tf test/design/gap_lock_line_test.dart	pass
+W60.71b	sonnet	lib/table/database_screen.dart,design/screens.json	docs/plans/w60/briefs/W60.71b.md	bash tool/w60_gate.sh check test/design	pass
+W60.72	luna	test/design/gap_entity_header_test.dart	docs/plans/w60/briefs/W60.72.md	bash tool/w60_gate.sh tf test/design/gap_entity_header_test.dart	pass
+W60.72b	sonnet	lib/widgets/entity_relationships.dart,lib/widgets/entity_header.dart,design/screens.json	docs/plans/w60/briefs/W60.72b.md	bash tool/w60_gate.sh check test/design	pass
+W60.73	luna	test/design/gap_structure_caption_test.dart	docs/plans/w60/briefs/W60.73.md	bash tool/w60_gate.sh tf test/design/gap_structure_caption_test.dart	pass
+W60.73b	terra	lib/graph.dart,design/screens.json	docs/plans/w60/briefs/W60.73b.md	bash tool/w60_gate.sh check test/design	pass
+W60.74	luna	test/design/gap_note_table_test.dart	docs/plans/w60/briefs/W60.74.md	bash tool/w60_gate.sh tf test/design/gap_note_table_test.dart	pass
+W60.74b	terra	lib/table/database_screen.dart,lib/table/table_grid.dart,design/screens.json	docs/plans/w60/briefs/W60.74b.md	bash tool/w60_gate.sh check test/design	pass
+W60.76	luna	test/design/gap_card_height_test.dart	docs/plans/w60/briefs/W60.76.md	bash tool/w60_gate.sh tf test/design/gap_card_height_test.dart	pass
+W60.76b	sonnet	lib/widgets/ds/record_card.dart,design/screens.json	docs/plans/w60/briefs/W60.76b.md	bash tool/w60_gate.sh check test/design	pass
+W60.77	sonnet	design/figcraft/specs,design/screens.json	docs/plans/w60/briefs/W60.77.md	uv run --no-project python design/figcraft/build.py check && uv run --no-project python design/figcraft/build.py dryrun && bash tool/w60_gate.sh check test/design	pass
+W60.78	sonnet	design/figcraft/specs,test/design/slm_card_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.78.md	uv run --no-project python design/figcraft/build.py check && uv run --no-project python design/figcraft/build.py dryrun && bash tool/w60_gate.sh check test/design	pass
+W60.79	sonnet	tool/design_ratchet.dart,test/design/ratchet_test.dart	docs/plans/w60/briefs/W60.79.md	bash tool/w60_gate.sh check test/design/ratchet_test.dart	pass
+W60.80	luna	test/design/desktop_grid_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.80.md	bash tool/w60_gate.sh check test/design/desktop_grid_frames_test.dart test/design/frames_ratchet_test.dart	pass
+W60.81	luna	test/design/relations_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.81.md	bash tool/w60_gate.sh check test/design/relations_frames_test.dart test/design/frames_ratchet_test.dart	pass
+W60.82	luna	test/design/board_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.82.md	bash tool/w60_gate.sh check test/design/board_frames_test.dart test/design/frames_ratchet_test.dart	pass
+W60.83	luna	test/design/cards_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.83.md	bash tool/w60_gate.sh check test/design/cards_frames_test.dart test/design/frames_ratchet_test.dart	pass
+W60.84	luna	test/design/atlas_window_frames_test.dart,test/design/atlas_depth_frames_test.dart,design/screens.json	docs/plans/w60/briefs/W60.84.md	bash tool/w60_gate.sh check test/design/atlas_window_frames_test.dart test/design/atlas_depth_frames_test.dart test/design/frames_ratchet_test.dart	pass

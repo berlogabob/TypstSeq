@@ -2528,12 +2528,45 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.52b (terra) pack-build command (terra pack-build kept; test fixes: fixture notes had no import_source_path property so no note matched, and the output/spec names came from uri.pathSegments.last (empty for a directory) so all tests shared one file; gate green 17:18)
 - [x] W60.53 (sonnet) docs: building a class pack from imported notes (From imported notes subsection added; gate green 17:19)
 ### Wave 60, steps that need the user
-- [ ] W60.16 (claude) read the `screen:` entries of `knownDrift` in `design/screens.json` after W60.8 to W60.13 and queue one test row and one code row per finding in `docs/plans/w60/tasks.tsv` (fixing the screen, then removing the entry and running `dart run tool/design_ratchet.dart --update`)
+- [x] W60.16 (claude) read the `screen:` entries of `knownDrift` in `design/screens.json` after W60.8 to W60.13 and queue one test row and one code row per finding in `docs/plans/w60/tasks.tsv` (fixing the screen, then removing the entry and running `dart run tool/design_ratchet.dart --update`) Done 2026-12-03: 264 `screen:` entries sorted (comparer 181, test scaffold 53, screen 30; `docs/plans/w60/drift-findings.md`, per entry `drift-entries.tsv`); user chose No email, keep the Add field dialog, chips plus caption, keep Review sections; rows W60.59 to W60.84 queued.
 - [ ] W60.54 (user + Claude) IADE packs, real run: `pack-build --dry-run` per class on the real vault index (read-only), the user confirms the class list (grouping decided 2026-12-03: one pack per class, languages inside), packs written to `~/.tylog/backups/w60-packs/`, installed into a COPY of the vault first and checked (notes compile, no dangling links), then, only with the user's yes, loose notes of each class moved out (backup first) and the pack installed in the real vault; nothing in this step runs from a row
 - [ ] W60.55 (user + Claude) fitting a model for a ready class (Wave 40 P4): user 2026-12-03 "Leave open": stays open until a class is ready; no row
 - [ ] W60.F5 (found 17:20) `dart run tool/design_ratchet.dart --update` refuses new `knownDrift`, so rows 9 to 13, 27b to 29b and 43b raised `baseline.drift` by hand before `--update` (now 74+); decide whether adding drift to a new covered frame should be an `--update --admit-drift` step, and read the `screen:` entries in W60.16
 - [ ] W60.F6 (found 17:20) `db_typst_refused` stays `pending`: its frame combines an invalid-Typst dialog and a merged-row snackbar from two screens; split the frame or mark it `manual`
 - [ ] W60.F7 (found 17:20) `compareScreen` cannot see canvas-painted text (graph node labels) or text a `Text` widget renders inside `CustomPaint`; the Structure, Timeline and Neighbourhood frames list those labels as `frame:` drift
+- [ ] W60.59 (sonnet) drift-entry drop tool
+- [ ] W60.60 (luna) test first: chip text with a count
+- [ ] W60.60b (sonnet) chip text with a count: digest and compare
+- [ ] W60.61 (luna) test first: overlay, dialog and side-panel texts
+- [ ] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare
+- [ ] W60.62 (luna) test first: title and count as two texts
+- [ ] W60.62b (sonnet) title and count as two texts: compare
+- [ ] W60.63 (luna) test first: values inside text fields
+- [ ] W60.63b (sonnet) values inside text fields: compare
+- [ ] W60.64 (luna) test first: tile trail icons
+- [ ] W60.64b (sonnet) tile trail icons: digest
+- [ ] W60.65 (luna) test first: texts that may be out of order
+- [ ] W60.65b (sonnet) merged-cell reading order
+- [ ] W60.66 (luna) test first: atlas filter chips as database chips
+- [ ] W60.66b (sonnet) atlas filter chips as database chips
+- [ ] W60.71 (luna) test first: lock line names the field by title
+- [ ] W60.71b (sonnet) lock line names the field by title
+- [ ] W60.72 (luna) test first: entity header styles
+- [ ] W60.72b (sonnet) entity header styles
+- [ ] W60.73 (luna) test first: Structure map caption
+- [ ] W60.73b (terra) Structure map caption
+- [ ] W60.74 (luna) test first: note table notice below the grid, header colour
+- [ ] W60.74b (terra) note table notice below the grid, header colour
+- [ ] W60.76 (luna) test first: four people cards fit as the frame
+- [ ] W60.76b (sonnet) four people cards fit as the frame
+- [ ] W60.77 (sonnet) frame copy: Has email becomes No email
+- [ ] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app
+- [ ] W60.79 (sonnet) a new covered frame admits its drift without hand edits (W60.F5)
+- [ ] W60.80 (luna) desktop grid: mouse click and saved views
+- [ ] W60.81 (luna) relations: modified times and entity page data
+- [ ] W60.82 (luna) board: saved views, scrolling and the read-only fixture
+- [ ] W60.83 (luna) papers cards: saved views
+- [ ] W60.84 (luna) atlas window and depth frames: origin chips
 
 ## Wave 61: one link form
 Design: `docs/superpowers/specs/2026-12-03-one-link-form-design.md`. Rows and briefs in `docs/plans/w61/`, gate `tool/w61_gate.sh`. `part_of` is read in every form (bare id, plain title, `[[Title]]`, `[[id|Title]]`) from the first build on (scanner change, `kVaultIndexVersion` 28, derive-only); every writer goes through one core function behind the switch `partOfWritesLinks`, default off, because a device on 0.30.0 does not read a link-form parent and its table edit would corrupt it (proved against the 0.30.0 core in W61.5).
