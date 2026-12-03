@@ -53,7 +53,10 @@ final _palette = <String, Color Function(ColorScheme)>{
 ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
     {Brightness brightness = Brightness.light, Set<String> knownDrift = const {}}) {
   final scheme = tyLogColorScheme(brightness);
-  final found = tester.elementList(find.byType(RichText)).toList()
+  final found = [
+    ...tester.elementList(find.byType(RichText)),
+    ...tester.elementList(find.byType(EditableText)),
+  ]
     ..sort((a, b) {
       final pa = tester.getTopLeft(find.byElementPredicate((e) => e == a));
       final pb = tester.getTopLeft(find.byElementPredicate((e) => e == b));
@@ -78,7 +81,11 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
   final screen = <(InlineSpan, Rect)>[], overlay = <(InlineSpan, Rect)>[];
   for (final element in found) {
     final box = tester.getRect(find.byElementPredicate((e) => e == element));
-    (isOverlay(element) ? overlay : screen).add(((element.widget as RichText).text, box));
+    final widget = element.widget;
+    final span = widget is EditableText
+        ? TextSpan(text: widget.controller.text, style: widget.style)
+        : (widget as RichText).text;
+    (isOverlay(element) ? overlay : screen).add((span, box));
   }
   final missing = <String>[], style = <String>[], color = <String>[], drift = <String>[];
   void compare(List<FrameText> texts, List<(InlineSpan, Rect)> screen) {

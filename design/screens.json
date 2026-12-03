@@ -12,7 +12,6 @@
         "Has email",
         "Ines Okafor",
         "Add field",
-        "Phone",
         "Type",
         "Select",
         "Options",
@@ -32,7 +31,6 @@
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Add field": "screen: text is not rendered as the frame shows it",
-        "Phone": "screen: text is not rendered as the frame shows it",
         "Type": "screen: text is not rendered as the frame shows it",
         "Select": "screen: text is not rendered as the frame shows it",
         "Options": "screen: text is not rendered as the frame shows it",
@@ -226,26 +224,26 @@
         "Has email",
         "Ines Okafor",
         "Mara Voss",
-        "mara.voss@example.org",
         "Northwind Labs",
         "12 Mar 2026",
         "Engineer",
         "Designer",
         "Advisor",
-        "New value…"
+        "New value…",
+        "mara.voss@example.org"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
-        "mara.voss@example.org": "screen: text is not rendered as the frame shows it",
         "Northwind Labs": "frame: placeholder data (89 people, sample names, counts)",
         "12 Mar 2026": "frame: placeholder data (89 people, sample names, counts)",
         "Engineer": "screen: the test does not open the select options menu shown in the frame.",
         "Designer": "screen: the test does not open the select options menu shown in the frame.",
         "Advisor": "screen: the test does not open the select options menu shown in the frame.",
-        "New value…": "screen: the test does not open the select options menu shown in the frame."
+        "New value…": "screen: the test does not open the select options menu shown in the frame.",
+        "mara.voss@example.org": "screen: the sheet draws the Email label before its value and the frame draws the value first, so the ordered match has already passed it."
       },
       "test": "test/design/peek_frames_test.dart"
     },
@@ -963,7 +961,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 333,
+    "drift": 332,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
