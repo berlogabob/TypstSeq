@@ -2254,6 +2254,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.5b (terra) `addTypstRow` and `deleteTypstRow` (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W58.6 (luna) test first: add and delete a column (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.6b (terra) `addTypstColumn` and `deleteTypstColumn` (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W58.6c (2026-12-03 04:11, Claude) `addTypstColumn` made the new names cell bold when the LAST names cell was bold; the W58.6 brief says every one (found by the runner at W58.18b through `test/w49/note_table_source_test.dart`). Fix: `every`; new core case in `typst_patch_column_test.dart` failed on the old code; core table tests 207 passed. Also W58.18 allowance: `test/w55/note_table_markup_kept_test.dart` "the edited cell is escaped" flipped to "a rich cell is written as typed" (user: "Edit as Typst text")
 - [x] W58.7 (luna) test first: `TableData` merges, fixed rows, names row, rich sources; `TableChanges` column index (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.7b (terra) the real `TableData` structure fields (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W58.16 (luna) test first: sort and filter keep fixed rows; a merged body cell keeps file order (gpt-6-luna, 0 min, attempt 1)

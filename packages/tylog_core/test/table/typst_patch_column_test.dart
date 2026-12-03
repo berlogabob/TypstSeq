@@ -85,6 +85,15 @@ void main() {
     );
   });
 
+  test('the new names cell is bold only when every names cell is bold', () async {
+    const mixed = '#table(columns: 3, [Name], [*Qty*], [*Note*], [a], [1], [x])';
+    await expectAccepted(
+      add(mixed, 'Due'),
+      '#table(columns: 4, [Name], [*Qty*], [*Note*], [Due], [a], [1], [x], [])',
+      before: mixed,
+    );
+  });
+
   test('names cell and escaping; tuple arguments', () async {
     const plain = '#table(columns: 2, [a], [b], [c], [d])';
     await expectAccepted(

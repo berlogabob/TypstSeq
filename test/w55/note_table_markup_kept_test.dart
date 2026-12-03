@@ -72,7 +72,9 @@ void main() {
     );
   });
 
-  test('the edited cell is escaped, its row neighbours are kept', () async {
+  // W58.18: a cell that holds markup is a rich cell; its edit is Typst text
+  // written as typed (user: "Edit as Typst text").
+  test('a rich cell is written as typed, its row neighbours are kept', () async {
     final (controller, source, id) = await _load(_plain);
     addTearDown(controller.dispose);
 
@@ -85,7 +87,7 @@ void main() {
     );
 
     final saved = controller.protectedSource(id);
-    expect(saved, contains(r'[Three boxes, \*urgent\*]'));
+    expect(saved, contains('[Three boxes, *urgent*]'));
     expect(saved, contains('[Promised _back_ by Friday]'));
     expect(saved, contains('[*Item*], [*Owner*], [*Notes*]'));
   });

@@ -1051,12 +1051,17 @@ TypstPatch addTypstColumn(TypstTableModel model, String name) {
       (a, b) => a.child!.range.end > b.child!.range.end ? a : b,
     );
     final content = row == grid.namesRow ? escapeMarkup(name) : '';
+    // Bold only when every names cell is whole-cell bold (W58.6), not the last.
     final bold =
         row == grid.namesRow &&
-        typstCellText(
-          source.substring(last.child!.body!.start, last.child!.body!.end),
-        ).bold &&
-        content.isNotEmpty;
+        content.isNotEmpty &&
+        starting.every(
+          (c) =>
+              c.child!.body != null &&
+              typstCellText(
+                source.substring(c.child!.body!.start, c.child!.body!.end),
+              ).bold,
+        );
     final value = bold ? '*$content*' : content;
     final insertion =
         '${List.filled(fillers, ', []').join()}, [$value]${extraRow ? ', []' : ''}';
