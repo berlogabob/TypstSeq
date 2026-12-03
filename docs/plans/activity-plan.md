@@ -2161,6 +2161,29 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.85b (Sonnet) panel without arrows, sheet keeps them (after W56.85; serves W56.L8) (side panel no longer spreads the previous/next arrows; sheet keeps them; no test changed; gate green 23:52)
 - [ ] W56.L12 (2026-12-02 23:58, A24) on a Board grouped by a link field, a column disappears when its last card leaves, so the card cannot be dragged back (Undo still works); select fields keep every option. Later: offer every record of the field's range as a column, or keep emptied columns until the screen closes
 - [ ] W56.54a (2026-12-02 23:58) user: "Fix everything listed" for the differences of W56.53 (compare in scratchpad `w56/render2b/compare.md`): Board card label above value with regular labels; columns end under the last card; read-only board lock line and no New; drag card tilted and lifted with a ghost left behind; Display sheet Layout label, dividers, grey section labels, row icons, `is` for one value; desktop table cell borders, filled header, lock on read-only columns; dates as `2 Feb 2026`; entity page chip order and `Contains · 3`; small: no check mark on view chips, vertical more icon, full-width layout switch, tonal `Group by…`. Claude's calls: the drop keeps the column highlight, no insertion slot (a card's place in a column follows the sort, so a slot would lie); field rows keep 48 px tap targets (frame draws 40); `+ Add filter` stays (it is how a filter is added); the `Organization` subtitle under an entity name and the `People (Organization)` chip names stay (user: "As built"). Rows W56.86 and on
+  Drafting notes (accepted by Claude): the header lock stays on managed columns only (locking every read-only column would lock Title and Tags); dates also as `2 Feb 2026` in table cells (the frame shows it there); two lock texts are defined (read-only column, read-only database); Contains is already first, only the dot and the order of the rest change.
+- [ ] W56.86 (luna) Board card: label above value, regular labels, no mid-word wrap (test first) (W56.54a item 1)
+- [ ] W56.86b (sonnet) Board card: label above value, regular labels, no mid-word wrap (W56.54a item 1)
+- [ ] W56.87 (luna) Board columns end under their last card (test first) (W56.54a item 2)
+- [ ] W56.87b (sonnet) Board columns end under their last card (W56.54a item 2)
+- [ ] W56.88 (luna) Read-only Board: lock line, no New (test first) (W56.54a item 3)
+- [ ] W56.88b (sonnet) Read-only Board: lock line, no New button (W56.54a item 3)
+- [ ] W56.89 (luna) Board drag: tilted, raised, ghost left behind (test first) (W56.54a item 4)
+- [ ] W56.89b (sonnet) Board drag: tilted and raised card, ghost left behind (W56.54a item 4)
+- [ ] W56.90 (luna) One-value condition reads `Role is Engineer` (test first) (W56.54a item 5)
+- [ ] W56.90b (sonnet) One-value condition reads `Role is Engineer` (W56.54a item 5)
+- [ ] W56.91 (luna) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (test first) (W56.54a item 5)
+- [ ] W56.91b (sonnet) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (W56.54a item 5)
+- [ ] W56.92 (luna) Desktop table: cell borders, filled header, lock on machine-owned columns (test first) (W56.54a item 6)
+- [ ] W56.92b (sonnet) Desktop table: cell borders, filled header, lock on machine-owned columns (W56.54a item 6)
+- [ ] W56.93 (luna) Dates show as `2 Feb 2026` in panel, peek, cards, table (test first) (W56.54a item 7)
+- [ ] W56.93b (sonnet) Dates show as `2 Feb 2026` in panel, peek, cards, table (W56.54a item 7)
+- [ ] W56.94 (luna) Entity page: chip order and `Contains · 3` (test first) (W56.54a item 8)
+- [ ] W56.94b (sonnet) Entity page: chip order and `Contains · 3` (W56.54a item 8)
+- [ ] W56.95 (luna) View chips without check, vertical more icon, full-width layout switch (test first) (W56.54a item 9)
+- [ ] W56.95b (sonnet) View chips without check, vertical more icon, full-width layout switch (W56.54a item 9)
+- [ ] W56.96 (luna) Board empty-state button tonal, `Group by…` (test first) (W56.54a item 9)
+- [ ] W56.96b (sonnet) Board empty-state button tonal, reads `Group by…` (W56.54a item 9)
 - [ ] W56.L10 (2026-12-02 23:03) the "links to" filter picker keeps its create row: the `PickRelation` typedef has no allow-create flag and seven test closures implement it; choosing Create there makes a note and filters to it (harmless, odd). Add the flag in a later pass with the test closures
 
 - [x] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge (gpt-6-luna, 1 min, attempt 1)
