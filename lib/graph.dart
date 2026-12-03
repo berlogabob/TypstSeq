@@ -1308,6 +1308,7 @@ class GraphPainter extends CustomPainter {
       GraphEdgeKind.finished,
       GraphEdgeKind.added,
       GraphEdgeKind.cooccurs,
+      GraphEdgeKind.partOf,
     },
     this.communities,
     this.lens = AtlasLens.topic,
@@ -1719,7 +1720,7 @@ Color edgeColor(GraphEdgeKind kind, Brightness brightness) =>
         ), // finished-on-day = amber
         GraphEdgeKind.added => const Color(0xFFBCAAA4), // added-on-day = brown
         GraphEdgeKind.cooccurs => const Color(0xFFCE93D8), // shared notes
-        GraphEdgeKind.partOf => const Color(0xFFE0E0E0),
+        GraphEdgeKind.partOf => const Color(0xFF90A4AE), // part-of = blue grey
       }
     : switch (kind) {
         GraphEdgeKind.link => const Color(0xFF757575),
@@ -1731,7 +1732,7 @@ Color edgeColor(GraphEdgeKind kind, Brightness brightness) =>
         GraphEdgeKind.finished => const Color(0xFFE65100),
         GraphEdgeKind.added => const Color(0xFF6D4C41),
         GraphEdgeKind.cooccurs => const Color(0xFF7B1FA2),
-        GraphEdgeKind.partOf => const Color(0xFF757575),
+        GraphEdgeKind.partOf => const Color(0xFF455A64),
       };
 
 void _drawDashedLine(Canvas canvas, Offset from, Offset to, Paint paint) {
@@ -1849,6 +1850,15 @@ class GraphLegend extends StatelessWidget {
           selected: visibleKinds.contains(GraphEdgeKind.cooccurs),
           onToggle: onToggle,
         ),
+      if (presentKinds.contains(GraphEdgeKind.partOf))
+        _LegendEntry(
+          kind: GraphEdgeKind.partOf,
+          color: edgeColor(GraphEdgeKind.partOf, Theme.of(context).brightness),
+          label: 'Part of',
+          hint: 'A note is part of this one',
+          selected: visibleKinds.contains(GraphEdgeKind.partOf),
+          onToggle: onToggle,
+        ),
     ],
   );
 }
@@ -1952,6 +1962,12 @@ String? connectionReason(
     } else if (edge.kind == GraphEdgeKind.citation) {
       if (isLinked) reasons.add('Cited by this note');
       if (isLinkedBack) reasons.add('It cites this note');
+    }
+    if (edge.kind == GraphEdgeKind.partOf) {
+      // The edge runs child to parent.
+      if (isLinked) reasons.add('It contains this note');
+      if (isLinkedBack) reasons.add('This note contains it');
+      continue;
     }
     if (edge.kind == GraphEdgeKind.cooccurs) {
       if (isLinked || isLinkedBack) {
