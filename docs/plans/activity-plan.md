@@ -2340,7 +2340,7 @@ Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Ter
 - [x] W57.19b (sonnet) territoryLensColors implemented (sonnet) (territoryLensColors implemented; no test changed; gate green 01:24)
 - [x] W57.20 (luna) Territory cell fill seam and lens fills: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.20b (sonnet) Territory cells painted by the lens and the lens menu on every map (sonnet) (territoryCellFill, painter fillFor with lensFills, lens menu enabled on Territory, graph_flow passes territoryLensColors; no existing test changed (no test asserted the menu disabled); runner added 2 painter tests and fixed the depth clamp case (depth 3 does not clamp, depth 4 does); gate green 01:29)
-- [ ] W57.21 (luna) graph search dims only: test first (luna)
+- [x] W57.21 (luna) graph search dims only: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W57.21b (sonnet) graph search dims non-matching nodes (sonnet)
 - [ ] W57.22 (luna) views menu on the graph bar: test first (luna)
 - [ ] W57.22b (sonnet) saved views wired to the graph screen (sonnet)

@@ -36,6 +36,7 @@ class AtlasState {
     this.hiddenEdges = const {},
     this.showSuggestions = true,
     this.unlinkedOnly = false,
+    this.query = '',
   });
 
   final String map;
@@ -50,6 +51,7 @@ class AtlasState {
   final Set<GraphEdgeKind> hiddenEdges;
   final bool showSuggestions;
   final bool unlinkedOnly;
+  final String query;
 
   /// Filters that change which notes are in the graph.
   int get activeFilters =>
@@ -71,6 +73,7 @@ class AtlasState {
     Set<GraphEdgeKind>? hiddenEdges,
     bool? showSuggestions,
     bool? unlinkedOnly,
+    String? query,
   }) => AtlasState(
     map: map ?? this.map,
     lens: lens ?? this.lens,
@@ -79,8 +82,13 @@ class AtlasState {
     hiddenEdges: hiddenEdges ?? this.hiddenEdges,
     showSuggestions: showSuggestions ?? this.showSuggestions,
     unlinkedOnly: unlinkedOnly ?? this.unlinkedOnly,
+    query: query ?? this.query,
   );
 }
+
+/// Whether [node] stays at full strength under [query]: true for an empty or
+/// blank query; otherwise [node]'s title contains the trimmed query, ignoring case.
+bool atlasNodeMatches(GraphNode node, String query) => throw UnimplementedError();
 
 Set<T> toggled<T>(Set<T> set, T value) =>
     set.contains(value) ? ({...set}..remove(value)) : {...set, value};

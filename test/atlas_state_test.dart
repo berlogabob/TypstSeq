@@ -65,6 +65,50 @@ VaultIndex _territoryIndex({DateTime? now}) {
 }
 
 void main() {
+  test('blank atlas search matches every node title', () {
+    const node = GraphNode(path: 'a.typ', title: 'Laser Cutter');
+    expect(atlasNodeMatches(node, ''), isTrue);
+    expect(atlasNodeMatches(node, '  '), isTrue);
+  });
+
+  test('atlas search matches trimmed title text without case sensitivity', () {
+    const node = GraphNode(path: 'a.typ', title: 'Laser Cutter');
+    expect(atlasNodeMatches(node, 'cutter'), isTrue);
+    expect(atlasNodeMatches(node, 'LASER '), isTrue);
+    expect(atlasNodeMatches(node, 'printer'), isFalse);
+  });
+
+  test('atlas search matches hub and day nodes by title', () {
+    const hub = GraphNode(
+      path: 'concept:laser',
+      title: 'Laser Tools',
+      kind: GraphNodeKind.concept,
+    );
+    const day = GraphNode(
+      path: '2026-12-02',
+      title: 'Cutter Workshop',
+      kind: GraphNodeKind.day,
+    );
+    expect(atlasNodeMatches(hub, 'tools'), isTrue);
+    expect(atlasNodeMatches(day, 'cutter'), isTrue);
+  });
+
+  test('query state does not change graph key or active filters', () {
+    const base = AtlasState(hiddenKinds: {'audio'});
+    final searched = base.copyWith(query: 'x');
+    expect(searched.query, 'x');
+    expect(searched.copyWith().query, 'x');
+    expect(searched.graphKey, base.graphKey);
+    expect(searched.activeFilters, base.activeFilters);
+  });
+
+  test('query does not filter the index', () {
+    expect(
+      identical(filterIndexForAtlas(_index, const AtlasState(query: 'x')), _index),
+      isTrue,
+    );
+  });
+
   test('nothing hidden returns the same index', () {
     expect(
       identical(filterIndexForAtlas(_index, const AtlasState()), _index),
