@@ -48,6 +48,7 @@ import 'package:tylog_core/tylog_core.dart'
         loadDecisions,
         LinkStatus,
         loadLinkStatuses,
+        ClassReadiness,
         runClusterStep;
 import 'package:tylog_core/values.dart';
 import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
@@ -161,6 +162,7 @@ import 'widgets/settings_sheet.dart';
 import 'widgets/ds/app_search_field.dart';
 import 'widgets/ds/app_sheet.dart';
 import 'widgets/link_part_sheet.dart';
+import 'widgets/slm_card.dart';
 import 'widgets/ds/app_section.dart';
 import 'widgets/ds/app_tile.dart';
 import 'widgets/nextcloud_connect_dialog.dart';

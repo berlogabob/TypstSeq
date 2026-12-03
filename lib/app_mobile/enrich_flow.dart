@@ -1106,6 +1106,7 @@ extension _EnrichIncoming on _HomeScreenState {
       recent: <HealRecord>[],
       refused: null as String?,
     );
+    var slmCards = <ClassReadiness>[];
     Future<
       (
         Map<String, _EnrichView>,
@@ -1159,6 +1160,11 @@ extension _EnrichIncoming on _HomeScreenState {
             recent: <HealRecord>[],
             refused: null,
           );
+        }
+        try {
+          slmCards = await loadSlmCards(v.storage, currentIndex);
+        } catch (_) {
+          slmCards = <ClassReadiness>[];
         }
         final queue = await Future.wait<Object>([
           loadOcrReviewRows(
@@ -1444,6 +1450,7 @@ extension _EnrichIncoming on _HomeScreenState {
                               health.isEmpty &&
                               healCards.cards.isEmpty &&
                               healCards.recent.isEmpty &&
+                              slmCards.isEmpty &&
                               bookings.isEmpty)
                             ListTile(
                               title: Text(
@@ -1896,6 +1903,46 @@ extension _EnrichIncoming on _HomeScreenState {
                                     ],
                                   ),
                                 ),
+                            ],
+                            if (type == ReviewQueueType.slm &&
+                                slmCards.isNotEmpty) ...[
+                              ListTile(title: Text(type.label)),
+                              for (final card in slmCards)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: kSpace16,
+                                    vertical: kSpace8,
+                                  ),
+                                  child: SlmCard(
+                                    key: ValueKey('slm-card-${card.kind}'),
+                                    readiness: card,
+                                    onAnswer: (answer) => decide(() async {
+                                      final device = vaultRegistry?.deviceId;
+                                      if (device == null) return;
+                                      await answerSlmCard(
+                                        v.storage,
+                                        device,
+                                        card.kind,
+                                        answer,
+                                      );
+                                    }),
+                                  ),
+                                ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: kSpace16,
+                                ),
+                                child: Text(
+                                  'Other classes appear here when they have '
+                                  'enough decisions.',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              ),
                             ],
                           ],
                           if (views != null && more)

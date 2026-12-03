@@ -60,8 +60,13 @@ Widget _queue(Brightness brightness, ClassReadiness readiness) => MaterialApp(
                     onAnswer: (_) {},
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Other classes appear here when they have enough decisions.',
+                  Builder(
+                    builder: (context) => Text(
+                      'Other classes appear here when they have enough decisions.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ],
               ),

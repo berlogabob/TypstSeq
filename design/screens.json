@@ -1210,14 +1210,20 @@
       }
     },
     "review_slm_card": {
-      "status": "pending",
-      "reason": "frame W60.F4 drawn; screen row W60.43 and W60.43b"
+      "status": "covered",
+      "test": "test/design/slm_card_frames_test.dart",
+      "knownDrift": [
+        "1"
+      ],
+      "driftReasons": {
+        "1": "screen: the review queue is a list of sections, it has no per-queue count chips"
+      }
     }
   },
   "baseline": {
-    "covered": 26,
+    "covered": 27,
     "manual": 17,
-    "drift": 462,
+    "drift": 463,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
@@ -1244,7 +1250,8 @@
       "db_typst_rich_cell": "1acfa21927da8404a7702ea1f141576fe97a1267d8ba6b6898d47e71b643bdcb",
       "graph_structure": "7cb202f3d4b0e6f2c64af955dcef7e874d2cf30e607db664bb8978bddf2466d3",
       "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",
-      "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186"
+      "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186",
+      "review_slm_card": "df5699982b5c8a3dee6c4d9ad6fc80c032ca49a2a7c5bbe6f7a2f574dc4abb28"
     }
   }
 }

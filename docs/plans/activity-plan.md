@@ -2517,7 +2517,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.42 (luna) test first: the Small models review queue reads readiness and writes the answer (gpt-6-luna, 2 min, attempt 2)
 - [x] W60.42b (sonnet) Small models queue type, loader and answer (slm queue type (last), loadSlmCards, answerSlmCard; review_queue_test label list gets 'Small models' as the brief names; gate green 16:54)
 - [x] W60.43 (luna) test first: the Small models card (gpt-6-luna, 1 min, attempt 2)
-- [ ] W60.43b (sonnet) the Small models card in the review queue
+- [x] W60.43b (sonnet) the Small models card in the review queue (SlmCard + slm branch in the Incoming sheet (cards loaded with the queue, answers via answerSlmCard, hint line); test fix: the frame test's hint Text now uses bodySmall/onSurfaceVariant like the real one; drift: queue count chip (screen:); frame covered; baseline drift raised by hand then --update; gate green 17:00)
 - [ ] W60.44 (sonnet) docs: what Wave 60 built of the small-model hand-over
 ### Wave 60, IADE class packs (Wave 45)
 - [ ] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack)
