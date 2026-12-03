@@ -129,6 +129,7 @@ void main() {
       'OpenLabTwin bookings',
       'Vault health',
       'Repairs',
+      'Small models',
     ]);
   });
 

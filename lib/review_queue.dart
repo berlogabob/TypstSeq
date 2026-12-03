@@ -10,7 +10,8 @@ enum ReviewQueueType {
   ocr('OCR rows'),
   bookings('OpenLabTwin bookings'),
   health('Vault health'),
-  heal('Repairs');
+  heal('Repairs'),
+  slm('Small models');
 
   const ReviewQueueType(this.label);
   final String label;
@@ -98,8 +99,17 @@ Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
 Future<List<ClassReadiness>> loadSlmCards(
   VaultStorage storage,
   VaultIndex index,
-) =>
-    throw UnimplementedError();
+) async {
+  final rows = classReadiness(
+    index,
+    await loadEnrichFeedback(storage),
+    (await loadOntology(storage)).ontology,
+  );
+  return slmSuggestions(
+    rows,
+    await loadDecisions(storage, includeEnrichment: false),
+  );
+}
 
 /// Appends one Decision row (source `slm`, item `slm:<kind>`, action accepted, rejected or seen) to `_system/decisions/<device>.jsonl`.
 Future<void> answerSlmCard(
@@ -107,8 +117,15 @@ Future<void> answerSlmCard(
   String device,
   String kind,
   String action,
-) =>
-    throw UnimplementedError();
+) => appendDecisions(storage, device, [
+  Decision(
+    at: DateTime.now().toUtc().toIso8601String(),
+    device: device,
+    item: slmDecisionItem(kind),
+    source: slmDecisionSource,
+    action: action,
+  ),
+]);
 
 Future<String?> _readOrNull(VaultStorage storage, String path) async {
   try {
