@@ -231,6 +231,24 @@ Assemble the zip with a script (like `tools/pack.py` in
 
 Keep note file names stable (e.g. `notes/%04d.typ`) so ids line up.
 
+### From imported notes
+
+A pack can also be built from notes already in a vault, for example an
+imported Obsidian class folder. Write a spec file with `id`, `name`, `unit`,
+`lang`, `description` and `source_markers`: a note belongs to the pack when its
+`import_source_path` contains one of the markers.
+
+```bash
+dart run packages/tylog_core/bin/tylog.dart pack-build --vault V --spec S --out P [--dry-run]
+```
+
+`--dry-run` prints the counts, the note paths and the external links and writes
+nothing. A real run rewrites attachments to `assets/modules/{{id}}/...`, turns
+links to notes outside the pack into plain text, and lists both. It never
+writes to the vault. Installing the pack while the loose notes still exist
+makes duplicates by note id: remove or move the loose notes first, after a
+backup. Then run `pack-validate` on the result.
+
 ## Validating
 
 ```bash

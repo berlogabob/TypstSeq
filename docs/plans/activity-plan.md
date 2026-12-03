@@ -2526,7 +2526,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.51b (terra) buildClassPack (terra buildClassPack kept (formatter rewrote the file); test fix: the b* fixture notes had the same vault-A import path as the a* notes, so links to them were never external; they now come from vault-B; gate green 17:12)
 - [x] W60.52 (luna) test first: tylog pack-build (CLI) (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.52b (terra) pack-build command (terra pack-build kept; test fixes: fixture notes had no import_source_path property so no note matched, and the output/spec names came from uri.pathSegments.last (empty for a directory) so all tests shared one file; gate green 17:18)
-- [ ] W60.53 (sonnet) docs: building a class pack from imported notes
+- [x] W60.53 (sonnet) docs: building a class pack from imported notes (From imported notes subsection added; gate green 17:19)
 ### Wave 60, steps that need the user
 - [ ] W60.16 (claude) read the `screen:` entries of `knownDrift` in `design/screens.json` after W60.8 to W60.13 and queue one test row and one code row per finding in `docs/plans/w60/tasks.tsv` (fixing the screen, then removing the entry and running `dart run tool/design_ratchet.dart --update`)
 - [ ] W60.54 (user + Claude) IADE packs, real run: `pack-build --dry-run` per class on the real vault index (read-only), the user confirms the class list (grouping decided 2026-12-03: one pack per class, languages inside), packs written to `~/.tylog/backups/w60-packs/`, installed into a COPY of the vault first and checked (notes compile, no dangling links), then, only with the user's yes, loose notes of each class moved out (backup first) and the pack installed in the real vault; nothing in this step runs from a row
