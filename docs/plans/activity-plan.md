@@ -2271,7 +2271,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.19 (luna) test first: the table drawn inside a note follows the model (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.19b (sonnet) the inline table on the model (inline table from loadTypstTable (_inlineTableCells; import added in lib/rich_editor.dart, the library file). Runner corrected the W58.19 brief errors in the tests: label is Table, 3 rows (header, one body row, footer), a refused table is a chip labelled Table (the editor labels every table block so), RichText not Text, weights compared by value; added a header-group bold test; removing the change fails tests; gate green 04:18)
 ### Wave 58, screens
-- [ ] W58.10 (luna) test first: the grid draws merged cells and pinned header rows
+- [x] W58.10 (luna) test first: the grid draws merged cells and pinned header rows (gpt-6-luna, 1 min, attempt 1)
 - [ ] W58.10b (sonnet) merges and pinned header rows in `TableGrid`
 - [ ] W58.11 (luna) test first: the dialog that edits a rich cell as Typst
 - [ ] W58.11b (sonnet) `editRichCell`
