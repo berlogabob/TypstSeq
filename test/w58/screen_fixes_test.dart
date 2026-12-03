@@ -242,4 +242,93 @@ void main() {
     // The sheet follows the reloaded table and stays open.
     expect(find.text('Delete row'), findsOneWidget);
   });
+
+  testWidgets(
+    'the Board leaves out header and footer rows; a merged group cell does not move',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = DatabaseController(_Board());
+      await controller.load();
+      controller.setView(
+        const DatabaseView(
+          id: 'all',
+          name: 'All',
+          layout: ViewLayout.board,
+          group: 'Role',
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DatabaseScreen(
+              controller: controller,
+              title: 'Roster',
+              icon: Icons.table_chart,
+              initialLayout: ViewLayout.board,
+              onNew: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder card(int row) => find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            RegExp(
+              '^board-card-.*-$row\$',
+            ).hasMatch((w.key! as ValueKey<String>).value),
+      );
+      expect(card(0), findsNothing); // header row
+      expect(card(4), findsNothing); // footer row
+      for (final row in [1, 2, 3]) {
+        expect(card(row), findsOneWidget);
+      }
+      bool draggable(int row) => find
+          .ancestor(
+            of: card(row),
+            matching: find.byWidgetPredicate((w) => w is LongPressDraggable),
+          )
+          .evaluate()
+          .isNotEmpty;
+      expect(draggable(1), isFalse); // Role spans rows 1 and 2
+      expect(draggable(2), isFalse);
+      expect(draggable(3), isTrue);
+    },
+  );
+}
+
+class _Board implements TableSource {
+  @override
+  Future<TableData> load() async => TableData(
+    title: 'Roster',
+    columns: const [
+      TableColumn('Name', ColumnType.text),
+      TableColumn('Role', ColumnType.text),
+    ],
+    rows: const [
+      ['Team A', 'Team B'],
+      ['Mara', 'Engineer'],
+      ['Ines', 'Engineer'],
+      ['Jun', 'Designer'],
+      ['Total', '3'],
+    ],
+    fixedRows: const {0: 'Header', 4: 'Footer'},
+    namesRow: 1,
+    // Grid rows: 0 header, 1 names, 2 Mara, 3 Ines: Role spans Mara and Ines.
+    merges: const [TableMerge(row: 2, column: 1, rowSpan: 2, colSpan: 1)],
+  );
+
+  @override
+  Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;
+
+  @override
+  Future<String?> saveCopy(TableChanges changes) async => null;
+
+  @override
+  TableSettings get settings => const TableSettings();
+
+  @override
+  Future<void> saveSettings(TableSettings settings) async {}
 }

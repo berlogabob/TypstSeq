@@ -206,7 +206,7 @@ class DatabaseController extends ChangeNotifier {
     if (data == null || _view.group == null) return const [];
     final key = _key;
     if (_groupsKey != key) {
-      _groups = groupRows(data, rows, _view.group!);
+      _groups = groupRows(data, _recordRows(data), _view.group!);
       _groupsKey = key;
     }
     return _groups;
@@ -220,11 +220,22 @@ class DatabaseController extends ChangeNotifier {
     if (data == null || _view.group == null) return const [];
     final key = _key;
     if (_boardKey != key) {
-      _boardGroups = groupRows(data, rows, _view.group!, allOptions: true);
+      _boardGroups = groupRows(
+        data,
+        _recordRows(data),
+        _view.group!,
+        allOptions: true,
+      );
       _boardKey = key;
     }
     return _boardGroups;
   }
+
+  // Header and footer rows of a note table are not records: never grouped.
+  List<int> _recordRows(TableData data) => [
+    for (final row in rows)
+      if (!data.fixedRows.containsKey(row)) row,
+  ];
 
   int get queryComputations => _queryComputations;
 

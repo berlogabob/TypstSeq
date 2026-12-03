@@ -858,8 +858,17 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                           final column = data.columns.indexWhere(
                             (c) => c.name == _c.view.group,
                           );
+                          // A merged group cell stands for several slots: it does not move.
+                          final g = data.gridRow(row);
                           return column >= 0 &&
-                              cellEditableInPlace(data, row, column);
+                              cellEditableInPlace(data, row, column) &&
+                              !data.merges.any(
+                                (m) =>
+                                    m.row <= g &&
+                                    g < m.row + m.rowSpan &&
+                                    m.column <= column &&
+                                    column < m.column + m.colSpan,
+                              );
                         },
                         onMove: _move,
                       )
