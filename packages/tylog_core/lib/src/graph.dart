@@ -670,3 +670,6 @@ GraphStats computeGraphStats(NoteGraph graph) {
         ..sort();
   return GraphStats(orphanPaths: orphans);
 }
+
+/// The [maxNotes] best-connected notes of [buildNoteGraph], plus the hubs that join at least two of them (at most maxNotes ~/ 4).
+NoteGraph buildNetworkGraph(VaultIndex index, {int maxNotes = 160}) => throw UnimplementedError();

@@ -2492,7 +2492,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.21b (terra) layoutTreeIds (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W60.22 (luna) test first: buildStructureGraph (notes in part-of relations) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.22b (terra) buildStructureGraph (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W60.23 (luna) test first: buildNetworkGraph (Network ranked by notes)
+- [x] W60.23 (luna) test first: buildNetworkGraph (Network ranked by notes) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.23b (terra) buildNetworkGraph
 - [ ] W60.24 (luna) test first: AtlasState carries the Timeline window and the Neighbourhood depth
 - [ ] W60.24b (sonnet) window and depth in AtlasState and saved views
