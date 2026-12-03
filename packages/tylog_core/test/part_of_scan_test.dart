@@ -6,6 +6,7 @@ void main() {
     required String id,
     required String title,
     Map<String, Object?> properties = const {},
+    List<String> aliases = const [],
     String body = '',
   }) =>
       '${replaceNoteHeader(
@@ -14,6 +15,7 @@ void main() {
           id: id,
           title: title,
           kind: 'note',
+          aliases: aliases,
           properties: properties,
         ),
       )}$body';
@@ -23,7 +25,7 @@ void main() {
     note(
       id: 'par-1',
       title: 'Parent One',
-      properties: {'aliases': ['Mother']},
+      aliases: ['Mother'],
     ),
   );
 

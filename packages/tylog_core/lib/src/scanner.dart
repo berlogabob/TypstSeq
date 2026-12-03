@@ -8,6 +8,7 @@ import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 import 'models.dart';
 import 'ontology.dart';
+import 'part_of.dart';
 import 'storage.dart';
 import 'typst_projects.dart';
 import 'values.dart';
@@ -1350,8 +1351,7 @@ String _screenshotDescription(String source) {
 }
 
 List<String> _partOf(Object? value, String? project) => {
-  if (value is String) value,
-  if (value is List) ...value.whereType<String>(),
+  ...partOfTargets(value),
   if (project != null && project.isNotEmpty) project,
 }.toList();
 
@@ -1385,7 +1385,7 @@ Map<String, Object?> _headerFacts(
     merged.properties.length == headerProperties.length &&
         merged.aliases.length == headerAliases.toSet().length &&
         merged.partOf.length ==
-            _partOf(headerProperties['part_of'], null).length
+            partOfTargets(headerProperties['part_of']).length
     ? const {}
     : {
         'header_properties': headerProperties,

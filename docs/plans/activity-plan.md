@@ -2541,7 +2541,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.1 (luna) test first: `partOfTargets`, `partOfValue` and the switch (gpt-6-luna, 1 min, attempt 1)
 - [x] W61.1b (terra) `partOfTargets`, `partOfValue` (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W61.2 (luna) test first: the scanner reads every form of `part_of` (gpt-6-luna, 0 min, attempt 1)
-- [ ] W61.2b (terra) scanner: `part_of` targets
+- [x] W61.2b (terra) scanner: `part_of` targets (_partOf and _headerFacts use partOfTargets (terra edit); test fixed: parent alias passed via NoteMetadataDraft.aliases, not properties; gate green 17:25)
 - [ ] W61.3 (luna) test first: index version 28, derive-only
 - [ ] W61.3b (terra) `kVaultIndexVersion` 28
 - [ ] W61.4 (luna) test first: core writers on the link form compile and change only `part_of`
