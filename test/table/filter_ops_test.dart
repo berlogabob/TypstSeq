@@ -103,6 +103,29 @@ void main() {
       'Job is Engineer',
     );
     expect(
+      describeCondition(const FilterCondition('Role', FilterOp.anyOf, ['Engineer']), data),
+      'Role is Engineer',
+    );
+    expect(
+      describeCondition(
+        const FilterCondition('Role', FilterOp.anyOf, ['Engineer', 'Editor']),
+        data,
+      ),
+      'Role is any of Engineer, Editor',
+    );
+    expect(
+      describeCondition(
+        const FilterCondition('Role', FilterOp.anyOf, ['Engineer']),
+        labeledData,
+      ),
+      'Job is Engineer',
+    );
+    expect(
+      () => describeCondition(const FilterCondition('Role', FilterOp.anyOf, []), data),
+      returnsNormally,
+    );
+    expect(filterOpLabel(FilterOp.anyOf), 'is any of');
+    expect(
       describeCondition(const FilterCondition('Role', FilterOp.anyOf, ['a', 'b']), data),
       'Role is any of a, b',
     );
