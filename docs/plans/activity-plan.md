@@ -2259,7 +2259,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.16 (luna) test first: sort and filter keep fixed rows; a merged body cell keeps file order (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.16b (terra) fixed rows and file order in `queryRows` (gpt-6.1-terra, 1 min, attempt 1)
 ### Wave 58, note table source and entry
-- [ ] W58.17 (luna) test first: the controller carries the new fields, names the column, exposes a refusal
+- [x] W58.17 (luna) test first: the controller carries the new fields, names the column, exposes a refusal (gpt-6-luna, 1 min, attempt 1)
 - [ ] W58.17b (sonnet) controller carries the structure fields
 - [ ] W58.8 (luna) test first: `NoteTableSource.load` reads every parsable table (flips two old tests on purpose)
 - [ ] W58.8b (sonnet) `NoteTableSource.load` on the model

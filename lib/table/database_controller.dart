@@ -34,6 +34,7 @@ class DatabaseController extends ChangeNotifier {
 
   TableData? get data => _data;
   Object? get loadError => _loadError;
+  String? get refusal => throw UnimplementedError();
 
   /// The automatic chips of the loaded data at the clock's time. Empty before a load.
   List<QuickFilter> get quickFilters {
