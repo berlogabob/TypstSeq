@@ -23,3 +23,4 @@ W59.9	gpt-6-luna	10:22	1	packages/tylog_core/test/heal_cli_apply_test.dart	0	fai
 W59.9	gpt-6-luna	10:23	0	packages/tylog_core/test/heal_cli_apply_test.dart	0	pass	2
 W59.9b	gpt-6.1-terra	10:24	2	packages/tylog_core/bin/tylog.dart	0	pass	1
 W59.10	gpt-6-luna	10:27	2	tool/heal_parity.py,tool/test_heal_parity.py	0	pass	1
+W59.10b	gpt-6-luna	10:29	2	tool/heal_parity.py,tool/w46_metrics.sh	0	pass	1
