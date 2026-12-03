@@ -70,3 +70,4 @@ W60.43b	sonnet	17:00	25	lib/widgets/slm_card.dart,lib/app_mobile/enrich_flow.dar
 W60.44	sonnet	17:01	2	docs/ontology/README.md	0	pass	1
 W60.50	gpt-6-luna	17:01	1	packages/tylog_core/lib/src/class_pack.dart,packages/tylog_core/lib/tylog_core.dart,packages/tylog_core/test/class_pack_plan_test.dart	0	pass	1
 W60.50b	gpt-6.1-terra	17:03	1	packages/tylog_core/lib/src/class_pack.dart	0	pass	1
+W60.51	gpt-6-luna	17:07	0	packages/tylog_core/lib/src/class_pack.dart,packages/tylog_core/test/class_pack_build_test.dart	0	pass	2

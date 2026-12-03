@@ -2522,7 +2522,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, IADE class packs (Wave 45)
 - [x] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.50b (terra) planClassPack (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W60.51 (luna) test first: buildClassPack (a self-contained .tylogpack from imported notes)
+- [x] W60.51 (luna) test first: buildClassPack (a self-contained .tylogpack from imported notes) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W60.51b (terra) buildClassPack
 - [ ] W60.52 (luna) test first: tylog pack-build (CLI)
 - [ ] W60.52b (terra) pack-build command

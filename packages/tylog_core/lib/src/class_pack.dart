@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'models.dart';
+import 'storage.dart';
 
 class ClassPackSpec {
   const ClassPackSpec({required this.id, required this.name, required this.sourceMarkers,
@@ -58,3 +61,14 @@ ClassPackPlan planClassPack(VaultIndex index, ClassPackSpec spec, {Set<String> c
     claimedElsewhere: claimedElsewhere,
   );
 }
+
+class ClassPack {
+  const ClassPack({required this.zip, required this.plan, required this.rewrittenLinks});
+  final Uint8List zip;                 // the .tylogpack bytes
+  final ClassPackPlan plan;
+  final List<String> rewrittenLinks;   // `<note path> -> <target>` for each external link turned into text
+}
+
+/// Reads the planned notes and assets from [storage] (never writes), rewrites them for the pack and zips with manifest.json.
+Future<ClassPack> buildClassPack(VaultStorage storage, VaultIndex index, ClassPackSpec spec,
+    {String version = '1.0.0', Set<String> claimed = const {}}) => throw UnimplementedError();
