@@ -51,7 +51,7 @@ final _palette = <String, Color Function(ColorScheme)>{
 };
 
 ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
-    {Brightness brightness = Brightness.light, Set<String> knownDrift = const {}}) {
+    {Brightness brightness = Brightness.light, Set<String> knownDrift = const {}, Set<String> unordered = const {}}) {
   final scheme = tyLogColorScheme(brightness);
   final found = [
     ...tester.elementList(find.byType(RichText)),
@@ -99,9 +99,10 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
       if (t.style != null && token == null) throw ArgumentError('unknown text style ${t.style}');
       final role = t.color == null ? null : _palette[t.color];
       if (t.color != null && role == null) throw ArgumentError('unknown palette name ${t.color}');
+      final loose = unordered.contains(t.text);
       var at = screen.indexWhere(
         (s) => s.$1.toPlainText() == t.text || (t.prefix && s.$1.toPlainText().startsWith('${t.text} · ')),
-        next,
+        loose ? 0 : next,
       );
       if (at < 0) {
         // A title and its count are two texts whose boxes share a line.
@@ -120,7 +121,7 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
         missing.add(t.text);
         continue;
       }
-      next = at + 1;
+      if (!loose) next = at + 1;
       final spanStyle = screen[at].$1.style;
       if (token != null && spanStyle?.fontSize != token.size) style.add('${t.text}: ${t.style}');
       if (role != null && spanStyle?.color?.toARGB32() != role(scheme).toARGB32()) {

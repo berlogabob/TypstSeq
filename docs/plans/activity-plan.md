@@ -2546,7 +2546,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.64 (luna) test first: tile trail icons (gpt-6-luna, 0 min, attempt 1)
 - [x] W60.64b (sonnet) tile trail icons: digest (tile trail: spaceless item is an icon (string or list); A5 dropped; drift 332->330; 18:47)
 - [x] W60.65 (luna) test first: texts that may be out of order (gpt-6-luna, 0 min, attempt 1)
-- [ ] W60.65b (sonnet) merged-cell reading order
+- [x] W60.65b (sonnet) merged-cell reading order (unordered set in compareScreen, passed for db_typst_merged; A7 dropped; drift 330->326; 18:48)
 - [ ] W60.66 (luna) test first: atlas filter chips as database chips
 - [ ] W60.66b (sonnet) atlas filter chips as database chips
 - [ ] W60.71 (luna) test first: lock line names the field by title

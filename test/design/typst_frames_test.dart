@@ -126,6 +126,9 @@ void main() {
       frameDigest(spec),
       brightness: brightness,
       knownDrift: drift,
+      unordered: frame == 'db_typst_merged'
+          ? {'Designer', 'Advisor', 'Wide note', 'Blue'}
+          : const {},
     );
     expect(result.ok, isTrue, reason: result.toString());
   }

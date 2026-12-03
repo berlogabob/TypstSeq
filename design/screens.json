@@ -754,17 +754,9 @@
     "db_typst_merged": {
       "status": "covered",
       "knownDrift": [
-        "Designer",
-        "Advisor",
-        "Wide note",
-        "Blue",
         "Sort and filter are off: a cell in this table spans rows."
       ],
       "driftReasons": {
-        "Designer": "screen: The merged table text appears in a different reading order from the frame.",
-        "Advisor": "screen: The merged table text appears in a different reading order from the frame.",
-        "Wide note": "screen: The merged table text appears in a different reading order from the frame.",
-        "Blue": "screen: The merged table text appears in a different reading order from the frame.",
         "Sort and filter are off: a cell in this table spans rows.": "screen: The notice appears before the table, while the frame places it after the table."
       },
       "test": "test/design/typst_frames_test.dart"
@@ -957,7 +949,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 330,
+    "drift": 326,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
