@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "frames": {
+    "components_core": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "db_add_field": {
+      "status": "pending",
+      "reason": "W60.12"
+    },
+    "db_board": {
+      "status": "pending",
+      "reason": "W60.9"
+    },
+    "db_board_chips": {
+      "status": "pending",
+      "reason": "W60.9"
+    },
+    "db_board_drag": {
+      "status": "pending",
+      "reason": "W60.9"
+    },
+    "db_board_no_group": {
+      "status": "pending",
+      "reason": "W60.9"
+    },
+    "db_board_readonly": {
+      "status": "pending",
+      "reason": "W60.9"
+    },
+    "db_bulk_bar": {
+      "status": "pending",
+      "reason": "W60.10"
+    },
+    "db_display_sheet": {
+      "status": "pending",
+      "reason": "W60.11"
+    },
+    "db_locked_rows": {
+      "status": "pending",
+      "reason": "W60.10"
+    },
+    "db_papers_cards": {
+      "status": "pending",
+      "reason": "W60.10"
+    },
+    "db_peek_edit": {
+      "status": "pending",
+      "reason": "W60.12"
+    },
+    "db_peek_relations": {
+      "status": "pending",
+      "reason": "W60.13"
+    },
+    "db_peek_sheet": {
+      "status": "pending",
+      "reason": "W60.12"
+    },
+    "db_people_cards": {
+      "status": "pending",
+      "reason": "W60.10"
+    },
+    "db_people_grid_desktop": {
+      "status": "pending",
+      "reason": "W60.11"
+    },
+    "db_people_grid_desktop_chips": {
+      "status": "pending",
+      "reason": "W60.11"
+    },
+    "db_relation_picker_desktop": {
+      "status": "pending",
+      "reason": "W60.13"
+    },
+    "db_relation_picker_phone": {
+      "status": "pending",
+      "reason": "W60.13"
+    },
+    "db_reverse_list_sheet": {
+      "status": "pending",
+      "reason": "W60.13"
+    },
+    "db_saved_undo": {
+      "status": "pending",
+      "reason": "W60.12"
+    },
+    "db_typst_cards": {
+      "status": "pending",
+      "reason": "W60.8"
+    },
+    "db_typst_footer": {
+      "status": "pending",
+      "reason": "W60.8"
+    },
+    "db_typst_merged": {
+      "status": "pending",
+      "reason": "W60.8"
+    },
+    "db_typst_refused": {
+      "status": "pending",
+      "reason": "W60.8"
+    },
+    "db_typst_rich_cell": {
+      "status": "pending",
+      "reason": "W60.8"
+    },
+    "main_entity_page": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_entity_page_reverse": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_journal": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_library_databases": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_library_sections": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_more_sheet": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_note_page": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_search": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "main_today": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "note_inline_table": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_a_sheet": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_a_summary": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_b_dock": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_b_sheet": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_c_agenda": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "today_c_switch": {
+      "status": "manual",
+      "reason": "needs the whole app shell; compared by eye at the release pass"
+    },
+    "graph_structure": {
+      "status": "pending",
+      "reason": "frame W60.F1"
+    },
+    "graph_timeline_window": {
+      "status": "pending",
+      "reason": "frame W60.F2"
+    },
+    "graph_local_depth": {
+      "status": "pending",
+      "reason": "frame W60.F3"
+    },
+    "review_slm_card": {
+      "status": "pending",
+      "reason": "frame W60.F4"
+    }
+  },
+  "baseline": {
+    "covered": 0,
+    "manual": 17,
+    "drift": 0,
+    "hashes": {}
+  }
+}
