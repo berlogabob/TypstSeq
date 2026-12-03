@@ -204,22 +204,19 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
     if (onMove == null || canMove?.call(row) != true) return card;
     return LongPressDraggable<_Drag>(
       data: _Drag(row, group),
-      feedback: SizedBox(
+      feedback: Transform.rotate(
         key: const Key('board-drag-feedback'),
-        width: kBoardColumnWidth - kSpace8 * 2,
-        child: _cardBody(context, group, row, feedback: true),
+        angle: -kBoardDragTilt,
+        child: SizedBox(
+          width: kBoardColumnWidth - kSpace8 * 2,
+          child: _cardBody(context, group, row, feedback: true),
+        ),
       ),
       onDragUpdate: _dragUpdate,
       onDragEnd: (_) => _stopScroll(),
       onDraggableCanceled: (_, _) => _stopScroll(),
       onDragCompleted: _stopScroll,
-      childWhenDragging: Visibility(
-        visible: false,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: card,
-      ),
+      childWhenDragging: Opacity(opacity: kBoardGhostOpacity, child: card),
       child: card,
     );
   }
@@ -235,6 +232,7 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
       padding: const EdgeInsets.only(bottom: kSpace8),
       child: Material(
         color: scheme.surface,
+        elevation: feedback ? kBoardDragElevation : 0,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Radius.circular(kRadiusMedium)),

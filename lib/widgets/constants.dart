@@ -149,6 +149,15 @@ const kSidePeekWidth = 360.0;
 /// A Board column of a database: every column is this wide.
 const kBoardColumnWidth = 260.0;
 
+/// Tilt of a dragged Board card, in radians (counter-clockwise).
+const kBoardDragTilt = 0.03;
+
+/// Shadow elevation of a dragged Board card.
+const kBoardDragElevation = 8.0;
+
+/// Opacity of the card left behind in its column while it is dragged.
+const kBoardGhostOpacity = 0.4;
+
 /// Width of the strip at each side of the Board where a held card scrolls it.
 const kBoardEdgeZone = 48.0;
 
