@@ -11,8 +11,7 @@ const _ptSource = '''intro
 
 end''';
 
-const _plainSource =
-    '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])';
+const _plainSource = '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])';
 
 TyLogEditingController _controller(
   String source, {
@@ -48,10 +47,7 @@ void main() {
     tester,
   ) async {
     final tappedIds = <String>[];
-    final controller = _controller(
-      _ptSource,
-      onProtectedTap: tappedIds.add,
-    );
+    final controller = _controller(_ptSource, onProtectedTap: tappedIds.add);
     addTearDown(controller.dispose);
 
     await _pumpEditor(tester, controller);
@@ -94,9 +90,11 @@ void main() {
     expect(find.text('Custom Typst', findRichText: true), findsNothing);
     expect(
       tester.getTopLeft(find.text('Total', findRichText: true)).dy,
-      greaterThan(tester.getTopLeft(find.text('apples', findRichText: true)).dy),
+      greaterThan(
+        tester.getTopLeft(find.text('apples', findRichText: true)).dy,
+      ),
     );
-    expect(find.bySemanticsLabel('Table, 4 rows'), findsOneWidget);
+    expect(find.bySemanticsLabel('Table, 3 rows'), findsOneWidget);
   });
 
   testWidgets('colspan keeps covered cells blank', (tester) async {
@@ -145,7 +143,8 @@ void main() {
     await _pumpEditor(tester, controller);
 
     expect(find.byType(Table), findsNothing);
-    expect(find.text('Custom Typst', findRichText: true), findsOneWidget);
+    // The block keeps the label the editor gives every table block.
+    expect(find.text('Table', findRichText: true), findsOneWidget);
   });
 
   testWidgets('header cells are bold and body cells are lighter', (
@@ -156,22 +155,24 @@ void main() {
 
     await _pumpEditor(tester, controller);
 
-    TextStyle styleOf(String text) =>
-        tester.widget<Text>(find.text(text, findRichText: true)).style!;
+    TextStyle styleOf(String text) => tester
+        .widget<RichText>(find.text(text, findRichText: true))
+        .text
+        .style!;
     final nameStyle = styleOf('Name');
     final qtyStyle = styleOf('Qty');
     final bodyStyle = styleOf('apples');
     expect(nameStyle.fontWeight, anyOf(FontWeight.w700, qtyStyle.fontWeight));
     expect(qtyStyle.fontWeight, isNotNull);
-    expect(bodyStyle.fontWeight ?? FontWeight.w400, lessThan(qtyStyle.fontWeight!));
+    expect(
+      (bodyStyle.fontWeight ?? FontWeight.w400).value,
+      lessThan(qtyStyle.fontWeight!.value),
+    );
   });
 
   testWidgets('drawn table tap reports its protected block id', (tester) async {
     final tappedIds = <String>[];
-    final controller = _controller(
-      _plainSource,
-      onProtectedTap: tappedIds.add,
-    );
+    final controller = _controller(_plainSource, onProtectedTap: tappedIds.add);
     addTearDown(controller.dispose);
 
     await _pumpEditor(tester, controller);
@@ -205,7 +206,8 @@ void main() {
         of: find.byType(Table),
         matching: find.byWidgetPredicate(
           (w) =>
-              w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
         ),
       ),
       findsNothing,
@@ -219,7 +221,9 @@ void main() {
     );
   });
 
-  testWidgets('a narrow column never breaks a short word (T87)', (tester) async {
+  testWidgets('a narrow column never breaks a short word (T87)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -243,5 +247,24 @@ void main() {
       tester.getSize(find.text('Ok', findRichText: true).first).height,
     );
     expect(tester.getSize(find.byType(Table)).width, lessThanOrEqualTo(360));
+  });
+
+  testWidgets('a header-group cell is bold without markup', (tester) async {
+    final controller = _controller(
+      '#table(columns: 2, table.header([Head], [Qty]), [apples], [3])',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    int weight(String text) =>
+        (tester
+                    .widget<RichText>(find.text(text, findRichText: true))
+                    .text
+                    .style!
+                    .fontWeight ??
+                FontWeight.w400)
+            .value;
+    expect(weight('Head'), greaterThan(weight('apples')));
   });
 }

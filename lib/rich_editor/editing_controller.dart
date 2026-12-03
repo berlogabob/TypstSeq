@@ -183,6 +183,7 @@ class TyLogEditingController extends TextEditingController {
     }
     return part.label!;
   }
+
   int? _syntaxErrorLine;
   TyLogInlineStyle _typingStyle = const TyLogInlineStyle();
 
@@ -1951,7 +1952,7 @@ class TyLogEditingController extends TextEditingController {
         );
         global += block.visibleText.length;
       } else if ((block.isProtected
-              ? typstTableDisplayCells(block.originalSource)
+              ? _inlineTableCells(block.originalSource)
               : null)
           case final rows?) {
         children.add(
@@ -2262,4 +2263,27 @@ class TyLogEditingController extends TextEditingController {
     }
     return TextSpan(style: style, children: children);
   }
+}
+
+/// The cells of a `#table(...)` as the editor draws it: one row per grid row,
+/// a covered or filler slot blank, null when the table model refuses it.
+List<List<(String, bool)>>? _inlineTableCells(String source) {
+  final model = loadTypstTable(source).model;
+  if (model == null) return null;
+  final grid = model.grid;
+  final text = model.table.source;
+  final rows = [
+    for (var r = 0; r < grid.rows; r++)
+      [for (var c = 0; c < grid.columns; c++) ('', false)],
+  ];
+  for (final cell in grid.cells) {
+    final body = cell.child?.body;
+    if (body == null) continue;
+    final shown = typstCellText(text.substring(body.start, body.end));
+    rows[cell.row][cell.column] = (
+      shown.text,
+      shown.bold || cell.group == TypstGroup.header,
+    );
+  }
+  return rows;
 }

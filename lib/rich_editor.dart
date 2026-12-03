@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderEditable, RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:tylog_core/scanner.dart';
+import 'package:tylog_core/table.dart'
+    show TypstGroup, loadTypstTable, typstCellText;
 import 'package:tylog_core/tylog_core.dart' show parseDateWords;
 import 'package:tylog_core/values.dart';
 
