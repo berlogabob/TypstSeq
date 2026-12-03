@@ -2353,7 +2353,7 @@ Wave 57, 9. Daily format: optional model fallback for Typst compile errors witho
 - [x] W57.25 (luna) format-fix worker: opt-in, no network without a connection: test first (luna) (format-fix worker stub and 17 failing tests written by codex before its quota ended, read against the brief and unchanged by the runner; gate green 23:11)
 - [x] W57.25b (sonnet) format-fix worker implemented (sonnet) (propose_fixes and main implemented; test changed by the runner: 'line 1' not in prompt matched 'line 10', now a word-boundary regex; gate green (59 passed) 23:11)
 - [x] W57.26 (luna) proposal loader and the health findings that show it: test first (luna) (gpt-6-luna, 3 min, attempt 1)
-- [ ] W57.26b (sonnet) proposal loader and review queue wiring (sonnet)
+- [x] W57.26b (sonnet) proposal loader and review queue wiring (sonnet) (loadModelFixes/modelFixProposalPath and health findings use them; no test changed; gate green; removing review_queue change fails the model-proposal test 01:42)
 
 Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
 - [ ] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna)

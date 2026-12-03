@@ -82,6 +82,12 @@ Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
       final source = sources[path] ??= await _readOrNull(storage, path);
       if (source == null || !_stillThere(source, format)) continue;
     }
+    if (format == null && code == 'typst-compile-error') {
+      final source = sources[path] ??= await _readOrNull(storage, path);
+      if (source != null) {
+        format = (await loadModelFixes(storage, path, source)).firstOrNull;
+      }
+    }
     findings.add(HealthFinding(path, code, format: format));
   }
   return findings;

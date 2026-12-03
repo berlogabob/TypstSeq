@@ -3,12 +3,17 @@
 /// when a safe one exists, the replacement for them.
 library;
 
-import 'values.dart';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import 'storage.dart';
+import 'values.dart';
 
 /// `_system/format/proposals/<sha1 hex of the note path's UTF-8>.json`, where
 /// `tool/format_fix_worker.py` writes its proposal for that note.
-String modelFixProposalPath(String notePath) => throw UnimplementedError();
+String modelFixProposalPath(String notePath) =>
+    '_system/format/proposals/${sha1.convert(utf8.encode(notePath))}.json';
 
 /// The proposal for [path] as a reviewable finding ([modelFixFinding]) for the
 /// current [source]; `[]` when there is no proposal, it is malformed, its
@@ -17,7 +22,18 @@ Future<List<PageFormatFinding>> loadModelFixes(
   VaultStorage storage,
   String path,
   String source,
-) => throw UnimplementedError();
+) async {
+  try {
+    final proposalPath = modelFixProposalPath(path);
+    if (!await storage.exists(proposalPath)) return [];
+    final proposal = jsonDecode(await storage.readText(proposalPath));
+    if (proposal is! Map || proposal['path'] != path) return [];
+    final finding = modelFixFinding(source, proposal.cast<String, Object?>());
+    return finding == null ? [] : [finding];
+  } catch (_) {
+    return [];
+  }
+}
 
 /// A reviewable [PageFormatFinding] (code `model-fix`) from a model's proposal
 /// `{line, original, fix, error, model}` for the note text [source], or null
