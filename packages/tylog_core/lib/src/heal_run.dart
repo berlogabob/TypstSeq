@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'heal_record.dart';
 import 'storage.dart';
 
 const healerPath = '_system/heal/healer.json';
@@ -44,3 +45,29 @@ Future<String?> healApplyBlocker(VaultStorage storage, {required String host, re
   if (appRunning()) return 'TyLog is running';
   return null;
 }
+
+class HealRunResult {
+  const HealRunResult({required this.applied, required this.revertedFiles, required this.revertedRun,
+    required this.brokenBefore, required this.brokenAfter});
+  final Map<String, int> applied;   // detector -> records kept
+  final int revertedFiles;          // files put back because they compiled before and not after
+  final bool revertedRun;           // the broken-link count rose, everything was put back
+  final int brokenBefore, brokenAfter;
+}
+
+/// Applies the tier-1 [records] (others are skipped). Per file, highest edit first: compile check before,
+/// copy the original bytes to `[backupDir]/<path>`, apply every record (ledger line first), compile check
+/// after; then [reindex] (returns the broken-link count); a rise over [brokenBefore] undoes everything.
+Future<HealRunResult> runHealApply({
+  required VaultStorage storage,
+  required List<HealRecord> records,
+  required String device,
+  required Directory backupDir,
+  required Future<bool> Function(String path) compiles,
+  required Future<int> Function() reindex,
+  required int brokenBefore,
+  DateTime? now,
+}) => throw UnimplementedError();
+
+/// `typst compile --root <root> <root>/<path> <temp pdf>` exits 0. The vault needs `_system/tylog.typ`.
+Future<bool> typstCompiles(Directory root, String path, {String executable = 'typst'}) => throw UnimplementedError();
