@@ -3,7 +3,7 @@ import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
     show KnowledgeStatus, NoteRef, VaultIndex;
 
-import 'graph.dart' show colorForSlot, clusterLabelOf;
+import 'graph.dart' show boundGraphForLayout, colorForSlot, clusterLabelOf;
 
 /// What colour means on a map. Append only: saved views store the names.
 enum AtlasLens { topic, kind, origin, recency }
@@ -313,6 +313,34 @@ Map<String, Color> territoryLensColors(
 /// The graph of [atlas.map] before filtering and bounding: Territory has none, Network and Structure
 /// use buildNetworkGraph / buildStructureGraph, Timeline uses atlas.windowDays and readDays (path -> ISO day),
 /// Neighbourhood uses atlas.depth hops around [focusPath] (the overview when there is no focus).
-NoteGraph buildAtlasMap(AtlasState atlas, VaultIndex index,
-    {String? focusPath, Map<String, String> readDays = const {}, List<(String, String)> pending = const []}) =>
-    throw UnimplementedError();
+NoteGraph buildAtlasMap(
+  AtlasState atlas,
+  VaultIndex index, {
+  String? focusPath,
+  Map<String, String> readDays = const {},
+  List<(String, String)> pending = const [],
+}) {
+  // Overview = the 40 busiest topics; ~200 labelled hubs was unreadable.
+  NoteGraph overview() =>
+      boundGraphForLayout(buildConceptMap(index), maxNodes: 40, maxEdges: 120);
+  return switch (atlas.map) {
+    'conceptMap' => overview(),
+    // The treemap renders straight from the index; no note graph needed.
+    'voronoi' => const NoteGraph(nodes: [], edges: []),
+    'allFiles' => buildNetworkGraph(index),
+    'structure' => buildStructureGraph(index),
+    'timeline' => buildTimelineGraph(
+      index,
+      readDays,
+      windowDays: atlas.windowDays,
+    ),
+    // No note open yet: a focused view would be empty, show the overview.
+    _ when focusPath == null => overview(),
+    _ => buildLocalNoteGraph(
+      index,
+      focusPath,
+      hops: atlas.depth,
+      pending: pending,
+    ),
+  };
+}

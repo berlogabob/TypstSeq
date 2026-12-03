@@ -2499,7 +2499,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.25 (luna) test first: GraphLayout replaces sniffing day nodes (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.25b (sonnet) GraphLayout and instantPositions (layoutOf + instantPositions (tree via layoutTreeIds, cycle members become roots); GraphView/painter use the map layout; graphCanvasSize and painter keep a day-node fallback when no layout is passed so old tests stay; gate green 16:17)
 - [x] W60.26 (luna) test first: buildAtlasMap (one place that turns a map id into a graph) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.26b (sonnet) buildAtlasMap and the shell calls it
+- [x] W60.26b (sonnet) buildAtlasMap and the shell calls it (buildAtlasMap in atlas.dart (allFiles = buildNetworkGraph, structure, timeline window, local depth); graph_flow calls it; gate green 16:21)
 - [ ] W60.27 (luna) test first: the Structure map on screen
 - [ ] W60.27b (sonnet) the Structure map on screen
 - [ ] W60.28 (luna) test first: the Timeline window control in the Filters sheet

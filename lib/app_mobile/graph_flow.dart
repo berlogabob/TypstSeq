@@ -77,21 +77,13 @@ extension _GraphFlow on _HomeScreenState {
     // shortcut: wipe-when-full cap; local-graph keys grow per opened note.
     if (_graphCache.length >= 8) _graphCache.clear();
     final idx = _atlasIndex(fullIndex, graphFocus);
-    // Overview = the 40 busiest topics; ~200 labelled hubs was unreadable.
-    NoteGraph overview() =>
-        boundGraphForLayout(buildConceptMap(idx), maxNodes: 40, maxEdges: 120);
-    final built = switch (_atlas.map) {
-      'conceptMap' => overview(),
-      // The treemap renders straight from the index; no note graph needed.
-      'voronoi' => const NoteGraph(nodes: [], edges: []),
-      'allFiles' => buildNoteGraph(idx),
-      'timeline' => buildTimelineGraph(idx, {
-        for (final r in _mergedRecent()) r.path: isoDay(r.openedAt),
-      }),
-      // No note open yet: focused view would be empty, show the overview.
-      _ when graphFocus == null => overview(),
-      _ => buildLocalNoteGraph(idx, graphFocus, pending: pending),
-    };
+    final built = buildAtlasMap(
+      _atlas,
+      idx,
+      focusPath: graphFocus,
+      pending: pending,
+      readDays: {for (final r in _mergedRecent()) r.path: isoDay(r.openedAt)},
+    );
     final filtered = applyAtlasFilter(built, _atlas);
     final result = (
       graph: boundGraphForLayout(filtered, currentPath: current),
