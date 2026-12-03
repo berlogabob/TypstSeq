@@ -2369,6 +2369,11 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.31 (luna) retargetMentions: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet) (retargetMentions implemented; 4 hand-written blocks replaced, guards untouched; no test changed; gate green 01:50)
 - [x] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only) (both ledger writers use appendDecisions; best-effort try/catch kept in the controller, send_issue still throws as before; no test changed; gate green 01:51)
+- [ ] W57.33 (luna) an OpenLabTwin link is never a broken link: test first (luna)
+- [ ] W57.33b (terra) scanner skips unresolved `olt-` targets in the broken-link check (terra)
+- [ ] W57.34 (luna) the lab icon on OpenLabTwin link pills: test first (luna)
+- [ ] W57.34b (sonnet) lab icon drawn in the pill, the field and the grid (sonnet)
+  Runner stop 2026-12-03: the W57.27/28 briefs did not carry the user's "Never broken" decision (no vault-health rule, no lab icon). Claude added W57.33/34 for it; opening is out of scope because link pills open no target anywhere today. `AppIcons.lab` added by Claude with the briefs.
 - [x] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns **Done 2026-12-03 00:57: luna ran W56.86 to W56.96 again on 2026-12-03, quota is back**
 - [x] S1 phrases model switched to gemma-4-26B-A4B with the pt-PT word list (user 2026-12-03) **vault _system/settings/ai.json tasks.phrases.model = unsloth/gemma-4-26B-A4B-it-qat-GGUF (backup ~/.tylog/backups/ai-settings-20261203-000142.json); list is phrase_notes.PT_LIST in every phrase prompt (test added); deployed phrase_notes.py to ~/.tylog/worker; dry run on a copy of the vault: 3 notes, 3 compile, 0 Brazilian forms in the output; the worker swaps models itself (ensure_context loads the task's model, enrich's chat loads Ornith back)**
 - [x] S2 thinking-on enrich sample, 50 days (user 2026-12-03) **23 of 50 thinking-on replies empty (8000-token cap used up), 3.6 s -> 42.8 s per day, valid days find 31 extra / miss 10-20; no full thinking-on pass; numbers in tool/championship/2026-11-25-extract-bakeoff.md**

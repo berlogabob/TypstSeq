@@ -60,6 +60,7 @@ class AppIcons {
   static const IconData read = Icons.auto_stories_outlined;
   static const IconData citation = Icons.menu_book_outlined;
   static const IconData table = Icons.table_chart_outlined;
+  static const IconData lab = Icons.science_outlined;
   static const IconData folder = Icons.folder_outlined;
   static const IconData folderOpen = Icons.folder_open_outlined;
   static const IconData folderAdd = Icons.create_new_folder_outlined;
