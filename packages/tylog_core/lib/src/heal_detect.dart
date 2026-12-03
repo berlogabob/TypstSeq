@@ -529,3 +529,7 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectAnchor(HealContext context) => throw UnimplementedError();
+/// The heading of [text] that equals [heading] after dropping backslashes before punctuation, or null (port of `_heading`).
+String? findHeading(String text, String heading) => throw UnimplementedError();
