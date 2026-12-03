@@ -100,9 +100,9 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
         hint: 'Pick any field: each of its values becomes a column.',
         primaryAction: widget.onChooseGroup == null
             ? null
-            : FilledButton(
+            : FilledButton.tonal(
                 onPressed: widget.onChooseGroup,
-                child: const Text('Group by'),
+                child: const Text('Group by…'),
               ),
       );
     }

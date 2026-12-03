@@ -2183,7 +2183,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [ ] W56.95 (luna) View chips without check, vertical more icon, full-width layout switch (test first) (W56.54a item 9)
 - [ ] W56.95b (sonnet) View chips without check, vertical more icon, full-width layout switch (W56.54a item 9)
 - [x] W56.96 (luna) Board empty-state button tonal, `Group by…` (test first) (W56.54a item 9) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W56.96b (sonnet) Board empty-state button tonal, reads `Group by…` (W56.54a item 9)
+- [x] W56.96b (sonnet) Board empty-state button tonal, reads `Group by…` (W56.54a item 9) (tonal Group by… button; layout_switch_test line 165 taps the new label (the brief's grep allowance); gate green 00:28)
 - [ ] W56.L10 (2026-12-02 23:03) the "links to" filter picker keeps its create row: the `PickRelation` typedef has no allow-create flag and seven test closures implement it; choosing Create there makes a note and filters to it (harmless, odd). Add the flag in a later pass with the test closures
 
 - [x] W56.51 (luna) test first: the board scrolls when a dragged card reaches an edge (gpt-6-luna, 1 min, attempt 1)

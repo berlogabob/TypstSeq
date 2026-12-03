@@ -162,7 +162,7 @@ void main() {
     await _pump(tester, controller, layout: ViewLayout.board);
     expect(find.text('Choose a field to group by'), findsOneWidget);
     expect(find.byKey(const Key('board-column-Engineer')), findsNothing);
-    await _tapText(tester, 'Group by');
+    await _tapText(tester, 'Group by…');
     // The same sheet as the Display sheet's "Group by" row.
     expect(_inSheet('None'), findsOneWidget);
     expect(_inSheet('Role'), findsOneWidget);
