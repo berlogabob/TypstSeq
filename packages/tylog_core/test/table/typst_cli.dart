@@ -14,6 +14,10 @@ class TypstError implements Exception {
 Future<bool> typstAvailable() async =>
     (await Process.run('typst', ['--version'])).exitCode == 0;
 
+/// Compiles [source] as a note (the helper import is added) with the repo's `typst/tylog/lib.typ`
+/// as `/_system/tylog.typ`; throws [TypstError] with Typst's message when it fails.
+Future<void> typstCompiles(String source) => throw UnimplementedError();
+
 Future<List<List<int>>> typstCells(String table) async {
   final root = await Directory.systemTemp.createTemp('typst_table_query_');
   try {

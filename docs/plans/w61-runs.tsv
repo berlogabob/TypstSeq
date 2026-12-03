@@ -7,3 +7,5 @@ W61.2b	gpt-6.1-terra	17:24	0	packages/tylog_core/lib/src/scanner.dart	0	fail	2
 W61.2b	sonnet	17:25	8	packages/tylog_core/lib/src/scanner.dart,packages/tylog_core/test/part_of_scan_test.dart	0	pass	1
 W61.3	gpt-6-luna	17:25	0	packages/tylog_core/test/index_version_test.dart,packages/tylog_core/test/scanner_cache_test.dart	0	pass	1
 W61.3b	gpt-6.1-terra	17:26	0	packages/tylog_core/lib/src/models.dart	0	pass	1
+W61.4	gpt-6-luna	17:27	1	packages/tylog_core/test/table/typst_cli.dart,packages/tylog_core/test/part_of_write_test.dart	0	fail	1
+W61.4	gpt-6-luna	17:28	0	packages/tylog_core/test/table/typst_cli.dart,packages/tylog_core/test/part_of_write_test.dart	0	pass	2
