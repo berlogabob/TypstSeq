@@ -17,6 +17,9 @@ const atlasMaps = <String, String>{
   'timeline': 'Timeline',
 };
 
+const atlasWindows = [7, 30, 45, 90];
+const atlasDepths = [1, 2, 3];
+
 const atlasLensLabels = <AtlasLens, String>{
   AtlasLens.topic: 'Topic',
   AtlasLens.kind: 'Kind',
@@ -37,6 +40,8 @@ class AtlasState {
     this.showSuggestions = true,
     this.unlinkedOnly = false,
     this.query = '',
+    this.windowDays = 45,
+    this.depth = 2,
   });
 
   final String map;
@@ -52,6 +57,8 @@ class AtlasState {
   final bool showSuggestions;
   final bool unlinkedOnly;
   final String query;
+  final int windowDays;
+  final int depth;
 
   /// Filters that change which notes are in the graph.
   int get activeFilters =>
