@@ -36,7 +36,7 @@ const _textKeys = <String, List<String>>{
   'pill': ['v'],
   'badge': ['v'],
   'input': ['label', 'hint', 'v'],
-  'tile': ['title', 'sub', 'trail'],
+  'tile': ['title', 'sub'],
   'section': ['v', 'action'],
   'segmented': ['items'],
   'tabs': ['items'],
@@ -110,6 +110,17 @@ FrameDigest frameDigest(Map<String, Object?> spec) {
         add(node[key],
             style: type == 'appbar' && key == 'v' ? 'titleLarge' : null,
             prefix: type == 'chip');
+      }
+    }
+    if (type == 'tile') {
+      final trail = node['trail'];
+      // A trail item without a space is an icon name, anything else is text.
+      for (final item in trail is List ? trail : [trail]) {
+        if (item is String && !item.contains(' ')) {
+          icons.add(item);
+        } else {
+          add(item);
+        }
       }
     }
     for (final key in _iconKeys[type] ?? const <String>[]) {

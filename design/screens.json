@@ -172,18 +172,14 @@
         "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Teo Brandt",
-        "Ines Okafor",
-        "close",
-        "chevron_right"
+        "Ines Okafor"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
         "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)",
-        "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
-        "close": "screen: text is not rendered as the frame shows it",
-        "chevron_right": "screen: text is not rendered as the frame shows it"
+        "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)"
       },
       "test": "test/design/desktop_grid_frames_test.dart"
     },
@@ -961,7 +957,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 332,
+    "drift": 330,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
