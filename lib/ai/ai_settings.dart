@@ -169,6 +169,25 @@ class SlmBinding {
   final String? model;
   final bool? kept;
   final String? checked;
+
+  Map<String, Object?> toJson() => {
+    'connection': connection,
+    'model': ?model,
+    'kept': ?kept,
+    'checked': ?checked,
+  };
+
+  static SlmBinding? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final connection = json['connection'];
+    if (connection is! String || connection.trim().isEmpty) return null;
+    return SlmBinding(
+      connection: connection,
+      model: json['model'] as String?,
+      kept: json['kept'] as bool?,
+      checked: json['checked'] as String?,
+    );
+  }
 }
 
 String whisperModelFor(AiTask t) =>
@@ -199,6 +218,7 @@ class AiSettings {
     this.enrichFallback,
     this.priority = const {},
     this.slm = const {},
+    this.slmRemoved = const {},
   });
 
   final List<AiConnection> connections;
@@ -206,7 +226,12 @@ class AiSettings {
   /// Connection order per task in [aiPriorityTasks]. A key with an empty list
   /// clears the list in the file on write; an absent key leaves the file as is.
   final Map<String, List<String>> priority;
+  /// Small-model binding per entity class (`tasks.enrich.slm` in the file).
   final Map<String, SlmBinding> slm;
+
+  /// Classes whose binding is deleted from the file on write; a class neither
+  /// in [slm] nor here keeps whatever the file has.
+  final Set<String> slmRemoved;
   final AiTask transcribe;
   final AiTask translate;
   final AiServerTask articles;
@@ -225,9 +250,15 @@ class AiSettings {
   /// the worker asks them; empty when none is set or the task is unknown.
   List<String> priorityFor(String task) => priority[task] ?? const [];
 
-  AiSettings withSlm(String kind, SlmBinding binding) => throw UnimplementedError();
+  AiSettings withSlm(String kind, SlmBinding binding) => copyWith(
+    slm: {...slm, kind: binding},
+    slmRemoved: slmRemoved.difference({kind}),
+  );
 
-  AiSettings withoutSlm(String kind) => throw UnimplementedError();
+  AiSettings withoutSlm(String kind) => copyWith(
+    slm: {...slm}..remove(kind),
+    slmRemoved: {...slmRemoved, kind},
+  );
 
   /// A copy with [order] as the priority of [task] (duplicates dropped, first
   /// kept). An empty list clears it: the key is removed from `ai.json` on write.
@@ -272,8 +303,12 @@ class AiSettings {
     AiServerTask? enrich,
     Object? enrichFallback = _unset,
     Map<String, List<String>>? priority,
+    Map<String, SlmBinding>? slm,
+    Set<String>? slmRemoved,
   }) => AiSettings(
     priority: priority ?? this.priority,
+    slm: slm ?? this.slm,
+    slmRemoved: slmRemoved ?? this.slmRemoved,
     connections: connections ?? this.connections,
     transcribe: transcribe ?? this.transcribe,
     translate: translate ?? this.translate,
@@ -312,6 +347,15 @@ class AiSettings {
             if (c != id) c,
         ],
     },
+    slm: {
+      for (final e in slm.entries)
+        if (e.value.connection != id) e.key: e.value,
+    },
+    slmRemoved: {
+      ...slmRemoved,
+      for (final e in slm.entries)
+        if (e.value.connection == id) e.key,
+    },
   );
 
   Map<String, Object?> toJson() => {
@@ -326,6 +370,8 @@ class AiSettings {
         ...enrich.toJson(),
         'fallback_connection': ?enrichFallback,
         ..._priorityJson('enrich'),
+        if (slm.isNotEmpty)
+          'slm': {for (final e in slm.entries) e.key: e.value.toJson()},
       },
       if (priorityFor('phrases').isNotEmpty)
         'phrases': _priorityJson('phrases'),
@@ -360,6 +406,13 @@ class AiSettings {
       enrichFallback: switch (tasks is Map ? tasks['enrich'] : null) {
         {'fallback_connection': final String id} => id,
         _ => null,
+      },
+      slm: {
+        if (tasks is Map && tasks['enrich'] is Map)
+          if ((tasks['enrich'] as Map)['slm'] case final Map byKind)
+            for (final e in byKind.entries)
+              if (e.key is String)
+                e.key as String: ?SlmBinding.fromJson(e.value),
       },
       priority: {
         for (final task in aiPriorityTasks)
@@ -452,6 +505,25 @@ Future<void> writeAiSettings(VaultStorage storage, AiSettings settings) async {
       entry['priority'] = order;
     }
     if (entry.isNotEmpty || merged.containsKey(task)) merged[task] = entry;
+  }
+  // Classes in the file that the settings do not mention keep their entry.
+  final enrichEntry = merged['enrich'] as Map<String, Object?>;
+  final slm = <String, Object?>{
+    if (enrichEntry['slm'] case final Map existing)
+      ...existing.cast<String, Object?>(),
+  };
+  slm.removeWhere((kind, _) => settings.slmRemoved.contains(kind));
+  for (final e in settings.slm.entries) {
+    final old = slm[e.key];
+    slm[e.key] = {
+      if (old is Map) ...old.cast<String, Object?>(),
+      ...e.value.toJson(),
+    };
+  }
+  if (slm.isEmpty) {
+    enrichEntry.remove('slm');
+  } else {
+    enrichEntry['slm'] = slm;
   }
   await storage.createDirectory('_system/settings');
   await storage.writeText(path, jsonEncode(all));

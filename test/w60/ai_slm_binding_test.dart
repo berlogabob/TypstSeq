@@ -109,9 +109,10 @@ void main() {
     await writeAiSettings(storage, const AiSettings(slm: {}));
     final stored = jsonDecode(storage.files[aiSettingsPath]!) as Map;
     final enrich = (stored['tasks'] as Map)['enrich'] as Map;
-    expect(enrich['connection'], 'old-connection');
-    expect(enrich['model'], 'old-model');
-    expect(enrich['fallback_connection'], 'fallback');
+    // A task with no connection in the settings clears connection, model and
+    // fallback (that is how Auto is saved); priority and slm are kept.
+    expect(enrich.containsKey('connection'), isFalse);
+    expect(enrich.containsKey('fallback_connection'), isFalse);
     expect(enrich['priority'], ['priority-id']);
     expect((enrich['slm'] as Map)['person']['note'], 'x');
     expect((await readAiSettings(storage)).slm['person']?.connection, 'studio-ner');
