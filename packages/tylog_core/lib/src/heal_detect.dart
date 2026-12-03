@@ -176,7 +176,9 @@ const healDetectors = <String, HealDetector>{
   'raw-ref': detectRawRef,
   'same-name': detectSameName,
   'create-page': detectCreatePage,
-  // needs-import, drop-link, deleted-target.
+  'needs-import': detectNeedsImport,
+  'drop-link': detectDropLink,
+  'deleted-target': detectDeletedTarget,
 };
 
 Future<List<HealRecord>> detectHeal(
@@ -931,6 +933,129 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectNeedsImport(HealContext context) => throw UnimplementedError();
-Future<List<HealRecord>> detectDropLink(HealContext context) => throw UnimplementedError();
-Future<List<HealRecord>> detectDeletedTarget(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectNeedsImport(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    if (problem.ambiguous ||
+        isHealProtectedPath(problem.path) ||
+        plainNameKind(problem.target) != 'iade_assets') {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final calls = refNoteCalls(source)
+        .where(
+          (call) =>
+              call.target == problem.target &&
+              call.args.trim().isEmpty &&
+              call.labelStart != null,
+        )
+        .length;
+    records.add(
+      HealRecord.proposed(
+        detector: 'needs-import',
+        tier: detectorTier['needs-import']!,
+        at: context.now.toIso8601String(),
+        device: context.device,
+        subject: problem.path,
+        edits: [],
+        evidence: {
+          'problem': 'broken-link',
+          'target': problem.target,
+          'calls': calls,
+          'by': 'heal/1',
+        },
+      ),
+    );
+  }
+  return records;
+}
+
+List<HealEdit> _dropEdits(String path, String text, String target) {
+  final calls = refNoteCalls(text)
+      .where(
+        (call) =>
+            call.target == target &&
+            call.args.trim().isEmpty &&
+            call.labelStart != null,
+      )
+      .toList();
+  final edits = <HealEdit>[];
+  final removed = <(int, int)>[];
+  var start = 0;
+  for (final part in text.split('\n')) {
+    final end =
+        start + part.length + (start + part.length < text.length ? 1 : 0);
+    final line = text.substring(start, end);
+    for (final call in calls) {
+      if (call.start < start || call.end > end) continue;
+      if (RegExp(r'^\s*[-+]\s*$').hasMatch(text.substring(start, call.start)) &&
+          text.substring(call.end, end).trim().isEmpty) {
+        edits.add(HealEdit(path: path, start: start, before: line, after: ''));
+        removed.add((start, end));
+        break;
+      }
+    }
+    start = end;
+  }
+  for (final call in calls) {
+    if (removed.any((range) => call.start >= range.$1 && call.end <= range.$2)) {
+      continue;
+    }
+    edits.add(
+      HealEdit(
+        path: path,
+        start: call.start,
+        before: text.substring(call.start, call.end),
+        after: text.substring(call.labelStart!, call.labelEnd!),
+      ),
+    );
+  }
+  return edits;
+}
+
+Future<List<HealRecord>> _detectDrops(
+  HealContext context,
+  String detector,
+) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    if (isHealProtectedPath(problem.path)) continue;
+    final group = healGroup(problem.target, context.notes);
+    if (detector == 'drop-link'
+        ? (group != 'suffix_id' && group != 'dead_id') ||
+              context.redirects.containsKey(problem.target)
+        : !context.redirects.containsKey(problem.target) ||
+              context.redirects[problem.target] != '') {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final edit in _dropEdits(problem.path, source, problem.target)) {
+      groups.putIfAbsent(edit.before, () => []).add(edit);
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: detector,
+          tier: detectorTier[detector]!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {
+            'problem': 'broken-link',
+            'target': problem.target,
+            'by': 'heal/1',
+          },
+        ),
+      );
+    }
+  }
+  return records;
+}
+
+Future<List<HealRecord>> detectDropLink(HealContext context) =>
+    _detectDrops(context, 'drop-link');
+Future<List<HealRecord>> detectDeletedTarget(HealContext context) =>
+    _detectDrops(context, 'deleted-target');
