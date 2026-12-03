@@ -1,7 +1,8 @@
 # TyLog design system
 
-One page for anyone adding or changing UI. Tokens live in
-`lib/widgets/constants.dart`, icons in `lib/widgets/app_icons.dart`, components
+One page for anyone adding or changing UI. Token values live in
+`design/tokens/tokens.json` (generated into `lib/widgets/tokens.g.dart`, used
+through `lib/widgets/constants.dart`), icons in `lib/widgets/app_icons.dart`, components
 in `lib/widgets/ds/`. Import everything with `widgets/ds/ds.dart`.
 
 `test/design_tokens_test.dart` scans every file under `lib/` and fails when a
@@ -30,6 +31,16 @@ Decisions behind these rules: `docs/plans/2026-10-14-design-system-and-menus.md`
 
 Naming: every token starts with `k`. Scales picked by value are named by value
 (`kSpace16`); scales picked by role are named by role (`kRadiusSmall`).
+
+## Design pipeline
+
+1. `design/tokens/tokens.json` is the only place a token value is edited.
+2. `dart run tool/design_tokens_gen.dart` writes `lib/widgets/tokens.g.dart` from it (`--check` fails when the file is stale).
+3. FigCraft frames are built from the same JSON: `design/figcraft/build.py`, specs in `design/figcraft/specs/`.
+4. Each framed screen has a widget test that compares the screen with its frame (`test/design/support/frame_digest.dart`, `screen_compare.dart`).
+5. `design/screens.json` and `dart run tool/design_ratchet.dart` keep a matching screen from drifting: covered frames never fall, `manual` never grows, `knownDrift` never grows, and a changed frame forces its screen test to run again (then `dart run tool/design_ratchet.dart --update`).
+
+A new frame is added to `design/screens.json` as `pending` first.
 
 ## Icons
 
