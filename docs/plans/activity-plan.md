@@ -2334,7 +2334,7 @@ Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Ter
 - [x] W57.16b (sonnet) atlas views read and write (sonnet) (readAtlasViews and writeAtlasViews; test file only reformatted by the runner; gate green 01:18)
 - [x] W57.17 (luna) GraphNode.modifiedMillis: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [x] W57.17b (terra) note nodes carry their modified time (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W57.18 (luna) Recency lens colour and fade: test first (luna)
+- [x] W57.18 (luna) Recency lens colour and fade: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.18b (sonnet) Recency lens implemented (sonnet)
 - [ ] W57.19 (luna) territoryLensColors: test first (luna)
 - [ ] W57.19b (sonnet) territoryLensColors implemented (sonnet)

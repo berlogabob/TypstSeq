@@ -6,7 +6,7 @@ import 'package:tylog_core/tylog_core.dart'
 import 'graph.dart' show colorForSlot, clusterLabelOf;
 
 /// What colour means on a map. Append only: saved views store the names.
-enum AtlasLens { topic, kind, origin }
+enum AtlasLens { topic, kind, origin, recency }
 
 /// Map ids stay as they were; only the labels changed (graph atlas plan).
 const atlasMaps = <String, String>{
@@ -21,6 +21,7 @@ const atlasLensLabels = <AtlasLens, String>{
   AtlasLens.topic: 'Topic',
   AtlasLens.kind: 'Kind',
   AtlasLens.origin: 'Origin',
+  AtlasLens.recency: 'Recency',
 };
 
 /// The graph screen's whole state: map, lens and filters. Owned by the shell
@@ -169,6 +170,7 @@ Color? lensColor(
   AtlasLens lens,
   ColorScheme scheme, {
   CommunityMap? communities,
+  DateTime? now,
 }) {
   switch (lens) {
     case AtlasLens.topic:
@@ -185,8 +187,15 @@ Color? lensColor(
     case AtlasLens.origin:
       if (node.kind != GraphNodeKind.note) return null;
       return originColor(node.origin, scheme);
+    case AtlasLens.recency:
+      return null;
   }
 }
+
+/// How present a note is on the map: 1.0 when edited now (or in the future),
+/// falling linearly to 0.2 at 365 days; 0.2 when unknown.
+double recencyFade(int? modifiedMillis, DateTime now) =>
+    throw UnimplementedError();
 
 Color kindColor(String kind, ColorScheme scheme) =>
     colorForSlot(_kindSlot(kind), _kindHues, scheme);

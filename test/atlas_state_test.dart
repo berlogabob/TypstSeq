@@ -143,6 +143,91 @@ void main() {
     );
   });
 
+  test('recency fade follows the edit age rules', () {
+    final now = DateTime.utc(2026, 12, 2);
+    final day = const Duration(days: 1).inMilliseconds;
+    expect(recencyFade(now.millisecondsSinceEpoch, now), 1.0);
+    expect(
+      recencyFade(now.millisecondsSinceEpoch - (182.5 * day).round(), now),
+      closeTo(0.6, 0.001),
+    );
+    expect(
+      recencyFade(now.millisecondsSinceEpoch - 365 * day, now),
+      0.2,
+    );
+    expect(
+      recencyFade(now.millisecondsSinceEpoch - 400 * day, now),
+      0.2,
+    );
+    expect(
+      recencyFade(now.millisecondsSinceEpoch + day, now),
+      1.0,
+    );
+    expect(recencyFade(null, now), 0.2);
+  });
+
+  test('recency lens preserves the primary colour and fades note alpha', () {
+    final now = DateTime.utc(2026, 12, 2);
+    final day = const Duration(days: 1).inMilliseconds;
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    final today = GraphNode(
+      path: 'today',
+      title: 'Today',
+      modifiedMillis: now.millisecondsSinceEpoch,
+    );
+    final old = GraphNode(
+      path: 'old',
+      title: 'Old',
+      modifiedMillis: now.millisecondsSinceEpoch - 365 * day,
+    );
+    final unknown = const GraphNode(path: 'unknown', title: 'Unknown');
+
+    final todayColor = lensColor(today, AtlasLens.recency, scheme, now: now)!;
+    expect(todayColor.a, closeTo(1.0, 0.001));
+    expect(
+      todayColor.toARGB32() & 0xFFFFFF,
+      scheme.primary.toARGB32() & 0xFFFFFF,
+    );
+
+    final oldColor = lensColor(old, AtlasLens.recency, scheme, now: now)!;
+    expect(oldColor.a, closeTo(0.2, 0.001));
+    expect(
+      oldColor.toARGB32() & 0xFFFFFF,
+      scheme.primary.toARGB32() & 0xFFFFFF,
+    );
+
+    expect(
+      lensColor(unknown, AtlasLens.recency, scheme, now: now)!.a,
+      closeTo(0.2, 0.001),
+    );
+  });
+
+  test('recency lens leaves hub and day nodes neutral', () {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    const hub = GraphNode(
+      path: 'concept:x',
+      title: 'x',
+      kind: GraphNodeKind.concept,
+    );
+    const day = GraphNode(
+      path: '2026-12-02',
+      title: 'Today',
+      kind: GraphNodeKind.day,
+    );
+    expect(lensColor(hub, AtlasLens.recency, scheme), isNull);
+    expect(lensColor(day, AtlasLens.recency, scheme), isNull);
+  });
+
+  test('recency lens label and enum order are stable', () {
+    expect(atlasLensLabels[AtlasLens.recency], 'Recency');
+    expect(AtlasLens.values.map((lens) => lens.name), [
+      'topic',
+      'kind',
+      'origin',
+      'recency',
+    ]);
+  });
+
   test('counts per kind and origin', () {
     final counts = atlasCounts(_index);
     expect(counts.kinds, {'daily': 1, 'audio': 1, 'place': 1, 'note': 1});
@@ -218,5 +303,26 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('atlas bar colour menu lists recency', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AtlasBar(
+            atlas: const AtlasState(),
+            onChanged: (_) {},
+            kinds: const {},
+            origins: const {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Colour by'));
+    await tester.pumpAndSettle();
+    expect(find.text('Topic').last, findsOneWidget);
+    expect(find.text('Kind'), findsOneWidget);
+    expect(find.text('Origin'), findsOneWidget);
+    expect(find.text('Recency'), findsOneWidget);
   });
 }
