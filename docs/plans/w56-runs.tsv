@@ -191,3 +191,4 @@ W56.86	gpt-6.1-terra	00:09	0	test/w56/board_card_form_test.dart	0	fail	1
 W56.86	gpt-6.1-terra	00:10	0	test/w56/board_card_form_test.dart	0	pass	2
 W56.86b	sonnet-runner	00:13	12	lib/widgets/ds/record_card.dart,lib/widgets/ds/property_field.dart,lib/table/database_board.dart	0	pass	1
 W56.87	gpt-6-luna	00:13	0	test/w56/board_column_height_test.dart	0	pass	1
+W56.87b	sonnet-runner	00:16	8	lib/table/database_board.dart	0	pass	1

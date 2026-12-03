@@ -110,9 +110,15 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
       key: const Key('database-board'),
       controller: _scroll,
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: kSpace16),
+      // Room under the columns for the floating New button.
+      padding: const EdgeInsets.fromLTRB(
+        kSpace16,
+        0,
+        kSpace16,
+        kMinTapTarget + kSpace16 * 2,
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [for (final g in groups) _column(context, g)],
       ),
     );
@@ -141,6 +147,7 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
               ),
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
                   padding: const EdgeInsets.all(kSpace12),
@@ -176,15 +183,10 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
                     ],
                   ),
                 ),
-                Expanded(
+                Flexible(
                   child: ListView.builder(
-                    // Room for the floating New button.
-                    padding: const EdgeInsets.fromLTRB(
-                      kSpace8,
-                      0,
-                      kSpace8,
-                      kMinTapTarget + kSpace16 * 2,
-                    ),
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(horizontal: kSpace8),
                     itemCount: group.rows.length,
                     itemBuilder: (_, i) => _card(context, group, group.rows[i]),
                   ),
