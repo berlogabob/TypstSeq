@@ -182,4 +182,55 @@ void main() {
       expect(result.source, isNull);
     }
   });
+
+  // W58.14: a no-op patch (the cell's own display text) must return the source
+  // byte for byte. Found on a vault copy; each body below breaks it.
+  group('no-op patch of a plain cell returns the source', () {
+    const bodies = <String, List<String>>{
+      'whitespace around the body': [' a '],
+      'escape the display text keeps but the writer doubles': [
+        r'a\:b', r'a\.b', r'a\,b', r'a\;b', r'a\!b', r'a\?b', r'a\%b',
+        r'a\&b', r'a\|b', r'a\(b', r'a\)b', r'a\{b', r'a\}b', r'a\"b',
+        r'\u{41}',
+      ],
+      'escape the reader drops and the writer does not restore': [
+        r'a\/b', r'a\=b', r'a\+b', r'a\~b', r'a\>b', r'a\-b', r'5 \- 3',
+      ],
+      'bare character the writer escapes': [
+        'a<b', 'a@b', 'a`b', 'a*b', 'a_b',
+      ],
+    };
+    for (final entry in bodies.entries) {
+      for (final body in entry.value) {
+        test('${entry.key}: [$body]', () {
+          final source = '#table(columns: 1, [$body])';
+          final text = typstCellText(body);
+          expect(text.plain, isTrue);
+          expect(patch(source, 0, 0, text.text).source, source);
+        });
+      }
+    }
+  });
+
+  test('a line break `\\ ` makes the cell rich; a no-op keeps it', () {
+    const source = r'#table(columns: 1, [a\ b])';
+    final text = typstCellText(r'a\ b');
+    expect(text.plain, isFalse);
+    expect(text.text, r'a\ b');
+    expect(patch(source, 0, 0, text.text).source, source);
+  });
+
+  test('display text drops escape backslashes and decodes unicode escapes', () {
+    expect(typstCellText(r'a\:b').text, 'a:b');
+    expect(typstCellText(r'a\#b').text, 'a#b');
+    expect(typstCellText(r'\u{41}').text, 'A');
+    expect(typstCellText(r'a\\b').text, r'a\b');
+  });
+
+  test('an edited plain cell is escaped so it shows what was typed', () async {
+    const source = r'#table(columns: 1, [a\:b])';
+    final result = patch(source, 0, 0, 'a#c');
+    expect(result.source, r'#table(columns: 1, [a\#c])');
+    await expectCompiles(result.source!);
+  });
 }

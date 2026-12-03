@@ -261,4 +261,24 @@ void main() {
       "This column could not be deleted: edit the table's source.",
     );
   });
+
+  // W58.14: found on a vault copy (21 tables): a per-column align function
+  // indexes a tuple by column, so the added column breaks the compile.
+  test('a column-indexed align function grows and shrinks with the columns', () async {
+    const source =
+        '#table(columns: 2, align: (x, y) => (left, right).at(x), [a], [b])';
+    final added = addTypstColumn(loadTypstTable(source).model!, 'zz');
+    expect(added.source, contains('(left, right, right).at(x)'));
+    await expectCompiles(added.source!);
+    final deleted = deleteTypstColumn(loadTypstTable(source).model!, 0);
+    expect(deleted.source, contains('(right,).at(x)'));
+    await expectCompiles(deleted.source!);
+  });
+
+  test('add column on a table with a column-indexed align function refuses or compiles', () async {
+    const source =
+        '#table(columns: 2, align: (x, y) => (left, right).at(x), [a], [b])';
+    final result = addTypstColumn(loadTypstTable(source).model!, 'zz');
+    if (result.source != null) await expectCompiles(result.source!);
+  });
 }

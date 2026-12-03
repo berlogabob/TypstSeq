@@ -1,4 +1,3 @@
-import '../scanner.dart';
 import '../values.dart';
 
 /// A half-open range of UTF-16 offsets into the source string.
@@ -623,8 +622,18 @@ TypstCellText typstCellText(String body) {
     plain = false;
     return TypstCellText(raw, bold: bold, plain: plain);
   }
-  return TypstCellText(unescapeMarkup(flattened), bold: bold, plain: plain);
+  if (RegExp(r'\\\s').hasMatch(flattened)) {
+    return TypstCellText(raw, bold: bold, plain: false); // `\ ` is a line break
+  }
+  return TypstCellText(_unescapeCell(flattened), bold: bold, plain: plain);
 }
+
+// Typst markup: `\X` is X, `\u{41}` is A (escapeMarkup writes the inverse).
+String _unescapeCell(String value) => value.replaceAllMapped(
+  RegExp(r'\\u\{([0-9A-Fa-f]{1,6})\}|\\(\S)'),
+  (m) =>
+      m[1] != null ? String.fromCharCode(int.parse(m[1]!, radix: 16)) : m[2]!,
+);
 
 /// The outcome of a patch: the new source, or why it was refused (never both).
 class TypstPatch {
@@ -657,6 +666,8 @@ TypstPatch patchTypstCellText(
   var content = escapeMarkup(text);
   if (body != null) {
     final old = typstCellText(source.substring(body.start, body.end));
+    // The cell's own text: nothing to write (the app never rewrites an unedited cell).
+    if (text == old.text) return TypstPatch.ok(source);
     if (old.plain) {
       if (old.bold && text.isNotEmpty) content = '*$content*';
     } else {
@@ -994,6 +1005,54 @@ TypstPatch deleteTypstRow(TypstTableModel model, int row) {
   );
 }
 
+// The per-column entries of an argument: a literal tuple `(a, b)`, or the tuple
+// of a column-indexed function `(x, y) => (a, b).at(x)` (W58.14: 21 vault tables).
+List<TypstRange>? _columnEntriesOf(String source, TypstArg arg) {
+  if (arg.entries != null) return arg.entries;
+  final value = source.substring(arg.value.start, arg.value.end);
+  final match = RegExp(
+    r'^\(\s*x\s*,\s*y\s*\)\s*=>\s*\((.*)\)\.at\(\s*x\s*\)\s*$',
+    dotAll: true,
+  ).firstMatch(value);
+  if (match == null) return null;
+  final open = value.indexOf('(', value.indexOf('=>'));
+  final inner = match[1]!;
+  final base = arg.value.start + open + 1;
+  final entries = <TypstRange>[];
+  var depth = 0, quoted = false, start = 0;
+  void add(int end) {
+    var a = start, b = end;
+    while (a < b && inner[a].trim().isEmpty) {
+      a++;
+    }
+    while (b > a && inner[b - 1].trim().isEmpty) {
+      b--;
+    }
+    if (a < b) entries.add(TypstRange(base + a, base + b));
+  }
+
+  for (var i = 0; i < inner.length; i++) {
+    final c = inner[i];
+    if (c == r'\') {
+      i++;
+    } else if (c == '"') {
+      quoted = !quoted;
+    } else if (!quoted && '([{'.contains(c)) {
+      depth++;
+    } else if (!quoted && ')]}'.contains(c)) {
+      depth--;
+    } else if (!quoted && depth == 0 && c == ',') {
+      add(i);
+      start = i + 1;
+    } else if (!quoted && depth == 0 && c == ':') {
+      return null; // a dictionary, not a tuple
+    }
+  }
+  if (depth != 0 || quoted) return null;
+  add(inner.length);
+  return entries.length < 2 ? null : entries;
+}
+
 // Edit tuple entries using the same separator handling as table children.
 List<TypstRange> _removeEntries(String source, List<TypstRange> entries) =>
     _removeChildren(source, [
@@ -1024,10 +1083,10 @@ TypstPatch addTypstColumn(TypstTableModel model, String name) {
     edits.add((table.columnsValue!, '${grid.columns + 1}'));
   }
   for (final arg in table.args) {
-    if (arg.name != 'columns' && arg.entries?.length == grid.columns) {
-      final entries = arg.entries!;
+    final entries = _columnEntriesOf(source, arg);
+    if (arg.name != 'columns' && entries?.length == grid.columns) {
       appendEntry(
-        entries,
+        entries!,
         source.substring(entries.last.start, entries.last.end),
       );
     }
@@ -1125,9 +1184,15 @@ TypstPatch deleteTypstColumn(TypstTableModel model, int column) {
     edits.add((table.columnsValue!, '${grid.columns - 1}'));
   }
   for (final arg in table.args) {
-    if (arg.name != 'columns' && arg.entries?.length == grid.columns) {
-      for (final range in _removeEntries(source, [arg.entries![column]])) {
+    final entries = _columnEntriesOf(source, arg);
+    if (arg.name != 'columns' && entries?.length == grid.columns) {
+      for (final range in _removeEntries(source, [entries![column]])) {
         edits.add((range, ''));
+      }
+      // `(right).at(x)` is no tuple: a function's last entry keeps a comma.
+      if (arg.entries == null && entries.length == 2) {
+        final kept = entries[column == 0 ? 1 : 0];
+        edits.add((TypstRange(kept.end, kept.end), ','));
       }
     }
   }
