@@ -44,3 +44,4 @@ W58.12	gpt-6-luna	04:26	0	lib/widgets/ds/record_card.dart,test/w58/card_labels_t
 W58.12b	sonnet-runner	04:28	5	lib/widgets/ds/record_card.dart,lib/table/database_screen.dart	0	pass	1
 W58.13	gpt-6-luna	04:28	0	test/w58/old_readers_gone_test.dart,test/rich_editor_test.dart,test/w49/note_table_source_test.dart	0	pass	1
 W58.13b	sonnet-runner	04:30	6	lib/controlled_editor.dart,test/w52/pt_table_plain_test.dart,test/w52/pt_vault_tables_test.dart	0	pass	1
+W58.14	sonnet	05:16	75	packages/tylog_core/test/table/typst_table_vault_copy_test.dart	0	pass	1

@@ -2283,7 +2283,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 ### Wave 58, cleanup and checks
 - [x] W58.13 (luna) test first: the old table readers and the regenerating writer are gone (deletes two old tests on purpose) (gpt-6-luna, 0 min, attempt 1)
 - [x] W58.13b (sonnet) remove the old readers and the writer (removed typstTableCells, typstTableSourceCells, typstTableDisplayCells, typstTableFromRows (229 lines, no private helper left over); the four reader tests and the vault test switched as the brief says; grep for the names prints nothing; the guard test fails while they exist by construction; gate green 04:30)
-- [ ] W58.14 (claude) vault-copy checks: every table parses and places like Typst, every edit compiles and keeps the other bytes
+- [x] W58.14 (claude) vault-copy checks: every table parses and places like Typst, every edit compiles and keeps the other bytes (203 tables, 203 loaded, 203 placements match, 5812 cells round trip clean, edits compiled 198/198/198/198/196/124, 0 mismatches; 05:16)
 - [ ] W58.15 (claude) pictures against frames, A24 and P30 pass, Mac check, mixed-version check, gates, changelog; release 0.32.0 only when asked
 
 ## Wave 57: small leftovers in pairs (finish plan F4; user 2026-12-02)
