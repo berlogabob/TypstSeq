@@ -67,7 +67,7 @@ void main() {
     ]);
     expect(_merges(d), [(1, 0, 2, 1)]);
     expect(d.readOnly, isFalse);
-    expect(d.notice, 'Shown in file order: a cell in this table spans rows.');
+    expect(d.notice, 'Sort and filter are off: a cell in this table spans rows.');
   });
 
   test(

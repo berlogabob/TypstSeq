@@ -255,6 +255,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   }
 
   /// Commits the shown record, removes the panel, then opens [path].
+  // Header and footer rows of a note table are not records (W58.15).
+  int get _recordCount =>
+      (_c.data?.rows.length ?? 0) - (_c.data?.fixedRows.length ?? 0);
+  int get _shownCount => _c.rows
+      .where((r) => !(_c.data?.fixedRows.containsKey(r) ?? false))
+      .length;
+
   Future<void> _closePanel(String? path) async {
     if (_panelRow == null || _panelClosing) return;
     _panelClosing = true;
@@ -571,9 +578,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                 ),
               ),
               Text(
-                _c.rows.length == (_c.data?.rows.length ?? 0)
-                    ? ' · ${_c.rows.length}'
-                    : ' · ${_c.rows.length} of ${_c.data?.rows.length ?? 0}',
+                _shownCount == _recordCount
+                    ? ' · $_shownCount'
+                    : ' · $_shownCount of $_recordCount',
                 key: const Key('database-count'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -648,7 +655,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         key: Key('database-chip-${v.id}'),
         showCheck: false,
         label: v.name,
-        count: v.id == 'all' ? _c.data?.rows.length : null,
+        count: v.id == 'all' ? _recordCount : null,
         selected:
             _c.view.id == v.id && (v.id != 'all' || _c.quickFilter == null),
         onSelected: (_) => _select(v),

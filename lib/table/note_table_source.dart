@@ -106,7 +106,7 @@ class NoteTableSource implements TableSource, RefusingTableSource {
       notice: folderLocked
           ? 'Tables in ${notePath.split('/').first}/ are read-only.'
           : merges.any((m) => m.rowSpan > 1 && m.row != grid.namesRow)
-          ? 'Shown in file order: a cell in this table spans rows.'
+          ? 'Sort and filter are off: a cell in this table spans rows.'
           : null,
       merges: merges,
       fixedRows: fixedRows,

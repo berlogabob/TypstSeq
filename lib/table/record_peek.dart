@@ -250,9 +250,11 @@ class _PeekState extends State<_Peek> {
       widget.onClose(null);
     } else if (result != SaveResult.changedOnDisk &&
         widget.snackContext.mounted) {
+      // The sheet would cover the snack: close it (the close keeps pending edits).
+      widget.onClose(null);
       showSnack(
         widget.snackContext,
-        'Could not delete row.',
+        widget.controller.refusal ?? 'Could not delete row.',
         bottomInset: kSnackAboveFab,
       );
     }

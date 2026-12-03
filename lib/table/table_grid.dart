@@ -354,7 +354,12 @@ class _TableGridState extends State<TableGrid> {
           columnMergeSpan: merge?.columns,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: header ? scheme.surfaceContainerHigh : null,
+              // A note table's header and footer rows are shaded like the names row.
+              color:
+                  header ||
+                      (rowIndex != null && data.fixedRows.containsKey(rowIndex))
+                  ? scheme.surfaceContainerHigh
+                  : null,
               border: Border(right: side, bottom: side),
             ),
             child: Builder(
