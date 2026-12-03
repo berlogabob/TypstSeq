@@ -621,9 +621,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.text('Accept'));
-      // A fixed 200 ms lost the race under a full-suite load (W45.18).
+      // A fixed 200 ms lost the race under a full-suite load (W45.18); the
+      // file exists (opened for append) before its line is written (Linux CI).
       final outbox = File('${bot.path}/outbox/decisions.jsonl');
-      for (var i = 0; i < 100 && !outbox.existsSync(); i++) {
+      for (
+        var i = 0;
+        i < 100 &&
+            (!outbox.existsSync() || !outbox.readAsStringSync().endsWith('\n'));
+        i++
+      ) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     });
