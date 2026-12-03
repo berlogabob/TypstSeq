@@ -28,3 +28,4 @@ W60.13	sonnet	15:50	12	test/design/relations_frames_test.dart,design/screens.jso
 W60.14	sonnet	15:51	3	docs/design-system.md	0	pass	1
 W60.15	sonnet	15:51	4	design/figcraft/build.py,design/figcraft/SPEC.md,design/tokens/tokens.provisional.json	0	pass	1
 W60.F1	sonnet	15:52	5	design/figcraft/specs/graph_structure_light.json,design/figcraft/specs/graph_structure_dark.json,design/screens.json	0	pass	1
+W60.F2	sonnet	15:52	5	design/figcraft/specs/graph_timeline_window_light.json,design/figcraft/specs/graph_timeline_window_dark.json,design/screens.json	0	pass	1
