@@ -188,14 +188,27 @@ Color? lensColor(
       if (node.kind != GraphNodeKind.note) return null;
       return originColor(node.origin, scheme);
     case AtlasLens.recency:
-      return null;
+      if (node.kind != GraphNodeKind.note) return null;
+      return scheme.primary.withValues(
+        alpha: recencyFade(node.modifiedMillis, now ?? DateTime.now()),
+      );
   }
 }
 
 /// How present a note is on the map: 1.0 when edited now (or in the future),
 /// falling linearly to 0.2 at 365 days; 0.2 when unknown.
-double recencyFade(int? modifiedMillis, DateTime now) =>
-    throw UnimplementedError();
+double recencyFade(int? modifiedMillis, DateTime now) {
+  if (modifiedMillis == null) return _recencyFloor;
+  final days =
+      (now.millisecondsSinceEpoch - modifiedMillis) /
+      Duration.millisecondsPerDay;
+  // Written from the floor up so 365 days is exactly the floor.
+  return _recencyFloor +
+      (1 - _recencyFloor) * (1 - days.clamp(0, _recencyDays) / _recencyDays);
+}
+
+const _recencyFloor = 0.2;
+const _recencyDays = 365;
 
 Color kindColor(String kind, ColorScheme scheme) =>
     colorForSlot(_kindSlot(kind), _kindHues, scheme);

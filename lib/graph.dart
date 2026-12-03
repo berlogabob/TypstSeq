@@ -1548,7 +1548,8 @@ class GraphPainter extends CustomPainter {
         ..color = selected
             ? colorScheme.primary
             : baseColor.withValues(
-                alpha: selectedPath == null || related ? 1 : 0.35,
+                alpha:
+                    baseColor.a * (selectedPath == null || related ? 1 : 0.35),
               );
       final stroke = Paint()
         ..color = selected
