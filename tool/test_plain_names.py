@@ -62,6 +62,13 @@ def test_journal_titles_become_date_refs():
         '#tylog.date-ref("2023-10-01")[y]']
 
 
+def test_plan_pages_skips_a_name_that_folds_equal_to_an_existing_page(tmp_path):
+    index = {"notes": [{"id": "x", "title": "Café Zorn", "aliases": [], "path": "notes/e.typ"},
+                       {"id": "y", "title": "Other", "aliases": [], "path": "notes/Stem  Only.typ"}]}
+    groups = {"person": ["Cafe zorn", "stem only", "Fresh Name"]}
+    assert [s["title"] for s in pn.plan_pages(index, groups, str(tmp_path), "20261129-120000")] == ["Fresh Name"]
+
+
 def test_plan_pages_creates_kinded_pages_that_compile(tmp_path):
     import shutil
     import subprocess

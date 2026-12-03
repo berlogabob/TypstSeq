@@ -63,6 +63,7 @@ void main() {
       ('existing', [healNote('e', 'notes/e.typ', 'Existing')]),
       ('known alias', [healNote('e', 'notes/e.typ', 'Other', aliases: ['Known Alias'])]),
       ('stem only', [healNote('e', 'notes/Stem Only.typ', 'Other')]),
+      ('cafe zorn', [healNote('c', 'notes/c.typ', 'Café Zorn')]),
       ('Duplicate', [
         healNote('d1', 'notes/d1.typ', 'Duplicate'),
         healNote('d2', 'notes/d2.typ', 'Duplicate'),

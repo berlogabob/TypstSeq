@@ -858,8 +858,7 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
         .split('/')
         .last
         .replaceFirst(RegExp(r'\.typ$', caseSensitive: false), '');
-    // shortcut: lower-case compare like Python plan_pages; accent/compat folding (foldPageName) would skip 1 page the parity vault expects, see W59.F1
-    existing.addAll([note.title, ...note.aliases, stem].map((t) => t.toLowerCase()));
+    existing.addAll([note.title, ...note.aliases, stem].map(foldPageName));
     paths.add(note.path.toLowerCase());
   }
   final same = sameNameMap(context);
@@ -872,7 +871,7 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
         (group != 'plain_name' && group != 'namespace') ||
         plainNameKind(target) != 'other' ||
         same.containsKey(target) ||
-        existing.contains(target.toLowerCase())) {
+        existing.contains(folded)) {
       continue;
     }
     final source = await context.text(problem.path);

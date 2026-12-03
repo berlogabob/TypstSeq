@@ -143,21 +143,27 @@ GROUP_KIND = {"person": "person", "organization": "organization", "place": "plac
               "note": "note", "namespace": "note"}
 
 
+def _fold_page(text):
+    """Dart `foldPageName`: NFKD, accents dropped, lower case, one space (a page that folds equal already exists)."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
+    return re.sub(r"\s+", " ", text.lower()).strip()
+
+
 def plan_pages(index, groups, vault, stamp):
     """One new page per name in the chosen [groups] that still has no page,
     with that group's kind; `same_as` names become aliases of their twin."""
     import vault_virtual_pages as vvp
     taken = {n["id"] for n in index.get("notes", [])}
-    titles = {t.casefold() for n in index.get("notes", []) for t in [n.get("title") or "", *(n.get("aliases") or [])]}
+    titles = {_fold_page(t) for n in index.get("notes", []) for t in [n.get("title") or "", *(n.get("aliases") or []), os.path.basename(n.get("path") or "")[:-4]]}
     aliases = {}
     for alias, name in groups.get("same_as", {}).items():
         aliases.setdefault(name, []).append(alias)
     stubs, used = [], set()
     for group, kind in GROUP_KIND.items():
         for title in groups.get(group, []):
-            if title.casefold() in titles:
+            if _fold_page(title) in titles:
                 continue
-            titles.add(title.casefold())
+            titles.add(_fold_page(title))
             stem = base = vvp.clean_stem(title)
             k = 2
             while vvp._key(stem + ".typ") in used or os.path.exists(os.path.join(vault, "notes", stem + ".typ")):
