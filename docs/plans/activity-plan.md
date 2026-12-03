@@ -2479,7 +2479,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.7b (sonnet) design/screens.json (screens.json with 46 frames (17 manual, 25+4 pending), baseline via --update; gate green 14:44)
 - [x] W60.8 (luna) frames compared with their screens: typst (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W60.9 (luna) frames compared with their screens: board (luna/terra blocked; board test kept, drift listed (60 texts, frame: placeholder data / screen: not rendered as frame); also marked the 4 W60.8 typst frames covered (db_typst_refused stays pending: composite frame); baseline drift raised by hand to 74 because --update refuses new drift; gate green 15:23)
-- [ ] W60.10 (luna) frames compared with their screens: cards
+- [x] W60.10 (luna) frames compared with their screens: cards (gpt-6-luna, 1 min, attempt 2)
 - [ ] W60.11 (luna) frames compared with their screens: desktop_grid
 - [ ] W60.12 (luna) frames compared with their screens: peek
 - [ ] W60.13 (luna) frames compared with their screens: relations
