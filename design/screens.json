@@ -9,7 +9,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Ines Okafor",
         "Add field",
         "Type",
@@ -24,11 +23,11 @@
         "Checkbox",
         "Multi-select",
         "Link to",
-        "URL"
+        "URL",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Add field": "screen: text is not rendered as the frame shows it",
         "Type": "screen: text is not rendered as the frame shows it",
@@ -43,7 +42,8 @@
         "Checkbox": "screen: the field type menu is closed in this test, so its options are not visible.",
         "Multi-select": "screen: the field type menu is closed in this test, so its options are not visible.",
         "Link to": "screen: the field type menu is closed in this test, so its options are not visible.",
-        "URL": "screen: the field type menu is closed in this test, so its options are not visible."
+        "URL": "screen: the field type menu is closed in this test, so its options are not visible.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/peek_frames_test.dart"
     },
@@ -51,23 +51,23 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Harbor Press",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Teo Brandt",
         "No organization",
         "1",
-        "New"
+        "New",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)",
         "No organization": "screen: the quick-filter row has no `No organization` chip for this fake data (the chip needs a row without the field)",
         "1": "screen: the board column count `1` is not drawn as a separate text in the screen",
-        "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
+        "New": "screen: the New button is in the main screen, while the frame places it in the overlay.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/board_frames_test.dart"
     },
@@ -167,14 +167,12 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Teo Brandt",
         "Ines Okafor"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Teo Brandt": "frame: placeholder data (89 people, sample names, counts)",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)"
@@ -215,7 +213,6 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Ines Okafor",
         "Mara Voss",
         "Northwind Labs",
@@ -224,11 +221,11 @@
         "Designer",
         "Advisor",
         "New value…",
-        "mara.voss@example.org"
+        "mara.voss@example.org",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "Northwind Labs": "frame: placeholder data (89 people, sample names, counts)",
@@ -237,7 +234,8 @@
         "Designer": "screen: the test does not open the select options menu shown in the frame.",
         "Advisor": "screen: the test does not open the select options menu shown in the frame.",
         "New value…": "screen: the test does not open the select options menu shown in the frame.",
-        "mara.voss@example.org": "screen: the sheet draws the Email label before its value and the frame draws the value first, so the ordered match has already passed it."
+        "mara.voss@example.org": "screen: the sheet draws the Email label before its value and the frame draws the value first, so the ordered match has already passed it.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/peek_frames_test.dart"
     },
@@ -246,26 +244,26 @@
       "knownDrift": [
         "People · 89",
         "Recent",
-        "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Mara Voss",
         "Northwind Labs",
         "Harbor Press",
         "12 Mar 2026",
         "mara.voss@example.org",
-        "Platform team"
+        "Platform team",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "Northwind Labs": "frame: placeholder data (89 people, sample names, counts)",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
         "12 Mar 2026": "frame: placeholder data (89 people, sample names, counts)",
         "mara.voss@example.org": "screen: the frame value is rendered in an editable field rather than as matching text.",
-        "Platform team": "screen: the frame value is rendered in an editable field rather than as matching text."
+        "Platform team": "screen: the frame value is rendered in an editable field rather than as matching text.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/relations_frames_test.dart"
     },
@@ -273,21 +271,21 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Ines Okafor",
         "Mara Voss",
         "Northwind Labs",
         "12 Mar 2026",
-        "mara.voss@example.org"
+        "mara.voss@example.org",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "Northwind Labs": "frame: placeholder data (89 people, sample names, counts)",
         "12 Mar 2026": "frame: placeholder data (89 people, sample names, counts)",
-        "mara.voss@example.org": "screen: the frame value is rendered in an editable field rather than as matching text."
+        "mara.voss@example.org": "screen: the frame value is rendered in an editable field rather than as matching text.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/peek_frames_test.dart"
     },
@@ -295,13 +293,11 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Ines Okafor",
         "New"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder count (89 people); the screen renders title and count separately.",
-        "Has email": "screen: the quick filter is named “No email” by the screen, while the frame says “Has email”.",
         "Ines Okafor": "screen: the fourth card is below the 800 px screen in the frame and in the app (cards are taller here: record fields keep the 48 dp row, the frame draws 40), so the list never builds it.",
         "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
       },
@@ -314,7 +310,6 @@
         "1 line",
         "2 lines",
         "3 lines",
-        "Has email",
         "Mara Voss",
         "2 Feb 2026",
         "Dr. Alexandra Wojciechowska-Lindqvist",
@@ -361,7 +356,6 @@
         "1 line": "frame: placeholder data (89 people, sample names, counts)",
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "2 Feb 2026": "frame: placeholder data (89 people, sample names, counts)",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
@@ -513,7 +507,6 @@
         "2 lines",
         "3 lines",
         "Recent",
-        "Has email",
         "2 Feb 2026",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Harbor Press",
@@ -565,7 +558,8 @@
         "mara.voss@example.org",
         "Platform team",
         "Organization",
-        "New organization"
+        "New organization",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
@@ -573,7 +567,6 @@
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "2 Feb 2026": "frame: placeholder data (89 people, sample names, counts)",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Harbor Press": "frame: placeholder data (89 people, sample names, counts)",
@@ -625,7 +618,8 @@
         "mara.voss@example.org": "screen: the test does not render this frame text in the expected position or state.",
         "Platform team": "screen: the test does not render this frame text in the expected position or state.",
         "Organization": "screen: the test does not render this frame text in the expected position or state.",
-        "New organization": "screen: the test does not render this frame text in the expected position or state."
+        "New organization": "screen: the test does not render this frame text in the expected position or state.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/relations_frames_test.dart"
     },
@@ -634,20 +628,20 @@
       "knownDrift": [
         "People · 89",
         "Recent",
-        "Has email",
         "Dr. Alexandra Wojciechowska-Lindqvist",
         "Quill Gui",
         "Quill Guild",
-        "Quill Guild Studio"
+        "Quill Guild Studio",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Dr. Alexandra Wojciechowska-Lindqvist": "frame: placeholder data (89 people, sample names, counts)",
         "Quill Gui": "frame: placeholder data (89 people, sample names, counts)",
         "Quill Guild": "frame: placeholder data (89 people, sample names, counts)",
-        "Quill Guild Studio": "frame: placeholder data (89 people, sample names, counts)"
+        "Quill Guild Studio": "frame: placeholder data (89 people, sample names, counts)",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/relations_frames_test.dart"
     },
@@ -705,17 +699,17 @@
       "status": "covered",
       "knownDrift": [
         "People · 89",
-        "Has email",
         "Ines Okafor",
         "Saved 1 change",
-        "New"
+        "New",
+        "No email"
       ],
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
-        "Has email": "screen: text is not rendered as the frame shows it",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
         "Saved 1 change": "frame: placeholder data (89 people, sample names, counts)",
-        "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
+        "New": "screen: the New button is in the main screen, while the frame places it in the overlay.",
+        "No email": "screen: the `No email` chip is missing or in another place for this fake data (the screen builds the `No <field>` chips from the rows, in column order); the frame lists it after `No organization`."
       },
       "test": "test/design/peek_frames_test.dart"
     },
@@ -903,27 +897,27 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 307,
+    "drift": 304,
     "hashes": {
-      "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
-      "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
+      "db_add_field": "00c513ed7e3ccffe07076a8041fef7a352ff1b0670cc76d25919600d60a27bf1",
+      "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",
       "db_board_chips": "fe4016f93221e49a6a916bfaaf2d52ad304e0c12428cc27d57d428b1e942f168",
       "db_board_drag": "78c7f9b9f6c6a1eb591b5635c6aa7a938bb5f79bf0436ec276841692ad0fb251",
       "db_board_no_group": "9c231619a1895aa69f585179809352297e5fa9f76b4acd9d562937045118ffb7",
       "db_board_readonly": "26c425b267e17feab0437b2e6ba1231122c71615c0c5315d2986106dc0480ac9",
-      "db_display_sheet": "67b87e69616dc3f83adfe6b4ae25fc1548a8aa9e0dcf9fbd8037e9cc058a6e44",
+      "db_display_sheet": "470d729b35515d80c69998f59268bbaa752059779d5b9b5665a0226fda2a20a5",
       "db_locked_rows": "1e66ef99bb64f3b29febe8b51743212a4a38d78ccf214381d1fbc91159c3c943",
       "db_papers_cards": "53d4dcfcfe13e4028c97b8165257e98a5ae4f531d4c28d33609d3052562b113d",
-      "db_peek_edit": "c8d83a1668e0bef31599977001d03a98795a19271a81c653a4f83563183f7651",
-      "db_peek_relations": "6c6de14e7212eb3ce4aadc9a8e15a683b2e67577e118927d2e14565e3b1485af",
-      "db_peek_sheet": "5e32042edbbce05e2bece578d51707078a95de4ce3855bcf2d52f9d0e4247859",
-      "db_people_cards": "8e46566693bfd59b527fa47e7c6ff2c792ce57ce11fb60b7e3aa70b1bb2cd8c5",
-      "db_people_grid_desktop": "7d35ff53b5fedfe74341c90888548e7a32768fc92481fa7c6db9f26408a73464",
+      "db_peek_edit": "0999b2fc3772cdc3fd6975b9c61173b77353db66c01d6a02ddb15bfab477dcd1",
+      "db_peek_relations": "e3b6688c149a032caaf9a797c3200322d0585a5f5fab7998a33991c0c141068c",
+      "db_peek_sheet": "b14a000f5fd14e0207b04571d62e434867425e91b9722a1518d5f838af425c4e",
+      "db_people_cards": "45cd0b33a81b60c1bcedc16299b18469ea65544b1b0671c237c101b2f5626b47",
+      "db_people_grid_desktop": "80f3b813388970f9601f66de655496c1ed95b5322eeebe951ad58ab46a980504",
       "db_people_grid_desktop_chips": "9bd6ead03c382c16f7fd8566c864148c872667eec67ca1313b26eb6bf49612d9",
-      "db_relation_picker_desktop": "8128c7ae0f6425b4f4f05c4e5bd5a3662c2d8650b990ed4d461078f965e3c2e4",
-      "db_relation_picker_phone": "b67f27f7b8312ec723a537db4fa7a83868ba8389969a856f248b78935837250c",
+      "db_relation_picker_desktop": "49fb352b7f7834e83e4f0f80de573eaa51eb57593fd8106f0969578cd6dcb9c5",
+      "db_relation_picker_phone": "ed3cfa143035a29a714c82adb3f8ecb62525acfeeb107b488206e10bc2596d9c",
       "db_reverse_list_sheet": "2c49802d25288679b893491b9690566b7ae4de3d3d8a35c1f0885555e4c65d1a",
-      "db_saved_undo": "fb73d618fe26502a56a148ca1f822e60280c10839489af3968c13f88365fd337",
+      "db_saved_undo": "81c37c495416c0c2242ebd6e8bcc1159bdfc2891fedef49406a756a223419054",
       "db_typst_cards": "864860dec33b25a1da9b64304e70e5b3a26b6bd306518cba50ec1f2dded05ac9",
       "db_typst_footer": "21bd013811b3bfa38ef58051c256b876d95b082d34c29449ff3f9c0303c78a84",
       "db_typst_merged": "130d4d43b383cbbc0fefae766ac2b2cd78e9bc0f7dba4772f72cab795a7cc009",

@@ -2560,7 +2560,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.74b (terra) note table notice below the grid, header colour (fixed rows above the names row use onSurfaceVariant; notice moved below the grid for the table layout only (frame db_locked_rows keeps it above cards, so moving it everywhere broke that frame); notice styled bodySmall onSurfaceVariant per the merged frame; C5 dropped; w49-w56 tests green; 19:01)
 - [x] W60.76 (luna) test first: four people cards fit as the frame (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.76b (sonnet) four people cards fit as the frame (no lib change: the frame clips the fourth card itself (4 cards cannot fit 800), so luna's fit test was unsatisfiable; test rewritten to the clipped layout, Ines Okafor entry kept with the real cause; new W60.F8 for the 48 vs 40 dp row; drift unchanged; 19:03)
-- [ ] W60.77 (sonnet) frame copy: Has email becomes No email
+- [x] W60.77 (sonnet) frame copy: Has email becomes No email (Has email -> No email in 24 specs (offline check + dryrun green); C9 dropped, No email put back in 8 frames (chip missing or in another place for the fake data); hashes updated; drift 307->304; 19:04)
 - [ ] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app
 - [ ] W60.79 (sonnet) a new covered frame admits its drift without hand edits (W60.F5)
 - [ ] W60.80 (luna) desktop grid: mouse click and saved views
