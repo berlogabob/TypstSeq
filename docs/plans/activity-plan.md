@@ -2593,5 +2593,5 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.11 (luna) test first: namespace migration keeps parents in one form (gpt-6-luna, 0 min, attempt 2)
 - [x] W61.11b (sonnet) namespace migration: `partOfValue` at both writes (namespaceHeader writes explicit parents (not project-derived) via partOfValue, keeping labelled links and titling the new parent from parentPath; page creation writes partOfValue; resolve param defaults to none; no test changes; gate green 18:19)
 - [x] W61.12 (luna) check: every reader of `NoteRef.partOf` shows a link-form parent (gpt-6.1-terra, 0 min, attempt 2)
-- [ ] W61.13 (claude) vault copy check: old and new rules resolve the same parents (counts only)
+- [x] W61.13 (claude) vault copy check: old and new rules resolve the same parents (counts only) (vault copy (11206 notes, 263 with header part_of: bare id 230, plain title 34, [[...]] 0, unresolved 0): parent sets changed off 0, on 0; targets missing from scan 0; switch-on rewrite adds 0 broken links (= 0 unresolved targets); counts only, copy read-only; gate green 18:26)
 - [ ] W61.14 (claude) flip: `partOfWritesLinks = true` before FR (user 2026-12-03 "On in the release"); changelog line: update every device

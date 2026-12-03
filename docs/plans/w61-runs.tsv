@@ -34,3 +34,4 @@ W61.12	gpt-6-luna	18:19	1	test/w61/part_of_readers_test.dart	0	fail	1
 W61.12	gpt-6-luna	18:21	0	test/w61/part_of_readers_test.dart	0	fail	2
 W61.12	gpt-6.1-terra	18:22	1	test/w61/part_of_readers_test.dart	0	fail	1
 W61.12	gpt-6.1-terra	18:23	0	test/w61/part_of_readers_test.dart	0	pass	2
+W61.13	claude	18:26	12	packages/tylog_core/test/part_of_vault_copy_test.dart	0	pass	1
