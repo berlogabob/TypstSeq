@@ -2371,7 +2371,7 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only) (both ledger writers use appendDecisions; best-effort try/catch kept in the controller, send_issue still throws as before; no test changed; gate green 01:51)
 - [x] W57.33 (luna) an OpenLabTwin link is never a broken link: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.33b (terra) scanner skips unresolved `olt-` targets in the broken-link check (terra) (scanner skips unresolved olt- targets; no test changed; gate green; reverting fails rule 1 02:01)
-- [ ] W57.34 (luna) the lab icon on OpenLabTwin link pills: test first (luna)
+- [x] W57.34 (luna) the lab icon on OpenLabTwin link pills: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.34b (sonnet) lab icon drawn in the pill, the field and the grid (sonnet)
   Runner stop 2026-12-03: the W57.27/28 briefs did not carry the user's "Never broken" decision (no vault-health rule, no lab icon). Claude added W57.33/34 for it; opening is out of scope because link pills open no target anywhere today. `AppIcons.lab` added by Claude with the briefs.
 - [x] W57.Q (2026-12-02 23:12) codex quota ran out during W57.25 (loop exit 4): the app rows of Wave 57 and the Wave 56 later rows fall to the Sonnet runner until the quota returns **Done 2026-12-03 00:57: luna ran W56.86 to W56.96 again on 2026-12-03, quota is back**

@@ -15,6 +15,7 @@ class PropertyPill extends StatelessWidget {
     this.tone = PropertyPillTone.neutral,
     this.onTap,
     this.showClose = false,
+    this.leading,
   });
 
   /// The text shown inside the pill.
@@ -29,6 +30,9 @@ class PropertyPill extends StatelessWidget {
   /// Reserves room at the end and draws a close glyph; the tap itself is
   /// handled by the link field's removable pill.
   final bool showClose;
+
+  /// Drawn before the label at kIconSmall, in the label colour.
+  final IconData? leading;
 
   @override
   Widget build(BuildContext context) {
