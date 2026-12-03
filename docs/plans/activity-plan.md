@@ -2461,7 +2461,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, frames (the user approves each pair before its screen rows start)
 - [x] W60.F1 (sonnet) frames: the Structure map, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
 - [x] W60.F2 (sonnet) frames: the Timeline window control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
-- [ ] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark
+- [x] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
 - [ ] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark
 ### Wave 60, design pipeline (W55.F1): tokens, frame digest, screen compare, ratchet
 - [x] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source) (gpt-6-luna, 1 min, attempt 1)
