@@ -68,3 +68,4 @@ W60.43	gpt-6-luna	16:54	2	lib/widgets/slm_card.dart,test/design/slm_card_frames_
 W60.43	gpt-6-luna	16:56	1	lib/widgets/slm_card.dart,test/design/slm_card_frames_test.dart	0	pass	2
 W60.43b	sonnet	17:00	25	lib/widgets/slm_card.dart,lib/app_mobile/enrich_flow.dart,lib/app_mobile.dart,design/screens.json,test/design/slm_card_frames_test.dart	0	pass	1
 W60.44	sonnet	17:01	2	docs/ontology/README.md	0	pass	1
+W60.50	gpt-6-luna	17:01	1	packages/tylog_core/lib/src/class_pack.dart,packages/tylog_core/lib/tylog_core.dart,packages/tylog_core/test/class_pack_plan_test.dart	0	pass	1

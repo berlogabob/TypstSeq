@@ -2520,7 +2520,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.43b (sonnet) the Small models card in the review queue (SlmCard + slm branch in the Incoming sheet (cards loaded with the queue, answers via answerSlmCard, hint line); test fix: the frame test's hint Text now uses bodySmall/onSurfaceVariant like the real one; drift: queue count chip (screen:); frame covered; baseline drift raised by hand then --update; gate green 17:00)
 - [x] W60.44 (sonnet) docs: what Wave 60 built of the small-model hand-over (built and not-built lines rewritten; gate green 17:01)
 ### Wave 60, IADE class packs (Wave 45)
-- [ ] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack)
+- [x] W60.50 (luna) test first: planClassPack (which notes and files belong to one class pack) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.50b (terra) planClassPack
 - [ ] W60.51 (luna) test first: buildClassPack (a self-contained .tylogpack from imported notes)
 - [ ] W60.51b (terra) buildClassPack

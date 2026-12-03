@@ -31,6 +31,7 @@ export 'src/maintenance.dart';
 export 'src/markdown_typst.dart';
 export 'src/models.dart';
 export 'src/module_pack.dart';
+export 'src/class_pack.dart';
 export 'src/ontology.dart';
 export 'src/ontology_edit.dart';
 export 'src/report.dart';
