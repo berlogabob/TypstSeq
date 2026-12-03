@@ -2172,7 +2172,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.89b (sonnet) Board drag: tilted and raised card, ghost left behind (W56.54a item 4) (tokens, tilted feedback, ghost opacity, elevation; gate green 00:22)
 - [x] W56.90 (luna) One-value condition reads `Role is Engineer` (test first) (W56.54a item 5) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.90b (sonnet) One-value condition reads `Role is Engineer` (W56.54a item 5) (one-value anyOf reads is X; database_views_test lines 255/258/266 updated; gate green 00:23)
-- [ ] W56.91 (luna) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (test first) (W56.54a item 5)
+- [x] W56.91 (luna) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (test first) (W56.54a item 5) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W56.91b (sonnet) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (W56.54a item 5)
 - [ ] W56.92 (luna) Desktop table: cell borders, filled header, lock on machine-owned columns (test first) (W56.54a item 6)
 - [ ] W56.92b (sonnet) Desktop table: cell borders, filled header, lock on machine-owned columns (W56.54a item 6)
