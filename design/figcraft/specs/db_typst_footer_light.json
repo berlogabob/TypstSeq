@@ -1,0 +1,448 @@
+{
+ "name": "db_typst_footer \u00b7 Light",
+ "page": "Databases",
+ "mode": "light",
+ "size": "desktop",
+ "source": "design/figcraft frame db_typst_footer",
+ "slot": 28,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "table_chart",
+   "leadingColor": "primary",
+   "v": "Roster \u00b7 3",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart"
+     ],
+     "sel": 1,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "GridTable",
+     "border": "outlineVariant",
+     "radius": "medium",
+     "clip": true,
+     "bg": "surface",
+     "c": [
+      {
+       "t": "row",
+       "name": "Header row 1",
+       "w": "fill",
+       "h": "tap",
+       "bg": "surfaceContainerHigh",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "surfaceContainerHigh",
+         "c": [
+          {
+           "t": "text",
+           "v": "Team A",
+           "style": "bodyMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "surfaceContainerHigh",
+         "c": [
+          {
+           "t": "text",
+           "v": "Team B",
+           "style": "bodyMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Names row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "surfaceContainerHigh",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "short_text",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Name",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "arrow_drop_down_circle",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Role",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Mara",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Engineer",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Ines",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Designer",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Jun",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Advisor",
+             "tone": "secondary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Footer row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "surfaceContainerHigh",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Total",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "3",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}

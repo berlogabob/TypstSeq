@@ -2236,7 +2236,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 ### Wave 58, gate and frames
 - [x] W58.0 (claude) `tool/w58_gate.sh`: gate modes for Wave 58 (copy of the W56 gate with `.w58-logs` and `test/w58`) **Done 2026-12-03 02:12: tool/w58_gate.sh, w58_tick.sh from the W56 ones (app mode also runs test/w56 and test/w57); preflight 44 rows, 44 plan lines; branch w58-tables from w57-app 433b8950**
 - [x] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark (light and dark specs written; check and dryrun pass 02:14)
-- [ ] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark
+- [x] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark (light and dark specs written; check and dryrun pass 02:14)
 - [ ] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark
 - [ ] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark
 - [ ] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark
