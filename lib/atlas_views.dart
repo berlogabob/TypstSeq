@@ -89,6 +89,8 @@ const _known = {
   'hidden_edges',
   'show_suggestions',
   'unlinked_only',
+  'window_days',
+  'depth',
   'focus',
 };
 
@@ -124,6 +126,10 @@ AtlasView? _decode(Object? item) {
       },
       showSuggestions: item['show_suggestions'] != false,
       unlinkedOnly: item['unlinked_only'] == true,
+      windowDays: atlasWindows.contains(item['window_days'])
+          ? item['window_days'] as int
+          : 45,
+      depth: atlasDepths.contains(item['depth']) ? item['depth'] as int : 2,
     ),
   );
 }
@@ -140,6 +146,9 @@ Map<String, Object?> _encode(AtlasView view) {
     'hidden_edges': [for (final e in state.hiddenEdges) e.name]..sort(),
     'show_suggestions': state.showSuggestions,
     'unlinked_only': state.unlinkedOnly,
+    // Defaults are left out so older files and readers see no change.
+    if (state.windowDays != 45) 'window_days': state.windowDays,
+    if (state.depth != 2) 'depth': state.depth,
     'focus': ?view.focusId,
   };
 }

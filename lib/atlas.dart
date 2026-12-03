@@ -70,6 +70,8 @@ class AtlasState {
     Object.hashAllUnordered(hiddenKinds),
     showSuggestions,
     unlinkedOnly,
+    windowDays,
+    depth,
   );
 
   AtlasState copyWith({
@@ -81,6 +83,8 @@ class AtlasState {
     bool? showSuggestions,
     bool? unlinkedOnly,
     String? query,
+    int? windowDays,
+    int? depth,
   }) => AtlasState(
     map: map ?? this.map,
     lens: lens ?? this.lens,
@@ -90,6 +94,8 @@ class AtlasState {
     showSuggestions: showSuggestions ?? this.showSuggestions,
     unlinkedOnly: unlinkedOnly ?? this.unlinkedOnly,
     query: query ?? this.query,
+    windowDays: windowDays ?? this.windowDays,
+    depth: depth ?? this.depth,
   );
 }
 
