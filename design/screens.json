@@ -731,24 +731,10 @@
     },
     "db_typst_footer": {
       "status": "covered",
-      "knownDrift": [
-        "Team A",
-        "Team B"
-      ],
-      "driftReasons": {
-        "Team A": "screen: The first header row uses a different text colour from the frame.",
-        "Team B": "screen: The first header row uses a different text colour from the frame."
-      },
       "test": "test/design/typst_frames_test.dart"
     },
     "db_typst_merged": {
       "status": "covered",
-      "knownDrift": [
-        "Sort and filter are off: a cell in this table spans rows."
-      ],
-      "driftReasons": {
-        "Sort and filter are off: a cell in this table spans rows.": "screen: The notice appears before the table, while the frame places it after the table."
-      },
       "test": "test/design/typst_frames_test.dart"
     },
     "db_typst_refused": {
@@ -917,7 +903,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 310,
+    "drift": 307,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",

@@ -755,6 +755,20 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         ),
       );
     }
+    final notice = Container(
+      margin: const EdgeInsets.all(kSpace16),
+      padding: const EdgeInsets.all(kSpace12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(kRadiusMedium),
+      ),
+      child: Text(
+        data.notice ?? '',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
     return Column(
       children: [
         _header(theme),
@@ -833,16 +847,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           alignment: Alignment.topCenter,
           child: _lockLine(theme, data),
         ),
-        if (data.notice != null)
-          Container(
-            margin: const EdgeInsets.all(kSpace16),
-            padding: const EdgeInsets.all(kSpace12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(kRadiusMedium),
-            ),
-            child: Text(data.notice!),
-          ),
+        // The frames put the notice above cards and boards, below a table.
+        if (data.notice != null && _layout != ViewLayout.table) notice,
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -912,6 +918,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
             ],
           ),
         ),
+        if (data.notice != null && _layout == ViewLayout.table) notice,
       ],
     );
   }

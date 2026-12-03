@@ -238,7 +238,10 @@ class _TableGridState extends State<TableGrid> {
       final row = data.rows[rowIndex];
       final value = column < row.length ? row[column] : '';
       final locked = data.isLocked(rowIndex);
-      final muted = locked ? scheme.onSurfaceVariant : null;
+      // Fixed rows above the names row read as header text.
+      final aboveNames =
+          rowIndex < data.namesRow && data.fixedRows.containsKey(rowIndex);
+      final muted = locked || aboveNames ? scheme.onSurfaceVariant : null;
       final Widget main;
       if (widget.showAddHint &&
           value.isEmpty &&
