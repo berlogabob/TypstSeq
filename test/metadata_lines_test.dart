@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/metadata_lines.dart';
 import 'package:tylog/models.dart';
+import 'package:tylog_core/tylog_core.dart' show partOfWritesLinks;
 
 const _iade = NoteRef(
   id: '20260715-001621-iade',
@@ -10,6 +11,8 @@ const _iade = NoteRef(
 );
 
 void main() {
+  setUp(() => partOfWritesLinks = false);
+
   const fernando = NoteRef(
     id: 'fm',
     path: 'notes/fm.typ',
