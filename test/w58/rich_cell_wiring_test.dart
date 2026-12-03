@@ -104,7 +104,8 @@ void main() {
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    await _click(tester, 0, 0);
+    // The first column opens the record, so the plain cell is in column 1.
+    await _click(tester, 1, 1);
     expect(_plainField, findsOneWidget);
     expect(find.text('Edit as Typst'), findsNothing);
   });

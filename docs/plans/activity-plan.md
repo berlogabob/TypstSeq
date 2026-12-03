@@ -2276,7 +2276,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.11 (luna) test first: the dialog that edits a rich cell as Typst (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.11b (sonnet) `editRichCell` (editRichCell dialog (showDialog, helperText, kFieldBorder, FilledButton Save); runner corrected the test: the primary action is a FilledButton (design guard and frame W58.F3), not a TextButton; enabling Save while pending fails a test; gate green 04:23)
 - [x] W58.20 (luna) test first: a click on a rich cell opens the Typst editor and saves (gpt-6-luna, 1 min, attempt 1)
-- [ ] W58.20b (sonnet) the screen edits rich cells as Typst
+- [x] W58.20b (sonnet) the screen edits rich cells as Typst (_cellClick opens editRichCell for a rich cell, submit commits the row, reload after save; runner corrected the test: grid-cell-0-0 is the first column (opens the record, not in-place edit), so the plain cell clicked is 1-1; disabling the branch fails 4 tests; gate green. Note: a rich cell in column 0 still opens the record (cellEditableInPlace) 04:26)
 - [ ] W58.12 (luna) test first: cards of header and footer rows carry a label
 - [ ] W58.12b (sonnet) the label on a card
 ### Wave 58, cleanup and checks

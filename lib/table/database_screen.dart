@@ -198,6 +198,26 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     if (data == null) return;
     if (!cellEditableInPlace(data, row, column)) return _peek(row);
     final old = column < data.rows[row].length ? data.rows[row][column] : '';
+    final rich = data.richSources[row]?[column];
+    if (rich != null) {
+      final saved = await editRichCell(
+        context,
+        source: rich,
+        submit: (text) async {
+          final values = [
+            ...data.rows[row],
+            for (var i = data.rows[row].length; i < data.columns.length; i++)
+              '',
+          ];
+          values[column] = text;
+          return await _c.commitRow(row, values) == SaveResult.saved
+              ? null
+              : _c.refusal ?? 'Could not save.';
+        },
+      );
+      if (saved && mounted) await _c.reload();
+      return;
+    }
     final String? next;
     if (data.columns[column].type == ColumnType.entity) {
       final pick = widget.pickRelation;
