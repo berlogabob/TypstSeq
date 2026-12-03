@@ -183,11 +183,16 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
       (groups[child.kind] ??= []).add(child);
     }
     final kinds = groups.keys.toList()..sort();
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Wrap(
       spacing: kSpace8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Text('Part of'),
+        Text(
+          'Part of',
+          style: theme.textTheme.labelMedium?.copyWith(color: muted),
+        ),
         for (final parentId in note.partOf)
           Builder(
             builder: (context) {
@@ -228,11 +233,17 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
               minimumSize: const Size(kMinTapTarget, kMinTapTarget),
             ),
             onPressed: widget.onAdd,
-            child: const Text('+ add'),
+            child: Text(
+              '+ add',
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+            ),
           ),
         ),
         ActionChip(
-          label: Text('Contains · ${children.length}'),
+          label: Text(
+            'Contains · ${children.length}',
+            style: theme.textTheme.labelLarge?.copyWith(color: muted),
+          ),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: () => showAppSheet<void>(
@@ -279,6 +290,7 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
           ActionChip(
             label: Text(
               '${item.kindTitle}${item.named ? ' (${item.fieldLabel})' : ''} · ${item.notes.length}',
+              style: theme.textTheme.labelLarge?.copyWith(color: muted),
             ),
             visualDensity: VisualDensity.compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

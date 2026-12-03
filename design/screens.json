@@ -674,11 +674,7 @@
         "Advisor",
         "Hana Kovac",
         "Sven Lindgren",
-        "Editor",
-        "Northwind Labs",
-        "Part of",
-        "+ add",
-        "Contains · 3"
+        "Editor"
       ],
       "driftReasons": {
         "Organizations": "screen: text is not rendered as the frame shows it",
@@ -701,11 +697,7 @@
         "Advisor": "screen: text is not rendered as the frame shows it",
         "Hana Kovac": "frame: placeholder data (89 people, sample names, counts)",
         "Sven Lindgren": "frame: placeholder data (89 people, sample names, counts)",
-        "Editor": "screen: text is not rendered as the frame shows it",
-        "Northwind Labs": "screen: style or colour differs from the frame",
-        "Part of": "screen: style or colour differs from the frame",
-        "+ add": "screen: style or colour differs from the frame",
-        "Contains · 3": "screen: style or colour differs from the frame"
+        "Editor": "screen: text is not rendered as the frame shows it"
       },
       "test": "test/design/relations_frames_test.dart"
     },
@@ -927,7 +919,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 315,
+    "drift": 311,
     "hashes": {
       "db_add_field": "df410c67ecc591415e53eeab189018fc0e8337bcb5758df7f76e85e107d36ddc",
       "db_board": "1c98a233e17c3f75adb93138d7952a5357cff1115e855b4b307325c7c698bb45",
