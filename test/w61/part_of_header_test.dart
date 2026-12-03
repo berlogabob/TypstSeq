@@ -1,8 +1,11 @@
+// ignore_for_file: depend_on_referenced_packages
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:tylog/app_mobile.dart';
 import 'package:tylog/main.dart';
 import 'package:tylog/vault.dart';
@@ -17,6 +20,12 @@ const _body = '\n\n= Keep this\nBody with #emph[markup].\n';
 
 String _entity(String id, String title, String kind, String partOf) =>
     '$_prefix#show: tylog.note.with(id: "$id", title: "$title", kind: "$kind", properties: (part_of: ($partOf,)))$_body';
+
+class _FakeNotificationsPlatform extends FlutterLocalNotificationsPlatform
+    with MockPlatformInterfaceMixin {
+  @override
+  Future<void> cancelAll() async {}
+}
 
 class _FailingStorage extends VaultStorage {
   final Map<String, Uint8List> _files = {};
@@ -59,7 +68,15 @@ class _FailingStorage extends VaultStorage {
   }
 }
 
-Future<(_FailingStorage, dynamic)> _mount(WidgetTester tester, _FailingStorage storage) async {
+Future<(_FailingStorage, dynamic)> _mount(
+  WidgetTester tester,
+  _FailingStorage storage, [
+  String path = 'notes/a.typ',
+]) async {
+  // A tall surface so the picker sheet builds every row.
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.runAsync(() => Vault.withStorage(storage).ensureCreated());
   final index = await tester.runAsync(() => scanVaultStorage(storage));
   await tester.pumpWidget(const MaterialApp(home: HomeScreen(startup: _emptyStartup)));
@@ -67,8 +84,8 @@ Future<(_FailingStorage, dynamic)> _mount(WidgetTester tester, _FailingStorage s
   final dynamic home = tester.state(find.byType(HomeScreen));
   home.workspace.vault = Vault.withStorage(storage);
   home.workspace.index = index;
-  final source = await storage.readText('notes/a.typ');
-  home.workspace.replaceNote('notes/a.typ', source);
+  final source = await storage.readText(path);
+  home.workspace.replaceNote(path, source);
   home.sourceController.text = source;
   home.richController.loadSource(source);
   home.mode = 'normal';
@@ -80,6 +97,21 @@ Future<(_FailingStorage, dynamic)> _mount(WidgetTester tester, _FailingStorage s
 
 Future<void> _emptyStartup() async {}
 
+// The editor saves 400 ms after the last edit; let that timer fire.
+Future<void> _flush(WidgetTester tester, _FailingStorage storage) async {
+  for (var i = 0; i < 3; i++) {
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+  }
+}
+
+Future<String> _read(WidgetTester tester, _FailingStorage s, String path) async {
+  await _flush(tester, s);
+  return s.readText(path);
+}
+
 Future<_FailingStorage> _vault() async {
   final storage = _FailingStorage();
   await storage.writeText('notes/lab.typ', '$_prefix#show: tylog.note.with(id: "lab", title: "Lab", kind: "organization")');
@@ -90,6 +122,7 @@ Future<_FailingStorage> _vault() async {
 }
 
 void main() {
+  FlutterLocalNotificationsPlatform.instance = _FakeNotificationsPlatform();
   setUp(() => partOfWritesLinks = false);
 
   testWidgets('header parent add preserves existing spelling in default mode', (tester) async {
@@ -99,10 +132,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('University').last);
     await tester.pumpAndSettle();
-    expect(await s.readText('notes/a.typ'), contains('"part_of": ("[[lab|Lab]]", "uni",)'));
+    expect(await _read(tester, s, 'notes/a.typ'), contains('"part_of": ("[[lab|Lab]]", "uni",)'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('header parent add keeps a bare id bare in default mode', (tester) async {
+    final storage = await _vault();
+    final (s, home) = await _mount(tester, storage, 'notes/b.typ');
+    await tester.tap(find.byTooltip('Add parent'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('University').last);
     await tester.pumpAndSettle();
-    expect(await s.readText('notes/b.typ'), contains('"part_of": ("lab", "uni",)'));
+    expect(await _read(tester, s, 'notes/b.typ'), contains('"part_of": ("lab", "uni",)'));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -110,16 +151,16 @@ void main() {
     partOfWritesLinks = true;
     addTearDown(() => partOfWritesLinks = false);
     final storage = await _vault();
-    final (s, home) = await _mount(tester, storage);
-    final before = await s.readText('notes/b.typ');
+    final (s, home) = await _mount(tester, storage, 'notes/b.typ');
+    final before = await _read(tester, s, 'notes/b.typ');
     await tester.tap(find.byTooltip('Add parent'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('University').last);
     await tester.pumpAndSettle();
-    final after = await s.readText('notes/b.typ');
+    final after = await _read(tester, s, 'notes/b.typ');
     expect(after, contains('"part_of": ("[[lab|Lab]]", "[[uni|University]]",)'));
     expect(after.replaceFirst(RegExp(r'"part_of": \([^)]*\)'), ''),
-        before.replaceFirst(RegExp(r'\(part_of: \([^)]*\)\)'), '').replaceFirst(RegExp(r'properties: \(\)'), ''));
+        before.replaceFirst(RegExp(r'\(part_of: \([^)]*\)\)'), '()'));
     await expectTypstCompiles(tester, after);
     await tester.pumpWidget(const SizedBox());
   });
@@ -133,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from Part of'));
     await tester.pumpAndSettle();
-    final changed = await s.readText('notes/a.typ');
+    final changed = await _read(tester, s, 'notes/a.typ');
     expect(changed, contains('"part_of": ("uni",)'));
     await tester.pumpWidget(const SizedBox());
   });
@@ -149,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from Part of'));
     await tester.pumpAndSettle();
-    expect(await s.readText('notes/a.typ'), isNot(contains('part_of')));
+    expect(await _read(tester, s, 'notes/a.typ'), isNot(contains('part_of')));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -163,9 +204,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from Part of'));
     await tester.pumpAndSettle();
-    final changed = await s.readText('notes/a.typ');
+    final changed = await _read(tester, s, 'notes/a.typ');
     expect(changed, contains('project: none'));
-    expect(changed, contains('part_of: ("uni",)'));
+    expect(changed, contains('"part_of": ("uni",)'));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -176,7 +217,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lab').last);
     await tester.pumpAndSettle();
-    expect((await s.readText('notes/a.typ')).allMatches('[[lab|Lab]]').length, 1);
+    expect('[[lab|Lab]]'.allMatches(await _read(tester, s, 'notes/a.typ')).length, 1);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -192,12 +233,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('New'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).last, 'New person');
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'New person');
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
-      final text = (await s.list(path: 'notes')).where((entry) => !['a.typ','b.typ','lab.typ','uni.typ'].contains(entry.path.split('/').last)).toList();
+      final text = (await _flush(tester, s).then((_) => s.list(path: 'notes'))).where((entry) => !['a.typ','b.typ','lab.typ','uni.typ'].contains(entry.path.split('/').last)).toList();
       expect(text, isNotEmpty);
-      final created = await s.readText(text.last.path);
+      final created = await _read(tester, s, text.last.path);
       expect(created, contains(links ? '"part_of": ("[[lab|Lab]]",)' : '"part_of": ("lab",)'));
       expect(created, contains('New person'));
       expect(scanNote(text.last.path, created).partOf, ['lab']);

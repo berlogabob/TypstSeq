@@ -2553,7 +2553,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.7 (luna) test first: the Details card reads and writes `part_of` in every form (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W61.7b (sonnet) Details card: targets in, `partOfValue` out (Details card reads partOfTargets, resolves via LinkResolver, writes partOfValue; no test changes; gate green 17:43)
 - [x] W61.8 (luna) test first: entity header add and remove parent, and a new entity with a parent (gpt-6-luna, 0 min, attempt 2)
-- [ ] W61.8b (sonnet) header: `_updatePartOf` and `_writeEntityNote` use the targets and `partOfValue`
+- [x] W61.8b (sonnet) header: `_updatePartOf` and `_writeEntityNote` use the targets and `partOfValue` (Header keeps existing spelling in default mode (test demands it), link mode rewrites via partOfValue; exposed partOfResolver; Contains-table New now passes partOf to _createEntity (was never set). Test fixes: tall surface, autosave flush, mount note b for b cases, Name field finder, notification fake, String.allMatches receiver, quoted part_of key; gate green 17:54)
 - [ ] W61.9 (luna) test first: merge keeps one parent in one form
 - [ ] W61.9b (sonnet) merge: compare and write `part_of` through the targets
 - [ ] W61.10 (luna) check: rename follows a parent in every form

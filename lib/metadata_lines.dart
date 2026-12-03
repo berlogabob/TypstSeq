@@ -1,6 +1,7 @@
 import 'package:tylog_core/tylog_core.dart';
 
-({String id, String title})? Function(String) _resolver(
+/// Maps a part_of target (id, title, alias) to its note's id and title, or null.
+({String id, String title})? Function(String) partOfResolver(
   Iterable<NoteRef> notes,
 ) {
   final all = notes.toList();
@@ -18,7 +19,7 @@ import 'package:tylog_core/tylog_core.dart';
 /// property. One editing language for the header, the Details card and lines
 /// typed at the top of a page.
 String metadataLines(NoteRef note, Iterable<NoteRef> notes) {
-  final resolve = _resolver(notes);
+  final resolve = partOfResolver(notes);
   final parentIds = partOfTargets(note.properties['part_of']);
   return [
     if (note.aliases.isNotEmpty) 'alias:: ${note.aliases.join(', ')}',
@@ -45,7 +46,7 @@ NoteMetadataDraft applyMetadataLines(
 }) {
   // Titles are not unique (several pages may be called "IADE"): a parent the
   // note already has keeps its id; only new titles are looked up.
-  final resolve = _resolver(notes);
+  final resolve = partOfResolver(notes);
   final ids = <String, String>{
     for (final target in partOfTargets(note.properties['part_of']))
       if (resolve(target) != null)

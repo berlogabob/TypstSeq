@@ -174,6 +174,7 @@ extension _MagicFlow on _HomeScreenState {
   Future<NoteRef?> _createEntity({
     String? initialName,
     String? initialKind,
+    List<String> partOf = const [],
   }) async {
     final title = TextEditingController(text: initialName);
     final kindField = TextEditingController(text: initialKind);
@@ -317,6 +318,7 @@ extension _MagicFlow on _HomeScreenState {
           if (fieldControllers[field]?.text.trim().isNotEmpty ?? false)
             field: fieldControllers[field]!.text.trim(),
       },
+      partOf: partOf,
     );
   }
 
@@ -341,7 +343,11 @@ extension _MagicFlow on _HomeScreenState {
         properties: {
           ...created.properties,
           ...fields,
-          if (partOf.isNotEmpty) 'part_of': partOf,
+          if (partOf.isNotEmpty)
+            'part_of': partOfValue(
+              partOf,
+              partOfResolver(index?.notes ?? const []),
+            ),
         },
       ),
     );
@@ -357,18 +363,26 @@ extension _MagicFlow on _HomeScreenState {
     if (current == null) return;
     final source = _currentSource();
     final fresh = scanNote(current.path, source);
+    final resolve = partOfResolver(index?.notes ?? const []);
+    String idOf(String item) {
+      final target = partOfTargets(item).firstOrNull ?? item;
+      return resolve(target)?.id ?? target;
+    }
+
+    // Existing entries keep their spelling in default mode; link mode
+    // rewrites the whole list through partOfValue.
     final value = fresh.properties['part_of'];
-    final parents = <String>{
+    final parents = <String>[
       if (value is String) value,
       if (value is List) ...value.whereType<String>(),
-    };
+    ];
     var updated = source;
     if (remove && fresh.project == parentId) {
       updated = replaceNoteFields(updated, const {'project': 'none'});
     }
     if (remove) {
-      parents.remove(parentId);
-    } else {
+      parents.removeWhere((item) => idOf(item) == parentId);
+    } else if (!parents.any((item) => idOf(item) == parentId)) {
       parents.add(parentId);
     }
     if (remove && parents.isEmpty) {
@@ -377,7 +391,9 @@ extension _MagicFlow on _HomeScreenState {
       updated = replaceNotePartOf(
         updated,
         NoteMetadataDraft.fromNote(fresh),
-        parents.toList(),
+        partOfWritesLinks
+            ? partOfValue(parents.expand(partOfTargets), resolve)
+            : parents,
       );
     }
     _loadSource(updated);

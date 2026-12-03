@@ -4,7 +4,7 @@ import 'widgets/ds/page_header.dart';
 import 'reading_log.dart';
 import 'review_queue.dart';
 import 'widgets/heal_cards.dart';
-import 'package:tylog_core/tylog_core.dart' show HealRecord;
+import 'package:tylog_core/tylog_core.dart' show HealRecord, partOfTargets, partOfValue, partOfWritesLinks;
 import 'namespace_migration.dart';
 import 'dart:async';
 import 'widgets/app_icons.dart';
@@ -3005,6 +3005,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onNew: () => unawaited(
             _createEntity(
               initialKind: _databaseTarget!.kind,
+              partOf: [?_databaseTarget!.partOfId],
             ).then((_) => _databaseController?.reload()),
           ),
         ),
