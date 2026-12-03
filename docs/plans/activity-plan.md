@@ -2234,7 +2234,7 @@ User answers 2026-12-02 22:32: **OLT links** (W57.27/28) "Never broken": an `olt
 ## Wave 58: every Typst table in a note is editable (plan F5; design approved by the user 2026-12-02 23:03)
 Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and briefs in `docs/plans/w58/`, drafted by a Sonnet agent from the design and the code, read by Claude. Runs after release 2b and Wave 57, on its own branch. Deviations from the design found while drafting (accepted by Claude): `SaveResult` stays an enum (24 test sources implement `TableSource`), a refusal comes through an optional `RefusingTableSource` with the `failed` result; `TableView` pins only leading rows, so a footer is drawn as the last grid row, not pinned; a table without `columns:` counts as one column (Typst's default), and Add column refuses there; `TableData` gains `namesRow`, `fixedRows` (with labels) and `richSources`; record peek and cards show a rich cell's display text.
 ### Wave 58, gate and frames
-- [ ] W58.0 (claude) `tool/w58_gate.sh`: gate modes for Wave 58 (copy of the W56 gate with `.w58-logs` and `test/w58`)
+- [x] W58.0 (claude) `tool/w58_gate.sh`: gate modes for Wave 58 (copy of the W56 gate with `.w58-logs` and `test/w58`) **Done 2026-12-03 02:12: tool/w58_gate.sh, w58_tick.sh from the W56 ones (app mode also runs test/w56 and test/w57); preflight 44 rows, 44 plan lines; branch w58-tables from w57-app 433b8950**
 - [ ] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark
 - [ ] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark
 - [ ] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark

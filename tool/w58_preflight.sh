@@ -5,7 +5,7 @@
 #   plan line (W55.T111, T113), a row without a brief or a DONE WHEN, a code row
 #   queued before its test row, a row that spans too many files, a gate that
 #   names a test file that does not exist (W56.35b), a full disk.
-# Usage: tool/w56_preflight.sh        exit 0 clean, 1 with a list of problems
+# Usage: tool/w58_preflight.sh        exit 0 clean, 1 with a list of problems
 set -u
 cd "$(dirname "$0")/.." || exit 1
 TASKS=docs/plans/w58/tasks.tsv
