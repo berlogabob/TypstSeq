@@ -146,6 +146,9 @@ NoteGraph buildNoteGraph(VaultIndex index) {
   return NoteGraph(nodes: nodes, edges: edges);
 }
 
+/// Notes that take part in a part_of relation, joined by `partOf` edges drawn child to parent.
+NoteGraph buildStructureGraph(VaultIndex index) => throw UnimplementedError();
+
 /// Adds one hub node per distinct key returned by [keyOf] (a tag or citekey)
 /// plus a note->hub edge per note carrying it. A key on k notes yields k edges,
 /// not k*(k-1)/2. Hub node path is `<idPrefix>:<key>`; appended deterministically
