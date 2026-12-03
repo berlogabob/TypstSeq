@@ -1,0 +1,261 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/ai/ai_settings.dart';
+import 'package:tylog/audio/processing_policy.dart';
+import 'package:tylog/widgets/ai_priority_settings.dart';
+import 'package:tylog/widgets/audio_processing_settings.dart';
+
+const studio = AiConnection(
+  id: 'studio',
+  label: 'Studio',
+  url: 'http://studio/v1',
+);
+const chatgpt = AiConnection(
+  id: 'chatgpt',
+  label: 'ChatGPT',
+  kind: 'codex-cli',
+  cloud: true,
+);
+const claude = AiConnection(
+  id: 'claude',
+  label: 'Claude',
+  kind: 'claude-cli',
+  cloud: true,
+);
+
+const connections = [studio, chatgpt, claude];
+
+Future<void> pumpPriority(
+  WidgetTester tester,
+  AiSettings settings, {
+  required ValueChanged<AiSettings> onChanged,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: AiPrioritySection(settings: settings, onChanged: onChanged),
+        ),
+      ),
+    ),
+  );
+}
+
+Finder orderButton(String task, String direction, String id) =>
+    find.byKey(ValueKey('priority-$task-$direction-$id'));
+
+void main() {
+  testWidgets('shows the three task blocks and each ordered connection', (
+    tester,
+  ) async {
+    await pumpPriority(
+      tester,
+      const AiSettings(
+        connections: connections,
+        priority: {
+          'translate': ['studio', 'chatgpt'],
+          'enrich': ['claude'],
+          'phrases': ['studio'],
+          'transcribe': ['claude'],
+        },
+      ),
+      onChanged: (_) {},
+    );
+
+    expect(find.text('Connection order'), findsOneWidget);
+    expect(find.text('Translation'), findsOneWidget);
+    expect(find.text('Links'), findsOneWidget);
+    expect(find.text('Phrases'), findsOneWidget);
+    expect(find.text('Transcription'), findsNothing);
+    expect(find.text('1'), findsNWidgets(3));
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Studio'), findsNWidgets(2));
+    expect(find.text('ChatGPT'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
+    expect(find.text('Sends your text off-device'), findsOneWidget);
+    expect(
+      find.text('Note text leaves this device when an earlier connection fails'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows missing ids, label fallback, and cloud notice per block', (
+    tester,
+  ) async {
+    await pumpPriority(
+      tester,
+      const AiSettings(
+        connections: [
+          AiConnection(id: 'blank', label: ''),
+          chatgpt,
+        ],
+        priority: {
+          'translate': ['gone', 'chatgpt'],
+          'enrich': ['blank'],
+        },
+      ),
+      onChanged: (_) {},
+    );
+
+    expect(find.text('gone'), findsOneWidget);
+    expect(find.text('Not configured'), findsOneWidget);
+    expect(find.text('blank'), findsOneWidget);
+    expect(
+      find.text('Note text leaves this device when an earlier connection fails'),
+      findsOneWidget,
+    );
+    expect(find.text('Sends your text off-device'), findsOneWidget);
+  });
+
+  testWidgets('moves a connection while preserving other task priorities', (
+    tester,
+  ) async {
+    AiSettings? changed;
+    const initial = AiSettings(
+      connections: connections,
+      priority: {
+        'translate': ['studio', 'chatgpt'],
+        'enrich': ['claude'],
+        'phrases': ['studio', 'claude'],
+      },
+    );
+    await pumpPriority(tester, initial, onChanged: (next) => changed = next);
+
+    expect(
+      tester
+          .widget<IconButton>(orderButton('translate', 'up', 'studio'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<IconButton>(orderButton('translate', 'down', 'chatgpt'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester.getSize(orderButton('translate', 'down', 'studio')).width,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(orderButton('translate', 'down', 'studio')).height,
+      greaterThanOrEqualTo(48),
+    );
+    await tester.tap(orderButton('translate', 'down', 'studio'));
+
+    expect(changed!.priorityFor('translate'), ['chatgpt', 'studio']);
+    expect(changed!.priorityFor('enrich'), ['claude']);
+    expect(changed!.priorityFor('phrases'), ['studio', 'claude']);
+  });
+
+  testWidgets('remove clears ids and add menu appends available connections', (
+    tester,
+  ) async {
+    AiSettings? changed;
+    await pumpPriority(
+      tester,
+      const AiSettings(
+        connections: connections,
+        priority: {'translate': ['studio', 'chatgpt']},
+      ),
+      onChanged: (next) => changed = next,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('priority-translate-remove-studio')),
+    );
+    expect(changed!.priorityFor('translate'), ['chatgpt']);
+    await tester.tap(
+      find.byKey(const ValueKey('priority-translate-remove-chatgpt')),
+    );
+    expect(changed!.priorityFor('translate'), isEmpty);
+    expect(find.text('Not set: the task uses its own server'), findsOneWidget);
+    expect(find.byTooltip('Add connection'), findsNWidgets(3));
+
+    await tester.tap(find.byKey(const ValueKey('priority-translate-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Studio'), findsOneWidget);
+    expect(find.text('ChatGPT'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
+    await tester.tap(find.text('Claude').last);
+    await tester.pumpAndSettle();
+    expect(changed!.priorityFor('translate'), ['claude']);
+  });
+
+  testWidgets('add menu omits listed connections and button when list is full', (
+    tester,
+  ) async {
+    await pumpPriority(
+      tester,
+      const AiSettings(
+        connections: [studio, chatgpt],
+        priority: {'translate': ['studio', 'chatgpt']},
+      ),
+      onChanged: (_) {},
+    );
+    expect(find.byKey(const ValueKey('priority-translate-add')), findsNothing);
+    expect(find.byTooltip('Add connection'), findsNWidgets(2));
+  });
+
+  testWidgets('servers section shows priority only with configured connections', (
+    tester,
+  ) async {
+    AiSettings current = const AiSettings(
+      connections: connections,
+      priority: {
+        'translate': ['studio', 'chatgpt'],
+      },
+    );
+    AiSettings? saved;
+    Future<void> pumpServers() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AudioProcessingSettings(
+                section: AiSettingsSection.servers,
+                read: () async => const AudioPolicy(),
+                write: (_) async {},
+                processNow: () async {},
+                readAi: () async => current,
+                writeAi: (next) async {
+                  current = next;
+                  saved = next;
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpServers();
+    expect(find.byType(AiPrioritySection), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Add server')).dy,
+      lessThan(tester.getTopLeft(find.text('Connection order')).dy),
+    );
+    await tester.tap(orderButton('translate', 'down', 'studio'));
+    await tester.pump();
+    expect(saved!.priorityFor('translate'), ['chatgpt', 'studio']);
+
+    current = const AiSettings();
+    await pumpServers();
+    expect(find.byType(AiPrioritySection), findsNothing);
+  });
+
+  testWidgets('fits a narrow screen without overflow', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPriority(
+      tester,
+      const AiSettings(
+        connections: connections,
+        priority: {'translate': ['studio', 'chatgpt', 'claude']},
+      ),
+      onChanged: (_) {},
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

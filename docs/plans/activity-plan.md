@@ -2326,7 +2326,7 @@ Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
 Wave 57, 7. App screen for the connection priority (model, then the screen)
 - [x] W57.14 (luna) AiSettings priority per task: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.14b (sonnet) AiSettings priority implemented and written back (sonnet) (AiSettings.priority, priorityFor, withPriority, removeConnection, write rule; runner changed a new test (rule 6 used translate custom key, which the existing translate-drops-unknown test forbids; now proves it on enrich); gate green 01:09)
-- [ ] W57.15 (luna) connection order block on the AI Servers page: test first (luna)
+- [x] W57.15 (luna) connection order block on the AI Servers page: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet)
 
 Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Territory lens colour, search dims only)

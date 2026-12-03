@@ -43,3 +43,4 @@ W57.6	gpt-6.1-terra	00:59	1	lib/widgets/links_panel.dart,test/links_panel_test.d
 W57.6b	sonnet-runner	01:05	8	lib/widgets/links_panel.dart,lib/app_mobile.dart	0	pass	1
 W57.14	gpt-6-luna	01:05	1	lib/ai/ai_settings.dart,test/ai_settings_test.dart	0	pass	1
 W57.14b	sonnet-runner	01:09	20	lib/ai/ai_settings.dart	0	pass	1
+W57.15	gpt-6-luna	01:09	2	lib/widgets/ai_priority_settings.dart,test/ai_priority_settings_test.dart	0	pass	1
