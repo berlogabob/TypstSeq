@@ -53,7 +53,9 @@ class _Source implements TableSource {
 TableData _data(String value) => TableData(
   title: 'People',
   columns: _columns,
-  rows: [ ['Mara Voss', value] ],
+  rows: [
+    ['Mara Voss', value],
+  ],
   fixedColumns: true,
 );
 
@@ -63,7 +65,7 @@ void main() {
   ) async {
     for (final (value, display) in <(String, String)>[
       ('2026-02-02', '2 Feb 2026'),
-      ('12 Mar 2026', '12 Mar 2026'),
+      ('12 March 2026', '12 Mar 2026'),
       ('05/12/2026', '5 Dec 2026'),
       ('sometime', 'sometime'),
     ]) {
@@ -80,7 +82,9 @@ void main() {
     expect(find.text('+ add'), findsOneWidget);
   });
 
-  testWidgets('record cards and board cards format date fields', (tester) async {
+  testWidgets('record cards and board cards format date fields', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(
         const RecordCard(
@@ -95,7 +99,9 @@ void main() {
         home: Scaffold(
           body: DatabaseBoard(
             data: _data('2026-02-02'),
-            groups: const [RowGroup('All', [0], key: 'all')],
+            groups: const [
+              RowGroup('All', [0], key: 'all'),
+            ],
             fields: const [_date],
             onOpen: (_) {},
           ),
@@ -124,7 +130,9 @@ void main() {
     expect(data.rows[0][1], '2026-02-02');
   });
 
-  testWidgets('database side panel and peek sheet format dates', (tester) async {
+  testWidgets('database side panel and peek sheet format dates', (
+    tester,
+  ) async {
     for (final (size, value, display) in <(Size, String, String)>[
       (const Size(1200, 800), '2026-02-02', '2 Feb 2026'),
       (const Size(800, 2000), '05/12/2026', '5 Dec 2026'),
@@ -163,7 +171,7 @@ void main() {
     final changes = <String>[];
     await _pumpPropertyField(
       tester,
-      value: '12 Mar 2026',
+      value: '2026-03-12',
       onChanged: changes.add,
     );
     await tester.tap(find.text('12 Mar 2026'));
