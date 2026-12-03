@@ -41,6 +41,21 @@ void main() {
     expect(compareScreen(tester, digest(const [FrameText('A'), FrameText('B')] )).ok, isTrue);
   });
 
+  testWidgets('joins title and count only when they share a row', (tester) async {
+    final rosterDigest = digest(const [FrameText('Roster · 4')]);
+
+    await pumpTexts(tester, const [
+      Row(children: [Text('Roster'), Text(' · 4')]),
+    ]);
+    expect(compareScreen(tester, rosterDigest).ok, isTrue);
+
+    await pumpTexts(tester, const [
+      Text('Roster'),
+      Text(' · 5'),
+    ]);
+    expect(compareScreen(tester, rosterDigest).missing, ['Roster · 4']);
+  });
+
   testWidgets('matches a top-positioned modal sheet as overlay text', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: tyLogTheme(Brightness.light),

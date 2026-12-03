@@ -2539,7 +2539,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.60b (sonnet) chip text with a count: digest and compare (chips emit v only + prefix match; A1 dropped (5 put back with screen: reasons in board frames, 4 chip-count '1'); frame_digest_test chip count expectation fixed to match brief; drift 463->391; 18:37)
 - [x] W60.61 (luna) test first: overlay, dialog and side-panel texts (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare (terra's overlay split kept after two failed gates; A2 dropped (entries put back with screen: reasons); frame_digest_test overlay expectation moved to overlayTexts per brief; baseline reset to 391 then lowered to 336; 18:42)
-- [ ] W60.62 (luna) test first: title and count as two texts
+- [x] W60.62 (luna) test first: title and count as two texts (gpt-6-luna, 0 min, attempt 1)
 - [ ] W60.62b (sonnet) title and count as two texts: compare
 - [ ] W60.63 (luna) test first: values inside text fields
 - [ ] W60.63b (sonnet) values inside text fields: compare
