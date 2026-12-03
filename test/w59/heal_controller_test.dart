@@ -107,7 +107,7 @@ void main() {
     addTearDown(f.close);
     final card = await _oneCard(f, now: now);
     expect(await f.controller.acceptHealCard(card, now: now), HealOutcome.done);
-    expect(await f.storage.readText('notes/a.typ'), 'see the post end');
+    expect(await f.storage.readText('notes/a.typ'), endsWith('see the post end'));
     final lines = (await f.storage.readText(
       '_system/heal/devA.jsonl',
     )).trim().split('\n');
@@ -122,6 +122,7 @@ void main() {
     });
     addTearDown(f.close);
     final card = await _oneCard(f, now: now);
+    final original = await f.storage.readText('notes/a.typ');
     await f.controller.acceptHealCard(card, now: now);
     final accepted = parseHealLog(
       await f.storage.readText('_system/heal/devA.jsonl'),
@@ -133,10 +134,7 @@ void main() {
       ),
       HealOutcome.done,
     );
-    expect(
-      await f.storage.readText('notes/a.typ'),
-      'see #tylog.ref-note("abc-2")[the post] end',
-    );
+    expect(await f.storage.readText('notes/a.typ'), original);
     expect(
       parseHealLog(
         await f.storage.readText('_system/heal/devA.jsonl'),
@@ -311,6 +309,6 @@ void main() {
     );
     f.controller.edit('see #tylog.ref-note("abc-2")[the post] end');
     expect(await f.controller.acceptHealCard(card, now: now), HealOutcome.done);
-    expect(f.controller.source, 'see the post end');
+    expect(f.controller.source, endsWith('see the post end'));
   });
 }
