@@ -858,6 +858,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                     ? DatabaseBoard(
                         data: data,
                         groups: _c.view.group == null ? null : _c.boardGroups,
+                        groupField: _c.view.group,
                         fields: _fieldsFor(data),
                         onOpen: _peek,
                         onChooseGroup: () => chooseGroupField(context, _c),

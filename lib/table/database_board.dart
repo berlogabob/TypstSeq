@@ -14,6 +14,7 @@ class DatabaseBoard extends StatefulWidget {
     super.key,
     required this.data,
     required this.groups,
+    this.groupField,
     required this.fields,
     required this.onOpen,
     this.onChooseGroup,
@@ -25,6 +26,9 @@ class DatabaseBoard extends StatefulWidget {
 
   /// One column per group; null when the view has no group field.
   final List<RowGroup>? groups;
+
+  /// The field the groups come from; a different one forgets the columns kept for the old one.
+  final String? groupField;
 
   /// The fields a card shows under its title (the first column is the title).
   final List<TableColumn> fields;
@@ -51,12 +55,36 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
   Timer? _timer;
   double _dir = 0;
 
+  /// The columns drawn last time: one that loses its last card stays, count 0.
+  List<RowGroup> _shown = const [];
+
   TableData get data => widget.data;
   List<TableColumn> get fields => widget.fields;
   ValueChanged<int> get onOpen => widget.onOpen;
   bool Function(int row)? get canMove => widget.canMove;
   void Function(int row, RowGroup from, RowGroup to)? get onMove =>
       widget.onMove;
+
+  @override
+  void didUpdateWidget(DatabaseBoard old) {
+    super.didUpdateWidget(old);
+    if (old.groupField != widget.groupField) _shown = const [];
+  }
+
+  List<RowGroup> _withKept(List<RowGroup> groups) {
+    final out = [...groups];
+    final keys = {for (final g in groups) g.key};
+    for (var i = 0; i < _shown.length; i++) {
+      if (keys.add(_shown[i].key)) {
+        out.insert(
+          i.clamp(0, out.length),
+          RowGroup(_shown[i].name, const [], key: _shown[i].key),
+        );
+      }
+    }
+    _shown = out;
+    return out;
+  }
 
   @override
   void dispose() {
@@ -93,6 +121,7 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
   Widget build(BuildContext context) {
     final groups = widget.groups;
     if (groups == null) {
+      _shown = const [];
       return AppEmptyState(
         key: const Key('database-board'),
         icon: Icons.view_week,
@@ -119,7 +148,7 @@ class _DatabaseBoardState extends State<DatabaseBoard> {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final g in groups) _column(context, g)],
+        children: [for (final g in _withKept(groups)) _column(context, g)],
       ),
     );
   }
