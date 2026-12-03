@@ -215,3 +215,17 @@ Color kindColor(String kind, ColorScheme scheme) =>
 
 Color originColor(NoteOrigin origin, ColorScheme scheme) =>
     colorForSlot(origin.index, NoteOrigin.values.length, scheme);
+
+/// Base colour per Territory root cell (cluster label) under [lens]: the
+/// colour of the cell's most common kind (Kind lens; ties to the kind that
+/// sorts first), most common origin (Origin; ties to the lowest enum index) or
+/// primary at the mean [recencyFade] of its notes, 0.2 for a note without a
+/// time (Recency). Topic gives an empty map: cells keep their topic colour.
+/// A cluster with no note in [index] is left out.
+Map<String, Color> territoryLensColors(
+  VaultIndex index,
+  CommunityMap communities,
+  AtlasLens lens,
+  ColorScheme scheme, {
+  DateTime? now,
+}) => throw UnimplementedError();

@@ -11,6 +11,7 @@ NoteRef _note(
   String kind, {
   List<String> links = const [],
   Map<String, Object?> properties = const {},
+  int? modifiedMillis,
 }) => NoteRef(
   id: path,
   path: path,
@@ -18,6 +19,7 @@ NoteRef _note(
   kind: kind,
   outgoingLinks: links,
   properties: properties,
+  modifiedMillis: modifiedMillis,
 );
 
 final _index = VaultIndex(
@@ -32,6 +34,35 @@ final _index = VaultIndex(
     'lab.typ': ['day.typ'],
   },
 );
+
+const _territoryCommunities = CommunityMap(
+  tagToCluster: {},
+  noteToCluster: {'a1': 'ai', 'a2': 'ai', 'p1': 'ai', 'd1': 'food'},
+  clusterOrder: ['ai', 'food'],
+);
+
+VaultIndex _territoryIndex({DateTime? now}) {
+  final instant = now ?? DateTime.utc(2026, 12, 2);
+  return VaultIndex(
+    notesByPath: {
+      'a1': _note(
+        'a1',
+        'article',
+        modifiedMillis: instant.millisecondsSinceEpoch,
+      ),
+      'a2': _note(
+        'a2',
+        'article',
+        modifiedMillis: instant
+            .subtract(const Duration(days: 365))
+            .millisecondsSinceEpoch,
+      ),
+      'p1': _note('p1', 'place', properties: const {'source': 'openlabtwin'}),
+      'd1': _note('d1', 'daily'),
+    },
+    backlinksByTarget: const {},
+  );
+}
 
 void main() {
   test('nothing hidden returns the same index', () {
@@ -207,6 +238,122 @@ void main() {
     );
     expect(lensColor(hub, AtlasLens.recency, scheme), isNull);
     expect(lensColor(day, AtlasLens.recency, scheme), isNull);
+  });
+
+  test('Territory Topic lens leaves cells on their topic colours', () {
+    final index = _territoryIndex();
+    expect(
+      territoryLensColors(
+        index,
+        _territoryCommunities,
+        AtlasLens.topic,
+        ColorScheme.fromSeed(seedColor: Colors.blue),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('Territory Kind lens uses the most common note kind per cell', () {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    final colors = territoryLensColors(
+      _territoryIndex(),
+      _territoryCommunities,
+      AtlasLens.kind,
+      scheme,
+    );
+    expect(colors['ai'], kindColor('article', scheme));
+    expect(colors['food'], kindColor('daily', scheme));
+  });
+
+  test(
+    'Territory Origin lens uses the most common origin and breaks ties by enum order',
+    () {
+      final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+      final index = _territoryIndex();
+      final colors = territoryLensColors(
+        index,
+        _territoryCommunities,
+        AtlasLens.origin,
+        scheme,
+      );
+      expect(colors['ai'], originColor(NoteOrigin.imported, scheme));
+      expect(colors['food'], originColor(NoteOrigin.typed, scheme));
+
+      final tied = CommunityMap(
+        tagToCluster: const {},
+        noteToCluster: const {'a1': 'ai', 'p1': 'ai'},
+        clusterOrder: const ['ai'],
+      );
+      expect(
+        territoryLensColors(index, tied, AtlasLens.origin, scheme)['ai'],
+        originColor(NoteOrigin.institutional, scheme),
+      );
+    },
+  );
+
+  test(
+    'Territory Recency lens uses mean note fade including unknown times',
+    () {
+      final now = DateTime.utc(2026, 12, 2);
+      final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+      final colors = territoryLensColors(
+        _territoryIndex(now: now),
+        _territoryCommunities,
+        AtlasLens.recency,
+        scheme,
+        now: now,
+      );
+      expect(colors['ai']!.a, closeTo((1.0 + 0.2 + 0.2) / 3, 0.001));
+      expect(colors['food']!.a, closeTo(0.2, 0.001));
+      expect(
+        colors['ai']!.toARGB32() & 0xFFFFFF,
+        scheme.primary.toARGB32() & 0xFFFFFF,
+      );
+    },
+  );
+
+  test('Territory colours omit empty clusters and unknown note paths', () {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    final communities = CommunityMap(
+      tagToCluster: const {},
+      noteToCluster: const {
+        'a1': 'ai',
+        'a2': 'ai',
+        'p1': 'ai',
+        'd1': 'food',
+        'missing.typ': 'ghost',
+      },
+      clusterOrder: const ['ai', 'food', 'empty', 'ghost'],
+    );
+    expect(
+      territoryLensColors(
+        _territoryIndex(),
+        communities,
+        AtlasLens.kind,
+        scheme,
+      ).keys,
+      {'ai', 'food'},
+    );
+  });
+
+  test('Territory Kind lens breaks ties by alphabetic kind order', () {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
+    final index = VaultIndex(
+      notesByPath: {
+        'article.typ': _note('article.typ', 'article'),
+        'audio.typ': _note('audio.typ', 'audio'),
+      },
+      backlinksByTarget: const {},
+    );
+    final communities = CommunityMap(
+      tagToCluster: const {},
+      noteToCluster: const {'article.typ': 'mixed', 'audio.typ': 'mixed'},
+      clusterOrder: const ['mixed'],
+    );
+    expect(
+      territoryLensColors(index, communities, AtlasLens.kind, scheme)['mixed'],
+      kindColor('article', scheme),
+    );
   });
 
   test('recency lens label and enum order are stable', () {

@@ -2336,7 +2336,7 @@ Wave 57, 8. Graph atlas P5 (saved views, Recency lens) and the P3 leftovers (Ter
 - [x] W57.17b (terra) note nodes carry their modified time (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W57.18 (luna) Recency lens colour and fade: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W57.18b (sonnet) Recency lens implemented (sonnet) (recencyFade, recency lensColor, painter keeps the lens alpha (multiplies); no test changed; gate green 01:21)
-- [ ] W57.19 (luna) territoryLensColors: test first (luna)
+- [x] W57.19 (luna) territoryLensColors: test first (luna) (gpt-6-luna, 2 min, attempt 1)
 - [ ] W57.19b (sonnet) territoryLensColors implemented (sonnet)
 - [ ] W57.20 (luna) Territory cell fill seam and lens fills: test first (luna)
 - [ ] W57.20b (sonnet) Territory cells painted by the lens and the lens menu on every map (sonnet)
