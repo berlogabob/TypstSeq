@@ -359,10 +359,25 @@ class _DisplayBodyState extends State<_DisplayBody> {
     await widget.onSaveAsView!(view);
   }
 
-  Widget _heading(String text) => Padding(
-    padding: const EdgeInsets.only(top: kSpace16, bottom: kSpace4),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
+  Widget _heading(String id, String text) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (id != 'layout')
+          Divider(key: Key('display-divider-$id'), height: kSpace16 * 2),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: kSpace4),
+          child: Text(
+            text,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -384,7 +399,9 @@ class _DisplayBodyState extends State<_DisplayBody> {
       return AppSheet(
         title: 'Display',
         children: [
+          _heading('layout', 'Layout'),
           SegmentedButton<ViewLayout>(
+            expandedInsets: EdgeInsets.zero,
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(
@@ -410,7 +427,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
             },
           ),
           if (_layout == ViewLayout.table) ...[
-            _heading('Row height'),
+            _heading('rows', 'Row height'),
             SegmentedButton<int>(
               key: const Key('display-row-lines'),
               showSelectedIcon: false,
@@ -424,7 +441,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
                   _update(viewWith(view, rowLines: s.first)),
             ),
           ],
-          _heading('Fields'),
+          _heading('fields', 'Fields'),
           for (final c in data.columns.skip(1))
             SwitchListTile(
               secondary: Icon(fieldTypeIcon(c.type), size: kIcon),
@@ -435,9 +452,10 @@ class _DisplayBodyState extends State<_DisplayBody> {
                   ? null
                   : (on) => _toggleField(data, c.name, on),
             ),
-          _heading('Filter'),
+          _heading('filter', 'Filter'),
           if (custom)
             ListTile(
+              leading: const Icon(Icons.filter_list, size: kIcon),
               title: const Text('Custom filter'),
               trailing: removeFilter(
                 () => _update(viewWith(view, clearFilter: true)),
@@ -446,6 +464,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
           else ...[
             for (final (i, cond) in conditions.indexed)
               ListTile(
+                leading: const Icon(Icons.filter_list, size: kIcon),
                 title: Text(describeCondition(cond, data)),
                 trailing: removeFilter(
                   () => _setFilter([...conditions]..removeAt(i)),
@@ -461,13 +480,15 @@ class _DisplayBodyState extends State<_DisplayBody> {
               onPressed: () => _addFilter(data),
             ),
           ],
-          _heading('Sort and group'),
+          _heading('sort', 'Sort and group'),
           ListTile(
+            leading: const Icon(Icons.sort, size: kIcon),
             title: Text(describeSort(view.sort, data)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickSort(data),
           ),
           ListTile(
+            leading: const Icon(AppIcons.folder, size: kIcon),
             title: Text(
               'Group by: ${[for (final c in data.columns)
                     if (c.name == view.group) c.title].firstOrNull ?? 'None'}',
@@ -480,7 +501,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
             onTap: () => chooseGroupField(context, _c),
           ),
           if (widget.onQuickFilters != null && _c.quickFilters.isNotEmpty) ...[
-            _heading('Quick filters'),
+            _heading('quick', 'Quick filters'),
             for (final f in _c.quickFilters)
               SwitchListTile(
                 key: Key('quick-switch-${f.id}'),
