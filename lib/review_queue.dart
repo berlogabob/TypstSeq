@@ -94,6 +94,22 @@ Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
   return findings;
 }
 
+/// Ready classes the user has not answered: classReadiness over the index and the enrich ledger, then slmSuggestions over the decision rows.
+Future<List<ClassReadiness>> loadSlmCards(
+  VaultStorage storage,
+  VaultIndex index,
+) =>
+    throw UnimplementedError();
+
+/// Appends one Decision row (source `slm`, item `slm:<kind>`, action accepted, rejected or seen) to `_system/decisions/<device>.jsonl`.
+Future<void> answerSlmCard(
+  VaultStorage storage,
+  String device,
+  String kind,
+  String action,
+) =>
+    throw UnimplementedError();
+
 Future<String?> _readOrNull(VaultStorage storage, String path) async {
   try {
     return await storage.readText(path);
