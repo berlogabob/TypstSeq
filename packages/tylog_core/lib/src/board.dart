@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+
 import 'models.dart';
 import 'storage.dart';
 
@@ -420,8 +422,8 @@ Future<void> writeBoard(VaultStorage storage, Board board) async {
 }
 
 /// Writes an image card's file to
-/// `assets/boards/&lt;boardId&gt;/&lt;first 8 hex of sha256(bytes)&gt;.&lt;extension
-/// lowercased&gt;` and returns that path. The same
+/// `assets/boards/<boardId>/<first 8 hex of sha256(bytes)>.<extension
+/// lowercased>` and returns that path. The same
 /// bytes give the same path and are written once. Throws [ArgumentError] (and
 /// writes nothing) when the lowercased [extension] is not `[a-z0-9]+` or
 /// [boardId] is empty or contains `/`, `\\` or `..`.
@@ -430,8 +432,25 @@ Future<String> storeBoardAsset(
   String boardId,
   List<int> bytes,
   String extension,
-) =>
-    throw UnimplementedError();
+) async {
+  final ext = extension.toLowerCase();
+  if (!RegExp(r'^[a-z0-9]+$').hasMatch(ext)) {
+    throw ArgumentError.value(extension, 'extension');
+  }
+  if (boardId.isEmpty ||
+      boardId.contains('/') ||
+      boardId.contains('\\') ||
+      boardId.contains('..')) {
+    throw ArgumentError.value(boardId, 'boardId');
+  }
+  final directory = 'assets/boards/$boardId';
+  final path =
+      '$directory/${sha256.convert(bytes).toString().substring(0, 8)}.$ext';
+  if (await storage.exists(path)) return path;
+  await storage.createDirectory(directory);
+  await storage.writeBytes(path, bytes);
+  return path;
+}
 
 List<TaskRef> tasksForEntity(String entityId, VaultIndex index) {
   final children = childrenByParent(index.notes);

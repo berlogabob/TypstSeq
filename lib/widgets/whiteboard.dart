@@ -489,9 +489,9 @@ class _WhiteboardState extends State<Whiteboard> {
             }
             timer?.cancel();
             timer = null;
-            await widget.storage.writeText(
-              boardPath(copyId),
-              encodeBoard(Board.fromJson({...board.toJson(), 'id': copyId})),
+            await writeBoard(
+              widget.storage,
+              Board.fromJson({...board.toJson(), 'id': copyId}),
             );
             final text = await widget.storage.readText(path);
             final synced = parseBoard(text);
@@ -671,10 +671,12 @@ class _WhiteboardState extends State<Whiteboard> {
         if (ext == null || !RegExp(r'^[a-z0-9]+$').hasMatch(ext)) {
           return;
         }
-        final path =
-            'assets/boards/${board.id}/${sha256.convert(bytes).toString().substring(0, 8)}.$ext';
-        await widget.storage.createDirectory('assets/boards/${board.id}');
-        await widget.storage.writeBytes(path, bytes);
+        final path = await storeBoardAsset(
+          widget.storage,
+          board.id,
+          bytes,
+          ext,
+        );
         if (mounted) addCard('asset', ref: path);
       }
     } catch (e) {
