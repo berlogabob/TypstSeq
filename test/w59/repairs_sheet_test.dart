@@ -223,6 +223,7 @@ Future<(dynamic, _MemoryStorage)> _repairFixture(
   String body = _broken,
   bool degraded = false,
   HealRecord? recent,
+  bool viaMore = false,
 }) async {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
@@ -263,18 +264,43 @@ Future<(dynamic, _MemoryStorage)> _repairFixture(
       ),
     );
   }
-  await _openIncoming(tester);
+  if (viaMore) {
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _pump(tester);
+  } else {
+    await _openIncoming(tester);
+  }
   return (home, storage);
 }
 
 // A mutation refreshes the index, which reconciles reminders through the plugin.
-class _NoNotifications extends FlutterLocalNotificationsPlatform with MockPlatformInterfaceMixin {
+class _NoNotifications extends FlutterLocalNotificationsPlatform
+    with MockPlatformInterfaceMixin {
   @override
   Future<void> cancelAll() async {}
 }
 
 void main() {
   FlutterLocalNotificationsPlatform.instance = _NoNotifications();
+  // FR device pass 2026-12-03: Today links the sheet only on days with
+  // incoming items, so More > Review is the way in on a quiet day.
+  testWidgets('More > Review opens the sheet with Repairs', (tester) async {
+    await _repairFixture(tester, viaMore: true);
+    final scroll = find.descendant(
+      of: find.byKey(const ValueKey('enrich-sheet-scroll')),
+      matching: find.byType(Scrollable),
+    );
+    for (var i = 0; i < 20 && find.text('Repairs').evaluate().isEmpty; i++) {
+      await tester.drag(scroll, const Offset(0, -300));
+      await tester.pump();
+    }
+    expect(find.text('Repairs'), findsOneWidget);
+  });
+
   testWidgets('Incoming shows a reachable dead link repair', (tester) async {
     final (home, _) = await _repairFixture(tester);
     final cards = await home.workspace.loadHealCards();
@@ -297,9 +323,16 @@ void main() {
     expect(find.text('Dead link'), findsOneWidget);
     final repair = find.ancestor(
       of: find.text('Dead link'),
-      matching: find.byKey(Key('heal-card-${cards.cards.firstWhere((card) => card.record.detector == 'drop-link').record.id}')),
+      matching: find.byKey(
+        Key(
+          'heal-card-${cards.cards.firstWhere((card) => card.record.detector == 'drop-link').record.id}',
+        ),
+      ),
     );
-    expect(find.descendant(of: repair, matching: find.textContaining('abc-2')), findsOneWidget);
+    expect(
+      find.descendant(of: repair, matching: find.textContaining('abc-2')),
+      findsOneWidget,
+    );
   });
 
   for (final action in ['accept', 'decline', 'later']) {

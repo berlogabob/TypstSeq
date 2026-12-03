@@ -30,9 +30,8 @@
           "icon": "arrow_drop_down"
         },
         {
-          "t": "chip",
-          "v": "Topic",
-          "icon": "palette"
+          "t": "iconbtn",
+          "v": "palette"
         },
         {
           "t": "spacer"

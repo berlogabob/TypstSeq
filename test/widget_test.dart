@@ -781,6 +781,7 @@ void main() {
           'Context',
           'Share as PDF',
           'Graph',
+          'Review',
           'Processing',
         ],
       );
@@ -3252,13 +3253,7 @@ void main() {
   });
 
   // The Library header (W55.M9) shows search and more only, so it has no capture button.
-  for (final destination in [
-    'graph',
-    'normal',
-    'source',
-    'split',
-    'journal',
-  ]) {
+  for (final destination in ['graph', 'normal', 'source', 'split', 'journal']) {
     testWidgets('clock captures today from $destination', (tester) async {
       final storage = _FailingStorage();
       final vault = Vault.withStorage(storage);
@@ -3554,7 +3549,10 @@ void main() {
       final added = home.sourceController.text as String;
       expect(
         added,
-        source.replaceFirst('part_of: ("lab",)', '"part_of": ("[[lab|Lab]]", "[[uni|University]]",)'),
+        source.replaceFirst(
+          'part_of: ("lab",)',
+          '"part_of": ("[[lab|Lab]]", "[[uni|University]]",)',
+        ),
       );
       await tester.longPress(find.text('Lab'));
       await tester.pumpAndSettle();
@@ -3562,7 +3560,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         home.sourceController.text,
-        source.replaceFirst('part_of: ("lab",)', '"part_of": ("[[uni|University]]",)'),
+        source.replaceFirst(
+          'part_of: ("lab",)',
+          '"part_of": ("[[uni|University]]",)',
+        ),
       );
       await tester.pumpWidget(const SizedBox());
     },

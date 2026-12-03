@@ -415,6 +415,12 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   }
 
   void _select(DatabaseView v) {
+    // With a quick chip on, the shown view's chip only clears that chip and
+    // keeps unsaved edits such as the Board grouping.
+    if (v.id == _c.view.id && _c.quickFilter != null) {
+      _c.setQuickFilter(null);
+      return;
+    }
     // The layout chosen with the switch is not stored in the view: keep it
     // when the view already shown is selected again.
     if (v.id != _c.view.id) setState(() => _layout = v.layout);

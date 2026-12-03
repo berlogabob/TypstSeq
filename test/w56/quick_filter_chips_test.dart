@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
 import 'package:tylog/table/database_view_store.dart';
+import 'package:tylog/table/display_sheet.dart';
 import 'package:tylog/table/table_grid.dart';
 import 'package:tylog/widgets/constants.dart';
 import 'package:tylog/widgets/ds/library_toolbar.dart';
@@ -253,6 +254,24 @@ void main() {
     await tester.tap(find.byKey(const Key('database-chip-saved')));
     await tester.pumpAndSettle();
     expect(controller.quickFilter, isNull);
+  });
+
+  // FR device pass 2026-12-03: All after a quick chip dropped the Board grouping.
+  testWidgets('All after an automatic chip keeps the unsaved grouping', (
+    tester,
+  ) async {
+    final controller = await _controller();
+    final store = await _store(saved: true);
+    await _pump(tester, controller, store: store, layout: ViewLayout.board);
+    controller.setView(viewWith(controller.view, group: 'organization'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quick-chip-organization')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('database-chip-all')));
+    await tester.pumpAndSettle();
+    expect(controller.quickFilter, isNull);
+    expect(controller.view.group, 'organization');
+    expect(find.text('Choose a field to group by'), findsNothing);
   });
 
   testWidgets('automatic chip taps do not change or write saved views', (

@@ -162,38 +162,50 @@ class _AtlasBarState extends State<AtlasBar> {
       padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: 2),
       child: Row(
         children: [
-          // Both menus shrink with an ellipsis: the bar must fit a 360 dp
-          // phone next to the filter button.
-          Flexible(
-            flex: 3,
-            child: PopupMenuButton<String>(
-              tooltip: 'Graph view',
-              initialValue: atlas.map,
-              onSelected: (map) => onChanged(atlas.copyWith(map: map)),
-              itemBuilder: (_) => [
-                for (final entry in atlasMaps.entries)
-                  PopupMenuItem(value: entry.key, child: Text(entry.value)),
-              ],
-              child: _MenuLabel(atlasMaps[atlas.map] ?? atlas.map),
-            ),
-          ),
-          Flexible(
-            flex: 3,
-            child: PopupMenuButton<AtlasLens>(
-              tooltip: 'Colour by',
-              initialValue: atlas.lens,
-              onSelected: (lens) => onChanged(atlas.copyWith(lens: lens)),
-              itemBuilder: (_) => [
-                for (final entry in atlasLensLabels.entries)
-                  PopupMenuItem(value: entry.key, child: Text(entry.value)),
-              ],
-              child: _MenuLabel(
-                atlasLensLabels[atlas.lens]!,
-                icon: Icons.palette_outlined,
+          // The map menu takes the room the buttons leave; when that is under
+          // _kLensLabelWidth the colour menu is its icon only, so
+          // "Neighbourhood" fits a 360 dp phone (FR device pass 2026-12-03).
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  Flexible(
+                    child: PopupMenuButton<String>(
+                      tooltip: 'Graph view',
+                      initialValue: atlas.map,
+                      onSelected: (map) => onChanged(atlas.copyWith(map: map)),
+                      itemBuilder: (_) => [
+                        for (final entry in atlasMaps.entries)
+                          PopupMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ),
+                      ],
+                      child: _MenuLabel(atlasMaps[atlas.map] ?? atlas.map),
+                    ),
+                  ),
+                  PopupMenuButton<AtlasLens>(
+                    tooltip: 'Colour by',
+                    initialValue: atlas.lens,
+                    onSelected: (lens) => onChanged(atlas.copyWith(lens: lens)),
+                    itemBuilder: (_) => [
+                      for (final entry in atlasLensLabels.entries)
+                        PopupMenuItem(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
+                    ],
+                    child: _MenuLabel(
+                      box.maxWidth < _kLensLabelWidth
+                          ? null
+                          : atlasLensLabels[atlas.lens]!,
+                      icon: Icons.palette_outlined,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const Spacer(),
           if (widget.views != null) _viewsMenu(),
           if (canSearch)
             IconButton(
@@ -356,18 +368,22 @@ class _AtlasBarState extends State<AtlasBar> {
   );
 }
 
+/// Room the two menus need before the colour menu shows its label.
+const _kLensLabelWidth = 260.0;
+
 class _MenuLabel extends StatelessWidget {
   const _MenuLabel(this.text, {this.icon});
 
-  final String text;
+  final String? text;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: kSpace8,
+      // Icon only: a 48 dp square tap target, no arrow.
+      padding: EdgeInsets.symmetric(
+        horizontal: text == null ? kSpace12 : kSpace8,
         vertical: kSpace12,
       ),
       child: Row(
@@ -375,19 +391,20 @@ class _MenuLabel extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, color: color),
-            const SizedBox(width: kSpace4),
+            if (text != null) const SizedBox(width: kSpace4),
           ],
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: color),
+          if (text case final text?)
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: color),
+              ),
             ),
-          ),
-          Icon(Icons.arrow_drop_down, color: color),
+          if (text != null) Icon(Icons.arrow_drop_down, color: color),
         ],
       ),
     );

@@ -221,7 +221,9 @@ class _GraphViewState extends State<GraphView>
     final communities = _zoneCommunities;
     final positions = _positions;
     _clusters =
-        (communities == null || positions == null || _layout != GraphLayout.force)
+        (communities == null ||
+            positions == null ||
+            _layout != GraphLayout.force)
         ? null
         : clusterAggregates(graph, positions, communities);
   }
@@ -397,9 +399,9 @@ class _GraphViewState extends State<GraphView>
               alignment: Alignment.centerLeft,
               child: Text(
                 '${displayGraph.nodes.length} notes in part-of relations',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
           ),
@@ -611,14 +613,16 @@ class _GraphViewState extends State<GraphView>
   void _fit(Size viewport, Size canvas, {bool animate = false}) {
     void apply(Matrix4 end) =>
         animate ? _animateTo(end) : _transform.value = end;
-    if (_layout == GraphLayout.timeline && canvas.height > canvas.width) {
-      // Vertical timeline: fit the width, start at the top (newest day).
+    if ((_layout == GraphLayout.timeline || _layout == GraphLayout.tree) &&
+        canvas.height > canvas.width) {
+      // Vertical timeline or outline: fit the width, start at the top, the
+      // first line below the fit button.
       final scale = math.min(1.0, viewport.width / canvas.width);
       apply(
         Matrix4.identity()
           ..translateByDouble(
             (viewport.width - canvas.width * scale) / 2,
-            0,
+            kMinTapTarget,
             0,
             1,
           )
@@ -754,6 +758,10 @@ Map<String, Offset>? instantPositions(
         for (final n in graph.nodes)
           if (!hasParent.contains(n.path)) n.path,
       ];
+      // Portrait (phone): an outline, one note per line, so titles fit.
+      if (canvas.height > canvas.width) {
+        return _treeColumn(graph, children, roots);
+      }
       // Nodes only reachable through a part-of cycle get a root of their own.
       var placed = layoutTreeIds(top, {...children, top: roots}).positions;
       for (final n in graph.nodes) {
@@ -766,6 +774,36 @@ Map<String, Offset>? instantPositions(
           if (placed[n.path] case final p?) n.path: Offset(p.x, p.y - 180),
       };
   }
+}
+
+const _kTreeIndent = 28.0;
+
+/// Outline of the part-of forest: parents above their children, each note on
+/// its own line, indented by depth. Nodes only on a cycle start a root each.
+Map<String, Offset> _treeColumn(
+  NoteGraph graph,
+  Map<String, List<String>> children,
+  List<String> roots,
+) {
+  final out = <String, Offset>{};
+  void visit(String id, int depth) {
+    if (out.containsKey(id)) return;
+    out[id] = Offset(
+      32 + depth * _kTreeIndent,
+      32 + out.length * _kTimelineLine,
+    );
+    for (final child in children[id] ?? const <String>[]) {
+      visit(child, depth + 1);
+    }
+  }
+
+  for (final root in roots) {
+    visit(root, 0);
+  }
+  for (final n in graph.nodes) {
+    visit(n.path, 0);
+  }
+  return out;
 }
 
 /// Chronological layout: day nodes on the x-axis by date, articles pulled toward
@@ -1561,6 +1599,8 @@ class GraphPainter extends CustomPainter {
     final timeline = activeLayout == GraphLayout.timeline;
     final alwaysLabel = timeline || activeLayout == GraphLayout.tree;
     final sideLabels = timeline && size.height > size.width;
+    final treeColumn =
+        activeLayout == GraphLayout.tree && size.height > size.width;
     final rowDay = <String, String>{};
     final dayNotes = <String, List<String>>{};
     if (sideLabels) {
@@ -1708,9 +1748,19 @@ class GraphPainter extends CustomPainter {
         maxLines: 1,
         ellipsis: '…',
       );
-      if (sideLabels && !isEntity) {
+      if ((sideLabels && !isEntity) || treeColumn) {
         final maxWidth = math.max(40.0, size.width - center.dx - radius - 12);
         final days = (dayNotes[node.path] ?? <String>[])..sort();
+        if (days.isEmpty) {
+          textPainter
+            ..textAlign = TextAlign.left
+            ..layout(maxWidth: maxWidth);
+          textPainter.paint(
+            canvas,
+            center + Offset(radius + 6, -textPainter.height / 2),
+          );
+          continue;
+        }
         final daysPainter = TextPainter(
           text: TextSpan(
             text: days.join(' · '),

@@ -4,7 +4,8 @@ import 'widgets/ds/page_header.dart';
 import 'reading_log.dart';
 import 'review_queue.dart';
 import 'widgets/heal_cards.dart';
-import 'package:tylog_core/tylog_core.dart' show HealRecord, partOfTargets, partOfValue, partOfWritesLinks;
+import 'package:tylog_core/tylog_core.dart'
+    show HealRecord, partOfTargets, partOfValue, partOfWritesLinks;
 import 'namespace_migration.dart';
 import 'dart:async';
 import 'widgets/app_icons.dart';
@@ -2553,6 +2554,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               title: 'Views',
               children: [
                 tile(_ShellAction.graph, AppIcons.graph, 'Graph'),
+                // Repairs and Small models live in this sheet; Today only
+                // links it on days with incoming items (FR device pass).
+                if (vault != null)
+                  tile(
+                    _ShellAction.review,
+                    Icons.rate_review_outlined,
+                    'Review',
+                  ),
                 if (vault != null)
                   tile(
                     _ShellAction.processing,
@@ -2677,6 +2686,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _showSettings();
       case _ShellAction.processing:
         await _showProcessing();
+      case _ShellAction.review:
+        await _showEnrichIncoming();
     }
   }
 
@@ -4389,6 +4400,7 @@ enum _ShellAction {
   split,
   backlinks,
   settings,
+  review,
 }
 
 List<String> _csvValues(String value) =>

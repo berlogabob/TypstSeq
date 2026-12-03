@@ -511,6 +511,38 @@ void main() {
     expect(find.text('Recency'), findsOneWidget);
   });
 
+  // FR device pass 2026-12-03: the map menu read "N…" on a 360 dp phone.
+  testWidgets('atlas bar shows the whole map name at 360 dp', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final map in ['local', 'structure', 'timeline']) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AtlasBar(
+              atlas: AtlasState(map: map),
+              onChanged: (_) {},
+              kinds: const {},
+              origins: const {},
+              views: const [],
+              onApplyView: (_) {},
+              onSaveView: (_) {},
+            ),
+          ),
+        ),
+      );
+      // The test font is wider than Roboto: check the room, not the glyphs.
+      // "Neighbourhood" in Roboto 14 needs about 140 dp with its arrow.
+      expect(
+        tester.getSize(find.byTooltip('Graph view')).width,
+        greaterThanOrEqualTo(150),
+        reason: map,
+      );
+      expect(tester.getSize(find.byTooltip('Colour by')).width, 48);
+    }
+  });
+
   testWidgets('atlas bar search reports the query and is hidden on Territory', (
     tester,
   ) async {
