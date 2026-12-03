@@ -2164,7 +2164,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
   Drafting notes (accepted by Claude): the header lock stays on managed columns only (locking every read-only column would lock Title and Tags); dates also as `2 Feb 2026` in table cells (the frame shows it there); two lock texts are defined (read-only column, read-only database); Contains is already first, only the dot and the order of the rest change.
 - [x] W56.86 (luna) Board card: label above value, regular labels, no mid-word wrap (test first) (W56.54a item 1) (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W56.86b (sonnet) Board card: label above value, regular labels, no mid-word wrap (W56.54a item 1) (stacked flag on PropertyField/RecordCard, Board passes it; gate green 00:13)
-- [ ] W56.87 (luna) Board columns end under their last card (test first) (W56.54a item 2)
+- [x] W56.87 (luna) Board columns end under their last card (test first) (W56.54a item 2) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W56.87b (sonnet) Board columns end under their last card (W56.54a item 2)
 - [ ] W56.88 (luna) Read-only Board: lock line, no New (test first) (W56.54a item 3)
 - [ ] W56.88b (sonnet) Read-only Board: lock line, no New button (W56.54a item 3)
