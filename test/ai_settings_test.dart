@@ -266,21 +266,34 @@ void main() {
               'translate': {
                 'quality': 'fast',
                 'priority': ['studio'],
+              },
+              'enrich': {
+                'priority': ['studio'],
                 'custom': true,
               },
             },
           }),
         );
+        // The existing translate rule drops unknown translate keys, so the
+        // "other keys kept" proof uses enrich, which merges the file's keys.
         await writeAiSettings(
           storage,
-          const AiSettings().withPriority('translate', []),
+          const AiSettings(
+            translate: AiTask(quality: 'fast'),
+          ).withPriority('translate', []).withPriority('enrich', []),
         );
         final task =
             (jsonDecode(await storage.readText(aiSettingsPath))
                     as Map)['tasks']['translate']
                 as Map;
         expect(task.containsKey('priority'), isFalse);
-        expect(task['custom'], isTrue);
+        expect(task['quality'], 'fast');
+        final enrich =
+            (jsonDecode(await storage.readText(aiSettingsPath))
+                    as Map)['tasks']['enrich']
+                as Map;
+        expect(enrich.containsKey('priority'), isFalse);
+        expect(enrich['custom'], isTrue);
       },
     );
 

@@ -176,6 +176,9 @@ String translateModelFor(AiTask t) =>
 
 enum AiPreset { light, best }
 
+/// Tasks whose `priority` list of connection ids the app edits.
+const aiPriorityTasks = ['translate', 'enrich', 'phrases'];
+
 class AiSettings {
   const AiSettings({
     this.connections = const [],
@@ -185,9 +188,14 @@ class AiSettings {
     this.screenshots = const AiServerTask(),
     this.enrich = const AiServerTask(),
     this.enrichFallback,
+    this.priority = const {},
   });
 
   final List<AiConnection> connections;
+
+  /// Connection order per task in [aiPriorityTasks]. A key with an empty list
+  /// clears the list in the file on write; an absent key leaves the file as is.
+  final Map<String, List<String>> priority;
   final AiTask transcribe;
   final AiTask translate;
   final AiServerTask articles;
@@ -204,13 +212,17 @@ class AiSettings {
 
   /// Connection ids for [task] (`translate`, `enrich` or `phrases`) in the order
   /// the worker asks them; empty when none is set or the task is unknown.
-  List<String> priorityFor(String task) => throw UnimplementedError();
+  List<String> priorityFor(String task) => priority[task] ?? const [];
 
   /// A copy with [order] as the priority of [task] (duplicates dropped, first
   /// kept). An empty list clears it: the key is removed from `ai.json` on write.
   /// A task never given here keeps whatever list the file has.
-  AiSettings withPriority(String task, List<String> order) =>
-      throw UnimplementedError();
+  AiSettings withPriority(String task, List<String> order) => copyWith(
+    priority: {
+      ...priority,
+      if (aiPriorityTasks.contains(task)) task: order.toSet().toList(),
+    },
+  );
 
   /// The connection a task uses when none is chosen: never a cloud one, so
   /// text leaves the device only when the user picks a cloud server.
@@ -244,7 +256,9 @@ class AiSettings {
     AiServerTask? screenshots,
     AiServerTask? enrich,
     Object? enrichFallback = _unset,
+    Map<String, List<String>>? priority,
   }) => AiSettings(
+    priority: priority ?? this.priority,
     connections: connections ?? this.connections,
     transcribe: transcribe ?? this.transcribe,
     translate: translate ?? this.translate,
@@ -276,6 +290,13 @@ class AiSettings {
         : screenshots,
     enrich: enrich.connection == id ? const AiServerTask() : enrich,
     enrichFallback: enrichFallback == id ? null : enrichFallback,
+    priority: {
+      for (final e in priority.entries)
+        e.key: [
+          for (final c in e.value)
+            if (c != id) c,
+        ],
+    },
   );
 
   Map<String, Object?> toJson() => {
@@ -283,11 +304,21 @@ class AiSettings {
     'connections': [for (final connection in connections) connection.toJson()],
     'tasks': {
       'transcribe': transcribe.toJson(),
-      'translate': translate.toJson(),
+      'translate': {...translate.toJson(), ..._priorityJson('translate')},
       'articles': articles.toJson(),
       'screenshots': screenshots.toJson(),
-      'enrich': {...enrich.toJson(), 'fallback_connection': ?enrichFallback},
+      'enrich': {
+        ...enrich.toJson(),
+        'fallback_connection': ?enrichFallback,
+        ..._priorityJson('enrich'),
+      },
+      if (priorityFor('phrases').isNotEmpty)
+        'phrases': _priorityJson('phrases'),
     },
+  };
+
+  Map<String, Object?> _priorityJson(String task) => {
+    if (priorityFor(task).isNotEmpty) 'priority': priorityFor(task),
   };
 
   factory AiSettings.fromJson(Object? json) {
@@ -314,6 +345,16 @@ class AiSettings {
       enrichFallback: switch (tasks is Map ? tasks['enrich'] : null) {
         {'fallback_connection': final String id} => id,
         _ => null,
+      },
+      priority: {
+        for (final task in aiPriorityTasks)
+          if (tasks is Map &&
+              tasks[task] is Map &&
+              tasks[task]['priority'] is List)
+            task: [
+              for (final c in tasks[task]['priority'] as List)
+                if (c is String) c,
+            ],
       },
     );
   }
@@ -367,7 +408,7 @@ Future<void> writeAiSettings(VaultStorage storage, AiSettings settings) async {
     if (tasks is Map) ...tasks.cast<String, Object?>(),
     'transcribe': settings.transcribe.toJson(),
     'translate': {
-      // The worker's connection order (A, B, C); this app does not edit it.
+      // The worker's connection order stays unless the settings mention it.
       if (tasks is Map)
         if (tasks['translate'] case {'priority': final List order})
           'priority': order,
@@ -383,6 +424,20 @@ Future<void> writeAiSettings(VaultStorage storage, AiSettings settings) async {
           (key, value) => key == 'fallback_connection' && value == null,
         ),
   };
+  final merged = all['tasks'] as Map<String, Object?>;
+  for (final task in aiPriorityTasks) {
+    final order = settings.priority[task];
+    if (order == null) continue;
+    final entry = <String, Object?>{
+      if (merged[task] is Map) ...(merged[task] as Map).cast<String, Object?>(),
+    };
+    if (order.isEmpty) {
+      entry.remove('priority');
+    } else {
+      entry['priority'] = order;
+    }
+    if (entry.isNotEmpty || merged.containsKey(task)) merged[task] = entry;
+  }
   await storage.createDirectory('_system/settings');
   await storage.writeText(path, jsonEncode(all));
 }
