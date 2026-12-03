@@ -20,12 +20,7 @@ import 'package:tylog_core/safe_file_name.dart';
 
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show
-        Decision,
-        decisionsDir,
-        encodeDecisions,
-        loadOntology,
-        redirectDecisionSource;
+    show Decision, appendDecisions, loadOntology, redirectDecisionSource;
 
 import 'bot_vault/decisions.dart' show checkBotManifest;
 import 'calendar_feeds.dart';
@@ -1809,11 +1804,7 @@ class WorkspaceController extends ChangeNotifier {
   Future<void> _appendDecisions(Vault opened, List<Decision> rows) async {
     if (rows.isEmpty) return;
     try {
-      await opened.storage.createDirectory(decisionsDir);
-      await opened.storage.appendBytes(
-        '$decisionsDir/${rows.first.device}.jsonl',
-        utf8.encode(encodeDecisions(rows)),
-      );
+      await appendDecisions(opened.storage, rows.first.device, rows);
     } catch (_) {
       // Decision logging is best effort and must not fail the user operation.
     }

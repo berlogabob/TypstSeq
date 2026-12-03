@@ -99,21 +99,14 @@ Future<void> sendIssueToGithub({
   )) {
     throw StateError('Issue could not be saved');
   }
-  await vault.storage.createDirectory(decisionsDir);
-  const path = '$decisionsDir/github.jsonl';
-  await vault.storage.appendBytes(
-    path,
-    utf8.encode(
-      encodeDecisions([
-        Decision(
-          at: DateTime.now().toIso8601String(),
-          device: 'github',
-          item: issue.notePath,
-          source: 'issue',
-          action: 'sent',
-          target: '$repo#$number',
-        ),
-      ]),
+  await appendDecisions(vault.storage, 'github', [
+    Decision(
+      at: DateTime.now().toIso8601String(),
+      device: 'github',
+      item: issue.notePath,
+      source: 'issue',
+      action: 'sent',
+      target: '$repo#$number',
     ),
-  );
+  ]);
 }
