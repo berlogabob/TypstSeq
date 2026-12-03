@@ -560,6 +560,11 @@ Body
         home: Whiteboard(board: board, storage: storage, index: null),
       ),
     );
+    // Let the board's real-disk start (hash read) finish first: under a
+    // full-suite load it landed mid-drag and the card stayed at 30 (FR gates).
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     final gesture = await tester.startGesture(
       tester.getCenter(find.byKey(const ValueKey('board-card-drag'))),
