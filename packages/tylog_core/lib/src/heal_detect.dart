@@ -167,7 +167,8 @@ const healDetectors = <String, HealDetector>{
   'journal-date': detectJournalDate,
   'literal-code': detectLiteralCode,
   'case-only': detectCaseOnly,
-  // md-path, anchor, redirect, raw-ref,
+  'md-path': detectMdPath,
+  // anchor, redirect, raw-ref,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -195,14 +196,20 @@ Future<List<HealRecord>> detectHeal(
     if (only != null && !only.contains(entry.key)) continue;
     final records = [...await entry.value(context)];
     records.sort((a, b) => a.subject.compareTo(b.subject));
+    final alternatives = <(String, int)>{};
     for (final record in records) {
       if (ledger.blocks(record.id) ||
           record.edits.any((e) => occupied.contains((e.path, e.start)))) {
         continue;
       }
       result.add(record);
-      occupied.addAll(record.edits.map((e) => (e.path, e.start)));
+      if (entry.key == 'md-path' && record.tier == 2) {
+        alternatives.addAll(record.edits.map((e) => (e.path, e.start)));
+      } else {
+        occupied.addAll(record.edits.map((e) => (e.path, e.start)));
+      }
     }
+    occupied.addAll(alternatives);
   }
   return result;
 }
@@ -457,5 +464,68 @@ Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectMdPath(HealContext context) =>
-    throw UnimplementedError();
+Future<List<HealRecord>> detectMdPath(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    final notes = context.notes;
+    if (healGroup(problem.target, notes) != 'md_path' ||
+        isHealProtectedPath(problem.path)) {
+      continue;
+    }
+    final name = problem.target.split('/').last.replaceFirst(
+      RegExp(r'(?:\.md)+$', caseSensitive: false),
+      '',
+    );
+    final candidates = <String, NoteRef>{};
+    for (final note in notes) {
+      final basename = note.path.split('/').last;
+      final dot = basename.lastIndexOf('.');
+      final stem = dot > 0 ? basename.substring(0, dot) : basename;
+      if (note.title == name || note.aliases.contains(name) || stem == name) {
+        candidates[note.id] = note;
+      }
+    }
+    if (candidates.isEmpty) continue;
+    final source = await context.text(problem.path);
+    for (final note in candidates.values) {
+      final groups = <String, List<HealEdit>>{};
+      for (final call in refNoteCalls(source)) {
+        if (call.target != problem.target ||
+            call.args.trim().isNotEmpty ||
+            call.labelStart == null) {
+          continue;
+        }
+        final before = source.substring(call.start, call.end);
+        final label = source.substring(call.labelStart!, call.labelEnd!);
+        groups.putIfAbsent(before, () => []).add(
+          HealEdit(
+            path: problem.path,
+            start: call.start,
+            before: before,
+            after: '#tylog.ref-note(${typstString(note.id)})[$label]',
+          ),
+        );
+      }
+      for (final edits in groups.values) {
+        records.add(
+          HealRecord.proposed(
+            detector: 'md-path',
+            tier: candidates.length == 1 ? detectorTier['md-path']! : 2,
+            at: context.now.toIso8601String(),
+            device: context.device,
+            subject: problem.path,
+            edits: edits,
+            shaBefore: {problem.path: healSha(source)},
+            evidence: {
+              'problem': 'broken-link',
+              'target': problem.target,
+              'by': 'heal/1',
+              if (candidates.length > 1) 'candidates': candidates.length,
+            },
+          ),
+        );
+      }
+    }
+  }
+  return records;
+}
