@@ -330,3 +330,35 @@ class TypstTable {
     return (table: null, reason: reason);
   }
 }
+
+enum TypstGroup { header, body, footer }
+
+/// A cell of the placed grid. [child] is null for a filler: an empty slot Typst adds.
+class PlacedCell {
+  const PlacedCell({required this.child, required this.row, required this.column, required this.rowSpan, required this.colSpan, required this.group});
+  final TypstChild? child; // a `[a]` or `table.cell(...)` child (the inner one inside a header or footer)
+  final int row;
+  final int column;
+  final int rowSpan;
+  final int colSpan;
+  final TypstGroup group;
+}
+
+class TypstGrid {
+  const TypstGrid({required this.cells, required this.rows, required this.columns, required this.namesRow});
+  final List<PlacedCell> cells; // sorted by row, then column; fillers included
+  final int rows;
+  final int columns;
+  final int namesRow; // last row of the first header; 0 when the table has no header
+}
+
+class TypstTableModel {
+  const TypstTableModel({required this.table, required this.grid});
+  final TypstTable table;
+  final TypstGrid grid;
+}
+
+({TypstGrid? grid, String? reason}) placeTypstTable(TypstTable table) => throw UnimplementedError();
+
+/// parseTypstTable + placeTypstTable; the first failure's reason.
+({TypstTableModel? model, String? reason}) loadTypstTable(String source) => throw UnimplementedError();
