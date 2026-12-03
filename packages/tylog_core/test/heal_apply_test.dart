@@ -28,7 +28,7 @@ void main() {
     });
     test('rejects ambiguous offsets and already-applied text', () {
       final r = record([edit(0, 'X', 'Y')]);
-      expect(applyEdits('X X', r), isNull);
+      expect(applyEdits('a X X', r), isNull);
       final result = applyEdits('X', r)!;
       expect(applyEdits('gone', r), isNull);
       expect(applyEdits(result, r), isNull);
