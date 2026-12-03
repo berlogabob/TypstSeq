@@ -468,6 +468,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
 
   Widget _card(TableData data, List<TableColumn> cols, int row) => RecordCard(
     key: Key('record-card-$row'),
+    label: data.fixedRows[row],
     title: data.rows[row].first,
     fields: [
       for (final col in cols)

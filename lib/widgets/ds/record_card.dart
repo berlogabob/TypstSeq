@@ -50,6 +50,14 @@ class RecordCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (label != null)
+                  Text(
+                    label!,
+                    key: const Key('record-card-label'),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 Row(
                   children: [
                     if (selected) const Checkbox(value: true, onChanged: null),
