@@ -1,2 +1,3 @@
 task	model	start	minutes	files	out_of_scope	gate	attempt
 W61.1	gpt-6-luna	17:20	1	packages/tylog_core/lib/src/part_of.dart,packages/tylog_core/lib/tylog_core.dart,packages/tylog_core/test/part_of_test.dart	0	pass	1
+W61.1b	gpt-6.1-terra	17:22	0	packages/tylog_core/lib/src/part_of.dart	0	pass	1
