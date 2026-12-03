@@ -12,6 +12,12 @@ import 'widgets/app_icons.dart';
 import 'widgets/ds/app_empty_state.dart';
 import 'widgets/loading.dart';
 
+/// A cell's fill: [base] lerped toward the surface by `0.35 + t`, where
+/// `t = (0.18 * depth + (oddSibling ? 0.07 : 0)).clamp(0, 0.6)`.
+@visibleForTesting
+Color territoryCellFill({required Color base, required int depth, required bool oddSibling, required ColorScheme scheme}) =>
+    throw UnimplementedError();
+
 /// A cell's children are revealed once its on-screen area exceeds this square
 /// (per-cell semantic zoom — big communities open earlier than small ones).
 const kRevealPx = 180.0;
@@ -30,6 +36,7 @@ class VoronoiView extends StatefulWidget {
     this.initialSelectedPath,
     this.onSelectionChanged,
     this.clusterNames = const {},
+    this.lensFills = const {},
     this.onRenameCluster,
     @visibleForTesting this.computeLayout,
   });
@@ -45,6 +52,9 @@ class VoronoiView extends StatefulWidget {
 
   /// cluster label -> user-chosen display name.
   final Map<String, String> clusterNames;
+
+  /// Cluster label to lens base colour, from territoryLensColors.
+  final Map<String, Color> lensFills;
 
   /// Called to persist a cluster rename (new label, new name). Null when
   /// renaming is disabled.

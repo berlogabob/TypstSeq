@@ -91,6 +91,48 @@ void main() {
     expect(HSVColor.fromColor(colorForSlot(0, 2, scheme)).saturation, isNot(0));
   });
 
+  test('territory cell fill lerps by depth and sibling parity', () {
+    const scheme = ColorScheme.light();
+    const base = Colors.blue;
+    expect(
+      territoryCellFill(
+        base: base,
+        depth: 0,
+        oddSibling: false,
+        scheme: scheme,
+      ),
+      Color.lerp(base, scheme.surface, 0.35),
+    );
+    expect(
+      territoryCellFill(
+        base: base,
+        depth: 1,
+        oddSibling: true,
+        scheme: scheme,
+      ),
+      Color.lerp(base, scheme.surface, 0.35 + 0.25),
+    );
+    expect(
+      territoryCellFill(
+        base: base,
+        depth: 3,
+        oddSibling: false,
+        scheme: scheme,
+      ),
+      Color.lerp(base, scheme.surface, 0.95),
+    );
+  });
+
+  test('VoronoiView defaults lens fills to an empty map', () {
+    final view = VoronoiView(
+      index: index,
+      communities: communities,
+      indexRevision: 1,
+      onOpenPath: (_) {},
+    );
+    expect(view.lensFills, isEmpty);
+  });
+
   testWidgets('a failed layout stops and offers Retry', (tester) async {
     var calls = 0;
     var fail = true;
