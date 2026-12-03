@@ -52,7 +52,7 @@ Projects and articles are ordinary notes with `kind: "project"` or `kind: "artic
 
 TyLog opens on Today. Today contains quick capture, due tasks, referenced dates, recent notes, backlinks, and inbox notes.
 
-Primary areas are Today, Journal, Tasks, and Library. Library contains Notes, Projects, Articles, Calendar, and Search. Graph opens from More → Views and offers five views: Focused, Overview, All files, Timeline, and Voronoi. Voronoi packs the vault into zoomable cells — community, then tag, then note — sized by note count; zooming or tapping a cell reveals the level below, and tapping a note cell opens the note. Android uses bottom navigation; macOS uses a navigation rail.
+Primary areas are Today, Journal, Tasks, and Library. Library contains Notes, Projects, Articles, Calendar, and Search. Graph opens from More → Views and offers six maps: Territory, Topics, Network, Neighbourhood, Timeline and Structure. Territory packs the vault into zoomable cells — community, then tag, then note — sized by note count; zooming or tapping a cell reveals the level below, and tapping a note cell opens the note. Topics shows the 40 busiest topics. Network shows the best-connected notes and the topics that join at least two of them. Neighbourhood shows the notes around the open note. Structure shows the notes that are part of something, as a tree from the whole down to its parts. The Colour menu colours notes by Topic, Kind, Origin or Recency. The Filters sheet hides notes by origin and kind, shows or hides suggested links, and can show only unlinked notes; on Timeline it also sets the Window (7, 30, 45 or 90 days) and on Neighbourhood the Depth (1 to 3 hops). Map search dims what does not match and hides nothing. A view (map, colour, filters, window and depth) can be saved from the views menu and applied later. Android uses bottom navigation; macOS uses a navigation rail.
 
 Android and macOS are the release platforms. The included iOS host supports development checks on iPad. A physical iPad run requires selecting an Apple development team in `ios/Runner.xcworkspace`, allowing Xcode to register and provision the device, and trusting the development certificate on the iPad. An iPad simulator does not require signing.
 
@@ -75,7 +75,7 @@ The clock button adds a `- HH:MM` list item to today's page, above the app-writt
 
 More → New entity creates a person, place, organization or any kind you type (typed kinds are offered next time). The fields follow the kind: email for people and organizations, address for places and organizations, and a link or map URL for every kind. Links and emails are tappable in the entity card.
 
-Graph → Timeline shows the articles you opened or finished, each joined to the day it was added, the day you last opened it, and the day you finished it (Opened and Finished filters). On a phone it is a list, newest day first, each article on its own line with its added / opened / finished dates.
+Graph → Timeline shows the articles you opened or finished, each joined to the day it was added, the day you last opened it, and the day you finished it (Opened and Finished filters). The Window in the Filters sheet sets how many recent days with activity it shows. On a phone it is a list, newest day first, each article on its own line with its added / opened / finished dates.
 
 Tapping a note link whose target does not exist offers to create that note (like Logseq/Obsidian). If two notes share the linked title, a picker lists both owners.
 

@@ -7,6 +7,10 @@ their history is in the commit log and the GitHub release notes.
 
 ### New
 
+- The graph has a Structure map: the notes that are part of something, drawn as a tree.
+- The Network map shows the best-connected notes, with the topics that join at least two of them.
+- The Timeline map has a window of 7, 30, 45 or 90 days in the Filters sheet.
+- The Neighbourhood map has a depth of 1 to 3 hops in the Filters sheet.
 - The links panel shows where each link came from: the source, the machine, you, or outdated. A badge marks the link, and "Undo" removes it again.
 - The AI Servers page has a connection order for each task, so you choose which connection a task tries first.
 - The graph has a Recency lens that colours each note by when it was last changed and fades the older ones.
