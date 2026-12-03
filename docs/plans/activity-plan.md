@@ -2402,7 +2402,7 @@ Deviations from the design found in the code while drafting (accepted by Claude 
 Claude's calls 2026-12-03 on the drafter's two questions: a held index does not get a hard block (heal reads the previous good index, every write is guarded by the span check and the ledger); in-app tier 1 on the healer Mac has no compile check: its records come from the same detectors whose fixes compile on the test vault in every parity row, and a stale span writes `outdated` and edits nothing.
 - [x] W59.1 (luna) HealRecord, the ledger and its status rules (W46.1): test first (gpt-6-luna, 0 min, attempt 2)
 - [x] W59.1b (terra) HealRecord, the ledger and its status rules (W46.1): implemented (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W59.2 (luna) applyEdits, revertEdits, healSha and healPreview (W46.2): test first
+- [x] W59.2 (luna) applyEdits, revertEdits, healSha and healPreview (W46.2): test first (gpt-6-luna, 1 min, attempt 1)
 - [ ] W59.2b (terra) applyEdits, revertEdits, healSha and healPreview (W46.2): implemented
 - [ ] W59.3 (luna) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): test first
 - [ ] W59.3b (terra) refNoteCalls and rawRefNoteCalls: exact spans of ref-note links (W46.3): implemented
