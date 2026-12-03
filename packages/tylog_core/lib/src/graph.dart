@@ -147,7 +147,47 @@ NoteGraph buildNoteGraph(VaultIndex index) {
 }
 
 /// Notes that take part in a part_of relation, joined by `partOf` edges drawn child to parent.
-NoteGraph buildStructureGraph(VaultIndex index) => throw UnimplementedError();
+NoteGraph buildStructureGraph(VaultIndex index) {
+  final notesById = {for (final note in index.notes) note.id: note};
+  final pairs = <(String, String)>{};
+  for (final entry in childrenByParent(index.notes).entries) {
+    final parent = notesById[entry.key]!;
+    for (final child in entry.value) {
+      if (child.path != parent.path) pairs.add((child.path, parent.path));
+    }
+  }
+  final paths = <String>{
+    for (final (child, parent) in pairs) ...[child, parent],
+  };
+  final problemCounts = <String, int>{};
+  for (final problem in index.problems) {
+    problemCounts.update(
+      problem.subject,
+      (value) => value + 1,
+      ifAbsent: () => 1,
+    );
+  }
+  final nodes = <GraphNode>[
+    for (final note in index.notesByPath.values)
+      if (paths.contains(note.path))
+        GraphNode(
+          path: note.path,
+          title: note.title,
+          noteKind: note.kind,
+          origin: originOf(note),
+          problemCount: problemCounts[note.path] ?? 0,
+          modifiedMillis: note.modifiedMillis,
+        ),
+  ];
+  final edges = <GraphEdge>[
+    for (final (child, parent) in pairs)
+      GraphEdge(from: child, to: parent, kind: GraphEdgeKind.partOf),
+  ]..sort((a, b) {
+    final byFrom = a.from.compareTo(b.from);
+    return byFrom != 0 ? byFrom : a.to.compareTo(b.to);
+  });
+  return NoteGraph(nodes: nodes, edges: edges);
+}
 
 /// Adds one hub node per distinct key returned by [keyOf] (a tag or citekey)
 /// plus a note->hub edge per note carrying it. A key on k notes yields k edges,
