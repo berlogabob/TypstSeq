@@ -2507,7 +2507,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.29 (luna) test first: the Neighbourhood depth control in the Filters sheet (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.29b (sonnet) the Neighbourhood depth control (Depth section (atlas-depth) in the Neighbourhood Filters sheet; drift as for the Timeline frame; frame covered, baseline drift raised by hand then --update; gate green 16:39)
 - [x] W60.30 (sonnet) docs: manual and changelog for the atlas (manual rewritten for the six maps, window and depth; four changelog lines under the top section; gate green 16:39)
-- [ ] W60.31 (sonnet) docs: ADR 0002, conceptual model, vault format for the atlas
+- [x] W60.31 (sonnet) docs: ADR 0002, conceptual model, vault format for the atlas (ADR sentence fixed (status lens Neighbourhood only), six maps and Structure in conceptual model, part_of line in vault-format; gate green 16:39)
 - [ ] W60.32 (sonnet) docs: PLAN, CONTEXT and the atlas README status
 ### Wave 60, small-model hand-over (Wave 40 P4 rest)
 - [ ] W60.40 (luna) test first: slmGuard (keep a small model only if it matches the general one)

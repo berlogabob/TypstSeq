@@ -109,6 +109,7 @@ Entity parent relations are expressed in the open `properties` map as
 resolves those names against notes; the value is not a filesystem path.
 `project` remains accepted as a legacy parent hint. Aliases are names of the
 same note and should be unique enough to resolve predictably.
+The graph draws `part_of` as the Structure map; the map reads these values and never changes the files.
 
 ```typst
 #show: tylog.note.with(

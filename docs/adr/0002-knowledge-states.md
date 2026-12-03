@@ -9,7 +9,7 @@ Suggestions (links, mentions, tags) and vocabulary (tags, entity kinds, clusters
 
 ## Decision
 
-Every fact and vocabulary item has one status: proposed, accepted, rejected, auto, obsolete. Facts = links, mentions, tags on a note. Vocabulary = tags, entity kinds, clusters. Every proposal and decision records `proposed_by` (`llm:<model>`, `rule`, `user`, `auto`) and `confidence` when known. LLMs and rules only propose. Vocabulary never changes without a decision; cluster merges/splits/renames are proposals in Incoming. Desktop auto-links are recorded with status `auto`. The graph and Voronoi draw these statuses: accepted solid, proposed dashed, rejected hidden.
+Every fact and vocabulary item has one status: proposed, accepted, rejected, auto, obsolete. Facts = links, mentions, tags on a note. Vocabulary = tags, entity kinds, clusters. Every proposal and decision records `proposed_by` (`llm:<model>`, `rule`, `user`, `auto`) and `confidence` when known. LLMs and rules only propose. Vocabulary never changes without a decision; cluster merges/splits/renames are proposals in Incoming. Desktop auto-links are recorded with status `auto`. The Neighbourhood map draws these statuses: accepted solid, proposed dashed, rejected hidden. Territory (the Voronoi map) draws no statuses.
 
 ## Consequences
 
@@ -17,3 +17,4 @@ Every fact and vocabulary item has one status: proposed, accepted, rejected, aut
 - Thesis can measure accept rate per proposer.
 - Clusters stay stable between nightly runs.
 - No graph database, the vault files stay the source of truth.
+- The status lens is Neighbourhood only.
