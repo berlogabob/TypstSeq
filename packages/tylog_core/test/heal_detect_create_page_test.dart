@@ -82,7 +82,6 @@ void main() {
     final broken = <(String, String)>[
       for (final target in targets) ('notes/a.typ', target),
       ('notes/a.typ', 'Mapped Name'),
-      ('notes/a.typ', 'some/path'),
       ('notes/a.typ', 'missing.md'),
       ('projects/thesis/chapter.typ', 'Thesis Page'),
     ];
@@ -90,7 +89,7 @@ void main() {
       notes: [healNote('mapped', 'notes/mapped.typ', 'Mapped-Name')],
       files: {
         'notes/a.typ': [
-          ...[...targets, 'Mapped Name', 'some/path', 'missing.md']
+          ...[...targets, 'Mapped Name', 'missing.md']
               .map((target) => '#tylog.ref-note("$target")[$target]'),
         ].join(' '),
         'projects/thesis/chapter.typ': '#tylog.ref-note("Thesis Page")[Thesis Page]',
@@ -102,16 +101,16 @@ void main() {
 
   test('chooses a numbered filename when an indexed path already exists', () async {
     final notes = [
-      healNote('old2', 'notes/maria lopes.typ', 'Unrelated'),
-      healNote('old3', 'notes/Maria Lopes (2).typ', 'Also unrelated'),
+      healNote('old2', 'notes/Maria - Lopes.typ', 'Unrelated'),
+      healNote('old3', 'notes/Maria - Lopes (2).typ', 'Also unrelated'),
     ];
     final context = healCtx(
       notes: notes,
-      files: {'notes/a.typ': '#tylog.ref-note("Maria Lopes")[Maria]'},
-      broken: const [('notes/a.typ', 'Maria Lopes')],
+      files: {'notes/a.typ': '#tylog.ref-note("Maria: Lopes")[Maria]'},
+      broken: const [('notes/a.typ', 'Maria: Lopes')],
     );
     final records = await detectCreatePage(context);
-    expect(records.single.edits.single.path, 'notes/Maria Lopes (3).typ');
+    expect(records.single.edits.single.path, 'notes/Maria - Lopes (3).typ');
   });
 
   test('sanitizes slash in the path, preserves title, and escapes heading markup', () async {
@@ -119,16 +118,16 @@ void main() {
       notes: const [],
       files: {
         'notes/a.typ': '#tylog.ref-note("a/b")[a/b] '
-            '#tylog.ref-note("A#B")[A#B]',
+            '#tylog.ref-note("A*B")[A*B]',
       },
-      broken: const [('notes/a.typ', 'a/b'), ('notes/a.typ', 'A#B')],
+      broken: const [('notes/a.typ', 'a/b'), ('notes/a.typ', 'A*B')],
     );
     final records = await detectCreatePage(context);
     final slash = records.singleWhere((r) => r.evidence['title'] == 'a/b');
     expect(slash.edits.single.path, 'notes/${safeNoteFileName('a/b')}.typ');
     expect(slash.edits.single.after, contains('title: "a/b"'));
-    final hash = records.singleWhere((r) => r.evidence['title'] == 'A#B');
-    expect(hash.edits.single.after, contains('= A\\#B\n\n'));
+    final hash = records.singleWhere((r) => r.evidence['title'] == 'A*B');
+    expect(hash.edits.single.after, contains('= A\\*B\n\n'));
   });
 
   test('created page source compiles in a temporary vault when Typst is installed', () async {

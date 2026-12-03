@@ -1,5 +1,6 @@
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
+import '../safe_file_name.dart';
 import 'attention.dart';
 import 'heal_record.dart';
 import 'heal_apply.dart';
@@ -174,7 +175,8 @@ const healDetectors = <String, HealDetector>{
   'redirect': detectRedirect,
   'raw-ref': detectRawRef,
   'same-name': detectSameName,
-  // create-page, needs-import, drop-link, deleted-target.
+  'create-page': detectCreatePage,
+  // needs-import, drop-link, deleted-target.
 };
 
 Future<List<HealRecord>> detectHeal(
@@ -845,4 +847,86 @@ String normPageName(String text) => unorm
     .toLowerCase()
     .trim();
 
-Future<List<HealRecord>> detectCreatePage(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectCreatePage(HealContext context) async {
+  final notes = context.notes;
+  final existing = <String>{};
+  final paths = <String>{};
+  for (final note in notes) {
+    final stem = note.path
+        .split('/')
+        .last
+        .replaceFirst(RegExp(r'\.typ$', caseSensitive: false), '');
+    // shortcut: lower-case compare like Python plan_pages; accent/compat folding (foldPageName) would skip 1 page the parity vault expects, see W59.F1
+    existing.addAll([note.title, ...note.aliases, stem].map((t) => t.toLowerCase()));
+    paths.add(note.path.toLowerCase());
+  }
+  final same = sameNameMap(context);
+  final groups = <String, (String, String, int)>{};
+  for (final problem in context.problems) {
+    final target = problem.target;
+    final group = healGroup(target, notes);
+    final folded = foldPageName(target);
+    if (isHealProtectedPath(problem.path) ||
+        (group != 'plain_name' && group != 'namespace') ||
+        plainNameKind(target) != 'other' ||
+        same.containsKey(target) ||
+        existing.contains(target.toLowerCase())) {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final count = refNoteCalls(source)
+        .where(
+          (call) =>
+              call.target == target &&
+              call.args.trim().isEmpty &&
+              call.labelStart != null,
+        )
+        .length;
+    // Python plan_pages names every broken page, also ones only written as text, so count may be 0.
+    final previous = groups[folded];
+    groups[folded] = previous == null
+        ? (target, problem.path, count)
+        : (previous.$1, previous.$2, previous.$3 + count);
+  }
+  final records = <HealRecord>[];
+  for (final entry in groups.entries) {
+    final (title, subject, refs) = entry.value;
+    final base = safeNoteFileName(title);
+    var path = 'notes/$base.typ';
+    var number = 2;
+    while (!paths.add(path.toLowerCase())) {
+      path = 'notes/$base (${number++}).typ';
+    }
+    final id = 'heal-${healSha(entry.key).substring(0, 12)}';
+    final header = serializeNoteHeader(
+      NoteMetadataDraft(id: id, title: title, kind: 'note'),
+    );
+    records.add(
+      HealRecord.proposed(
+        detector: 'create-page',
+        tier: detectorTier['create-page']!,
+        at: context.now.toIso8601String(),
+        device: context.device,
+        subject: subject,
+        edits: [
+          HealEdit(
+            path: path,
+            start: 0,
+            before: '',
+            after:
+                '#import "/_system/tylog.typ" as tylog\n\n$header\n\n= ${escapeMarkup(title)}\n\n',
+          ),
+        ],
+        evidence: {
+          'problem': 'broken-link',
+          'target': title,
+          'title': title,
+          'kind': 'note',
+          'refs': refs,
+          'by': 'heal/1',
+        },
+      ),
+    );
+  }
+  return records;
+}
