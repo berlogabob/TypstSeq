@@ -2466,7 +2466,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, design pipeline (W55.F1): tokens, frame digest, screen compare, ratchet
 - [x] W60.1 (luna) test first: generateTokensDart (tokens.json to Dart source) (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.1b (sonnet) generateTokensDart (generateTokensDart + main(--check) implemented; no test changes; gate green 14:30)
-- [ ] W60.2 (luna) test first: tokens.json drives the theme (generated file is fresh, theme equals the JSON)
+- [x] W60.2 (luna) test first: tokens.json drives the theme (generated file is fresh, theme equals the JSON) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W60.2b (sonnet) tokens.g.dart generated and used by constants.dart
 - [ ] W60.3 (sonnet) export_design_tokens_test is check-only
 - [ ] W60.4 (luna) test first: frameDigest (what a FigCraft frame says the screen shows)
