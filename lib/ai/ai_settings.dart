@@ -162,6 +162,15 @@ class AiServerTask {
   }
 }
 
+class SlmBinding {
+  const SlmBinding({required this.connection, this.model, this.kept, this.checked});
+
+  final String connection;
+  final String? model;
+  final bool? kept;
+  final String? checked;
+}
+
 String whisperModelFor(AiTask t) =>
     t.model ??
     switch (t.quality) {
@@ -189,6 +198,7 @@ class AiSettings {
     this.enrich = const AiServerTask(),
     this.enrichFallback,
     this.priority = const {},
+    this.slm = const {},
   });
 
   final List<AiConnection> connections;
@@ -196,6 +206,7 @@ class AiSettings {
   /// Connection order per task in [aiPriorityTasks]. A key with an empty list
   /// clears the list in the file on write; an absent key leaves the file as is.
   final Map<String, List<String>> priority;
+  final Map<String, SlmBinding> slm;
   final AiTask transcribe;
   final AiTask translate;
   final AiServerTask articles;
@@ -213,6 +224,10 @@ class AiSettings {
   /// Connection ids for [task] (`translate`, `enrich` or `phrases`) in the order
   /// the worker asks them; empty when none is set or the task is unknown.
   List<String> priorityFor(String task) => priority[task] ?? const [];
+
+  AiSettings withSlm(String kind, SlmBinding binding) => throw UnimplementedError();
+
+  AiSettings withoutSlm(String kind) => throw UnimplementedError();
 
   /// A copy with [order] as the priority of [task] (duplicates dropped, first
   /// kept). An empty list clears it: the key is removed from `ai.json` on write.

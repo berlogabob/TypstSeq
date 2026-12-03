@@ -2512,7 +2512,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, small-model hand-over (Wave 40 P4 rest)
 - [x] W60.40 (luna) test first: slmGuard (keep a small model only if it matches the general one) (gpt-6-luna, 0 min, attempt 1)
 - [x] W60.40b (terra) slmGuard (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W60.41 (luna) test first: ai.json keeps a small-model connection per class
+- [x] W60.41 (luna) test first: ai.json keeps a small-model connection per class (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.41b (sonnet) SlmBinding in AiSettings and ai.json
 - [ ] W60.42 (luna) test first: the Small models review queue reads readiness and writes the answer
 - [ ] W60.42b (sonnet) Small models queue type, loader and answer
