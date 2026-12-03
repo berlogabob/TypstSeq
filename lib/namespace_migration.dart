@@ -1,5 +1,6 @@
 import 'package:tylog_core/tylog_core.dart';
 import 'package:tylog_core/namespace_plan.dart';
+import 'package:tylog_core/table.dart' show entityLinks;
 import 'package:tylog_core/values.dart';
 
 export 'package:tylog_core/namespace_plan.dart' show NamespacePlan;
@@ -34,12 +35,15 @@ NamespacePlan namespacePlan(Iterable<NoteRef> notes, {String? noteId}) {
 }
 
 // Only replace the two scalar/list header fields; leave all other Typst intact.
+typedef ParentResolver = ({String id, String title})? Function(String target);
+
 String namespaceHeader(
   String source,
   NoteRef note,
   NamespaceChange change,
-  String? parent,
-) {
+  String? parent, {
+  ParentResolver resolve = _noParent,
+}) {
   final aliases = {
     ...note.aliases,
     if (note.title.contains('/')) note.title,
@@ -50,13 +54,36 @@ String namespaceHeader(
     'aliases': '(${aliases.map(typstString).map((s) => '$s,').join(' ')})',
   });
   if (parent != null) {
-    updated = replaceNotePartOf(updated, NoteMetadataDraft.fromNote(note), [
-      ...note.partOf,
-      parent,
-    ]);
+    // Existing explicit parents only: a parent derived from `project` is not
+    // written into the header. A link already carrying its label keeps it.
+    final raw = note.properties['part_of'];
+    final labelled = {
+      for (final item in raw is List ? raw : [raw])
+        if (item is String && item.contains('[['))
+          for (final link in entityLinks(item))
+            if (link.label != null && link.label!.isNotEmpty)
+              link.target: link.label!,
+    };
+    final parentTitle = change.parentPath?.split('/').last;
+    updated = replaceNotePartOf(
+      updated,
+      NoteMetadataDraft.fromNote(note),
+      partOfValue(
+        [...partOfTargets(raw), parent],
+        (target) {
+          if (target == parent && parentTitle != null) {
+            return (id: parent, title: parentTitle);
+          }
+          final label = labelled[target];
+          return label != null ? (id: target, title: label) : resolve(target);
+        },
+      ),
+    );
   }
   return updated;
 }
+
+({String id, String title})? _noParent(String target) => null;
 
 Future<void> applyNamespacePlan(
   Vault vault,
@@ -137,7 +164,13 @@ Future<void> applyNamespacePlan(
           title: change.newTitle,
           aliases: [if (change.fullPath.contains('/')) change.fullPath],
           properties: {
-            if (parent != null) 'part_of': [parent],
+            if (parent != null)
+              'part_of': partOfValue([parent], (target) {
+                final title = target == parent
+                    ? change.parentPath!.split('/').last
+                    : null;
+                return title == null ? null : (id: parent, title: title);
+              }),
           },
         ),
       );
@@ -152,7 +185,18 @@ Future<void> applyNamespacePlan(
       if (note == null ||
           !await mutate(
             note.path,
-            (source) => namespaceHeader(source, note, change, parent),
+            (source) => namespaceHeader(
+              source,
+              note,
+              change,
+              parent,
+              resolve: (target) {
+                final known = byId[names[target.toLowerCase()]];
+                return known == null
+                    ? null
+                    : (id: known.id, title: known.title);
+              },
+            ),
           )) {
         throw StateError('Could not migrate ${change.fullPath}');
       }
