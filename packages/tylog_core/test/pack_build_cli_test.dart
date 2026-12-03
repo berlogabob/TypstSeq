@@ -25,13 +25,15 @@ Future<({Directory vault, File spec, File output})> _fixture() async {
 
   await File('${vault.path}/notes/a1.typ').writeAsString('''
 #import "/_system/tylog.typ" as tylog
-#show: tylog.note.with(id: "a1", title: "First", kind: "note")
+#show: tylog.note.with(id: "a1", title: "First", kind: "note",
+  properties: (import_source_path: "vault-A/a1.md",))
 = First
 #tylog.attachment("assets/obsidian/vault-A/handout.pdf")
 ''');
   await File('${vault.path}/notes/a2.typ').writeAsString('''
 #import "/_system/tylog.typ" as tylog
-#show: tylog.note.with(id: "a2", title: "Second", kind: "note")
+#show: tylog.note.with(id: "a2", title: "Second", kind: "note",
+  properties: (import_source_path: "vault-A/a2.md",))
 = Second
 A second imported note.
 ''');
@@ -43,17 +45,22 @@ A second imported note.
 
   final indexed = await _cli(['index', vault.path]);
   expect(indexed.exitCode, 0, reason: '${indexed.stdout}\n${indexed.stderr}');
-  final spec = File('${vault.parent.path}/${vault.uri.pathSegments.last}.json')
+  // A directory uri ends in '/', so take the last non-empty segment: the
+  // files must be named per vault, not shared by every test.
+  final name = vault.uri.pathSegments.lastWhere((part) => part.isNotEmpty);
+  final spec = File('${vault.parent.path}/$name.json')
     ..writeAsStringSync(_spec);
+  final output = File('${vault.parent.path}/$name.tylogpack');
+  addTearDown(() async {
+    if (await output.exists()) await output.delete();
+  });
   addTearDown(() async {
     if (await spec.exists()) await spec.delete();
   });
   return (
     vault: vault,
     spec: spec,
-    output: File(
-      '${vault.parent.path}/${vault.uri.pathSegments.last}.tylogpack',
-    ),
+    output: output,
   );
 }
 

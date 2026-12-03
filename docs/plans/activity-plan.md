@@ -2525,7 +2525,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.51 (luna) test first: buildClassPack (a self-contained .tylogpack from imported notes) (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.51b (terra) buildClassPack (terra buildClassPack kept (formatter rewrote the file); test fix: the b* fixture notes had the same vault-A import path as the a* notes, so links to them were never external; they now come from vault-B; gate green 17:12)
 - [x] W60.52 (luna) test first: tylog pack-build (CLI) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W60.52b (terra) pack-build command
+- [x] W60.52b (terra) pack-build command (terra pack-build kept; test fixes: fixture notes had no import_source_path property so no note matched, and the output/spec names came from uri.pathSegments.last (empty for a directory) so all tests shared one file; gate green 17:18)
 - [ ] W60.53 (sonnet) docs: building a class pack from imported notes
 ### Wave 60, steps that need the user
 - [ ] W60.16 (claude) read the `screen:` entries of `knownDrift` in `design/screens.json` after W60.8 to W60.13 and queue one test row and one code row per finding in `docs/plans/w60/tasks.tsv` (fixing the screen, then removing the entry and running `dart run tool/design_ratchet.dart --update`)

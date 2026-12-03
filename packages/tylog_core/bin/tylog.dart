@@ -46,6 +46,7 @@ Future<int> runTylog(List<String> arguments) async {
     'dedupe' => _dedupe(args),
     'migrate-mentions' => _migrateMentions(args),
     'export' => _export(args),
+    'pack-build' => _packBuild(args),
     'pack-validate' => _packValidate(args),
     'mcp' => _mcp(args),
     _ => throw _UsageException('Unknown command: $command'),
@@ -826,6 +827,68 @@ Future<int> _exportDomain(List<String> args) async {
   return 0;
 }
 
+Future<int> _packBuild(List<String> args) async {
+  final options = <String, String>{};
+  var dryRun = false;
+  for (var i = 0; i < args.length; i++) {
+    final arg = args[i];
+    if (arg == '--dry-run' && !dryRun) {
+      dryRun = true;
+    } else if (const {'--vault', '--spec', '--out'}.contains(arg) &&
+        !options.containsKey(arg) &&
+        i + 1 < args.length &&
+        !args[i + 1].startsWith('--')) {
+      options[arg] = args[++i];
+    } else {
+      throw _UsageException('pack-build requires --vault, --spec and --out');
+    }
+  }
+  if (options.length != 3) {
+    throw _UsageException('pack-build requires --vault, --spec and --out');
+  }
+  final ClassPackSpec spec;
+  try {
+    final json =
+        jsonDecode(await File(options['--spec']!).readAsString())
+            as Map<String, dynamic>;
+    spec = ClassPackSpec(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      sourceMarkers: (json['source_markers'] as List).cast<String>(),
+      unit: (json['unit'] as String?) ?? 'notes',
+      lang: json['lang'] as String?,
+      description: json['description'] as String?,
+    );
+    if (spec.sourceMarkers.isEmpty ||
+        spec.sourceMarkers.any((marker) => marker.isEmpty)) {
+      throw const FormatException('Empty source markers');
+    }
+  } on Object {
+    throw _UsageException('pack-build requires a readable, valid spec');
+  }
+  final storage = LocalVaultStorage(Directory(options['--vault']!).absolute);
+  final index = await loadVaultIndex(storage);
+  if (index == null) {
+    throw StateError('No readable vault index; run tylog index first');
+  }
+  final pack = await buildClassPack(storage, index, spec);
+  if (!dryRun) await File(options['--out']!).writeAsBytes(pack.zip);
+  final plan = pack.plan;
+  stdout.writeln(
+    '${spec.id} 1.0.0: ${plan.notePaths.length} notes, '
+    '${plan.assetPaths.length} assets, ${plan.externalLinks.length} external links',
+  );
+  if (dryRun) {
+    for (final path in plan.notePaths) {
+      stdout.writeln(path);
+    }
+    for (final link in plan.externalLinks) {
+      stdout.writeln('${link.fromPath} -> ${link.target}');
+    }
+  }
+  return 0;
+}
+
 /// Checks a `.tylogpack` against docs/modules/PACK-SPEC.md: manifest, hashes,
 /// paths, and that notes import nothing but the tylog helper (the in-app
 /// compile has no other files).
@@ -1476,6 +1539,7 @@ Usage:
   tylog dedupe <vault> [--apply]
   tylog migrate-mentions <vault> [--apply]
   tylog export <file.typ> [output.pdf]
+  tylog pack-build --vault <dir> --spec <file.json> --out <file.tylogpack> [--dry-run]
   tylog pack-validate <file.tylogpack>
   tylog cluster-diff --vault <dir> --from YYYY-MM-DD --to YYYY-MM-DD
   tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology]

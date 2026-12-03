@@ -106,6 +106,7 @@ dart run bin/tylog.dart vault-health <vault>
 dart run bin/tylog.dart dedupe <vault> [--apply]
 dart run bin/tylog.dart migrate-mentions <vault> [--apply]
 dart run bin/tylog.dart export <file.typ> [output.pdf]
+dart run bin/tylog.dart pack-build --vault <dir> --spec <file.json> --out <file.tylogpack> [--dry-run]
 dart run bin/tylog.dart pack-validate <file.tylogpack>
 dart run bin/tylog.dart eval-links --vault <dir> --gold <file.jsonl> [--ontology]
 dart run bin/tylog.dart eval-links --vault <dir> --sample N --out <file.jsonl>
