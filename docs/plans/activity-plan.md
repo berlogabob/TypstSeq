@@ -2238,7 +2238,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark (light and dark specs written; check and dryrun pass 02:14)
 - [x] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark (light and dark specs written; check and dryrun pass 02:14)
 - [x] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark (light and dark specs written; check and dryrun pass 02:14)
-- [ ] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark
+- [x] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark (light and dark specs written; check and dryrun pass 02:14)
 - [ ] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark
 ### Wave 58, core table model (`packages/tylog_core`)
 - [ ] W58.1 (luna) test first: parse `#table(...)` into arguments and children with source ranges
