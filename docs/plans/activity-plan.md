@@ -2436,7 +2436,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.17b (terra) detector raw-ref (W46.13): implemented (terra detector kept; test fixes: grouped record has 2 edits so singleWhere uses edits.first; imported note now sits at notePath (thesis case read an unlisted file); dropped unused var; gate green 11:04)
 - [x] W59.18 (luna) detector same-name (W46.14): test first (gpt-6-luna, 1 min, attempt 1)
 - [x] W59.18b (terra) detector same-name (W46.14): implemented (terra detector kept; test fixes to match Python same_page_map and the code: kind of damaged target is 'damaged'; ambiguous case uses 'twin name' (as-written key 'Twin Name' is unique by design); fold collision note renamed 'A b'; thesis path is projects/thesis/; same-name parity python 23 dart 23 missing 0 extra 0; gate green 11:09)
-- [ ] W59.19 (luna) detector create-page (W46.15): test first
+- [x] W59.19 (luna) detector create-page (W46.15): test first (gpt-6-luna, 0 min, attempt 2)
 - [ ] W59.19b (terra) detector create-page (W46.15): implemented
 - [ ] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first
 - [ ] W59.20b (terra) detectors needs-import, drop-link and deleted-target (W46.16): implemented

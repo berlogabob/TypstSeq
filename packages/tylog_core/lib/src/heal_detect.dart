@@ -844,3 +844,5 @@ String normPageName(String text) => unorm
     .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
     .toLowerCase()
     .trim();
+
+Future<List<HealRecord>> detectCreatePage(HealContext context) => throw UnimplementedError();
