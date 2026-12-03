@@ -17,19 +17,22 @@ bool looksSecretKey(String key) {
       ].any(lower.contains);
 }
 
-/// `llm_provider` -> `Llm provider`: what a column without a slot label shows.
+const _acronyms = {'llm', 'url', 'id', 'api', 'pdf', 'doi', 'isbn'};
+
+/// `llm_provider` -> `LLM provider`: what a column without a slot label shows.
 String readableFieldName(String key) {
-  final spaced = key.replaceAll('_', ' ');
-  return spaced.isEmpty
-      ? spaced
-      : spaced[0].toUpperCase() + spaced.substring(1);
+  final words = [
+    for (final w in key.split('_'))
+      _acronyms.contains(w.toLowerCase()) ? w.toUpperCase() : w,
+  ].join(' ');
+  return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
 }
 
 /// A field's shown name: the slot's label unless it equals the key, else [readableFieldName].
 String fieldTitle(Map<String, Object?>? slot, String key) =>
     slot?['label'] is String && slot?['label'] != key
-        ? slot!['label'] as String
-        : readableFieldName(key);
+    ? slot!['label'] as String
+    : readableFieldName(key);
 
 List<TableColumn> columnsForKind(
   Ontology ontology,

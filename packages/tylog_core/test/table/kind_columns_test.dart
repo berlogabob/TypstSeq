@@ -61,7 +61,7 @@ void main() {
         'extra_key',
       ]);
       expect(columns.map((c) => c.title), [
-        'Llm provider',
+        'LLM provider',
         'Email',
         'Owned by',
         'Extra key',
