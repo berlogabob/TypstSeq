@@ -3,6 +3,41 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.32.0+191
+
+### New
+
+- The links panel shows where each link came from: the source, the machine, you, or outdated. A badge marks the link, and "Undo" removes it again.
+- The AI Servers page has a connection order for each task, so you choose which connection a task tries first.
+- The graph has a Recency lens that colours each note by when it was last changed and fades the older ones.
+- The graph bar has a views menu: save the current view, then apply or delete it later.
+- The link picker offers OpenLabTwin entities as notes, so a link can point to one of them.
+- When a daily note has a compile error with no scripted fix, a model can propose one, opt-in. The proposal is listed in the health findings for review; nothing changes until you accept it.
+- Every table in a note opens in the table view and can be edited, including tables with header and footer rows, merged cells, and table options such as stroke and fill.
+- Add and delete rows and columns in those tables. Merged cells and the other table options stay as written.
+- A cell with bold, links or maths is edited as its Typst text in a monospace field. Text with unbalanced brackets or quotes is refused, and the editor says why.
+
+### Changed
+
+- Searching for a date or a number ranks the notes that contain that exact sequence first.
+- On the Territory view the lens menu works, and the cells take the lens colours.
+- Graph search dims the notes and links that do not match instead of hiding them.
+- Link pills, fields and grid cells that point to OpenLabTwin show a lab icon.
+- The table view draws merged cells as one box and keeps header rows pinned at the top; a footer row stays the table's last row.
+- On a card, a header or footer row carries a "Header" or "Footer" label.
+- A table with a merged cell down a body row is shown in file order, and the notice says why "Sort" and "Filter" are off.
+
+### Fixed
+
+- Appending to a daily note keeps the trailing spaces of its last line.
+- An OpenLabTwin link is no longer reported as a broken link.
+- A search index rebuild that finds problems keeps the last good index instead of replacing it.
+
+### Notes
+
+- Tables in `articles/`, `projects/` and `screenshots/` stay read-only.
+- A device still on 0.31.0 or older rewrites a plain table in its old way when it edits one; update every device to keep table layout and options.
+
 ## 0.31.0+190
 
 ### New
