@@ -793,9 +793,203 @@ TypstPatch _verified(
   return TypstPatch.ok(after);
 }
 
+// Remove adjacent children together, preserving separators on the remaining line.
+List<TypstRange> _removeChildren(String source, List<TypstChild> children) {
+  final sorted = [...children]
+    ..sort((a, b) => a.range.start.compareTo(b.range.start));
+  final ranges = <TypstRange>[];
+  for (var i = 0; i < sorted.length; i++) {
+    var start = sorted[i].range.start;
+    var end = sorted[i].range.end;
+    while (i + 1 < sorted.length &&
+        RegExp(
+          r'^, *$',
+        ).hasMatch(source.substring(end, sorted[i + 1].range.start))) {
+      end = sorted[++i].range.end;
+    }
+    final lineStart = source.lastIndexOf('\n', start - 1) + 1;
+    final newline = source.indexOf('\n', end);
+    final lineEnd = newline < 0 ? source.length : newline;
+    final prefix = source.substring(lineStart, start);
+    final suffix = source.substring(end, lineEnd);
+    if (newline >= 0 &&
+        prefix.trim().isEmpty &&
+        RegExp(r'^,?\s*$').hasMatch(suffix)) {
+      start = lineStart;
+      end = newline + 1;
+    } else {
+      final after = RegExp(r'^, *').firstMatch(suffix);
+      if (after != null &&
+          after.end < suffix.length &&
+          !')]}'.contains(suffix[after.end])) {
+        end += after.end;
+      } else {
+        final before = RegExp(r', *$').firstMatch(prefix);
+        if (before != null) start = lineStart + before.start;
+      }
+    }
+    ranges.add(TypstRange(start, end));
+  }
+  return ranges;
+}
+
+bool _survivorsMatch(
+  TypstTableModel before,
+  TypstGrid after,
+  String source,
+  int Function(PlacedCell) targetRow, {
+  Set<TypstChild> removed = const {},
+  int? deletedRow,
+}) {
+  final oldCells = before.grid.cells
+      .where((c) => c.child != null && !removed.contains(c.child))
+      .toList();
+  final newCells = after.cells.where((c) => c.child != null).toList();
+  for (final old in oldCells) {
+    final body = old.child!.body!;
+    final text = before.table.source.substring(body.start, body.end);
+    if (!newCells.any(
+      (c) =>
+          c.row == targetRow(old) &&
+          c.column == old.column &&
+          c.colSpan == old.colSpan &&
+          c.rowSpan ==
+              old.rowSpan -
+                  ((deletedRow != null &&
+                          old.row < deletedRow &&
+                          old.row + old.rowSpan > deletedRow)
+                      ? 1
+                      : 0) &&
+          source.substring(c.child!.body!.start, c.child!.body!.end) == text,
+    )) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /// Adds one empty row after the last body row (before a footer).
-TypstPatch addTypstRow(TypstTableModel model) => throw UnimplementedError();
+TypstPatch addTypstRow(TypstTableModel model) {
+  final grid = model.grid;
+  final cells = grid.cells.where((c) => c.child != null).toList();
+  if (cells.isEmpty) {
+    return const TypstPatch.refused('This table has no cells.');
+  }
+  final beforeFooter = model.table.children
+      .takeWhile((c) => c.kind != TypstChildKind.footer)
+      .toList();
+  if (beforeFooter.isEmpty) {
+    return const TypstPatch.refused(
+      "This change could not be applied: edit the table's source.",
+    );
+  }
+  final last = beforeFooter.last;
+  final bodyCells = cells.where((c) => c.group != TypstGroup.footer).toList();
+  if (bodyCells.isEmpty) {
+    return const TypstPatch.refused(
+      "This change could not be applied: edit the table's source.",
+    );
+  }
+  final row = bodyCells
+      .map((c) => c.row + c.rowSpan)
+      .reduce((a, b) => a > b ? a : b);
+  final fillers = grid.cells
+      .where((c) => c.row == row - 1 && c.child == null)
+      .length;
+  final source = model.table.source;
+  final lineStart = source.lastIndexOf('\n', last.range.start - 1) + 1;
+  final prefix = source.substring(lineStart, last.range.start);
+  final indent = RegExp(r'^[ \t]*').firstMatch(prefix)!.group(0)!;
+  final insertion =
+      '${List.filled(fillers, ', []').join()},\n$indent${List.filled(grid.columns, '[]').join(', ')}';
+  final after = source.replaceRange(last.range.end, last.range.end, insertion);
+  return _verified(
+    model,
+    after,
+    (result) =>
+        result.rows == grid.rows + 1 &&
+        _survivorsMatch(
+          model,
+          result,
+          after,
+          (c) => c.row >= row ? c.row + 1 : c.row,
+        ) &&
+        result.cells
+                .where(
+                  (c) =>
+                      c.row == row &&
+                      c.child != null &&
+                      c.rowSpan == 1 &&
+                      c.colSpan == 1,
+                )
+                .length ==
+            grid.columns,
+  );
+}
 
 /// Deletes grid row [row].
-TypstPatch deleteTypstRow(TypstTableModel model, int row) =>
-    throw UnimplementedError();
+TypstPatch deleteTypstRow(TypstTableModel model, int row) {
+  final grid = model.grid;
+  if (row < 0 || row >= grid.rows) {
+    return const TypstPatch.refused('There is no such row.');
+  }
+  if (row == grid.namesRow) {
+    return const TypstPatch.refused(
+      'The first row holds the column names and cannot be deleted.',
+    );
+  }
+  final starting = grid.cells
+      .where((c) => c.child != null && c.row == row)
+      .toList();
+  if (starting.any((c) => c.rowSpan > 1)) {
+    return const TypstPatch.refused(
+      "This row holds a merged cell: edit the table's source to delete it.",
+    );
+  }
+  final removed = starting.map((c) => c.child!).toSet();
+  final children = <TypstChild>[];
+  for (final child in model.table.children) {
+    if (child.kind == TypstChildKind.header ||
+        child.kind == TypstChildKind.footer) {
+      final selected = child.children.where(removed.contains).toList();
+      if (selected.isNotEmpty && selected.length == child.children.length) {
+        children.add(child);
+      } else {
+        children.addAll(selected);
+      }
+    } else if (removed.contains(child)) {
+      children.add(child);
+    }
+  }
+  final source = model.table.source;
+  final edits = <(TypstRange, String)>[
+    for (final range in _removeChildren(source, children)) (range, ''),
+    for (final cell in grid.cells.where(
+      (c) => c.child != null && c.row < row && c.row + c.rowSpan > row,
+    ))
+      (
+        cell.child!.args.firstWhere((a) => a.name == 'rowspan').value,
+        '${cell.rowSpan - 1}',
+      ),
+  ]..sort((a, b) => b.$1.start.compareTo(a.$1.start));
+  var after = source;
+  for (final edit in edits) {
+    after = after.replaceRange(edit.$1.start, edit.$1.end, edit.$2);
+  }
+  return _verified(
+    model,
+    after,
+    (result) =>
+        result.rows == grid.rows - 1 &&
+        result.cells.where((c) => c.child != null).length ==
+            grid.cells.where((c) => c.child != null).length - removed.length &&
+        _survivorsMatch(
+          model,
+          result,
+          after,
+          (c) => c.row > row ? c.row - 1 : c.row,
+          removed: removed,
+          deletedRow: row,
+        ),
+  );
+}
