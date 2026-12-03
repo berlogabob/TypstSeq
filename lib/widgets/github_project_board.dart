@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/tylog_core.dart';
 import '../github/github_client.dart';
@@ -57,23 +56,16 @@ class _GitHubProjectBoardState extends State<GitHubProjectBoard> {
         await widget.client(),
       ).setProjectItemStatus(board.id, item.id, board.fieldId, column.id);
       moved = true;
-      await widget.storage.createDirectory(decisionsDir);
-      const path = '$decisionsDir/github.jsonl';
-      await widget.storage.appendBytes(
-        path,
-        utf8.encode(
-          encodeDecisions([
-            Decision(
-              at: DateTime.now().toIso8601String(),
-              device: widget.deviceId,
-              item: item.id,
-              source: 'github_project',
-              action: 'status',
-              target: column.name,
-            ),
-          ]),
+      await appendDecisions(widget.storage, 'github', [
+        Decision(
+          at: DateTime.now().toIso8601String(),
+          device: widget.deviceId,
+          item: item.id,
+          source: 'github_project',
+          action: 'status',
+          target: column.name,
         ),
-      );
+      ]);
     } catch (error) {
       if (mounted) {
         if (!moved) setState(() => item.status = previous);

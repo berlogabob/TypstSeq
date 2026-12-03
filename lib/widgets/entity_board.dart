@@ -536,24 +536,18 @@ class _EntityBoardState extends State<EntityBoard> {
     String target,
     String detail,
   ) async {
-    await widget.vault.storage.createDirectory(decisionsDir);
-    await widget.vault.storage.appendBytes(
-      '$decisionsDir/github.jsonl',
-      utf8.encode(
-        encodeDecisions([
-          Decision(
-            at: DateTime.now().toIso8601String(),
-            device: 'github',
-            item: '$repository#$number',
-            source: 'issue',
-            action: 'seen',
-            target: target,
-            context:
-                'GitHub conflict: $detail${target == 'unknown' ? '' : '; GitHub won'}',
-          ),
-        ]),
+    await appendDecisions(widget.vault.storage, 'github', [
+      Decision(
+        at: DateTime.now().toIso8601String(),
+        device: 'github',
+        item: '$repository#$number',
+        source: 'issue',
+        action: 'seen',
+        target: target,
+        context:
+            'GitHub conflict: $detail${target == 'unknown' ? '' : '; GitHub won'}',
       ),
-    );
+    ]);
   }
 
   Future<void> _recordRepositoryMove(
@@ -564,23 +558,17 @@ class _EntityBoardState extends State<EntityBoard> {
     String column, {
     String source = 'repository-issue-move',
   }) async {
-    await widget.vault.storage.createDirectory(decisionsDir);
-    await widget.vault.storage.appendBytes(
-      '$decisionsDir/github.jsonl',
-      utf8.encode(
-        encodeDecisions([
-          Decision(
-            at: DateTime.now().toIso8601String(),
-            device: 'github',
-            item: '$repository#$number',
-            source: source,
-            action: action,
-            target: column,
-            context: id,
-          ),
-        ]),
+    await appendDecisions(widget.vault.storage, 'github', [
+      Decision(
+        at: DateTime.now().toIso8601String(),
+        device: 'github',
+        item: '$repository#$number',
+        source: source,
+        action: action,
+        target: column,
+        context: id,
       ),
-    );
+    ]);
   }
 
   Future<void> _reconcileRepositoryMoves(

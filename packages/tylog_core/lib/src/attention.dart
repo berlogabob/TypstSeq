@@ -35,8 +35,14 @@ Future<void> appendDecisions(
   VaultStorage storage,
   String file,
   List<Decision> rows,
-) =>
-    throw UnimplementedError();
+) async {
+  if (rows.isEmpty) return;
+  await storage.createDirectory(decisionsDir);
+  await storage.appendBytes(
+    '$decisionsDir/$file.jsonl',
+    utf8.encode(encodeDecisions(rows)),
+  );
+}
 
 const redirectDecisionSource = 'redirect';
 const decisionActions = [
