@@ -1,0 +1,438 @@
+{
+ "name": "db_typst_rich_cell \u00b7 Light",
+ "page": "Sheets & Dialogs",
+ "mode": "light",
+ "size": "desktop",
+ "source": "design/figcraft frame db_typst_rich_cell",
+ "slot": 14,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "table_chart",
+   "leadingColor": "primary",
+   "v": "Roster \u00b7 2",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_week"
+     ],
+     "sel": 1,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "GridTable",
+     "border": "outlineVariant",
+     "radius": "medium",
+     "clip": true,
+     "bg": "surface",
+     "c": [
+      {
+       "t": "row",
+       "name": "Header row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "surfaceContainerHigh",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "short_text",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Name",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "arrow_drop_down_circle",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Role",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "arrow_drop_down_circle",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Team",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Mara",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Lead engineer",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Blue",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Ines",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Designer",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Blue",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 1280,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 1280,
+    "h": 800,
+    "bg": "none",
+    "main": "center",
+    "cross": "center",
+    "c": [
+     {
+      "t": "dialog",
+      "title": "Edit as Typst",
+      "action": "Save",
+      "c": [
+       {
+        "t": "col",
+        "gap": "s4",
+        "c": [
+         {
+          "t": "text",
+          "v": "Typst source",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant"
+         },
+         {
+          "t": "row",
+          "name": "Field",
+          "border": "primary",
+          "borderW": 2,
+          "radius": "medium",
+          "minH": 96,
+          "pad": [
+           "s8",
+           "s16"
+          ],
+          "cross": "min",
+          "c": [
+           {
+            "t": "raw",
+            "type": "text",
+            "name": "Mono",
+            "v": "#strong[Lead] engineer",
+            "w": "fill",
+            "props": {
+             "textStyle": "Type/bodyLarge",
+             "fill": "onSurface",
+             "fontFamily": "Roboto Mono",
+             "textAutoResize": "height"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "text",
+        "v": "Typst text, saved exactly as typed.",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant",
+        "w": "fill"
+       }
+      ],
+      "w": 480
+     }
+    ]
+   }
+  }
+ ]
+}

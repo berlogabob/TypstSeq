@@ -1,0 +1,499 @@
+{
+ "name": "db_typst_merged \u00b7 Light",
+ "page": "Databases",
+ "mode": "light",
+ "size": "desktop",
+ "source": "design/figcraft frame db_typst_merged",
+ "slot": 26,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "table_chart",
+   "leadingColor": "primary",
+   "v": "Roster \u00b7 4",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_week"
+     ],
+     "sel": 1,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "name": "GridTable",
+     "border": "outlineVariant",
+     "radius": "medium",
+     "clip": true,
+     "bg": "surface",
+     "c": [
+      {
+       "t": "row",
+       "name": "Header row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "surfaceContainerHigh",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "short_text",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Name",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "arrow_drop_down_circle",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Role",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "icon",
+           "v": "arrow_drop_down_circle",
+           "size": "inline",
+           "color": "onSurfaceVariant"
+          },
+          {
+           "t": "text",
+           "v": "Team",
+           "style": "labelMedium",
+           "color": "onSurfaceVariant",
+           "w": "fill"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Mara",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Engineer",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Blue",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Merged block",
+       "w": "fill",
+       "h": 96,
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 200,
+         "h": "fill",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "min",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Ines",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "col",
+         "w": "fill",
+         "h": "fill",
+         "c": [
+          {
+           "t": "row",
+           "name": "Row",
+           "w": "fill",
+           "h": "tap",
+           "bg": "none",
+           "c": [
+            {
+             "t": "row",
+             "name": "Cell",
+             "w": 200,
+             "h": "tap",
+             "pad": [
+              "s12",
+              "s12"
+             ],
+             "gap": "s8",
+             "cross": "center",
+             "bg": "none",
+             "c": [
+              {
+               "t": "text",
+               "v": "Designer",
+               "style": "bodyMedium",
+               "color": "onSurface",
+               "w": "fill"
+              }
+             ]
+            },
+            {
+             "t": "divider"
+            },
+            {
+             "t": "row",
+             "name": "Cell",
+             "w": "fill",
+             "h": "tap",
+             "pad": [
+              "s12",
+              "s12"
+             ],
+             "gap": "s8",
+             "cross": "center",
+             "bg": "none",
+             "c": [
+              {
+               "t": "row",
+               "gap": "s4",
+               "w": "fill",
+               "c": [
+                {
+                 "t": "pill",
+                 "v": "Blue",
+                 "tone": "tertiary"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "divider"
+          },
+          {
+           "t": "row",
+           "name": "Row",
+           "w": "fill",
+           "h": "tap",
+           "bg": "none",
+           "c": [
+            {
+             "t": "row",
+             "name": "Cell",
+             "w": 200,
+             "h": "tap",
+             "pad": [
+              "s12",
+              "s12"
+             ],
+             "gap": "s8",
+             "cross": "center",
+             "bg": "none",
+             "c": [
+              {
+               "t": "text",
+               "v": "Advisor",
+               "style": "bodyMedium",
+               "color": "onSurface",
+               "w": "fill"
+              }
+             ]
+            },
+            {
+             "t": "divider"
+            },
+            {
+             "t": "row",
+             "name": "Cell",
+             "w": "fill",
+             "h": "tap",
+             "pad": [
+              "s12",
+              "s12"
+             ],
+             "gap": "s8",
+             "cross": "center",
+             "bg": "none",
+             "c": [
+              {
+               "t": "row",
+               "gap": "s4",
+               "w": "fill",
+               "c": [
+                {
+                 "t": "pill",
+                 "v": "Blue",
+                 "tone": "tertiary"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      },
+      {
+       "t": "row",
+       "name": "Row",
+       "w": "fill",
+       "h": "tap",
+       "bg": "none",
+       "c": [
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": 401,
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "min",
+         "bg": "none",
+         "c": [
+          {
+           "t": "text",
+           "v": "Wide note",
+           "style": "bodyMedium",
+           "color": "onSurface",
+           "w": "fill"
+          }
+         ]
+        },
+        {
+         "t": "divider"
+        },
+        {
+         "t": "row",
+         "name": "Cell",
+         "w": "fill",
+         "h": "tap",
+         "pad": [
+          "s12",
+          "s12"
+         ],
+         "gap": "s8",
+         "cross": "center",
+         "bg": "none",
+         "c": [
+          {
+           "t": "row",
+           "gap": "s4",
+           "w": "fill",
+           "c": [
+            {
+             "t": "pill",
+             "v": "Blue",
+             "tone": "tertiary"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": "fill"
+    },
+    {
+     "t": "text",
+     "v": "Sort and filter are off: a cell in this table spans rows.",
+     "style": "bodySmall",
+     "color": "onSurfaceVariant",
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ]
+}

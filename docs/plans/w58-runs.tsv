@@ -17,3 +17,8 @@ W58.7	gpt-6-luna	02:37	0	packages/tylog_core/lib/src/table/table_data.dart,packa
 W58.7b	gpt-6.1-terra	02:38	0	packages/tylog_core/lib/src/table/table_data.dart	0	pass	1
 W58.16	gpt-6-luna	02:39	0	packages/tylog_core/test/table/table_query_test.dart	0	pass	1
 W58.16b	gpt-6.1-terra	02:40	1	packages/tylog_core/lib/src/table/table_query.dart	0	pass	1
+W58.F1	sonnet	02:14	6	design/figcraft/specs/db_typst_merged_light.json,design/figcraft/specs/db_typst_merged_dark.json	0	pass	1
+W58.F2	sonnet	02:14	6	design/figcraft/specs/db_typst_footer_light.json,design/figcraft/specs/db_typst_footer_dark.json	0	pass	1
+W58.F3	sonnet	02:14	6	design/figcraft/specs/db_typst_rich_cell_light.json,design/figcraft/specs/db_typst_rich_cell_dark.json	0	pass	1
+W58.F4	sonnet	02:14	6	design/figcraft/specs/db_typst_refused_light.json,design/figcraft/specs/db_typst_refused_dark.json	0	pass	1
+W58.F5	sonnet	02:14	6	design/figcraft/specs/db_typst_cards_light.json,design/figcraft/specs/db_typst_cards_dark.json	0	pass	1

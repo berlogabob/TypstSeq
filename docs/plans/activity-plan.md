@@ -2235,11 +2235,12 @@ User answers 2026-12-02 22:32: **OLT links** (W57.27/28) "Never broken": an `olt
 Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and briefs in `docs/plans/w58/`, drafted by a Sonnet agent from the design and the code, read by Claude. Runs after release 2b and Wave 57, on its own branch. Deviations from the design found while drafting (accepted by Claude): `SaveResult` stays an enum (24 test sources implement `TableSource`), a refusal comes through an optional `RefusingTableSource` with the `failed` result; `TableView` pins only leading rows, so a footer is drawn as the last grid row, not pinned; a table without `columns:` counts as one column (Typst's default), and Add column refuses there; `TableData` gains `namesRow`, `fixedRows` (with labels) and `richSources`; record peek and cards show a rich cell's display text.
 ### Wave 58, gate and frames
 - [x] W58.0 (claude) `tool/w58_gate.sh`: gate modes for Wave 58 (copy of the W56 gate with `.w58-logs` and `test/w58`) **Done 2026-12-03 02:12: tool/w58_gate.sh, w58_tick.sh from the W56 ones (app mode also runs test/w56 and test/w57); preflight 44 rows, 44 plan lines; branch w58-tables from w57-app 433b8950**
-- [ ] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark
-- [ ] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark
-- [ ] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark
-- [ ] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark
-- [ ] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark
+- [x] W58.F1 (sonnet) frames: merged cells in the table grid, light and dark (light and dark specs written; check and dryrun pass 02:14)
+- [x] W58.F2 (sonnet) frames: extra header row above the names row and a footer row, light and dark (light and dark specs written; check and dryrun pass 02:14)
+- [x] W58.F3 (sonnet) frames: editing a cell that holds Typst markup, light and dark (light and dark specs written; check and dryrun pass 02:14)
+- [x] W58.F4 (sonnet) frames: a refused edit and a refused row delete, light and dark (light and dark specs written; check and dryrun pass 02:14)
+- [x] W58.F5 (sonnet) frames: cards of header and footer rows on the phone, light and dark (light and dark specs written; check and dryrun pass 02:14)
+- [x] W58.FA (2026-12-03 03:57) frames F1 to F5 rendered by Claude through the running FigCraft (port 47322, its own document), read, two fixes asked (Board segment in the switch, select pills tertiary) and made; sheet sent; user: "Approve (Recommended)". Claude's call, check in W58.15: Board on a note table groups by the value each row shows; a card whose group cell is merged does not move
 ### Wave 58, core table model (`packages/tylog_core`)
 - [x] W58.1 (luna) test first: parse `#table(...)` into arguments and children with source ranges (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.1b (terra) `parseTypstTable` (gpt-6.1-terra, 1 min, attempt 1)
