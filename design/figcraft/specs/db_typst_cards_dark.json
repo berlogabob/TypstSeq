@@ -28,11 +28,13 @@
      "t": "segmented",
      "items": [
       "Cards",
-      "Table"
+      "Table",
+      "Board"
      ],
      "icons": [
       "view_agenda",
-      "table_chart"
+      "table_chart",
+      "view_week"
      ],
      "sel": 0,
      "w": "fill"
@@ -76,6 +78,7 @@
          "style": "notion",
          "label": "Role",
          "kind": "select",
+         "tone": "tertiary",
          "v": "Team B"
         }
        ]
@@ -109,6 +112,7 @@
          "style": "notion",
          "label": "Role",
          "kind": "select",
+         "tone": "tertiary",
          "v": "Designer"
         }
        ]
@@ -142,6 +146,7 @@
          "style": "notion",
          "label": "Role",
          "kind": "select",
+         "tone": "tertiary",
          "v": "Advisor"
         }
        ]

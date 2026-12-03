@@ -28,11 +28,13 @@
      "t": "segmented",
      "items": [
       "Cards",
-      "Table"
+      "Table",
+      "Board"
      ],
      "icons": [
       "view_agenda",
-      "table_chart"
+      "table_chart",
+      "view_week"
      ],
      "sel": 1,
      "w": "fill"
@@ -366,7 +368,7 @@
             {
              "t": "pill",
              "v": "Advisor",
-             "tone": "secondary"
+             "tone": "tertiary"
             }
            ]
           }

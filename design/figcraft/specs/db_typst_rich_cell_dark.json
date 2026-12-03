@@ -28,11 +28,13 @@
      "t": "segmented",
      "items": [
       "Cards",
-      "Table"
+      "Table",
+      "Board"
      ],
      "icons": [
       "view_agenda",
-      "table_chart"
+      "table_chart",
+      "view_week"
      ],
      "sel": 1,
      "w": "fill"
@@ -235,7 +237,7 @@
             {
              "t": "pill",
              "v": "Blue",
-             "tone": "secondary"
+             "tone": "tertiary"
             }
            ]
           }
@@ -329,7 +331,7 @@
             {
              "t": "pill",
              "v": "Blue",
-             "tone": "secondary"
+             "tone": "tertiary"
             }
            ]
           }
