@@ -2369,7 +2369,7 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.31 (luna) retargetMentions: test first (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet) (retargetMentions implemented; 4 hand-written blocks replaced, guards untouched; no test changed; gate green 01:50)
 - [x] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only) (both ledger writers use appendDecisions; best-effort try/catch kept in the controller, send_issue still throws as before; no test changed; gate green 01:51)
-- [ ] W57.33 (luna) an OpenLabTwin link is never a broken link: test first (luna)
+- [x] W57.33 (luna) an OpenLabTwin link is never a broken link: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.33b (terra) scanner skips unresolved `olt-` targets in the broken-link check (terra)
 - [ ] W57.34 (luna) the lab icon on OpenLabTwin link pills: test first (luna)
 - [ ] W57.34b (sonnet) lab icon drawn in the pill, the field and the grid (sonnet)

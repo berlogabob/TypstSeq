@@ -73,3 +73,4 @@ W57.27	gpt-6-luna	01:54	1	lib/olt/olt_cache.dart,test/olt_cache_test.dart	0	pass
 W57.27b	sonnet-runner	01:56	5	lib/olt/olt_cache.dart	0	pass	1
 W57.28	gpt-6-luna	01:56	1	lib/table/relation_picker.dart,test/w56/relation_picker_test.dart	0	pass	1
 W57.28b	sonnet-runner	02:00	12	lib/table/relation_picker.dart,lib/app_mobile.dart,test/w56/relation_picker_test.dart	0	pass	1
+W57.33	gpt-6-luna	02:00	1	packages/tylog_core/test/olt_link_health_test.dart	0	pass	1
