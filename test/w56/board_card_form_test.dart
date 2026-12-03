@@ -31,6 +31,14 @@ Future<void> _pumpBoard(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
+      // The test font (Ahem) is about twice as wide as a real one; scale it
+      // down so a 16-character email fits one line as it does on a phone.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: const TextScaler.linear(0.55)),
+        child: child!,
+      ),
       home: Scaffold(
         body: DatabaseBoard(
           data: _data,
@@ -49,6 +57,23 @@ Finder _inCard(int row, Finder matching) => find.descendant(
   of: find.byKey(Key('board-card-press-$row')),
   matching: matching,
 );
+
+/// One rect per visual line of [paragraph] (boxes of one line are merged).
+List<Rect> _lineBoxes(RenderParagraph paragraph, int length) {
+  final lines = <Rect>[];
+  for (final box in paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: length),
+  )) {
+    final rect = box.toRect();
+    final i = lines.indexWhere((l) => (l.center.dy - rect.center.dy).abs() < 2);
+    if (i < 0) {
+      lines.add(rect);
+    } else {
+      lines[i] = lines[i].expandToInclude(rect);
+    }
+  }
+  return lines;
+}
 
 void main() {
   testWidgets('board labels sit above their values', (tester) async {
@@ -93,10 +118,7 @@ void main() {
       _inCard(1, find.text(_shortEmail)),
     );
 
-    final lines = paragraph.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: _shortEmail.length),
-    );
-    expect(lines.length, 1);
+    expect(_lineBoxes(paragraph, _shortEmail.length).length, 1);
   });
 
   testWidgets(
@@ -106,14 +128,11 @@ void main() {
       final paragraph = tester.renderObject<RenderParagraph>(
         _inCard(0, find.text(_longEmail)),
       );
-      final lines = paragraph.getBoxesForSelection(
-        TextSelection(baseOffset: 0, extentOffset: _longEmail.length),
-      );
+      final lines = _lineBoxes(paragraph, _longEmail.length);
       for (final line in lines) {
-        final position = paragraph.getPositionForOffset(
-          Offset(line.right + 1, (line.top + line.bottom) / 2),
-        );
-        final end = position.offset;
+        final end = paragraph
+            .getPositionForOffset(Offset(line.right + 1, line.center.dy))
+            .offset;
         expect(
           end == _longEmail.length ||
               (end > 0 &&
