@@ -59,3 +59,4 @@ W59.19b	sonnet	11:19	20	packages/tylog_core/lib/src/heal_detect.dart,packages/ty
 W59.20	gpt-6-luna	11:19	1	packages/tylog_core/lib/src/heal_detect.dart,packages/tylog_core/test/heal_detect_cards_test.dart	0	pass	1
 W59.20b	gpt-6.1-terra	11:21	2	packages/tylog_core/lib/src/heal_detect.dart	0	pass	1
 W59.21	gpt-6-luna	11:23	1	lib/widgets/heal_cards.dart,test/w59/heal_cards_test.dart,test/review_queue_test.dart	0	pass	1
+W59.21b	sonnet	11:27	8	lib/widgets/heal_cards.dart,lib/review_queue.dart	0	pass	1

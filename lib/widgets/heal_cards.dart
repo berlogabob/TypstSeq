@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/tylog_core.dart' show HealRecord;
 
+import 'app_icons.dart';
+import 'constants.dart';
+
 /// One review card: [before] and [after] are the span with context (`healPreview`).
 class HealCard {
   const HealCard(this.record, this.before, this.after);
@@ -9,7 +12,22 @@ class HealCard {
 }
 
 /// Short plain label of a detector name, e.g. 'journal-date' -> 'Journal date'; an unknown name is returned as is.
-String healDetectorLabel(String detector) => throw UnimplementedError();
+String healDetectorLabel(String detector) => switch (detector) {
+  'empty-target' => 'Empty link',
+  'journal-date' => 'Journal date',
+  'literal-code' => 'Literal text',
+  'case-only' => 'Capitalisation',
+  'md-path' => 'Markdown path',
+  'anchor' => 'Heading link',
+  'redirect' => 'Moved page',
+  'raw-ref' => 'Link in code',
+  'same-name' => 'Same page',
+  'create-page' => 'Missing page',
+  'needs-import' => 'Needs import',
+  'drop-link' => 'Dead link',
+  'deleted-target' => 'Deleted page',
+  _ => detector,
+};
 
 class HealCardsPanel extends StatelessWidget {
   const HealCardsPanel({super.key, required this.cards, required this.recent, required this.onAccept,
@@ -19,5 +37,58 @@ class HealCardsPanel extends StatelessWidget {
   final Future<void> Function(HealCard) onAccept, onDecline, onLater;
   final Future<void> Function(HealRecord) onUndo;
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    Widget action(String name, String id, String tip, IconData icon, VoidCallback onTap) =>
+        IconButton(
+          key: Key('heal-$name-$id'),
+          tooltip: tip,
+          icon: Icon(icon),
+          constraints: const BoxConstraints(minWidth: kMinTapTarget, minHeight: kMinTapTarget),
+          onPressed: onTap,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final card in cards)
+          Padding(
+            key: Key('heal-card-${card.record.id}'),
+            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(healDetectorLabel(card.record.detector), style: text.titleSmall),
+                const SizedBox(height: kSpace4),
+                Text(card.before, style: text.bodySmall),
+                Text(card.after, style: text.bodySmall),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (card.record.edits.isNotEmpty)
+                      action('accept', card.record.id, 'Accept', Icons.check, () => onAccept(card)),
+                    action('decline', card.record.id, 'Decline', AppIcons.close, () => onDecline(card)),
+                    action('later', card.record.id, 'Later', AppIcons.schedule, () => onLater(card)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        if (recent.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace8),
+            child: Text('Recently auto-fixed', style: text.titleSmall),
+          ),
+        for (final record in recent)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kSpace16),
+            child: Row(
+              children: [
+                Expanded(child: Text(healDetectorLabel(record.detector), style: text.bodyMedium)),
+                action('undo', record.id, 'Undo', Icons.undo, () => onUndo(record)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }

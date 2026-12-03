@@ -2442,7 +2442,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first (gpt-6-luna, 1 min, attempt 1)
 - [x] W59.20b (terra) detectors needs-import, drop-link and deleted-target (W46.16): implemented (gpt-6.1-terra, 2 min, attempt 1)
 - [x] W59.21 (luna) Repairs cards widget and the Repairs review type (W46.18): test first (gpt-6-luna, 1 min, attempt 1)
-- [ ] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented
+- [x] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented (HealCardsPanel, healDetectorLabel, ReviewQueueType.heal; accept/undo use Icons.check/undo (AppIcons has none), decline AppIcons.close, later AppIcons.schedule; no test changes; gate green 11:27)
 - [ ] W59.22 (luna) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): test first
 - [ ] W59.22b (sonnet) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): implemented
 - [ ] W59.23 (luna) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): test first

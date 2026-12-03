@@ -9,7 +9,8 @@ enum ReviewQueueType {
   fill('Fill info'),
   ocr('OCR rows'),
   bookings('OpenLabTwin bookings'),
-  health('Vault health');
+  health('Vault health'),
+  heal('Repairs');
 
   const ReviewQueueType(this.label);
   final String label;
