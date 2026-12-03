@@ -3,6 +3,7 @@ import 'package:tylog_core/table.dart';
 
 import '../app_icons.dart';
 import '../constants.dart';
+import '../date_format.dart';
 import 'field_type_icons.dart';
 import 'property_pill.dart';
 
@@ -393,7 +394,9 @@ class _PropertyFieldState extends State<PropertyField> {
       );
     }
     return Text(
-      _value,
+      type == ColumnType.date && parseTableDate(_value) != null
+          ? dayMonthYear(parseTableDate(_value)!)
+          : _value,
       style: type == ColumnType.email || type == ColumnType.url
           ? TextStyle(color: theme.colorScheme.primary)
           : null,

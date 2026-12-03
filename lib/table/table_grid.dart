@@ -4,6 +4,7 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import 'package:tylog_core/table.dart';
 
 import '../widgets/constants.dart';
+import '../widgets/date_format.dart';
 import '../widgets/ds/field_type_icons.dart';
 import '../widgets/ds/property_pill.dart';
 
@@ -214,7 +215,9 @@ class _TableGridState extends State<TableGrid> {
         );
       } else {
         main = Text(
-          value,
+          col.type == ColumnType.date && parseTableDate(value) != null
+              ? dayMonthYear(parseTableDate(value)!)
+              : value,
           style: body.copyWith(
             color:
                 muted ??

@@ -2177,7 +2177,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.92 (luna) Desktop table: cell borders, filled header, lock on machine-owned columns (test first) (W56.54a item 6) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W56.92b (sonnet) Desktop table: cell borders, filled header, lock on machine-owned columns (W56.54a item 6) (cell borders, filled header, small grey titles; table_grid_test renamed+weight expectation; gate green 00:32)
 - [x] W56.93 (luna) Dates show as `2 Feb 2026` in panel, peek, cards, table (test first) (W56.54a item 7) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W56.93b (sonnet) Dates show as `2 Feb 2026` in panel, peek, cards, table (W56.54a item 7)
+- [x] W56.93b (sonnet) Dates show as `2 Feb 2026` in panel, peek, cards, table (W56.54a item 7) (dayMonthYear in field and grid; date test corrected (stored '12 Mar 2026' is unparseable); gate green 00:36)
 - [ ] W56.94 (luna) Entity page: chip order and `Contains · 3` (test first) (W56.54a item 8)
 - [ ] W56.94b (sonnet) Entity page: chip order and `Contains · 3` (W56.54a item 8)
 - [ ] W56.95 (luna) View chips without check, vertical more icon, full-width layout switch (test first) (W56.54a item 9)
