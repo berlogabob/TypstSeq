@@ -2166,7 +2166,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.86b (sonnet) Board card: label above value, regular labels, no mid-word wrap (W56.54a item 1) (stacked flag on PropertyField/RecordCard, Board passes it; gate green 00:13)
 - [x] W56.87 (luna) Board columns end under their last card (test first) (W56.54a item 2) (gpt-6-luna, 0 min, attempt 1)
 - [x] W56.87b (sonnet) Board columns end under their last card (W56.54a item 2) (columns align start, scroll view carries New-button room, shrinkWrap lists; gate green 00:16)
-- [ ] W56.88 (luna) Read-only Board: lock line, no New (test first) (W56.54a item 3)
+- [x] W56.88 (luna) Read-only Board: lock line, no New (test first) (W56.54a item 3) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W56.88b (sonnet) Read-only Board: lock line, no New button (W56.54a item 3)
 - [ ] W56.89 (luna) Board drag: tilted, raised, ghost left behind (test first) (W56.54a item 4)
 - [ ] W56.89b (sonnet) Board drag: tilted and raised card, ghost left behind (W56.54a item 4)
