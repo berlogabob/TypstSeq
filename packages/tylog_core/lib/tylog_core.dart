@@ -18,6 +18,7 @@ export 'src/cluster_snapshot.dart';
 export 'src/cluster_step.dart';
 export 'src/graph.dart';
 export 'src/heal_apply.dart';
+export 'src/heal_detect.dart';
 export 'src/heal_record.dart';
 export 'src/origin.dart';
 export 'src/page_format.dart';

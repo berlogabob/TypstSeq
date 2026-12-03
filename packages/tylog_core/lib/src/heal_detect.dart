@@ -1,5 +1,7 @@
 import 'attention.dart';
 import 'heal_record.dart';
+import 'heal_apply.dart';
+import 'scanner.dart';
 import 'models.dart';
 import 'storage.dart';
 
@@ -12,8 +14,19 @@ class HealRefused implements Exception {
 
 /// detector name -> tier (1 auto, 2 review card). Every detector of Wave 59 is listed from the start.
 const detectorTier = <String, int>{
-  'empty-target': 1, 'journal-date': 1, 'literal-code': 1, 'case-only': 1, 'md-path': 1, 'anchor': 1,
-  'redirect': 1, 'raw-ref': 1, 'same-name': 2, 'create-page': 2, 'needs-import': 2, 'drop-link': 2, 'deleted-target': 2,
+  'empty-target': 1,
+  'journal-date': 1,
+  'literal-code': 1,
+  'case-only': 1,
+  'md-path': 1,
+  'anchor': 1,
+  'redirect': 1,
+  'raw-ref': 1,
+  'same-name': 2,
+  'create-page': 2,
+  'needs-import': 2,
+  'drop-link': 2,
+  'deleted-target': 2,
 };
 
 class HealProblem {
@@ -23,34 +36,215 @@ class HealProblem {
 }
 
 class HealContext {
-  HealContext({required this.index, required this.read, required this.problems, required this.ledger,
-    required this.now, required this.device, this.redirects = const {}});
+  HealContext({
+    required this.index,
+    required this.read,
+    required this.problems,
+    required this.ledger,
+    required this.now,
+    required this.device,
+    this.redirects = const {},
+  });
   final VaultIndex index;
   final Future<String> Function(String path) read;
   final List<HealProblem> problems;
   final HealLedger ledger;
   final DateTime now;
   final String device;
-  final Map<String, String> redirects; // old target text -> new note id ('' = deleted)
-  List<NoteRef> get notes => throw UnimplementedError();
-  Future<String> text(String path) => throw UnimplementedError(); // cached read
+  final Map<String, String>
+  redirects; // old target text -> new note id ('' = deleted)
+  List<NoteRef> get notes => index.notesByPath.values.toList();
+  final Map<String, Future<String>> _texts = {};
+  Future<String> text(String path) =>
+      _texts.putIfAbsent(path, () => read(path));
 }
 
 /// Parses the index problems; throws [HealRefused] on a degraded index.
-HealContext healContextFor(VaultIndex index, Future<String> Function(String path) read,
-  {HealLedger? ledger, DateTime? now, String device = '', Map<String, String> redirects = const {}}) => throw UnimplementedError();
+HealContext healContextFor(
+  VaultIndex index,
+  Future<String> Function(String path) read, {
+  HealLedger? ledger,
+  DateTime? now,
+  String device = '',
+  Map<String, String> redirects = const {},
+}) {
+  if (index.problems.any((p) => p.code == 'index-publish-held')) {
+    throw const HealRefused('index publish held');
+  }
+  final fallbacks = index.problems
+      .where((p) => p.code == 'metadata-fallback')
+      .length;
+  if (fallbacks > 100) {
+    throw HealRefused('$fallbacks metadata-fallback problems');
+  }
+  final problems = <HealProblem>[];
+  final seen = <(String, String)>{};
+  final pattern = RegExp(r'^(unresolved|ambiguous) link: (.*)$');
+  for (final problem in index.problems) {
+    if ((problem.code != 'broken-link' && problem.code != 'ambiguous-link') ||
+        isHealProtectedPath(problem.subject)) {
+      continue;
+    }
+    final match = pattern.firstMatch(problem.message);
+    if (match != null && seen.add((problem.subject, match[2]!))) {
+      problems.add(
+        HealProblem(
+          problem.subject,
+          match[2]!,
+          ambiguous: match[1] == 'ambiguous',
+        ),
+      );
+    }
+  }
+  return HealContext(
+    index: index,
+    read: read,
+    problems: problems,
+    ledger: ledger ?? HealLedger([]),
+    now: now ?? DateTime.now(),
+    device: device,
+    redirects: redirects,
+  );
+}
 
 /// 'empty', 'anchor', 'md_path', 'date', 'suffix_id', 'case_only', 'namespace', 'dead_id' or 'plain_name'.
-String healGroup(String target, List<NoteRef> notes) => throw UnimplementedError();
+String healGroup(String target, List<NoteRef> notes) {
+  if (target.isEmpty) return 'empty';
+  if (target.contains('#')) return 'anchor';
+  if (target.toLowerCase().endsWith('.md')) return 'md_path';
+  if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(target) &&
+      !notes.any((n) => n.id == target || n.title == target)) {
+    return 'date';
+  }
+  final suffix = RegExp(r'-\d+$').firstMatch(target);
+  if (suffix != null &&
+      notes.any((n) => n.id == target.substring(0, suffix.start))) {
+    return 'suffix_id';
+  }
+  // shortcut: toLowerCase is not full casefold (ß); upgrade if parity shows it
+  final folded = target.toLowerCase();
+  final matches = <String>{};
+  for (final note in notes) {
+    final basename = note.path.split('/').last;
+    final dot = basename.lastIndexOf('.');
+    final stem = dot > 0 ? basename.substring(0, dot) : basename;
+    if ([
+      note.id,
+      note.title,
+      ...note.aliases,
+      stem,
+    ].any((name) => name.isNotEmpty && name.toLowerCase() == folded)) {
+      matches.add(note.id);
+    }
+  }
+  if (matches.length == 1) return 'case_only';
+  if (target.contains('/')) return 'namespace';
+  if (RegExp(r'^(?:md|obs|lsq)-[0-9a-f]+$').hasMatch(target)) return 'dead_id';
+  return 'plain_name';
+}
 
-Map<String, String> redirectMap(List<Decision> ledger) => throw UnimplementedError();
-Future<Map<String, String>> loadRedirects(VaultStorage storage) => throw UnimplementedError();
+Map<String, String> redirectMap(List<Decision> ledger) {
+  final latest = <String, Decision>{};
+  for (final row in ledger) {
+    if (row.source != 'redirect' || row.action != 'accepted') continue;
+    final previous = latest[row.item];
+    if (previous == null || row.at.compareTo(previous.at) >= 0) {
+      latest[row.item] = row;
+    }
+  }
+  return {
+    for (final entry in latest.entries) entry.key: entry.value.target ?? '',
+  };
+}
+
+Future<Map<String, String>> loadRedirects(VaultStorage storage) async =>
+    redirectMap(await loadDecisions(storage, includeEnrichment: false));
 
 typedef HealDetector = Future<List<HealRecord>> Function(HealContext context);
-const healDetectors = <String, HealDetector>{};
+const healDetectors = <String, HealDetector>{
+  'empty-target': detectEmptyTarget,
+  // journal-date, literal-code, case-only, md-path, anchor, redirect, raw-ref,
+  // same-name, create-page, needs-import, drop-link, deleted-target.
+};
 
-Future<List<HealRecord>> detectHeal(VaultIndex index, Future<String> Function(String path) read, HealLedger ledger,
-  {Set<String>? only, DateTime? now, String device = '', Map<String, String> redirects = const {},
-    Map<String, HealDetector>? detectors}) => throw UnimplementedError();
+Future<List<HealRecord>> detectHeal(
+  VaultIndex index,
+  Future<String> Function(String path) read,
+  HealLedger ledger, {
+  Set<String>? only,
+  DateTime? now,
+  String device = '',
+  Map<String, String> redirects = const {},
+  Map<String, HealDetector>? detectors,
+}) async {
+  final context = healContextFor(
+    index,
+    read,
+    ledger: ledger,
+    now: now,
+    device: device,
+    redirects: redirects,
+  );
+  final result = <HealRecord>[];
+  final occupied = <(String, int)>{};
+  for (final entry in (detectors ?? healDetectors).entries) {
+    if (only != null && !only.contains(entry.key)) continue;
+    final records = [...await entry.value(context)];
+    records.sort((a, b) => a.subject.compareTo(b.subject));
+    for (final record in records) {
+      if (ledger.blocks(record.id) ||
+          record.edits.any((e) => occupied.contains((e.path, e.start)))) {
+        continue;
+      }
+      result.add(record);
+      occupied.addAll(record.edits.map((e) => (e.path, e.start)));
+    }
+  }
+  return result;
+}
 
-Future<List<HealRecord>> detectEmptyTarget(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectEmptyTarget(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final problem in context.problems) {
+    if (healGroup(problem.target, context.notes) != 'empty' ||
+        isHealProtectedPath(problem.path)) {
+      continue;
+    }
+    final source = await context.text(problem.path);
+    final groups = <String, List<HealEdit>>{};
+    for (final call in refNoteCalls(source)) {
+      if (call.target.isNotEmpty ||
+          call.args.trim().isNotEmpty ||
+          call.labelStart == null) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final after = source.substring(call.labelStart!, call.labelEnd!);
+      groups
+          .putIfAbsent(before, () => [])
+          .add(
+            HealEdit(
+              path: problem.path,
+              start: call.start,
+              before: before,
+              after: after,
+            ),
+          );
+    }
+    for (final edits in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'empty-target',
+          tier: detectorTier['empty-target']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: problem.path,
+          edits: edits,
+          shaBefore: {problem.path: healSha(source)},
+          evidence: {'problem': 'broken-link', 'target': '', 'by': 'heal/1'},
+        ),
+      );
+    }
+  }
+  return records;
+}
