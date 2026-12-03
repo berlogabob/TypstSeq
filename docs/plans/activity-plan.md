@@ -2174,7 +2174,7 @@ Later lines of 2b as pairs (2026-12-02 23:03; rows and briefs drafted by a Sonne
 - [x] W56.90b (sonnet) One-value condition reads `Role is Engineer` (W56.54a item 5) (one-value anyOf reads is X; database_views_test lines 255/258/266 updated; gate green 00:23)
 - [x] W56.91 (luna) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (test first) (W56.54a item 5) (gpt-6-luna, 1 min, attempt 1)
 - [x] W56.91b (sonnet) Display sheet: Layout label, dividers, grey labels, row icons, full-width switch (W56.54a item 5) (section labels, dividers, expanded switch, leading icons; gate green 00:25)
-- [ ] W56.92 (luna) Desktop table: cell borders, filled header, lock on machine-owned columns (test first) (W56.54a item 6)
+- [x] W56.92 (luna) Desktop table: cell borders, filled header, lock on machine-owned columns (test first) (W56.54a item 6) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W56.92b (sonnet) Desktop table: cell borders, filled header, lock on machine-owned columns (W56.54a item 6)
 - [ ] W56.93 (luna) Dates show as `2 Feb 2026` in panel, peek, cards, table (test first) (W56.54a item 7)
 - [ ] W56.93b (sonnet) Dates show as `2 Feb 2026` in panel, peek, cards, table (W56.54a item 7)
