@@ -1,0 +1,194 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/task_scheduler.dart';
+import 'package:tylog/vault.dart';
+import 'package:tylog/workspace_controller.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+class _Fixture {
+  _Fixture(this.root, this.storage, this.vault, this.controller);
+  final Directory root;
+  final LocalVaultStorage storage;
+  final Vault vault;
+  final WorkspaceController controller;
+  Future<void> close() async {
+    controller.dispose();
+    await root.delete(recursive: true);
+  }
+}
+
+Future<_Fixture> _fixture(Map<String, String> notes) async {
+  final root = await Directory.systemTemp.createTemp('heal-tier1-');
+  final storage = LocalVaultStorage(root);
+  final vault = Vault.withStorage(storage);
+  await vault.ensureCreated();
+  for (final entry in notes.entries) {
+    final slash = entry.key.lastIndexOf('/');
+    await storage.createDirectory(entry.key.substring(0, slash));
+    await storage.writeText(
+      entry.key,
+      replaceNoteHeader(
+        entry.value,
+        NoteMetadataDraft(
+          id: entry.key.split('/').last.replaceAll('.typ', ''),
+          title: entry.key.split('/').last.replaceAll('.typ', ''),
+        ),
+      ),
+    );
+  }
+  final controller = WorkspaceController(
+    taskScheduler: TaskScheduler(),
+    reconcileTasks: (_) async {},
+  )..vault = vault;
+  controller.deviceId = 'devA';
+  controller.index = await scanVaultStorage(storage);
+  return _Fixture(root, storage, vault, controller);
+}
+
+Future<void> _claim(_Fixture f, String host) async {
+  await claimHealer(f.storage, host: host, now: DateTime.utc(2026, 11, 30));
+}
+
+Future<List<Map<String, dynamic>>> _ledger(_Fixture f) async {
+  if (!await f.storage.exists('_system/heal/devA.jsonl')) return [];
+  return (await f.storage.readText('_system/heal/devA.jsonl'))
+      .trim()
+      .split('\n')
+      .map((line) => jsonDecode(line) as Map<String, dynamic>)
+      .toList();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final now = DateTime.utc(2026, 11, 30, 12);
+
+  test('missing healer claim returns zero and writes nothing', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    final before = await f.storage.readText('notes/a.typ');
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+    expect(await f.storage.readText('notes/a.typ'), before);
+    expect(await f.storage.exists('_system/heal/devA.jsonl'), isFalse);
+  });
+
+  test('a different claimed host returns zero', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-2');
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+  });
+
+  test('applies tier 1 on the claimed host and records applied', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 1);
+    expect(await f.storage.readText('notes/a.typ'), endsWith('x kept y'));
+    final lines = await _ledger(f);
+    expect(lines, hasLength(1));
+    expect(lines.single['status'], 'applied');
+    expect(lines.single['device'], 'devA');
+  });
+
+  test('throttles for 15 minutes, then runs again', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 1);
+    expect(
+      await f.controller.healTier1IfDue(
+        now: now.add(const Duration(minutes: 5)),
+        host: 'mac-1',
+      ),
+      0,
+    );
+    expect(await _ledger(f), hasLength(1));
+    expect(
+      await f.controller.healTier1IfDue(
+        now: now.add(const Duration(minutes: 16)),
+        host: 'mac-1',
+      ),
+      0,
+    );
+  });
+
+  test('never applies tier 2 create-page records', () async {
+    final f = await _fixture({'notes/a.typ': '#tylog.ref-note("Maria Lopes")[Maria]'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    final before = await f.storage.readText('notes/a.typ');
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+    expect(await f.storage.readText('notes/a.typ'), before);
+    expect(await f.storage.exists('notes/Maria Lopes.typ'), isFalse);
+  });
+
+  test('refuses degraded index, records stale spans, and protects thesis notes', () async {
+    final degraded = await _fixture({'notes/a.typ': 'plain'});
+    addTearDown(degraded.close);
+    await _claim(degraded, 'mac-1');
+    final index = degraded.controller.index!;
+    degraded.controller.index = VaultIndex(
+      notesByPath: index.notesByPath,
+      backlinksByTarget: index.backlinksByTarget,
+      problems: List.generate(101, (_) => const PkmsProblem(
+        code: 'metadata-fallback', severity: PkmsSeverity.warning,
+        subject: 'notes/a.typ', message: 'fallback',
+      )),
+    );
+    expect(await degraded.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+
+    final stale = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(stale.close);
+    await _claim(stale, 'mac-1');
+    await stale.storage.writeText('notes/a.typ', 'changed after index');
+    expect(await stale.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+    expect((await _ledger(stale)).single['status'], 'outdated');
+    expect(await stale.storage.readText('notes/a.typ'), 'changed after index');
+
+    final thesis = await _fixture({'projects/thesis/t.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(thesis.close);
+    await _claim(thesis, 'mac-1');
+    final before = await thesis.storage.readText('projects/thesis/t.typ');
+    expect(await thesis.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+    expect(await thesis.storage.readText('projects/thesis/t.typ'), before);
+  });
+
+  test('does not reapply a record whose ledger status is reverted', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    final records = await detectHeal(
+      f.controller.index!,
+      f.vault.readText,
+      await loadHealLedger(f.storage, now: now),
+      now: now, device: 'devA', redirects: const {},
+    );
+    expect(records, hasLength(1));
+    await appendHealRecords(f.storage, 'devA', [records.single.copyWith(
+      status: 'reverted', at: now.toIso8601String(),
+    )]);
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 0);
+    expect((await _ledger(f)).single['status'], 'reverted');
+    expect(await f.storage.readText('notes/a.typ'), contains('#tylog.ref-note'));
+  });
+
+  test('applies through mutateNote when the note is open', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    final source = await f.storage.readText('notes/a.typ');
+    f.controller.replaceNote('notes/a.typ', source);
+    expect(await f.controller.healTier1IfDue(now: now, host: 'mac-1'), 1);
+    expect(f.controller.source, endsWith('x kept y'));
+  });
+
+  test('refreshIndex does not start a healer task under flutter test', () async {
+    final f = await _fixture({'notes/a.typ': 'x #tylog.ref-note("")[kept] y'});
+    addTearDown(f.close);
+    await _claim(f, 'mac-1');
+    await f.controller.refreshIndex(always: true);
+    expect(await f.storage.exists('_system/heal/devA.jsonl'), isFalse);
+  });
+}

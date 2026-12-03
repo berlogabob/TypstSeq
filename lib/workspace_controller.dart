@@ -1840,6 +1840,10 @@ class WorkspaceController extends ChangeNotifier {
   Future<HealOutcome> undoHealFix(HealRecord record, {DateTime? now}) =>
       _undoHealFix(record, now);
 
+  /// On the healer host (desktop, `_system/heal/healer.json` names `host`), applies the tier-1 records now,
+  /// at most once per 15 minutes; returns how many were applied. Any other host returns 0.
+  Future<int> healTier1IfDue({DateTime? now, String? host}) => throw UnimplementedError();
+
   Future<bool> _queueNoteMutation(String path, Future<bool> Function() mutate) {
     final previous = _noteMutations[path];
     final wait = previous == null

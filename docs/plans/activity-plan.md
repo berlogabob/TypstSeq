@@ -2445,7 +2445,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented (HealCardsPanel, healDetectorLabel, ReviewQueueType.heal; accept/undo use Icons.check/undo (AppIcons has none), decline AppIcons.close, later AppIcons.schedule; no test changes; gate green 11:27)
 - [x] W59.22 (luna) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): test first (gpt-6-luna, 0 min, attempt 2)
 - [x] W59.22b (sonnet) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): implemented (heal API in part file; test fixes: fixture notes carry a header so accept/undo/open-buffer asserts use endsWith and the saved original instead of the bare body; gate green 11:33)
-- [ ] W59.23 (luna) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): test first
+- [x] W59.23 (luna) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): test first (gpt-6-luna, 0 min, attempt 2)
 - [ ] W59.23b (sonnet) healer host applies tier 1 after refreshIndex, at most every 15 minutes (W46.19): implemented
 - [ ] W59.24 (luna) Repairs section in the Incoming sheet: load, render, accept, decline, later, undo (W46.18): test first
 - [ ] W59.24b (sonnet) Repairs section in the Incoming sheet: load, render, accept, decline, later, undo (W46.18): implemented
