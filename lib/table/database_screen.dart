@@ -499,8 +499,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
     );
   }
 
-  Widget _layoutSwitch() => SegmentedButton<ViewLayout>(
+  Widget _layoutSwitch({bool full = false}) => SegmentedButton<ViewLayout>(
     showSelectedIcon: false,
+    expandedInsets: full ? EdgeInsets.zero : null,
     segments: const [
       ButtonSegment(
         value: ViewLayout.cards,
@@ -570,7 +571,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         PopupMenuButton<String>(
           key: const Key('database-more'),
           tooltip: 'More',
-          icon: const Icon(AppIcons.overflow),
+          icon: const Icon(AppIcons.overflowVertical),
           onSelected: (v) => switch (v) {
             'display' => _display(),
             'add-field' => _addField(),
@@ -624,6 +625,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           : (d) => _chipMenu(v, d.globalPosition),
       child: LibraryFilterChip(
         key: Key('database-chip-${v.id}'),
+        showCheck: false,
         label: v.name,
         count: v.id == 'all' ? _c.data?.rows.length : null,
         selected:
@@ -658,6 +660,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                 padding: const EdgeInsets.only(right: kSpace8),
                 child: LibraryFilterChip(
                   key: Key('quick-chip-${f.id}'),
+                  showCheck: false,
                   label: f.label,
                   count: f.count,
                   selected: _c.quickFilter?.label == f.label,
@@ -785,8 +788,11 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           )
         else
           Padding(
-            padding: const EdgeInsets.all(kSpace8),
-            child: _layoutSwitch(),
+            padding: const EdgeInsets.symmetric(
+              horizontal: kSpace16,
+              vertical: kSpace8,
+            ),
+            child: _layoutSwitch(full: true),
           ),
         AnimatedSize(
           duration: kMotionStatus,

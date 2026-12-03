@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// edit -> edit_outlined
 /// settings -> settings_outlined
 /// overflow -> more_horiz
+/// overflowVertical -> more_vert
 /// close -> close
 /// warning -> warning_amber_rounded
 /// daily -> event_note_outlined
@@ -46,6 +47,7 @@ class AppIcons {
   static const IconData edit = Icons.edit_outlined;
   static const IconData settings = Icons.settings_outlined;
   static const IconData overflow = Icons.more_horiz;
+  static const IconData overflowVertical = Icons.more_vert;
   static const IconData close = Icons.close;
   static const IconData delete = Icons.delete_outline;
   static const IconData expand = Icons.unfold_more;

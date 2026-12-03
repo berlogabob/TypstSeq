@@ -119,11 +119,13 @@ class LibraryFilterChip extends StatelessWidget {
     required this.onSelected,
     this.count,
     this.icon,
+    this.showCheck = true,
   });
 
   final String label;
   final int? count;
   final IconData? icon;
+  final bool showCheck;
   final bool selected;
   final ValueChanged<bool> onSelected;
 
@@ -133,7 +135,7 @@ class LibraryFilterChip extends StatelessWidget {
     label: Text(count == null ? label : '$label · $count'),
     selected: selected,
     // The icon stays readable; the fill shows the selection.
-    showCheckmark: icon == null ? null : false,
+    showCheckmark: icon == null && showCheck ? null : false,
     onSelected: onSelected,
     materialTapTargetSize: MediaQuery.sizeOf(context).height < 480
         ? MaterialTapTargetSize.shrinkWrap
