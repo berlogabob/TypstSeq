@@ -163,6 +163,15 @@ void main() {
     expect(compareScreen(tester, digest(const [FrameText('Header')])).ok, isTrue);
   });
 
+  testWidgets('finds values inside text fields', (tester) async {
+    final controller = TextEditingController(text: 'Phone');
+    addTearDown(controller.dispose);
+
+    await pumpTexts(tester, [TextField(controller: controller)]);
+
+    expect(compareScreen(tester, digest(const [FrameText('Phone')])).ok, isTrue);
+  });
+
   testWidgets('matches a counted chip against its label in the frame digest', (tester) async {
     await pumpTexts(tester, const [
       LibraryFilterChip(
