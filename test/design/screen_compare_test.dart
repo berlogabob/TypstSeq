@@ -158,6 +158,25 @@ void main() {
     );
   });
 
+  testWidgets('allows selected out-of-order screen text without changing default order', (tester) async {
+    await pumpTexts(tester, const [Text('B'), Text('A')]);
+    final frame = digest(const [FrameText('A'), FrameText('B')]);
+
+    ScreenCompare? unorderedResult;
+    try {
+      unorderedResult = Function.apply(
+        compareScreen,
+        [tester, frame],
+        {#unordered: const {'B'}},
+      ) as ScreenCompare;
+    } on NoSuchMethodError {
+      // The unordered option is added by the implementation task.
+    }
+    expect(unorderedResult, isNotNull);
+    expect(unorderedResult!.ok, isTrue);
+    expect(compareScreen(tester, frame).missing, ['B']);
+  });
+
   testWidgets('accepts present text with matching styles and colours', (tester) async {
     await pumpTexts(tester, const [Text('Header')]);
     expect(compareScreen(tester, digest(const [FrameText('Header')])).ok, isTrue);
