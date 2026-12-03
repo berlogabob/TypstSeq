@@ -114,7 +114,8 @@ void main() {
       environment,
     );
     expect(invalid.exitCode, 64);
-  });
+    // Six `dart run` starts plus typst compiles: over 30 s on the Linux CI runner.
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
 
 Future<ProcessResult> _cli(
