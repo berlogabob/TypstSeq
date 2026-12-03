@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/database_view_store.dart';
 import 'package:tylog/widgets/constants.dart';
+import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
 import 'support/frame_digest.dart';
@@ -27,6 +29,19 @@ class _Source implements TableSource {
   TableSettings get settings => const TableSettings();
   @override
   Future<void> saveSettings(TableSettings settings) async {}
+}
+
+class _MemStorage extends Fake implements VaultStorage {
+  final files = <String, String>{};
+  @override
+  Future<bool> exists(String path) async => files.containsKey(path);
+  @override
+  Future<String> readText(String path) async => files[path]!;
+  @override
+  Future<void> createDirectory(String path) async {}
+  @override
+  Future<void> writeText(String path, String value) async =>
+      files[path] = value;
 }
 
 TableData _people() => TableData(
@@ -113,6 +128,7 @@ TableData _papers() => TableData(
     ],
   ],
   rowPaths: const ['papers/voss.typ', 'papers/park.typ', 'papers/okafor.typ'],
+  rowModified: [DateTime(2026, 3, 29).millisecondsSinceEpoch, null, null],
   fixedColumns: true,
 );
 
@@ -179,6 +195,32 @@ void main() {
         final controller = DatabaseController(_Source(data), clock: () => _now);
         await controller.load();
         addTearDown(controller.dispose);
+        final store = frame == 'db_papers_cards'
+            ? DatabaseViewStore(_MemStorage(), 'papers')
+            : null;
+        if (store != null) {
+          await store.load();
+          await store.save(
+            const DatabaseViews([
+              DatabaseView(id: 'all', name: 'All'),
+              DatabaseView(
+                id: 'to_read',
+                name: 'To read',
+                filter: FilterCondition('status', FilterOp.equals, 'To read'),
+              ),
+              DatabaseView(
+                id: 'read',
+                name: 'Read',
+                filter: FilterCondition('status', FilterOp.equals, 'Read'),
+              ),
+              DatabaseView(
+                id: 'year_2024',
+                name: '2024',
+                filter: FilterCondition('year', FilterOp.equals, '2024'),
+              ),
+            ]),
+          );
+        }
         await tester.pumpWidget(
           MaterialApp(
             theme: tyLogTheme(brightness),
@@ -186,6 +228,7 @@ void main() {
               body: SafeArea(
                 child: DatabaseScreen(
                   controller: controller,
+                  store: store,
                   title: data.title,
                   icon: frame == 'db_people_cards'
                       ? Icons.people

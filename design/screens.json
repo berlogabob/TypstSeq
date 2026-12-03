@@ -167,18 +167,10 @@
       "status": "covered",
       "knownDrift": [
         "Papers · 214",
-        "All",
-        "To read",
-        "Read",
-        "2024",
         "New"
       ],
       "driftReasons": {
         "Papers · 214": "frame: placeholder count (214 papers); the screen renders title and count separately.",
-        "All": "screen: the screen hides the All chip when no quick or saved filters are available.",
-        "To read": "screen: the frame uses saved status filters that this screen does not show as quick filters.",
-        "Read": "screen: the frame uses saved status filters that this screen does not show as quick filters.",
-        "2024": "screen: the frame uses a year filter that this screen does not show as a quick filter.",
         "New": "screen: the New button is in the main screen, while the frame places it in the overlay."
       },
       "test": "test/design/cards_frames_test.dart"
@@ -823,7 +815,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 269,
+    "drift": 265,
     "hashes": {
       "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",
