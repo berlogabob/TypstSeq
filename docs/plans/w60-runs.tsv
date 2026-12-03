@@ -44,3 +44,4 @@ W60.24	gpt-6-luna	16:10	0	lib/atlas.dart,test/w60/atlas_window_depth_test.dart	0
 W60.24b	sonnet	16:13	8	lib/atlas.dart,lib/atlas_views.dart	0	pass	1
 W60.25	gpt-6-luna	16:13	1	lib/atlas.dart,lib/graph.dart,test/w60/graph_layout_test.dart	0	pass	1
 W60.25b	sonnet	16:17	12	lib/atlas.dart,lib/graph.dart	0	pass	1
+W60.26	gpt-6-luna	16:17	1	lib/atlas.dart,test/w60/atlas_build_map_test.dart	0	pass	1

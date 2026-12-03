@@ -309,3 +309,10 @@ Map<String, Color> territoryLensColors(
       },
   };
 }
+
+/// The graph of [atlas.map] before filtering and bounding: Territory has none, Network and Structure
+/// use buildNetworkGraph / buildStructureGraph, Timeline uses atlas.windowDays and readDays (path -> ISO day),
+/// Neighbourhood uses atlas.depth hops around [focusPath] (the overview when there is no focus).
+NoteGraph buildAtlasMap(AtlasState atlas, VaultIndex index,
+    {String? focusPath, Map<String, String> readDays = const {}, List<(String, String)> pending = const []}) =>
+    throw UnimplementedError();
