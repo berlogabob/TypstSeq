@@ -1288,6 +1288,9 @@ VaultIndex _buildVaultIndex(
       final resolved = resolver.resolve(target);
       if (resolved.status == LinkResolutionStatus.resolved) {
         backlinks.putIfAbsent(resolved.path!, () => {}).add(source.path);
+      } else if (target.startsWith('olt-')) {
+        // External OpenLabTwin entity (user decision 2026-12-02): never broken.
+        continue;
       } else if (target.contains(r'\[') || _domainLike.hasMatch(target)) {
         // Domain-like targets (`3dnews.ru`) are legacy source-entity refs to
         // websites — external references, not missing notes; they resolve to

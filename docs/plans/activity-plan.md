@@ -2370,7 +2370,7 @@ Wave 57, 11. E11: three widget-level storage writers moved out (decision ledger,
 - [x] W57.31b (sonnet) retargetMentions implemented; enrich_flow uses it (sonnet) (retargetMentions implemented; 4 hand-written blocks replaced, guards untouched; no test changed; gate green 01:50)
 - [x] W57.32 (sonnet) workspace_controller and send_issue use appendDecisions (sonnet, refactor only) (both ledger writers use appendDecisions; best-effort try/catch kept in the controller, send_issue still throws as before; no test changed; gate green 01:51)
 - [x] W57.33 (luna) an OpenLabTwin link is never a broken link: test first (luna) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W57.33b (terra) scanner skips unresolved `olt-` targets in the broken-link check (terra)
+- [x] W57.33b (terra) scanner skips unresolved `olt-` targets in the broken-link check (terra) (scanner skips unresolved olt- targets; no test changed; gate green; reverting fails rule 1 02:01)
 - [ ] W57.34 (luna) the lab icon on OpenLabTwin link pills: test first (luna)
 - [ ] W57.34b (sonnet) lab icon drawn in the pill, the field and the grid (sonnet)
   Runner stop 2026-12-03: the W57.27/28 briefs did not carry the user's "Never broken" decision (no vault-health rule, no lab icon). Claude added W57.33/34 for it; opening is out of scope because link pills open no target anywhere today. `AppIcons.lab` added by Claude with the briefs.
