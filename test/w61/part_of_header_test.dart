@@ -1,0 +1,208 @@
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/app_mobile.dart';
+import 'package:tylog/main.dart';
+import 'package:tylog/vault.dart';
+import 'package:tylog/vault_storage.dart';
+import 'package:tylog_core/scanner.dart';
+import 'package:tylog_core/tylog_core.dart' show partOfWritesLinks;
+
+import '../w48/typst_compile.dart';
+
+const _prefix = '#import "/_system/tylog.typ" as tylog\n';
+const _body = '\n\n= Keep this\nBody with #emph[markup].\n';
+
+String _entity(String id, String title, String kind, String partOf) =>
+    '$_prefix#show: tylog.note.with(id: "$id", title: "$title", kind: "$kind", properties: (part_of: ($partOf,)))$_body';
+
+class _FailingStorage extends VaultStorage {
+  final Map<String, Uint8List> _files = {};
+  final Set<String> _directories = {''};
+
+  @override
+  Future<void> writeBytes(String path, List<int> bytes) async =>
+      _files[path] = Uint8List.fromList(bytes);
+
+  @override
+  Future<Uint8List> readBytes(String path) async => _files[path]!;
+  @override
+  Future<bool> exists(String path) async =>
+      _files.containsKey(path) || _directories.contains(path);
+  @override
+  Future<void> createDirectory(String path) async => _directories.add(path);
+  @override
+  Future<void> delete(String path) async => _files.remove(path);
+  @override
+  Future<VaultStorageEntry?> stat(String path) async {
+    final bytes = _files[path];
+    if (bytes == null) return null;
+    return VaultStorageEntry(path: path, isDirectory: false, size: bytes.length,
+        modified: DateTime.utc(2026, 7, 14));
+  }
+  @override
+  Future<String> hash(String path) async => sha256.convert(_files[path]!).toString();
+  @override
+  Future<List<VaultStorageEntry>> list({String path = '', bool recursive = false}) async {
+    final prefix = path.isEmpty ? '' : '$path/';
+    bool included(String candidate) => candidate.startsWith(prefix) &&
+        candidate != path && (recursive || !candidate.substring(prefix.length).contains('/'));
+    return [
+      for (final directory in _directories)
+        if (included(directory)) VaultStorageEntry(path: directory, isDirectory: true),
+      for (final entry in _files.entries)
+        if (included(entry.key)) VaultStorageEntry(path: entry.key, isDirectory: false,
+            size: entry.value.length, modified: DateTime.utc(2026, 7, 14)),
+    ];
+  }
+}
+
+Future<(_FailingStorage, dynamic)> _mount(WidgetTester tester, _FailingStorage storage) async {
+  await tester.runAsync(() => Vault.withStorage(storage).ensureCreated());
+  final index = await tester.runAsync(() => scanVaultStorage(storage));
+  await tester.pumpWidget(const MaterialApp(home: HomeScreen(startup: _emptyStartup)));
+  await tester.pumpAndSettle();
+  final dynamic home = tester.state(find.byType(HomeScreen));
+  home.workspace.vault = Vault.withStorage(storage);
+  home.workspace.index = index;
+  final source = await storage.readText('notes/a.typ');
+  home.workspace.replaceNote('notes/a.typ', source);
+  home.sourceController.text = source;
+  home.richController.loadSource(source);
+  home.mode = 'normal';
+  home.primaryDestination = 0;
+  home.workspace.notifyListeners();
+  await tester.pumpAndSettle();
+  return (storage, home);
+}
+
+Future<void> _emptyStartup() async {}
+
+Future<_FailingStorage> _vault() async {
+  final storage = _FailingStorage();
+  await storage.writeText('notes/lab.typ', '$_prefix#show: tylog.note.with(id: "lab", title: "Lab", kind: "organization")');
+  await storage.writeText('notes/uni.typ', '$_prefix#show: tylog.note.with(id: "uni", title: "University", kind: "place")');
+  await storage.writeText('notes/a.typ', _entity('a', 'First', 'person', '"[[lab|Lab]]"'));
+  await storage.writeText('notes/b.typ', _entity('b', 'Second', 'person', '"lab"'));
+  return storage;
+}
+
+void main() {
+  setUp(() => partOfWritesLinks = false);
+
+  testWidgets('header parent add preserves existing spelling in default mode', (tester) async {
+    final storage = await _vault();
+    final (s, home) = await _mount(tester, storage);
+    await tester.tap(find.byTooltip('Add parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('University').last);
+    await tester.pumpAndSettle();
+    expect(await s.readText('notes/a.typ'), contains('"part_of": ("[[lab|Lab]]", "uni",)'));
+    await tester.tap(find.text('University').last);
+    await tester.pumpAndSettle();
+    expect(await s.readText('notes/b.typ'), contains('"part_of": ("lab", "uni",)'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('link mode writes the full parent list and compiles', (tester) async {
+    partOfWritesLinks = true;
+    addTearDown(() => partOfWritesLinks = false);
+    final storage = await _vault();
+    final (s, home) = await _mount(tester, storage);
+    final before = await s.readText('notes/b.typ');
+    await tester.tap(find.byTooltip('Add parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('University').last);
+    await tester.pumpAndSettle();
+    final after = await s.readText('notes/b.typ');
+    expect(after, contains('"part_of": ("[[lab|Lab]]", "[[uni|University]]",)'));
+    expect(after.replaceFirst(RegExp(r'"part_of": \([^)]*\)'), ''),
+        before.replaceFirst(RegExp(r'\(part_of: \([^)]*\)\)'), '').replaceFirst(RegExp(r'properties: \(\)'), ''));
+    await expectTypstCompiles(tester, after);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('remove link-form parent matches target; project parent is fixed', (tester) async {
+    final storage = await _vault();
+    final original = _entity('a', 'First', 'person', '"[[lab|Lab]]", "uni"');
+    await storage.writeText('notes/a.typ', original);
+    final (s, home) = await _mount(tester, storage);
+    await tester.longPress(find.text('Lab').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
+    await tester.pumpAndSettle();
+    final changed = await s.readText('notes/a.typ');
+    expect(changed, contains('"part_of": ("uni",)'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('removing the last link-form parent removes part_of', (tester) async {
+    final storage = await _vault();
+    await storage.writeText(
+      'notes/a.typ',
+      _entity('a', 'First', 'person', '"[[lab|Lab]]"'),
+    );
+    final (s, home) = await _mount(tester, storage);
+    await tester.longPress(find.text('Lab').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
+    await tester.pumpAndSettle();
+    expect(await s.readText('notes/a.typ'), isNot(contains('part_of')));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('removing project-derived parent clears project only', (tester) async {
+    final storage = await _vault();
+    final original = _entity('a', 'First', 'person', '"uni"')
+        .replaceFirst('properties:', 'project: "lab", properties:');
+    await storage.writeText('notes/a.typ', original);
+    final (s, home) = await _mount(tester, storage);
+    await tester.longPress(find.text('Lab').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from Part of'));
+    await tester.pumpAndSettle();
+    final changed = await s.readText('notes/a.typ');
+    expect(changed, contains('project: none'));
+    expect(changed, contains('part_of: ("uni",)'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('adding an existing link parent does not duplicate it', (tester) async {
+    final storage = await _vault();
+    final (s, _) = await _mount(tester, storage);
+    await tester.tap(find.byTooltip('Add parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lab').last);
+    await tester.pumpAndSettle();
+    expect((await s.readText('notes/a.typ')).allMatches('[[lab|Lab]]').length, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final links in [false, true]) {
+    testWidgets('new Contains entity stores canonical parent (links: $links)', (tester) async {
+      if (links) {
+        partOfWritesLinks = true;
+        addTearDown(() => partOfWritesLinks = false);
+      }
+      final storage = await _vault();
+      final (s, home) = await _mount(tester, storage);
+      await home.openEntityKindTableForTesting('person', partOfId: 'lab');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'New person');
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+      final text = (await s.list(path: 'notes')).where((entry) => !['a.typ','b.typ','lab.typ','uni.typ'].contains(entry.path.split('/').last)).toList();
+      expect(text, isNotEmpty);
+      final created = await s.readText(text.last.path);
+      expect(created, contains(links ? '"part_of": ("[[lab|Lab]]",)' : '"part_of": ("lab",)'));
+      expect(created, contains('New person'));
+      expect(scanNote(text.last.path, created).partOf, ['lab']);
+      await expectTypstCompiles(tester, created);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+}
