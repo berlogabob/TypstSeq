@@ -47,26 +47,11 @@ void main() {
     };
     final text = '${const JsonEncoder.withIndent('  ').convert(tokens)}\n';
     final file = File('design/tokens/tokens.json');
+    const reason = 'edit design/tokens/tokens.json, then run '
+        'dart run tool/design_tokens_gen.dart';
 
-    if (Platform.environment['WRITE_TOKENS'] == '1') {
-      file.parent.createSync(recursive: true);
-      file.writeAsStringSync(text);
-    } else {
-      expect(
-        file.existsSync(),
-        isTrue,
-        reason:
-            'run WRITE_TOKENS=1 flutter test '
-            'tool/export_design_tokens_test.dart',
-      );
-      expect(
-        file.readAsStringSync(),
-        text,
-        reason:
-            'run WRITE_TOKENS=1 flutter test '
-            'tool/export_design_tokens_test.dart',
-      );
-    }
+    expect(file.existsSync(), isTrue, reason: reason);
+    expect(file.readAsStringSync(), text, reason: reason);
   });
 }
 
