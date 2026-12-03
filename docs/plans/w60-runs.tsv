@@ -107,3 +107,4 @@ W60.76b	sonnet	19:03	15	test/design/gap_card_height_test.dart,design/screens.jso
 W60.77	sonnet	19:04	10	design/figcraft/specs,design/screens.json	0	pass	1
 W60.78	sonnet	19:06	25	design/figcraft/specs,test/design/slm_card_frames_test.dart,test/design/peek_frames_test.dart,design/screens.json	0	pass	1
 W60.79	sonnet	19:06	6	tool/design_ratchet.dart,test/design/ratchet_test.dart	0	pass	1
+W60.80	sonnet	19:13	12	test/design/desktop_grid_frames_test.dart,design/screens.json	0	pass	1

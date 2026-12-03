@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/database_controller.dart';
 import 'package:tylog/table/database_screen.dart';
+import 'package:tylog/table/database_view_store.dart';
 import 'package:tylog/table/display_sheet.dart';
 import 'package:tylog/widgets/constants.dart';
+import 'package:tylog_core/storage.dart';
 import 'package:tylog_core/table.dart';
 
 import 'support/frame_digest.dart';
@@ -45,6 +48,19 @@ class _Source implements TableSource {
   TableSettings get settings => const TableSettings();
   @override
   Future<void> saveSettings(TableSettings settings) async {}
+}
+
+class _MemStorage extends Fake implements VaultStorage {
+  final files = <String, String>{};
+  @override
+  Future<bool> exists(String path) async => files.containsKey(path);
+  @override
+  Future<String> readText(String path) async => files[path]!;
+  @override
+  Future<void> createDirectory(String path) async {}
+  @override
+  Future<void> writeText(String path, String value) async =>
+      files[path] = value;
 }
 
 const _northwind = '[[o1|Northwind Labs]]';
@@ -201,6 +217,19 @@ void main() {
         addTearDown(tester.view.reset);
         final grid = frame == 'db_people_grid_desktop';
         final sheet = frame == 'db_display_sheet';
+        final store = frame == 'db_people_grid_desktop_chips'
+            ? DatabaseViewStore(_MemStorage(), 'people')
+            : null;
+        if (store != null) {
+          await store.load();
+          await store.save(
+            const DatabaseViews([
+              DatabaseView(id: 'all', name: 'All'),
+              DatabaseView(id: 'contacts', name: 'My contacts'),
+              DatabaseView(id: 'lab', name: 'Lab'),
+            ]),
+          );
+        }
         final controller = DatabaseController(
           _Source(_people(desktop: true)),
           clock: () => _now,
@@ -240,6 +269,7 @@ void main() {
                   title: 'People',
                   kind: grid ? 'person' : '',
                   icon: Icons.people,
+                  store: store,
                   initialLayout: sheet ? ViewLayout.cards : ViewLayout.table,
                   onNew: () {},
                   onOpenPath: (_) {},
@@ -260,7 +290,10 @@ void main() {
             ),
           );
         } else {
-          await tester.tap(find.byKey(const Key('grid-cell-0-0')));
+          await tester.tap(
+            find.byKey(const Key('grid-cell-0-0')),
+            kind: PointerDeviceKind.mouse,
+          );
         }
         await tester.pumpAndSettle();
         final drift =
