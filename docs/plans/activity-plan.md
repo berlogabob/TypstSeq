@@ -1407,14 +1407,14 @@ Tiered (user 2026-11-29): tier 1 lossless rule fixes apply automatically with a 
 
 Adopt: propose-never-apply for judgment (tier 2), ignored != rejected, tier 1 touches only link markup and is logged + undoable, quote anchors with prefix/suffix. Later (PhD): "Другое" review, topic-profile loop, claim ids with versioned evidence, "sleep" consolidation pass, schema versions. Decline for now: nightly rewrite job, automatic tier promotion, provenance written into `.typ`.
 
-- [ ] W47.1 (luna) `linkStatus(path, target, ledger, index, enrichFeedback)` -> source / machine / user / outdated, computed at read time (no index field)
-- [ ] W47.2 (luna) link-status badge in `lib/widgets/links_panel.dart`; machine links get Undo
-- [ ] W47.3 (terra; before W46.20) `holdIndexPublish(previous, next)` in maintenance.dart `buildIndex`: a degraded build keeps the old index, raises `index-publish-held`, skips donor publish, blocks heal
-- [ ] W47.4 (luna) line + context in `tylog eval-links --sample` rows
+- [x] W47.1 (luna) `linkStatus(path, target, ledger, index, enrichFeedback)` -> source / machine / user / outdated, computed at read time (no index field) **Done in Wave 57 (W57.3/3b); ticked 2026-12-03.**
+- [x] W47.2 (luna) link-status badge in `lib/widgets/links_panel.dart`; machine links get Undo **Done in Wave 57 (W57.6/6b); ticked 2026-12-03.**
+- [x] W47.3 (terra; before W46.20) `holdIndexPublish(previous, next)` in maintenance.dart `buildIndex`: a degraded build keeps the old index, raises `index-publish-held`, skips donor publish, blocks heal **Done in Wave 57 (W57.7/7b); ticked 2026-12-03.**
+- [x] W47.4 (luna) line + context in `tylog eval-links --sample` rows **Done in Wave 57 (W57.8/8b); ticked 2026-12-03.**
 - [ ] W47.5 (Ornith) `tool/shadow_rerank.py` (Studio `/v1/rerank`, Qwen3-Reranker-0.6B, both orders) -> tier-0 records `_system/heal/shadow/<date>.jsonl`; test asserts no `.typ` mtime changes
 - [ ] W47.6 (user + Claude) serve the reranker on the Studio (check `/v1/rerank` first); 200-mention comparison report
-- [ ] W47.7 (luna) `runClusterStep` keeps `_system/clusters/history/<date>.json` (last 60)
-- [ ] W47.8 (luna) `tylog cluster-diff --from --to` via `matchClusters`: appeared / split / renamed / merged / gone
+- [x] W47.7 (luna) `runClusterStep` keeps `_system/clusters/history/<date>.json` (last 60) **Done in Wave 57 (W57.9/9b); ticked 2026-12-03.**
+- [x] W47.8 (luna) `tylog cluster-diff --from --to` via `matchClusters`: appeared / split / renamed / merged / gone **Done in Wave 57 (W57.10/10b); ticked 2026-12-03.**
 
 ## Wave 45 (later): IADE exam materials as packs
 
@@ -2215,6 +2215,8 @@ Later (not in phase 2; a brief that defers work names one of these lines)
 
 ## Finish all open lines (user 2026-12-02 22:00: "plan to finish all open tasks")
 Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the session scratchpad `open-audit-A.tsv`, `open-audit-B.tsv`): 91 open lines outside Wave 56. 0 were done but unticked; 4 superseded; 3 need a device or machine; 25 wait on the user; 59 are open work. Wave 56 had 27 open lines. Executors as in Wave 56: codex luna writes tests, codex terra core code, a Sonnet pair runner app rows, a Sonnet agent drives Studio jobs over SSH, Claude writes briefs, reads diffs, does devices and releases. Every wave keeps the Wave 56 mechanics (rows in `tasks.tsv`, briefs, preflight, gate, run log, one commit per row) and its pitfalls list.
+**Changed 2026-12-03 (user: "finish all planned and after - release? we spend so much time on recurrent releases and loop testings"):** no release until F6 to F9 and Wave 61 are done. Per-wave device passes, render compares and Mac checks are dropped; each row keeps its tests and gate. W56.55 (0.31.0), W57.R1 and W58.R (0.32.0) fold into FR.
+- [ ] FR one release after F6 to F9 and Wave 61: full gates, one device pass (P30 `.profiletest`, A24 test app), one Mac check on a vault copy, changelog for everything since 0.30.0, CI green, `make release`, `make install-indexer`; the A24 updates itself through Obtainium
 - [x] F0 release 0.30.0 (W56.R1): P30 pass done, T23 fixed; gates and CI, then `make release`, indexer check, A24 update **Done 2026-12-02 23:16: release run 46984400204 green, 8 files on the published release v0.30.0+189; indexer exit 0; A24 updated in place.**
 - [x] F1 tick the superseded lines: P2P LAN timing (line 297), GitHub Device Flow client id (385, 2620aa2d), W34.B6 (942, replaced by `tool/lab_bridge.py`); W55.T115 when W56.47 lands
 - [x] F2 the user's answers on the 25 lines that wait for them (try-it lines of Waves 13 to 41, sign-ins, labelling, reading) and on the optional lines (E11 rule, thinking-on pass, daily-format model fallback, Territory lens); one round of questions
