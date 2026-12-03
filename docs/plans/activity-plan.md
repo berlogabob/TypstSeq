@@ -2557,7 +2557,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.9 (luna) test first: merge keeps one parent in one form (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W61.9b (sonnet) merge: compare and write `part_of` through the targets (merge reads targets, resolves removed-page targets to the kept page, writes partOfValue; rewrite compares written value not count (retargeted link keeps old words); test fix: guard case uses bare 'gone-1' in a non-part_of property (a [[gone-1|x]] link is retargeted, never unsupported); gate green 18:12)
 - [x] W61.10 (luna) check: rename follows a parent in every form (gpt-6-luna, 0 min, attempt 2)
-- [ ] W61.11 (luna) test first: namespace migration keeps parents in one form
+- [x] W61.11 (luna) test first: namespace migration keeps parents in one form (gpt-6-luna, 0 min, attempt 2)
 - [ ] W61.11b (sonnet) namespace migration: `partOfValue` at both writes
 - [ ] W61.12 (luna) check: every reader of `NoteRef.partOf` shows a link-form parent
 - [ ] W61.13 (claude) vault copy check: old and new rules resolve the same parents (counts only)
