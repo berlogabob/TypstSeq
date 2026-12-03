@@ -208,7 +208,12 @@ class _TableGridState extends State<TableGrid> {
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(right: kSpace4),
-                  child: PropertyPill(label),
+                  child: PropertyPill(
+                    label,
+                    tone: col.type == ColumnType.entity
+                        ? PropertyPillTone.neutral
+                        : PropertyPillTone.tertiary,
+                  ),
                 ),
               ),
           ],
