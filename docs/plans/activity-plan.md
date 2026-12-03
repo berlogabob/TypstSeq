@@ -2459,7 +2459,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 ### Wave 60, gate
 - [x] W60.0 (claude) tool/w60_gate.sh: gate modes for Wave 60 (gate copied from w58 with .w60-logs; app mode also runs test/w58 test/w59 test/design test/w60 when present; bash -n ok; w61 gate gets test/design too 12:17)
 ### Wave 60, frames (the user approves each pair before its screen rows start)
-- [ ] W60.F1 (sonnet) frames: the Structure map, light and dark
+- [x] W60.F1 (sonnet) frames: the Structure map, light and dark (light and dark specs written (fake data), screens.json reason updated; no PNG (live FigCraft only); gate green 15:52)
 - [ ] W60.F2 (sonnet) frames: the Timeline window control in the Filters sheet, light and dark
 - [ ] W60.F3 (sonnet) frames: the Neighbourhood depth control in the Filters sheet, light and dark
 - [ ] W60.F4 (sonnet) frames: the Small models card in the review queue, light and dark

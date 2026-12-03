@@ -8,7 +8,7 @@
     "db_add_field": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -34,7 +34,7 @@
         "Email"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -64,7 +64,7 @@
     "db_board": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -76,7 +76,7 @@
         "Teo Brandt"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -92,7 +92,7 @@
     "db_board_chips": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -107,7 +107,7 @@
         "1"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -126,7 +126,7 @@
     "db_board_drag": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -144,7 +144,7 @@
         "Mara Voss"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -166,7 +166,7 @@
     "db_board_no_group": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -175,7 +175,7 @@
         "31"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -188,7 +188,7 @@
     "db_board_readonly": {
       "status": "covered",
       "knownDrift": [
-        "Articles · 214",
+        "Articles \u00b7 214",
         "All",
         "214",
         "Recent",
@@ -204,7 +204,7 @@
         "A field guide to tide pools"
       ],
       "driftReasons": {
-        "Articles · 214": "frame: placeholder data (89 people, sample names, counts)",
+        "Articles \u00b7 214": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "214": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -228,7 +228,7 @@
     "db_display_sheet": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -249,7 +249,7 @@
         "chevron_right"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -274,11 +274,11 @@
     "db_locked_rows": {
       "status": "covered",
       "knownDrift": [
-        "Storage · 12",
+        "Storage \u00b7 12",
         "12"
       ],
       "driftReasons": {
-        "Storage · 12": "frame: placeholder count (12 storage rows); the screen renders title and count separately.",
+        "Storage \u00b7 12": "frame: placeholder count (12 storage rows); the screen renders title and count separately.",
         "12": "frame: placeholder storage count; the fake screen has three rows."
       },
       "test": "test/design/cards_frames_test.dart"
@@ -286,7 +286,7 @@
     "db_papers_cards": {
       "status": "covered",
       "knownDrift": [
-        "Papers · 214",
+        "Papers \u00b7 214",
         "214",
         "All",
         "To read",
@@ -294,7 +294,7 @@
         "2024"
       ],
       "driftReasons": {
-        "Papers · 214": "frame: placeholder count (214 papers); the screen renders title and count separately.",
+        "Papers \u00b7 214": "frame: placeholder count (214 papers); the screen renders title and count separately.",
         "214": "frame: placeholder paper count; the fake screen has three rows.",
         "All": "screen: the screen hides the All chip when no quick or saved filters are available.",
         "To read": "screen: the frame uses saved status filters that this screen does not show as quick filters.",
@@ -306,7 +306,7 @@
     "db_peek_edit": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -326,11 +326,11 @@
         "Newsletter",
         "Open page",
         "Advisor",
-        "New value…",
+        "New value\u2026",
         "Designer"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -350,7 +350,7 @@
         "Newsletter": "screen: text is not rendered as the frame shows it",
         "Open page": "screen: text is not rendered as the frame shows it",
         "Advisor": "screen: text is not rendered as the frame shows it",
-        "New value…": "screen: text is not rendered as the frame shows it",
+        "New value\u2026": "screen: text is not rendered as the frame shows it",
         "Designer": "screen: style or colour differs from the frame"
       },
       "test": "test/design/peek_frames_test.dart"
@@ -358,7 +358,7 @@
     "db_peek_relations": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -382,7 +382,7 @@
         "Open page"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -410,7 +410,7 @@
     "db_peek_sheet": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -431,7 +431,7 @@
         "Open page"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -456,7 +456,7 @@
     "db_people_cards": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "89",
         "Has email",
         "All",
@@ -465,9 +465,9 @@
         "Ines Okafor"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder count (89 people); the screen renders title and count separately.",
+        "People \u00b7 89": "frame: placeholder count (89 people); the screen renders title and count separately.",
         "89": "frame: placeholder people count; the fake screen has four rows.",
-        "Has email": "screen: the quick filter is named “No email” by the screen, while the frame says “Has email”.",
+        "Has email": "screen: the quick filter is named \u201cNo email\u201d by the screen, while the frame says \u201cHas email\u201d.",
         "All": "screen: the screen omits the All filter chip when no quick or saved filters are configured.",
         "Recent": "screen: the screen does not provide the Recent quick filter shown in the frame.",
         "No organization": "screen: the screen does not provide the No organization quick filter shown in the frame.",
@@ -478,7 +478,7 @@
     "db_people_grid_desktop": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "1 line",
         "2 lines",
         "3 lines",
@@ -539,7 +539,7 @@
         "Open page"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "1 line": "frame: placeholder data (89 people, sample names, counts)",
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
@@ -604,7 +604,7 @@
     "db_people_grid_desktop_chips": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "1 line",
         "2 lines",
         "3 lines",
@@ -670,7 +670,7 @@
         "Open page"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "1 line": "frame: placeholder data (89 people, sample names, counts)",
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
@@ -740,7 +740,7 @@
     "db_relation_picker_desktop": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "1 line",
         "2 lines",
         "3 lines",
@@ -801,12 +801,12 @@
         "Platform team",
         "Quill Gui",
         "Quill Guild Studio",
-        "Organization · part of Quill Guild",
+        "Organization \u00b7 part of Quill Guild",
         "Create 'Quill Gui'",
         "New organization"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "1 line": "frame: placeholder data (89 people, sample names, counts)",
         "2 lines": "frame: placeholder data (89 people, sample names, counts)",
         "3 lines": "frame: placeholder data (89 people, sample names, counts)",
@@ -867,7 +867,7 @@
         "Platform team": "screen: text is not rendered as the frame shows it",
         "Quill Gui": "frame: placeholder data (89 people, sample names, counts)",
         "Quill Guild Studio": "frame: placeholder data (89 people, sample names, counts)",
-        "Organization · part of Quill Guild": "frame: placeholder data (89 people, sample names, counts)",
+        "Organization \u00b7 part of Quill Guild": "frame: placeholder data (89 people, sample names, counts)",
         "Create 'Quill Gui'": "frame: placeholder data (89 people, sample names, counts)",
         "New organization": "screen: text is not rendered as the frame shows it"
       },
@@ -876,7 +876,7 @@
     "db_relation_picker_phone": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -889,7 +889,7 @@
         "Quill Guild Studio"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -907,8 +907,8 @@
       "status": "covered",
       "knownDrift": [
         "Organizations",
-        "People (Employer) · 3",
-        "Papers · 4",
+        "People (Employer) \u00b7 3",
+        "Papers \u00b7 4",
         "Website",
         "northwind.example.org",
         "Industry",
@@ -918,7 +918,7 @@
         "Product studio building planning tools for small research teams.",
         "Main contact for the 2026 partnership is Mara Voss.",
         "Quarterly review is the first Tuesday of each month.",
-        "People · 12",
+        "People \u00b7 12",
         "Mara Voss",
         "Engineer",
         "Designer",
@@ -930,12 +930,12 @@
         "Northwind Labs",
         "Part of",
         "+ add",
-        "Contains · 3"
+        "Contains \u00b7 3"
       ],
       "driftReasons": {
         "Organizations": "screen: text is not rendered as the frame shows it",
-        "People (Employer) · 3": "frame: placeholder data (89 people, sample names, counts)",
-        "Papers · 4": "frame: placeholder data (89 people, sample names, counts)",
+        "People (Employer) \u00b7 3": "frame: placeholder data (89 people, sample names, counts)",
+        "Papers \u00b7 4": "frame: placeholder data (89 people, sample names, counts)",
         "Website": "screen: text is not rendered as the frame shows it",
         "northwind.example.org": "screen: text is not rendered as the frame shows it",
         "Industry": "screen: text is not rendered as the frame shows it",
@@ -945,7 +945,7 @@
         "Product studio building planning tools for small research teams.": "screen: text is not rendered as the frame shows it",
         "Main contact for the 2026 partnership is Mara Voss.": "frame: placeholder data (89 people, sample names, counts)",
         "Quarterly review is the first Tuesday of each month.": "screen: text is not rendered as the frame shows it",
-        "People · 12": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 12": "frame: placeholder data (89 people, sample names, counts)",
         "Mara Voss": "frame: placeholder data (89 people, sample names, counts)",
         "Engineer": "screen: text is not rendered as the frame shows it",
         "Designer": "screen: text is not rendered as the frame shows it",
@@ -957,14 +957,14 @@
         "Northwind Labs": "screen: style or colour differs from the frame",
         "Part of": "screen: style or colour differs from the frame",
         "+ add": "screen: style or colour differs from the frame",
-        "Contains · 3": "screen: style or colour differs from the frame"
+        "Contains \u00b7 3": "screen: style or colour differs from the frame"
       },
       "test": "test/design/relations_frames_test.dart"
     },
     "db_saved_undo": {
       "status": "covered",
       "knownDrift": [
-        "People · 89",
+        "People \u00b7 89",
         "All",
         "89",
         "Recent",
@@ -975,7 +975,7 @@
         "Undo"
       ],
       "driftReasons": {
-        "People · 89": "frame: placeholder data (89 people, sample names, counts)",
+        "People \u00b7 89": "frame: placeholder data (89 people, sample names, counts)",
         "All": "screen: text is not rendered as the frame shows it",
         "89": "frame: placeholder data (89 people, sample names, counts)",
         "Recent": "screen: text is not rendered as the frame shows it",
@@ -990,22 +990,22 @@
     "db_typst_cards": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 4"
+        "Roster \u00b7 4"
       ],
       "driftReasons": {
-        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text."
+        "Roster \u00b7 4": "screen: The title and record count are separate text widgets rather than the combined frame text."
       },
       "test": "test/design/typst_frames_test.dart"
     },
     "db_typst_footer": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 3",
+        "Roster \u00b7 3",
         "Team A",
         "Team B"
       ],
       "driftReasons": {
-        "Roster · 3": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Roster \u00b7 3": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Team A": "screen: The first header row uses a different text colour from the frame.",
         "Team B": "screen: The first header row uses a different text colour from the frame."
       },
@@ -1014,7 +1014,7 @@
     "db_typst_merged": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 4",
+        "Roster \u00b7 4",
         "Designer",
         "Advisor",
         "Wide note",
@@ -1022,7 +1022,7 @@
         "Sort and filter are off: a cell in this table spans rows."
       ],
       "driftReasons": {
-        "Roster · 4": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Roster \u00b7 4": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Designer": "screen: The merged table text appears in a different reading order from the frame.",
         "Advisor": "screen: The merged table text appears in a different reading order from the frame.",
         "Wide note": "screen: The merged table text appears in a different reading order from the frame.",
@@ -1038,13 +1038,13 @@
     "db_typst_rich_cell": {
       "status": "covered",
       "knownDrift": [
-        "Roster · 2",
+        "Roster \u00b7 2",
         "Cancel",
         "Typst source",
         "Typst text, saved exactly as typed."
       ],
       "driftReasons": {
-        "Roster · 2": "screen: The title and record count are separate text widgets rather than the combined frame text.",
+        "Roster \u00b7 2": "screen: The title and record count are separate text widgets rather than the combined frame text.",
         "Cancel": "screen: The dialog text appears in a different order from the frame digest.",
         "Typst source": "screen: The dialog text appears in a different order from the frame digest.",
         "Typst text, saved exactly as typed.": "screen: The dialog text appears in a different order from the frame digest."
@@ -1117,19 +1117,19 @@
     },
     "graph_structure": {
       "status": "pending",
-      "reason": "frame W60.F1"
+      "reason": "frame W60.F1 drawn; screen row W60.27 and W60.27b"
     },
     "graph_timeline_window": {
       "status": "pending",
-      "reason": "frame W60.F2"
+      "reason": "frame W60.F2 drawn; screen row W60.28 and W60.28b"
     },
     "graph_local_depth": {
       "status": "pending",
-      "reason": "frame W60.F3"
+      "reason": "frame W60.F3 drawn; screen row W60.29 and W60.29b"
     },
     "review_slm_card": {
       "status": "pending",
-      "reason": "frame W60.F4"
+      "reason": "frame W60.F4 drawn; screen row W60.43 and W60.43b"
     }
   },
   "baseline": {
