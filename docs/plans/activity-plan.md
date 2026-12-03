@@ -2433,7 +2433,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.16 (luna) detector redirect (W46.12): test first (gpt-6-luna, 1 min, attempt 2)
 - [x] W59.16b (terra) detector redirect (W46.12): implemented (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W59.17 (luna) detector raw-ref (W46.13): test first (gpt-6-luna, 2 min, attempt 1)
-- [ ] W59.17b (terra) detector raw-ref (W46.13): implemented
+- [x] W59.17b (terra) detector raw-ref (W46.13): implemented (terra detector kept; test fixes: grouped record has 2 edits so singleWhere uses edits.first; imported note now sits at notePath (thesis case read an unlisted file); dropped unused var; gate green 11:04)
 - [ ] W59.18 (luna) detector same-name (W46.14): test first
 - [ ] W59.18b (terra) detector same-name (W46.14): implemented
 - [ ] W59.19 (luna) detector create-page (W46.15): test first

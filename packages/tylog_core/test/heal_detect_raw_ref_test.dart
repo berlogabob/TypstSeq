@@ -10,14 +10,9 @@ import 'heal_test_support.dart';
 
 void main() {
   const path = 'notes/imported.typ';
-  final imported = healNote(
-    'imported', path, 'Imported',
-    properties: {'import_format': 'logseq'},
-  );
-
   Future<List<dynamic>> detect(String source, {bool hasFormat = true, String notePath = path}) async =>
       run(detectRawRef, healCtx(
-        notes: [if (hasFormat) imported else healNote('plain', notePath, 'Plain')],
+        notes: [if (hasFormat) healNote('imported', notePath, 'Imported', properties: {'import_format': 'logseq'}) else healNote('plain', notePath, 'Plain')],
         files: {notePath: source},
       ));
 
@@ -44,9 +39,9 @@ void main() {
         '#tylog.ref-note("a")[a]\n```';
     final records = await detect(source);
     expect(records, hasLength(2));
-    final a = records.singleWhere((r) => r.edits.single.after == '[[a]]');
+    final a = records.singleWhere((r) => r.edits.first.after == '[[a]]');
     expect(a.edits, hasLength(2));
-    expect(records.singleWhere((r) => r.edits.single.after == '[[b]]').edits, hasLength(1));
+    expect(records.singleWhere((r) => r.edits.first.after == '[[b]]').edits, hasLength(1));
   });
 
   test('rewrites line and block comment refs', () async {

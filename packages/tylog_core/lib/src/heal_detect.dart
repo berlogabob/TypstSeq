@@ -170,7 +170,7 @@ const healDetectors = <String, HealDetector>{
   'md-path': detectMdPath,
   'anchor': detectAnchor,
   'redirect': detectRedirect,
-  // raw-ref,
+  'raw-ref': detectRawRef,
   // same-name, create-page, needs-import, drop-link, deleted-target.
 };
 
@@ -695,4 +695,49 @@ Future<List<HealRecord>> detectRedirect(HealContext context) async {
   return records;
 }
 
-Future<List<HealRecord>> detectRawRef(HealContext context) => throw UnimplementedError();
+Future<List<HealRecord>> detectRawRef(HealContext context) async {
+  final records = <HealRecord>[];
+  for (final note in context.notes) {
+    final format = note.properties['import_format'];
+    if (format is! String || format.isEmpty || isHealProtectedPath(note.path)) {
+      continue;
+    }
+    final source = await context.text(note.path);
+    if (!source.contains('#tylog.ref-note(')) continue;
+    final groups = <String, (String, List<HealEdit>)>{};
+    for (final call in rawRefNoteCalls(source)) {
+      if (call.args.trim().isNotEmpty ||
+          call.labelStart == null ||
+          call.target.contains('|') ||
+          call.target.contains('[[') ||
+          call.target.contains(']]')) {
+        continue;
+      }
+      final before = source.substring(call.start, call.end);
+      final label = unescapeMarkup(
+        source.substring(call.labelStart!, call.labelEnd!),
+      );
+      final after = label == call.target
+          ? '[[${call.target}]]'
+          : '[[${call.target}|$label]]';
+      groups.putIfAbsent(before, () => (call.target, [])).$2.add(
+        HealEdit(path: note.path, start: call.start, before: before, after: after),
+      );
+    }
+    for (final (target, edits) in groups.values) {
+      records.add(
+        HealRecord.proposed(
+          detector: 'raw-ref',
+          tier: detectorTier['raw-ref']!,
+          at: context.now.toIso8601String(),
+          device: context.device,
+          subject: note.path,
+          edits: edits,
+          shaBefore: {note.path: healSha(source)},
+          evidence: {'problem': 'broken-link', 'target': target, 'by': 'heal/1'},
+        ),
+      );
+    }
+  }
+  return records;
+}
