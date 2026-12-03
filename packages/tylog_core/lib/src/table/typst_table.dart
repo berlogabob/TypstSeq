@@ -337,8 +337,16 @@ enum TypstGroup { header, body, footer }
 
 /// A cell of the placed grid. [child] is null for a filler: an empty slot Typst adds.
 class PlacedCell {
-  const PlacedCell({required this.child, required this.row, required this.column, required this.rowSpan, required this.colSpan, required this.group});
-  final TypstChild? child; // a `[a]` or `table.cell(...)` child (the inner one inside a header or footer)
+  const PlacedCell({
+    required this.child,
+    required this.row,
+    required this.column,
+    required this.rowSpan,
+    required this.colSpan,
+    required this.group,
+  });
+  final TypstChild?
+  child; // a `[a]` or `table.cell(...)` child (the inner one inside a header or footer)
   final int row;
   final int column;
   final int rowSpan;
@@ -347,11 +355,17 @@ class PlacedCell {
 }
 
 class TypstGrid {
-  const TypstGrid({required this.cells, required this.rows, required this.columns, required this.namesRow});
+  const TypstGrid({
+    required this.cells,
+    required this.rows,
+    required this.columns,
+    required this.namesRow,
+  });
   final List<PlacedCell> cells; // sorted by row, then column; fillers included
   final int rows;
   final int columns;
-  final int namesRow; // last row of the first header; 0 when the table has no header
+  final int
+  namesRow; // last row of the first header; 0 when the table has no header
 }
 
 class TypstTableModel {
@@ -380,7 +394,9 @@ class TypstTableModel {
   int? value(TypstChild child, String name) {
     for (final arg in child.args) {
       if (arg.name == name) {
-        return int.parse(table.source.substring(arg.value.start, arg.value.end));
+        return int.parse(
+          table.source.substring(arg.value.start, arg.value.end),
+        );
       }
     }
     return null;
@@ -431,8 +447,16 @@ class TypstTableModel {
         slots[r][c] = true;
       }
     }
-    cells.add(PlacedCell(child: child, row: row, column: column,
-        rowSpan: height, colSpan: width, group: group));
+    cells.add(
+      PlacedCell(
+        child: child,
+        row: row,
+        column: column,
+        rowSpan: height,
+        colSpan: width,
+        group: group,
+      ),
+    );
     if (x == null && y == null) cursor = row * table.columns + column + width;
   }
 
@@ -444,7 +468,8 @@ class TypstTableModel {
       } else if (child.kind == TypstChildKind.header ||
           child.kind == TypstChildKind.footer) {
         group = child.kind == TypstChildKind.header
-            ? TypstGroup.header : TypstGroup.footer;
+            ? TypstGroup.header
+            : TypstGroup.footer;
         cursor = slots.length * table.columns;
         for (final inner in child.children) {
           if (inner.kind == TypstChildKind.cell) place(inner);
@@ -463,15 +488,33 @@ class TypstTableModel {
     for (var r = 0; r < slots.length; r++) {
       for (var c = 0; c < table.columns; c++) {
         if (!slots[r][c]) {
-          cells.add(PlacedCell(child: null, row: r, column: c, rowSpan: 1,
-              colSpan: 1, group: groups[r]));
+          cells.add(
+            PlacedCell(
+              child: null,
+              row: r,
+              column: c,
+              rowSpan: 1,
+              colSpan: 1,
+              group: groups[r],
+            ),
+          );
         }
       }
     }
-    cells.sort((a, b) => a.row != b.row
-        ? a.row.compareTo(b.row) : a.column.compareTo(b.column));
-    return (grid: TypstGrid(cells: cells, rows: slots.length,
-        columns: table.columns, namesRow: namesRow), reason: null);
+    cells.sort(
+      (a, b) => a.row != b.row
+          ? a.row.compareTo(b.row)
+          : a.column.compareTo(b.column),
+    );
+    return (
+      grid: TypstGrid(
+        cells: cells,
+        rows: slots.length,
+        columns: table.columns,
+        namesRow: namesRow,
+      ),
+      reason: null,
+    );
   } on String catch (reason) {
     return (grid: null, reason: reason);
   }
@@ -483,14 +526,18 @@ class TypstTableModel {
   if (parsed.table == null) return (model: null, reason: parsed.reason);
   final placed = placeTypstTable(parsed.table!);
   if (placed.grid == null) return (model: null, reason: placed.reason);
-  return (model: TypstTableModel(table: parsed.table!, grid: placed.grid!), reason: null);
+  return (
+    model: TypstTableModel(table: parsed.table!, grid: placed.grid!),
+    reason: null,
+  );
 }
 
 class TypstCellText {
   const TypstCellText(this.text, {required this.bold, required this.plain});
-  final String text;  // what the table view shows
-  final bool bold;    // the whole cell is `*...*`
-  final bool plain;   // no unescaped `#` or `$`, no emphasis other than whole-cell bold
+  final String text; // what the table view shows
+  final bool bold; // the whole cell is `*...*`
+  final bool
+  plain; // no unescaped `#` or `$`, no emphasis other than whole-cell bold
 }
 
 /// [body] is the source between the brackets of a cell.
@@ -513,7 +560,8 @@ TypstCellText typstCellText(String body) {
   }
 
   final matches = emphasis.allMatches(raw).toList();
-  final bold = matches.length == 1 &&
+  final bold =
+      matches.length == 1 &&
       matches.single.start == 0 &&
       matches.single.end == raw.length &&
       matches.single[1] == '*' &&
@@ -576,3 +624,19 @@ TypstCellText typstCellText(String body) {
   }
   return TypstCellText(unescapeMarkup(flattened), bold: bold, plain: plain);
 }
+
+/// The outcome of a patch: the new source, or why it was refused (never both).
+class TypstPatch {
+  const TypstPatch.ok(String this.source) : reason = null;
+  const TypstPatch.refused(String this.reason) : source = null;
+  final String? source;
+  final String? reason;
+}
+
+/// Replaces the text of the cell that covers grid slot ([row], [column]).
+TypstPatch patchTypstCellText(
+  TypstTableModel model,
+  int row,
+  int column,
+  String text,
+) => throw UnimplementedError();

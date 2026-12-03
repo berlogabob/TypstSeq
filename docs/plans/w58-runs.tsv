@@ -7,3 +7,4 @@ W58.2b	gpt-6.1-terra	02:20	1	packages/tylog_core/lib/src/table/typst_table.dart	
 W58.2b	sonnet-runner	02:22	6	packages/tylog_core/lib/src/table/typst_table.dart,packages/tylog_core/test/table/typst_cli.dart	0	pass	1
 W58.3	gpt-6-luna	02:22	1	packages/tylog_core/lib/src/table/typst_table.dart,packages/tylog_core/test/table/typst_cell_text_test.dart	0	pass	1
 W58.3b	gpt-6.1-terra	02:23	1	packages/tylog_core/lib/src/table/typst_table.dart	0	pass	1
+W58.4	gpt-6-luna	02:24	2	packages/tylog_core/lib/src/table/typst_table.dart,packages/tylog_core/test/table/typst_patch_cell_test.dart	0	pass	1
