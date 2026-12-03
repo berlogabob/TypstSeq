@@ -8,8 +8,8 @@ const _source =
     '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])\n\n'
     'see #tylog.ref-note("x")[X] here';
 
-TyLogEditingController _controller() => TyLogEditingController(
-  source: _source,
+TyLogEditingController _controller([String source = _source]) => TyLogEditingController(
+  source: source,
   onSourceChanged: (_) {},
   onError: (_) {},
   onProtectedTap: (_) {},
@@ -71,6 +71,46 @@ void main() {
           (p) => p.isAtom && (p.source?.startsWith('#tylog.ref-note') ?? false),
         )
         .id!;
+
+    expect(await _tap(tester, controller, id), isFalse);
+    expect(find.byType(DatabaseScreen), findsNothing);
+  });
+
+  for (final (name, source) in <(String, String)>[
+    (
+      'a header, rich cell and footer',
+      '#table(columns: 2, table.header([*Name*], [*Qty*]), [apples], '
+          '[#strong[3]], table.footer([Total], [3]))',
+    ),
+    ('a table without columns', '#table(stroke: none, [a])'),
+    (
+      'a table with a colspan',
+      '#table(columns: 2, [a], [b], table.cell(colspan: 2)[wide])',
+    ),
+    ('a table after a list marker', '- #table(columns: 1, [a], [b])'),
+  ]) {
+    testWidgets('$name opens the database screen', (tester) async {
+      final controller = _controller(source);
+      addTearDown(controller.dispose);
+      final id = controller.document.blocks
+          .firstWhere(
+            (b) =>
+                b.isProtected &&
+                b.originalSource.trimLeft().startsWith('#table('),
+          )
+          .id;
+
+      expect(await _tap(tester, controller, id), isTrue);
+      expect(find.byType(DatabaseScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('a table the model refuses does not open', (tester) async {
+    final controller = _controller('#table(columns: 2, ..rows)');
+    addTearDown(controller.dispose);
+    final id = controller.document.blocks
+        .firstWhere((b) => b.isProtected)
+        .id;
 
     expect(await _tap(tester, controller, id), isFalse);
     expect(find.byType(DatabaseScreen), findsNothing);
