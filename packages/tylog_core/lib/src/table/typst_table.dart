@@ -1006,17 +1006,18 @@ TypstPatch deleteTypstRow(TypstTableModel model, int row) {
 }
 
 // The per-column entries of an argument: a literal tuple `(a, b)`, or the tuple
-// of a column-indexed function `(x, y) => (a, b).at(x)` (W58.14: 21 vault tables).
+// of a column-indexed function `(x, y) => (a, b).at(x)`, any parameter names
+// (W58.14: 21 vault tables, e.g. `(col, row) => (..).at(col)`).
 List<TypstRange>? _columnEntriesOf(String source, TypstArg arg) {
   if (arg.entries != null) return arg.entries;
   final value = source.substring(arg.value.start, arg.value.end);
   final match = RegExp(
-    r'^\(\s*x\s*,\s*y\s*\)\s*=>\s*\((.*)\)\.at\(\s*x\s*\)\s*$',
+    r'^\(\s*([A-Za-z_][\w-]*)\s*,\s*[A-Za-z_][\w-]*\s*\)\s*=>\s*\((.*)\)\.at\(\s*\1\s*\)\s*$',
     dotAll: true,
   ).firstMatch(value);
   if (match == null) return null;
   final open = value.indexOf('(', value.indexOf('=>'));
-  final inner = match[1]!;
+  final inner = match[2]!;
   final base = arg.value.start + open + 1;
   final entries = <TypstRange>[];
   var depth = 0, quoted = false, start = 0;

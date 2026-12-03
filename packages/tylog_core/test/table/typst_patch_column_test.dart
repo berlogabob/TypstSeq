@@ -281,4 +281,20 @@ void main() {
     final result = addTypstColumn(loadTypstTable(source).model!, 'zz');
     if (result.source != null) await expectCompiles(result.source!);
   });
+
+  // W58.14: the align function's column parameter is not always called `x`.
+  test('add column with a differently named align parameter refuses or compiles', () async {
+    const source =
+        '#table(columns: 3, align: (col, row) => (left, left, right,).at(col), [a], [b], [c])';
+    final result = addTypstColumn(loadTypstTable(source).model!, 'zz');
+    expect(result.source, contains('(left, left, right, right,).at(col)'));
+    await expectCompiles(result.source!);
+    // A row-indexed function is not a column tuple: left as written.
+    const byRow =
+        '#table(columns: 2, align: (col, row) => (left, right).at(row), [a], [b], [c], [d])';
+    expect(
+      addTypstColumn(loadTypstTable(byRow).model!, 'zz').source,
+      anyOf(isNull, contains('(left, right).at(row)')),
+    );
+  });
 }
