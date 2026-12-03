@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tylog_core/tylog_core.dart' show LinkStatus;
 
 import 'app_icons.dart';
 import '../models.dart';
@@ -18,6 +19,8 @@ class LinksPanel extends StatelessWidget {
     required this.onOpenPath,
     required this.onOpenFile,
     required this.onEditMetadata,
+    this.statusOf,
+    this.onUndoLink,
     this.dayItems = const [],
   });
 
@@ -32,6 +35,12 @@ class LinksPanel extends StatelessWidget {
   final ValueChanged<String> onOpenPath;
   final ValueChanged<String> onOpenFile;
   final VoidCallback onEditMetadata;
+
+  /// Who made [link]; null shows no badge.
+  final LinkStatus? Function(String link)? statusOf;
+
+  /// Called with the link text when the user taps Undo on a machine link.
+  final ValueChanged<String>? onUndoLink;
 
   @override
   Widget build(BuildContext context) => Material(

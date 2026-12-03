@@ -37,3 +37,6 @@ W57.13b	sonnet-runner	23:08	5	tool/enrich_worker.py	0	pass	1
 W57.25	gpt-6-luna	23:09	2	tool/format_fix_worker.py,tool/test_format_fix_worker.py	0	QUOTA	1
 W57.25	sonnet-runner	23:11	3	tool/format_fix_worker.py,tool/test_format_fix_worker.py	0	pass	1
 W57.25b	sonnet-runner	23:11	6	tool/format_fix_worker.py,tool/test_format_fix_worker.py	0	pass	1
+W57.6	gpt-6-luna	00:57	1	lib/widgets/links_panel.dart,test/links_panel_test.dart	0	fail	1
+W57.6	gpt-6-luna	00:59	0	lib/widgets/links_panel.dart,test/links_panel_test.dart	0	fail	2
+W57.6	gpt-6.1-terra	00:59	1	lib/widgets/links_panel.dart,test/links_panel_test.dart	0	pass	1
