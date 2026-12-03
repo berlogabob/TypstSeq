@@ -2441,7 +2441,7 @@ Claude's calls 2026-12-03 on the drafter's two questions: a held index does not 
 - [x] W59.19b (terra) detector create-page (W46.15): implemented (terra detector fixed; brief deviations: no refs>0 requirement (Python names text-only broken targets) and existing-page check is lower-case compare of title/alias/stem, not foldPageName (parity; see W59.F1); test fixes: numbered-filename case uses 'Maria: Lopes', A#B->A*B (anchor group is excluded by brief), removed some/path from exclusions (namespace group is included); create-page parity python 659 dart 659 missing 0 extra 0; gate green 11:19)
 - [x] W59.20 (luna) detectors needs-import, drop-link and deleted-target (W46.16): test first (gpt-6-luna, 1 min, attempt 1)
 - [x] W59.20b (terra) detectors needs-import, drop-link and deleted-target (W46.16): implemented (gpt-6.1-terra, 2 min, attempt 1)
-- [ ] W59.21 (luna) Repairs cards widget and the Repairs review type (W46.18): test first
+- [x] W59.21 (luna) Repairs cards widget and the Repairs review type (W46.18): test first (gpt-6-luna, 1 min, attempt 1)
 - [ ] W59.21b (sonnet) Repairs cards widget and the Repairs review type (W46.18): implemented
 - [ ] W59.22 (luna) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): test first
 - [ ] W59.22b (sonnet) WorkspaceController heal API: load cards, accept, decline, later, undo (W46.19): implemented

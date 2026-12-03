@@ -128,6 +128,7 @@ void main() {
       'OCR rows',
       'OpenLabTwin bookings',
       'Vault health',
+      'Repairs',
     ]);
   });
 
