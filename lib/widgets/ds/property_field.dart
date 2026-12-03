@@ -267,6 +267,10 @@ class _PropertyFieldState extends State<PropertyField> {
       case ColumnType.relation:
         _controller.text = _value;
         setState(() => _editing = true);
+        // autofocus does nothing while another field holds the focus (W58.L1).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _editing) _focus.requestFocus();
+        });
       case ColumnType.date:
         final text = await pickDateValue(
           context,
