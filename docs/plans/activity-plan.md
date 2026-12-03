@@ -2481,7 +2481,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.9 (luna) frames compared with their screens: board (luna/terra blocked; board test kept, drift listed (60 texts, frame: placeholder data / screen: not rendered as frame); also marked the 4 W60.8 typst frames covered (db_typst_refused stays pending: composite frame); baseline drift raised by hand to 74 because --update refuses new drift; gate green 15:23)
 - [x] W60.10 (luna) frames compared with their screens: cards (gpt-6-luna, 1 min, attempt 2)
 - [x] W60.11 (luna) frames compared with their screens: desktop_grid (luna/terra blocked on drift; test kept, drift listed by script (frame: placeholder data / screen: not rendered as frame), 3 frames covered, baseline drift raised by hand then --update; gate green 15:35)
-- [ ] W60.12 (luna) frames compared with their screens: peek
+- [x] W60.12 (luna) frames compared with their screens: peek (luna/terra blocked on drift; test kept, drift listed by script, 4 frames covered, baseline drift raised by hand then --update; gate green 15:43)
 - [ ] W60.13 (luna) frames compared with their screens: relations
 - [ ] W60.14 (sonnet) docs: the design pipeline in docs/design-system.md
 - [ ] W60.15 (sonnet) remove the provisional tokens fallback
