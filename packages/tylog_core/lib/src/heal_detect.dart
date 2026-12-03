@@ -456,3 +456,6 @@ Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectMdPath(HealContext context) =>
+    throw UnimplementedError();
