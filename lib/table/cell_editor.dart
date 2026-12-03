@@ -7,6 +7,15 @@ import '../widgets/ds/property_field.dart';
 
 const _kMinEditorWidth = 240.0;
 
+/// Edits [source], the Typst source of one cell, in a dialog. [submit] receives the typed
+/// text and returns null when it was saved or the reason it was refused (the dialog then
+/// stays open). Completes with true when the cell was saved, false when cancelled.
+Future<bool> editRichCell(
+  BuildContext context, {
+  required String source,
+  required Future<String?> Function(String text) submit,
+}) => throw UnimplementedError();
+
 /// Edits one grid cell where it is. Returns the new text, or null when
 /// nothing changes. [cell] is the cell's rectangle in global coordinates;
 /// [columnValues] is that column's values when the table spells them freely.

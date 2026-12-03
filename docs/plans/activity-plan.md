@@ -2273,7 +2273,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 ### Wave 58, screens
 - [x] W58.10 (luna) test first: the grid draws merged cells and pinned header rows (gpt-6-luna, 1 min, attempt 1)
 - [x] W58.10b (sonnet) merges and pinned header rows in `TableGrid` (merges and pinned header rows in TableGrid; a colspan starting in column 0 unpins the first column (TableView forbids a merge across the pinned boundary); a rowspan across the pinned boundary or the names row stays plain; removing the change fails the merge tests; gate green 04:21)
-- [ ] W58.11 (luna) test first: the dialog that edits a rich cell as Typst
+- [x] W58.11 (luna) test first: the dialog that edits a rich cell as Typst (gpt-6-luna, 1 min, attempt 1)
 - [ ] W58.11b (sonnet) `editRichCell`
 - [ ] W58.20 (luna) test first: a click on a rich cell opens the Typst editor and saves
 - [ ] W58.20b (sonnet) the screen edits rich cells as Typst
