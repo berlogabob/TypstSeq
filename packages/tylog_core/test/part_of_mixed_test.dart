@@ -79,6 +79,7 @@ void main() {
       ]);
       if (tag.exitCode != 0) {
         markTestSkipped('tag v0.30.0+189 is not fetched');
+        return;
       }
 
       partOfWritesLinks = false;
