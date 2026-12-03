@@ -9,49 +9,6 @@
     {
       "t": "appbar",
       "v": "Review"
-    },
-    {
-      "t": "row",
-      "name": "Queue chips",
-      "gap": "s8",
-      "clip": true,
-      "w": "fill",
-      "pad": [
-        0,
-        "s16"
-      ],
-      "c": [
-        {
-          "t": "chip",
-          "v": "Enrich mentions"
-        },
-        {
-          "t": "chip",
-          "v": "Tasks and dates"
-        },
-        {
-          "t": "chip",
-          "v": "Fill info"
-        },
-        {
-          "t": "chip",
-          "v": "OCR rows"
-        },
-        {
-          "t": "chip",
-          "v": "OpenLabTwin bookings"
-        },
-        {
-          "t": "chip",
-          "v": "Vault health"
-        },
-        {
-          "t": "chip",
-          "v": "Small models",
-          "count": 1,
-          "sel": true
-        }
-      ]
     }
   ],
   "body": [

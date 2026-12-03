@@ -10,13 +10,6 @@
       "knownDrift": [
         "People · 89",
         "Ines Okafor",
-        "Add field",
-        "Type",
-        "Select",
-        "Options",
-        "One option per line",
-        "Options apply to Select and Multi-select.",
-        "Email",
         "Text",
         "Number",
         "Date",
@@ -29,13 +22,6 @@
       "driftReasons": {
         "People · 89": "frame: placeholder data (89 people, sample names, counts)",
         "Ines Okafor": "frame: placeholder data (89 people, sample names, counts)",
-        "Add field": "screen: text is not rendered as the frame shows it",
-        "Type": "screen: text is not rendered as the frame shows it",
-        "Select": "screen: text is not rendered as the frame shows it",
-        "Options": "screen: text is not rendered as the frame shows it",
-        "One option per line": "screen: text is not rendered as the frame shows it",
-        "Options apply to Select and Multi-select.": "screen: text is not rendered as the frame shows it",
-        "Email": "screen: style or colour differs from the frame",
         "Text": "screen: the field type menu is closed in this test, so its options are not visible.",
         "Number": "screen: the field type menu is closed in this test, so its options are not visible.",
         "Date": "screen: the field type menu is closed in this test, so its options are not visible.",
@@ -819,16 +805,14 @@
         "Bench",
         "Shelf",
         "Scope",
-        "Kit",
-        "Part of"
+        "Kit"
       ],
       "driftReasons": {
         "Lab": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
         "Bench": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
         "Shelf": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
         "Scope": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
-        "Kit": "frame: node labels are painted on the canvas, so compareScreen cannot see them",
-        "Part of": "screen: the legend chip label is not labelMedium in onSurfaceVariant; the frame is redrawn with chips in W60.78."
+        "Kit": "frame: node labels are painted on the canvas, so compareScreen cannot see them"
       }
     },
     "graph_timeline_window": {
@@ -885,21 +869,15 @@
     },
     "review_slm_card": {
       "status": "covered",
-      "test": "test/design/slm_card_frames_test.dart",
-      "knownDrift": [
-        "1"
-      ],
-      "driftReasons": {
-        "1": "screen: the review queue is a list of sections, it has no per-queue count chips"
-      }
+      "test": "test/design/slm_card_frames_test.dart"
     }
   },
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 304,
+    "drift": 295,
     "hashes": {
-      "db_add_field": "00c513ed7e3ccffe07076a8041fef7a352ff1b0670cc76d25919600d60a27bf1",
+      "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",
       "db_board_chips": "fe4016f93221e49a6a916bfaaf2d52ad304e0c12428cc27d57d428b1e942f168",
       "db_board_drag": "78c7f9b9f6c6a1eb591b5635c6aa7a938bb5f79bf0436ec276841692ad0fb251",
@@ -922,10 +900,10 @@
       "db_typst_footer": "21bd013811b3bfa38ef58051c256b876d95b082d34c29449ff3f9c0303c78a84",
       "db_typst_merged": "130d4d43b383cbbc0fefae766ac2b2cd78e9bc0f7dba4772f72cab795a7cc009",
       "db_typst_rich_cell": "1acfa21927da8404a7702ea1f141576fe97a1267d8ba6b6898d47e71b643bdcb",
-      "graph_structure": "7cb202f3d4b0e6f2c64af955dcef7e874d2cf30e607db664bb8978bddf2466d3",
+      "graph_structure": "56828f7022d8b1fcb5f747080df631596afd1b3e466e1da7932f07c5e54ca69e",
       "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",
       "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186",
-      "review_slm_card": "df5699982b5c8a3dee6c4d9ad6fc80c032ca49a2a7c5bbe6f7a2f574dc4abb28"
+      "review_slm_card": "a43523b6df2657c5708cbe3d2780fc14c44bcba9a9adae5421fedb008f7c7b9e"
     }
   }
 }

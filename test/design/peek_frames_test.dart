@@ -212,6 +212,8 @@ void main() {
           frameDigest(spec),
           brightness: brightness,
           knownDrift: drift,
+          // The dialog draws Cancel left of the action; the digest lists the action first.
+          unordered: frame == 'db_add_field' ? {'Cancel'} : const {},
         );
         expect(result.ok, isTrue, reason: result.toString());
       });

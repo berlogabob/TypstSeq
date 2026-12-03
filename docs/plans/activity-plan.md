@@ -2561,7 +2561,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.76 (luna) test first: four people cards fit as the frame (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.76b (sonnet) four people cards fit as the frame (no lib change: the frame clips the fourth card itself (4 cards cannot fit 800), so luna's fit test was unsatisfiable; test rewritten to the clipped layout, Ines Okafor entry kept with the real cause; new W60.F8 for the 48 vs 40 dp row; drift unchanged; 19:03)
 - [x] W60.77 (sonnet) frame copy: Has email becomes No email (Has email -> No email in 24 specs (offline check + dryrun green); C9 dropped, No email put back in 8 frames (chip missing or in another place for the fake data); hashes updated; drift 307->304; 19:04)
-- [ ] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app
+- [x] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app (db_add_field redrawn as the inline type list + Add (rows bodyMedium onSurface, selected row on secondaryContainer), graph_structure legend is a Part of toggle chip, review_slm_card queue chips dropped; slm_card_frames_test chip row removed; peek_frames_test passes unordered Cancel for db_add_field (dialog draws Cancel left of the action, digest lists action first); C1, C7 and the Part of legend entry dropped; check+dryrun green; drift 304->295; 19:06)
 - [ ] W60.79 (sonnet) a new covered frame admits its drift without hand edits (W60.F5)
 - [ ] W60.80 (luna) desktop grid: mouse click and saved views
 - [ ] W60.81 (luna) relations: modified times and entity page data

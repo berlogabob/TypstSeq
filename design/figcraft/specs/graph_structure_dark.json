@@ -58,17 +58,9 @@
       ],
       "c": [
         {
-          "t": "box",
-          "bg": "tertiary",
-          "w": 24,
-          "h": 3,
-          "name": "Part of swatch"
-        },
-        {
-          "t": "text",
+          "t": "chip",
           "v": "Part of",
-          "style": "labelMedium",
-          "color": "onSurfaceVariant"
+          "sel": true
         }
       ]
     }

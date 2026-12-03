@@ -25,29 +25,6 @@ Widget _queue(Brightness brightness, ClassReadiness readiness) => MaterialApp(
     body: SafeArea(
       child: Column(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final label in [
-                  'Enrich mentions',
-                  'Tasks and dates',
-                  'Fill info',
-                  'OCR rows',
-                  'OpenLabTwin bookings',
-                  'Vault health',
-                  'Small models',
-                ])
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Chip(
-                      label: Text(label),
-                      avatar: label == 'Small models' ? const Text('1') : null,
-                    ),
-                  ),
-              ],
-            ),
-          ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -114,7 +91,10 @@ void main() {
       ('slm-no', 'No', 'rejected'),
     ]) {
       final button = find.byKey(ValueKey(entry.$1));
-      expect(find.descendant(of: button, matching: find.text(entry.$2)), findsOneWidget);
+      expect(
+        find.descendant(of: button, matching: find.text(entry.$2)),
+        findsOneWidget,
+      );
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       await tester.tap(button);
       expect(answers.last, entry.$3);
@@ -151,18 +131,27 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('review_slm_card ${brightness.name} frame', (tester) async {
       final mode = brightness.name;
-      final spec = (jsonDecode(
-        File('design/figcraft/specs/review_slm_card_$mode.json').readAsStringSync(),
-      ) as Map).cast<String, Object?>();
+      final spec =
+          (jsonDecode(
+                    File(
+                      'design/figcraft/specs/review_slm_card_$mode.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map)
+              .cast<String, Object?>();
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_queue(brightness, _person));
       await tester.pumpAndSettle();
-      final screens = jsonDecode(File('design/screens.json').readAsStringSync()) as Map;
-      final drift = (((screens['frames'] as Map)['review_slm_card'] as Map)
-              ['knownDrift'] as List? ??
-          const []).cast<String>().toSet();
+      final screens =
+          jsonDecode(File('design/screens.json').readAsStringSync()) as Map;
+      final drift =
+          (((screens['frames'] as Map)['review_slm_card'] as Map)['knownDrift']
+                      as List? ??
+                  const [])
+              .cast<String>()
+              .toSet();
       final result = compareScreen(
         tester,
         frameDigest(spec),
