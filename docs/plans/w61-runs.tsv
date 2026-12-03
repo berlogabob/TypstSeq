@@ -30,3 +30,7 @@ W61.10	gpt-6-luna	18:13	0	test/w61/part_of_rename_test.dart	0	pass	2
 W61.11	gpt-6-luna	18:13	3	test/w61/part_of_namespace_test.dart	0	fail	1
 W61.11	gpt-6-luna	18:17	0	test/w61/part_of_namespace_test.dart	0	pass	2
 W61.11b	sonnet	18:19	10	lib/namespace_migration.dart	0	pass	1
+W61.12	gpt-6-luna	18:19	1	test/w61/part_of_readers_test.dart	0	fail	1
+W61.12	gpt-6-luna	18:21	0	test/w61/part_of_readers_test.dart	0	fail	2
+W61.12	gpt-6.1-terra	18:22	1	test/w61/part_of_readers_test.dart	0	fail	1
+W61.12	gpt-6.1-terra	18:23	0	test/w61/part_of_readers_test.dart	0	pass	2
