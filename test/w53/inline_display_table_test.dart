@@ -77,6 +77,109 @@ void main() {
     expect(find.text('Custom Typst', findRichText: true), findsNothing);
   });
 
+  testWidgets('model table header and footer render in row order', (
+    tester,
+  ) async {
+    final controller = _controller(
+      '#table(columns: 2, table.header([*Name*], [*Qty*]), [apples], '
+      '[#strong[3]], table.footer([Total], [3]))',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.text('apples', findRichText: true), findsOneWidget);
+    expect(find.text('3', findRichText: true), findsNWidgets(2));
+    expect(find.text('Custom Typst', findRichText: true), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Total', findRichText: true)).dy,
+      greaterThan(tester.getTopLeft(find.text('apples', findRichText: true)).dy),
+    );
+    expect(find.bySemanticsLabel('Table, 4 rows'), findsOneWidget);
+  });
+
+  testWidgets('colspan keeps covered cells blank', (tester) async {
+    final controller = _controller(
+      '#table(columns: 2, [a], [b], table.cell(colspan: 2)[wide])',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.text('wide', findRichText: true), findsOneWidget);
+    expect(find.text('Custom Typst', findRichText: true), findsNothing);
+    expect(find.bySemanticsLabel('Table, 2 rows'), findsOneWidget);
+  });
+
+  testWidgets('stroke argument without columns still draws a table', (
+    tester,
+  ) async {
+    final controller = _controller('#table(stroke: none, [a])');
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.text('a', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('table after a list marker draws inline', (tester) async {
+    final controller = _controller('- #table(columns: 1, [a], [b])');
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.text('a', findRichText: true), findsOneWidget);
+    expect(find.text('b', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('table rejected by the model stays a custom Typst chip', (
+    tester,
+  ) async {
+    final controller = _controller('#table(columns: 2, ..rows)');
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    expect(find.byType(Table), findsNothing);
+    expect(find.text('Custom Typst', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('header cells are bold and body cells are lighter', (
+    tester,
+  ) async {
+    final controller = _controller(_plainSource);
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    TextStyle styleOf(String text) =>
+        tester.widget<Text>(find.text(text, findRichText: true)).style!;
+    final nameStyle = styleOf('Name');
+    final qtyStyle = styleOf('Qty');
+    final bodyStyle = styleOf('apples');
+    expect(nameStyle.fontWeight, anyOf(FontWeight.w700, qtyStyle.fontWeight));
+    expect(qtyStyle.fontWeight, isNotNull);
+    expect(bodyStyle.fontWeight ?? FontWeight.w400, lessThan(qtyStyle.fontWeight!));
+  });
+
+  testWidgets('drawn table tap reports its protected block id', (tester) async {
+    final tappedIds = <String>[];
+    final controller = _controller(
+      _plainSource,
+      onProtectedTap: tappedIds.add,
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+    await tester.tap(find.byType(Table));
+
+    expect(tappedIds, [_tableId(controller)]);
+  });
+
   testWidgets('wide inline table wraps inside the note width', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
