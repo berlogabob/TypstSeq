@@ -172,6 +172,19 @@ void main() {
     ]);
   });
 
+  test('tile trail icons are icons while trail labels remain text', () {
+    final digest = frameDigest({
+      'body': [
+        {'t': 'tile', 'title': 'Closable', 'trail': ['close']},
+        {'t': 'tile', 'title': 'Notes', 'trail': ['12 notes']},
+      ],
+    });
+
+    expect(digest.texts.map((text) => text.text), isNot(contains('close')));
+    expect(digest.icons, contains('close'));
+    expect(digest.texts.map((text) => text.text), contains('12 notes'));
+  });
+
   test('counts named nodes', () {
     final digest = frameDigest({
       'body': [

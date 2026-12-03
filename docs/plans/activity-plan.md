@@ -2543,7 +2543,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.62b (sonnet) title and count as two texts: compare (title+count join (any two texts whose boxes share a line); A3 dropped, db_typst_cards entry put back (test source has 2 records vs frame 4); drift 336->333; 18:45)
 - [x] W60.63 (luna) test first: values inside text fields (gpt-6-luna, 0 min, attempt 1)
 - [x] W60.63b (sonnet) values inside text fields: compare (EditableText read into the compare list; A4 dropped, db_peek_edit email put back (label/value order differs from frame); drift 333->332; 18:46)
-- [ ] W60.64 (luna) test first: tile trail icons
+- [x] W60.64 (luna) test first: tile trail icons (gpt-6-luna, 0 min, attempt 1)
 - [ ] W60.64b (sonnet) tile trail icons: digest
 - [ ] W60.65 (luna) test first: texts that may be out of order
 - [ ] W60.65b (sonnet) merged-cell reading order
