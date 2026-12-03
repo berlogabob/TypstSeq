@@ -66,3 +66,7 @@ W59.22b	sonnet	11:33	15	lib/workspace_controller.dart,lib/workspace_heal.dart,te
 W59.23	gpt-6-luna	11:33	1	lib/workspace_controller.dart,test/w59/heal_tier1_test.dart	0	fail	1
 W59.23	gpt-6-luna	11:35	0	lib/workspace_controller.dart,test/w59/heal_tier1_test.dart	0	pass	2
 W59.23b	sonnet	11:37	10	lib/workspace_controller.dart,lib/workspace_heal.dart,test/w59/heal_tier1_test.dart	0	pass	1
+W59.24	gpt-6-luna	11:37	2	test/w59/repairs_sheet_test.dart	0	fail	1
+W59.24	gpt-6-luna	11:40	11	test/w59/repairs_sheet_test.dart	0	fail	2
+W59.24	gpt-6.1-terra	11:52	11	test/w59/repairs_sheet_test.dart	0	fail	1
+W59.24	gpt-6.1-terra	12:03	2	test/w59/repairs_sheet_test.dart	0	pass	2
