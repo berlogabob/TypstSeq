@@ -106,7 +106,10 @@ void main() {
   });
 
   test('matches Typst 0.15 CLI cell positions and errors', () async {
-    if (!await typstAvailable()) markTestSkipped('Typst CLI is unavailable');
+    if (!await typstAvailable()) {
+      markTestSkipped('Typst CLI is unavailable');
+      return;
+    }
     for (final fixture in fixtures) {
       final source = fixture.$1;
       final actual = await typstCells(source);
