@@ -1,9 +1,8 @@
 import 'package:tylog_core/table.dart';
 
-import '../controlled_editor.dart';
 import '../rich_editor.dart';
 
-class NoteTableSource implements TableSource {
+class NoteTableSource implements TableSource, RefusingTableSource {
   NoteTableSource({
     required this.controller,
     required this.blockId,
@@ -14,41 +13,23 @@ class NoteTableSource implements TableSource {
   final String blockId;
   final String notePath;
   String? _loadedSource;
-  List<String>? _header;
-  List<List<String>> _rows = [];
-  // Per cell: whole-cell bold, plus the text it was loaded with and its
-  // source, so a cell that did not change is written back as it was.
-  List<_Cell> _headerCells = [];
-  List<List<_Cell>> _rowCells = [];
-  bool _saveLocked = false;
+  TableData? _data;
+  TypstTableModel? _model;
+  String? _refusal;
   TableSettings _settings = const TableSettings();
 
-  void _remember(String source, List<List<(String, bool, String)>>? cells) {
-    _loadedSource = source;
-    _header = cells?.first.map((cell) => cell.$1).toList();
-    _headerCells = [...?cells?.first.map(_Cell.of)];
-    _rowCells = [...?cells?.skip(1).map((row) => row.map(_Cell.of).toList())];
-    _rows = [
-      ...?cells?.skip(1).map((row) => row.map((cell) => cell.$1).toList()),
-    ];
-  }
-
-  // The model of the last load; the save row builds on it.
-  // ignore: unused_field
-  TypstTableModel? _model;
+  @override
+  String? get lastRefusal => _refusal;
 
   @override
   Future<TableData> load() async {
     final source = controller.protectedSource(blockId);
-    // The old plain-cell reader still feeds `save` until W58.18b.
-    final editableCells = typstTableSourceCells(source);
-    _remember(source, editableCells);
-    _saveLocked = editableCells == null || tableReadOnlyPath(notePath);
+    _loadedSource = source;
     final title = notePath.split('/').last.replaceFirst(RegExp(r'\.typ$'), '');
     final loaded = loadTypstTable(source);
     final model = _model = loaded.model;
     if (model == null) {
-      return TableData(
+      return _data = TableData(
         title: title,
         columns: const [],
         rows: const [],
@@ -114,7 +95,7 @@ class NoteTableSource implements TableSource {
           ),
     ];
     final folderLocked = tableReadOnlyPath(notePath);
-    return TableData(
+    return _data = TableData(
       title: title,
       columns: [
         for (var c = 0; c < grid.columns; c++)
@@ -136,84 +117,119 @@ class NoteTableSource implements TableSource {
 
   @override
   Future<SaveResult> save(TableChanges changes) async {
-    if (_saveLocked) return SaveResult.readOnly;
-    final header = _header;
-    if (_loadedSource == null || header == null) return SaveResult.failed;
-    String currentSource;
+    _refusal = null;
+    final data = _data;
+    if (data == null || data.readOnly) return SaveResult.readOnly;
+    var model = _model;
+    if (_loadedSource == null || model == null) return SaveResult.failed;
+    String current;
     try {
-      currentSource = controller.protectedSource(blockId);
+      current = controller.protectedSource(blockId);
     } on StateError {
       return SaveResult.changedOnDisk;
     }
-    if (currentSource != _loadedSource) {
-      return SaveResult.changedOnDisk;
+    if (current != _loadedSource) return SaveResult.changedOnDisk;
+
+    var source = model.table.source;
+    SaveResult refuse(String reason) {
+      _refusal = reason;
+      return SaveResult.failed;
     }
-    final rows =
-        changes.allRows ??
-        [
-          for (var i = 0; i < _rows.length; i++)
-            if (!changes.deleted.contains(i)) changes.edited[i] ?? _rows[i],
-          ...changes.added,
-        ];
-    final newHeader = changes.header ?? header;
-    final headerCells = List<_Cell>.of(_headerCells);
-    final rowCells = changes.allRows != null
-        ? [for (final cells in _rowCells) List<_Cell>.of(cells)]
-        : [
-            for (var i = 0; i < _rowCells.length; i++)
-              if (!changes.deleted.contains(i)) List<_Cell>.of(_rowCells[i]),
-            for (final _ in changes.added) <_Cell>[],
-          ];
-    if (changes.allRows != null && newHeader.length == header.length + 1) {
-      headerCells.add(_Cell(bold: _headerCells.every((cell) => cell.bold)));
-      for (final cells in rowCells) {
-        cells.add(const _Cell());
+
+    // Applies one patch and reads the model again; null means it was refused.
+    String? reason;
+    bool apply(TypstPatch patch) {
+      final next = patch.source;
+      if (next == null) {
+        reason = patch.reason;
+        return false;
       }
-    } else if (changes.allRows != null &&
-        newHeader.length == header.length - 1) {
-      var removed = 0;
-      while (removed < newHeader.length &&
-          newHeader[removed] == header[removed]) {
-        removed++;
+      final loaded = loadTypstTable(next).model;
+      if (loaded == null) {
+        reason = 'The change could not be written: edit the table\'s source.';
+        return false;
       }
-      if (removed < headerCells.length) headerCells.removeAt(removed);
-      for (final cells in rowCells) {
-        if (removed < cells.length) cells.removeAt(removed);
+      source = next;
+      model = loaded;
+      return true;
+    }
+
+    // Edited cells first: a cell patch moves no row or column, so the row
+    // indexes of the other steps stay those of the loaded table. A slot that a
+    // merged cell covers edits that cell once, the first changed slot wins.
+    final patched = <(int, int)>{};
+    for (final row in changes.edited.keys.toList()..sort()) {
+      if (row < 0 || row >= data.rows.length) continue;
+      final values = changes.edited[row]!;
+      for (var c = 0; c < values.length && c < data.columns.length; c++) {
+        final value = values[c];
+        if (value == data.rows[row][c] || value == data.richSources[row]?[c]) {
+          continue;
+        }
+        final gridRow = data.gridRow(row);
+        final cell = model!.grid.cells.firstWhere(
+          (k) =>
+              k.row <= gridRow &&
+              gridRow < k.row + k.rowSpan &&
+              k.column <= c &&
+              c < k.column + k.colSpan,
+        );
+        if (!patched.add((cell.row, cell.column))) continue;
+        if (!apply(patchTypstCellText(model!, gridRow, c, value))) {
+          return refuse(reason!);
+        }
       }
     }
-    List<_Cell> fit(List<_Cell> cells) => [
-      for (var i = 0; i < newHeader.length; i++)
-        i < cells.length ? cells[i] : const _Cell(),
-    ];
-    List<String?> raw(List<_Cell> cells, List<String> values) => [
-      for (var i = 0; i < cells.length; i++)
-        cells[i].keptFor(i < values.length ? values[i] : ''),
-    ];
-    final fittedHeader = fit(headerCells);
-    final fittedRows = [
-      for (var i = 0; i < rows.length; i++)
-        fit(i < rowCells.length ? rowCells[i] : []),
-    ];
-    final source = typstTableFromRows(
-      newHeader,
-      rows,
-      headerBold: [for (final cell in fittedHeader) cell.bold],
-      rowBold: [
-        for (final cells in fittedRows) [for (final cell in cells) cell.bold],
-      ],
-      headerRaw: raw(fittedHeader, newHeader),
-      rowRaw: [
-        for (var i = 0; i < rows.length; i++) raw(fittedRows[i], rows[i]),
-      ],
-    );
-    controller.replaceProtected(blockId, source);
-    final written = typstTableSourceCells(source);
-    if (written == null) {
-      // Kept source that no longer parses as a plain table: reload decides.
-      _loadedSource = source;
-      return SaveResult.saved;
+    for (final row
+        in changes.deleted.toList()..sort((a, b) => b.compareTo(a))) {
+      if (row < 0 || row >= data.rows.length) continue;
+      if (!apply(deleteTypstRow(model!, data.gridRow(row)))) {
+        return refuse(reason!);
+      }
     }
-    _remember(source, written);
+    for (final values in changes.added) {
+      if (!apply(addTypstRow(model!))) return refuse(reason!);
+      final newRow = model!.grid.cells
+          .where((k) => k.group != TypstGroup.footer)
+          .map((k) => k.row)
+          .reduce((a, b) => a > b ? a : b);
+      for (var c = 0; c < values.length && c < model!.grid.columns; c++) {
+        if (values[c].isEmpty) continue;
+        if (!apply(patchTypstCellText(model!, newRow, c, values[c]))) {
+          return refuse(reason!);
+        }
+      }
+    }
+    final header = changes.header;
+    if (header != null) {
+      final old = data.columns.length;
+      if (header.length == old + 1) {
+        if (changes.addedColumn != null && changes.addedColumn != old) {
+          return refuse(
+            'This column could not be added: edit the table\'s source.',
+          );
+        }
+        if (!apply(addTypstColumn(model!, header.last))) return refuse(reason!);
+      } else if (header.length == old - 1) {
+        var index = changes.deletedColumn ?? 0;
+        if (changes.deletedColumn == null) {
+          while (index < header.length &&
+              header[index] == data.columns[index].name) {
+            index++;
+          }
+        }
+        if (!apply(deleteTypstColumn(model!, index))) return refuse(reason!);
+      } else if (header.length == old) {
+        for (var c = 0; c < old; c++) {
+          if (header[c] == data.columns[c].name) continue;
+          if (!apply(patchTypstCellText(model!, data.namesRow, c, header[c]))) {
+            return refuse(reason!);
+          }
+        }
+      }
+    }
+    if (source != current) controller.replaceProtected(blockId, source);
+    await load();
     return SaveResult.saved;
   }
 
@@ -227,22 +243,4 @@ class NoteTableSource implements TableSource {
   Future<void> saveSettings(TableSettings settings) async {
     _settings = settings;
   }
-}
-
-class _Cell {
-  const _Cell({this.bold = false}) : text = null, source = null;
-
-  _Cell.of((String, bool, String) cell)
-    : text = cell.$1,
-      bold = cell.$2,
-      source = cell.$3;
-
-  final bool bold;
-
-  /// The text the cell was loaded with, and how it is written in the note.
-  final String? text;
-  final String? source;
-
-  /// The source to write back when [value] is what was loaded, else null.
-  String? keptFor(String value) => text == value ? source : null;
 }

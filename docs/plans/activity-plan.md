@@ -2265,7 +2265,7 @@ Design: `docs/superpowers/specs/2026-12-02-typst-tables-design.md`. Rows and bri
 - [x] W58.8 (luna) test first: `NoteTableSource.load` reads every parsable table (flips two old tests on purpose) (gpt-6-luna, 0 min, attempt 2)
 - [x] W58.8b (sonnet) `NoteTableSource.load` on the model (load() on loadTypstTable; save kept on old readers via _saveLocked; runner corrected the test helper (a list-marker block starts with '- #table(') and compared merges by fields (no ==); gate green 04:05)
 - [x] W58.18 (luna) test first: `NoteTableSource.save` through the patches (flips one old test on purpose) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W58.18b (sonnet) `NoteTableSource.save` through the patches
+- [x] W58.18b (sonnet) `NoteTableSource.save` through the patches (save through the patches (edits, then deletes, then adds, then column change: edits before deletes accepted, same result since cell patches move no row); lastRefusal real; _Cell removed; runner extended the compile test to every writer path; remove-the-change checks fail tests; gate green 04:12)
 - [ ] W58.9 (luna) test first: `openNoteTable` opens every table the model loads
 - [ ] W58.9b (sonnet) `openNoteTable` on the model
 - [ ] W58.19 (luna) test first: the table drawn inside a note follows the model

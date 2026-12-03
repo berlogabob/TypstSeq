@@ -49,7 +49,13 @@ void main() {
     final (controller, source, id) = await _load(s1);
     addTearDown(controller.dispose);
     expect(
-      await source.save(const TableChanges(edited: {1: ['pears', '6']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            1: ['pears', '6'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     expect(controller.protectedSource(id), s1.replaceFirst('[5]', '[6]'));
@@ -59,7 +65,13 @@ void main() {
     final (controller, source, id) = await _load(s1);
     addTearDown(controller.dispose);
     expect(
-      await source.save(const TableChanges(edited: {0: ['apples2', '3']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            0: ['apples2', '3'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     expect(
@@ -73,7 +85,11 @@ void main() {
     addTearDown(controller.dispose);
     expect(
       await source.save(
-        const TableChanges(edited: {0: ['apples', '#strong[4]']}),
+        const TableChanges(
+          edited: {
+            0: ['apples', '#strong[4]'],
+          },
+        ),
       ),
       SaveResult.saved,
     );
@@ -88,7 +104,11 @@ void main() {
     addTearDown(controller.dispose);
     expect(
       await source.save(
-        const TableChanges(edited: {0: ['apples', '#strong[4']}),
+        const TableChanges(
+          edited: {
+            0: ['apples', '#strong[4'],
+          },
+        ),
       ),
       SaveResult.failed,
     );
@@ -103,15 +123,18 @@ void main() {
     final (controller, source, id) = await _load(s1);
     addTearDown(controller.dispose);
     expect(
-      await source.save(const TableChanges(added: [['figs', '2']])),
+      await source.save(
+        const TableChanges(
+          added: [
+            ['figs', '2'],
+          ],
+        ),
+      ),
       SaveResult.saved,
     );
     expect(
       controller.protectedSource(id),
-      s1.replaceFirst(
-        '  table.footer',
-        '  [figs], [2],\n  table.footer',
-      ),
+      s1.replaceFirst('  table.footer', '  [figs], [2],\n  table.footer'),
     );
   });
 
@@ -155,7 +178,10 @@ void main() {
       ),
       SaveResult.saved,
     );
-    expect(controller.protectedSource(id), s1.replaceFirst('[*Name*]', '[*Item*]'));
+    expect(
+      controller.protectedSource(id),
+      s1.replaceFirst('[*Name*]', '[*Item*]'),
+    );
   });
 
   test('adds a column while preserving existing cell source', () async {
@@ -216,7 +242,13 @@ void main() {
     final (controller, source, id) = await _load(_merged);
     addTearDown(controller.dispose);
     expect(
-      await source.save(const TableChanges(edited: {1: ['r2', 'q']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            1: ['r2', 'q'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     expect(controller.protectedSource(id), _merged.replaceFirst('[r]', '[r2]'));
@@ -259,7 +291,13 @@ void main() {
     addTearDown(changedController.dispose);
     changedController.replaceProtected(changedId, '#table(columns: 1, [x])');
     expect(
-      await changedSource.save(const TableChanges(edited: {0: ['x', '3']})),
+      await changedSource.save(
+        const TableChanges(
+          edited: {
+            0: ['x', '3'],
+          },
+        ),
+      ),
       SaveResult.changedOnDisk,
     );
 
@@ -267,7 +305,13 @@ void main() {
       final (controller, source, _) = await _load(s1, path: path);
       addTearDown(controller.dispose);
       expect(
-        await source.save(const TableChanges(edited: {0: ['x', '3']})),
+        await source.save(
+          const TableChanges(
+            edited: {
+              0: ['x', '3'],
+            },
+          ),
+        ),
         SaveResult.readOnly,
       );
     }
@@ -277,7 +321,13 @@ void main() {
     );
     addTearDown(refusedController.dispose);
     expect(
-      await refusedSource.save(const TableChanges(edited: {0: ['x', '3']})),
+      await refusedSource.save(
+        const TableChanges(
+          edited: {
+            0: ['x', '3'],
+          },
+        ),
+      ),
       SaveResult.readOnly,
     );
   });
@@ -286,11 +336,23 @@ void main() {
     final (controller, source, id) = await _load(s1);
     addTearDown(controller.dispose);
     expect(
-      await source.save(const TableChanges(edited: {1: ['pears', '6']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            1: ['pears', '6'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     expect(
-      await source.save(const TableChanges(edited: {0: ['apples2', '3']})),
+      await source.save(
+        const TableChanges(
+          edited: {
+            0: ['apples2', '3'],
+          },
+        ),
+      ),
       SaveResult.saved,
     );
     expect(
@@ -299,14 +361,77 @@ void main() {
     );
   });
 
-  testWidgets('the saved note compiles', (tester) async {
-    late String saved;
+  testWidgets('every saved note compiles', (tester) async {
+    final saved = <String>[];
     await tester.runAsync(() async {
-      final (controller, source, id) = await _load(s1);
-      await source.save(const TableChanges(edited: {1: ['pears', '6']}));
-      saved = controller.protectedSource(id);
-      controller.dispose();
+      for (final (text, changes) in [
+        (
+          s1,
+          const TableChanges(
+            edited: {
+              0: ['apples', '#strong[4]'],
+            },
+          ),
+        ),
+        (
+          s1,
+          const TableChanges(
+            added: [
+              ['figs', '2'],
+            ],
+          ),
+        ),
+        (s1, const TableChanges(deleted: {1})),
+        (s1, const TableChanges(deleted: {2})),
+        (
+          s1,
+          const TableChanges(
+            header: ['Name', 'Qty', 'Note'],
+            allRows: [
+              ['apples', '3', ''],
+              ['pears', '5', ''],
+              ['Total', '8', ''],
+            ],
+            addedColumn: 2,
+          ),
+        ),
+        (
+          s1,
+          const TableChanges(
+            header: ['Name'],
+            allRows: [
+              ['apples'],
+              ['pears'],
+              ['Total'],
+            ],
+            deletedColumn: 1,
+          ),
+        ),
+        (
+          s1,
+          const TableChanges(
+            edited: {
+              1: ['pears', '6'],
+            },
+          ),
+        ),
+        (
+          _merged,
+          const TableChanges(
+            edited: {
+              1: ['r2', 'q'],
+            },
+          ),
+        ),
+      ]) {
+        final (controller, source, id) = await _load(text);
+        expect(await source.save(changes), SaveResult.saved);
+        saved.add(controller.protectedSource(id));
+        controller.dispose();
+      }
     });
-    await expectTypstCompiles(tester, saved);
+    for (final text in saved) {
+      await expectTypstCompiles(tester, text);
+    }
   });
 }
