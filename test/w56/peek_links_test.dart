@@ -73,6 +73,7 @@ class _Picker {
     String cell, {
     Rect? anchor,
     String? rowPath,
+    bool allowCreate = true,
   }) async {
     calls.add((
       context: context,
@@ -276,7 +277,15 @@ void main() {
               row: 0,
               snackContext: context,
               onClose: (_) {},
-              pickRelation: (_, _, _, {Rect? anchor, String? rowPath}) async => null,
+              pickRelation:
+                  (
+                    _,
+                    _,
+                    _, {
+                    Rect? anchor,
+                    String? rowPath,
+                    bool allowCreate = true,
+                  }) async => null,
             ),
           ),
         ),

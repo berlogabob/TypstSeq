@@ -479,6 +479,7 @@ void main() {
       Size size = const Size(800, 600),
       Rect? anchor,
       String? rowPath,
+      bool allowCreate = true,
       Future<NoteRef?> Function(String title, String kind)? create,
       Iterable<NoteRef> Function()? external,
     }) async {
@@ -509,6 +510,7 @@ void main() {
                   cell,
                   anchor: anchor,
                   rowPath: rowPath,
+                  allowCreate: allowCreate,
                 ),
                 child: const Text('Open picker'),
               ),
@@ -572,6 +574,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(picker.createCalls(), 1);
       expect(await picker.result, same(created));
+    });
+
+    testWidgets('allowCreate false hides the create row', (tester) async {
+      await openPicker(
+        tester,
+        column: organization,
+        cell: '',
+        allowCreate: false,
+      );
+      await tester.enterText(find.byType(TextField), 'Quill Gui');
+      await tester.pumpAndSettle();
+      expect(find.text("Create 'Quill Gui'"), findsNothing);
     });
 
     testWidgets('existing exact title is returned even when not offered', (

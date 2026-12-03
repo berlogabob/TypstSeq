@@ -40,6 +40,7 @@ class _Source implements TableSource {
 
 class _Picker {
   final calls = <({TableColumn column, String cell})>[];
+  final allowCreates = <bool>[];
   NoteRef? result = const NoteRef(
     id: 'o2',
     path: 'o2.typ',
@@ -54,7 +55,9 @@ class _Picker {
     String cell, {
     Rect? anchor,
     String? rowPath,
+    bool allowCreate = true,
   }) async {
+    allowCreates.add(allowCreate);
     calls.add((column: column, cell: cell));
     return result;
   }
@@ -144,6 +147,7 @@ void main() {
     expect(picker.calls, hasLength(1));
     expect(picker.calls.single.column.name, 'organization');
     expect(picker.calls.single.cell, '');
+    expect(picker.allowCreates, [false]);
     expect(
       controller.view.filter!.toJson(),
       const FilterCondition('organization', FilterOp.linksTo, 'o2').toJson(),

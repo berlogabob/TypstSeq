@@ -17,6 +17,7 @@ import 'database_controller.dart';
 
 /// Asks the user for one note to link in [column]; [cell] is the cell's current text.
 /// [rowPath] is the path of the note being edited, which is never offered.
+/// [allowCreate] false (a filter) hides the create row.
 typedef PickRelation =
     Future<NoteRef?> Function(
       BuildContext context,
@@ -24,6 +25,7 @@ typedef PickRelation =
       String cell, {
       Rect? anchor,
       String? rowPath,
+      bool allowCreate,
     });
 
 Future<void> showRecordPeek(

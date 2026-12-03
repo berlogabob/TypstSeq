@@ -115,7 +115,7 @@ PickRelation relationPickerFor({
   Iterable<NoteRef> Function()? external,
   required Ontology ontology,
   required Future<NoteRef?> Function(String title, String kind) createNote,
-}) => (context, column, cell, {anchor, rowPath}) {
+}) => (context, column, cell, {anchor, rowPath, allowCreate = true}) {
   final all = notes().toList();
   final range = column.range;
   return pickRelation(
@@ -131,7 +131,7 @@ PickRelation relationPickerFor({
     ),
     allNotes: all,
     anchor: anchor,
-    allowCreate: range != null,
+    allowCreate: allowCreate && range != null,
     create: (title) async {
       final existing = findExistingPage(all, title);
       if (existing != null && ontology.isA(existing.kind, range!)) {

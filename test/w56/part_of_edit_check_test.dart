@@ -89,7 +89,7 @@ void main() {
             icon: Icons.people,
             initialLayout: ViewLayout.table,
             onNew: () {},
-            pickRelation: (context, column, value, {anchor, rowPath}) async {
+            pickRelation: (context, column, value, {anchor, rowPath, allowCreate = true}) async {
               pickerCalls++;
               return scanNote('notes/lab.typ', files['notes/lab.typ']!);
             },

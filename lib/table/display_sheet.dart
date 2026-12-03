@@ -261,7 +261,7 @@ class _DisplayBodyState extends State<_DisplayBody> {
     final op = ops[oi];
     Object? value;
     if (op == FilterOp.linksTo) {
-      value = (await widget.pickRelation!(context, col, ''))?.id;
+      value = (await widget.pickRelation!(context, col, '', allowCreate: false))?.id;
       if (value == null) return;
     } else if (filterOpNeedsValue(op)) {
       value = await _value(data, col, ci, op);
