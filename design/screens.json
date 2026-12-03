@@ -763,10 +763,6 @@
         "Bench log",
         "Scope setup",
         "Kit list",
-        "Typed",
-        "Extracted",
-        "Institutional",
-        "Imported",
         "daily"
       ],
       "driftReasons": {
@@ -774,10 +770,6 @@
         "Bench log": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
         "Scope setup": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
         "Kit list": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
-        "Typed": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "daily": "screen: the Kind chips are sorted by count (daily, article, audio) while the frame lists article, audio, daily."
       }
     },
@@ -789,10 +781,6 @@
         "Bench",
         "Lab",
         "Shelf",
-        "Typed",
-        "Extracted",
-        "Institutional",
-        "Imported",
         "daily"
       ],
       "driftReasons": {
@@ -800,10 +788,6 @@
         "Bench": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
         "Lab": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
         "Shelf": "frame: map labels are painted on the canvas, so compareScreen cannot see them",
-        "Typed": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Extracted": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Institutional": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
-        "Imported": "screen: filter chips read Label (count) in one text, the frame shows label and count separately",
         "daily": "screen: the Kind chips are sorted by count (daily, article, audio) while the frame lists article, audio, daily."
       }
     },
@@ -815,7 +799,7 @@
   "baseline": {
     "covered": 27,
     "manual": 17,
-    "drift": 265,
+    "drift": 257,
     "hashes": {
       "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",

@@ -7,6 +7,7 @@ import 'package:tylog/atlas.dart';
 import 'package:tylog/graph.dart' show GraphView;
 import 'package:tylog/widgets/atlas_bar.dart';
 import 'package:tylog/widgets/constants.dart' show tyLogTheme;
+import 'package:tylog_core/graph.dart' show NoteOrigin;
 import 'package:tylog_core/tylog_core.dart' show NoteRef, VaultIndex;
 
 import 'support/frame_digest.dart';
@@ -49,7 +50,12 @@ void main() {
             atlas: state,
             onChanged: onChanged ?? (_) {},
             kinds: const {'article': 12, 'audio': 3, 'daily': 40},
-            origins: const {},
+            origins: const {
+              NoteOrigin.typed: 12,
+              NoteOrigin.extracted: 9,
+              NoteOrigin.institutional: 6,
+              NoteOrigin.imported: 3,
+            },
           ),
         ),
       ),
@@ -154,7 +160,12 @@ void main() {
                   atlas: atlas,
                   onChanged: (_) {},
                   kinds: const {'article': 12, 'audio': 3, 'daily': 40},
-                  origins: const {},
+                  origins: const {
+                    NoteOrigin.typed: 12,
+                    NoteOrigin.extracted: 9,
+                    NoteOrigin.institutional: 6,
+                    NoteOrigin.imported: 3,
+                  },
                 ),
                 Expanded(
                   child: GraphView(

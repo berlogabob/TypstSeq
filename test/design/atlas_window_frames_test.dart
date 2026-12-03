@@ -185,7 +185,12 @@ void main() {
                   atlas: atlas,
                   onChanged: (_) {},
                   kinds: const {'article': 12, 'audio': 3, 'daily': 40},
-                  origins: const {},
+                  origins: const {
+                    NoteOrigin.typed: 12,
+                    NoteOrigin.extracted: 9,
+                    NoteOrigin.institutional: 6,
+                    NoteOrigin.imported: 3,
+                  },
                 ),
                 Expanded(
                   child: GraphView(

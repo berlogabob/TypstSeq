@@ -2567,7 +2567,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.81 (luna) relations: modified times and entity page data (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W60.82 (luna) board: saved views, scrolling and the read-only fixture (kept terra's test edits (memory view stores with saved views, Rating column + rowModified for articles); B3/B4 dropped, db_board_chips No value put back (column not built); baseline reset to 275 then lowered to 269; 19:29)
 - [x] W60.83 (luna) papers cards: saved views (gpt-6-luna, 1 min, attempt 1)
-- [ ] W60.84 (luna) atlas window and depth frames: origin chips
+- [x] W60.84 (luna) atlas window and depth frames: origin chips (gpt-6-luna, 1 min, attempt 1)
 
 ## Wave 61: one link form
 Design: `docs/superpowers/specs/2026-12-03-one-link-form-design.md`. Rows and briefs in `docs/plans/w61/`, gate `tool/w61_gate.sh`. `part_of` is read in every form (bare id, plain title, `[[Title]]`, `[[id|Title]]`) from the first build on (scanner change, `kVaultIndexVersion` 28, derive-only); every writer goes through one core function behind the switch `partOfWritesLinks`, default off, because a device on 0.30.0 does not read a link-form parent and its table edit would corrupt it (proved against the 0.30.0 core in W61.5).
