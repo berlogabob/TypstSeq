@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/widgets/constants.dart';
+import 'package:tylog/widgets/ds/library_toolbar.dart';
 
 import 'support/frame_digest.dart';
 import 'support/screen_compare.dart';
@@ -37,6 +38,46 @@ void main() {
   testWidgets('accepts present text with matching styles and colours', (tester) async {
     await pumpTexts(tester, const [Text('Header')]);
     expect(compareScreen(tester, digest(const [FrameText('Header')])).ok, isTrue);
+  });
+
+  testWidgets('matches a counted chip against its label in the frame digest', (tester) async {
+    await pumpTexts(tester, const [
+      LibraryFilterChip(
+        label: 'All',
+        count: 89,
+        selected: false,
+        onSelected: _ignoreSelection,
+      ),
+    ]);
+    final chipDigest = frameDigest({
+      'body': [
+        {'t': 'chip', 'v': 'All', 'count': 89},
+      ],
+    });
+
+    expect(find.text('All · 89'), findsOneWidget);
+    expect(compareScreen(tester, chipDigest).ok, isTrue);
+  });
+
+  testWidgets('matches an uncounted chip label when the screen appends a count', (tester) async {
+    final recentDigest = frameDigest({
+      'body': [
+        {'t': 'chip', 'v': 'Recent'},
+      ],
+    });
+
+    await pumpTexts(tester, const [
+      LibraryFilterChip(
+        label: 'Recent',
+        count: 2,
+        selected: false,
+        onSelected: _ignoreSelection,
+      ),
+    ]);
+    expect(compareScreen(tester, recentDigest).ok, isTrue);
+
+    await pumpTexts(tester, const [Text('Recent2')]);
+    expect(compareScreen(tester, recentDigest).missing, ['Recent']);
   });
 
   testWidgets('compares the effective font size to the named type token', (tester) async {
@@ -100,3 +141,5 @@ void main() {
     );
   });
 }
+
+void _ignoreSelection(bool selected) {}

@@ -28,6 +28,16 @@ void main() {
     expect(digest.texts, [const FrameText('hello', style: 'bodyMedium')]);
   });
 
+  test('a counted chip contributes only its label as text', () {
+    final digest = frameDigest({
+      'body': [
+        {'t': 'chip', 'v': 'All', 'count': 89},
+      ],
+    });
+
+    expect(digest.texts, [const FrameText('All')]);
+  });
+
   test('walks top, body, bottom, overlays, then children depth first', () {
     final digest = frameDigest({
       'top': [

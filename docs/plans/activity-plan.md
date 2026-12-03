@@ -2535,7 +2535,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [ ] W60.F6 (found 17:20) `db_typst_refused` stays `pending`: its frame combines an invalid-Typst dialog and a merged-row snackbar from two screens; split the frame or mark it `manual`
 - [ ] W60.F7 (found 17:20) `compareScreen` cannot see canvas-painted text (graph node labels) or text a `Text` widget renders inside `CustomPaint`; the Structure, Timeline and Neighbourhood frames list those labels as `frame:` drift
 - [x] W60.59 (sonnet) drift-entry drop tool (drop tool + 264-line entries; ZZ prints removed 0, screens.json unchanged; 18:34)
-- [ ] W60.60 (luna) test first: chip text with a count
+- [x] W60.60 (luna) test first: chip text with a count (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.60b (sonnet) chip text with a count: digest and compare
 - [ ] W60.61 (luna) test first: overlay, dialog and side-panel texts
 - [ ] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare
