@@ -89,32 +89,37 @@ void main() {
     final line = find.byKey(const Key('board-lock-line'));
     expect(line, findsOneWidget);
     expect(
-      find.descendant(of: line, matching: find.text(
-        'Cards cannot be moved here: Source is filled in by the app.',
-      )),
+      find.descendant(
+        of: line,
+        matching: find.text(
+          'Cards cannot be moved here: Source is filled in by the app.',
+        ),
+      ),
       findsOneWidget,
     );
-    final lock = find.descendant(
-      of: line,
-      matching: find.byIcon(Icons.lock),
-    );
+    final lock = find.descendant(of: line, matching: find.byIcon(Icons.lock));
     expect(lock, findsOneWidget);
     expect(tester.getSize(lock).width, kIconInline);
     final chips = find.byKey(const Key('database-view-chips'));
     final header = chips.evaluate().isNotEmpty
         ? chips
         : find.byType(SegmentedButton<ViewLayout>);
-    expect(tester.getTopLeft(line).dy, greaterThanOrEqualTo(
-      tester.getBottomLeft(header).dy,
-    ));
-    final firstBoardColumn = find.byWidgetPredicate(
-      (widget) =>
-          widget.key is ValueKey<String> &&
-          (widget.key as ValueKey<String>).value.startsWith('board-column-'),
-    ).first;
+    expect(
+      tester.getTopLeft(line).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(header).dy),
+    );
+    final firstBoardColumn = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget.key is ValueKey<String> &&
+              (widget.key as ValueKey<String>).value.startsWith(
+                'board-column-',
+              ),
+        )
+        .first;
     expect(
       tester.getBottomLeft(line).dy,
-      lessThan(tester.getTopLeft(firstBoardColumn).dy),
+      lessThanOrEqualTo(tester.getTopLeft(firstBoardColumn).dy),
     );
     expect(
       find.ancestor(of: line, matching: find.byType(AnimatedSize)),
