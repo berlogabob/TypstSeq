@@ -2556,7 +2556,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.8b (sonnet) header: `_updatePartOf` and `_writeEntityNote` use the targets and `partOfValue` (Header keeps existing spelling in default mode (test demands it), link mode rewrites via partOfValue; exposed partOfResolver; Contains-table New now passes partOf to _createEntity (was never set). Test fixes: tall surface, autosave flush, mount note b for b cases, Name field finder, notification fake, String.allMatches receiver, quoted part_of key; gate green 17:54)
 - [x] W61.9 (luna) test first: merge keeps one parent in one form (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W61.9b (sonnet) merge: compare and write `part_of` through the targets (merge reads targets, resolves removed-page targets to the kept page, writes partOfValue; rewrite compares written value not count (retargeted link keeps old words); test fix: guard case uses bare 'gone-1' in a non-part_of property (a [[gone-1|x]] link is retargeted, never unsupported); gate green 18:12)
-- [ ] W61.10 (luna) check: rename follows a parent in every form
+- [x] W61.10 (luna) check: rename follows a parent in every form (gpt-6-luna, 0 min, attempt 2)
 - [ ] W61.11 (luna) test first: namespace migration keeps parents in one form
 - [ ] W61.11b (sonnet) namespace migration: `partOfValue` at both writes
 - [ ] W61.12 (luna) check: every reader of `NoteRef.partOf` shows a link-form parent
