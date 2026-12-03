@@ -2313,10 +2313,23 @@ class _InlineImageState extends State<_InlineImage> {
 
 /// A plain `#table(...)` drawn as a table. Tapping it opens the Typst source,
 /// the same as the chip it replaces.
+/// One position of the note-view table grid. [right] and [bottom] say whether
+/// the cell's edge is drawn there; inside a merged cell they are false.
+class _InlineCell {
+  const _InlineCell(
+    this.text,
+    this.bold, {
+    this.right = true,
+    this.bottom = true,
+  });
+  final String text;
+  final bool bold, right, bottom;
+}
+
 class _TypstTableView extends StatelessWidget {
   const _TypstTableView({required this.rows, required this.onTap});
 
-  final List<List<(String, bool)>> rows;
+  final List<List<_InlineCell>> rows;
   final VoidCallback? onTap;
 
   @override
@@ -2345,24 +2358,42 @@ class _TypstTableView extends StatelessWidget {
                 bottom: border,
                 left: border,
                 right: border,
-                horizontalInside: border,
-                verticalInside: border,
               ),
               children: [
-                for (final row in rows)
+                for (final (r, row) in rows.indexed)
                   TableRow(
                     children: [
-                      for (final (text, bold) in row)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: kSpace8,
-                            vertical: kSpace4,
-                          ),
-                          child: Text(
-                            text,
-                            style: bold
-                                ? style?.copyWith(fontWeight: FontWeight.w600)
-                                : style,
+                      for (final (c, cell) in row.indexed)
+                        TableCell(
+                          // Cells draw the inside edges, so every edge of a
+                          // row spans the row's full height.
+                          verticalAlignment:
+                              TableCellVerticalAlignment.intrinsicHeight,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: cell.right && c < row.length - 1
+                                    ? border
+                                    : BorderSide.none,
+                                bottom: cell.bottom && r < rows.length - 1
+                                    ? border
+                                    : BorderSide.none,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: kSpace8,
+                                vertical: kSpace4,
+                              ),
+                              child: Text(
+                                cell.text,
+                                style: cell.bold
+                                    ? style?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      )
+                                    : style,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -2395,7 +2426,7 @@ class _TypstTableView extends StatelessWidget {
       var word = '';
       var wordBold = false;
       for (final row in rows) {
-        final (text, bold) = row[column];
+        final _InlineCell(:text, :bold) = row[column];
         longest = math.max(longest, text.length);
         for (final part in text.split(RegExp(r'\s+'))) {
           if (part.length > word.length) {

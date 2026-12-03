@@ -393,15 +393,20 @@ class _MenuLabel extends StatelessWidget {
             Icon(icon, color: color),
             if (text != null) const SizedBox(width: kSpace4),
           ],
+          // Shrinks a little rather than cut "Neighbourhood" on a narrow or
+          // large-font phone (FR recheck on the P30).
           if (text case final text?)
             Flexible(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: color),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: color),
+                ),
               ),
             ),
           if (text != null) Icon(Icons.arrow_drop_down, color: color),

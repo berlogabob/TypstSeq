@@ -2267,23 +2267,33 @@ class TyLogEditingController extends TextEditingController {
 
 /// The cells of a `#table(...)` as the editor draws it: one row per grid row,
 /// a covered or filler slot blank, null when the table model refuses it.
-List<List<(String, bool)>>? _inlineTableCells(String source) {
+List<List<_InlineCell>>? _inlineTableCells(String source) {
   final model = loadTypstTable(source).model;
   if (model == null) return null;
   final grid = model.grid;
   final text = model.table.source;
   final rows = [
     for (var r = 0; r < grid.rows; r++)
-      [for (var c = 0; c < grid.columns; c++) ('', false)],
+      [for (var c = 0; c < grid.columns; c++) const _InlineCell('', false)],
   ];
   for (final cell in grid.cells) {
     final body = cell.child?.body;
-    if (body == null) continue;
-    final shown = typstCellText(text.substring(body.start, body.end));
-    rows[cell.row][cell.column] = (
-      shown.text,
-      shown.bold || cell.group == TypstGroup.header,
-    );
+    final shown = body == null
+        ? null
+        : typstCellText(text.substring(body.start, body.end));
+    final bold = (shown?.bold ?? false) || cell.group == TypstGroup.header;
+    // A merged cell is one box: no edge inside its span (FR recheck, A24).
+    for (var r = cell.row; r < cell.row + cell.rowSpan; r++) {
+      for (var c = cell.column; c < cell.column + cell.colSpan; c++) {
+        if (r >= grid.rows || c >= grid.columns) continue;
+        rows[r][c] = _InlineCell(
+          r == cell.row && c == cell.column ? shown?.text ?? '' : '',
+          bold,
+          right: c == cell.column + cell.colSpan - 1,
+          bottom: r == cell.row + cell.rowSpan - 1,
+        );
+      }
+    }
   }
   return rows;
 }

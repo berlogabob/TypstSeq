@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/atlas.dart';
@@ -540,6 +541,11 @@ void main() {
         reason: map,
       );
       expect(tester.getSize(find.byTooltip('Colour by')).width, 48);
+      // The whole word is laid out, then scaled to fit: never an ellipsis.
+      final label = tester.renderObject<RenderParagraph>(
+        find.text(atlasMaps[map]!),
+      );
+      expect(label.didExceedMaxLines, isFalse, reason: map);
     }
   });
 

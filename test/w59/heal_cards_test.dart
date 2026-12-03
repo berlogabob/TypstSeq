@@ -73,25 +73,92 @@ void main() {
     expect(healDetectorLabel('x-y'), 'x-y');
   });
 
+  // FR recheck 2026-12-03: thousands of cards were built at once on the P30.
+  testWidgets('cards come 20 at a time behind Show more', (tester) async {
+    final cards = [
+      for (var i = 0; i < 45; i++)
+        HealCard(
+          HealRecord.proposed(
+            detector: 'same-name',
+            tier: 2,
+            at: '2026-11-29T12:00:00Z',
+            device: 'test',
+            subject: 'notes/n$i.typ',
+            edits: [
+              HealEdit(
+                path: 'notes/n$i.typ',
+                start: i,
+                before: 'a',
+                after: 'b',
+              ),
+            ],
+          ),
+          'before $i',
+          'after $i',
+        ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: HealCardsPanel(
+              cards: cards,
+              recent: const [],
+              onAccept: (_) async {},
+              onDecline: (_) async {},
+              onLater: (_) async {},
+              onUndo: (_) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final shown = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('heal-card-'),
+    );
+    expect(shown, findsNWidgets(20));
+    expect(find.text('Show more (25 left)'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('heal-more')));
+    await tester.tap(find.byKey(const Key('heal-more')));
+    await tester.pump();
+    expect(shown, findsNWidgets(40));
+    await tester.ensureVisible(find.byKey(const Key('heal-more')));
+    await tester.tap(find.byKey(const Key('heal-more')));
+    await tester.pump();
+    expect(shown, findsNWidgets(45));
+    expect(find.byKey(const Key('heal-more')), findsNothing);
+  });
+
   testWidgets('empty lists build no visible text or tiles', (tester) async {
     await _pumpPanel(tester);
     expect(find.byType(Text), findsNothing);
     expect(find.byType(ListTile), findsNothing);
   });
 
-  testWidgets('cards show labels, context and accessible actions', (tester) async {
+  testWidgets('cards show labels, context and accessible actions', (
+    tester,
+  ) async {
     final first = HealCard(
       _record('journal-date'),
       'see #tylog.ref-note("2023-01-12")[Thu]',
       'see #tylog.date-ref("2023-01-12")[Thu]',
     );
-    final second = HealCard(_record('create-page'), 'before page', 'after page');
+    final second = HealCard(
+      _record('create-page'),
+      'before page',
+      'after page',
+    );
     await _pumpPanel(tester, cards: [first, second]);
 
     for (final card in [first, second]) {
       final id = card.record.id;
       expect(find.byKey(Key('heal-card-$id')), findsOneWidget);
-      expect(find.text(healDetectorLabel(card.record.detector)), findsOneWidget);
+      expect(
+        find.text(healDetectorLabel(card.record.detector)),
+        findsOneWidget,
+      );
       expect(find.text(card.before), findsOneWidget);
       expect(find.text(card.after), findsOneWidget);
       for (final action in ['accept', 'decline', 'later']) {
@@ -134,7 +201,11 @@ void main() {
   });
 
   testWidgets('record without edits has no Accept action', (tester) async {
-    final card = HealCard(_record('needs-import', edits: false), 'before', 'after');
+    final card = HealCard(
+      _record('needs-import', edits: false),
+      'before',
+      'after',
+    );
     await _pumpPanel(tester, cards: [card]);
     expect(find.byKey(Key('heal-accept-${card.record.id}')), findsNothing);
     expect(find.byTooltip('Accept'), findsNothing);
@@ -167,7 +238,9 @@ void main() {
     expect(find.text('Recently auto-fixed'), findsNothing);
   });
 
-  testWidgets('long context wraps and panel owns no scrollable', (tester) async {
+  testWidgets('long context wraps and panel owns no scrollable', (
+    tester,
+  ) async {
     final card = HealCard(_record('journal-date'), 'x' * 200, 'after');
     await _pumpPanel(tester, cards: [card]);
     expect(tester.takeException(), isNull);

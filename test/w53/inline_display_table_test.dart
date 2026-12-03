@@ -111,6 +111,35 @@ void main() {
     expect(find.bySemanticsLabel('Table, 2 rows'), findsOneWidget);
   });
 
+  // FR recheck 2026-12-03 (A24): a divider ran through a merged cell.
+  testWidgets('merged cells draw no edge inside their span', (tester) async {
+    final controller = _controller(
+      '#table(columns: 3, table.cell(colspan: 2)[wide], [x], '
+      'table.cell(rowspan: 2)[tall], [b], [c], [d], [e])',
+    );
+    addTearDown(controller.dispose);
+
+    await _pumpEditor(tester, controller);
+
+    Border edges(String text) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.text(text, findRichText: true),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      return (box.decoration as BoxDecoration).border! as Border;
+    }
+
+    expect(edges('wide').right, BorderSide.none);
+    expect(edges('wide').bottom, isNot(BorderSide.none));
+    expect(edges('tall').bottom, BorderSide.none);
+    expect(edges('tall').right, isNot(BorderSide.none));
+    expect(edges('b').right, isNot(BorderSide.none));
+  });
+
   testWidgets('stroke argument without columns still draws a table', (
     tester,
   ) async {

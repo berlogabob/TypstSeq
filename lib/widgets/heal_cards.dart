@@ -29,35 +29,77 @@ String healDetectorLabel(String detector) => switch (detector) {
   _ => detector,
 };
 
-class HealCardsPanel extends StatelessWidget {
-  const HealCardsPanel({super.key, required this.cards, required this.recent, required this.onAccept,
-    required this.onDecline, required this.onLater, required this.onUndo});
+/// Cards shown at first and added per "Show more": a vault with thousands of
+/// broken links built every card at once (FR recheck on the P30).
+const kHealCardsPage = 20;
+
+class HealCardsPanel extends StatefulWidget {
+  const HealCardsPanel({
+    super.key,
+    required this.cards,
+    required this.recent,
+    required this.onAccept,
+    required this.onDecline,
+    required this.onLater,
+    required this.onUndo,
+  });
   final List<HealCard> cards;
   final List<HealRecord> recent; // auto-fixed lately, newest first
   final Future<void> Function(HealCard) onAccept, onDecline, onLater;
   final Future<void> Function(HealRecord) onUndo;
+
+  @override
+  State<HealCardsPanel> createState() => _HealCardsPanelState();
+}
+
+class _HealCardsPanelState extends State<HealCardsPanel> {
+  var _shown = kHealCardsPage;
+
   @override
   Widget build(BuildContext context) {
+    final HealCardsPanel(
+      :cards,
+      :recent,
+      :onAccept,
+      :onDecline,
+      :onLater,
+      :onUndo,
+    ) = widget;
     final text = Theme.of(context).textTheme;
-    Widget action(String name, String id, String tip, IconData icon, VoidCallback onTap) =>
-        IconButton(
-          key: Key('heal-$name-$id'),
-          tooltip: tip,
-          icon: Icon(icon),
-          constraints: const BoxConstraints(minWidth: kMinTapTarget, minHeight: kMinTapTarget),
-          onPressed: onTap,
-        );
+    final left = cards.length - _shown;
+    Widget action(
+      String name,
+      String id,
+      String tip,
+      IconData icon,
+      VoidCallback onTap,
+    ) => IconButton(
+      key: Key('heal-$name-$id'),
+      tooltip: tip,
+      icon: Icon(icon),
+      constraints: const BoxConstraints(
+        minWidth: kMinTapTarget,
+        minHeight: kMinTapTarget,
+      ),
+      onPressed: onTap,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final card in cards)
+        for (final card in cards.take(_shown))
           Padding(
             key: Key('heal-card-${card.record.id}'),
-            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: kSpace16,
+              vertical: kSpace8,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(healDetectorLabel(card.record.detector), style: text.titleSmall),
+                Text(
+                  healDetectorLabel(card.record.detector),
+                  style: text.titleSmall,
+                ),
                 const SizedBox(height: kSpace4),
                 Text(card.before, style: text.bodySmall),
                 Text(card.after, style: text.bodySmall),
@@ -65,17 +107,47 @@ class HealCardsPanel extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     if (card.record.edits.isNotEmpty)
-                      action('accept', card.record.id, 'Accept', Icons.check, () => onAccept(card)),
-                    action('decline', card.record.id, 'Decline', AppIcons.close, () => onDecline(card)),
-                    action('later', card.record.id, 'Later', AppIcons.schedule, () => onLater(card)),
+                      action(
+                        'accept',
+                        card.record.id,
+                        'Accept',
+                        Icons.check,
+                        () => onAccept(card),
+                      ),
+                    action(
+                      'decline',
+                      card.record.id,
+                      'Decline',
+                      AppIcons.close,
+                      () => onDecline(card),
+                    ),
+                    action(
+                      'later',
+                      card.record.id,
+                      'Later',
+                      AppIcons.schedule,
+                      () => onLater(card),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
+        if (left > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kSpace8),
+            child: TextButton(
+              key: const Key('heal-more'),
+              onPressed: () => setState(() => _shown += kHealCardsPage),
+              child: Text('Show more ($left left)'),
+            ),
+          ),
         if (recent.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: kSpace16,
+              vertical: kSpace8,
+            ),
             child: Text('Recently auto-fixed', style: text.titleSmall),
           ),
         for (final record in recent)
@@ -83,8 +155,19 @@ class HealCardsPanel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: kSpace16),
             child: Row(
               children: [
-                Expanded(child: Text(healDetectorLabel(record.detector), style: text.bodyMedium)),
-                action('undo', record.id, 'Undo', Icons.undo, () => onUndo(record)),
+                Expanded(
+                  child: Text(
+                    healDetectorLabel(record.detector),
+                    style: text.bodyMedium,
+                  ),
+                ),
+                action(
+                  'undo',
+                  record.id,
+                  'Undo',
+                  Icons.undo,
+                  () => onUndo(record),
+                ),
               ],
             ),
           ),

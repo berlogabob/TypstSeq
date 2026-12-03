@@ -57,10 +57,76 @@ class HealContext {
   final String device;
   final Map<String, String>
   redirects; // old target text -> new note id ('' = deleted)
-  List<NoteRef> get notes => index.notesByPath.values.toList();
+  // Built once per run: detectors ask for every broken link, and a walk of
+  // all notes per link froze the phone for minutes (FR recheck on the P30).
+  late final List<NoteRef> notes = index.notesByPath.values.toList();
+  late final HealNames names = HealNames(notes);
+  final Map<String, String> _groups = {};
+  String group(String target) =>
+      _groups.putIfAbsent(target, () => names.group(target));
   final Map<String, Future<String>> _texts = {};
   Future<String> text(String path) =>
       _texts.putIfAbsent(path, () => read(path));
+  late final Map<String, String> sameNames = sameNameMap(this);
+  final Map<String, List<RefNoteCall>> _calls = {};
+  List<RefNoteCall> calls(String source) =>
+      _calls.putIfAbsent(source, () => refNoteCalls(source));
+}
+
+/// The note names [healGroup] looks up, indexed once.
+class HealNames {
+  HealNames(List<NoteRef> notes) {
+    for (final note in notes) {
+      ids.add(note.id);
+      idsAndTitles
+        ..add(note.id)
+        ..add(note.title);
+      byId.putIfAbsent(note.id, () => note);
+      byIdAll.putIfAbsent(note.id, () => []).add(note);
+      final basename = note.path.split('/').last;
+      final dot = basename.lastIndexOf('.');
+      final stem = dot > 0 ? basename.substring(0, dot) : basename;
+      for (final name in {note.title, ...note.aliases, stem}) {
+        byName.putIfAbsent(name, () => []).add(note);
+      }
+      for (final name in [note.id, note.title, ...note.aliases, stem]) {
+        if (name.isEmpty) continue;
+        byFolded.putIfAbsent(name.toLowerCase(), () => {}).add(note.id);
+      }
+    }
+  }
+
+  final ids = <String>{};
+  final idsAndTitles = <String>{};
+  final byId = <String, NoteRef>{};
+  final byIdAll = <String, List<NoteRef>>{};
+
+  /// Exact title, alias or file stem -> notes, in index order.
+  final byName = <String, List<NoteRef>>{};
+
+  /// Lower-cased id, title, alias or file stem -> note ids.
+  final byFolded = <String, Set<String>>{};
+
+  String group(String target) {
+    if (target.isEmpty) return 'empty';
+    if (target.contains('#')) return 'anchor';
+    if (target.toLowerCase().endsWith('.md')) return 'md_path';
+    if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(target) &&
+        !idsAndTitles.contains(target)) {
+      return 'date';
+    }
+    final suffix = RegExp(r'-\d+$').firstMatch(target);
+    if (suffix != null && ids.contains(target.substring(0, suffix.start))) {
+      return 'suffix_id';
+    }
+    // shortcut: toLowerCase is not full casefold (ß); upgrade if parity shows it
+    if (byFolded[target.toLowerCase()]?.length == 1) return 'case_only';
+    if (target.contains('/')) return 'namespace';
+    if (RegExp(r'^(?:md|obs|lsq)-[0-9a-f]+$').hasMatch(target)) {
+      return 'dead_id';
+    }
+    return 'plain_name';
+  }
 }
 
 /// Parses the index problems; throws [HealRefused] on a degraded index.
@@ -112,40 +178,8 @@ HealContext healContextFor(
 }
 
 /// 'empty', 'anchor', 'md_path', 'date', 'suffix_id', 'case_only', 'namespace', 'dead_id' or 'plain_name'.
-String healGroup(String target, List<NoteRef> notes) {
-  if (target.isEmpty) return 'empty';
-  if (target.contains('#')) return 'anchor';
-  if (target.toLowerCase().endsWith('.md')) return 'md_path';
-  if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(target) &&
-      !notes.any((n) => n.id == target || n.title == target)) {
-    return 'date';
-  }
-  final suffix = RegExp(r'-\d+$').firstMatch(target);
-  if (suffix != null &&
-      notes.any((n) => n.id == target.substring(0, suffix.start))) {
-    return 'suffix_id';
-  }
-  // shortcut: toLowerCase is not full casefold (ß); upgrade if parity shows it
-  final folded = target.toLowerCase();
-  final matches = <String>{};
-  for (final note in notes) {
-    final basename = note.path.split('/').last;
-    final dot = basename.lastIndexOf('.');
-    final stem = dot > 0 ? basename.substring(0, dot) : basename;
-    if ([
-      note.id,
-      note.title,
-      ...note.aliases,
-      stem,
-    ].any((name) => name.isNotEmpty && name.toLowerCase() == folded)) {
-      matches.add(note.id);
-    }
-  }
-  if (matches.length == 1) return 'case_only';
-  if (target.contains('/')) return 'namespace';
-  if (RegExp(r'^(?:md|obs|lsq)-[0-9a-f]+$').hasMatch(target)) return 'dead_id';
-  return 'plain_name';
-}
+String healGroup(String target, List<NoteRef> notes) =>
+    HealNames(notes).group(target);
 
 Map<String, String> redirectMap(List<Decision> ledger) {
   final latest = <String, Decision>{};
@@ -226,13 +260,13 @@ Future<List<HealRecord>> detectHeal(
 Future<List<HealRecord>> detectEmptyTarget(HealContext context) async {
   final records = <HealRecord>[];
   for (final problem in context.problems) {
-    if (healGroup(problem.target, context.notes) != 'empty' ||
+    if (context.group(problem.target) != 'empty' ||
         isHealProtectedPath(problem.path)) {
       continue;
     }
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target.isNotEmpty ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -276,7 +310,7 @@ Future<List<HealRecord>> detectJournalDate(HealContext context) async {
     if (date == null || isHealProtectedPath(problem.path)) continue;
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -339,7 +373,7 @@ String? journalDate(String name) {
 Future<List<HealRecord>> detectLiteralCode(HealContext context) async {
   final records = <HealRecord>[];
   for (final problem in context.problems) {
-    final group = healGroup(problem.target, context.notes);
+    final group = context.group(problem.target);
     final kind = plainNameKind(problem.target);
     if ((group != 'plain_name' && group != 'namespace') ||
         (kind != 'code' && kind != 'junk') ||
@@ -348,7 +382,7 @@ Future<List<HealRecord>> detectLiteralCode(HealContext context) async {
     }
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -417,27 +451,17 @@ String plainNameKind(String name) {
 Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
   final records = <HealRecord>[];
   for (final problem in context.problems) {
-    final notes = context.notes;
-    if (healGroup(problem.target, notes) != 'case_only' ||
+    if (context.group(problem.target) != 'case_only' ||
         isHealProtectedPath(problem.path)) {
       continue;
     }
     // shortcut: toLowerCase is not full casefold (ß); upgrade if parity shows it
     final folded = problem.target.toLowerCase();
-    final note = notes.firstWhere((note) {
-      final basename = note.path.split('/').last;
-      final dot = basename.lastIndexOf('.');
-      final stem = dot > 0 ? basename.substring(0, dot) : basename;
-      return [
-        note.id,
-        note.title,
-        ...note.aliases,
-        stem,
-      ].any((name) => name.isNotEmpty && name.toLowerCase() == folded);
-    });
+    // case_only means one id; only its id is used below.
+    final note = context.names.byId[context.names.byFolded[folded]!.single]!;
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -481,8 +505,7 @@ Future<List<HealRecord>> detectCaseOnly(HealContext context) async {
 Future<List<HealRecord>> detectMdPath(HealContext context) async {
   final records = <HealRecord>[];
   for (final problem in context.problems) {
-    final notes = context.notes;
-    if (healGroup(problem.target, notes) != 'md_path' ||
+    if (context.group(problem.target) != 'md_path' ||
         isHealProtectedPath(problem.path)) {
       continue;
     }
@@ -490,20 +513,15 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
         .split('/')
         .last
         .replaceFirst(RegExp(r'(?:\.md)+$', caseSensitive: false), '');
-    final candidates = <String, NoteRef>{};
-    for (final note in notes) {
-      final basename = note.path.split('/').last;
-      final dot = basename.lastIndexOf('.');
-      final stem = dot > 0 ? basename.substring(0, dot) : basename;
-      if (note.title == name || note.aliases.contains(name) || stem == name) {
-        candidates[note.id] = note;
-      }
-    }
+    final candidates = <String, NoteRef>{
+      for (final note in context.names.byName[name] ?? const <NoteRef>[])
+        note.id: note,
+    };
     if (candidates.isEmpty) continue;
     final source = await context.text(problem.path);
     for (final note in candidates.values) {
       final groups = <String, List<HealEdit>>{};
-      for (final call in refNoteCalls(source)) {
+      for (final call in context.calls(source)) {
         if (call.target != problem.target ||
             call.args.trim().isNotEmpty ||
             call.labelStart == null) {
@@ -549,8 +567,7 @@ Future<List<HealRecord>> detectMdPath(HealContext context) async {
 Future<List<HealRecord>> detectAnchor(HealContext context) async {
   final records = <HealRecord>[];
   for (final problem in context.problems) {
-    final notes = context.notes;
-    if (healGroup(problem.target, notes) != 'anchor' ||
+    if (context.group(problem.target) != 'anchor' ||
         isHealProtectedPath(problem.path)) {
       continue;
     }
@@ -560,18 +577,13 @@ Future<List<HealRecord>> detectAnchor(HealContext context) async {
     if (page.isEmpty) {
       note = context.index.notesByPath[problem.path];
     } else {
-      final candidates = <String, NoteRef>{};
-      for (final candidate in notes) {
-        final basename = candidate.path.split('/').last;
-        final dot = basename.lastIndexOf('.');
-        final stem = dot > 0 ? basename.substring(0, dot) : basename;
-        if (candidate.id == page ||
-            candidate.title == page ||
-            candidate.aliases.contains(page) ||
-            stem == page) {
-          candidates[candidate.id] = candidate;
-        }
-      }
+      final candidates = <String, NoteRef>{
+        for (final candidate in [
+          ...?context.names.byIdAll[page],
+          ...?context.names.byName[page],
+        ])
+          candidate.id: candidate,
+      };
       if (candidates.length == 1) note = candidates.values.single;
     }
     if (note == null) continue;
@@ -582,7 +594,7 @@ Future<List<HealRecord>> detectAnchor(HealContext context) async {
     if (heading == null) continue;
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -656,12 +668,12 @@ Future<List<HealRecord>> detectRedirect(HealContext context) async {
     if (hops == 0 ||
         hops > 5 ||
         seen.contains(target) ||
-        !context.notes.any((note) => note.id == target)) {
+        !context.names.ids.contains(target)) {
       continue;
     }
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -763,13 +775,13 @@ Future<List<HealRecord>> detectRawRef(HealContext context) async {
 
 Future<List<HealRecord>> detectSameName(HealContext context) async {
   final records = <HealRecord>[];
-  final matches = sameNameMap(context);
+  final matches = context.sameNames;
   for (final problem in context.problems) {
     final candidate = matches[problem.target];
     if (candidate == null || isHealProtectedPath(problem.path)) continue;
     final source = await context.text(problem.path);
     final groups = <String, List<HealEdit>>{};
-    for (final call in refNoteCalls(source)) {
+    for (final call in context.calls(source)) {
       if (call.target != problem.target ||
           call.args.trim().isNotEmpty ||
           call.labelStart == null) {
@@ -825,7 +837,7 @@ Map<String, String> sameNameMap(HealContext context) {
   final result = <String, String>{};
   for (final problem in context.problems) {
     final target = problem.target;
-    final group = healGroup(target, notes);
+    final group = context.group(target);
     if ((group != 'plain_name' && group != 'namespace') ||
         plainNameKind(target) != 'other') {
       continue;
@@ -861,11 +873,11 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
     existing.addAll([note.title, ...note.aliases, stem].map(foldPageName));
     paths.add(note.path.toLowerCase());
   }
-  final same = sameNameMap(context);
+  final same = context.sameNames;
   final groups = <String, (String, String, int)>{};
   for (final problem in context.problems) {
     final target = problem.target;
-    final group = healGroup(target, notes);
+    final group = context.group(target);
     final folded = foldPageName(target);
     if (isHealProtectedPath(problem.path) ||
         (group != 'plain_name' && group != 'namespace') ||
@@ -875,7 +887,8 @@ Future<List<HealRecord>> detectCreatePage(HealContext context) async {
       continue;
     }
     final source = await context.text(problem.path);
-    final count = refNoteCalls(source)
+    final count = context
+        .calls(source)
         .where(
           (call) =>
               call.target == target &&
@@ -941,7 +954,8 @@ Future<List<HealRecord>> detectNeedsImport(HealContext context) async {
       continue;
     }
     final source = await context.text(problem.path);
-    final calls = refNoteCalls(source)
+    final calls = context
+        .calls(source)
         .where(
           (call) =>
               call.target == problem.target &&
@@ -997,7 +1011,9 @@ List<HealEdit> _dropEdits(String path, String text, String target) {
     start = end;
   }
   for (final call in calls) {
-    if (removed.any((range) => call.start >= range.$1 && call.end <= range.$2)) {
+    if (removed.any(
+      (range) => call.start >= range.$1 && call.end <= range.$2,
+    )) {
       continue;
     }
     edits.add(
@@ -1019,7 +1035,7 @@ Future<List<HealRecord>> _detectDrops(
   final records = <HealRecord>[];
   for (final problem in context.problems) {
     if (isHealProtectedPath(problem.path)) continue;
-    final group = healGroup(problem.target, context.notes);
+    final group = context.group(problem.target);
     if (detector == 'drop-link'
         ? (group != 'suffix_id' && group != 'dead_id') ||
               context.redirects.containsKey(problem.target)
