@@ -51,3 +51,20 @@ takes over two minutes per note because it always reasons.
 On the 27 valid days: vs stored output, found by both 29, only thinking-on 31, only stored 10; vs the control rerun, both 30, only thinking-on 30, only thinking-off 20.
 
 Recommendation: no full thinking-on pass. It costs 12x the time (about 12 GPU hours measured for 1028 days, far more with the cap raised) and fails on 46% of days at the 8000-token cap; on valid days it finds about as many extra mentions as it drops, unverified against gold.
+
+## Distillation pilot D2 (2026-12-03)
+
+QLoRA on Ornith's mention files, short prompt (numbered day lines only), 200 newest daily days held out, Studio RTX 5080, numbers against Ornith (not the gold labels). Code `tool/distill/`; data outside the repo.
+
+| model | examples | recall | precision | valid JSON | invented / day | s/day (Studio) |
+|---|---|---|---|---|---|---|
+| Gemma 4 E2B | 100 | 0.57 | 0.48 | 0.87 | 0.46 | 12.9 |
+| Gemma 4 E2B | 300 | 0.57 | 0.61 | 0.93 | 0.19 | 5.9 |
+| Gemma 4 E2B | 1000 | 0.68 | 0.65 | 0.97 | 0.14 | 7.1 |
+| Gemma 4 E2B | 3000 | 0.73 | 0.68 | 0.99 | 0.10 | 7.2 |
+| gemma-3-1b-it | 100 | 0.16 | 0.24 | 0.64 | 1.20 | 14.5 |
+| gemma-3-1b-it | 300 | 0.20 | 0.34 | 0.63 | 0.90 | 17.8 |
+| gemma-3-1b-it | 1000 | 0.24 | 0.29 | 0.73 | 1.16 | 19.6 |
+| gemma-3-1b-it | 3000 | 0.40 | 0.32 | 0.88 | 1.96 | 9.2 |
+
+Check set (28 days, E10 + decision days), E2B 3000: recall 0.73, precision 0.77. Invalid JSON counts as zero recall. Precision is against Ornith's list, so it understates correct extra mentions. One run per point, no seeds repeated. Qwen3.5-0.8B was not run (needs a C compiler for its kernels on Windows).
