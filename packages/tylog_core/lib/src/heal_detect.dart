@@ -694,3 +694,5 @@ Future<List<HealRecord>> detectRedirect(HealContext context) async {
   }
   return records;
 }
+
+Future<List<HealRecord>> detectRawRef(HealContext context) => throw UnimplementedError();
