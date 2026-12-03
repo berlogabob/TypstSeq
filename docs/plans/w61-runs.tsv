@@ -17,3 +17,4 @@ W61.6	gpt-6-luna	17:34	0	test/w61/part_of_table_test.dart	0	pass	2
 W61.6b	sonnet	17:37	10	lib/table/entity_table_source.dart	0	pass	1
 W61.7	gpt-6-luna	17:39	1	test/metadata_lines_test.dart,test/w61/part_of_lines_test.dart	0	fail	2
 W61.7	gpt-6.1-terra	17:41	1	test/metadata_lines_test.dart,test/w61/part_of_lines_test.dart	0	pass	1
+W61.7b	sonnet	17:43	8	lib/metadata_lines.dart	0	pass	1

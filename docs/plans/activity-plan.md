@@ -2551,7 +2551,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.6 (luna) test first: the table reads and writes `part_of` in every form (gpt-6-luna, 0 min, attempt 2)
 - [x] W61.6b (sonnet) table: Part of reads targets and writes through `partOfValue` (Part of reads partOfTargets, saves via partOfValue with the load's resolver; ambiguous title resolves to first note (brief title-collision case); no test changes; gate green 17:37)
 - [x] W61.7 (luna) test first: the Details card reads and writes `part_of` in every form (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W61.7b (sonnet) Details card: targets in, `partOfValue` out
+- [x] W61.7b (sonnet) Details card: targets in, `partOfValue` out (Details card reads partOfTargets, resolves via LinkResolver, writes partOfValue; no test changes; gate green 17:43)
 - [ ] W61.8 (luna) test first: entity header add and remove parent, and a new entity with a parent
 - [ ] W61.8b (sonnet) header: `_updatePartOf` and `_writeEntityNote` use the targets and `partOfValue`
 - [ ] W61.9 (luna) test first: merge keeps one parent in one form

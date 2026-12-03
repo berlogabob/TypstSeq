@@ -1,22 +1,31 @@
 import 'package:tylog_core/tylog_core.dart';
 
+({String id, String title})? Function(String) _resolver(
+  Iterable<NoteRef> notes,
+) {
+  final all = notes.toList();
+  final resolver = LinkResolver(all);
+  final byPath = {for (final n in all) n.path: n};
+  return (target) {
+    final path = resolver.resolve(target).path;
+    final n = path == null ? null : byPath[path];
+    return n == null || n.id.isEmpty ? null : (id: n.id, title: n.title);
+  };
+}
+
 /// A note's editable metadata as Logseq-style `key:: value` lines: aliases,
 /// tags (without the derived kind tag), parents by title, then every text
 /// property. One editing language for the header, the Details card and lines
 /// typed at the top of a page.
 String metadataLines(NoteRef note, Iterable<NoteRef> notes) {
-  final titles = {for (final n in notes) n.id: n.title};
-  final parents = note.properties['part_of'];
-  final parentIds = [
-    if (parents is String) parents,
-    if (parents is List) ...parents.whereType<String>(),
-  ];
+  final resolve = _resolver(notes);
+  final parentIds = partOfTargets(note.properties['part_of']);
   return [
     if (note.aliases.isNotEmpty) 'alias:: ${note.aliases.join(', ')}',
     if (note.tags.any((t) => t != note.kind))
       'tags:: ${note.tags.where((t) => t != note.kind).join(', ')}',
     if (parentIds.isNotEmpty)
-      'part of:: ${parentIds.map((id) => titles[id] ?? id).join(', ')}',
+      'part of:: ${parentIds.map((t) => resolve(t)?.title ?? t).join(', ')}',
     for (final entry in note.properties.entries)
       if (entry.key != 'part_of' && entry.value is String)
         '${entry.key}:: ${entry.value}',
@@ -36,14 +45,11 @@ NoteMetadataDraft applyMetadataLines(
 }) {
   // Titles are not unique (several pages may be called "IADE"): a parent the
   // note already has keeps its id; only new titles are looked up.
-  final byId = {for (final n in notes) n.id: n};
-  final current = note.properties['part_of'];
+  final resolve = _resolver(notes);
   final ids = <String, String>{
-    for (final id in [
-      if (current is String) current,
-      if (current is List) ...current.whereType<String>(),
-    ])
-      if (byId[id] != null) byId[id]!.title.toLowerCase(): id,
+    for (final target in partOfTargets(note.properties['part_of']))
+      if (resolve(target) != null)
+        resolve(target)!.title.toLowerCase(): resolve(target)!.id,
   };
   for (final n in notes) {
     ids.putIfAbsent(n.title.toLowerCase(), () => n.id);
@@ -84,6 +90,9 @@ NoteMetadataDraft applyMetadataLines(
     date: note.date,
     tags: tags,
     aliases: aliases,
-    properties: {...properties, if (parents.isNotEmpty) 'part_of': parents},
+    properties: {
+      ...properties,
+      if (parents.isNotEmpty) 'part_of': partOfValue(parents, resolve),
+    },
   );
 }
