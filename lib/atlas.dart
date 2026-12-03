@@ -228,4 +228,51 @@ Map<String, Color> territoryLensColors(
   AtlasLens lens,
   ColorScheme scheme, {
   DateTime? now,
-}) => throw UnimplementedError();
+}) {
+  if (lens == AtlasLens.topic) return const {};
+  final byCluster = <String, List<NoteRef>>{};
+  for (final entry in communities.noteToCluster.entries) {
+    final note = index.notesByPath[entry.key];
+    if (note != null) (byCluster[entry.value] ??= []).add(note);
+  }
+  // Most common key; a tie goes to the smaller one.
+  T mostCommon<T extends Comparable<Object>>(Iterable<T> keys) {
+    final counts = <T, int>{};
+    for (final key in keys) {
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts.entries
+        .reduce(
+          (a, b) =>
+              b.value > a.value ||
+                  (b.value == a.value && b.key.compareTo(a.key) < 0)
+              ? b
+              : a,
+        )
+        .key;
+  }
+
+  final at = now ?? DateTime.now();
+  return {
+    for (final entry in byCluster.entries)
+      entry.key: switch (lens) {
+        AtlasLens.kind => kindColor(
+          mostCommon(entry.value.map((n) => n.kind)),
+          scheme,
+        ),
+        AtlasLens.origin => originColor(
+          NoteOrigin.values[mostCommon(
+            entry.value.map((n) => originOf(n).index),
+          )],
+          scheme,
+        ),
+        _ => scheme.primary.withValues(
+          alpha:
+              entry.value
+                  .map((n) => recencyFade(n.modifiedMillis, at))
+                  .reduce((a, b) => a + b) /
+              entry.value.length,
+        ),
+      },
+  };
+}
