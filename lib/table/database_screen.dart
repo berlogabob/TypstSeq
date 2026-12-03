@@ -463,7 +463,41 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
   );
 
   bool get _canNew =>
-      widget.onNew != null || (_fileTable && !(_c.data?.readOnly ?? true));
+      (widget.onNew != null || _fileTable) && !(_c.data?.readOnly ?? true);
+
+  /// Why Board cards cannot be dragged, or nothing when they can.
+  Widget _lockLine(ThemeData theme, TableData data) {
+    String? reason;
+    final group = _c.view.group;
+    if (_layout == ViewLayout.board && group != null) {
+      if (data.readOnly) {
+        reason = 'this database is read-only';
+      } else if (data.columns.any((c) => c.name == group && c.readOnly)) {
+        reason = '$group is filled in by the app';
+      }
+    }
+    if (reason == null) return const SizedBox.shrink();
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      key: const Key('board-lock-line'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: kSpace16,
+        vertical: kSpace4,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.lock, size: kIconInline, color: color),
+          const SizedBox(width: kSpace8),
+          Expanded(
+            child: Text(
+              'Cards cannot be moved here: $reason.',
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _layoutSwitch() => SegmentedButton<ViewLayout>(
     showSelectedIcon: false,
@@ -758,6 +792,11 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           duration: kMotionStatus,
           alignment: Alignment.topCenter,
           child: _hasSavedViews ? _chips() : const SizedBox.shrink(),
+        ),
+        AnimatedSize(
+          duration: kMotionStatus,
+          alignment: Alignment.topCenter,
+          child: _lockLine(theme, data),
         ),
         if (data.notice != null)
           Container(
