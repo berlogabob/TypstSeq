@@ -129,3 +129,24 @@ String slmReadinessReport(Iterable<ClassReadiness> readiness) {
   );
   return out.toString();
 }
+
+/// Untuned like kSlmMinDecisions: fewer held-out cases prove nothing; the margin is the accepted loss.
+const kSlmGuardMinCases = 30;
+const kSlmGuardMargin = 0.02;
+
+/// One model's result on the held-out ledger decisions of a class: true/false positives and negatives of "propose this link".
+class HeldOutScore {
+  const HeldOutScore({required this.tp, required this.fp, required this.fn, required this.tn});
+  final int tp, fp, fn, tn;
+  int get cases => tp + fp + fn + tn;
+  double get precision => tp + fp == 0 ? 0 : tp / (tp + fp);
+  double get recall => tp + fn == 0 ? 0 : tp / (tp + fn);
+}
+
+class SlmGuardResult {
+  const SlmGuardResult({required this.keep, required this.reason});
+  final bool keep;
+  final String reason;
+}
+
+SlmGuardResult slmGuard({required HeldOutScore llm, required HeldOutScore slm}) => throw UnimplementedError();
