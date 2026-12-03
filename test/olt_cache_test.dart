@@ -232,6 +232,92 @@ void main() {
     expect(items.map((item) => item.id), ['olt-activity-1', 'olt-idea-9']);
     expect(items.first.date, '2026-11-10');
   });
+
+  test('cached OLT entities become external notes in table and cache order', () {
+    final ideaBody = 'A very long idea that continues beyond sixty characters for fallback title.';
+    final cache = <String, List>{
+      'places': [
+        {'id': 7, 'name': 'Main lab'},
+      ],
+      'activities': [
+        {
+          'id': 3,
+          'title': 'Workshop',
+          'status': 'requested',
+          'starts_at': '2026-12-05T10:00:00Z',
+          'place_ids': [7],
+        },
+      ],
+      'ideas': [
+        {'id': 9, 'ai_title': null, 'body': ideaBody},
+      ],
+    };
+
+    final notes = oltEntityNotes(cache);
+
+    expect(notes.map((note) => note.id), [
+      'olt-place-7',
+      'olt-activity-3',
+      'olt-idea-9',
+    ]);
+    expect(notes.map((note) => note.path), [
+      'olt:places/7',
+      'olt:activities/3',
+      'olt:ideas/9',
+    ]);
+    expect(notes.map((note) => note.kind), ['place', 'booking', 'idea']);
+    expect(notes.map((note) => note.title), [
+      'Main lab',
+      'Workshop',
+      ideaBody.substring(0, 60),
+    ]);
+    expect(
+      oltIncomingOnDay(cache, {}, '2026-12-05').single.id,
+      notes[1].id,
+    );
+    for (final note in notes) {
+      expect(note.properties['source'], 'openlabtwin');
+      expect(note.outgoingLinks, isEmpty);
+    }
+  });
+
+  test('cached OLT idea prefers ai_title over body', () {
+    final notes = oltEntityNotes({
+      'ideas': [
+        {'id': 9, 'ai_title': 'Chosen title', 'body': 'Body text'},
+      ],
+    });
+    expect(notes.single.title, 'Chosen title');
+  });
+
+  test('cached OLT entities skip invalid rows and tolerate missing tables', () {
+    final notes = oltEntityNotes({
+      'places': [
+        {'id': null, 'name': 'No id'},
+        {'id': 1, 'name': ''},
+        {'id': 2},
+        {'id': 3, 'name': 'Valid place'},
+      ],
+      'activities': [
+        {'id': null, 'title': 'No id'},
+        {'id': 1, 'title': ''},
+        {'id': 2},
+        {'id': 3, 'title': 'Valid activity'},
+      ],
+      'ideas': [
+        {'id': null, 'ai_title': 'No id', 'body': 'Body'},
+        {'id': 1, 'ai_title': '', 'body': ''},
+        {'id': 2, 'body': ''},
+        {'id': 3, 'ai_title': 'Valid idea'},
+      ],
+    });
+    expect(notes.map((note) => note.id), [
+      'olt-place-3',
+      'olt-activity-3',
+      'olt-idea-3',
+    ]);
+    expect(oltEntityNotes({}), isEmpty);
+  });
 }
 
 String _localDay(String utc) {

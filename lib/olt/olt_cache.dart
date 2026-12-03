@@ -251,3 +251,10 @@ List<NoteRef> oltIncomingOnDay(
   }
   return result;
 }
+
+/// Every cached place, activity and idea as an external note, in that order and in cache order:
+/// place `olt-place-<id>` (path `olt:places/<id>`, kind `place`, title `name`),
+/// activity `olt-activity-<id>` (path `olt:activities/<id>`, kind `booking`, title `title`),
+/// idea `olt-idea-<id>` (path `olt:ideas/<id>`, kind `idea`, title `ai_title`, else the first 60 characters of `body`).
+/// All carry `properties['source'] == 'openlabtwin'` and no outgoing links. Rows without an id or with an empty title are skipped.
+List<NoteRef> oltEntityNotes(Map<String, List> cache) => throw UnimplementedError();

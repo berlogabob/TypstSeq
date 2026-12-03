@@ -2356,7 +2356,7 @@ Wave 57, 9. Daily format: optional model fallback for Typst compile errors witho
 - [x] W57.26b (sonnet) proposal loader and review queue wiring (sonnet) (loadModelFixes/modelFixProposalPath and health findings use them; no test changed; gate green; removing review_queue change fails the model-proposal test 01:42)
 
 Wave 57, 10. W56.L3 OpenLabTwin entities in the link picker
-- [ ] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna)
+- [x] W57.27 (luna) oltEntityNotes: all cached OpenLabTwin entities as notes: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.27b (sonnet) oltEntityNotes implemented (sonnet)
 - [ ] W57.28 (luna) external notes in relationCandidates and relationPickerFor: test first (luna)
 - [ ] W57.28b (sonnet) OpenLabTwin entities offered by the picker and passed from the app (sonnet)
