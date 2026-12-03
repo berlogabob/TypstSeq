@@ -2557,7 +2557,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.73b (terra) Structure map caption (Structure caption row (bodySmall onSurfaceVariant, ); C4 dropped but Part of kept in knownDrift per brief until W60.78; drift 311->310; 18:58)
 - [x] W60.74 (luna) test first: note table notice below the grid, header colour (gpt-6-luna, 0 min, attempt 2)
 - [x] W60.74b (terra) note table notice below the grid, header colour (fixed rows above the names row use onSurfaceVariant; notice moved below the grid for the table layout only (frame db_locked_rows keeps it above cards, so moving it everywhere broke that frame); notice styled bodySmall onSurfaceVariant per the merged frame; C5 dropped; w49-w56 tests green; 19:01)
-- [ ] W60.76 (luna) test first: four people cards fit as the frame
+- [x] W60.76 (luna) test first: four people cards fit as the frame (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.76b (sonnet) four people cards fit as the frame
 - [ ] W60.77 (sonnet) frame copy: Has email becomes No email
 - [ ] W60.78 (sonnet) frame copy: Add field, Structure legend, Review card follow the app
