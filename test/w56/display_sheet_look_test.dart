@@ -79,24 +79,29 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-Finder _inSheetText(String text) => find.descendant(
-  of: find.byType(AppSheet),
-  matching: find.text(text),
-);
+Finder _inSheetText(String text) =>
+    find.descendant(of: find.byType(AppSheet), matching: find.text(text));
 
 Finder _section(String text) => _inSheetText(text);
 
-Finder _tileContaining(String text) => find.descendant(
-  of: find.byWidgetPredicate((widget) => widget is ListTile),
-  matching: _inSheetText(text),
+Finder _inSheetTextContaining(String text) => find.descendant(
+  of: find.byType(AppSheet),
+  matching: find.textContaining(text),
+);
+
+Finder _tileContaining(String text) => find.ancestor(
+  of: _inSheetTextContaining(text),
+  matching: find.byWidgetPredicate((widget) => widget is ListTile),
 );
 
 void _expectLeadingIcon(WidgetTester tester, String title, IconData icon) {
-  final titleFinder = _inSheetText(title);
-  final tile = find.ancestor(
-    of: titleFinder,
-    matching: find.byWidgetPredicate((widget) => widget is ListTile),
-  ).first;
+  final titleFinder = _inSheetTextContaining(title);
+  final tile = find
+      .ancestor(
+        of: titleFinder,
+        matching: find.byWidgetPredicate((widget) => widget is ListTile),
+      )
+      .first;
   expect(
     find.descendant(
       of: tile,
@@ -127,12 +132,26 @@ void main() {
     tester,
   ) async {
     await _pump(tester, await _controller(), layout: ViewLayout.table);
-    for (final label in ['Layout', 'Fields', 'Filter', 'Sort and group', 'Row height']) {
+    for (final label in [
+      'Layout',
+      'Fields',
+      'Filter',
+      'Sort and group',
+      'Row height',
+    ]) {
       final finder = _section(label);
       final text = tester.widget<Text>(finder);
       final theme = Theme.of(tester.element(finder));
-      expect(text.style?.fontSize, theme.textTheme.labelMedium!.fontSize, reason: label);
-      expect(text.style?.color, theme.colorScheme.onSurfaceVariant, reason: label);
+      expect(
+        text.style?.fontSize,
+        theme.textTheme.labelMedium!.fontSize,
+        reason: label,
+      );
+      expect(
+        text.style?.color,
+        theme.colorScheme.onSurfaceVariant,
+        reason: label,
+      );
     }
   });
 
@@ -158,12 +177,30 @@ void main() {
       expect(tester.widget(divider).runtimeType, Divider);
     }
     expect(find.byKey(const Key('display-divider-layout')), findsNothing);
-    expect(tester.getCenter(fieldsDivider).dy, greaterThan(tester.getCenter(_inSheetText('Board')).dy));
-    expect(tester.getCenter(fieldsDivider).dy, lessThan(tester.getCenter(_section('Fields')).dy));
-    expect(tester.getCenter(filterDivider).dy, greaterThan(tester.getCenter(_inSheetText('Email')).dy));
-    expect(tester.getCenter(filterDivider).dy, lessThan(tester.getCenter(_section('Filter')).dy));
-    expect(tester.getCenter(sortDivider).dy, greaterThan(tester.getCenter(_inSheetText('Add filter')).dy));
-    expect(tester.getCenter(sortDivider).dy, lessThan(tester.getCenter(_section('Sort and group')).dy));
+    expect(
+      tester.getCenter(fieldsDivider).dy,
+      greaterThan(tester.getCenter(_inSheetText('Board')).dy),
+    );
+    expect(
+      tester.getCenter(fieldsDivider).dy,
+      lessThan(tester.getCenter(_section('Fields')).dy),
+    );
+    expect(
+      tester.getCenter(filterDivider).dy,
+      greaterThan(tester.getCenter(_inSheetText('Email')).dy),
+    );
+    expect(
+      tester.getCenter(filterDivider).dy,
+      lessThan(tester.getCenter(_section('Filter')).dy),
+    );
+    expect(
+      tester.getCenter(sortDivider).dy,
+      greaterThan(tester.getCenter(_inSheetText('Add filter')).dy),
+    );
+    expect(
+      tester.getCenter(sortDivider).dy,
+      lessThan(tester.getCenter(_section('Sort and group')).dy),
+    );
   });
 
   testWidgets('Table row height and quick filters have section dividers', (
@@ -181,8 +218,14 @@ void main() {
     expect(quickDivider, findsOneWidget);
     expect(tester.widget(rowDivider).runtimeType, Divider);
     expect(tester.widget(quickDivider).runtimeType, Divider);
-    expect(tester.getCenter(rowDivider).dy, lessThan(tester.getCenter(_section('Row height')).dy));
-    expect(tester.getCenter(quickDivider).dy, greaterThan(tester.getCenter(_inSheetText('Group by: None')).dy));
+    expect(
+      tester.getCenter(rowDivider).dy,
+      lessThan(tester.getCenter(_section('Row height')).dy),
+    );
+    expect(
+      tester.getCenter(quickDivider).dy,
+      greaterThan(tester.getCenter(_inSheetText('Group by: None')).dy),
+    );
   });
 
   testWidgets('filter, sort and group rows have leading icons', (tester) async {
@@ -225,7 +268,9 @@ void main() {
     final emailSwitch = find.descendant(
       of: sheet,
       matching: find.byWidgetPredicate(
-        (widget) => widget is SwitchListTile && widget.title is Text &&
+        (widget) =>
+            widget is SwitchListTile &&
+            widget.title is Text &&
             (widget.title as Text).data == 'Email',
       ),
     );
