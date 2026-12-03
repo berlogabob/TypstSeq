@@ -22,9 +22,117 @@ void main() {
   FrameDigest digest(List<FrameText> texts) =>
       FrameDigest(texts: texts, icons: const [], repeats: const {});
 
+  FrameDigest digestWithOverlays(List<FrameText> texts, List<FrameText> overlays) {
+    try {
+      return Function.apply(FrameDigest.new, const [], {
+        #texts: texts,
+        #overlayTexts: overlays,
+        #icons: const <String>[],
+        #repeats: const <String, int>{},
+      }) as FrameDigest;
+    } catch (error) {
+      expect(error, isNull, reason: 'FrameDigest should accept overlayTexts');
+      return digest(texts);
+    }
+  }
+
   testWidgets('finds digest texts in screen reading order', (tester) async {
     await pumpTexts(tester, const [Text('A'), Text('intervening'), Text('B')]);
     expect(compareScreen(tester, digest(const [FrameText('A'), FrameText('B')] )).ok, isTrue);
+  });
+
+  testWidgets('matches a top-positioned modal sheet as overlay text', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: tyLogTheme(Brightness.light),
+      home: Scaffold(
+        body: Builder(builder: (context) => Column(
+          children: [
+            const Text('Card'),
+            TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => const Align(
+                  alignment: Alignment.topCenter,
+                  child: Material(child: Text('Sheet')),
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ],
+        )),
+      ),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    final result = compareScreen(
+      tester,
+      digestWithOverlays(const [FrameText('Card')], const [FrameText('Sheet')]),
+    );
+    expect(result.ok, isTrue);
+  });
+
+  testWidgets('finds SnackBar and dialog text as overlay text', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: tyLogTheme(Brightness.light),
+      home: Builder(builder: (context) => Scaffold(
+        body: const Text('Page'),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Snack')),
+          ),
+          child: const Text('Show snack'),
+        ),
+      )),
+    ));
+    await tester.tap(find.text('Show snack'));
+    await tester.pump();
+
+    expect(
+      compareScreen(tester, digestWithOverlays(const [], const [FrameText('Snack')])).ok,
+      isTrue,
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      theme: tyLogTheme(Brightness.light),
+      home: Builder(builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => const AlertDialog(content: Text('Dialog text')),
+          ),
+          child: const Text('Show dialog'),
+        ),
+      )),
+    ));
+    await tester.tap(find.text('Show dialog'));
+    await tester.pumpAndSettle();
+
+    expect(
+      compareScreen(tester, digestWithOverlays(const [], const [FrameText('Dialog text')])).ok,
+      isTrue,
+    );
+  });
+
+  testWidgets('a record side panel text is overlay text, not body text', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: tyLogTheme(Brightness.light),
+      home: Scaffold(
+        body: Column(children: const [
+          Text('Shared'),
+          KeyedSubtree(key: Key('record-side-panel'), child: Text('Shared')),
+        ]),
+      ),
+    ));
+
+    expect(
+      compareScreen(
+        tester,
+        digestWithOverlays(const [FrameText('Shared')], const [FrameText('Shared')]),
+      ).ok,
+      isTrue,
+    );
   });
 
   testWidgets('reports a digest text found only before the previous match', (tester) async {

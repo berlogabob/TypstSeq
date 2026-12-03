@@ -2537,7 +2537,7 @@ Design: `docs/superpowers/specs/2026-12-03-wave60-design.md`. Rows and briefs in
 - [x] W60.59 (sonnet) drift-entry drop tool (drop tool + 264-line entries; ZZ prints removed 0, screens.json unchanged; 18:34)
 - [x] W60.60 (luna) test first: chip text with a count (gpt-6-luna, 1 min, attempt 1)
 - [x] W60.60b (sonnet) chip text with a count: digest and compare (chips emit v only + prefix match; A1 dropped (5 put back with screen: reasons in board frames, 4 chip-count '1'); frame_digest_test chip count expectation fixed to match brief; drift 463->391; 18:37)
-- [ ] W60.61 (luna) test first: overlay, dialog and side-panel texts
+- [x] W60.61 (luna) test first: overlay, dialog and side-panel texts (gpt-6-luna, 1 min, attempt 1)
 - [ ] W60.61b (terra) overlay, dialog and side-panel texts: digest and compare
 - [ ] W60.62 (luna) test first: title and count as two texts
 - [ ] W60.62b (sonnet) title and count as two texts: compare

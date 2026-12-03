@@ -28,6 +28,33 @@ void main() {
     expect(digest.texts, [const FrameText('hello', style: 'bodyMedium')]);
   });
 
+  test('dialog text follows title, children, action, and cancel reading order', () {
+    final digest = frameDigest({
+      'body': [
+        {'t': 'dialog', 'title': 'T', 'action': 'Save', 'c': ['Body']},
+      ],
+    });
+
+    expect(digest.texts.map((text) => text.text), ['T', 'Body', 'Save', 'Cancel']);
+  });
+
+  test('keeps overlay texts separate and names the side panel node', () {
+    final digest = frameDigest({
+      'body': [
+        {'t': 'text', 'v': 'Body'},
+      ],
+      'overlay': [
+        {
+          'node': {'t': 'text', 'v': 'Panel text', 'name': 'Side panel'},
+        },
+      ],
+    });
+
+    expect(digest.texts.map((text) => text.text), ['Body']);
+    expect(_overlayTexts(digest).map((text) => text.text), ['Panel text']);
+    expect(digest.repeats['Side panel'], 1);
+  });
+
   test('a counted chip contributes only its label as text', () {
     final digest = frameDigest({
       'body': [
@@ -182,4 +209,13 @@ void main() {
     expect(textValues.indexOf('Header'), lessThan(textValues.indexOf('Team A')));
     expect(digest.repeats['Record'], 4);
   });
+}
+
+List<FrameText> _overlayTexts(FrameDigest digest) {
+  try {
+    return ((digest as dynamic).overlayTexts as List).cast<FrameText>();
+  } catch (error) {
+    expect(error, isNull, reason: 'FrameDigest.overlayTexts should be available');
+    return const [];
+  }
 }
