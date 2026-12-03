@@ -202,6 +202,16 @@ class AiSettings {
   /// (`tasks.enrich.fallback_connection`); its model is auto-picked.
   final String? enrichFallback;
 
+  /// Connection ids for [task] (`translate`, `enrich` or `phrases`) in the order
+  /// the worker asks them; empty when none is set or the task is unknown.
+  List<String> priorityFor(String task) => throw UnimplementedError();
+
+  /// A copy with [order] as the priority of [task] (duplicates dropped, first
+  /// kept). An empty list clears it: the key is removed from `ai.json` on write.
+  /// A task never given here keeps whatever list the file has.
+  AiSettings withPriority(String task, List<String> order) =>
+      throw UnimplementedError();
+
   /// The connection a task uses when none is chosen: never a cloud one, so
   /// text leaves the device only when the user picks a cloud server.
   AiConnection? get defaultConnection =>

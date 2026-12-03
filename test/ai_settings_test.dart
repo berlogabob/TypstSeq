@@ -164,6 +164,129 @@ void main() {
     addTearDown(() => deleteTempDir(dir));
   });
 
+  group('connection priority', () {
+    test('reads supported task priorities and ignores other task fields', () {
+      final settings = AiSettings.fromJson({
+        'tasks': {
+          'translate': {'priority': ['studio', 7, null, 'claude']},
+          'enrich': {'priority': 'not a list'},
+          'phrases': {'priority': ['chatgpt']},
+          'articles': {'priority': ['ignored']},
+          'screenshots': {'priority': ['ignored']},
+        },
+      });
+      expect(settings.priorityFor('translate'), ['studio', 'claude']);
+      expect(settings.priorityFor('enrich'), isEmpty);
+      expect(settings.priorityFor('phrases'), ['chatgpt']);
+      expect(settings.priorityFor('articles'), isEmpty);
+      expect(settings.priorityFor('screenshots'), isEmpty);
+      expect(settings.priorityFor('unknown'), isEmpty);
+    });
+
+    test('withPriority deduplicates and leaves the original and other tasks', () {
+      final original = AiSettings.fromJson({
+        'tasks': {
+          'translate': {'priority': ['chatgpt']},
+          'enrich': {'priority': ['claude']},
+          'phrases': {'priority': ['studio']},
+        },
+      });
+      final changed = original.withPriority('enrich', [
+        'studio',
+        'claude',
+        'studio',
+      ]);
+      expect(changed.priorityFor('enrich'), ['studio', 'claude']);
+      expect(original.priorityFor('enrich'), ['claude']);
+      expect(changed.priorityFor('translate'), ['chatgpt']);
+      expect(changed.priorityFor('phrases'), ['studio']);
+    });
+
+    test('removeConnection removes an id from every priority list', () {
+      final settings = AiSettings.fromJson({
+        'tasks': {
+          'translate': {'priority': ['claude']},
+          'enrich': {'priority': ['studio', 'claude']},
+          'phrases': {'priority': ['claude', 'chatgpt']},
+        },
+      }).removeConnection('claude');
+      expect(settings.priorityFor('translate'), isEmpty);
+      expect(settings.priorityFor('enrich'), ['studio']);
+      expect(settings.priorityFor('phrases'), ['chatgpt']);
+    });
+
+    test('writes and reads all task priorities', () async {
+      final settings = const AiSettings()
+          .withPriority('translate', ['studio', 'chatgpt'])
+          .withPriority('enrich', ['claude'])
+          .withPriority('phrases', ['chatgpt', 'studio']);
+      await writeAiSettings(storage, settings);
+      final read = await readAiSettings(storage);
+      expect(read.priorityFor('translate'), ['studio', 'chatgpt']);
+      expect(read.priorityFor('enrich'), ['claude']);
+      expect(read.priorityFor('phrases'), ['chatgpt', 'studio']);
+      final tasks = (jsonDecode(await storage.readText(aiSettingsPath))
+          as Map)['tasks'] as Map;
+      expect(tasks['translate']['priority'], ['studio', 'chatgpt']);
+      expect(tasks['enrich']['priority'], ['claude']);
+      expect(tasks['phrases']['priority'], ['chatgpt', 'studio']);
+    });
+
+    test('empty priority removes only the key and keeps other task keys', () async {
+      await storage.writeText(
+        aiSettingsPath,
+        jsonEncode({
+          'tasks': {
+            'translate': {
+              'quality': 'fast',
+              'priority': ['studio'],
+              'custom': true,
+            },
+          },
+        }),
+      );
+      await writeAiSettings(
+        storage,
+        const AiSettings().withPriority('translate', []),
+      );
+      final task = (jsonDecode(await storage.readText(aiSettingsPath))
+          as Map)['tasks']['translate'] as Map;
+      expect(task.containsKey('priority'), isFalse);
+      expect(task['custom'], isTrue);
+    });
+
+    test('unknown task keys survive when setting phrases priority', () async {
+      await storage.writeText(
+        aiSettingsPath,
+        jsonEncode({
+          'other': {'enabled': true},
+          'tasks': {
+            'phrases': {'model': 'm', 'custom': true},
+          },
+        }),
+      );
+      await writeAiSettings(
+        storage,
+        const AiSettings().withPriority('phrases', ['studio']),
+      );
+      final raw = jsonDecode(await storage.readText(aiSettingsPath)) as Map;
+      expect(raw['other'], {'enabled': true});
+      expect(raw['tasks']['phrases']['model'], 'm');
+      expect(raw['tasks']['phrases']['custom'], isTrue);
+      expect(raw['tasks']['phrases']['priority'], ['studio']);
+    });
+
+    test('toJson omits unset priorities and includes configured priorities', () {
+      const settings = AiSettings();
+      expect(settings.toJson()['tasks'], isNot(contains('priority')));
+      final configured = settings.withPriority('translate', ['studio']);
+      expect(
+        (configured.toJson()['tasks'] as Map)['translate']['priority'],
+        ['studio'],
+      );
+    });
+  });
+
   test(
     'missing and corrupt settings mean best quality with no overrides',
     () async {

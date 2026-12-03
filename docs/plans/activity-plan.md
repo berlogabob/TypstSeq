@@ -2324,7 +2324,7 @@ Wave 57, 6. W40 competency questions 4 and 5; domain classes as mention types
 - [x] W57.13b (sonnet) domain classes accepted as mention types in the worker (sonnet) (domain classes accepted as mention types, default prompt byte-identical, PROMPT_VERSION kept; no test changed; gate green (47 passed) 23:08)
 
 Wave 57, 7. App screen for the connection priority (model, then the screen)
-- [ ] W57.14 (luna) AiSettings priority per task: test first (luna)
+- [x] W57.14 (luna) AiSettings priority per task: test first (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W57.14b (sonnet) AiSettings priority implemented and written back (sonnet)
 - [ ] W57.15 (luna) connection order block on the AI Servers page: test first (luna)
 - [ ] W57.15b (sonnet) connection order block built and wired into the servers page (sonnet)
