@@ -121,6 +121,74 @@ void main() {
     );
   });
 
+  test('held-out top-1 counts contested rows using resolver ranking', () async {
+    final anna1 = NoteRef(
+      id: 'anna1',
+      title: 'Anna',
+      kind: 'person',
+      path: 'notes/anna1.typ',
+      outgoingLinks: const [],
+    );
+    final anna2 = NoteRef(
+      id: 'anna2',
+      title: 'Anna',
+      kind: 'person',
+      path: 'notes/anna2.typ',
+      outgoingLinks: const [],
+    );
+    final annaIndex = VaultIndex(
+      notesByPath: {
+        notePath: notes.first,
+        anna1.path: anna1,
+        anna2.path: anna2,
+      },
+      backlinksByTarget: const {},
+    );
+    const annaGold =
+        '{"note":"daily/2026/10/2026-10-01.typ","surface":"Anna","entity":"anna2"}';
+    await storage.writeText(
+      enrichMentionsPath(notePath),
+      jsonEncode({
+        'schema': 1,
+        'note': notePath,
+        'content_sha': 'fixture',
+        'mentions': [
+          {
+            'surface': 'Anna',
+            'type': 'person',
+            'line': 1,
+          },
+        ],
+      }),
+    );
+
+    final withoutFeedback = await evaluateLinks(storage, annaIndex, annaGold);
+    final storedTop = [anna1, anna2].first.id;
+    expect(
+      withoutFeedback,
+      contains(
+        'Top-1 on rows with 2+ candidates (held-out ledger): '
+        '${storedTop == 'anna2' ? '1/1' : '0/1'}',
+      ),
+    );
+    await storage.writeText(
+      '$enrichFeedbackDir/device.jsonl',
+      jsonEncode({
+        'note': 'daily/other.typ',
+        'surface': 'Anna',
+        'entity': 'anna2',
+        'decision': 'accept',
+        'at': '2026-10-01',
+        'context': [],
+      }),
+    );
+    final withFeedback = await evaluateLinks(storage, annaIndex, annaGold);
+    expect(
+      withFeedback,
+      contains('Top-1 on rows with 2+ candidates (held-out ledger): 1/1'),
+    );
+  });
+
   test(
     'own note+surface feedback is excluded, including folded surfaces',
     () async {

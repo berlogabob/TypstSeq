@@ -11,3 +11,5 @@ W62.B2	gpt-6-luna	11:35	1	test/w62/delete_rename_guard_test.dart	0	fail	1
 W62.B2	gpt-6-luna	11:36	0	test/w62/delete_rename_guard_test.dart	0	pass	2
 W62.B2b	gpt-6.1-terra	11:36	0	lib/nextcloud_sync/path_sync.dart,lib/nextcloud_sync.dart	0	fail	1
 W62.B2b	gpt-6.1-terra	11:37	1	lib/nextcloud_sync/path_sync.dart,lib/nextcloud_sync.dart	0	fail	2
+W62.C1	gpt-6-luna	11:42	0	packages/tylog_core/test/eval_links_test.dart	0	fail	1
+W62.C1	gpt-6-luna	11:43	0	packages/tylog_core/test/eval_links_test.dart	0	pass	2
