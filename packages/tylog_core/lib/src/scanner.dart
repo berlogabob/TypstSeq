@@ -438,6 +438,8 @@ NoteRef scanNote(
   synonyms: synonyms,
 );
 
+/// Scans [storage] into a [VaultIndex], reusing [previous] or [donor] entries
+/// whose content is unchanged. Reports progress and honours [isCancelled].
 Future<VaultIndex> scanVaultStorage(
   VaultStorage storage, {
   List<VaultStorageEntry>? entries,

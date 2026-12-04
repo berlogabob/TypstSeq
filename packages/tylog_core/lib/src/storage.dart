@@ -86,6 +86,8 @@ class VaultStorageEntry {
 const indexDirtyPath = '.tylog/index_dirty';
 final _writeMarkerRandom = Random.secure();
 
+/// Vault-relative file access (list, read, write, delete, hash). Paths use `/`;
+/// see [validateVaultPath] for what counts as safe.
 abstract class VaultStorage {
   Object get syncIdentity => this;
 
@@ -321,6 +323,9 @@ class LocalVaultStorage extends VaultStorage {
       (await sha256.bind(File(_path(path)).openRead()).first).toString();
 }
 
+/// Returns [path] if it is a safe vault-relative path, else throws
+/// [ArgumentError]. Rejects absolute paths, drive letters, backslashes,
+/// control characters and empty, `.` or `..` segments.
 String validateVaultPath(String path, {bool allowEmpty = false}) {
   if (path.isEmpty && allowEmpty) return path;
   if (path.isEmpty ||

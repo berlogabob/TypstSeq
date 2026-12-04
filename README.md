@@ -11,6 +11,16 @@ compatibility guide is [TyLog ecosystem](docs/tylog-ecosystem.md).
 
 Mac index donor: `tool/launchd/org.tylog.indexer.plist.template (render with tool/launchd/install.sh)` runs the existing CLI on `~/Nextcloud/TyLogVault`, watches daily/notes/articles/screenshots, and checks every 15 minutes (120-second throttle).
 
+## Install
+
+Download from [GitHub Releases](https://github.com/berlogabob/TypstSeq/releases). Each tagged release ships:
+
+- **Android:** `tylog-android.apk`. Sideload it; if Play Protect warns, choose install anyway.
+- **macOS:** `TyLog-macos.zip` (checksum in `TyLog-macos.zip.sha256`). The app is ad-hoc signed: open it the first time with right-click → Open, or run `xattr -dr com.apple.quarantine /Applications/TyLog.app`.
+- **Linux:** `TyLog-x86_64.AppImage` or `TyLog-linux-x64.tar.gz`.
+- **Windows:** `TyLog-windows.exe`.
+- **iOS:** `TyLog-ios-unsigned.zip` is an unsigned build for development, not an installable release.
+
 ## Features
 
 - Typed tasks: TODO / [] / /todo, status and priority commands, typed dates in English, Russian and Portuguese, repeats and editable chips.
@@ -63,7 +73,7 @@ The complete release gates are:
 make verify
 ```
 
-Linux is compile-tested on release tags. Current implementation and manual verification work is tracked in [issue #42](https://github.com/berlogabob/TypstSeq/issues/42) with status `check needed`.
+Linux is compile-tested on release tags.
 
 ## Documentation
 
@@ -73,7 +83,6 @@ Linux is compile-tested on release tags. Current implementation and manual verif
 - [Typst package](typst/tylog/README.md)
 - [Changelog](CHANGELOG.md)
 - [Implementation status](PLAN.md)
-- [Application graph](graphify-out/GRAPH_REPORT.md)
 
 Vault generation remains `5`. Existing v5 vaults open without note rewrites,
 and their stable `/_system/tylog.typ` import continues to work. TyLog does not

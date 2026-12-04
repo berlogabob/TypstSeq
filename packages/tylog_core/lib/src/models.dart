@@ -66,6 +66,8 @@ String? dailyDayOf(NoteRef note) {
 
 final _dayInDailyPath = RegExp(r'(\d{4}-\d{2}-\d{2})\.typ$');
 
+/// Index entry for one `.typ` note: identity, path, header fields and derived
+/// facts. Rebuilt from the note source; the file stays authoritative.
 class NoteRef {
   const NoteRef({
     required this.id,
@@ -399,6 +401,8 @@ class CalendarItem {
   final String notePath;
 }
 
+/// One task call found in a note, with its status, dates and owning note
+/// path. Derived from note source by the scanner.
 class TaskRef {
   const TaskRef({
     required this.id,
@@ -634,6 +638,8 @@ class IssueRef {
   );
 }
 
+/// In-memory result of a vault scan: notes by path, backlinks, tasks, issues
+/// and problems. A cache derived from the notes; safe to rebuild at any time.
 class VaultIndex {
   const VaultIndex({
     this.version = kVaultIndexVersion,

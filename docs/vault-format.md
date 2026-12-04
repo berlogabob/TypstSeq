@@ -243,6 +243,45 @@ There may be additional app- or feature-specific files under `_system/`.
 Unknown files must be preserved. Do not copy a cache or private settings file
 from another vault as if it were canonical content.
 
+## `.tylog/vault.lock`
+
+A device-local lock that lets one process at a time run a sync and reindex pass
+on a vault. It is JSON with `owner`, `millis` (when it was taken) and
+`expiresAt` (when the holder says it will be done). The app takes it as `ui`,
+`ui-resolve` or `service` (the background sync worker). It lives in `.tylog/`,
+which never syncs.
+
+There is no heartbeat. A lock whose `expiresAt` has passed is treated as free
+and the next holder overwrites it; an unreadable lock file counts as no lock.
+A lock written without `expiresAt` (older builds) expires 10 minutes after
+`millis`. External producers do not need this file and must not create it.
+
+## `_system/index/`
+
+`_system/index/<deviceId>.json` is an index donor: a copy of one device's
+scanned note index (note refs and tasks, with a schema number) that other
+devices read to avoid recompiling every note. It is inside the sync allowlist,
+so donors travel between devices. Donors carry only an allowlist of note
+properties, not arbitrary user-written ones. They are derived from the notes,
+never authoritative, and can be deleted; the next scan rebuilds them. A donor
+with an old schema number is skipped, not trusted.
+
+## Maintenance actions rewrite many notes
+
+Settings → Maintenance has these tiles: Problems, Duplicates, Rebuild index,
+Relink vault, Migrate entity types, Migrate namespace titles, Clean up imported
+notes, Import vault, Modules, Semantic search (plus a Latest health report tile
+when a report exists). Some of them can rewrite many notes in one pass.
+
+Migrate entity types and Clean up imported notes show how many notes will
+change, then copy each of those notes to `.tylog/undo/<stamp>/` first; if the
+copy fails, nothing is rewritten. Migrate namespace titles also copies the
+affected notes before applying. The app has no one-tap undo: restoring means
+copying files back from `.tylog/undo/` by hand (see
+[USER_MANUAL.md](../USER_MANUAL.md#backup-and-troubleshooting)). Back up the
+whole vault before running any of them, especially Relink vault and Import
+vault.
+
 ## Revisions
 
 Revision envelopes are JSON objects stored at
