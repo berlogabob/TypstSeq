@@ -66,4 +66,39 @@ void main() {
       List.generate(60, (index) => 'Paragraph ${index + 1}.').join('\n\n'),
     );
   });
+
+  // W62.F1: the parent's `canRate` comes from the index, which lags the
+  // write on a large vault; the screen must not offer Rate again meanwhile.
+  Widget reader(String? path, List<String> ratings) => MaterialApp(
+    home: ReadingMode(
+      source: 'One short paragraph.',
+      path: path,
+      fontScale: 1,
+      nightMode: false,
+      onExit: () {},
+      onPreferencesChanged: (_, _) async {},
+      onProgress: (_, _) async {},
+      canRate: true,
+      onRate: (value) async => ratings.add(value),
+    ),
+  );
+
+  testWidgets('Rate is gone after a rating while the index lags', (
+    tester,
+  ) async {
+    final ratings = <String>[];
+    await tester.pumpWidget(reader('articles/a.typ', ratings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reading-rate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rate-1')));
+    await tester.pumpAndSettle();
+    expect(ratings, ['1']);
+    expect(find.byKey(const Key('reading-rate')), findsNothing);
+
+    // Another article in the same screen is rateable again.
+    await tester.pumpWidget(reader('articles/b.typ', ratings));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reading-rate')), findsOneWidget);
+  });
 }

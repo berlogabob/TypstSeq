@@ -109,6 +109,11 @@ class _ReadingModeState extends State<ReadingMode> {
   @override
   void didUpdateWidget(covariant ReadingMode oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Another article in the same screen can be rated again.
+    if (widget.path != oldWidget.path) {
+      _ratingSheetOpen = false;
+      _lastOverscroll = null;
+    }
     if (widget.source != oldWidget.source ||
         widget.revealQuery != oldWidget.revealQuery ||
         widget.revealOffset != oldWidget.revealOffset) {
@@ -185,7 +190,9 @@ class _ReadingModeState extends State<ReadingMode> {
   }
 
   Future<void> _showRatingSheet() async {
-    _ratingSheetOpen = true;
+    // Stays true after a rating: `canRate` comes from the index, which can
+    // lag the write by seconds on a large vault (A24, W62.F1).
+    setState(() => _ratingSheetOpen = true);
     final value = await showAppSheet<String>(
       context,
       builder: (context) {
@@ -238,7 +245,7 @@ class _ReadingModeState extends State<ReadingMode> {
     );
     if (value == null) {
       // Dismissed without rating — allow another double-pull later.
-      _ratingSheetOpen = false;
+      if (mounted) setState(() => _ratingSheetOpen = false);
       _lastOverscroll = null;
       return;
     }
@@ -444,7 +451,9 @@ class _ReadingModeState extends State<ReadingMode> {
                     // Desktop mouse wheels clamp at the end without any
                     // overscroll signal, so the pull gesture never fires
                     // there — a visible button covers every input method.
-                    if (widget.canRate && widget.onRate != null)
+                    if (widget.canRate &&
+                        widget.onRate != null &&
+                        !_ratingSheetOpen)
                       Positioned(
                         right: 16,
                         bottom: 24,
