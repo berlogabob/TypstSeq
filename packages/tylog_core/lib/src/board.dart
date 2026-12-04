@@ -501,4 +501,41 @@ bool hasBoardItems(String entityId, VaultIndex index) =>
     tasksForEntity(entityId, index).isNotEmpty ||
     issuesForEntity(entityId, index).isNotEmpty;
 
-Set<String> boardEntityIds(VaultIndex index) => throw UnimplementedError();
+Set<String> boardEntityIds(VaultIndex index) {
+  final notes = index.notes;
+  final ids = {for (final note in notes) note.id};
+  final names = <String, String>{};
+  final paths = <String, Set<String>>{};
+  for (final note in notes) {
+    for (final name in [note.title, ...note.aliases]) {
+      names.putIfAbsent(name.toLowerCase(), () => note.id);
+    }
+    (paths[note.path] ??= {}).add(note.id);
+  }
+
+  final owners = <String>{};
+  for (final task in index.tasks) {
+    final project = task.project;
+    if (project != null) {
+      owners.add(
+        ids.contains(project) ? project : names[project.toLowerCase()] ?? project,
+      );
+    }
+    owners.addAll(paths[task.notePath] ?? <String>{});
+  }
+  owners.addAll(index.issues.map((issue) => issue.projectId));
+
+  final parents = <String, Set<String>>{};
+  for (final entry in childrenByParent(notes).entries) {
+    for (final child in entry.value) {
+      (parents[child.id] ??= {}).add(entry.key);
+    }
+  }
+  final pending = owners.toList();
+  while (pending.isNotEmpty) {
+    for (final parent in parents[pending.removeLast()] ?? <String>{}) {
+      if (owners.add(parent)) pending.add(parent);
+    }
+  }
+  return owners;
+}
