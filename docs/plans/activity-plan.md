@@ -2626,7 +2626,7 @@ Plan: `~/.claude/plans/search-on-prepared-materials-zazzy-willow-of-f2113886-5d2
 Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.load()` per-note `hasBoardItems`, O(n^2)); deleting an article gave a raw `PathNotFoundException` snack and then a "This device deleted; Nextcloud changed" conflict. Play Protect scan prompt on the A24 install: expected for a sideloaded APK, no task.
 - [x] W62.A1 (luna) test first: `boardEntityIds(index)` in one pass (gpt-6-luna, 0 min, attempt 1)
 - [x] W62.A1b (terra) `boardEntityIds`: owners + ancestors, one `childrenByParent` (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W62.A2 (luna) test first: Boards tab loads a 20k-note index fast
+- [x] W62.A2 (luna) test first: Boards tab loads a 20k-note index fast (gpt-6-luna, 0 min, attempt 2)
 - [ ] W62.A2b (sonnet) Boards tab uses `boardEntityIds`; children map once per build
 - [ ] W62.A3 (claude) P30 `.profiletest`: time Library -> Boards before/after
 - [x] W62.B0 (claude) evidence: who changed the remote article after the A24 delete **Done 2026-12-04: nobody. Phone revisions show `rating: "shit"` written 00:24:34, delete 00:24:36; server copy (now in Nextcloud trash, 10614 bytes, trashed 00:25:13 by the user's Keep deletion) differs only by that line. Cause: `_detectRenames` (path_sync.dart:1172) protects every unmatched deletion whenever any new local file exists (revisions, daily, screenshots), so the delete became `possible-rename-kept`. The raw PathNotFound snack = a status write after the shit-rating delete (`reading_flow.dart:267`).**
