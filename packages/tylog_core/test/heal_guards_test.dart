@@ -18,9 +18,11 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test('healHost uses the local hostname', () {
-    expect(healHost(), Platform.localHostname);
-  });
+  test(
+    'healHost uses the local hostname off macOS',
+    () => expect(healHost(), Platform.localHostname),
+    skip: Platform.isMacOS ? 'macOS uses the Bonjour name (heal_host_test)' : false,
+  );
 
   test('readHealer handles missing and malformed claims; claim writes ISO time', () async {
     expect(await readHealer(storage), isNull);

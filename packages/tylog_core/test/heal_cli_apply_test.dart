@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:tylog_core/src/heal_run.dart';
 
 void main() {
   test('heal claim, apply, undo, and refuse while TyLog runs', () async {
@@ -48,7 +49,7 @@ void main() {
     final healer = jsonDecode(
       await File('${root.path}/_system/heal/healer.json').readAsString(),
     ) as Map;
-    expect(healer['host'], Platform.localHostname);
+    expect(healer['host'], healHost());
 
     final applied = await _cli(['heal', root.path, '--apply'], environment);
     expect(applied.exitCode, 0, reason: applied.stderr.toString());
@@ -65,7 +66,7 @@ void main() {
         .toList();
     expect(backupFiles, hasLength(1));
     expect(await backupFiles.single.readAsString(), original);
-    final ledgerFile = File('${root.path}/_system/heal/${Platform.localHostname}.jsonl');
+    final ledgerFile = File('${root.path}/_system/heal/${healHost()}.jsonl');
     final ledger = (await ledgerFile.readAsLines())
         .map((line) => jsonDecode(line) as Map)
         .toList();

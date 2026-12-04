@@ -8,8 +8,25 @@ import 'storage.dart';
 
 const healerPath = '_system/heal/healer.json';
 
-/// This machine's name for the healer check: `Platform.localHostname`.
-String healHost() => Platform.localHostname;
+/// This machine's name for the healer check.
+///
+/// On macOS `Platform.localHostname` follows the network: a claim made as
+/// "Berlogas-MacBook-Pro.local" was refused the next morning as
+/// "Berlogas-MBP" (W59.29). The Bonjour name set in Sharing does not move.
+String healHost() => _healHost;
+
+final String _healHost = () {
+  if (Platform.isMacOS) {
+    try {
+      final result = Process.runSync('scutil', ['--get', 'LocalHostName']);
+      final name = '${result.stdout}'.trim();
+      if (result.exitCode == 0 && name.isNotEmpty) return '$name.local';
+    } on ProcessException {
+      // Fall through to the network name.
+    }
+  }
+  return Platform.localHostname;
+}();
 
 /// Writes `{"host": host, "claimed_at": now ISO}` to [healerPath] (creating `_system/heal/`).
 Future<void> claimHealer(
@@ -39,7 +56,8 @@ Future<String?> readHealer(VaultStorage storage) async {
 
 /// True when a process named TyLog runs (`pgrep -x TyLog`); `TYLOG_HEAL_SKIP_APP_CHECK=1` in [environment] makes it false.
 bool tylogAppRunning({Map<String, String>? environment}) {
-  if ((environment ?? Platform.environment)['TYLOG_HEAL_SKIP_APP_CHECK'] == '1') {
+  if ((environment ?? Platform.environment)['TYLOG_HEAL_SKIP_APP_CHECK'] ==
+      '1') {
     return false;
   }
   try {
