@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/table/table_grid.dart';
@@ -28,6 +29,7 @@ Future<void> _showGrid(
   List<int> order = const [0, 1, 2, 3],
   List<RowGroup>? groups,
   void Function(int, int)? onCellTap,
+  void Function(int, int, Rect)? onCellClick,
 }) async {
   _setScreenSize(tester);
   await tester.pumpWidget(
@@ -38,6 +40,7 @@ Future<void> _showGrid(
           order: order,
           groups: groups,
           onCellTap: onCellTap,
+          onCellClick: onCellClick,
         ),
       ),
     ),
@@ -151,6 +154,40 @@ void main() {
 
     expect(_cell(1, 0), findsNWidgets(2));
   });
+
+  // W56.L11: a record shown in two groups edits that one record from either
+  // copy, and the in-place editor anchors at the copy that was clicked.
+  testWidgets(
+    'the second copy of a row edits the same record at its own place',
+    (tester) async {
+      final taps = <(int, int)>[];
+      final clicks = <(int, int, Rect)>[];
+      await _showGrid(
+        tester,
+        groups: const [
+          RowGroup('A', [0, 1]),
+          RowGroup('B', [1, 2]),
+        ],
+        onCellTap: (row, column) => taps.add((row, column)),
+        onCellClick: (row, column, rect) => clicks.add((row, column, rect)),
+      );
+      final copies = _cell(1, 1);
+      expect(copies, findsNWidgets(2));
+      final second = copies.at(1);
+      expect(
+        tester.getTopLeft(second).dy,
+        greaterThan(tester.getTopLeft(copies.at(0)).dy),
+      );
+
+      await tester.tap(second, kind: PointerDeviceKind.mouse);
+      expect(clicks.single.$1, 1);
+      expect(clicks.single.$2, 1);
+      expect(clicks.single.$3.top, closeTo(tester.getTopLeft(second).dy, 0.01));
+
+      await tester.tap(second);
+      expect(taps, [(1, 1)]);
+    },
+  );
 
   testWidgets('empty groups do not render headers', (tester) async {
     await _showGrid(
