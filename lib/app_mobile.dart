@@ -1662,6 +1662,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _richEditorError(Object error) {
     if (!mounted) return;
     if (error is RichEditorSyntaxError) return;
+    unawaited(AppLog.instance?.record('editor', error, null));
     showSnack(context, 'Edit kept safe: $error');
   }
 

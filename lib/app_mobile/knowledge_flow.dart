@@ -219,10 +219,12 @@ extension _KnowledgeFlow on _HomeScreenState {
 
   /// The Problems-screen view: everything except sync conflicts (which route to
   /// their own resolver).
-  List<PkmsProblem> _knowledgeProblems() =>
-      (validation?.problems ?? index?.problems ?? const <PkmsProblem>[])
-          .where((problem) => !problem.code.startsWith('sync-'))
-          .toList();
+  List<PkmsProblem> _knowledgeProblems() => [
+    ...appStateProblems(syncError: syncError, status: workspace.status),
+    ...(validation?.problems ?? index?.problems ?? const <PkmsProblem>[]).where(
+      (problem) => !problem.code.startsWith('sync-'),
+    ),
+  ];
 
   /// Resolves a tile's (or a whole group's) problems from the Problems screen.
   /// Returns the refreshed problem list when the vault changed, or null when
@@ -241,6 +243,12 @@ extension _KnowledgeFlow on _HomeScreenState {
         return null;
       case 'broken-link':
         return _triageMissingPages(toFix);
+      case 'app-sync-failed':
+        await _showSyncDashboard();
+        return _knowledgeProblems();
+      case 'app-index-failed':
+        await workspace.refreshIndex(always: true);
+        return _knowledgeProblems();
       default:
         return null;
     }

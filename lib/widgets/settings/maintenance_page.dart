@@ -17,80 +17,87 @@ class MaintenancePage extends StatelessWidget {
   const MaintenancePage({super.key, required this.settings});
   final SettingsSheet settings;
   @override
-  Widget build(BuildContext context) => SettingsPage(
-    title: 'Maintenance',
-    children: [
-      AppTile(
-        icon: AppIcons.warning,
-        title: 'Problems',
-        onTap: settings.onProblems,
-      ),
-      if (settings.storage != null)
-        _LatestHealthReportTile(
-          storage: settings.storage!,
-          onOpenPath: settings.onOpenPath,
+  Widget build(BuildContext context) {
+    final problems = settings.workspace?.index?.problems
+        .where((p) => !p.code.startsWith('sync-'))
+        .length;
+    return SettingsPage(
+      title: 'Maintenance',
+      children: [
+        AppTile(
+          icon: AppIcons.warning,
+          title: 'Problems',
+          // A count draws the eye when something is wrong (#45).
+          count: problems == null || problems == 0 ? null : problems,
+          onTap: settings.onProblems,
         ),
-      AppTile(
-        icon: Icons.content_copy,
-        title: 'Duplicates',
-        onTap: settings.workspace == null
-            ? null
-            : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      _DuplicatesPage(workspace: settings.workspace!),
+        if (settings.storage != null)
+          _LatestHealthReportTile(
+            storage: settings.storage!,
+            onOpenPath: settings.onOpenPath,
+          ),
+        AppTile(
+          icon: Icons.content_copy,
+          title: 'Duplicates',
+          onTap: settings.workspace == null
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        _DuplicatesPage(workspace: settings.workspace!),
+                  ),
                 ),
-              ),
-      ),
-      AppTile(
-        icon: Icons.refresh,
-        title: 'Rebuild index',
-        onTap: settings.onRebuildIndex,
-      ),
-      AppTile(
-        icon: Icons.auto_fix_high,
-        title: 'Relink vault',
-        onTap: settings.onRelinkVault,
-      ),
-      AppTile(
-        icon: Icons.build_outlined,
-        title: 'Migrate entity types',
-        subtitle: 'Update older notes to the current format',
-        onTap: () => unawaited(settings.onMigrateEntityTypes()),
-      ),
-      AppTile(
-        icon: Icons.account_tree_outlined,
-        title: 'Migrate namespace titles',
-        subtitle: 'Preview page hierarchy changes',
-        onTap: settings.onMigrateNamespaces == null
-            ? null
-            : () => unawaited(settings.onMigrateNamespaces!()),
-      ),
-      AppTile(
-        icon: Icons.cleaning_services_outlined,
-        title: 'Clean up imported notes',
-        subtitle: 'Remove empty Logseq drawers and trailing blanks',
-        onTap: () => unawaited(settings.onStripImportNoise()),
-      ),
-      AppTile(
-        icon: Icons.drive_folder_upload_outlined,
-        title: 'Import vault',
-        subtitle: 'Convert a whole vault folder into TyLog notes',
-        onTap: () => unawaited(settings.onImportVault()),
-      ),
-      AppTile(
-        icon: Icons.extension_outlined,
-        title: 'Modules',
-        subtitle: 'Manage courses or install a .tylogpack',
-        onTap: () => unawaited(settings.onInstallModule()),
-      ),
-      AppTile(
-        icon: Icons.manage_search,
-        title: 'Semantic search',
-        onTap: settings.onSemanticSearch,
-      ),
-    ],
-  );
+        ),
+        AppTile(
+          icon: Icons.refresh,
+          title: 'Rebuild index',
+          onTap: settings.onRebuildIndex,
+        ),
+        AppTile(
+          icon: Icons.auto_fix_high,
+          title: 'Relink vault',
+          onTap: settings.onRelinkVault,
+        ),
+        AppTile(
+          icon: Icons.build_outlined,
+          title: 'Migrate entity types',
+          subtitle: 'Update older notes to the current format',
+          onTap: () => unawaited(settings.onMigrateEntityTypes()),
+        ),
+        AppTile(
+          icon: Icons.account_tree_outlined,
+          title: 'Migrate namespace titles',
+          subtitle: 'Preview page hierarchy changes',
+          onTap: settings.onMigrateNamespaces == null
+              ? null
+              : () => unawaited(settings.onMigrateNamespaces!()),
+        ),
+        AppTile(
+          icon: Icons.cleaning_services_outlined,
+          title: 'Clean up imported notes',
+          subtitle: 'Remove empty Logseq drawers and trailing blanks',
+          onTap: () => unawaited(settings.onStripImportNoise()),
+        ),
+        AppTile(
+          icon: Icons.drive_folder_upload_outlined,
+          title: 'Import vault',
+          subtitle: 'Convert a whole vault folder into TyLog notes',
+          onTap: () => unawaited(settings.onImportVault()),
+        ),
+        AppTile(
+          icon: Icons.extension_outlined,
+          title: 'Modules',
+          subtitle: 'Manage courses or install a .tylogpack',
+          onTap: () => unawaited(settings.onInstallModule()),
+        ),
+        AppTile(
+          icon: Icons.manage_search,
+          title: 'Semantic search',
+          onTap: settings.onSemanticSearch,
+        ),
+      ],
+    );
+  }
 }
 
 class _LatestHealthReportTile extends StatefulWidget {

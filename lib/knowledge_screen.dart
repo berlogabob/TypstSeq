@@ -119,6 +119,8 @@ class KnowledgeScreen extends StatefulWidget {
     'duplicate-note-id',
     'duplicate-alias',
     'broken-link',
+    'app-sync-failed',
+    'app-index-failed',
   };
 
   static Widget withNavigation(
@@ -192,6 +194,8 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     'metadata-fallback' => 'Convert',
     'metadata-query-failed' => 'Repair',
     'broken-link' => 'Triage',
+    'app-sync-failed' => 'Open Sync',
+    'app-index-failed' => 'Re-index',
     _ => 'Open files',
   };
 
@@ -387,11 +391,18 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             tooltip: 'Knowledge sections',
             initialValue: view,
             onSelected: (next) => setState(() => view = next),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: KnowledgeView.search, child: Text('Search')),
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: KnowledgeView.search,
+                child: Text('Search'),
+              ),
               PopupMenuItem(
                 value: KnowledgeView.problems,
-                child: Text('Problems'),
+                child: Text(
+                  _problemList.isEmpty
+                      ? 'Problems'
+                      : 'Problems · ${_problemList.length}',
+                ),
               ),
             ],
           ),
@@ -1132,3 +1143,23 @@ class _TriageMissingPagesScreenState extends State<TriageMissingPagesScreen> {
     ),
   );
 }
+
+/// Sync and index failures as Problems rows (#45): before this the screen
+/// showed a clean bill of health while sync was broken, and an index failure
+/// was only a status string.
+List<PkmsProblem> appStateProblems({String? syncError, String? status}) => [
+  if (syncError != null && syncError.isNotEmpty)
+    PkmsProblem(
+      code: 'app-sync-failed',
+      severity: PkmsSeverity.error,
+      subject: 'Sync',
+      message: syncError,
+    ),
+  if (status != null && status.startsWith('Index refresh failed'))
+    PkmsProblem(
+      code: 'app-index-failed',
+      severity: PkmsSeverity.error,
+      subject: 'Index',
+      message: status,
+    ),
+];
