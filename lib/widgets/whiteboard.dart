@@ -105,6 +105,7 @@ class _BoardsTabState extends State<BoardsTab> {
     final index = widget.index;
     if (index != null) {
       final children = childrenByParent(index.notes);
+      final owners = boardEntityIds(index);
       for (final entity in index.notes) {
         final scoped = result
             .where(
@@ -118,7 +119,7 @@ class _BoardsTabState extends State<BoardsTab> {
           continue;
         }
         if (scoped.isEmpty &&
-            !hasBoardItems(entity.id, index) &&
+            !owners.contains(entity.id) &&
             (children[entity.id]?.isEmpty ?? true)) {
           continue;
         }
@@ -253,30 +254,69 @@ class _BoardsTabState extends State<BoardsTab> {
             if (!snapshot.hasData) {
               return const Center(child: LoadingIndicator());
             }
-            return ListView(
-              children: [
-                for (final board in snapshot.data!)
-                  ListTile(
-                    leading: board.scopeEntity == null
-                        ? null
-                        : Icon(
-                            iconForKind(
-                              widget.index?.notes
-                                      .where((n) => n.id == board.scopeEntity)
-                                      .firstOrNull
-                                      ?.kind ??
-                                  'note',
+            final children = widget.index == null
+                ? const <String, List<NoteRef>>{}
+                : childrenByParent(widget.index!.notes);
+            final index = widget.index;
+            final notes = index?.notes ?? const <NoteRef>[];
+            final byId = {for (final n in notes) n.id: n};
+            final names = <String, String>{};
+            for (final n in notes) {
+              for (final name in [n.title, ...n.aliases]) {
+                names.putIfAbsent(name.toLowerCase(), () => n.id);
+              }
+            }
+            // Same matching as tasksForEntity/issuesForEntity, but the sorted
+            // note list and name map are built once instead of once per row.
+            String counts(String entity) {
+              final ids = <String>{entity};
+              final pending = <String>[entity];
+              while (pending.isNotEmpty) {
+                for (final c in children[pending.removeLast()] ?? <NoteRef>[]) {
+                  if (ids.add(c.id)) pending.add(c.id);
+                }
+              }
+              final paths = {for (final id in ids) byId[id]?.path};
+              final tasks = index!.tasks.where(
+                (t) =>
+                    ids.contains(
+                      byId.containsKey(t.project)
+                          ? t.project
+                          : names[t.project?.toLowerCase()] ?? t.project,
+                    ) ||
+                    paths.contains(t.notePath),
+              );
+              final issues = index.issues.where(
+                (i) => ids.contains(i.projectId),
+              );
+              final n = children[entity]?.length ?? 0;
+              return '${tasks.length} tasks · ${issues.length} issues · '
+                  '$n ${n == 1 ? 'child' : 'children'}';
+            }
+
+            // A column, not a lazy list: board rows are cheap and all must exist.
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final board in snapshot.data!)
+                    ListTile(
+                      leading: board.scopeEntity == null
+                          ? null
+                          : Icon(
+                              iconForKind(
+                                byId[board.scopeEntity]?.kind ?? 'note',
+                              ),
                             ),
-                          ),
-                    title: Text(board.title),
-                    subtitle: Text(
-                      board.scopeEntity != null && widget.index != null
-                          ? '${tasksForEntity(board.scopeEntity!, widget.index!).length} tasks · ${issuesForEntity(board.scopeEntity!, widget.index!).length} issues · ${childrenByParent(widget.index!.notes)[board.scopeEntity]?.length ?? 0} ${childrenByParent(widget.index!.notes)[board.scopeEntity]?.length == 1 ? 'child' : 'children'}'
-                          : '${board.layout} · ${board.cards.length} cards',
+                      title: Text(board.title),
+                      subtitle: Text(
+                        board.scopeEntity != null && widget.index != null
+                            ? counts(board.scopeEntity!)
+                            : '${board.layout} · ${board.cards.length} cards',
+                      ),
+                      onTap: () => open(board),
                     ),
-                    onTap: () => open(board),
-                  ),
-              ],
+                ],
+              ),
             );
           },
         ),
