@@ -7,3 +7,5 @@ W62.B1	luna	test/w62/mutate_deleted_note_test.dart,lib/workspace_controller.dart
 W62.B1b	sonnet	lib/workspace_controller.dart,lib/app_mobile.dart	docs/plans/w62/briefs/W62.B1b.md	bash tool/w62_gate.sh app test/w62/mutate_deleted_note_test.dart test/workspace_controller_test.dart	pass
 W62.B2	luna	test/w62/delete_rename_guard_test.dart	docs/plans/w62/briefs/W62.B2.md	bash tool/w62_gate.sh tf test/w62/delete_rename_guard_test.dart	pass
 W62.B2b	terra	lib/nextcloud_sync/path_sync.dart,lib/nextcloud_sync.dart	docs/plans/w62/briefs/W62.B2b.md	bash tool/w62_gate.sh app test/w62/delete_rename_guard_test.dart test/nextcloud_sync_test.dart	pass
+W62.C1	luna	packages/tylog_core/test/eval_links_test.dart	docs/plans/w62/briefs/W62.C1.md	bash tool/w62_gate.sh tf-core test/eval_links_test.dart	pass
+W62.C1b	terra	packages/tylog_core/lib/src/eval_links.dart	docs/plans/w62/briefs/W62.C1b.md	bash tool/w62_gate.sh core test/eval_links_test.dart	pass
