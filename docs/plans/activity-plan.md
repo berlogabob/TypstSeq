@@ -2630,7 +2630,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] W62.A2b (sonnet) Boards tab uses `boardEntityIds`; children map once per build
 - [ ] W62.A3 (claude) P30 `.profiletest`: time Library -> Boards before/after
 - [ ] W62.B0 (claude, haiku summary) evidence: who changed the remote article after the A24 delete (WebDAV props/versions, Mac copy, indexer/heal/enrich/pipeline logs)
-- [ ] W62.B1 (luna) test first: writing to a deleted note throws `NoteDeletedException`, writes nothing, refreshes the index
+- [x] W62.B1 (luna) test first: writing to a deleted note throws `NoteDeletedException`, writes nothing, refreshes the index (gpt-6.1-terra, 1 min, attempt 2)
 - [ ] W62.B1b (sonnet) `_mutateNote` existence check + friendly snack wording
 - [ ] W62.B2 (luna, after B0 + user decision) sync test for the delete-vs-remote-change case B0 finds
 - [ ] W62.B2b (terra, after B2) path_sync fix; mass-wipe guard and cursor rules kept

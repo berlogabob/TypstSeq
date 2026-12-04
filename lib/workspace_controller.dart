@@ -83,6 +83,11 @@ part 'workspace_heal.dart';
 part 'workspace_note_rename.dart';
 part 'workspace_note_merge.dart';
 
+class NoteDeletedException implements Exception {
+  @override
+  String toString() => 'this note was deleted';
+}
+
 class WorkspaceSyncNotConfigured implements Exception {
   const WorkspaceSyncNotConfigured();
 }
