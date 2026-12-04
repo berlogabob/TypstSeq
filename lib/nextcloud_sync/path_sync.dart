@@ -1171,8 +1171,14 @@ extension _PathSync on NextcloudSync {
       final oldMatches = group.value;
       final newMatches = newLocalByHash[group.key] ?? const [];
       if (oldMatches.length != 1 || newMatches.length != 1) {
-        if (localOnly.isNotEmpty) {
-          protectedLocalDeletions.addAll(oldMatches.map((entry) => entry.key));
+        for (final old in oldMatches) {
+          if (localOnly.any((entry) {
+            final path = nfcPath(entry.key);
+            return !path.startsWith('_system/') &&
+                p.dirname(path) == p.dirname(nfcPath(old.key));
+          })) {
+            protectedLocalDeletions.add(old.key);
+          }
         }
         continue;
       }

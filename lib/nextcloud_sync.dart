@@ -14,6 +14,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart'
     show compute, listEquals, visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+// ignore: depend_on_referenced_packages
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'nextcloud_sync/chunked_upload.dart';
