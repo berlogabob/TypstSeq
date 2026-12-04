@@ -2685,3 +2685,4 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] OLT.2 (office) on-demand CSV export of loans + movements (all columns, date filter); today only equipment requests (report_screen.dart) and anonymous usage views (scripts/usage_export.py) export
 - [ ] OLT.3 (node) nightly backup cron on the Linux node (techlab-01): CSV/SQL dump of items, stock, loans, movements, people, kept N days; check existing node crons first (storage_metrics 04:00)
 - [ ] OLT.4 (office) filtered report like UNIDCOM RIMS: by period, item/category, person/course, place, status; on-screen table + CSV/PDF
+- [x] #46 closed 2026-12-04: integration run 47396937089 green, 9/9 (after fixing the stale communities assertion)
