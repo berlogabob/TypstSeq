@@ -14,7 +14,8 @@ Wave 62 done (23/23). Plan: `docs/plans/activity-plan.md` (20 open lines, all us
 7. W36.25: yes for the lab-sync LaunchAgent after a week of manual runs.
 
 ## Thesis
-8. Read literature sections 7-8; ask the supervisor which sources he means; paste the ScienceDirect text if a quote is wanted (403 for Claude).
+8. #49: rotate the passwords in `daily/2025/03/2025-03-14.typ` and `notes/best blender course.typ` (server copies purged 2026-12-04), then close #49.
+9. Read literature sections 7-8; ask the supervisor which sources he means; paste the ScienceDirect text if a quote is wanted (403 for Claude).
 
 ## Later (parked by the user)
 9. W60.54 IADE class list (covers the Obsidian IADE import line); W60.55 model fitting once a class is ready.
