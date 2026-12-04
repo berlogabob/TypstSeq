@@ -1149,7 +1149,7 @@ Plan: `~/.claude/plans/https-protege-stanford-edu-sup-foamy-finch-of-ed521f32-10
 - [x] (user) Outlook people export: Outlook contacts are empty (IADE people live in the directory); user chose skip 2026-11-28, people get pages as they appear
 - [x] (user) Agriculture classes kept 1:1 with SAREF4AGRI; hand-over limit 100 decisions / 20 entities (2026-11-28; person at 22/15)
 - [x] 22 duplicate pairs reviewed with the user 2026-11-28: e-mail personal/work merged (backup `~/.tylog/backups/vault-pre-merge-2026-11-28.tgz`); 11 kept apart; the rest moved to Wave 43
-- [ ] P4 rest: suggestion card in the app, fitting a model, per-class connection in `ai.json`, keep-only-if-it-matches guard
+- [x] P4 rest: suggestion card in the app, fitting a model, per-class connection in `ai.json`, keep-only-if-it-matches guard **Checked 2026-12-04: card, ai.json binding and guard built in Wave 60 (W60.40-44); fitting a model is W60.55 (user: open until a class is ready).**
 - [x] Competency questions 4-5 as tests; domain classes as mention types in the worker **Done in Wave 57 (W57.11-13: 431087bd, 22b54122 competency_questions_test.dart; 20fa8e3c tool/test_enrich_worker.py); ticked 2026-12-03.**
 - [x] Held-out, verified gold run for the exact-name rule **Done 2026-12-04 on the verified gold (156 rows, 0 flagged), real vault read-only: held-out ledger 130 correct / 2 wrong / 19 review / 5 propose, precision 0.985, accuracy 0.833 (draft run 72/181 = 0.40). Empty and held-out ledger give the same numbers, so the gain is the rule plus the 33 pages created at review, not memory.**
 
@@ -2247,7 +2247,7 @@ Audit 2026-12-02 21:45 (two Sonnet agents, read-only, evidence per line in the s
 - [x] F5 Wave 58: complex Typst tables (W55.T5) editable in the database screen **Done in Wave 58 (all W58 rows ticked except W58.R; see line 1671); ticked 2026-12-03.**
   F5 design approved by the user 2026-12-02 22:45: `docs/superpowers/specs/2026-12-02-typst-tables-design.md` (approach A: core parser with source ranges, Typst 0.15 placement checked against `typst query`, range patches; calls C1 to C9; 15 rows). Rows and briefs are drafted after release 2b.
 - [x] F6 Wave 59: self-healing layer **Closed 2026-12-04: every Wave 59 line ticked; W46.20 ran as W59.26 with the user's yes; heal runs every 15 min on the Mac.** (W46.1 to W46.19, W46.21; W46.20 needs the user's yes before it runs on the real vault)
-- [ ] F7 Wave 60: full design pipeline (W55.F1) and the Structure map, Network ranking and Timeline window (W42 P4); Wave 40 P4 rest; IADE packs from the Obsidian exports (Wave 45)
+- [ ] F7 Wave 60 [2026-12-04: every Claude row done; only W60.54 IADE real run (user: later) and W60.55 fitting (open until a class is ready) remain]: full design pipeline (W55.F1) and the Structure map, Network ranking and Timeline window (W42 P4); Wave 40 P4 rest; IADE packs from the Obsidian exports (Wave 45)
 - [ ] F8 Studio jobs, in parallel with F3 to F7 (Studio answers over SSH): U3, U4, U5 benches; U2.2 clips after the user's TTS pick (U2.1); W47.5 and W47.6 shadow rerank; distillation pilot D0 to D5 (D4 on the P30); W48.36 Windows sync check and W51.9 Windows CLI with MCP
 - [x] F9 device lines: A24 backup (line 296) and two-phone concurrent saves (line 1219), both phones attached 2026-12-02; decide in F2 whether they still matter **Closed 2026-12-04 by the user: no longer needed.**
 - [x] F2b decide W56.L2 (one file form for links) and W56.L3 (`olt:` entities in the picker): **both kept, user "Do both"; L3 is W57.27/W57.28, L2 is Wave 61.**
