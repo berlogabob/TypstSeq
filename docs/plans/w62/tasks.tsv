@@ -11,3 +11,5 @@ W62.C1	luna	packages/tylog_core/test/eval_links_test.dart	docs/plans/w62/briefs/
 W62.C1b	terra	packages/tylog_core/lib/src/eval_links.dart	docs/plans/w62/briefs/W62.C1b.md	bash tool/w62_gate.sh core test/eval_links_test.dart	pass
 W62.A2c	luna	packages/tylog_core/test/board_entities_test.dart,packages/tylog_core/lib/src/board.dart	docs/plans/w62/briefs/W62.A2c.md	bash tool/w62_gate.sh tf-core test/board_entities_test.dart	pass
 W62.A2d	terra	packages/tylog_core/lib/src/board.dart,lib/widgets/whiteboard.dart	docs/plans/w62/briefs/W62.A2d.md	bash tool/w62_gate.sh core test/board_entities_test.dart && bash tool/w62_gate.sh app test/w62/boards_tab_load_test.dart	pass
+W62.R1	luna	test/w62/reading_rate_short_test.dart	docs/plans/w62/briefs/W62.R1.md	bash tool/w62_gate.sh tf test/w62/reading_rate_short_test.dart	pass
+W62.R1b	terra	lib/widgets/reading_mode.dart	docs/plans/w62/briefs/W62.R1b.md	bash tool/w62_gate.sh app test/w62/reading_rate_short_test.dart	pass
