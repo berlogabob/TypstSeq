@@ -774,7 +774,7 @@ Before Friday (user): Studio stays on, logged in, Tailscale running.
 ## After 0.23.0 tag (2026-11-10 evening, user findings)
 - [x] Today's daily (2026-11-10) did not compile: the Mac app 0.22.0 auto-linked "tylog" inside `#tylog.ref-note(` (22:51) and nested the Fernando link in its own label (22:55), ledger rows proposed_by auto. Same bug as 2026-11-03, fixed in 0.23.0; line repaired, compiles; vault scan: no other file broken. Test pins today's exact line.
 - [x] Voronoi did not show cluster names: an open cluster drew only its tags. Open top-level clusters now draw their name over the region (semi-transparent) and expose a "<name> cluster" semantics header. Ships in 0.23.1.
-- [ ] "Old screenshots not translated": all 2,613 screenshot notes have a Description; asked the user what is missing.
+- [x] "Old screenshots not translated": all 2,613 screenshot notes have a Description; asked the user what is missing. **Closed by the user 2026-12-04: nothing missing.**
 - [x] Released 0.23.0+170 (tag v0.23.0+170, release run 42916122629 all jobs green; feat/entities-boards fast-forwarded to wave30). Mac: /Applications/TyLog.app replaced with the release zip (sha256 a8391e0b... verified, typst_flutter.framework present), old 0.22.0 kept in the session scratchpad. A24: still 0.22.0, user unplugged it before the APK was ready; install in place when reconnected.
 
 ## Wave 31 (2026-11-11, user OK): cluster names + Obsidian-import repair; Ornith 35b implements, Claude checks
