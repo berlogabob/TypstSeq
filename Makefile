@@ -14,12 +14,12 @@ help:
 	@echo "  make verify        # run analysis, tests, native integration, and release builds"
 	@echo "  make verify-android # every integration test, on a real device"
 	@echo "  make verify-real-vault # SAF perf against the real vault (profile build)"
-	@echo "  make bump-version   # 1.0.0+1 -> 1.0.0+2"
+	@echo "  make bump-version   # KIND=build|patch|minor|major (default build)"
 	@echo "  make build-android  # build release APK"
 	@echo "  make release        # bump, test, APK, commit, tag, push; Actions publishes"
 
 bump-version:
-	@python3 -c 'from pathlib import Path; import re; p=Path("pubspec.yaml"); s=p.read_text(); m=re.search(r"^(version:\s*)(\d+)\.(\d+)\.(\d+)\+(\d+)\s*$$", s, re.M); assert m, "version must look like: version: 1.0.0+1"; new=f"{m.group(1)}{m.group(2)}.{m.group(3)}.{m.group(4)}+{int(m.group(5))+1}"; p.write_text(s[:m.start()]+new+s[m.end():]); print(new.replace("version: ", ""))'
+	@python3 tool/bump_version.py $(or $(KIND),build)
 
 setup-native:
 	@./tool/setup_typst_native.sh

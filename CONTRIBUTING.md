@@ -25,3 +25,7 @@ make test        # test-core plus the Typst package tests
 - Work on a branch, not on `main`.
 - One commit per change.
 - A bug fix needs a test that fails before the fix and passes after it.
+
+## Versions
+
+`make release KIND=minor` when the release has something new, `KIND=patch` for fixes only, `KIND=major` only when TyLog is declared ready for people other than the author. Every build also adds 1 to `+N`.
