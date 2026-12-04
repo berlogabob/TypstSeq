@@ -57,6 +57,8 @@ void main() {
     String source,
     ViewLayout layout, {
     bool editRichCell = false,
+    bool refuseRichCell = false,
+    bool deleteMergedRow = false,
   }) async {
     final spec =
         (jsonDecode(
@@ -111,12 +113,29 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (editRichCell) {
+    if (editRichCell || refuseRichCell) {
       await tester.tap(
         find.byKey(const Key('grid-cell-0-1')),
         kind: PointerDeviceKind.mouse,
       );
       await tester.pumpAndSettle();
+    }
+    if (refuseRichCell) {
+      await tester.enterText(
+        find.byKey(const Key('rich-cell-field')),
+        '#strong[Lead engineer',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+    if (deleteMergedRow) {
+      await tester.tap(find.text('Ines').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
     final drift = ((frames[frame] as Map)['knownDrift'] as List? ?? const [])
         .cast<String>()
@@ -169,6 +188,26 @@ void main() {
         _rich,
         ViewLayout.table,
         editRichCell: true,
+      );
+    });
+    testWidgets('db_typst_refused_dialog ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_typst_refused_dialog',
+        brightness,
+        _rich,
+        ViewLayout.table,
+        refuseRichCell: true,
+      );
+    });
+    testWidgets('db_merged_row_snackbar ${brightness.name}', (tester) async {
+      await compare(
+        tester,
+        'db_merged_row_snackbar',
+        brightness,
+        _cards,
+        ViewLayout.cards,
+        deleteMergedRow: true,
       );
     });
   }

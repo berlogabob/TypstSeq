@@ -657,9 +657,21 @@
       "status": "covered",
       "test": "test/design/typst_frames_test.dart"
     },
-    "db_typst_refused": {
-      "status": "pending",
-      "reason": "Composite frame combines an invalid Typst dialog and a merged-row deletion snackbar from separate screens; no single screen can show both states."
+    "db_merged_row_snackbar": {
+      "status": "covered",
+      "test": "test/design/typst_frames_test.dart"
+    },
+    "db_typst_refused_dialog": {
+      "status": "covered",
+      "test": "test/design/typst_frames_test.dart",
+      "knownDrift": [
+        "Cancel",
+        "Typst source"
+      ],
+      "driftReasons": {
+        "Cancel": "screen: the dialog buttons appear in a different order from the frame.",
+        "Typst source": "screen: the Typst source label has a different text style and colour from the frame."
+      }
     },
     "db_typst_rich_cell": {
       "status": "covered",
@@ -767,9 +779,9 @@
     }
   },
   "baseline": {
-    "covered": 27,
+    "covered": 29,
     "manual": 17,
-    "drift": 244,
+    "drift": 246,
     "hashes": {
       "db_add_field": "8d7de8fa80c5c25c99ff21946af87e032954f7636630247f589f833689ea6f3c",
       "db_board": "2894ddb99806fddec7fde0ebb07fe177da947147170e4f323a79de337bda2d9b",
@@ -793,6 +805,8 @@
       "db_typst_cards": "864860dec33b25a1da9b64304e70e5b3a26b6bd306518cba50ec1f2dded05ac9",
       "db_typst_footer": "21bd013811b3bfa38ef58051c256b876d95b082d34c29449ff3f9c0303c78a84",
       "db_typst_merged": "130d4d43b383cbbc0fefae766ac2b2cd78e9bc0f7dba4772f72cab795a7cc009",
+      "db_merged_row_snackbar": "450700047f585e833d918175e90f91a978ce6f862fbd67293cf11fc4ef025df1",
+      "db_typst_refused_dialog": "022dd92a95c7fa3afd94b97e5ff052acd7e391099fba2a9d1250e1c226ebbb6c",
       "db_typst_rich_cell": "1acfa21927da8404a7702ea1f141576fe97a1267d8ba6b6898d47e71b643bdcb",
       "graph_structure": "99ce1488753323325127ca8105d9ba00a0f2e0ff7209e11e74cb6601f15f096e",
       "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",

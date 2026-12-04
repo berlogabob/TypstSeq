@@ -1,0 +1,218 @@
+{
+ "name": "db_merged_row_snackbar \u00b7 Dark",
+ "page": "Sheets & Dialogs",
+ "mode": "dark",
+ "size": "phone",
+ "source": "design/figcraft frame db_merged_row_snackbar",
+ "slot": 23,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "table_chart",
+   "leadingColor": "primary",
+   "v": "Roster \u00b7 2",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_week"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Header",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        },
+        {
+         "t": "text",
+         "v": "Team A",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "tone": "tertiary",
+         "v": "Team B"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Ines",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "tone": "tertiary",
+         "v": "Designer"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Ines",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "select",
+         "tone": "tertiary",
+         "v": "Advisor"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "name": "Record",
+     "c": [
+      {
+       "t": "col",
+       "pad": [
+        "s8",
+        "s16"
+       ],
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "Footer",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        },
+        {
+         "t": "text",
+         "v": "Total",
+         "style": "titleMedium",
+         "color": "onSurface",
+         "w": "fill"
+        },
+        {
+         "t": "field",
+         "style": "notion",
+         "label": "Role",
+         "kind": "text",
+         "v": "3"
+        }
+       ]
+      },
+      {
+       "t": "divider"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 16,
+   "y": 660,
+   "node": {
+    "t": "snackbar",
+    "v": "This row holds a merged cell: edit the table's source to delete it."
+   }
+  }
+ ]
+}
