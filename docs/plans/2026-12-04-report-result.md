@@ -3,7 +3,6 @@
 Wave 62 done (23/23). Plan: `docs/plans/activity-plan.md` (20 open lines, all user or later).
 
 ## Now
-1. #46 decisions: branch protection on main; emulator + macOS integration-test CI jobs (runner cost); `make release` running `verify` and refusing off main (releases come from w59-heal today).
 2. W36.27: time one loan four ways (old spreadsheet, OpenLabTwin page, `/loan` line, TyLog sentence); fills the pending column of `docs/thesis/2026-12-04-status-v2.pdf`.
 3. W36.18: count R15 + Vitrine against the spreadsheet; fills the other pending part of v2.
 
@@ -24,5 +23,6 @@ Wave 62 done (23/23). Plan: `docs/plans/activity-plan.md` (20 open lines, all us
 14. W56.L15 bulk tool rewrites counted as changes.
 
 ## Done since
+- #46 decisions made 2026-12-04: no branch protection, macOS integration CI job, no local verify in make release; main follows w59-heal.
 - 0.33.0+193 released, A24 real app updated (2026-12-04).
 - #49 closed by the user (passwords).
