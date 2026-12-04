@@ -17,6 +17,7 @@ NoteRef _note(String path, String title) => NoteRef(
   id: path,
   path: path,
   title: title,
+  kind: 'article',
   outgoingLinks: const [],
   modifiedMillis: DateTime(2026, 12, 1).millisecondsSinceEpoch,
 );

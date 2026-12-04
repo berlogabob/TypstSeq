@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/widgets/constants.dart';
@@ -87,6 +88,17 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
         : (widget as RichText).text;
     (isOverlay(element) ? overlay : screen).add((span, box));
   }
+  // Canvas-painted labels exist only in a painter's semanticsBuilder (a modal hides them from the
+  // semantics tree, so read the painters directly). Their order and style are not checked.
+  final canvas = <String>{};
+  for (final element in tester.elementList(find.byType(CustomPaint))) {
+    final box = element.renderObject;
+    if (box is! RenderCustomPaint || !box.hasSize) continue;
+    for (final node in box.painter?.semanticsBuilder?.call(box.size) ?? const <CustomPainterSemantics>[]) {
+      final label = node.properties.label?.trim() ?? '';
+      if (label.isNotEmpty) canvas.add(label);
+    }
+  }
   final missing = <String>[], style = <String>[], color = <String>[], drift = <String>[];
   void compare(List<FrameText> texts, List<(InlineSpan, Rect)> screen) {
     var next = 0;
@@ -117,6 +129,7 @@ ScreenCompare compareScreen(WidgetTester tester, FrameDigest digest,
           }
         }
       }
+      if (at < 0 && canvas.contains(t.text)) continue;
       if (at < 0) {
         missing.add(t.text);
         continue;

@@ -23,14 +23,18 @@ NoteRef _note(String path, String title) => NoteRef(
 
 VaultIndex _index() {
   final notes = [
-    _note('reef.typ', 'Reef notes'),
-    _note('bench.typ', 'Bench log'),
-    _note('scope.typ', 'Scope setup'),
-    _note('kit.typ', 'Kit list'),
+    _note('lab.typ', 'Lab'),
+    _note('bench.typ', 'Bench'),
+    _note('scope.typ', 'Scope'),
+    _note('shelf.typ', 'Shelf'),
   ];
   return VaultIndex(
     notesByPath: {for (final note in notes) note.path: note},
-    backlinksByTarget: const {},
+    backlinksByTarget: const {
+      'bench.typ': ['lab.typ'],
+      'scope.typ': ['lab.typ'],
+      'shelf.typ': ['lab.typ'],
+    },
   );
 }
 
@@ -145,7 +149,7 @@ void main() {
       addTearDown(tester.view.reset);
       final atlas = const AtlasState(map: 'local');
       final index = _index();
-      final graph = buildAtlasMap(atlas, index);
+      final graph = buildAtlasMap(atlas, index, focusPath: 'lab.typ');
       await tester.pumpWidget(
         MaterialApp(
           theme: tyLogTheme(brightness),
