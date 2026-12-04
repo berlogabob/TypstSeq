@@ -3,6 +3,21 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.33.0+193
+
+### Fixed
+
+- Library -> Boards no longer freezes the app on a large vault: the board list is built in one pass (6-12 s -> 1.5 s on a phone, 6 s -> 1.3 s on the Mac with 11,000 notes).
+- Deleting an article right after rating it no longer shows "Could not update that note: PathNotFoundException"; a change to a note that is gone is dropped quietly and the list refreshes.
+- Sync no longer turns a deletion into a "This device deleted; Nextcloud changed" conflict when a new file in another folder looks like a rename; only a new file in the same folder counts as a possible rename.
+- A short article (shorter than the screen) can be rated again: two pulls at the end open "Rate this article".
+- The heal job on the Mac re-indexes only the files it changed (22 min -> 9 s) and keeps its healer name when the network host name changes.
+- `tylog loans` reads the stored index instead of compiling every note (hours -> 1.4 s).
+
+### Changed
+
+- The link evaluation report shows the top-1 hit rate on mentions with two or more candidate pages.
+
 ## 0.32.0+192
 
 ### New
