@@ -18,7 +18,10 @@ String healHost() => _healHost;
 final String _healHost = () {
   if (Platform.isMacOS) {
     try {
-      final result = Process.runSync('scutil', ['--get', 'LocalHostName']);
+      final result = Process.runSync('/usr/sbin/scutil', [
+        '--get',
+        'LocalHostName',
+      ]);
       final name = '${result.stdout}'.trim();
       if (result.exitCode == 0 && name.isNotEmpty) return '$name.local';
     } on ProcessException {

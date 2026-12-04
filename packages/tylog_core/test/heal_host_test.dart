@@ -7,7 +7,7 @@ void main() {
   test(
     'on macOS the healer name is the Bonjour name, not the network hostname',
     () {
-      final bonjour = Process.runSync('scutil', [
+      final bonjour = Process.runSync('/usr/sbin/scutil', [
         '--get',
         'LocalHostName',
       ]).stdout.toString().trim();
