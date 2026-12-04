@@ -499,8 +499,59 @@ List<IssueRef> issuesForEntity(String entityId, VaultIndex index) {
 
 Map<String, ({int tasks, int issues, int children})> boardCounts(
   VaultIndex index,
-) =>
-    throw UnimplementedError();
+) {
+  final children = childrenByParent(index.notes);
+  final parents = <String, Set<String>>{};
+  for (final entry in children.entries) {
+    for (final child in entry.value) {
+      (parents[child.id] ??= {}).add(entry.key);
+    }
+  }
+  final ids = {for (final note in index.notes) note.id};
+  final names = <String, String>{};
+  final paths = <String, Set<String>>{};
+  for (final note in index.notes) {
+    for (final name in [note.title, ...note.aliases]) {
+      names.putIfAbsent(name.toLowerCase(), () => note.id);
+    }
+    (paths[note.path] ??= {}).add(note.id);
+  }
+  final tasks = <String, int>{};
+  final issues = <String, int>{};
+  void countOwners(Set<String> owners, Map<String, int> counts) {
+    final pending = owners.toList();
+    while (pending.isNotEmpty) {
+      for (final parent in parents[pending.removeLast()] ?? <String>{}) {
+        if (owners.add(parent)) pending.add(parent);
+      }
+    }
+    for (final owner in owners) {
+      counts[owner] = (counts[owner] ?? 0) + 1;
+    }
+  }
+
+  for (final task in index.tasks) {
+    final project = task.project;
+    countOwners({
+      if (project != null)
+        ids.contains(project)
+            ? project
+            : names[project.toLowerCase()] ?? project,
+      ...?paths[task.notePath],
+    }, tasks);
+  }
+  for (final issue in index.issues) {
+    countOwners({issue.projectId}, issues);
+  }
+  return {
+    for (final id in ids)
+      id: (
+        tasks: tasks[id] ?? 0,
+        issues: issues[id] ?? 0,
+        children: children[id]?.length ?? 0,
+      ),
+  };
+}
 
 bool hasBoardItems(String entityId, VaultIndex index) =>
     tasksForEntity(entityId, index).isNotEmpty ||

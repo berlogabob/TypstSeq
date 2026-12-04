@@ -32,6 +32,17 @@ est.setdefault('luna', 3); est.setdefault('terra', 5); est['sonnet'] = 15; est['
 sec = re.search(rf'^## Wave {wave}\b.*?(?=^## |\Z)', plan, re.M | re.S)
 lines = re.findall(rf'^- \[( |x)\] (W{wave}\.\w+) \(([^)]*)\) (.*)$', sec.group(0) if sec else '', re.M)
 running = subprocess.run(['pgrep', '-f', 'codex exec'], capture_output=True).returncode == 0
+# Lane summary: lane = the letter after "W<wave>." (A, B, C, ...).
+lanes = {}
+for box, tid, worker, text in lines:
+    m = re.match(rf'W{wave}\.([A-Za-z]+)', tid)
+    lane = m.group(1).upper() if m else '?'
+    w = next((k for k in ('luna', 'terra', 'sonnet', 'haiku', 'claude') if k in worker), 'claude')
+    d, n, left = lanes.get(lane, (0, 0, 0.0))
+    lanes[lane] = (d + (box == 'x'), n + 1, left + (0 if box == 'x' else est.get(w, 10)))
+print()
+for lane, (d, n, left) in sorted(lanes.items()):
+    print(f'wave {wave} lane {lane}: tasks {d}/{n} done, eta {round(left)} min')
 print()
 print(f'| W{wave} task | worker | state | ETA |')
 print('|---|---|---|---|')
@@ -51,6 +62,6 @@ PY
 echo "$out"
 if [ "$notify" = 1 ]; then
   mkdir -p ~/.tylog/status && echo "$out" > ~/.tylog/status/status.md
-  summary=$(grep '^SUMMARY' <<<"$out" | cut -c9-)
+  summary="$(grep '^SUMMARY' <<<"$out" | cut -c9-); $(grep '^wave .* lane' <<<"$out" | sed 's/^wave [0-9]* //' | tr '\n' ';')"
   osascript -e "display notification \"$summary\" with title \"TyLog status\" subtitle \"~/.tylog/status/status.md\"" 2>/dev/null
 fi

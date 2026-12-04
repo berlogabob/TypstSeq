@@ -86,6 +86,7 @@ class BoardsTab extends StatefulWidget {
 
 class _BoardsTabState extends State<BoardsTab> {
   late Future<List<Board>> boards = load();
+  Map<String, ({int tasks, int issues, int children})> counts = {};
   final hashes = <String, String>{};
   Future<List<Board>> load() async {
     final entries = await widget.storage.list(path: 'boards');
@@ -103,6 +104,7 @@ class _BoardsTabState extends State<BoardsTab> {
       }
     }
     final index = widget.index;
+    counts = index == null ? {} : boardCounts(index);
     if (index != null) {
       final children = childrenByParent(index.notes);
       final owners = boardEntityIds(index);
@@ -140,6 +142,14 @@ class _BoardsTabState extends State<BoardsTab> {
       }
     }
     return result..sort((a, b) => a.title.compareTo(b.title));
+  }
+
+  String _countSubtitle(({int tasks, int issues, int children})? count) {
+    final tasks = count?.tasks ?? 0;
+    final issues = count?.issues ?? 0;
+    final children = count?.children ?? 0;
+    return '$tasks tasks · $issues issues · '
+        "$children ${children == 1 ? 'child' : 'children'}";
   }
 
   Future<void> open(Board board, {bool create = false}) async {
@@ -254,45 +264,10 @@ class _BoardsTabState extends State<BoardsTab> {
             if (!snapshot.hasData) {
               return const Center(child: LoadingIndicator());
             }
-            final children = widget.index == null
-                ? const <String, List<NoteRef>>{}
-                : childrenByParent(widget.index!.notes);
-            final index = widget.index;
-            final notes = index?.notes ?? const <NoteRef>[];
-            final byId = {for (final n in notes) n.id: n};
-            final names = <String, String>{};
-            for (final n in notes) {
-              for (final name in [n.title, ...n.aliases]) {
-                names.putIfAbsent(name.toLowerCase(), () => n.id);
-              }
-            }
-            // Same matching as tasksForEntity/issuesForEntity, but the sorted
-            // note list and name map are built once instead of once per row.
-            String counts(String entity) {
-              final ids = <String>{entity};
-              final pending = <String>[entity];
-              while (pending.isNotEmpty) {
-                for (final c in children[pending.removeLast()] ?? <NoteRef>[]) {
-                  if (ids.add(c.id)) pending.add(c.id);
-                }
-              }
-              final paths = {for (final id in ids) byId[id]?.path};
-              final tasks = index!.tasks.where(
-                (t) =>
-                    ids.contains(
-                      byId.containsKey(t.project)
-                          ? t.project
-                          : names[t.project?.toLowerCase()] ?? t.project,
-                    ) ||
-                    paths.contains(t.notePath),
-              );
-              final issues = index.issues.where(
-                (i) => ids.contains(i.projectId),
-              );
-              final n = children[entity]?.length ?? 0;
-              return '${tasks.length} tasks · ${issues.length} issues · '
-                  '$n ${n == 1 ? 'child' : 'children'}';
-            }
+            final byId = {
+              for (final note in widget.index?.notes ?? <NoteRef>[])
+                note.id: note,
+            };
 
             // A column, not a lazy list: board rows are cheap and all must exist.
             return SingleChildScrollView(
@@ -310,7 +285,7 @@ class _BoardsTabState extends State<BoardsTab> {
                       title: Text(board.title),
                       subtitle: Text(
                         board.scopeEntity != null && widget.index != null
-                            ? counts(board.scopeEntity!)
+                            ? _countSubtitle(counts[board.scopeEntity!])
                             : '${board.layout} · ${board.cards.length} cards',
                       ),
                       onTap: () => open(board),
