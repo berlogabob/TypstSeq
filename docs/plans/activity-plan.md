@@ -1214,7 +1214,7 @@ Design `docs/superpowers/specs/2026-11-28-thesis-in-vault-design.md`, plan `docs
 - [x] Thesis folder moved to `projects/thesis/` (backup `~/.tylog/backups/thesis-2026-11-28.tgz`); PDF text identical, git clean, Nextcloud logged a move
 - [x] 105 paper pages, 66 with a PDF; 6 PDFs have no bib entry (giacomini, venkataramanan, savant, bueckle, idehen, winks)
 - [x] Mac + A24 on the P1 build; text-view and PDF-view highlights, comment and new note synced A24 → Mac
-- [ ] (user) P30 has no `org.tylog.tylog` installed (checked 2026-11-29: only `.profiletest`, `.debug`, `.saftest`); install the release there yourself if the P30 should carry the real vault
+- [x] (user) P30 has no `org.tylog.tylog` installed (checked 2026-11-29: only `.profiletest`, `.debug`, `.saftest`); install the release there yourself if the P30 should carry the real vault **Closed 2026-12-04 by the user: the P30 stays a test phone.**
 - [x] Long-press greyed the viewer: pdfrx's flutter/material menu found no localizations under material_ui and release builds painted the error box; the reader builds its own Copy / Select all menu (0e9d31b8, checked on the A24)
 - [x] Passage chips show `p. N: “quote”` (0aeca72e)
 - [x] Text view joins wrapped lines into paragraphs (0aeca72e, checked on the A24)
@@ -1471,7 +1471,7 @@ User 2026-11-30: `#` opens tag suggestions (reverses the line-1169 rule "a typed
 - [x] W48.31 (Claude) gates: flutter analyze, full flutter test -j 4, core dart test, AUDIT_VAULT round-trip (15:35: analyze clean; flutter 2472 pass; core 779 pass; AUDIT_VAULT identity 0/11543; edit-safety 111/51724 reverts = identical to pre-W48 1af97a21 baseline, 6 same patterns, pre-existing)
 - [x] W48.32 (Claude) vault: backup, escaped-bullet dry run (95/21), apply, compile all, thesis untouched; escaped_bullets 0 (15:55: backup ~/.tylog/backups/w48-2026-11-30/escaped-bullets.tgz (21 files); ran the real tylog_core escaped-bullet rule: 95 applied; 21/21 compile before and after; projects/thesis 575 files byte-identical; screenshots/ OCR `\-` lines left alone (outside the approved 95); escaped_bullets 0)
 - [x] W48.33 (Claude) (user OK) release build, A24 install -r, user retries 11-25 lists + 11-30 picture; Windows sync clean (15:35: release APK 0.27.0+184 built from source (libtypst_flutter.so 50 MB), `adb install -r` on A24, firstInstallTime 2026-10-03 unchanged, vault opens; F2 verified on device: 11-30 screenshot full width, "error on windows" on its own line below; Indent/Outdent visible after Undo/Redo. WAITING user: list steps on the phone + Windows sync) (user 2026-11-30: "checked on a24. all looks working")
-- [ ] W48.36 (user) Windows PC: sync completes, Sync screen lists any skipped names (needs a Windows build with W48.6/7)
+- [ ] W48.36 (user) [2026-12-04 user: later, with W51.9] Windows PC: sync completes, Sync screen lists any skipped names (needs a Windows build with W48.6/7)
 - [x] W48.34 (Claude) graphify update; pick the first feature (N1 tables / N2 agent chats / N3 showcase vault) (graphify update done 15:37; WAITING user: pick first feature N1/N2/N3 after the phone check) (first feature = N1 tables, per the user's order from the morning)
 
 ## Wave 49 (2026-11-30): table view N1 (CSV + note tables)
