@@ -2671,7 +2671,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] W63.5 #47.1 README: drop graphify/#42 links, add install-from-release section
 - [x] W63.6 #47.4 release.yml publishes this version's CHANGELOG section as the release notes — tool/changelog_section.sh (prints v0.33.0+193 section; exits 1 on a missing one), release job uses body_path; yaml parses
 - [ ] W63.7 #48.11 doc comments on VaultStorage, VaultIndex, NoteRef, TaskRef, scanVaultStorage, validateVaultPath
-- [ ] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet
+- [x] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet — test/w63/vaults_sheet_test.dart (menu entry -> own callback, active not switchable, move gating, friendlyVaultPath; fails when forget/delete are swapped); settings_sheet already pumped by settings_walk/search/sections tests
 - [ ] W63.9 #48.8 first golden tests
 - [ ] W63.10 (user) #47.3 macOS signing/notarization or documented Gatekeeper workaround; #47.2 onboarding; #47.6 Russian UI; #47.4 minor/major bump rule; #48.1-3 big splits; #48.9 Typst bridge Dart tests
 
