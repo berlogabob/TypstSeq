@@ -1,0 +1,351 @@
+part of 'workspace_controller.dart';
+
+extension _WorkspaceNoteIo on WorkspaceController {
+  Future<bool> _save({bool syncAfter = true}) async {
+    _autosave?.cancel();
+    final opened = vault;
+    final path = note;
+    if (opened == null) {
+      status = 'Waiting for vault…';
+      notifyListeners();
+      return false;
+    }
+    if (path == null) return false;
+    if (path.startsWith('ext/') && (_pushMountFor(path) == null || !dirty)) {
+      return true;
+    }
+    final revision = editRevision;
+    final template = emptyDailyTemplate(path);
+    final value =
+        template != null &&
+            source.trim().isNotEmpty &&
+            !source.contains(noteHeaderMarker)
+        ? '$template$source'
+        : source;
+    final generation = _vaultGeneration;
+    if (!dirty &&
+        isPristineStarterNote(path, value) &&
+        !await opened.storage.exists(path)) {
+      return _owns(opened, generation);
+    }
+    try {
+      await _persistNote(opened, path, value);
+      if (!_owns(opened, generation)) return false;
+      _lastSavedSource = value;
+      _lastSavedPath = path;
+      if (revision == editRevision && path == note) {
+        source = value;
+        savedRevision = revision;
+        _setDirty(false);
+        status = 'Saved $path';
+        if (syncAfter) queueCloudSync();
+        notifyListeners();
+      }
+      return revision == editRevision && path == note;
+    } catch (error) {
+      if (!_owns(opened, generation)) return false;
+      // The revision guard belongs on the *success* branch, where a newer edit
+      // means this save's result is simply out of date. A failure is not out
+      // of date: those bytes never reached disk, and if the user typed one
+      // more character while the write was in flight the failure used to be
+      // discarded — no status, no notify, autosave timer already cancelled, so
+      // the edit was gone with the UI still claiming a save was pending.
+      status = path == note
+          ? 'Save failed: $error'
+          : 'Save failed for $path: $error';
+      // Still dirty, so idle maintenance and the next edit both retry.
+      _setDirty(true);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<String> _createPage(
+    String title, {
+    String kind = 'note',
+    String? id,
+    String? template,
+    FeedEvent? event,
+    bool exclusive = false,
+    Set<String>? knownIds,
+    DateTime? now,
+  }) async {
+    final opened = vault;
+    final generation = _vaultGeneration;
+    if (opened == null) throw StateError('No vault is open');
+    final safe = safeNoteFileName(title.trim());
+    if (title.trim().isEmpty) throw ArgumentError('Page title is empty');
+    final directory = switch (kind) {
+      'article' => 'articles',
+      'screenshot' => 'screenshots', // same as Vault.page
+      _ => 'notes',
+    };
+    var path = event?.path ?? '$directory/$safe.typ';
+    final variant = _indexedCaseVariant(path);
+    if (variant != null && !exclusive && event == null) {
+      if (id != null) recentNotePaths[id] = variant;
+      return variant;
+    }
+    var existed = variant != null || await opened.storage.exists(path);
+    if (exclusive && existed) {
+      final stem = path.endsWith('.typ')
+          ? path.substring(0, path.length - 4)
+          : path;
+      var number = 2;
+      do {
+        path = '$stem (${number++}).typ';
+        existed =
+            _indexedCaseVariant(path) != null ||
+            await opened.storage.exists(path);
+      } while (existed);
+    }
+    if (!_owns(opened, generation)) throw StateError('Vault changed');
+    final created = await opened.page(
+      title,
+      kind: kind,
+      id: id,
+      template: template,
+      eventPath: exclusive ? path : event?.path,
+      metadata: event == null
+          ? null
+          : NoteMetadataDraft(
+              id: event.id,
+              title: event.title,
+              kind: 'event',
+              date: event.date,
+              properties: event.properties,
+            ),
+      knownIds:
+          knownIds ?? index?.notes.map((note) => note.id).toSet() ?? <String>{},
+      now: now,
+    );
+    if (!_owns(opened, generation)) throw StateError('Vault changed');
+    if (id != null) recentNotePaths[id] = created;
+    if (!existed) await _persistCreatedNote(opened, generation, created);
+    return created;
+  }
+
+  Future<void> _persistCreatedNote(
+    Vault opened,
+    int generation,
+    String path,
+  ) async {
+    opened.restoreWriteMarkers(path, stale: true, pendingSync: true);
+    try {
+      final previous = _noteWrites[path];
+      final wait = previous == null
+          ? Future<void>.value()
+          : previous.then<void>((_) {}, onError: (_, _) {});
+      final operation = wait.then((_) async {
+        final activeEntry = entry;
+        final scoped = databaseForVault != null && activeEntry != null;
+        final db = scoped
+            ? await databaseForVault!(activeEntry)
+            : await database;
+        if (!_owns(opened, generation)) throw StateError('Vault changed');
+        if (db == null) return;
+        final source = utf8.decode(await opened.storage.readBytes(path));
+        if (!_owns(opened, generation)) throw StateError('Vault changed');
+        await persistNoteSource(
+          database: db,
+          path: path,
+          source: source,
+          updatedAtMs: _now().millisecondsSinceEpoch,
+        );
+      });
+      _noteWrites[path] = operation;
+      try {
+        await operation;
+      } finally {
+        if (identical(_noteWrites[path], operation)) _noteWrites.remove(path);
+      }
+    } catch (error) {
+      if (_owns(opened, generation)) {
+        status = 'Save failed for $path: $error';
+        notifyListeners();
+      }
+      rethrow;
+    }
+    if (!_owns(opened, generation)) throw StateError('Vault changed');
+  }
+
+  /// Appends to [opened]'s ledger, not whatever vault is open by then.
+  Future<void> _appendDecisions(Vault opened, List<Decision> rows) async {
+    if (rows.isEmpty) return;
+    try {
+      await appendDecisions(opened.storage, rows.first.device, rows);
+    } catch (_) {
+      // Decision logging is best effort and must not fail the user operation.
+    }
+  }
+
+  Future<bool> _queueNoteMutation(String path, Future<bool> Function() mutate) {
+    final previous = _noteMutations[path];
+    final wait = previous == null
+        ? Future<void>.value()
+        : previous.then<void>((_) {}, onError: (_, _) {});
+    late final Future<bool> operation;
+    operation = wait.then((_) => mutate());
+    _noteMutations[path] = operation;
+    unawaited(
+      operation.then<void>(
+        (_) {
+          if (identical(_noteMutations[path], operation)) {
+            _noteMutations.remove(path);
+          }
+        },
+        onError: (Object error, StackTrace stack) {
+          if (identical(_noteMutations[path], operation)) {
+            _noteMutations.remove(path);
+          }
+        },
+      ),
+    );
+    return operation;
+  }
+
+  Future<bool> _mutateNote(
+    Vault opened,
+    int generation,
+    String path,
+    String Function(String current) transform,
+  ) async {
+    if (!_owns(opened, generation)) return false;
+    if (note == path) {
+      edit(transform(source));
+      final saved = await save(syncAfter: false);
+      if (!_owns(opened, generation)) return false;
+      if (saved) _queueMutationRefresh();
+      return saved;
+    }
+    final present = await opened.exists(path);
+    if (!_owns(opened, generation)) return false;
+    if (!present) {
+      _queueMutationRefresh();
+      throw NoteDeletedException();
+    }
+    final current = await opened.readText(path);
+    if (!_owns(opened, generation)) return false;
+    final next = transform(current);
+    // A writer that changes nothing (a refused row, a no-op) must not touch
+    // the file: a rewrite gives it a new time and starts a sync.
+    if (next == current) return true;
+    await _persistNote(opened, path, next);
+    if (!_owns(opened, generation)) return false;
+    opened.markLocallyWritten(path);
+    _queueMutationRefresh();
+    return true;
+  }
+
+  Future<void> _persistNote(Vault opened, String path, String? value) {
+    if (path.startsWith('ext/') &&
+        (_pushMountFor(path) == null || value == null)) {
+      throw UnsupportedError('Read-only extension storage');
+    }
+    final previous = _noteWrites[path];
+    final wait = previous == null
+        ? Future<void>.value()
+        : previous.then<void>((_) {}, onError: (_, _) {});
+    late final Future<void> operation;
+    operation = wait.then((_) {
+      final mount = _pushMountFor(path);
+      return mount == null
+          ? _writeNote(opened, path, value)
+          : _withMountLock(mount.id, () => _writeNote(opened, path, value));
+    });
+    _noteWrites[path] = operation;
+    unawaited(
+      operation
+          .whenComplete(() {
+            if (identical(_noteWrites[path], operation)) {
+              _noteWrites.remove(path);
+            }
+          })
+          .onError((_, _) {}),
+    );
+    return operation;
+  }
+
+  Future<void> _writeNote(Vault opened, String path, String? value) async {
+    if (!identical(vault, opened)) throw StateError('Vault changed');
+    if (value != null && path.endsWith('.typ')) {
+      value = selfHealAutoEntities(value);
+    }
+    final mount = _pushMountFor(path);
+    if (mount != null && value != null) {
+      final relative = path.split('/').skip(2).join('/');
+      final metaFile = File(
+        '${(await mountCache).path}/${mountCacheName(mount)}/.tylog-mount.json',
+      );
+      final meta = await metaFile.exists()
+          ? jsonDecode(await metaFile.readAsString()) as Map<String, dynamic>
+          : <String, dynamic>{};
+      final blobs = meta['blobs'];
+      final baseSha = blobs is Map ? blobs[relative] as String? : null;
+      await opened.storage.writeText(path, value);
+      await (await githubOutbox).enqueue(
+        mountId: mount.id,
+        path: relative,
+        baseSha: baseSha,
+        message: 'TyLog: edit $relative',
+        device: deviceId ?? 'unknown',
+      );
+      _githubPushTimer?.cancel();
+      _githubPushTimer = Timer(
+        const Duration(seconds: 30),
+        pushPendingInBackground,
+      );
+      notifyListeners();
+      opened.markLocallyWritten(path);
+      return;
+    }
+    final activeEntry = entry;
+    final scoped = databaseForVault != null && activeEntry != null;
+    final db = scoped ? await databaseForVault!(activeEntry) : await database;
+    if (!identical(vault, opened) || (scoped && entry?.id != activeEntry.id)) {
+      throw StateError('Vault changed');
+    }
+    if (db == null) {
+      if (value == null) {
+        await opened.storage.delete(path);
+      } else {
+        await opened.saveNote(path, value);
+      }
+      return;
+    }
+    final existed = await opened.storage.exists(path);
+    final previous = existed ? await opened.storage.readBytes(path) : null;
+    final persistedSource = previous == null && value == null
+        ? await persistedNoteSourceForPath(db, path)
+        : null;
+    try {
+      if (value == null) {
+        await opened.deleteNote(path);
+      } else {
+        await opened.saveNote(path, value);
+      }
+      if (!identical(vault, opened)) throw StateError('Vault changed');
+      final nowMs = _now().millisecondsSinceEpoch;
+      if (await opened.storage.exists(path)) {
+        await persistNoteSource(
+          database: db,
+          path: path,
+          source: await opened.storage.readText(path),
+          updatedAtMs: nowMs,
+        );
+      } else if (previous != null || persistedSource != null) {
+        await persistNoteSource(
+          database: db,
+          deleted: true,
+          path: path,
+          source: previous == null ? persistedSource! : utf8.decode(previous),
+          updatedAtMs: nowMs,
+        );
+      }
+    } catch (_) {
+      // The file is authoritative; a failed projection must never undo a save.
+      opened.markLocallyWritten(path);
+      rethrow;
+    }
+  }
+}

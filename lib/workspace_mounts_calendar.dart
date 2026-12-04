@@ -1,0 +1,413 @@
+part of 'workspace_controller.dart';
+
+extension _WorkspaceMountsCalendar on WorkspaceController {
+  Future<void> _checkModuleUpdates() async {
+    final opened = vault;
+    if (opened == null) return;
+    try {
+      final modules = await listInstalledModules(opened.storage);
+      for (final module in modules.where((m) => m.github != null)) {
+        if (vault != opened) return;
+        final path = moduleRecordPath(module.id);
+        final record = Map<String, dynamic>.from(
+          jsonDecode(await opened.storage.readText(path)) as Map,
+        );
+        final last =
+            DateTime.tryParse(record['updateAttemptedAt'] as String? ?? '') ??
+            module.updateCheckedAt;
+        if (last != null && _now().difference(last) < const Duration(days: 7)) {
+          continue;
+        }
+        record['updateAttemptedAt'] = _now().toIso8601String();
+        await opened.storage.writeText(path, jsonEncode(record));
+        try {
+          final pack = await checkModuleUpdate(await githubClient(), module);
+          if (vault != opened) return;
+          final current = Map<String, dynamic>.from(
+            jsonDecode(await opened.storage.readText(path)) as Map,
+          );
+          if ((current['source'] as Map?)?['github'] != module.github ||
+              (current['version'] ?? '0') != module.version) {
+            continue;
+          }
+          current['updateAvailableVersion'] = pack?.version;
+          current['updateCheckedAt'] = _now().toIso8601String();
+          await opened.storage.writeText(path, jsonEncode(current));
+          if (pack == null) {
+            moduleUpdates.remove(module.id);
+          } else {
+            moduleUpdates[module.id] = pack;
+          }
+        } catch (_) {
+          // Offline or rate-limited checks are silent.
+        }
+      }
+      if (vault == opened) notifyListeners();
+    } catch (_) {
+      // A background check must never block opening a vault.
+    }
+  }
+
+  Future<T> _withMountLock<T>(String id, Future<T> Function() action) async {
+    final previous = _mountOperations[id];
+    final done = Completer<void>();
+    _mountOperations[id] = done.future;
+    try {
+      if (previous != null) await previous;
+      return await action();
+    } finally {
+      done.complete();
+      if (identical(_mountOperations[id], done.future)) {
+        _mountOperations.remove(id);
+      }
+    }
+  }
+
+  Future<void> _pushPending() async {
+    final opened = vault!;
+    final generation = _vaultGeneration;
+    final client = await githubClient();
+    final outbox = await githubOutbox;
+    final cache = await mountCache;
+    for (final mount in List<Mount>.of(mounts.where((m) => m.push))) {
+      if (!_owns(opened, generation) || _vaultOpens.isNotEmpty) return;
+      await _withMountLock(
+        mount.id,
+        () => outbox.pushAll(
+          client,
+          mount,
+          File('${cache.path}/${mountCacheName(mount)}/.tylog-mount.json'),
+        ),
+      );
+    }
+    if (_owns(opened, generation)) await loadGitHubConflicts();
+  }
+
+  VaultIndex _mergeExternal(VaultIndex current) {
+    if (externalEntities.isEmpty) return current;
+    return VaultIndex(
+      version: current.version,
+      queryVersion: current.queryVersion,
+      notesByPath: {
+        ...current.notesByPath,
+        for (final entity in externalEntities) entity.id: entity.toNoteRef(),
+      },
+      backlinksByTarget: current.backlinksByTarget,
+      attachmentBacklinksByPath: current.attachmentBacklinksByPath,
+      problems: current.problems,
+      tasks: current.tasks,
+      issues: current.issues,
+      issueLines: current.issueLines,
+    );
+  }
+
+  Mount? _pushMountFor(String path) {
+    final parts = path.split('/');
+    if (parts.length < 3 || parts.first != 'ext') return null;
+    return mounts
+        .where((mount) => mount.id == parts[1] && mount.push)
+        .firstOrNull;
+  }
+
+  Future<void> _writeSettings(
+    Vault opened,
+    FutureOr<void> Function(Map<String, dynamic>) transform,
+  ) {
+    final generation = _vaultGeneration;
+    final operation = _settingsWriteTail.then((_) async {
+      if (!_owns(opened, generation)) return;
+      final settings =
+          jsonDecode(await opened.storage.readText(Vault.settingsPath))
+              as Map<String, dynamic>;
+      if (!_owns(opened, generation)) return;
+      await transform(settings);
+      if (!_owns(opened, generation)) return;
+      await opened.storage.writeText(Vault.settingsPath, jsonEncode(settings));
+    });
+    _settingsWriteTail = operation.then<void>((_) {}, onError: (_, _) {});
+    return operation;
+  }
+
+  Future<void> _writeMounts(List<Mount> updated) async {
+    final opened = vault;
+    if (opened == null) throw StateError('No vault is open');
+    final path = await settingsPathFor(opened.storage, mountsSettingsPath);
+    await opened.storage.createDirectory('_system/settings');
+    await opened.storage.writeText(path, encodeMounts(updated));
+    await reloadMounts();
+  }
+
+  Future<void> _reloadMounts({bool rescan = true}) async {
+    final opened = vault;
+    final generation = _vaultGeneration;
+    if (opened == null) return;
+    final storage = opened.storage as CompositeVaultStorage;
+    final loadGeneration = ++_mountLoadGeneration;
+    try {
+      final path = await settingsPathFor(storage, mountsSettingsPath);
+      final loaded = await storage.existsNow(path)
+          ? parseMounts(await storage.readText(path))
+          : <Mount>[];
+      final paths = <String, String>{};
+      final unavailable = <String>[];
+      for (final mount in loaded) {
+        try {
+          final String? root;
+          if (mount.source.kind == 'folder') {
+            root = mount.source.path;
+          } else if (mount.source.kind == 'github') {
+            root = '${(await mountCache).path}/${mountCacheName(mount)}';
+          } else {
+            root = null;
+          }
+          if (root == null ||
+              !await Directory(
+                root,
+              ).exists().timeout(const Duration(seconds: 2))) {
+            unavailable.add(mount.name);
+          } else {
+            await Directory(
+              root,
+            ).list().isEmpty.timeout(const Duration(seconds: 2));
+            if (mount.source.extra['botVault'] == true) {
+              await checkBotManifest(root);
+            }
+            paths[mount.id] = root;
+          }
+        } catch (error) {
+          unavailable.add(
+            mount.source.extra['botVault'] == true
+                ? '${mount.name} ($error)'
+                : mount.name,
+          );
+        }
+      }
+      if (!_owns(opened, generation) ||
+          loadGeneration != _mountLoadGeneration) {
+        return;
+      }
+      mounts = loaded;
+      _mountPaths = paths;
+      storage.replaceMounts(
+        {
+          for (final e in paths.entries)
+            e.key: LocalVaultStorage(Directory(e.value)),
+        },
+        writableMounts: {
+          for (final mount in loaded)
+            if (mount.push) mount.id,
+        },
+      );
+      _mountWarning = unavailable.isEmpty
+          ? null
+          : 'Unavailable extensions: ${unavailable.join(', ')}';
+      if (rescan) await _scan(opened, generation: generation);
+      if (_owns(opened, generation)) {
+        await loadGitHubConflicts();
+        if (_mountWarning != null) status = _mountWarning!;
+      }
+    } catch (error) {
+      if (!_owns(opened, generation) ||
+          loadGeneration != _mountLoadGeneration) {
+        return;
+      }
+      _mountWarning = 'Could not read extensions: $error';
+      status = _mountWarning!;
+    }
+    if (_owns(opened, generation)) notifyListeners();
+  }
+
+  Future<void> _writeSharedCalendars(Vault opened, List<Object?> feeds) async =>
+      opened.storage.writeText(
+        await settingsPathFor(
+          opened.storage,
+          WorkspaceController.calendarsSyncPath,
+        ),
+        const JsonEncoder.withIndent('  ').convert({'feeds': feeds}),
+      );
+
+  Future<List<Map<String, dynamic>>?> _readSharedCalendars(Vault opened) async {
+    try {
+      final path = await settingsPathFor(
+        opened.storage,
+        WorkspaceController.calendarsSyncPath,
+      );
+      if (!await opened.storage.existsNow(path)) return null;
+      final json = jsonDecode(
+        utf8.decode(await opened.storage.readBytesNow(path)),
+      );
+      if (json is! Map || json['feeds'] is! List) return null;
+      return _calendarFeeds({'feeds': json['feeds']});
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _refreshCalendarFeeds(bool force) async {
+    final opened = vault;
+    final generation = _vaultGeneration;
+    if (opened == null) return;
+    try {
+      final settings =
+          jsonDecode(await opened.storage.readText(Vault.settingsPath))
+              as Map<String, dynamic>;
+      var config = Map<String, dynamic>.from(
+        settings['calendars'] as Map? ?? {},
+      );
+      // The synced list wins. Without one this device uses its own (or the
+      // old two-feed settings) and publishes only when the user saves: an
+      // automatic publish could race the first sync and overwrite another
+      // device's list.
+      final feeds =
+          await _readSharedCalendars(opened) ?? _calendarFeeds(config);
+      config = {...config, 'feeds': feeds};
+      if (!_owns(opened, generation)) return;
+      calendarSettings = config;
+      final previous = <String, dynamic>{
+        for (final feed in feeds)
+          if ((config['cache'] as Map?)?[feed['id']] != null)
+            feed['id'] as String: (config['cache'] as Map)[feed['id']],
+      };
+      // Event ids stay stable: the migrated IADE feeds ('classes', 'lab')
+      // keep their original ids; every other ICS feed prefixes its own id,
+      // so two calendars can never collide (event notes are keyed by id).
+      List<FeedEvent> parse(Map<String, dynamic> feed, String body) =>
+          feed['kind'] == 'iade-timetable'
+          ? parseTimetable(
+              body,
+              group: feed['group'] as String? ?? '',
+              programme: feed['programme'] as String? ?? '',
+              degree: feed['degree'] as String? ?? '',
+            )
+          : parseIcsCalendar(
+              body,
+              idPrefix: feed['id'] == 'lab' ? '' : '${feed['id']}:',
+            );
+
+      final cached = <FeedEvent>[];
+      for (final feed in feeds) {
+        final entry = previous[feed['id']] as Map?;
+        if (entry?['body'] is String) {
+          try {
+            cached.addAll(parse(feed, entry!['body'] as String));
+          } catch (_) {}
+        }
+      }
+      feedEvents = cached;
+      _publishCalendar(index);
+      notifyListeners();
+      final events = <FeedEvent>[];
+      for (final feed in feeds) {
+        final key = feed['id'] as String;
+        final old = previous[key] as Map?;
+        final url = (feed['url'] as String? ?? '').trim();
+        if (!isValidFeedUrl(url) || url.isEmpty) continue;
+        final fetched = DateTime.tryParse(old?['fetched'] as String? ?? '');
+        final hours = (feed['hours'] as num?)?.toInt() ?? 6;
+        if (force ||
+            old?['url'] != url ||
+            fetched == null ||
+            _now().difference(fetched) >= Duration(hours: hours)) {
+          try {
+            final body = await fetchFeed(url);
+            final next = parse(feed, body);
+            if (!_owns(opened, generation)) return;
+            previous[key] = {
+              'url': url,
+              'body': body,
+              'fetched': _now().toIso8601String(),
+            };
+            final byId = {for (final e in next) e.id: e};
+            if (old != null && old['url'] == url) {
+              for (final before in parse(feed, old['body'] as String)) {
+                final after = byId[before.id];
+                final status = after == null
+                    ? 'cancelled'
+                    : jsonEncode(before.properties) !=
+                              jsonEncode(after.properties) ||
+                          before.title != after.title
+                    ? 'changed'
+                    : null;
+                if (status != null &&
+                    await opened.storage.exists(before.path)) {
+                  if (!_owns(opened, generation)) return;
+                  await mutateNote(
+                    before.path,
+                    (source) =>
+                        replaceNoteProperty(source, 'source_status', status),
+                  );
+                }
+              }
+            }
+          } catch (error) {
+            previous[key] = {
+              ...?previous[key] as Map?,
+              'url': url,
+              'error': error.toString(),
+            };
+          }
+        }
+        final entry = previous[key] as Map?;
+        if (entry?['body'] is String) {
+          try {
+            events.addAll(parse(feed, entry!['body'] as String));
+          } catch (_) {}
+        }
+      }
+      if (!_owns(opened, generation)) return;
+      config['cache'] = previous;
+      await _writeSettings(opened, (settings) {
+        settings['calendars'] = {
+          ...?settings['calendars'] as Map?,
+          'cache': previous,
+        };
+      });
+      if (!_owns(opened, generation)) return;
+      feedEvents = events;
+      calendarSettings = config;
+      _publishCalendar(index);
+      notifyListeners();
+    } catch (_) {
+      /* A broken cache must not prevent opening the vault. */
+    }
+  }
+
+  List<Map<String, dynamic>> _calendarFeeds(Map<String, dynamic> config) {
+    final raw = config['feeds'];
+    if (raw is List) {
+      return [
+        for (final value in raw)
+          if (value is Map) Map<String, dynamic>.from(value),
+      ];
+    }
+    final cache = config['cache'] is Map
+        ? Map<String, dynamic>.from(config['cache'] as Map)
+        : <String, dynamic>{};
+    Map<String, dynamic>? legacy(String id, String kind, String name) {
+      // A saved URL wins even when blank (the feed was turned off); only a
+      // vault that never saved one falls back to the URL in the feed cache.
+      final url = config.containsKey('${id}Url')
+          ? config['${id}Url']?.toString().trim() ?? ''
+          : (cache[id] as Map?)?['url']?.toString().trim() ?? '';
+      if (url.isEmpty) return null;
+      return {
+        'id': id,
+        'kind': kind,
+        'name': name,
+        'url': url,
+        'hours': (config['${id}Hours'] as num?)?.toInt() ?? 6,
+        if (id == 'classes') ...{
+          'group': config['group']?.toString() ?? '',
+          'programme': config['programme']?.toString() ?? '',
+          'degree': config['degree']?.toString() ?? '',
+        },
+      };
+    }
+
+    final migrated = [
+      legacy('classes', 'iade-timetable', 'IADE classes'),
+      legacy('lab', 'ics', 'IADE lab schedule'),
+    ].whereType<Map<String, dynamic>>().toList();
+    return migrated;
+  }
+}

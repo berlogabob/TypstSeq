@@ -1,0 +1,799 @@
+part of 'workspace_controller.dart';
+
+extension _WorkspaceSync on WorkspaceController {
+  String _cloudKey(NextcloudConfig value) =>
+      '${value.serverUrl}\u0000${value.username}\u0000${value.password}\u0000${value.remoteFolder}';
+
+  bool _isAuthFailure(Object error) {
+    return error is WebDavStatusException &&
+        (error.statusCode == HttpStatus.unauthorized ||
+            error.statusCode == HttpStatus.forbidden);
+  }
+
+  void _setPollConfig(String key) {
+    if (_pollConfigKey == key) return;
+    _pollConfigKey = key;
+    _lastUnchangedProbeAt = null;
+    _pollBlocked = false;
+    _pollNextAt = null;
+    _pollFailures = 0;
+  }
+
+  void _resetPollRetry() {
+    _pollBlocked = false;
+    _pollNextAt = null;
+    _pollFailures = 0;
+  }
+
+  Future<void> _pollTick({bool remoteChanged = false}) async {
+    if (_disposed) return;
+    final generation = _vaultGeneration;
+    if (_copyingVault || syncing || editingRecently || _pollInFlight) return;
+    _pollInFlight = true;
+    try {
+      if (hasSyncConflicts) {
+        // A conflict record self-healed on disk (loadSyncConflicts deletes
+        // matching snapshots) doesn't refresh this in-memory list on its own,
+        // so re-read before deciding anything. Cheap: only lists the conflicts
+        // directory, no full sync.
+        await refreshSyncConflicts();
+        // Deliberately no early return. A pending conflict used to suspend
+        // polling vault-wide, which left the A24 695 articles behind for four
+        // hours over five junk conflicts that had nothing to do with them. The
+        // sync loop already skips each conflicted path individually
+        // (path_sync.dart, reason 'unresolved-conflict'), so the rest of the
+        // vault is safe to sync while those wait for review.
+        if (syncing || editingRecently) return;
+      }
+      final opened = vault;
+      final config = cloud;
+      // syncNow throws WorkspaceSyncNotConfigured without a ready config, so a
+      // poll must not reach it. Previously unreachable only because the conflict
+      // gate above returned first.
+      if (opened == null || config == null || !config.isReady) return;
+      final configKey = _cloudKey(config);
+      _setPollConfig(configKey);
+      if (_pollBlocked) return;
+      if (_pollNextAt != null && _now().isBefore(_pollNextAt!)) return;
+      if (remoteChanged) {
+        await appendVaultTrace(opened, [
+          {
+            'timestamp': _now().toUtc().toIso8601String(),
+            'event': 'push',
+            'trigger': 'poll',
+          },
+        ]).catchError((_) {});
+      }
+      // A push still goes through the root probe: it is one cheap request and
+      // filters out the echo of this device's own uploads.
+      final unchanged = await NextcloudSync(config).pollIsUnchanged(
+        opened,
+        dirty: dirty || opened.hasPendingSyncWrites,
+        onProbe: (changed) async {
+          if (!_owns(opened, generation)) return;
+          final now = _now();
+          final previous = _lastUnchangedProbeAt;
+          if (!changed &&
+              previous != null &&
+              now.difference(previous) < const Duration(minutes: 1)) {
+            return;
+          }
+          if (!changed) _lastUnchangedProbeAt = now;
+          await appendVaultTrace(opened, [
+            {
+              'timestamp': now.toUtc().toIso8601String(),
+              'event': 'probe',
+              'trigger': 'poll',
+              'changed': changed,
+            },
+          ]).catchError((_) {});
+        },
+      );
+      // State may have changed while the network probe was in flight.
+      if (syncing || editingRecently) return;
+      if (unchanged) {
+        if (_owns(opened, generation)) lastPollAt = _now();
+        return;
+      }
+      await syncNow(trigger: 'poll', remoteChanged: true);
+    } finally {
+      if (_vaultGeneration == generation) _pollInFlight = false;
+    }
+  }
+
+  Future<
+    ({TyLogDatabase? database, RevisionPublisher? publisher, List<String> ids})?
+  >
+  _materializeRevisions(Vault opened, int generation) async {
+    final activeEntry = entry;
+    final revisionDatabase = activeEntry != null && databaseForVault != null
+        ? await databaseForVault!(activeEntry)
+        : null;
+    if (!_owns(opened, generation)) return null;
+    final revisionPublisher = revisionDatabase == null
+        ? null
+        : RevisionPublisher(revisionDatabase);
+    final materializedRevisionIds = revisionPublisher == null
+        ? const <String>[]
+        : await revisionPublisher.materialize(write: opened.storage.writeBytes);
+    if (!_owns(opened, generation)) return null;
+    return (
+      database: revisionDatabase,
+      publisher: revisionPublisher,
+      ids: materializedRevisionIds,
+    );
+  }
+
+  Future<Set<String>?> _ingestRevisions(
+    Vault opened,
+    int generation,
+    TyLogDatabase? revisionDatabase,
+  ) async {
+    final revisionConflicts = <String>{};
+    if (revisionDatabase != null) {
+      if (_revisionFileGeneration != generation) {
+        _seenRevisionFiles.clear();
+        _revisionFileGeneration = generation;
+        // Persisted in the same database the envelopes go into, so a fresh
+        // database re-ingests everything; saves ~4 s per launch.
+        try {
+          final saved = await revisionDatabase.readMetadata(
+            WorkspaceController._seenRevisionsKey,
+          );
+          if (saved != null) {
+            (jsonDecode(saved) as Map).forEach((path, value) {
+              final stamp = value as List;
+              _seenRevisionFiles[path as String] = (
+                stamp[0] as int,
+                stamp[1] as int,
+              );
+            });
+          }
+        } catch (_) {}
+      }
+      final seenBefore = Map.of(_seenRevisionFiles);
+      final files = await opened.storage.list(path: '_system/revisions');
+      if (!_owns(opened, generation)) return null;
+      final paths = files.map((file) => file.path).toSet();
+      _seenRevisionFiles.removeWhere((path, _) => !paths.contains(path));
+      for (final file in files) {
+        if (file.isDirectory || !file.path.endsWith('.json')) continue;
+        try {
+          final metadata = file.size == null || file.modified == null
+              ? await opened.storage.stat(file.path)
+              : file;
+          if (!_owns(opened, generation)) return null;
+          final size = file.size ?? metadata?.size;
+          final modified = file.modified ?? metadata?.modified;
+          final stamp = size != null && modified != null
+              ? (size, modified.millisecondsSinceEpoch)
+              : null;
+          if (stamp != null && _seenRevisionFiles[file.path] == stamp) {
+            continue;
+          }
+          final envelopes = RevisionPublisher.decodeEnvelopes(
+            await opened.storage.readBytes(file.path),
+          ).toList();
+          if (!_owns(opened, generation)) return null;
+          for (final envelope in envelopes) {
+            await revisionDatabase.transaction(() async {
+              final node = envelope.node;
+              if (node != null) {
+                if (await revisionDatabase.receiveRevision(
+                      node: node,
+                      revision: envelope.revision,
+                    ) ==
+                    RevisionReceiveResult.conflict) {
+                  revisionConflicts.add(envelope.revision.entityId);
+                }
+              }
+              final annotation = envelope.annotation;
+              if (annotation != null) {
+                if (await revisionDatabase.receiveAnnotationRevision(
+                      annotation: annotation,
+                      revision: envelope.revision,
+                    ) ==
+                    RevisionReceiveResult.conflict) {
+                  revisionConflicts.add(envelope.revision.entityId);
+                }
+              }
+            });
+            if (!_owns(opened, generation)) return null;
+          }
+          if (stamp != null) _seenRevisionFiles[file.path] = stamp;
+        } catch (_) {
+          // A malformed or partial envelope is retried on the next sync.
+        }
+      }
+      if (!mapEquals(seenBefore, _seenRevisionFiles)) {
+        await revisionDatabase.writeMetadata(
+          WorkspaceController._seenRevisionsKey,
+          jsonEncode({
+            for (final e in _seenRevisionFiles.entries)
+              e.key: [e.value.$1, e.value.$2],
+          }),
+        );
+      }
+    }
+    return revisionConflicts;
+  }
+
+  Future<bool> _syncDesktopRevisions(Vault opened, int generation) async {
+    syncing = true;
+    syncError = null;
+    notifyListeners();
+    try {
+      final prepared = await _materializeRevisions(opened, generation);
+      if (prepared == null) return false;
+      final revisionConflicts = await _ingestRevisions(
+        opened,
+        generation,
+        prepared.database,
+      );
+      if (revisionConflicts == null || !_owns(opened, generation)) return false;
+      await prepared.publisher?.acknowledge(prepared.ids);
+      if (!_owns(opened, generation)) return false;
+      status = revisionConflicts.isNotEmpty
+          ? 'Needs attention'
+          : 'Sync handled by Nextcloud Desktop';
+      return true;
+    } catch (error) {
+      if (!_owns(opened, generation)) return false;
+      syncError = friendlySyncError(error);
+      status = syncError!;
+      return false;
+    } finally {
+      if (_owns(opened, generation)) {
+        syncing = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<bool> _syncNow({
+    String trigger = 'manual',
+    NextcloudConfig? configOverride,
+    InitialSyncMode? initialMode,
+    bool remoteChanged = false,
+  }) async {
+    if (_copyingVault) return false;
+    final opened = vault;
+    final config = configOverride ?? cloud;
+    if (opened == null) return false;
+    final desktopManaged =
+        localDirectory != null && isNextcloudManagedVault(localDirectory!);
+    if (!desktopManaged && (config == null || !config.isReady)) {
+      throw const WorkspaceSyncNotConfigured();
+    }
+    final generation = _vaultGeneration;
+    // Local edits must reach storage before any sync ownership gate.
+    if (dirty) {
+      final saved = await save(syncAfter: false);
+      if (!_owns(opened, generation)) return false;
+      if (!saved || dirty) {
+        status = 'Sync postponed — unsaved changes';
+        return false;
+      }
+    }
+    if (_copyingVault || syncing || _acquiringSyncLock) return false;
+    final pushOnly =
+        const {'autosave', 'note-close'}.contains(trigger) &&
+        _lastAutosaveSyncAt != null &&
+        _now().difference(_lastAutosaveSyncAt!) <
+            WorkspaceController.cloudAutosaveInterval;
+    if (pushOnly && !opened.hasPendingSyncWrites) {
+      queueCloudSync();
+      return false;
+    }
+    final local = localDirectory;
+    if (local != null && isNextcloudManagedVault(local)) {
+      return _syncDesktopRevisions(opened, generation);
+    }
+    if (config == null) throw const WorkspaceSyncNotConfigured();
+    // A background maintenance pass held this for ~2 min on a P30; yield to UI.
+    var acquired = false;
+    _acquiringSyncLock = true;
+    try {
+      final lockWait = Stopwatch()..start();
+      acquired = await VaultLock.acquire(opened.storage, 'ui');
+      var handoverRequested = false;
+      while (!acquired && lockWait.elapsed < const Duration(seconds: 30)) {
+        final owner = await VaultLock.currentOwner(opened.storage);
+        if (owner != null && owner != 'service') break;
+        if (owner == 'service' && !handoverRequested) {
+          await VaultLock.requestHandover(opened.storage);
+          handoverRequested = true;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (!_owns(opened, generation) || syncing) return false;
+        acquired = await VaultLock.acquire(opened.storage, 'ui');
+      }
+    } finally {
+      _acquiringSyncLock = false;
+    }
+    if (!acquired) return false;
+    if (!_owns(opened, generation)) {
+      await VaultLock.release(opened.storage, 'ui');
+      return false;
+    }
+    final configKey = _cloudKey(config);
+    _setPollConfig(configKey);
+    if (trigger != 'manual' && trigger != 'retry' && _pollBlocked) {
+      await VaultLock.release(opened.storage, 'ui');
+      return false;
+    }
+    if (trigger != 'manual' &&
+        trigger != 'retry' &&
+        _pollNextAt != null &&
+        _now().isBefore(_pollNextAt!)) {
+      await VaultLock.release(opened.storage, 'ui');
+      return false;
+    }
+    if (trigger == 'manual' || trigger == 'retry') {
+      _resetPollRetry();
+    }
+    // 'resume' included: a resume sync starts the instant the app foregrounds,
+    // and users routinely background it again mid-run — without the service
+    // Android freezes the run at its first network stage ("stuck on
+    // prepare-remote-folder") until the next foreground.
+    final keepRunningOffscreen =
+        _useForegroundService &&
+        const {
+          'startup',
+          'setup',
+          'manual',
+          'retry',
+          'resume',
+          'note-close',
+          'autosave',
+        }.contains(trigger);
+    syncing = true;
+    if (const {'autosave', 'note-close'}.contains(trigger) && !pushOnly) {
+      _lastAutosaveSyncAt = _now();
+    }
+    syncError = null;
+    status = 'Syncing…';
+    _cloudAutosave?.cancel();
+    notifyListeners();
+    var localContentChanged = false;
+    var calendarsChanged = false;
+    var kindsChanged = false;
+    var mountsChanged = false;
+    // Inside the try from here on. `_startSyncForeground` swallows its own
+    // throws, but a platform channel that never *completes* would strand
+    // `syncing` at true with no sync running — and every Sync-dashboard action
+    // refuses to act while that flag is set.
+    try {
+      if (keepRunningOffscreen) {
+        _foregroundGeneration = generation;
+        await _startSyncForeground('Preparing Nextcloud sync…');
+      }
+      final syncedNote = note;
+      final sourceBeforeSync = syncedNote == null ? null : source;
+      final revisionBeforeSync = editRevision;
+      var syncChangedNote = false;
+      final prepared = await _materializeRevisions(opened, generation);
+      if (prepared == null) return false;
+      final revisionDatabase = prepared.database;
+      final revisionPublisher = prepared.publisher;
+      final materializedRevisionIds = prepared.ids;
+      final sync = NextcloudSync(
+        config,
+        onProgress: (stage, path) {
+          if (!_owns(opened, generation)) return;
+          syncStage = stage == 'idle'
+              ? null
+              : path == null
+              ? stage
+              : '$stage · $path';
+          // onProgress fires twice per file; a notification nobody can read
+          // that fast isn't worth a platform-channel hop each time.
+          if (keepRunningOffscreen && syncStage != null) {
+            final now = DateTime.now();
+            final last = _lastForegroundNotice;
+            if (last == null ||
+                now.difference(last) >= const Duration(milliseconds: 500)) {
+              _lastForegroundNotice = now;
+              unawaited(_updateSyncForeground(syncStageLabel(syncStage!)));
+            }
+          }
+          _tickSyncProgress();
+        },
+        canReplaceLocal: (path) =>
+            path != syncedNote ||
+            (revisionBeforeSync == editRevision && !dirty),
+        onLocalContentChanged: (path) {
+          localContentChanged = true;
+          if (path == syncedNote) syncChangedNote = true;
+          opened.markLocallyWritten(path);
+          if (path == WorkspaceController.calendarsSyncPath) {
+            calendarsChanged = true;
+          }
+          if (path == kindsSyncPath) kindsChanged = true;
+          if (path == mountsSettingsPath) mountsChanged = true;
+        },
+      );
+      final result = await sync.sync(
+        opened,
+        trigger: trigger,
+        initialMode: initialMode,
+        pushOnly: pushOnly,
+        remoteChanged: remoteChanged,
+      );
+      if (!_owns(opened, generation)) return false;
+      // Another device changed the calendar list: show it now, not at the
+      // next launch (the A24 kept an old unfiltered list until a restart).
+      if (calendarsChanged) unawaited(refreshCalendarFeeds(force: true));
+      if (kindsChanged) await reloadKindRegistry();
+      if (mountsChanged) await reloadMounts();
+      if (!_owns(opened, generation)) return false;
+      final revisionConflicts = await _ingestRevisions(
+        opened,
+        generation,
+        revisionDatabase,
+      );
+      if (revisionConflicts == null) return false;
+      if (revisionPublisher != null &&
+          materializedRevisionIds.isNotEmpty &&
+          result.conflicts == 0) {
+        await revisionPublisher.acknowledge(materializedRevisionIds);
+      }
+      var concurrentConflict = false;
+      if (syncedNote != null && syncedNote == note) {
+        final diskExists = await opened.storage.exists(syncedNote);
+        final diskSource = diskExists
+            ? await opened.storage.readText(syncedNote)
+            : null;
+        if (!_owns(opened, generation)) return false;
+        final editorChanged = revisionBeforeSync != editRevision || dirty;
+        // A missing never-saved daily is not a deletion unless sync changed it.
+        if (editorChanged &&
+            (diskSource != null || syncChangedNote) &&
+            diskSource != sourceBeforeSync &&
+            diskSource != source &&
+            !(syncedNote == _lastSavedPath && diskSource == _lastSavedSource)) {
+          await createSyncConflict(
+            opened,
+            syncedNote,
+            localBytes: utf8.encode(source),
+            remoteBytes: diskSource == null ? null : utf8.encode(diskSource),
+          );
+          if (!_owns(opened, generation)) return false;
+          final flushedSource = source;
+          await _persistNote(opened, syncedNote, flushedSource);
+          if (!_owns(opened, generation)) return false;
+          _lastSavedSource = flushedSource;
+          _lastSavedPath = syncedNote;
+          concurrentConflict = true;
+        } else if (editorChanged && diskSource != sourceBeforeSync) {
+          // The disk holds something this controller itself wrote — either
+          // exactly what the editor shows, or the last 400ms autosave that
+          // landed mid-sync before the user kept typing. Both versions are
+          // this session's own writes: nothing foreign, no conflict. Flush
+          // the buffer if it has moved past the autosave on disk.
+          if (diskSource != source) {
+            final flushedSource = source;
+            await _persistNote(opened, syncedNote, flushedSource);
+            if (!_owns(opened, generation)) return false;
+            _lastSavedSource = flushedSource;
+            _lastSavedPath = syncedNote;
+          }
+        } else if (!editorChanged && diskSource != sourceBeforeSync) {
+          source = diskSource ?? emptyDailyTemplate(syncedNote) ?? '';
+        }
+      }
+      final conflicts = await loadSyncConflicts(opened);
+      if (!_owns(opened, generation)) return false;
+      // Decoupled from the scan below: a peer's reading file is the whole
+      // point of cross-device progress, but pulling it says nothing about the
+      // vault's *content*, so it must not drag a full rescan along with it.
+      if (result.downloadedReadingState) {
+        await reloadReadingState(opened: opened, generation: generation);
+      }
+      if (result.requiresIndexRefresh ||
+          concurrentConflict ||
+          indexedRevision < savedRevision) {
+        // Automatic pulls must not hold the poll gate during a SAF scan
+        // (minutes on large vaults). _scan coalesces subsequent changes.
+        if (const {
+          'poll',
+          'autosave',
+          'note-close',
+          'startup',
+          'resume',
+          'background',
+        }.contains(trigger)) {
+          unawaited(_scan(opened, generation: generation, updateStatus: false));
+        } else {
+          syncStage = 'index-local-changes';
+          rebuildProgress = 0;
+          notifyListeners();
+          try {
+            // Through _scan, not opened.rebuildIndex: this is the *most frequent*
+            // reindex trigger — any sync that changed anything — so running it
+            // inline here would have left the common case on the root isolate and
+            // undone the whole point of the worker. Sync owns the status line, so
+            // the built-in status updates are suppressed and progress is routed to
+            // syncProgressTick instead.
+            await _scan(
+              opened,
+              generation: generation,
+              updateStatus: false,
+              onProgress: (complete, total) {
+                rebuildProgress = total == 0 ? 1 : complete / total;
+                _tickSyncProgress();
+              },
+            );
+          } finally {
+            if (_owns(opened, generation)) {
+              rebuildProgress = null;
+              _tickSyncProgress();
+            }
+          }
+        }
+      }
+      if (!_owns(opened, generation)) return false;
+      lastSync = result;
+      _pollNextAt = null;
+      _pollFailures = 0;
+      lastSyncAt = _now();
+      _transientFailures = 0;
+      _firstTransientFailureAt = null;
+      syncConflicts = conflicts;
+      final changed =
+          result.uploaded +
+          result.downloaded +
+          result.deletedLocal +
+          result.deletedRemote +
+          result.repaired +
+          result.renamed;
+      // A forked revision history is not a failed sync: note content converges
+      // through file sync. Reported once via status; never via syncError, which
+      // renders the whole dashboard as "Sync paused".
+      status =
+          conflicts.isNotEmpty ||
+              concurrentConflict ||
+              revisionConflicts.isNotEmpty
+          ? 'Needs attention'
+          : changed == 0
+          ? 'Up to date'
+          : 'Synced';
+      notifyListeners();
+      return true;
+    } on SyncDeferred {
+      if (!_owns(opened, generation)) return false;
+      status = 'Sync deferred while editing';
+      queueCloudSync();
+      notifyListeners();
+      if (localContentChanged) {
+        unawaited(_scan(opened, generation: generation, updateStatus: false));
+      }
+      return false;
+    } catch (error, stack) {
+      debugPrintStack(
+        label: 'Nextcloud sync failed: $error',
+        stackTrace: stack,
+      );
+      // A failed sync and a pending conflict are different facts. Nulling the
+      // error whenever any conflict existed meant that on a vault with one
+      // stale record — which is where sync problems are most likely — every
+      // sync failure was silently discarded.
+      if (!_owns(opened, generation)) return false;
+      final transient = error is WebDavStatusException
+          ? error.statusCode >= 500 && error.statusCode <= 599 ||
+                const {423, 429}.contains(error.statusCode)
+          : error is SocketException ||
+                error is TimeoutException ||
+                error is HandshakeException ||
+                (error is HttpException &&
+                    !RegExp(r'\b[1-5]\d{2}\b').hasMatch(error.message));
+      if (transient) {
+        _transientFailures++;
+        _firstTransientFailureAt ??= _now();
+      } else {
+        _transientFailures = 0;
+        _firstTransientFailureAt = null;
+      }
+      final quiet =
+          const {
+            'autosave',
+            'poll',
+            'background',
+            'resume',
+            'startup',
+          }.contains(trigger) &&
+          transient &&
+          _transientFailures < 3 &&
+          _now().difference(_firstTransientFailureAt!) <
+              const Duration(minutes: 10);
+      syncError = quiet ? null : friendlySyncError(error);
+      if (_isAuthFailure(error)) {
+        _pollBlocked = true;
+        _pollNextAt = null;
+        _pollFailures = 0;
+      } else {
+        const delays = <Duration>[
+          Duration(seconds: 25),
+          Duration(seconds: 50),
+          Duration(seconds: 100),
+          Duration(seconds: 200),
+          Duration(seconds: 300),
+        ];
+        final delay = delays[_pollFailures.clamp(0, delays.length - 1)];
+        _pollFailures++;
+        _pollNextAt = _now().add(delay);
+      }
+      status = quiet ? 'Offline — will sync when connected' : syncError!;
+      notifyListeners();
+      final conflicts = await loadSyncConflicts(opened);
+      if (!_owns(opened, generation)) return false;
+      syncConflicts = conflicts;
+      if (localContentChanged) {
+        await _scan(opened, generation: generation, updateStatus: false);
+        if (!_owns(opened, generation)) return false;
+      }
+      if (syncConflicts.isNotEmpty && !quiet) {
+        status = 'Needs attention';
+        notifyListeners();
+      }
+      return false;
+    } finally {
+      // Clear the flag *before* the two awaits, not after: a hang in either
+      // would otherwise leave `syncing` true with no sync running, which locks
+      // every action on the Sync dashboard.
+      if (_owns(opened, generation)) {
+        syncing = false;
+        syncStage = null;
+        notifyListeners();
+      }
+      await VaultLock.release(opened.storage, 'ui');
+      if (keepRunningOffscreen && _owns(opened, generation)) {
+        await _stopSyncForeground();
+        if (_foregroundGeneration == generation) _foregroundGeneration = null;
+      }
+    }
+  }
+
+  Future<bool> _resolveConflict(
+    SyncConflict conflict,
+    SyncConflictResolution resolution, {
+    String? mergedText,
+    bool reindex = true,
+  }) async {
+    final opened = vault;
+    final config = cloud;
+    final generation = _vaultGeneration;
+    if (opened == null || config == null || !config.isReady) {
+      // Never refuse silently — the norm this codebase states at
+      // SyncDashboardScreen._run, and the reason a bulk resolve could report
+      // success over an untouched vault.
+      syncError =
+          'Nextcloud is not connected, so conflicts cannot be resolved.';
+      status = 'Needs attention';
+      notifyListeners();
+      return false;
+    }
+    if (dirty && note == conflict.path) {
+      final saved = await save(syncAfter: false);
+      if (!_owns(opened, generation)) return false;
+      if (!saved || dirty) {
+        syncError = 'Save the open note before resolving this conflict.';
+        status = 'Needs attention';
+        notifyListeners();
+        return false;
+      }
+    }
+    final revisionBeforeResolve = editRevision;
+    final resolvingNote = note;
+    // Announce the attempt before doing any of it. A resolve is a network
+    // write plus an index refresh — seconds to minutes on a busy vault — and
+    // this method used to notify exactly once, at the very end, so nothing
+    // could tell "working" from "dead button". During the A24 incident I twice
+    // concluded a resolve had failed while it was still running.
+    status = 'Resolving conflict…';
+    notifyListeners();
+    // Same single-owner rule as syncNow, and for a stronger reason: this is the
+    // one operation that deliberately overwrites one side of a disagreement.
+    // The background service can be mid-sync in its own engine, and a resolve
+    // landing inside that pass writes the losing side to a server the other
+    // process is still reconciling against a listing taken before the write.
+    // syncNow has taken the lock since the service existed; the resolve — the
+    // more destructive of the two — took nothing.
+    //
+    // A distinct owner from syncNow's 'ui', not a nicety: the lock is
+    // re-entrant by owner and [VaultLock.release] deletes the file, so a
+    // resolve tapped during a running auto-sync would take the same lock, then
+    // hand the service the vault the moment it finished — mid-sync, in the same
+    // process. Under its own name it waits for the lock instead, bounded by
+    // [resolveLockWait] (background syncs run back to back).
+    final deadline = DateTime.now().add(resolveLockWait);
+    var acquired = await VaultLock.acquire(opened.storage, 'ui-resolve');
+    if (!acquired && resolveLockWait > Duration.zero) {
+      status = 'Waiting for the running sync…';
+      notifyListeners();
+    }
+    while (!acquired && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!_owns(opened, generation)) return false;
+      acquired = await VaultLock.acquire(opened.storage, 'ui-resolve');
+    }
+    if (!acquired) {
+      if (!_owns(opened, generation)) return false;
+      syncError = 'A sync is running. Try again in a moment.';
+      status = 'Needs attention';
+      notifyListeners();
+      return false;
+    }
+    try {
+      if (!_owns(opened, generation)) return false;
+      await NextcloudSync(
+        config,
+        canReplaceLocal: (path) =>
+            _owns(opened, generation) &&
+            ((path != resolvingNote && path != note) ||
+                (revisionBeforeResolve == editRevision && !dirty)),
+      ).resolveConflict(opened, conflict, resolution, mergedText: mergedText);
+      if (!_owns(opened, generation)) return false;
+      if (resolvingNote == conflict.path && note == resolvingNote) {
+        final resolvedSource = await opened.storage.exists(conflict.path)
+            ? await opened.readText(conflict.path)
+            : emptyDailyTemplate(conflict.path) ?? '';
+        if (!_owns(opened, generation)) return false;
+        if (revisionBeforeResolve == editRevision &&
+            !dirty &&
+            note == resolvingNote) {
+          source = resolvedSource;
+        }
+      }
+      // Refresh from disk rather than just filtering out this one id: a
+      // resolve can also self-heal other now-matching records.
+      final conflicts = await loadSyncConflicts(opened);
+      if (!_owns(opened, generation)) return false;
+      syncConflicts = conflicts;
+      syncError = null;
+      status = syncConflicts.isEmpty ? 'Conflict resolved' : 'Needs attention';
+      // The resolution is complete once the remote write and the record
+      // cleanup have landed. Reindexing is bookkeeping that follows from it,
+      // and awaiting it here meant waiting on a full scan *plus one queued
+      // repeat* (see _scan) before saying anything — the ten minutes the user
+      // spent staring at an unchanged row.
+      if (reindex) {
+        unawaited(refreshIndex(updateStatus: false, always: true));
+      }
+    } catch (error) {
+      if (!_owns(opened, generation)) return false;
+      // Keep the conflict in the list rather than silently dropping it —
+      // an error here (e.g. the remote moved again) must stay visible, not
+      // leave the user thinking it resolved when it didn't.
+      syncError = friendlySyncError(error);
+      status = 'Needs attention';
+      notifyListeners();
+      return false;
+    } finally {
+      await VaultLock.release(opened.storage, 'ui-resolve');
+    }
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _startSyncForeground(String detail) => _syncForeground(
+    () => AndroidTreeVaultStorage.startSyncForeground(detail: detail),
+  );
+
+  Future<void> _updateSyncForeground(String detail) => _syncForeground(
+    () => AndroidTreeVaultStorage.updateSyncForeground(detail: detail),
+  );
+
+  Future<void> _stopSyncForeground() =>
+      _syncForeground(AndroidTreeVaultStorage.stopSyncForeground);
+
+  Future<void> _syncForeground(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (error) {
+      // Checkpoints still make the sync resumable if Android rejects a
+      // foreground-service start (for example, from a background context).
+      debugPrint('Android sync foreground service unavailable: $error');
+    }
+  }
+}

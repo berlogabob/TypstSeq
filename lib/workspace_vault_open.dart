@@ -1,0 +1,497 @@
+part of 'workspace_controller.dart';
+
+extension _WorkspaceVaultOpen on WorkspaceController {
+  void _close(String message, {NextcloudConfig? nextCloud}) {
+    // The search file is a cache; a vault that vanished mid-close just loses it.
+    _workerShutdowns.add(flushSearch().catchError((_) {}));
+    _vaultGeneration++;
+    _autoClusterStarted = false;
+    _clusterSnapshot = null;
+    _clusterNames = const {};
+    _mountFetcher = null;
+    _feedFlight = null;
+    _eventCreates.clear();
+    if (_foregroundGeneration != null) {
+      _foregroundGeneration = null;
+      unawaited(_stopSyncForeground());
+    }
+    _cancelTimers();
+    _shutdownWorker();
+    _noteMutations.clear();
+    _noteMutationVersions.clear();
+    _mutationRefreshQueued = false;
+    _mutationRefreshFuture = null;
+    _rescanQueued = false;
+    syncing = false;
+    syncStage = null;
+    rebuilding = false;
+    _indexPending = false;
+    rebuildProgress = null;
+    feedEvents = [];
+    calendarSettings = {};
+    kindRegistry.value = const {};
+    ontologyDomains.value = const [];
+    mounts = const [];
+    githubConflicts = [];
+    _mountPaths = const {};
+    vault = null;
+    entry = null;
+    note = null;
+    index = null;
+    // Tied to the index it was built from — a closed vault must not leave a
+    // resolver behind that still answers for the old one.
+    linkResolver = null;
+    _publishCalendar(null);
+    // Was left behind on vault switch, so a freshly opened vault could show the
+    // previous one's clusters until its first derivation landed.
+    communities = null;
+    _derivedRevision = -1;
+    validation = null;
+    searchIndex = PkmsSearchIndex.empty();
+    searchReady = false;
+    searchRevision = 0;
+    helperSource = '';
+    typstPackageFiles = const {};
+    typstPackagesReady = false;
+    bibliographySource = '';
+    zoteroBibSource = '';
+    projectBibSources = const {};
+    mergedReading = const [];
+    cloud = nextCloud;
+    lastSync = null;
+    syncConflicts = const [];
+    lastSyncAt = null;
+    lastPollAt = null;
+    _lastAutosaveSyncAt = null;
+    _firstTransientFailureAt = null;
+    _transientFailures = 0;
+    syncError = null;
+    storageHealthy = false;
+    _setDirty(false);
+    savedRevision = editRevision;
+    indexedRevision = editRevision;
+    lastEditAt = null;
+    source = '';
+    status = message;
+    notifyListeners();
+  }
+
+  Future<void> _openVault(
+    VaultEntry next, {
+    String? trigger,
+    VaultStorage? storage,
+  }) async {
+    startupMark('open-start', {'trigger': trigger});
+    final generation = ++_vaultGeneration;
+    typstPackagesReady = false;
+    typstPackageFiles = const {};
+    _mountFetcher = null;
+    _feedFlight = null;
+    _eventCreates.clear();
+    mounts = const [];
+    _mountPaths = const {};
+    _mountWarning = null;
+    _cancelTimers();
+    _shutdownWorker();
+    _noteMutations.clear();
+    _noteMutationVersions.clear();
+    _mutationRefreshQueued = false;
+    _mutationRefreshFuture = null;
+    if (_foregroundGeneration != null) {
+      _foregroundGeneration = null;
+      unawaited(_stopSyncForeground());
+    }
+    syncing = false;
+    syncStage = null;
+    rebuilding = false;
+    rebuildProgress = null;
+    _pollInFlight = false;
+    _indexPending = true;
+    _indexFailed = false;
+    try {
+      final opened = Vault.withStorage(
+        CompositeVaultStorage(storage ?? next.storage, {}),
+      );
+      flushStartupTraceWhenReady(opened);
+      await opened.ensureCreated(
+        createIfMissing:
+            next.storageKind != 'android-tree' &&
+            !vaultNeedsAndroidTreeMigration(next),
+      );
+      if (_disposed || generation != _vaultGeneration) return;
+      final todayInstant = _now();
+      final today = await opened.todayNote(todayInstant);
+      if (_disposed || generation != _vaultGeneration) return;
+      final loadedFiles = <String, Uint8List>{};
+      for (final asset
+          in (await TylogAssets.load()).managedVaultFiles.entries) {
+        if (_disposed || generation != _vaultGeneration) return;
+        final bytes = await opened.storage.readBytes(asset.key);
+        loadedFiles[asset.key] = bytes;
+        loadedFiles['/${asset.key}'] = bytes;
+      }
+      if (_disposed || generation != _vaultGeneration) return;
+      // Fast path: assign what a handful of reads can give us right away so
+      // the UI is usable immediately, instead of waiting on a full index +
+      // search-index rebuild (thousands of sequential reads on SAF vaults).
+      feedEvents = [];
+      calendarSettings = {};
+      vault = opened;
+      kindRegistry.value = const {};
+      ontologyDomains.value = const [];
+      await reloadKindRegistry();
+      await reloadClusterSnapshot();
+      if (!_owns(opened, generation)) return;
+      entry = next;
+      note = today;
+      // The worker owns the production index cache. Decoding the complete
+      // compressed index here duplicates its work and can stall the root
+      // isolate before the editor is usable; in-process callers still retain
+      // the warm-cache fast path.
+      final cached = _useWorker ? null : await opened.loadIndex();
+      final loaded =
+          cached?.notesByPath.keys.any((p) => p.startsWith('ext/')) == true
+          ? null
+          : cached;
+      if (_disposed || generation != _vaultGeneration) return;
+      index = loaded;
+      if (loaded != null) _startAutoCluster(loaded);
+      // Not via _retainIndex — a new vault must not inherit the previous one's
+      // index object. But the resolver still has to exist from the moment the
+      // index does: this is the fast path, so the editor starts rendering
+      // mention chips well before the first scan finishes, and until now
+      // linkResolver stayed null for all of that window.
+      linkResolver = entityIndex == null
+          ? null
+          : LinkResolver(entityIndex!.notes);
+      _publishCalendar(loaded);
+      validation = null;
+      searchIndex = PkmsSearchIndex.empty();
+      searchReady = false;
+      searchRevision = 0;
+      helperSource = await opened.storage.readText(Vault.helperPath);
+      if (_disposed || generation != _vaultGeneration) return;
+      typstPackageFiles = loadedFiles;
+      bibliographySource = await opened.storage.exists(Vault.bibliographyPath)
+          ? await opened.storage.readText(Vault.bibliographyPath)
+          : '';
+      if (_disposed || generation != _vaultGeneration) return;
+      zoteroBibSource = await opened.storage.exists(Vault.zoteroBibPath)
+          ? await opened.storage.readText(Vault.zoteroBibPath)
+          : '';
+      if (_disposed || generation != _vaultGeneration) return;
+      projectBibSources = await loadProjectBibliographies(opened.storage);
+      if (_disposed || generation != _vaultGeneration) return;
+      lastSync = null;
+      syncConflicts = await loadSyncConflicts(opened);
+      if (_disposed || generation != _vaultGeneration) return;
+      cloud = next.cloud;
+      lastSyncAt = null;
+      lastPollAt = null;
+      _lastAutosaveSyncAt = null;
+      _firstTransientFailureAt = null;
+      _transientFailures = 0;
+      syncError = null;
+      storageHealthy = null;
+      savedRevision = editRevision;
+      indexedRevision = editRevision;
+      lastEditAt = null;
+      _setDirty(false);
+      final initialRead = await readNoteSnapshot(today);
+      startupMark('today-readable');
+      if (initialRead.editRevision == editRevision) source = initialRead.source;
+      if (_disposed || generation != _vaultGeneration) return;
+      status = _mountWarning ?? 'Vault opened — indexing…';
+      notifyListeners();
+      startupMark('fast-path-done');
+      unawaited(_loadVendoredPackages(opened, generation, loadedFiles));
+      moduleUpdates.clear();
+      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+        unawaited(checkModuleUpdates(automatic: true));
+      }
+      if (inspector == null) {
+        unawaited(refreshCalendarFeeds(force: true));
+        _feedTimer = Timer.periodic(
+          const Duration(hours: 1),
+          (_) => unawaited(refreshCalendarFeeds()),
+        );
+      }
+      unawaited(_sweepSafBackups(opened));
+      unawaited(reloadReadingState(opened: opened, generation: generation));
+      if (_useWorker && storage == null) {
+        final worker = await VaultWorkerClient.spawn(
+          entry: next,
+          deviceId: deviceId,
+        );
+        if (!_owns(opened, generation)) {
+          await worker.dispose();
+          return;
+        }
+        _worker = worker;
+      }
+      // No usable cache on disk: this open faces a full Typst pass over the
+      // whole vault unless another device's index donor is already here.
+      final coldIndex = _useWorker
+          ? !await opened.storage.exists(Vault.indexPath)
+          : index == null || index!.version != kVaultIndexVersion;
+      Future<void>? firstSync;
+      if (next.cloud?.isReady ?? false) {
+        if (trigger != null) {
+          firstSync = syncNow(trigger: trigger);
+          unawaited(firstSync);
+        }
+      }
+      // Gates itself: an account, or a Nextcloud Desktop folder (revisions).
+      startCloudPolling();
+      // Heavy index + search-index build runs in the background, using the
+      // on-disk cache/fingerprints (force: false) so it's much faster than a
+      // full rebuild.
+      //
+      // A cold index waits for that first sync, because the sync is what
+      // carries the peers' donors. Started in parallel it would read an empty
+      // donor directory and spend ~17 minutes re-querying Typst for notes
+      // another device already inspected. The UI is already usable from the
+      // fast path above, so the wait costs nothing visible. whenComplete, not
+      // then: a failed sync must still leave the vault indexed.
+      // A storage override can't be rebuilt from `next` inside the isolate, so
+      // that (test-only) path stays in-process.
+      // One startup scan, after the mounts load so it covers them: started
+      // beside reloadMounts, the mount rescan queued a second full pass on
+      // every launch (A24, 2026-11-29: 4.8 s + 6.4 s).
+      unawaited(() async {
+        await reloadMounts(rescan: false);
+        if (!_owns(opened, generation)) return;
+        // The mounts this open found; one added while the scan runs refreshes
+        // through its own add path.
+        final githubMounts = [
+          for (final mount in mounts)
+            if (mount.source.kind == 'github') mount,
+        ];
+        if (coldIndex && firstSync != null) {
+          try {
+            await firstSync;
+          } catch (_) {
+            // The startup scan also proceeds after a failed sync.
+          }
+          if (!_owns(opened, generation)) return;
+          await _activeScan;
+          if (!_owns(opened, generation)) return;
+          if (_mountPaths.isNotEmpty ||
+              index == null ||
+              index!.version != kVaultIndexVersion) {
+            await _scan(opened, generation: generation, showProgress: true);
+          }
+        } else {
+          await _scan(opened, generation: generation, showProgress: true);
+        }
+        if (!_owns(opened, generation)) return;
+        for (final mount in githubMounts) {
+          unawaited(refreshMount(mount, automatic: true));
+        }
+      }());
+    } catch (error) {
+      if (!_disposed && generation == _vaultGeneration) {
+        close('Open failed: $error', nextCloud: next.cloud);
+      }
+    }
+  }
+
+  Future<void> _loadVendoredPackages(
+    Vault opened,
+    int generation,
+    Map<String, Uint8List> managedFiles,
+  ) async {
+    final loadedFiles = <String, Uint8List>{};
+    // Load user-vendored Typst packages (e.g. @preview/<name>:<ver> dropped
+    // into _system/packages/<name>/<ver>/...) so notes can import them.
+    // Managed tylog files are loaded afterward and take precedence on any
+    // key collision. Walk one directory level at a time for SAF vaults.
+    var hasPackages = false;
+    try {
+      hasPackages = await opened.storage.exists('_system/packages');
+    } catch (_) {
+      // Treat an unreadable package directory like unreadable package files.
+    }
+    if (hasPackages) {
+      if (_disposed || generation != _vaultGeneration) return;
+      final directories = <String>['_system/packages'];
+      while (directories.isNotEmpty) {
+        final dir = directories.removeLast();
+        List<VaultStorageEntry> entries;
+        try {
+          entries = await opened.storage.list(path: dir);
+          if (_disposed || generation != _vaultGeneration) return;
+        } catch (_) {
+          continue;
+        }
+        for (final entry in entries) {
+          if (entry.isDirectory) {
+            directories.add(entry.path);
+            continue;
+          }
+          try {
+            final bytes = await opened.storage.readBytes(entry.path);
+            if (_disposed || generation != _vaultGeneration) return;
+            loadedFiles[entry.path] = bytes;
+            loadedFiles['/${entry.path}'] = bytes;
+          } catch (_) {
+            // Skip unreadable vendored package files; don't abort open.
+          }
+        }
+      }
+    }
+    if (!_owns(opened, generation)) return;
+    loadedFiles.addAll(managedFiles);
+    typstPackageFiles = loadedFiles;
+    typstPackagesReady = true;
+    notifyListeners();
+  }
+
+  Future<void> _reloadClusterSnapshot() async {
+    final opened = vault;
+    Map<String, List<String>>? snapshot;
+    try {
+      if (opened != null &&
+          await opened.storage.exists('_system/clusters/snapshot.json')) {
+        final json =
+            jsonDecode(
+                  await opened.storage.readText(
+                    '_system/clusters/snapshot.json',
+                  ),
+                )
+                as Map;
+        final raw = json['clusters'];
+        if (json['schema'] == 1 &&
+            raw is Map &&
+            raw.entries.every(
+              (e) =>
+                  e.key is String &&
+                  e.value is List &&
+                  (e.value as List).every((tag) => tag is String),
+            )) {
+          snapshot = {
+            for (final e in raw.entries)
+              e.key as String: (e.value as List).cast<String>(),
+          };
+        }
+      }
+    } catch (_) {
+      snapshot = null; // Malformed snapshot: fall back to computing.
+    }
+    final names = opened == null
+        ? const <String, String>{}
+        : await _readClusterNames(opened);
+    if (identical(vault, opened)) {
+      _clusterSnapshot = snapshot;
+      _clusterNames = names;
+    }
+  }
+
+  /// Re-reads `_system/clusters/names.json` (schema {"schema": 1, "names": ...})
+  /// into memory. Kept alongside [reloadClusterSnapshot] so a user rename stays
+  /// in sync with the snapshot. Malformed or unreadable data falls back to {}.
+  Future<Map<String, String>> _readClusterNames(Vault opened) async {
+    try {
+      if (!await opened.storage.exists('_system/clusters/names.json')) {
+        return const {};
+      }
+      final json =
+          jsonDecode(
+                await opened.storage.readText('_system/clusters/names.json'),
+              )
+              as Map;
+      final raw = json['names'];
+      if (json['schema'] == 1 && raw is Map) {
+        return {
+          for (final e in raw.entries)
+            if (e.key is String && e.value is String)
+              e.key as String: e.value as String,
+        };
+      }
+    } catch (_) {}
+    return const {};
+  }
+
+  void _startAutoCluster(VaultIndex current) {
+    if (Platform.environment.containsKey('FLUTTER_TEST') ||
+        _autoClusterStarted ||
+        !(Platform.isMacOS || Platform.isWindows || Platform.isLinux)) {
+      return;
+    }
+    _autoClusterStarted = true;
+    unawaited(_autoClusterIfStale(current));
+  }
+
+  // shortcut: phones skip automatic clustering to avoid concurrent writes to synced vaults.
+  Future<void> _autoClusterIfStale(VaultIndex current) async {
+    final opened = vault;
+    final generation = _vaultGeneration;
+    if (opened == null) return;
+    try {
+      var stale = true;
+      if (await opened.storage.exists('_system/clusters/snapshot.json')) {
+        try {
+          final snapshot = ClusterSnapshot.fromJson(
+            jsonDecode(
+                  await opened.storage.readText(
+                    '_system/clusters/snapshot.json',
+                  ),
+                )
+                as Map,
+          );
+          stale =
+              DateTime.now().toUtc().difference(
+                DateTime.parse(snapshot.generatedAt).toUtc(),
+              ) >
+              const Duration(hours: 24);
+        } on Object {
+          stale = true;
+        }
+      }
+      if (stale && _owns(opened, generation)) {
+        await runClusterStep(opened.storage, current, now: DateTime.now());
+        await reloadClusterSnapshot();
+        await refreshDerived();
+      }
+    } catch (_) {
+      // Automatic clustering is best-effort; the Incoming action can retry.
+    }
+  }
+
+  Future<void> _runIdleMaintenance() async {
+    if (_disposed || _copyingVault) return;
+    if (dirty) return;
+    if (lastEditAt != null &&
+        _now().difference(lastEditAt!) < const Duration(seconds: 3)) {
+      queueCloudSync();
+      return;
+    }
+    if (syncing) {
+      _cloudAutosave = Timer(const Duration(seconds: 1), _runIdleMaintenance);
+      return;
+    }
+    if (cloud?.isReady ?? false) {
+      // Conflicted paths are skipped per-path by the sync loop; see pollTick.
+      await syncNow(trigger: 'autosave');
+      return;
+    }
+    await refreshIndex();
+  }
+
+  Future<void> _sweepSafBackups(Vault opened) =>
+      sweepVaultLeftovers(opened.storage);
+
+  void _cancelTimers() {
+    _githubPushTimer?.cancel();
+    _autosave?.cancel();
+    _cloudAutosave?.cancel();
+    stopCloudPolling();
+  }
+
+  void _shutdownWorker() {
+    final worker = _worker;
+    _worker = null;
+    _indexing = false;
+    if (worker != null) _workerShutdowns.add(worker.dispose());
+  }
+}
