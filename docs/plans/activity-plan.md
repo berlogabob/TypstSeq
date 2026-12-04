@@ -2620,3 +2620,22 @@ No device pass or release in this wave; one release after all waves (plan line F
 - [x] W61.12 (luna) check: every reader of `NoteRef.partOf` shows a link-form parent (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W61.13 (claude) vault copy check: old and new rules resolve the same parents (counts only) (vault copy (11206 notes, 263 with header part_of: bare id 230, plain title 34, [[...]] 0, unresolved 0): parent sets changed off 0, on 0; targets missing from scan 0; switch-on rewrite adds 0 broken links (= 0 unresolved targets); counts only, copy read-only; gate green 18:26)
 - [x] W61.14 (claude) flip: `partOfWritesLinks = true` before FR (user 2026-12-03 "On in the release"); changelog line: update every device (partOfWritesLinks=true; tests pinning bare ids now expect [[id|Title]] (widget_test, entity_table_source, part_of_edit_check, core part_of tests), switch-off test kept per writer; teardowns restore true; CHANGELOG line; core+app gates green 18:34)
+
+## Wave 62: Boards hang, delete then sync (A24), handoff carry-overs
+Plan: `~/.claude/plans/search-on-prepared-materials-zazzy-willow-of-f2113886-5d29-41ba-b195-6c04cf2ae1d5.md`. Rows: `docs/plans/w62/tasks.tsv`, briefs `docs/plans/w62/briefs/`, runs `docs/plans/w62-runs.tsv`, gate `tool/w62_gate.sh`, preflight `tool/w62_preflight.sh`. Executors: luna = test rows, terra = core rows, sonnet = app rows, haiku = summaries, claude = review/gates/device.
+Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.load()` per-note `hasBoardItems`, O(n^2)); deleting an article gave a raw `PathNotFoundException` snack and then a "This device deleted; Nextcloud changed" conflict. Play Protect scan prompt on the A24 install: expected for a sideloaded APK, no task.
+- [ ] W62.A1 (luna) test first: `boardEntityIds(index)` in one pass
+- [ ] W62.A1b (terra) `boardEntityIds`: owners + ancestors, one `childrenByParent`
+- [ ] W62.A2 (luna) test first: Boards tab loads a 20k-note index fast
+- [ ] W62.A2b (sonnet) Boards tab uses `boardEntityIds`; children map once per build
+- [ ] W62.A3 (claude) P30 `.profiletest`: time Library -> Boards before/after
+- [ ] W62.B0 (claude, haiku summary) evidence: who changed the remote article after the A24 delete (WebDAV props/versions, Mac copy, indexer/heal/enrich/pipeline logs)
+- [ ] W62.B1 (luna) test first: writing to a deleted note throws `NoteDeletedException`, writes nothing, refreshes the index
+- [ ] W62.B1b (sonnet) `_mutateNote` existence check + friendly snack wording
+- [ ] W62.B2 (luna, after B0 + user decision) sync test for the delete-vs-remote-change case B0 finds
+- [ ] W62.B2b (terra, after B2) path_sync fix; mass-wipe guard and cursor rules kept
+- [ ] W62.B3 (claude) A24 `.profiletest`: delete an article, sync, no conflict, no raw snack
+- [ ] W62.C1 (luna test, terra code) = W47.7: held-out top-1 for 2+ candidate rows in `evaluateLinks`; real-vault run vs reranker 35/40
+- [ ] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window
+- [ ] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
+- [ ] W62.C4 (claude) = W56.L11 phone half, in the A3/B3 device pass
