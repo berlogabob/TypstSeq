@@ -1076,7 +1076,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
 
 ### Phase 4: thesis evidence
 - [x] W36.26 (luna) node cron after the mirror appends the snapshot to `data/storage_metrics.jsonl` — openlabtwin 508aa77: loans {returned, median_hours, open_tagged} + by_channel (tylog/import/office, closed vocabulary); cron 04:00 → ~/storage_metrics.jsonl on the node (takes effect on the next edge-setup run)
-- [ ] W36.27 (Claude) effort table: old office / new office / `/loan` line / TyLog sentence
+- [ ] W36.27 (Claude) [2026-12-04 user: spreadsheet runs in parallel during the test period to compare old vs new; time both on the same loans] effort table: old office / new office / `/loan` line / TyLog sentence
 - [ ] W36.28 (user) label the gold set (40-line template from P9)
 - [ ] W36.29 (Claude) status doc v2 with real numbers [2026-12-04 user: write now, human parts pending] **Draft committed 55484b01: `docs/thesis/2026-12-04-status-v2.pdf` (3 pages, every number sourced). Open until W36.27 human seconds and W36.18 shelf count are filled; vault has 0 loan tasks so loan figures are empty.**
 
@@ -2673,7 +2673,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W63.7 #48.11 doc comments on VaultStorage, VaultIndex, NoteRef, TaskRef, scanVaultStorage, validateVaultPath
 - [x] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet — test/w63/vaults_sheet_test.dart (menu entry -> own callback, active not switchable, move gating, friendlyVaultPath; fails when forget/delete are swapped); settings_sheet already pumped by settings_walk/search/sections tests
 - [ ] W63.9 (user) #48.8 first golden tests — needs a decision: goldens made on the Mac differ from the Linux CI runner; generate on CI (macOS job) or run goldens only on macOS
-- [ ] W63.10 (user) #47.3 macOS signing/notarization or documented Gatekeeper workaround; #47.2 onboarding; #47.6 Russian UI; #47.4 minor/major bump rule; #48.1-3 big splits; #48.9 Typst bridge Dart tests
+- [ ] W63.10 (user) #47.3 macOS signing: A (README workaround) for now, user getting an Apple ID, revisit then; #47.2 onboarding; #47.6 Russian UI; #47.4 minor/major bump rule; #48.1-3 big splits; #48.9 Typst bridge Dart tests
 
 ## Future: natural capture writes back (finding docs/plans/2026-12-04-findings-natural-capture.md; saved by the user 2026-12-04, not scheduled)
 - [ ] NC.1 (later) design one primitive: sentence -> extracted action -> confirm? -> connector write -> result chip; decide whether loans keep the accept step
@@ -2682,3 +2682,6 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] NC.4 (later) audit every connector (GitHub mounts, OLT, calendars) for write-back: does a sentence create/change an issue, a loan, an event?
 - [ ] NC.5 (later) W36.27 framing: drop the typed `/loan` way from the effort table; time the plain sentence path once NC.1-3 work
 - [ ] OLT.1 (office) Take back on an untagged item asks for "Holder" even when only one person holds it; preselect the single holder (user 2026-12-04: "why do I need to assign a person on back?"). apps/office/lib/item_page.dart:58
+- [ ] OLT.2 (office) on-demand CSV export of loans + movements (all columns, date filter); today only equipment requests (report_screen.dart) and anonymous usage views (scripts/usage_export.py) export
+- [ ] OLT.3 (node) nightly backup cron on the Linux node (techlab-01): CSV/SQL dump of items, stock, loans, movements, people, kept N days; check existing node crons first (storage_metrics 04:00)
+- [ ] OLT.4 (office) filtered report like UNIDCOM RIMS: by period, item/category, person/course, place, status; on-screen table + CSV/PDF
