@@ -41,6 +41,11 @@ part 'rich_editor/document_model.dart';
 part 'rich_editor/outline.dart';
 part 'rich_editor/editing_controller.dart';
 part 'rich_editor/editor_widgets.dart';
+part 'rich_editor/editor_popup.dart';
+part 'rich_editor/editor_embeds.dart';
+part 'rich_editor/editor_parse.dart';
+part 'rich_editor/editor_serialize.dart';
+part 'rich_editor/editor_spans.dart';
 part 'rich_editor/window_controller.dart';
 
 bool shouldUseVirtualPlainEditor(TyLogEditingController controller) {
