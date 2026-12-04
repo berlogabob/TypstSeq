@@ -2624,7 +2624,7 @@ No device pass or release in this wave; one release after all waves (plan line F
 ## Wave 62: Boards hang, delete then sync (A24), handoff carry-overs
 Plan: `~/.claude/plans/search-on-prepared-materials-zazzy-willow-of-f2113886-5d29-41ba-b195-6c04cf2ae1d5.md`. Rows: `docs/plans/w62/tasks.tsv`, briefs `docs/plans/w62/briefs/`, runs `docs/plans/w62-runs.tsv`, gate `tool/w62_gate.sh`, preflight `tool/w62_preflight.sh`. Executors: luna = test rows, terra = core rows, sonnet = app rows, haiku = summaries, claude = review/gates/device.
 Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.load()` per-note `hasBoardItems`, O(n^2)); deleting an article gave a raw `PathNotFoundException` snack and then a "This device deleted; Nextcloud changed" conflict. Play Protect scan prompt on the A24 install: expected for a sideloaded APK, no task.
-- [ ] W62.A1 (luna) test first: `boardEntityIds(index)` in one pass
+- [x] W62.A1 (luna) test first: `boardEntityIds(index)` in one pass (gpt-6-luna, 0 min, attempt 1)
 - [ ] W62.A1b (terra) `boardEntityIds`: owners + ancestors, one `childrenByParent`
 - [ ] W62.A2 (luna) test first: Boards tab loads a 20k-note index fast
 - [ ] W62.A2b (sonnet) Boards tab uses `boardEntityIds`; children map once per build

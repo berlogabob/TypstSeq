@@ -500,3 +500,5 @@ List<IssueRef> issuesForEntity(String entityId, VaultIndex index) {
 bool hasBoardItems(String entityId, VaultIndex index) =>
     tasksForEntity(entityId, index).isNotEmpty ||
     issuesForEntity(entityId, index).isNotEmpty;
+
+Set<String> boardEntityIds(VaultIndex index) => throw UnimplementedError();
