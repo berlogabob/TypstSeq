@@ -2634,7 +2634,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.B1b (sonnet) `_mutateNote` existence check + friendly snack wording **Done 314cb23e: missing file -> `NoteDeletedException` + index refresh; header writes after a delete are silent; app gate 998 passed.**
 - [x] W62.B2 (luna) test first: a delete is a possible rename only when a new local file is in the same folder (gpt-6-luna, 0 min, attempt 2)
 - [x] W62.B2b (terra) rename guard: same folder, never `_system/`; other sync rules kept **Done b860f46a: delete_rename_guard_test 4/4 + nextcloud_sync_test pass; the loop's BLOCKED was the `app` gate running pending w62 test-first files (A2, B1) — new rule below.**
-- [ ] W62.G1 (claude, found 11:45) `tool/w62_gate.sh app` runs all of `test/w62`, so a pending test-first file fails unrelated rows: run only the row's tests plus earlier suites, or merge each test-first row's fix before the next app gate
+- [x] W62.G1 (claude, found 11:45) **Done: `app` mode no longer adds `test/w62`; rows name their own tests.** `tool/w62_gate.sh app` runs all of `test/w62`, so a pending test-first file fails unrelated rows: run only the row's tests plus earlier suites, or merge each test-first row's fix before the next app gate
 - [ ] W62.B3 (claude) A24 `.profiletest`: delete an article, sync, no conflict, no raw snack
 - [ ] W62.C1 (luna test, terra code) = W47.7: held-out top-1 for 2+ candidate rows in `evaluateLinks`; real-vault run vs reranker 35/40
 - [ ] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window
