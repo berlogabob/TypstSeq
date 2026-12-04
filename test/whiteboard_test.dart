@@ -580,7 +580,9 @@ Body
     expect(uiPosition.dx, greaterThan(30));
     await tester.pump(const Duration(milliseconds: 600));
     Board? saved;
-    for (var i = 0; i < 20; i++) {
+    // Up to 3 s of real time: under full-suite load the debounced write
+    // landed after the old 600 ms budget (W63.14).
+    for (var i = 0; i < 100; i++) {
       saved = await tester.runAsync<Board?>(
         () => readBoard(storage, 'drag-board'),
       );
