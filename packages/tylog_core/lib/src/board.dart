@@ -497,6 +497,11 @@ List<IssueRef> issuesForEntity(String entityId, VaultIndex index) {
   return index.issues.where((issue) => ids.contains(issue.projectId)).toList();
 }
 
+Map<String, ({int tasks, int issues, int children})> boardCounts(
+  VaultIndex index,
+) =>
+    throw UnimplementedError();
+
 bool hasBoardItems(String entityId, VaultIndex index) =>
     tasksForEntity(entityId, index).isNotEmpty ||
     issuesForEntity(entityId, index).isNotEmpty;
