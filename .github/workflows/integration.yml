@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '30 3 * * *'
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: Remake the golden PNGs (download the artifact and commit it)
+        type: boolean
+        default: false
   workflow_call:
 
 concurrency:
@@ -49,7 +54,18 @@ jobs:
       - run: flutter config --no-enable-swift-package-manager
       # pkms_native_test compares the embedded engine with the Typst CLI.
       - run: brew install typst && typst --version
+      # Pixel goldens (#48.8) are made and checked on this macOS runner only.
+      - name: Golden tests
+        env:
+          GOLDENS: '1'
+        run: flutter test test/golden ${{ inputs.update_goldens && '--update-goldens' || '' }}
+      - if: ${{ inputs.update_goldens }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: goldens
+          path: test/golden/goldens
       - name: Integration tests
+        if: ${{ !inputs.update_goldens }}
         run: |
           status=0
           while read -r t; do
