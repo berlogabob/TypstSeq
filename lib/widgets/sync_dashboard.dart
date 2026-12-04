@@ -512,7 +512,7 @@ class _SyncDashboardScreenState extends State<SyncDashboardScreen> {
                   OutlinedButton.icon(
                     onPressed: widget.onCopyDiagnostics,
                     icon: const Icon(Icons.copy_all_outlined),
-                    label: const Text('Copy diagnostics'),
+                    label: const Text('Share diagnostics'),
                   ),
                 ],
               ),

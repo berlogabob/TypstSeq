@@ -418,15 +418,32 @@ extension _SyncFlow on _HomeScreenState {
     final state =
         'state: syncing=$syncing stage=${syncStage ?? '-'} '
         'lastSyncAt=${lastSyncAt ?? '-'}\n\n';
-    await Clipboard.setData(
-      ClipboardData(
-        text:
-            'TyLog ${await appVersion()}\n'
-            'Platform: ${Platform.operatingSystem}\n'
-            '$state$trace',
+    final appLogFile = AppLog.instance?.file;
+    final appLog = appLogFile != null && await appLogFile.exists()
+        ? await appLogFile.readAsString()
+        : 'No app errors recorded.\n';
+    final text =
+        'TyLog ${await appVersion()}\n'
+        'Platform: ${Platform.operatingSystem}\n'
+        '$state== sync_trace.jsonl\n$trace\n== app_log.jsonl\n$appLog';
+    if (!mounted) return;
+    // A phone clipboard cannot carry half a megabyte usefully (#45).
+    final box = context.findRenderObject() as RenderBox?;
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            Uint8List.fromList(utf8.encode(text)),
+            mimeType: 'text/plain',
+            name: 'tylog-diagnostics.txt',
+          ),
+        ],
+        fileNameOverrides: const ['tylog-diagnostics.txt'],
+        subject: 'TyLog diagnostics',
+        sharePositionOrigin: box == null
+            ? null
+            : box.localToGlobal(Offset.zero) & box.size,
       ),
     );
-    if (!mounted) return;
-    showSnack(context, 'Sync diagnostics copied');
   }
 }

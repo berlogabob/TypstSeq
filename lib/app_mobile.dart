@@ -24,6 +24,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'diagnostics/app_log.dart';
 import 'package:typst_flutter/typst_flutter.dart';
 import 'package:tylog_audio/tylog_audio.dart'
     show audioDurationMs, peaksFromWav;

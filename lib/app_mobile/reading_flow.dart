@@ -73,7 +73,10 @@ extension _ReadingFlow on _HomeScreenState {
           'recent': [for (final r in entry.recent) r.toJson()],
         }),
       );
-    } catch (_) {}
+    } catch (error, stack) {
+      // Cross-device progress is lost without a trace otherwise (#45).
+      unawaited(AppLog.instance?.record('reading-progress', error, stack));
+    }
   }
 
   /// Cross-device recents: the synced merged view overlaid by this device's

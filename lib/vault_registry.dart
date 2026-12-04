@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'diagnostics/app_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -690,6 +692,7 @@ class VaultRegistry {
         stderr.writeln(
           'Could not release folder access for ${entry.id}: $error',
         );
+        unawaited(AppLog.instance?.record('release-access', error, null));
       }
     }
     // Keystore access can fail/hang (macOS keychain entitlement mismatch);
@@ -700,6 +703,7 @@ class VaultRegistry {
       ).timeout(const Duration(seconds: 5));
     } catch (error) {
       stderr.writeln('Could not delete secret for ${entry.id}: $error');
+      unawaited(AppLog.instance?.record('delete-secret', error, null));
     }
     entries.removeWhere((item) => item.id == entry.id);
     if (activeId == entry.id) {

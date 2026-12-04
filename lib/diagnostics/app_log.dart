@@ -1,0 +1,59 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+/// Uncaught errors from anywhere in the app, as JSON lines in the app support
+/// folder (#45). Same bounds as `.tylog/sync_trace.jsonl`: past [maxBytes]
+/// it keeps the newest half. Diagnostics must never break the app, so every
+/// failure here is swallowed.
+class AppLog {
+  AppLog(this.file);
+
+  static const maxBytes = 512 * 1024;
+
+  /// Set by [installAppLog]; null in tests and before startup.
+  static AppLog? instance;
+
+  final File file;
+  Future<void> _tail = Future<void>.value();
+
+  Future<void> record(String source, Object error, StackTrace? stack) {
+    final line = jsonEncode({
+      'at': DateTime.now().toIso8601String(),
+      'source': source,
+      'error': '$error',
+      if (stack != null) 'stack': '$stack',
+    });
+    return _tail = _tail.then((_) => _append(line)).catchError((_) {});
+  }
+
+  Future<void> _append(String line) async {
+    var bytes = await file.exists() ? await file.readAsBytes() : <int>[];
+    if (bytes.length > maxBytes) {
+      var start = bytes.length - maxBytes ~/ 2;
+      while (start < bytes.length && bytes[start] != 10) {
+        start++;
+      }
+      bytes = bytes.sublist(start < bytes.length ? start + 1 : bytes.length);
+    }
+    await file.writeAsBytes([...bytes, ...utf8.encode('$line\n')], flush: true);
+  }
+}
+
+/// Routes framework and uncaught async errors into [AppLog] as well as the
+/// default reporting.
+void installAppLog(File file) {
+  final log = AppLog.instance = AppLog(file);
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    unawaited(log.record('flutter', details.exception, details.stack));
+    previous?.call(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(log.record('platform', error, stack));
+    debugPrint('Uncaught: $error');
+    return true;
+  };
+}

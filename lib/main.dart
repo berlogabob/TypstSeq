@@ -6,6 +6,7 @@ import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app_mobile.dart';
+import 'diagnostics/app_log.dart';
 import 'diagnostics/jank_monitor.dart';
 import 'diagnostics/startup_trace.dart';
 // Not used by the UI: pulls vaultServiceMain into the compiled program so the
@@ -35,6 +36,13 @@ void main() {
     );
   }
   startJankMonitor();
+  // Errors before the folder resolves keep only the default reporting.
+  unawaited(
+    getApplicationSupportDirectory().then(
+      (dir) => installAppLog(File('${dir.path}/app_log.jsonl')),
+      onError: (_) {},
+    ),
+  );
   // P12k bounded editing window: off by default until the on-device keyboard
   // check passes; `--dart-define=TYLOG_EDITOR_WINDOW=true` turns it on.
   debugEnableEditorWindow = const bool.fromEnvironment('TYLOG_EDITOR_WINDOW');

@@ -2397,7 +2397,7 @@ void main() {
     expect(find.textContaining('Sync('), findsNothing);
     expect(find.textContaining('↑'), findsNothing);
     expect(find.textContaining('↓'), findsNothing);
-    expect(find.text('Copy diagnostics'), findsOneWidget);
+    expect(find.text('Share diagnostics'), findsOneWidget);
   });
 
   test('sync status blocks unopened and unhealthy vaults', () {
