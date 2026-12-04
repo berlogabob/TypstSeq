@@ -1063,7 +1063,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
 ### Phase 2: real data
 - [ ] W36.16 (user → Claude) confirm `docs/places.yaml`; `seed_places.py --apply`; `labels.py` — places confirmed and applied live 2026-11-28 (zone LEJ: LAB, PHC, BOOTH, STORE; ARM1-4 in STORE, SOLDA-A/B in LAB; LAB moved into LEJ; openlabtwin commit local, not pushed). Left: shelves, Solda open shelves, boxes and labels after the user's reorganisation
 - [ ] W36.17 (user → Claude) [2026-12-04 user: still on hold] `import_pairing.py --apply` (A3); console and box labels — pairing scan done by the user; import on hold 2026-11-28 (new PS4 issues, user to describe)
-- [ ] W36.18 (user) labels on, count R15 + Vitrine; snapshot before/after; spreadsheet-vs-count difference into the doc
+- [ ] W36.18 (user) [2026-12-04 user: PARKED, shelf names/connections are part of the move redesign] labels on, count R15 + Vitrine; snapshot before/after; spreadsheet-vs-count difference into the doc
 
 ### Phase 3: together with TyLog
 - [x] W36.19 (Claude → luna) check on the P30 for places appearing twice; drop place/asset entities from `olt_connector.dart` — real vault scan instead of P30 check: 0 olt: refs, 0 equipment notes, 0 loan tasks; connector entities() empty, cache 7→3 tables; whiteboard reads source: openlabtwin notes; 146 tests green
@@ -2681,3 +2681,4 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] NC.3 (later) run extraction soon after a note is saved, not only on the schedule (today: 15:42 read, 17:58 lines unseen)
 - [ ] NC.4 (later) audit every connector (GitHub mounts, OLT, calendars) for write-back: does a sentence create/change an issue, a loan, an event?
 - [ ] NC.5 (later) W36.27 framing: drop the typed `/loan` way from the effort table; time the plain sentence path once NC.1-3 work
+- [ ] OLT.1 (office) Take back on an untagged item asks for "Holder" even when only one person holds it; preselect the single holder (user 2026-12-04: "why do I need to assign a person on back?"). apps/office/lib/item_page.dart:58
