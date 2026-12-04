@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/nextcloud_sync.dart';
 import 'package:tylog/vault.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   test('unrelated new files do not protect a deleted synced article', () async {
     final s = await _scenario('articles/a.typ', 'article');
@@ -20,17 +22,20 @@ void main() {
     expect(s.remote, isNot(contains('articles/a.typ')));
   });
 
-  test('unrelated new files do not protect a locally edited then deleted article', () async {
-    final s = await _scenario('articles/a.typ', 'article');
-    await s.vault.storage.writeText('articles/a.typ', 'edited locally');
-    await s.vault.storage.delete('articles/a.typ');
-    await s.vault.storage.writeText('daily/2026/12/d.typ', 'daily');
-    await s.vault.storage.writeText('_system/revisions/note-x.json', '{}');
-    await s.vault.storage.writeText('screenshots/s.typ', 'screenshot');
-    final result = await NextcloudSync(_config(s.server)).sync(s.vault);
-    expect(result.conflicts, 0);
-    expect(s.remote, isNot(contains('articles/a.typ')));
-  });
+  test(
+    'unrelated new files do not protect a locally edited then deleted article',
+    () async {
+      final s = await _scenario('articles/a.typ', 'article');
+      await s.vault.storage.writeText('articles/a.typ', 'edited locally');
+      await s.vault.storage.delete('articles/a.typ');
+      await s.vault.storage.writeText('daily/2026/12/d.typ', 'daily');
+      await s.vault.storage.writeText('_system/revisions/note-x.json', '{}');
+      await s.vault.storage.writeText('screenshots/s.typ', 'screenshot');
+      final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+      expect(result.conflicts, 0);
+      expect(s.remote, isNot(contains('articles/a.typ')));
+    },
+  );
 
   test('same-folder new file keeps possible rename conflict', () async {
     final s = await _scenario('notes/old.typ', 'old body');
@@ -55,15 +60,14 @@ void main() {
 }
 
 class _Scenario {
-  _Scenario(this.remote, this.server, this.dir)
-    : vault = Vault(dir);
+  _Scenario(this.remote, this.server, this.dir) : vault = Vault(dir);
   final Map<String, _MutableRemoteFile> remote;
   final HttpServer server;
   final Directory dir;
   final Vault vault;
   Future<void> close() async {
     await server.close(force: true);
-    await dir.delete(recursive: true);
+    await deleteTempDir(dir);
   }
 }
 
@@ -80,7 +84,8 @@ Future<_Scenario> _scenario(String path, String body) async {
 }
 
 NextcloudConfig _config(HttpServer server) => NextcloudConfig(
-  serverUrl: 'http://${server.address.address}:${server.port}/remote.php/dav/files/alice/TyLogVault',
+  serverUrl:
+      'http://${server.address.address}:${server.port}/remote.php/dav/files/alice/TyLogVault',
   username: 'alice',
   password: 'secret',
 );
@@ -135,6 +140,7 @@ class _WebDavMetrics {
 
   void finishTransfer() => activeTransfers--;
 }
+
 Future<HttpServer> _mutableWebDavServer(
   Map<String, _MutableRemoteFile> files, {
 

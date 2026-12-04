@@ -8,6 +8,8 @@ import 'package:tylog/workspace_controller.dart';
 import 'package:tylog/widgets/heal_cards.dart';
 import 'package:tylog_core/tylog_core.dart';
 
+import '../support/temp_dir.dart';
+
 class _Fixture {
   _Fixture(this.root, this.storage, this.vault, this.controller);
   final Directory root;
@@ -16,7 +18,7 @@ class _Fixture {
   final WorkspaceController controller;
   Future<void> close() async {
     controller.dispose();
-    await root.delete(recursive: true);
+    await deleteTempDir(root);
   }
 }
 
@@ -107,7 +109,10 @@ void main() {
     addTearDown(f.close);
     final card = await _oneCard(f, now: now);
     expect(await f.controller.acceptHealCard(card, now: now), HealOutcome.done);
-    expect(await f.storage.readText('notes/a.typ'), endsWith('see the post end'));
+    expect(
+      await f.storage.readText('notes/a.typ'),
+      endsWith('see the post end'),
+    );
     final lines = (await f.storage.readText(
       '_system/heal/devA.jsonl',
     )).trim().split('\n');
