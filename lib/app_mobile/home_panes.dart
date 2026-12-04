@@ -703,4 +703,447 @@ extension _HomePanes on _HomeScreenState {
       ),
     );
   }
+
+  (Widget?, Widget) _entityPage(
+    NoteRef currentNote,
+    Widget documentContent, {
+    required Widget content,
+    required List<String> backlinks,
+    required List<String> citedIn,
+    required Object? citeKey,
+    required DateTime? currentDaily,
+    required bool isEntity,
+    required LinkResolver? resolver,
+    required bool keyboardUp,
+  }) {
+    Widget? dailyReferences;
+    final v = vault;
+    final references = (backlinks.isEmpty && citedIn.isEmpty) || v == null
+        ? null
+        : LinkedReferences(
+            title: currentNote.kind == 'paper' ? 'Thoughts elsewhere' : null,
+            imageResolver: _readAsset,
+            backlinks: backlinks,
+            index: index,
+            targets: {
+              currentNote.id,
+              currentNote.title,
+              ...currentNote.aliases,
+            }.map((t) => t.toLowerCase()).toSet(),
+            readSource: (path) async {
+              try {
+                return await v.storage.readText(path);
+              } catch (_) {
+                return '';
+              }
+            },
+            onOpenPath: _openPath,
+            parts: _pagePartsOf(sourceController.text),
+            citedIn: citedIn,
+            citeKey: citeKey is String ? citeKey : null,
+          );
+    final plainContent = documentContent;
+    if (currentDaily != null && references != null) {
+      dailyReferences = references;
+    }
+    final headerColumns = [
+      const TableColumn('Title', ColumnType.text, readOnly: true),
+      if (isEntity)
+        ...columnsForKind(kindOntology, currentNote.kind, [currentNote]),
+    ];
+    final headerPacks = isEntity ? _headerPackPaths(currentNote.path) : null;
+    // Until the pack list has been read the header stays read-only, so a
+    // pack note cannot be edited in the moment before its lock is known.
+    final headerLock = !isEntity
+        ? null
+        : headerPacks == null
+        ? 'checking'
+        : noteLockReason(currentNote, headerPacks);
+    documentContent = Column(
+      children: [
+        if (isEntity)
+          EntityHeader(
+            note: currentNote,
+            columns: headerColumns,
+            lockedReason: headerLock,
+            resolveLink: (target) {
+              final resolution = resolver?.resolve(target);
+              if (resolution?.status != LinkResolutionStatus.resolved) {
+                return null;
+              }
+              final linked = index?.notesByPath[resolution!.path];
+              return linked == null ||
+                      linked.id.isEmpty ||
+                      linked.title.trim().isEmpty
+                  ? null
+                  : (id: linked.id, title: linked.title);
+            },
+            pickRelation: relationPickerFor(
+              notes: () => index?.notes ?? const [],
+              external: () => oltEntityNotes(_oltCache),
+              ontology: kindOntology,
+              createNote: (title, kind) => _writeEntityNote(title, kind),
+            ),
+            onPropertyChanged: (key, text) {
+              if (headerLock != null) {
+                showSnack(context, 'This record is locked.');
+                return;
+              }
+              final column = headerColumns
+                  .where((column) => column.name == key)
+                  .firstOrNull;
+              if (column == null) return;
+              unawaited(
+                _mutateNoteHeader(
+                  currentNote,
+                  (source) => applyTypedProperty(
+                    source,
+                    currentNote.path,
+                    column,
+                    text,
+                  ),
+                ),
+              );
+            },
+            onOpenLoans: currentNote.kind == 'equipment' && index != null
+                ? () => showLoanSheet(
+                    context,
+                    title: '${currentNote.title}: loans',
+                    loans: loanHistoryFor(index!, currentNote.id),
+                    summary: _equipmentLoanSummary(index!, currentNote.id),
+                    titleOf: _loanTitle,
+                    onOpen: _openLoan,
+                  )
+                : null,
+            onOpenTimeline: index == null
+                ? null
+                : () => showAppSheet<void>(
+                    context,
+                    builder: (context) => AppSheet.body(
+                      title: currentNote.title,
+                      child: EntityTimeline(
+                        entity: currentNote,
+                        index: index!,
+                        resolver: workspace.linkResolver,
+                        onOpenPath: (path) {
+                          Navigator.pop(context);
+                          _openPath(path);
+                        },
+                      ),
+                    ),
+                  ),
+            onGithubChanged: (value) =>
+                _setNoteProperty(currentNote, 'github', value.trim()),
+            onEditDetails: _editCurrentMetadata,
+            onFillInfo: () async {
+              try {
+                await workspace.requestFill(currentNote);
+                if (mounted) {
+                  showSnack(
+                    context,
+                    'Fill info requested. The draft appears in Incoming '
+                    'when the worker has run.',
+                  );
+                }
+              } catch (error) {
+                if (mounted) {
+                  showSnack(context, 'Could not request: $error');
+                }
+              }
+            },
+            relationships: EntityRelationships(
+              note: scanNote(currentNote.path, _currentSource()),
+              index: index,
+              onAdd: _addParent,
+              onRemove: (id) => _updatePartOf(id, remove: true),
+              onOpen: _openPath,
+              onOpenKindTable: (kind) => unawaited(
+                _openEntityKindTable(kind, partOfId: currentNote.id),
+              ),
+              ontology: kindOntology,
+              kindTitle: (kind) => pluralLabelForKind(kind) == 'Entity'
+                  ? kind
+                  : pluralLabelForKind(kind),
+              onOpenRelationTable: (kind, field) => unawaited(
+                _openEntityKindTable(
+                  kind,
+                  linksTo: (
+                    field: field,
+                    id: currentNote.id,
+                    title: currentNote.title,
+                  ),
+                ),
+              ),
+            ),
+            onOpenBoard: v != null && index != null
+                ? () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => UnifiedBoard(
+                        entity: currentNote,
+                        onOpenPath: _openPath,
+                        imageResolver: _readAsset,
+                        deviceId: vaultRegistry?.deviceId ?? 'unknown',
+                        githubClient: workspace.githubClient,
+                        onOpenUrl: _openUrl,
+                        vault: v,
+                        index: index!,
+                        setStatus: _setTaskStatus,
+                        mutateNote: workspace.mutateNote,
+                        refreshIndex: () async {
+                          await workspace.waitForMutationRefresh();
+                          return index;
+                        },
+                      ),
+                    ),
+                  )
+                : null,
+            imageResolver: _readAsset,
+            onOpenUrl: _openUrl,
+            onChangeKindIcon: () async {
+              final entry = kindRegistry.value[currentNote.kind];
+              final icon = await showKindIconPicker(
+                context,
+                entry is Map && entry['icon'] is String
+                    ? entry['icon'] as String
+                    : null,
+              );
+              if (icon == null || !mounted || !identical(vault, v)) return;
+              try {
+                await workspace.configureKind(
+                  currentNote.kind,
+                  icon: icon,
+                  label: labelForKind(currentNote.kind) == 'Entity'
+                      ? currentNote.kind
+                      : labelForKind(currentNote.kind),
+                );
+              } catch (error) {
+                if (mounted) {
+                  showSnack(context, 'Could not save kind: $error');
+                }
+              }
+            },
+          ),
+        Expanded(
+          child: references == null || keyboardUp || currentDaily != null
+              ? content
+              // The references panel may take at most 40% of what is left
+              // under the header, so the page text always stays visible
+              // (on the P30 it used to squeeze the editor to nothing).
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final panel = ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight * 0.4,
+                      ),
+                      child: references,
+                    );
+                    final page = Expanded(child: content);
+                    // Paper pages: thoughts elsewhere first, then the page.
+                    return Column(
+                      children: currentNote.kind == 'paper'
+                          ? [panel, page]
+                          : [page, panel],
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+    // A daily has no header: keep the editor's slot so it is not rebuilt
+    // when its references appear.
+    if (currentDaily != null && !isEntity) documentContent = plainContent;
+    return (dailyReferences, documentContent);
+  }
+
+  (int, int, Widget?, Widget?, Widget) _dailyPage(
+    DateTime currentDaily,
+    Widget documentContent, {
+    required String? current,
+    required List<String> backlinks,
+    required Widget? dailyReferences,
+    required List<PageFormatFinding> formatFixes,
+    required int reviewCount,
+    required bool isTodayDocument,
+    required bool keyboardUp,
+  }) {
+    var incomingTotal = 0;
+    var referenceTotal = 0;
+    Widget? incomingView;
+    Widget? referencesView;
+    final day = isoDay(currentDaily);
+    final external = oltIncomingOnDay(
+      _oltCache,
+      _oltDecided,
+      day,
+      pending: day == isoDay(DateTime.now()),
+    );
+    if (day == isoDay(DateTime.now())) {
+      external.addAll(githubConflictNotes(workspace.githubConflicts));
+      external.addAll(
+        labRefusalIncoming(
+          index?.tasks ?? const [],
+          labResultsNotifier.value,
+          _oltDecided,
+          day,
+        ),
+      );
+    }
+    final botMountIds = workspace.mounts
+        .where((mount) => mount.source.extra['botVault'] == true)
+        .map((mount) => mount.id)
+        .toSet();
+    external.addAll(
+      botIncomingOnDay(
+        index,
+        botMountIds,
+      ).where((note) => !_botDecidedItems.contains(note.id)),
+    );
+    incomingTotal =
+        incomingOnDay(index, day).length +
+        external.length +
+        reviewCount +
+        formatFixes.length;
+    final loans = index == null ? <TaskRef>[] : openLoanTasks(index!);
+    referenceTotal =
+        (dailyReferences == null ? 0 : backlinks.length) +
+        (loans.isEmpty ? 0 : 1);
+    if (incomingTotal > 0) {
+      incomingView = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (formatFixes.isNotEmpty)
+            Builder(
+              builder: (context) => ListTile(
+                key: const ValueKey('format-fixes'),
+                dense: true,
+                minTileHeight: 48,
+                title: Text(
+                  '${formatFixes.length} formatting ${formatFixes.length == 1 ? 'fix' : 'fixes'}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _fixDayFormat(current!, formatFixes);
+                },
+              ),
+            ),
+          if (reviewCount > 0)
+            Builder(
+              builder: (context) => ListTile(
+                key: const ValueKey('review-lines'),
+                dense: true,
+                minTileHeight: 48,
+                title: Text(
+                  '$reviewCount ${reviewCount == 1 ? 'line' : 'lines'} to review',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _showEnrichIncoming(
+                    day: current?.startsWith('daily/') == true ? null : current,
+                  );
+                },
+              ),
+            ),
+          ScreenshotStrip(
+            index: index,
+            day: day,
+            onOpenPath: _openPath,
+            imageResolver: _readAsset,
+            incoming: true,
+            external: external,
+            onDecide: (note, action) =>
+                unawaited(_decideIncoming(note, action)),
+          ),
+          Builder(
+            builder: (context) => ListTile(
+              key: const ValueKey('incoming-open'),
+              title: const Text('Incoming suggestions'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).pop();
+                _showEnrichIncoming();
+              },
+            ),
+          ),
+        ],
+      );
+    }
+    if (referenceTotal > 0) {
+      referencesView = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loans.isNotEmpty)
+            Builder(
+              builder: (context) => ListTile(
+                key: const ValueKey('loans-out-now'),
+                title: const Text('Out now'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${loans.length}'),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  showLoanSheet(
+                    this.context,
+                    title: 'Out now',
+                    loans: loans,
+                    titleOf: _loanTitle,
+                    onOpen: _openLoan,
+                  );
+                },
+              ),
+            ),
+          ?dailyReferences,
+        ],
+      );
+    }
+    if (!isTodayDocument) {
+      final dailyEditor = documentContent;
+      documentContent = Column(
+        children: [
+          Expanded(child: dailyEditor),
+          if (!keyboardUp)
+            TodayDock(
+              counts: {
+                TodaySection.incoming: incomingTotal,
+                TodaySection.refs: referenceTotal,
+              },
+              onOpen: (section) => showTodaySheet(
+                context,
+                initial: section,
+                sections: {
+                  if (incomingTotal > 0)
+                    TodaySection.incoming: (_) => incomingView!,
+                  if (referenceTotal > 0)
+                    TodaySection.refs: (_) => referencesView!,
+                },
+              ),
+            ),
+        ],
+      );
+    }
+    return (
+      incomingTotal,
+      referenceTotal,
+      incomingView,
+      referencesView,
+      documentContent,
+    );
+  }
+
+  String _loanTitle(String id) =>
+      index?.notesByPath.values
+          .where((note) => note.id == id)
+          .firstOrNull
+          ?.title ??
+      id;
+
+  void _openLoan(TaskRef task) {
+    Navigator.pop(context);
+    _openPath(task.notePath);
+  }
 }
