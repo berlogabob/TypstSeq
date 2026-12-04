@@ -3,10 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/widgets/reading_mode.dart';
 
 void main() {
-  tearDown(() {
-    TestWidgetsFlutterBinding.ensureInitialized().setSurfaceSize(null);
-  });
-
   Future<void> expectRatingSheet(WidgetTester tester, String source) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
@@ -30,14 +26,26 @@ void main() {
       ),
     );
 
-    final scroll = find.byType(SingleChildScrollView);
-    await tester.drag(scroll, const Offset(0, -400));
-    // The widget times pulls with the wall clock (DateTime.now), so the gap
-    // between the two pulls must be real time, not fake pump time.
+    final scroll = find.byKey(const Key('reading-scroll'));
+    // Reach the end first, then pull past it twice with real-time gaps
+    // (the widget times pulls with DateTime.now()).
+    await tester.fling(scroll, const Offset(0, -5000), 5000);
+    await tester.pumpAndSettle();
+    Future<void> pull() async {
+      final g = await tester.startGesture(tester.getCenter(scroll));
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(0, -20));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
+      await tester.pump();
+    }
+
+    await pull();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 600)),
     );
-    await tester.drag(scroll, const Offset(0, -400));
+    await pull();
     await tester.pumpAndSettle();
 
     expect(find.text('Rate this article'), findsOneWidget);
