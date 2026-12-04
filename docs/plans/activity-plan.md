@@ -2628,12 +2628,13 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.A1b (terra) `boardEntityIds`: owners + ancestors, one `childrenByParent` (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W62.A2 (luna) test first: Boards tab loads a 20k-note index fast (gpt-6-luna, 0 min, attempt 2)
 - [ ] W62.A2b (sonnet) Boards tab uses `boardEntityIds`; children map once per build
-- [ ] W62.A3 (claude) P30 `.profiletest`: time Library -> Boards before/after
+- [ ] W62.A3 (claude) P30 `.profiletest`: time Library -> Boards before/after (before, 0.32.0: list shows 6-12 s after the tap; Maestro could not launch the app, adb taps used)
 - [x] W62.B0 (claude) evidence: who changed the remote article after the A24 delete **Done 2026-12-04: nobody. Phone revisions show `rating: "shit"` written 00:24:34, delete 00:24:36; server copy (now in Nextcloud trash, 10614 bytes, trashed 00:25:13 by the user's Keep deletion) differs only by that line. Cause: `_detectRenames` (path_sync.dart:1172) protects every unmatched deletion whenever any new local file exists (revisions, daily, screenshots), so the delete became `possible-rename-kept`. The raw PathNotFound snack = a status write after the shit-rating delete (`reading_flow.dart:267`).**
 - [x] W62.B1 (luna) test first: writing to a deleted note throws `NoteDeletedException`, writes nothing, refreshes the index (gpt-6.1-terra, 1 min, attempt 2)
-- [ ] W62.B1b (sonnet) `_mutateNote` existence check + friendly snack wording
+- [x] W62.B1b (sonnet) `_mutateNote` existence check + friendly snack wording **Done 314cb23e: missing file -> `NoteDeletedException` + index refresh; header writes after a delete are silent; app gate 998 passed.**
 - [x] W62.B2 (luna) test first: a delete is a possible rename only when a new local file is in the same folder (gpt-6-luna, 0 min, attempt 2)
-- [ ] W62.B2b (terra) rename guard: same folder, never `_system/`; other sync rules kept
+- [x] W62.B2b (terra) rename guard: same folder, never `_system/`; other sync rules kept **Done b860f46a: delete_rename_guard_test 4/4 + nextcloud_sync_test pass; the loop's BLOCKED was the `app` gate running pending w62 test-first files (A2, B1) — new rule below.**
+- [ ] W62.G1 (claude, found 11:45) `tool/w62_gate.sh app` runs all of `test/w62`, so a pending test-first file fails unrelated rows: run only the row's tests plus earlier suites, or merge each test-first row's fix before the next app gate
 - [ ] W62.B3 (claude) A24 `.profiletest`: delete an article, sync, no conflict, no raw snack
 - [ ] W62.C1 (luna test, terra code) = W47.7: held-out top-1 for 2+ candidate rows in `evaluateLinks`; real-vault run vs reranker 35/40
 - [ ] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window
