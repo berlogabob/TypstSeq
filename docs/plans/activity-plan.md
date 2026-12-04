@@ -2662,3 +2662,10 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window **Mac Boards check with it: Dec 2 build ~6 s frozen on Library -> Boards, head 9cbfb4af 1.3 s (11,154-note copy); one Fernando Marson row; real vaults.json hash unchanged, app stopped by PID.**
 - [x] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
 - [x] W62.C4 (claude) = W56.L11 phone half **Closed 2026-12-04 by the user on the widget test (grid_groups_test).**
+
+## Future: natural capture writes back (finding docs/plans/2026-12-04-findings-natural-capture.md; saved by the user 2026-12-04, not scheduled)
+- [ ] NC.1 (later) design one primitive: sentence -> extracted action -> confirm? -> connector write -> result chip; decide whether loans keep the accept step
+- [ ] NC.2 (later) export untagged OpenLabTwin items (e.g. DJI Phantom 3) as equipment notes, not only TL-xxxx units
+- [ ] NC.3 (later) run extraction soon after a note is saved, not only on the schedule (today: 15:42 read, 17:58 lines unseen)
+- [ ] NC.4 (later) audit every connector (GitHub mounts, OLT, calendars) for write-back: does a sentence create/change an issue, a loan, an event?
+- [ ] NC.5 (later) W36.27 framing: drop the typed `/loan` way from the effort table; time the plain sentence path once NC.1-3 work
