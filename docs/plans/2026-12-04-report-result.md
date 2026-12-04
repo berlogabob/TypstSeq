@@ -18,8 +18,8 @@ Wave 62 done (23/23). Plan: `docs/plans/activity-plan.md` (20 open lines, all us
 9. Read literature sections 7-8; ask the supervisor which sources he means; paste the ScienceDirect text if a quote is wanted (403 for Claude).
 
 ## Later (parked by the user)
-9. W60.54 IADE class list (covers the Obsidian IADE import line); W60.55 model fitting once a class is ready.
-10. W48.36 / W51.9 Windows sync check and CLI.
-11. U2.1 TTS A/B (waiting for a new model), then U2.2 clips.
-12. N3.0 resume the design talk.
-13. W56.L15 bulk tool rewrites counted as changes.
+10. W60.54 IADE class list (covers the Obsidian IADE import line); W60.55 model fitting once a class is ready.
+11. W48.36 / W51.9 Windows sync check and CLI.
+12. U2.1 TTS A/B (waiting for a new model), then U2.2 clips.
+13. N3.0 resume the design talk.
+14. W56.L15 bulk tool rewrites counted as changes.
