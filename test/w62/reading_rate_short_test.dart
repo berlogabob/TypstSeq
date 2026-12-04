@@ -32,7 +32,11 @@ void main() {
 
     final scroll = find.byType(SingleChildScrollView);
     await tester.drag(scroll, const Offset(0, -400));
-    await tester.pump(const Duration(milliseconds: 600));
+    // The widget times pulls with the wall clock (DateTime.now), so the gap
+    // between the two pulls must be real time, not fake pump time.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
     await tester.drag(scroll, const Offset(0, -400));
     await tester.pumpAndSettle();
 

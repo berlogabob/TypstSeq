@@ -333,6 +333,7 @@ class _ReadingModeState extends State<ReadingMode> {
                         child: SingleChildScrollView(
                           key: const Key('reading-scroll'),
                           controller: scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(
                             kEditorInset,
                             64,

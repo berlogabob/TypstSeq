@@ -18,3 +18,5 @@ W62.A2c	gpt-6-luna	12:02	0	packages/tylog_core/test/board_entities_test.dart,pac
 W62.A2d	gpt-6.1-terra	12:03	1	packages/tylog_core/lib/src/board.dart,lib/widgets/whiteboard.dart	0	fail	1
 W62.A2d	gpt-6.1-terra	12:04	1	packages/tylog_core/lib/src/board.dart,lib/widgets/whiteboard.dart	0	fail	2
 W62.R1	gpt-6-luna	12:18	0	test/w62/reading_rate_short_test.dart	0	pass	1
+W62.R1b	gpt-6.1-terra	12:19	1	lib/widgets/reading_mode.dart	0	fail	1
+W62.R1b	gpt-6.1-terra	12:20	1	lib/widgets/reading_mode.dart	0	fail	2
