@@ -2673,7 +2673,10 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W63.7 #48.11 doc comments on VaultStorage, VaultIndex, NoteRef, TaskRef, scanVaultStorage, validateVaultPath
 - [x] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet — test/w63/vaults_sheet_test.dart (menu entry -> own callback, active not switchable, move gating, friendlyVaultPath; fails when forget/delete are swapped); settings_sheet already pumped by settings_walk/search/sections tests
 - [ ] W63.9 (user) #48.8 first golden tests — needs a decision: goldens made on the Mac differ from the Linux CI runner; generate on CI (macOS job) or run goldens only on macOS
-- [ ] W63.10 (user) #47.3 macOS signing: A (README workaround) for now, user getting an Apple ID, revisit then; #47.2 onboarding: LATER, with Apple ID + 1.0 (user 2026-12-04); #47.6 Russian UI: NOT NOW (user 2026-12-04); #47.4 bump rule DONE (tool/bump_version.py, KIND=build|patch|minor|major, CONTRIBUTING); #48.1-3 big splits; #48.9 Typst bridge Dart tests
+- [ ] W63.11 split lib/workspace_controller.dart (4,088 lines) into part files by concern (sync, index, cloud poll, conflicts, revisions); pure move, recipe memory tylog-megafile-split-recipe; gate: analyze + full flutter test + integration run
+- [ ] W63.12 split lib/rich_editor/editor_widgets.dart (3,871) after W63.11
+- [ ] W63.13 split lib/app_mobile.dart _HomeScreenState.build (~1,600 lines) after W63.12
+- [ ] W63.10 (user) #47.3 macOS signing: A (README workaround) for now, user getting an Apple ID, revisit then; #47.2 onboarding: LATER, with Apple ID + 1.0 (user 2026-12-04); #47.6 Russian UI: NOT NOW (user 2026-12-04); #47.4 bump rule DONE (tool/bump_version.py, KIND=build|patch|minor|major, CONTRIBUTING); #48.1-3 big splits: YES one at a time, quiet periods, no release mid-split (user 2026-12-04) -> W63.11-13; #48.9 Typst bridge Dart tests
 
 ## Future: natural capture writes back (finding docs/plans/2026-12-04-findings-natural-capture.md; saved by the user 2026-12-04, not scheduled)
 - [ ] NC.1 (later) design one primitive: sentence -> extracted action -> confirm? -> connector write -> result chip; decide whether loans keep the accept step
