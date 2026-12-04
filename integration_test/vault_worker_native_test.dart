@@ -64,9 +64,9 @@ void main() {
     );
     expect(built.tasks, hasLength(3));
 
-    // Both derived passes crossed the port as finished data, so the root
-    // isolate never copies the index to compute them.
-    expect(events.whereType<CommunitiesBuiltEvent>(), hasLength(1));
+    // Communities are computed on demand since c5e21a05, never per rebuild;
+    // the PKMS pass still crosses the port as finished data.
+    expect(events.whereType<CommunitiesBuiltEvent>(), isEmpty);
     final pkms = events.whereType<PkmsBuiltEvent>().single;
     expect(pkms.report.summary(), contains('errors='));
 
