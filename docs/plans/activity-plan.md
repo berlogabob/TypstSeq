@@ -2645,6 +2645,10 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.C1 (luna) = W47.7 test first: held-out top-1 line for 2+ candidate rows in `evaluateLinks` (gpt-6-luna, 0 min, attempt 2)
 - [x] W62.C1b (terra) held-out top-1 line; then claude runs `tylog eval-links --gold` on the real vault (read-only) and compares with the reranker's 35/40 (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W62.P1 (claude) pre-release 0.33.0+193 (user 2026-12-04: "finish what must be done before release"; tag and publish only on the user's word): changelog + version d30cad7f; gates core / analyze / flutter test / make test / tool pytest; CI green on the pushed head; release APK built with the release key on the P30 `.profiletest` (Boards + delete smoke); Mac check done in W62.C2 on the same code
+- [ ] W62.I1 (user) GitHub #49: server purge of leaked index donors / `_index/search-index.json.gz` / Nextcloud versions and credential rotation are not recorded anywhere; confirm done or do it (code fix is in)
+- [ ] W62.I2 (claude, after user yes) GitHub stale issues: close #14 #40 #42 #54 (done/obsolete), close or keep #12 #16 #18 #22 #23 #34; #45 #46 #47 #48 #55 stay (maturity phases)
+- [ ] W62.I3 (claude) #46 part: an Android release build without the keystore signs with the debug key (build.gradle.kts:69-70); make `assembleRelease` fail without the key, keep the fallback for profile/debug
+- [ ] W62.I4 (later) #45: no global error handler / app log on the phone (runZonedGuarded, FlutterError.onError, log share)
 - [x] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window **Mac Boards check with it: Dec 2 build ~6 s frozen on Library -> Boards, head 9cbfb4af 1.3 s (11,154-note copy); one Fernando Marson row; real vaults.json hash unchanged, app stopped by PID.**
 - [x] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
 - [x] W62.C4 (claude) = W56.L11 phone half **Closed 2026-12-04 by the user on the widget test (grid_groups_test).**
