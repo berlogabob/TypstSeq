@@ -2663,6 +2663,18 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
 - [x] W62.C4 (claude) = W56.L11 phone half **Closed 2026-12-04 by the user on the widget test (grid_groups_test).**
 
+## Wave 63: solo leftovers from #47/#48 (verified 2026-12-04 against HEAD fd49e0b5; user: "focus on leftovers")
+- [ ] W63.1 #48.4 `validateVaultPath` (storage.dart) rejects drive letters like `isSafeVaultPath`; test
+- [ ] W63.2 #48.6 move `lib/widgets/date_format.dart` to `lib/` (10 importers)
+- [ ] W63.3 #47.5 docs/vault-format.md: `.tylog/vault.lock`, `_system/index/`, bulk-rewrite warning for Maintenance actions
+- [ ] W63.4 #48.12 CONTRIBUTING.md, SECURITY.md, packages/typst_flutter/FORK.md (upstream commit from history)
+- [ ] W63.5 #47.1 README: drop graphify/#42 links, add install-from-release section
+- [ ] W63.6 #47.4 release.yml publishes this version's CHANGELOG section as the release notes
+- [ ] W63.7 #48.11 doc comments on VaultStorage, VaultIndex, NoteRef, TaskRef, scanVaultStorage, validateVaultPath
+- [ ] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet
+- [ ] W63.9 #48.8 first golden tests
+- [ ] W63.10 (user) #47.3 macOS signing/notarization or documented Gatekeeper workaround; #47.2 onboarding; #47.6 Russian UI; #47.4 minor/major bump rule; #48.1-3 big splits; #48.9 Typst bridge Dart tests
+
 ## Future: natural capture writes back (finding docs/plans/2026-12-04-findings-natural-capture.md; saved by the user 2026-12-04, not scheduled)
 - [ ] NC.1 (later) design one primitive: sentence -> extracted action -> confirm? -> connector write -> result chip; decide whether loans keep the accept step
 - [ ] NC.2 (later) export untagged OpenLabTwin items (e.g. DJI Phantom 3) as equipment notes, not only TL-xxxx units
