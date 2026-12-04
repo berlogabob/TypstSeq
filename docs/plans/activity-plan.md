@@ -2644,6 +2644,6 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.B3 (claude) A24 `.profiletest`: delete an article, sync, no conflict, no raw snack **Done 2026-12-04 (app half): A24 test app (fake vault, no sync configured) on 2a1918fc: rating sheet -> Delete article -> row gone, no snack, no exception in logcat; real app firstInstallTime unchanged. Sync half covered by delete_rename_guard_test 4/4.**
 - [x] W62.C1 (luna) = W47.7 test first: held-out top-1 line for 2+ candidate rows in `evaluateLinks` (gpt-6-luna, 0 min, attempt 2)
 - [x] W62.C1b (terra) held-out top-1 line; then claude runs `tylog eval-links --gold` on the real vault (read-only) and compares with the reranker's 35/40 (gpt-6.1-terra, 0 min, attempt 1)
-- [x] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window
+- [x] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window **Mac Boards check with it: Dec 2 build ~6 s frozen on Library -> Boards, head 9cbfb4af 1.3 s (11,154-note copy); one Fernando Marson row; real vaults.json hash unchanged, app stopped by PID.**
 - [x] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
 - [x] W62.C4 (claude) = W56.L11 phone half **Closed 2026-12-04 by the user on the widget test (grid_groups_test).**
