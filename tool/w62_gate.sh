@@ -20,6 +20,12 @@ shift
 
 # A hung test must not stall the lane: every test run is cut after GATE_TIMEOUT seconds.
 limit() { perl -e 'alarm shift; exec @ARGV' "${GATE_TIMEOUT:-600}" "$@"; }
+# One Flutter tree at a time across lanes and worktrees (the Mac must not overload).
+LOCK=/tmp/tylog-flutter-gate.lock
+case "$mode" in tf|check|app)
+  until mkdir "$LOCK" 2>/dev/null; do sleep 5; done
+  trap 'rmdir "$LOCK" 2>/dev/null' EXIT ;;
+esac
 
 fails_first() {
   if "$@" > "$log" 2>&1; then
