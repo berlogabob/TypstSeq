@@ -7,3 +7,5 @@ W62.B1	gpt-6.1-terra	11:28	1	test/w62/mutate_deleted_note_test.dart,lib/workspac
 W62.B1	gpt-6.1-terra	11:30	1	test/w62/mutate_deleted_note_test.dart,lib/workspace_controller.dart	0	pass	2
 W62.A2	gpt-6-luna	11:32	2	test/w62/boards_tab_load_test.dart	0	fail	1
 W62.A2	gpt-6-luna	11:34	0	test/w62/boards_tab_load_test.dart	0	pass	2
+W62.B2	gpt-6-luna	11:35	1	test/w62/delete_rename_guard_test.dart	0	fail	1
+W62.B2	gpt-6-luna	11:36	0	test/w62/delete_rename_guard_test.dart	0	pass	2
