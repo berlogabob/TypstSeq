@@ -114,6 +114,8 @@ Future<String> evaluateLinks(
     ..preferMentionType = ontology != null;
   final counts = [List<int>.filled(4, 0), List<int>.filled(4, 0)];
   var n = 0;
+  var top1Rows = 0;
+  var top1Hits = 0;
   for (final line in const LineSplitter().convert(goldJsonl)) {
     if (line.trim().isEmpty) continue;
     final row = jsonDecode(line);
@@ -155,6 +157,10 @@ Future<String> evaluateLinks(
     )..preferMentionType = ontology != null;
     for (final (i, memory) in [baseline, learned].indexed) {
       final decision = _resolve(extracted, mention, index, memory);
+      if (i == 1 && decision != null && decision.candidates.length >= 2) {
+        top1Rows++;
+        if (decision.candidates.first.note.id == entity) top1Hits++;
+      }
       final bucket = switch (decision?.status) {
         EnrichStatus.linked => decision!.target?.id == entity ? 0 : 1,
         EnrichStatus.review => 2,
@@ -174,6 +180,8 @@ Future<String> evaluateLinks(
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     for (final (i, c) in counts.indexed)
       '| ${i == 0 ? 'Empty ledger' : 'Held-out ledger'} | $n | ${c[0]} | ${c[1]} | ${c[2]} | ${c[3]} | ${ratio(c[0], c[0] + c[1])} | ${ratio(c[0] + c[1], n)} | ${ratio(c[0], n)} |',
+    '',
+    'Top-1 on rows with 2+ candidates (held-out ledger): $top1Hits/$top1Rows',
     '',
     'Precision = correct / (correct + wrong); coverage = (correct + wrong) / n; accuracy = linked-correct / n.',
     'Gold "none" is never a correct link; review and propose count as abstentions for accuracy.',

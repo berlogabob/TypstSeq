@@ -2637,7 +2637,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.G1 (claude, found 11:45) **Done: `app` mode no longer adds `test/w62`; rows name their own tests.** `tool/w62_gate.sh app` runs all of `test/w62`, so a pending test-first file fails unrelated rows: run only the row's tests plus earlier suites, or merge each test-first row's fix before the next app gate
 - [ ] W62.B3 (claude) A24 `.profiletest`: delete an article, sync, no conflict, no raw snack
 - [x] W62.C1 (luna) = W47.7 test first: held-out top-1 line for 2+ candidate rows in `evaluateLinks` (gpt-6-luna, 0 min, attempt 2)
-- [ ] W62.C1b (terra) held-out top-1 line; then claude runs `tylog eval-links --gold` on the real vault (read-only) and compares with the reranker's 35/40
+- [x] W62.C1b (terra) held-out top-1 line; then claude runs `tylog eval-links --gold` on the real vault (read-only) and compares with the reranker's 35/40 (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W62.C2 (claude) = FR.M1: a working way to drive the Mac TyLog window
 - [ ] W62.C3 (sonnet) = W60.F7: canvas-painted labels readable by `compareScreen`, or frames marked pixel-only
 - [ ] W62.C4 (claude) = W56.L11 phone half, in the A3/B3 device pass
