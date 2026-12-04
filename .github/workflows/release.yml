@@ -274,9 +274,14 @@ jobs:
         with:
           merge-multiple: true
           path: dist
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: src
+      # Release notes are this version's CHANGELOG section (#47); a missing one fails here.
+      - run: src/tool/changelog_section.sh "$GITHUB_REF_NAME" src/CHANGELOG.md > notes.md
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          generate_release_notes: true
+          body_path: notes.md
           # A missing artifact means a platform build silently failed. Publishing an
           # incomplete release quietly is worse than not publishing.
           fail_on_unmatched_files: true

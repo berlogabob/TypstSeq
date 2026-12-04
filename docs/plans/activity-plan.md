@@ -2669,7 +2669,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [ ] W63.3 #47.5 docs/vault-format.md: `.tylog/vault.lock`, `_system/index/`, bulk-rewrite warning for Maintenance actions
 - [ ] W63.4 #48.12 CONTRIBUTING.md, SECURITY.md, packages/typst_flutter/FORK.md (upstream commit from history)
 - [ ] W63.5 #47.1 README: drop graphify/#42 links, add install-from-release section
-- [ ] W63.6 #47.4 release.yml publishes this version's CHANGELOG section as the release notes
+- [x] W63.6 #47.4 release.yml publishes this version's CHANGELOG section as the release notes — tool/changelog_section.sh (prints v0.33.0+193 section; exits 1 on a missing one), release job uses body_path; yaml parses
 - [ ] W63.7 #48.11 doc comments on VaultStorage, VaultIndex, NoteRef, TaskRef, scanVaultStorage, validateVaultPath
 - [ ] W63.8 #48.10 widget tests for vaults_sheet and settings_sheet
 - [ ] W63.9 #48.8 first golden tests
