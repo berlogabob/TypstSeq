@@ -2664,8 +2664,8 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 - [x] W62.C4 (claude) = W56.L11 phone half **Closed 2026-12-04 by the user on the widget test (grid_groups_test).**
 
 ## Wave 63: solo leftovers from #47/#48 (verified 2026-12-04 against HEAD fd49e0b5; user: "focus on leftovers")
-- [ ] W63.1 #48.4 `validateVaultPath` (storage.dart) rejects drive letters like `isSafeVaultPath`; test
-- [ ] W63.2 #48.6 move `lib/widgets/date_format.dart` to `lib/` (10 importers)
+- [x] W63.1 #48.4 `validateVaultPath` (storage.dart) rejects drive letters like `isSafeVaultPath`; test — one rule now, isSafeVaultPath delegates; test failed pre-fix, core 1433 green
+- [x] W63.2 #48.6 move `lib/widgets/date_format.dart` to `lib/` (10 importers) — SKIPPED: the file holds the CompactDateTitle widget, so widgets/ is right; hand-rolled formatters already gone (audit 2026-12-04)
 - [ ] W63.3 #47.5 docs/vault-format.md: `.tylog/vault.lock`, `_system/index/`, bulk-rewrite warning for Maintenance actions
 - [ ] W63.4 #48.12 CONTRIBUTING.md, SECURITY.md, packages/typst_flutter/FORK.md (upstream commit from history)
 - [ ] W63.5 #47.1 README: drop graphify/#42 links, add install-from-release section

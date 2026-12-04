@@ -246,7 +246,7 @@ bool _validTaskDate(String value) {
 bool isSafeVaultPath(String path) {
   try {
     validateVaultPath(path);
-    return !RegExp(r'^[A-Za-z]:[\/]').hasMatch(path);
+    return true;
   } on ArgumentError {
     return false;
   }

@@ -327,6 +327,8 @@ String validateVaultPath(String path, {bool allowEmpty = false}) {
       path.startsWith('/') ||
       path.startsWith('\\') ||
       path.contains('\\') ||
+      // A drive letter is absolute on Windows, never vault-relative (#48.4).
+      RegExp(r'^[A-Za-z]:/').hasMatch(path) ||
       path.codeUnits.any((unit) => unit < 0x20 || unit == 0x7f) ||
       path
           .split('/')
