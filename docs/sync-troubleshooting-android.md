@@ -1,0 +1,89 @@
+# Android sync: troubleshooting
+
+The single entry point for "sync is stuck / slow / lost something" reports on
+Android. Written for the person holding the phone; no source code needed.
+Parent issue: #23. Last checked against TyLog 0.33.0 (2026-12-04).
+
+## Overview: how sync works on the phone
+
+TyLog syncs the vault with a folder on Nextcloud over WebDAV.
+
+| When | What runs | Typical delay |
+|---|---|---|
+| App open, server has notify_push | Server pushes "files changed", TyLog pulls | ~1-2 s |
+| App open, no push | Poll | every 20 s |
+| You leave a note | Sync of your change ("note-close") | immediate |
+| You keep typing in one note | Throttled save sync | at most every 2 min |
+| App in the background | Android WorkManager job | every 15 min (Android's minimum), first after 1 min |
+| "Sync now" on the Sync screen | Full sync | immediate |
+
+Android decides when background work really runs. Battery savers (Huawei, Samsung)
+can delay or skip the 15-minute job, so "near-realtime" holds only while the app
+is open.
+
+Safety rules that look like "nothing happens" but are on purpose:
+
+- **A conflicted file is left alone.** Until you resolve it, TyLog skips that file
+  (the rest keeps syncing) and overwrites neither side.
+- **Deletions need proof.** A file missing on one side is deleted on the other only
+  when the sync history proves it existed and was removed there. Otherwise it is
+  restored.
+- **Mass-wipe guard.** If the server folder no longer looks like a TyLog vault, or lost
+  more than half of the files, TyLog refuses to mirror the deletions locally and
+  restores instead. This is for server incidents such as a wiped folder or a wrong mount.
+
+## Symptoms
+
+1. Notes written on the Mac do not show on the phone while the phone is locked.
+2. The Sync screen keeps saying "Syncing" for many minutes, the Library is empty.
+3. A sync never finishes after a change; nothing new arrives.
+4. "Resolve N conflicts" appears, e.g. "This device deleted; Nextcloud changed".
+5. A deleted note comes back.
+6. After reinstalling, the app opens the vault picker instead of the vault.
+7. Errors appear while typing (red snack or Sync screen error).
+
+## Root causes
+
+| Symptom | Usual cause |
+|---|---|
+| 1 | Background job delayed by Android/battery saver; push only works while the app is open |
+| 2 | First index of a large vault. Thousands of notes take minutes of CPU and look identical to a hang. It is not a hang while the CPU is busy. |
+| 3 | The note is in conflict (skipped until resolved) or the server is offline (HTTP 530/1033 = the server host is down) |
+| 4 | Both sides changed the same file since the last sync. A machine rewrite on another device counts too. |
+| 5 | The deletion could not be proven (file never synced from this device), or the mass-wipe guard fired |
+| 6 | Reinstall clears the app's vault list; the files are still there |
+| 7 | Network drop during a save sync; the next sync retries |
+
+## Repro steps (for a bug report)
+
+1. Note the time, the note's path, and what you did (edit, delete, rename).
+2. Sync screen → **Share diagnostics**. It shares one text file holding the sync trace,
+   the app error log and the live sync state.
+3. Say whether the app was open, in the background, or locked at the time.
+
+## Recovery steps
+
+1. **Open the app and tap Sync now** on the Sync screen. Most "late" notes arrive here.
+2. **Resolve conflicts first.** Sync screen → Resolve. For each file choose which side
+   to keep. "Keep deletion" is right when you meant to delete. The file syncs again
+   afterwards.
+3. **Check Problems.** Settings → Maintenance → Problems (a number shows when there
+   are any). Since 0.33.x a sync error or a failed index refresh is listed there with
+   **Open Sync** / **Re-index**.
+4. **Long first index:** leave the app open and charging. The Library fills when it
+   finishes. Do not force-stop it; it resumes from checkpoints but restarts the slow part.
+5. **Index looks wrong** (missing notes that are on disk): Maintenance → **Rebuild index**.
+6. **After a reinstall:** pick the same vault folder again. Nothing was lost, and the
+   Nextcloud account must be entered again.
+7. **A deleted note came back:** delete it again after a successful sync. If it keeps
+   returning, share diagnostics. That is a bug.
+8. **Server down** (530/1033): nothing to do on the phone; sync resumes when the server
+   is back. Local edits are kept.
+
+## Next-phase work
+
+- #23 Both-way sync (parent)
+- #18 Git sync after the WebDAV workflow is stable
+- #56 Natural capture writes back to connected systems
+- Format changes need a protocol so a new note shape never reaches a device that cannot
+  read it (#55, part 4)
