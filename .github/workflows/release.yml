@@ -76,6 +76,9 @@ jobs:
       - run: ./tool/prefetch_pdfium.sh android arm64
       - run: flutter build apk --release --target-platform android-arm64
       - run: cp build/app/outputs/flutter-apk/app-release.apk tylog-android.apk
+      - name: Verify release signing
+        if: github.event_name != 'pull_request'
+        run: ./tool/assert_signed.sh tylog-android.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tylog-android
@@ -122,6 +125,7 @@ jobs:
           printf '[Desktop Entry]\nName=TyLog\nExec=tylog\nIcon=tylog\nType=Application\nCategories=Office;\n' > AppDir/tylog.desktop
           cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png AppDir/tylog.png
           curl -fL --retry 5 --retry-all-errors -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
           chmod +x appimagetool
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir TyLog-x86_64.AppImage
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

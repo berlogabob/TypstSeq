@@ -282,12 +282,13 @@ void main() {
     // ignore: avoid_print
     print('============== END AUDIT REPORT ==============\n');
 
-    // Regression gate (opt-in): after the Option-1 accept-and-resync fix the
-    // boundary-edit revert rate must stay near zero. Run with
-    // `AUDIT_ASSERT=1 flutter test test/roundtrip_audit_test.dart --tags audit`
-    // (add AUDIT_VAULT=1 for the full corpus). Identity must always be perfect.
+    // Regression gate: after the Option-1 accept-and-resync fix the
+    // boundary-edit revert rate must stay near zero. Armed by default on the
+    // synthetic corpus (#46); a real-vault run (AUDIT_VAULT) asserts only with
+    // AUDIT_ASSERT=1. Identity must always be perfect.
     expect(identityFail, isEmpty, reason: 'serialize/parse must be identity');
-    if (Platform.environment['AUDIT_ASSERT'] == '1') {
+    if (Platform.environment['AUDIT_ASSERT'] == '1' ||
+        Platform.environment['AUDIT_VAULT'] != '1') {
       final rate = editTried == 0 ? 0.0 : editRevert / editTried;
       expect(
         rate,
