@@ -1859,6 +1859,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (!updated && mounted) {
         showSnack(context, 'Could not update that note: the vault changed.');
       }
+    } on NoteDeletedException {
+      // The user just deleted it (e.g. a rating that deletes the article);
+      // the row goes away on the index refresh.
+      return;
     } on StateError catch (error) {
       // `replaceNoteProperty` throws on a note with no managed header — four
       // in this vault. Both call sites are `unawaited(...)` dropdowns, so

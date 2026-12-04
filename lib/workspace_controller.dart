@@ -1966,6 +1966,12 @@ class WorkspaceController extends ChangeNotifier {
       if (saved) _queueMutationRefresh();
       return saved;
     }
+    final present = await opened.exists(path);
+    if (!_owns(opened, generation)) return false;
+    if (!present) {
+      _queueMutationRefresh();
+      throw NoteDeletedException();
+    }
     final current = await opened.readText(path);
     if (!_owns(opened, generation)) return false;
     final next = transform(current);
