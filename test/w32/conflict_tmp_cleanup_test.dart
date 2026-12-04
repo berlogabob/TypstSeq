@@ -72,7 +72,8 @@ void main() {
         // A failed conflict snapshot is reported either by the result or error.
       }
       expect(rejectedGets, greaterThan(0));
-      expect(await _conflictTemps(), before);
+      // Only this sync's temps count: other test files share the system temp dir.
+      expect((await _conflictTemps()).difference(before), isEmpty);
     } finally {
       await server.close(force: true);
       await dir.delete(recursive: true);

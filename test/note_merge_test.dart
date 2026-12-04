@@ -146,6 +146,8 @@ void main() {
 
       await for (final entity in root.list(recursive: true)) {
         if (entity is! File) continue;
+        // An in-flight atomic write's temp file can be renamed away mid-walk.
+        if (entity.uri.pathSegments.last.endsWith('.tmp')) continue;
         final content = utf8.decode(
           await entity.readAsBytes(),
           allowMalformed: true,
