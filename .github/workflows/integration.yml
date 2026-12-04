@@ -1,0 +1,61 @@
+name: Integration
+
+# The product integration tests that need no private vault or phone (#46),
+# on a macOS runner. Nightly, by hand, and before every release publishes.
+# Profile/real-vault/device tests stay with `make verify` and the phone passes.
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.0 # pinned so a new stable cannot break CI unreviewed
+          cache: true
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-mac-${{ hashFiles('packages/typst_flutter/rust/Cargo.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: 'packages/typst_flutter/.native-build-*'
+          key: native-mac-1.92.0-${{ hashFiles('packages/typst_flutter/rust/Cargo.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: packages/typst_flutter/.typst_flutter_prebuilt
+          key: prebuilt-macos-${{ hashFiles('packages/typst_flutter/pubspec.yaml', 'packages/typst_flutter/rust/**') }}
+      - run: TYLOG_SKIP_ANDROID=1 ./tool/setup_typst_native.sh
+      - run: ./tool/assert_source_built.sh macos
+      # Same two workarounds as the release apple job (see release.yml).
+      - run: cp -R packages/typst_flutter/.typst_flutter_prebuilt "$GITHUB_WORKSPACE/../.typst_flutter_prebuilt"
+      - run: flutter config --no-enable-swift-package-manager
+      - name: Integration tests
+        run: |
+          status=0
+          while read -r t; do
+            case "$t" in ''|'#'*) continue ;; esac
+            echo "::group::$t"
+            if ! flutter test "integration_test/$t" -d macos -r expanded; then
+              echo "::error::$t failed"; status=1
+            fi
+            echo "::endgroup::"
+          done < tool/ci_integration_tests.txt
+          exit $status
