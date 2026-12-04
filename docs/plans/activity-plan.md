@@ -1618,6 +1618,9 @@ User 2026-12-01: "wait for new model [for audio]. lets test translation comparis
 - [x] W54.2 (claude) smoke: run.sh --limit 2 tencent/Hy-MT3-1.8B-GGUF (load + quant pick on Studio) (08:27-08:28: loads in 22 s, 0.19 s/line, rows scored; smoke rows removed)
 - [x] W54.3 (claude) full run: tencent/Hy-MT3-1.8B-GGUF, -7B-GGUF, -30B-A3B-GGUF; report vs champion (08:28-08:35: 1.8B 0.64/0.27 pt-PT/25 Brazilian; 7B 0.81/0.80/1; 30B-A3B 0.74/0.59/14, best pt->ru 0.88; champion unchanged (Muse-Glimmer 0.86/0.82/0); write-up in tool/championship/2026-11-24-pt-lang-bakeoff.md; Ornith reloaded at 262144 after)
 
+## Next session (handoff 2026-12-04, before a Mac reboot; details: docs/plans/2026-12-04-session-handoff.md)
+State: 0.32.0+192 published 2026-12-03 23:19 (A24 real app on it, P30 test app on the release code). Branch `w59-heal` head `4d337a2a`, pushed, CI green; W59.28/W59.29 fixes are unreleased. Mac indexer job = index + heal, restarts on its own after the reboot (check `last exit code = 0`). Waiting on the user: W59.27 keep/delete, A24 backup line, W60.F6 baseline, GLiNER spans (687), W60.54/55. Open for Claude: W47.7, FR.M1, W60.F7.
+
 ## Next session (handoff 2026-12-01 09:20; details: docs/plans/2026-12-01-session-handoff.md)
 State: 0.28.1+186 published (A24 runs it, P30 .profiletest on 0.28.0); 9 local commits on w48-journal-fixes NOT pushed (W53.3 CI fix, W54 bench, plan/doc updates). User has not decided the items below.
 - [x] N1 (user decision) push w48-journal-fixes: brings W53.3 (tool/prefetch_pdfium.sh, curl retries for the PDFium download in release.yml android/windows) to CI before the next release; no app change (pushed 2026-12-01 09:2x at the user's word, a3788137; CI run 46616099349 started; verify it green next session)
