@@ -283,11 +283,11 @@ Future<int> _loans(List<String> args) async {
       VaultStorageKind.validVault) {
     throw StateError('TyLog vault marker is missing or invalid');
   }
-  final index = await scanVaultStorage(
-    storage,
-    inspector: CliTypstInspector(root),
-    force: true,
-  );
+  // The stored index already holds loan lines; a forced scan ran typst on
+  // every note (27k subprocesses, hours) for the same answer.
+  final index =
+      await loadVaultIndex(storage) ??
+      await scanVaultStorage(storage, inspector: CliTypstInspector(root));
   final usage = equipmentUsage(index, from: from, to: to);
   final entries = usage.entries.toList()
     ..sort((a, b) => b.value.hoursOut.compareTo(a.value.hoursOut));
