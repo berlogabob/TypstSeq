@@ -2767,7 +2767,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.29I parseFlowNode: one flowchart node token (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.30T test first: parseFlowchart: nodes, edges, labels (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W64.30I parseFlowchart: nodes, edges, labels (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.31T test first: parseMermaidEr: erDiagram (luna)
+- [x] W64.31T test first: parseMermaidEr: erDiagram (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W64.31I parseMermaidEr: erDiagram (terra)
 - [ ] W64.32T test first: parseMermaidClass: classDiagram (luna)
 - [ ] W64.32I parseMermaidClass: classDiagram (terra)
