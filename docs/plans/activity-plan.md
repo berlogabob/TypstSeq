@@ -2695,7 +2695,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.5a typst edge heads: crow-one, crow-many, zero-one, zero-many (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.5c typst edge drawing: draw-edge (ornith) (gpt-6-luna, 1 min, attempt 1)
 - [x] W64.5d typst node dispatcher: draw-node (ornith) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.6 typst page fit: bounds and page-fit (ornith)
+- [x] W64.6 typst page fit: bounds and page-fit (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.6a typst frames (ornith)
 - [ ] W64.6c typst entry point: board() (ornith)
 - [ ] W64.7 typst fixture: every shape, head and style (ornith)
