@@ -44,4 +44,16 @@ Map<String, int> familyGenerations(List<FamilyPerson> people) {
   return generations;
 }
 
-Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGap = 280, double levelGap = 180}) => throw UnimplementedError();
+Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGap = 280, double levelGap = 180}) {
+  final generations = familyGenerations(people);
+  final ids = generations.keys.toList()..sort();
+  final rowCounts = <int, int>{};
+  final positions = <String, TreePosition>{};
+  for (final id in ids) {
+    final generation = generations[id]!;
+    final index = rowCounts[generation] ?? 0;
+    positions[id] = TreePosition(32 + index * leafGap, 32 + generation * levelGap);
+    rowCounts[generation] = index + 1;
+  }
+  return positions;
+}
