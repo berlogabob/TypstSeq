@@ -1,7 +1,8 @@
 typedef MermaidFence = ({int index, String body, int endOffset});
 List<MermaidFence> mermaidFences(String text) {
   final fences = <MermaidFence>[];
-  final fenceLine = RegExp(r'^(`{3,})([^`]*)$');
+  // Logseq imports put fences inside list items: `- ```mermaid` ... `  ````.
+  final fenceLine = RegExp(r'^[ \t]*(?:[-+*][ \t]+)?(`{3,})([^`]*)$');
   int? outerLength;
   int? innerLength;
   var isMermaid = false;
