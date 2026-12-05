@@ -1,6 +1,7 @@
 import '../ontology.dart';
 import '../board.dart';
 import '../models.dart';
+import '../table/cell_codec.dart';
 import 'layers_layout.dart';
 
 List<String> erRowsFor(Ontology ontology, String kind) {
@@ -98,4 +99,42 @@ Board erSchemaBoard(Ontology ontology, List<String> kinds) {
   );
 }
 
-List<BoardEdge> erInstanceEdges(List<NoteRef> rows, Ontology ontology) => throw UnimplementedError();
+List<BoardEdge> erInstanceEdges(List<NoteRef> rows, Ontology ontology) {
+  final sortedRows = [...rows]..sort((a, b) => a.id.compareTo(b.id));
+  final ids = rows.map((row) => row.id).toSet();
+  final seen = <String>{};
+  final edges = <BoardEdge>[];
+  for (final row in sortedRows) {
+    final keys = row.properties.keys.toList()..sort();
+    for (final key in keys) {
+      final slot = ontology.slotFor(row.kind, key);
+      if (slot?['type'] != 'entity') continue;
+      final value = row.properties[key];
+      for (final item in value is List ? value : [value]) {
+        final texts = item is String && item.contains('[[')
+            ? [item]
+            : Ontology.slotValues(item, entity: true);
+        for (final text in texts) {
+          for (final link in entityLinks(text)) {
+            final target = link.target;
+            final id = '${row.id}.$key.$target';
+            if (target == row.id || !ids.contains(target) || !seen.add(id)) {
+              continue;
+            }
+            edges.add(BoardEdge(
+              id: id,
+              from: row.id,
+              to: target,
+              label: key,
+              extra: {
+                'head': slot?['max'] == 1 ? 'crow-one' : 'crow-many',
+                'tail': 'none',
+              },
+            ));
+          }
+        }
+      }
+    }
+  }
+  return edges;
+}
