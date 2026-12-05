@@ -2752,7 +2752,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.22I layoutFamily: couples sit next to each other (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.23T test first: layoutFamily: second marriage and cycles (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.23I layoutFamily: second marriage and cycles (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.23aT test first: familyBoard: people and unions as a board (luna)
+- [x] W64.23aT test first: familyBoard: people and unions as a board (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.23aI familyBoard: people and unions as a board (terra)
 - [ ] W64.24 FigCraft frames: "Family tree" on person page and people database (claude)
 - [ ] W64.25 Family tree action -> pinned board (after frame W64.24) (sonnet)

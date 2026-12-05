@@ -1,4 +1,5 @@
 import '../tree_layout.dart';
+import '../board.dart';
 
 typedef FamilyPerson = ({String id, List<String> parents, String? spouse});
 Map<String, int> familyGenerations(List<FamilyPerson> people) {
@@ -126,3 +127,5 @@ List<FamilyUnion> familyUnions(List<FamilyPerson> people) {
   }
   return result;
 }
+
+Board familyBoard(List<FamilyPerson> people, {required String Function(String id) titleOf, String Function(String id)? bodyOf}) => throw UnimplementedError();
