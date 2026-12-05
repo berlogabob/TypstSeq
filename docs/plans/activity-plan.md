@@ -2691,7 +2691,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.3f typst shape: record (ER entity / UML class) (flint) [twin of W64.3, throwaway worktree]
 - [x] W64.4 typst shape: person (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.4f typst shape: person (flint) [twin of W64.4, throwaway worktree]
-- [ ] W64.5 typst edge heads: arrow, open, inherit, compose, aggregate (ornith)
+- [x] W64.5 typst edge heads: arrow, open, inherit, compose, aggregate (ornith) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W64.5a typst edge heads: crow-one, crow-many, zero-one, zero-many (ornith)
 - [ ] W64.5c typst edge drawing: draw-edge (ornith)
 - [ ] W64.5d typst node dispatcher: draw-node (ornith)
