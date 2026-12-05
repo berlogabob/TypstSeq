@@ -1,6 +1,10 @@
 import 'package:test/test.dart';
 import 'package:tylog_core/tylog_core.dart';
 
+List<Map<String, Object?>> _json(List<BoardEdge> edges) => [
+  for (final edge in edges) edge.toJson(),
+];
+
 void main() {
   final ontology = Ontology([
     {
@@ -22,46 +26,55 @@ void main() {
   ]);
 
   test('includes relationships whose endpoints are selected', () {
-    expect(erSchemaEdges(ontology, ['lab', 'person', 'place']), [
-      const BoardEdge(
-        id: 'lab.location',
-        from: 'lab',
-        to: 'place',
-        label: 'location',
-        extra: {'head': 'crow-one', 'tail': 'none'},
-      ),
-      const BoardEdge(
-        id: 'lab.members',
-        from: 'lab',
-        to: 'person',
-        label: 'members',
-        extra: {'head': 'crow-many', 'tail': 'none'},
-      ),
-    ]);
+    expect(
+      _json(erSchemaEdges(ontology, ['lab', 'person', 'place'])),
+      _json([
+        const BoardEdge(
+          id: 'lab.location',
+          from: 'lab',
+          to: 'place',
+          label: 'location',
+          extra: {'head': 'crow-one', 'tail': 'none'},
+        ),
+        const BoardEdge(
+          id: 'lab.members',
+          from: 'lab',
+          to: 'person',
+          label: 'members',
+          extra: {'head': 'crow-many', 'tail': 'none'},
+        ),
+      ]),
+    );
   });
 
   test('skips entity slots whose range is not selected', () {
-    expect(erSchemaEdges(ontology, ['lab', 'place']), [
-      const BoardEdge(
-        id: 'lab.location',
-        from: 'lab',
-        to: 'place',
-        label: 'location',
-        extra: {'head': 'crow-one', 'tail': 'none'},
-      ),
-    ]);
+    expect(
+      _json(erSchemaEdges(ontology, ['lab', 'place'])),
+      _json([
+        const BoardEdge(
+          id: 'lab.location',
+          from: 'lab',
+          to: 'place',
+          label: 'location',
+          extra: {'head': 'crow-one', 'tail': 'none'},
+        ),
+      ]),
+    );
   });
 
   test('includes an inheritance edge when the parent is selected', () {
-    expect(erSchemaEdges(ontology, ['room', 'lab']), [
-      const BoardEdge(
-        id: 'room.is_a',
-        from: 'room',
-        to: 'lab',
-        label: '',
-        extra: {'head': 'inherit', 'tail': 'none'},
-      ),
-    ]);
+    expect(
+      _json(erSchemaEdges(ontology, ['room', 'lab'])),
+      _json([
+        const BoardEdge(
+          id: 'room.is_a',
+          from: 'room',
+          to: 'lab',
+          label: '',
+          extra: {'head': 'inherit', 'tail': 'none'},
+        ),
+      ]),
+    );
   });
 
   test('returns no edges for an empty selection', () {
@@ -69,22 +82,19 @@ void main() {
   });
 
   test('lowercases and deduplicates selected kinds', () {
-    expect(erSchemaEdges(ontology, ['Lab', 'lab']), [
-      const BoardEdge(
-        id: 'lab.location',
-        from: 'lab',
-        to: 'place',
-        label: 'location',
-        extra: {'head': 'crow-one', 'tail': 'none'},
-      ),
-      const BoardEdge(
-        id: 'lab.members',
-        from: 'lab',
-        to: 'person',
-        label: 'members',
-        extra: {'head': 'crow-many', 'tail': 'none'},
-      ),
-    ]);
+    expect(
+      _json(erSchemaEdges(ontology, ['Lab', 'lab', 'PLACE'])),
+      _json([
+        const BoardEdge(
+          id: 'lab.location',
+          from: 'lab',
+          to: 'place',
+          label: 'location',
+          extra: {'head': 'crow-one', 'tail': 'none'},
+        ),
+      ]),
+    );
+    expect(erSchemaEdges(ontology, ['Lab', 'lab']), isEmpty);
   });
 
   test('edge ids are unique', () {
