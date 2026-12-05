@@ -47,4 +47,40 @@ Map<String, int> assignLayers(List<String> ids, List<(String, String)> edges) {
   return layers;
 }
 
-List<List<String>> orderLayers(Map<String, int> layers, List<(String, String)> edges) => throw UnimplementedError();
+List<List<String>> orderLayers(Map<String, int> layers, List<(String, String)> edges) {
+  if (layers.isEmpty) return [];
+  final maxLayer = layers.values.reduce((a, b) => a > b ? a : b);
+  final result = List.generate(maxLayer + 1, (_) => <String>[]);
+  for (final entry in layers.entries) {
+    result[entry.value].add(entry.key);
+  }
+  for (final layer in result) {
+    layer.sort();
+  }
+
+  for (var layer = 1; layer < result.length; layer++) {
+    final positions = <String, int>{
+      for (var i = 0; i < result[layer - 1].length; i++)
+        result[layer - 1][i]: i,
+    };
+    final sums = <String, int>{};
+    final counts = <String, int>{};
+    for (final (from, to) in edges) {
+      final position = positions[from];
+      if (position != null && layers[to] == layer) {
+        sums[to] = (sums[to] ?? 0) + position;
+        counts[to] = (counts[to] ?? 0) + 1;
+      }
+    }
+    for (var i = 0; i < result[layer].length; i++) {
+      final id = result[layer][i];
+      sums.putIfAbsent(id, () => i);
+      counts.putIfAbsent(id, () => 1);
+    }
+    result[layer].sort((a, b) {
+      final comparison = (sums[a]! * counts[b]!).compareTo(sums[b]! * counts[a]!);
+      return comparison != 0 ? comparison : a.compareTo(b);
+    });
+  }
+  return result;
+}
