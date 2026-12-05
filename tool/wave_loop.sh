@@ -142,6 +142,9 @@ process_task() {
     prompt="$(cat -- "$brief")
 $pitfalls
 Only change these files: $files. Create no other files. Do not commit. Do not run flutter."
+    # flint (reasoning model) writes the file early, then re-reads until the time cap (FlowGroove 2026-12-05).
+    [ "$curworker" = flint ] && prompt="$prompt
+Stop as soon as the files are written. Do not re-read or re-check them; the gate runs outside."
     if [ "$attempt" -eq 2 ]; then
       local prevlog=""
       if [ -f "$LOGDIR/$id-$curworker-a$((attempt-1)).gate" ]; then
