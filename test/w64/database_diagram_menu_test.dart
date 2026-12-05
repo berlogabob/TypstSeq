@@ -12,17 +12,27 @@ import 'package:tylog_core/tylog_core.dart';
 import '../support/temp_dir.dart';
 
 class _People implements TableSource {
+  _People([this.many = 0]);
+  final int many;
   @override
-  Future<TableData> load() async => const TableData(
-    title: 'People',
-    columns: [TableColumn('title', ColumnType.text, label: 'Name', readOnly: true)],
-    rows: [
-      ['Lord Byron'],
-      ['Ada Lovelace'],
-    ],
-    rowPaths: ['notes/byron.typ', 'notes/ada.typ'],
-    fixedColumns: true,
-  );
+  Future<TableData> load() async => many > 0
+      ? TableData(
+          title: 'People',
+          columns: const [TableColumn('title', ColumnType.text, label: 'Name', readOnly: true)],
+          rows: [for (var i = 0; i < many; i++) ['P$i']],
+          rowPaths: [for (var i = 0; i < many; i++) 'notes/p$i.typ'],
+          fixedColumns: true,
+        )
+      : const TableData(
+          title: 'People',
+          columns: [TableColumn('title', ColumnType.text, label: 'Name', readOnly: true)],
+          rows: [
+            ['Lord Byron'],
+            ['Ada Lovelace'],
+          ],
+          rowPaths: ['notes/byron.typ', 'notes/ada.typ'],
+          fixedColumns: true,
+        );
   @override
   Future<SaveResult> save(TableChanges changes) async => SaveResult.saved;
   @override
@@ -52,13 +62,18 @@ void main() {
     properties: {'parents': '[[byron|Lord Byron]]'},
   );
   final index = VaultIndex(
-    notesByPath: {byron.path: byron, ada.path: ada},
+    notesByPath: {
+      byron.path: byron,
+      ada.path: ada,
+      for (var i = 0; i < 305; i++)
+        'notes/p$i.typ': NoteRef(id: 'p$i', path: 'notes/p$i.typ', title: 'P$i', kind: 'person', outgoingLinks: const []),
+    },
     backlinksByTarget: const {},
   );
 
-  Future<List<Board>> choose(WidgetTester tester, String option, {String? entityId}) async {
+  Future<List<Board>> choose(WidgetTester tester, String option, {String? entityId, int many = 0}) async {
     final opened = <Board>[];
-    final controller = DatabaseController(_People());
+    final controller = DatabaseController(_People(many));
     await controller.load();
     await tester.pumpWidget(
       MaterialApp(
@@ -122,5 +137,12 @@ void main() {
     // A second run adds a second board.
     await choose(tester, 'These rows');
     expect(await written(tester), hasLength(2));
+  });
+
+  testWidgets('These rows draws at most kDiagramMaxRows cards and says so (W64.38h)', (tester) async {
+    await choose(tester, 'These rows', many: 305);
+    final boards = await written(tester);
+    expect(boards.single.cards, hasLength(kDiagramMaxRows));
+    expect(find.textContaining('first $kDiagramMaxRows of 305'), findsOneWidget);
   });
 }

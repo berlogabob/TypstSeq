@@ -14,3 +14,6 @@
 - Q12 Edge sheet. Default: Head and Tail as wrapping chip rows (10 marks each), Line as a segmented control, Label field, Delete edge; the sheet scrolls inside (one scroll).
 - Q13 Family tree entry. Default: tonal "Family tree" button under the person's name and an account_tree icon in the app bar.
 - Q14 Mermaid. Default: "Convert to board" text button in the fence header; after converting, a "Board: <title>" chip under the unchanged fence.
+
+## Q15 (2026-12-05) P30 `.profiletest` vault copy is older than the real vault
+2024-03-19 on the phone has no ```mermaid fences; the real vault on the Mac has two. Default applied: leave the device copy as it is (refreshing it means copying private notes over USB again); Convert to board on list-item fences is covered by a widget test. Veto if you want the copy refreshed before the release pass.

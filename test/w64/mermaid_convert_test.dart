@@ -96,4 +96,14 @@ void main() {
     expect(e.saved, isEmpty);
     expect(e.controller.document.toSource(), bad);
   });
+
+  // W64.38j (P30): Logseq imports put the fence inside a list item; 2024-03-19 in the real vault.
+  testWidgets('a fence inside a list item offers Convert to board', (tester) async {
+    const listed = '- \\#mermaid\n  - ```mermaid\n    graph LR\n    A --> B\n    ```\n- after\n';
+    final e = await pump(tester, listed);
+    expect(find.text('Convert to board'), findsOneWidget);
+    await convert(tester, () => e.saved.isNotEmpty);
+    expect((await boards(tester)).single.cards, hasLength(2));
+    expect(e.saved.single, startsWith(listed.substring(0, listed.indexOf('- after'))));
+  });
 }

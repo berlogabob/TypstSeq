@@ -42,6 +42,9 @@ import 'table_grid.dart';
 
 /// What the Diagram menu entry needs to draw and save a board. A screen
 /// without it has no Diagram entry.
+/// A rows diagram draws at most this many cards: 5099 made a blank board on the P30 and a 60 s print (W64.38h).
+const kDiagramMaxRows = 300;
+
 class DatabaseDiagram {
   const DatabaseDiagram({
     required this.storage,
@@ -355,7 +358,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       final drawn = choice == 'schema'
           ? erSchemaBoard(d.ontology, kinds)
           : erInstanceBoard([
-              for (final i in _c.rows)
+              for (final i in _c.rows.take(kDiagramMaxRows))
                 if (data != null && i < data.rowPaths.length)
                   ?notes[data.rowPaths[i]],
             ], d.ontology);
@@ -372,6 +375,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       });
       await writeBoard(d.storage, board);
       if (!mounted) return;
+      if (choice != 'schema' && _c.rows.length > kDiagramMaxRows) {
+        showSnack(context, 'Drew the first $kDiagramMaxRows of ${_c.rows.length} rows. Filter the table to pick others.');
+      }
       if (d.onOpenBoard != null) {
         d.onOpenBoard!(context, board);
       } else {
