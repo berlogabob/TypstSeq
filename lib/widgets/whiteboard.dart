@@ -1132,7 +1132,10 @@ class _WhiteboardState extends State<Whiteboard> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // 20 px rows as in print; the header gives up 4 px to the Card margin, so all rows fit.
           Container(
+            height: 20,
+            alignment: Alignment.centerLeft,
             color: colors.surfaceContainerHighest,
             padding: const EdgeInsets.symmetric(horizontal: kSpace8),
             child: Text(
@@ -1148,10 +1151,16 @@ class _WhiteboardState extends State<Whiteboard> {
                 key: ValueKey('record-divider-${card.id}-$i'),
                 height: 1,
               ),
-            Text(
-              rows[i],
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Container(
+              height: 20,
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: kSpace8),
+              child: Text(
+                rows[i],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ],
         ],
@@ -1160,7 +1169,7 @@ class _WhiteboardState extends State<Whiteboard> {
     if (card.type == 'note' && ref == null && card.text != null) {
       return Text(card.text!, maxLines: 6, overflow: TextOverflow.ellipsis);
     }
-    if (card.type == 'note' || card.type == 'entity') {
+    if (card.type == 'note' || card.type == 'entity' || card.type == 'person') {
       final note = widget.index?.notes.where((n) => n.id == ref).firstOrNull;
       if (note != null) {
         return Column(
@@ -1577,7 +1586,10 @@ class _WhiteboardState extends State<Whiteboard> {
                               children: [
                                 Positioned.fill(
                                   child: Padding(
-                                    padding: const EdgeInsets.all(10),
+                                    // A record fills its card edge to edge, like the print.
+                                    padding: card.type == 'record'
+                                        ? EdgeInsets.zero
+                                        : const EdgeInsets.all(10),
                                     child: ClipRect(child: content(card)),
                                   ),
                                 ),

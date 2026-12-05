@@ -72,4 +72,12 @@ void main() {
   test('empty ids returns an empty map', () {
     expect(layoutLayers([], [], {}), isEmpty);
   });
+
+  test('a wide layer wraps into rows of maxPerLayer (W64.38f)', () {
+    final many = [for (var i = 0; i < 30; i++) 'r$i'];
+    final positions = layoutLayers(many, [], {});
+    final rows = positions.values.map((p) => p.y).toSet();
+    expect(rows, hasLength(3));
+    expect(positions, hasLength(30));
+  });
 }

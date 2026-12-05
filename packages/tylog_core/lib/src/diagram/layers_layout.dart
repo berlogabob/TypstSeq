@@ -87,8 +87,13 @@ List<List<String>> orderLayers(Map<String, int> layers, List<(String, String)> e
   return result;
 }
 
-Map<String, TreePosition> layoutLayers(List<String> ids, List<(String, String)> edges, Map<String, (double, double)> sizes, {double gapX = 60, double gapY = 80, bool horizontal = false}) {
-  final layers = orderLayers(assignLayers(ids, edges), edges);
+Map<String, TreePosition> layoutLayers(List<String> ids, List<(String, String)> edges, Map<String, (double, double)> sizes, {double gapX = 60, double gapY = 80, bool horizontal = false, int maxPerLayer = 12}) {
+  // A layer wider than maxPerLayer wraps into rows, so 5000 unlinked rows make a grid, not one line (P30 W64.38f).
+  final layers = [
+    for (final layer in orderLayers(assignLayers(ids, edges), edges))
+      for (var i = 0; i < layer.length; i += maxPerLayer)
+        layer.sublist(i, i + maxPerLayer > layer.length ? layer.length : i + maxPerLayer),
+  ];
   final widths = <double>[];
   final heights = <double>[];
   for (final layer in layers) {
