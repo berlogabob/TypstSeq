@@ -2756,7 +2756,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.23aI familyBoard: people and unions as a board (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.24 FigCraft frames: "Family tree" on person page and people database (claude)
 - [ ] W64.25 Family tree action -> pinned board (after frame W64.24) (sonnet)
-- [ ] W64.26T test first: umlClassCard: a UML class as a record card (luna)
+- [x] W64.26T test first: umlClassCard: a UML class as a record card (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.26I umlClassCard: a UML class as a record card (terra)
 - [ ] W64.26a canvas draws `record` cards (title band, rows, divider) and `note` cards without a ref (sonnet)
 - [ ] W64.27T test first: sequenceBoard: a sequence diagram as a board (luna)

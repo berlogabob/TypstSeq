@@ -7,6 +7,7 @@ export 'src/diagram/edge_style.dart';
 export 'src/diagram/layers_layout.dart';
 export 'src/diagram/board_print.dart';
 export 'src/diagram/board_source.dart';
+export 'src/diagram/uml.dart';
 export 'src/diagram/er_board.dart';
 export 'src/diagram/family_pack.dart';
 export 'src/diagram/family_layout.dart';
