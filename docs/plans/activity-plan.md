@@ -2747,7 +2747,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.21T test first: layoutFamily: one row per generation, no overlaps (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.21I layoutFamily: one row per generation, no overlaps (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.22aT test first: familyUnions: couples and their children (luna) (gpt-6-luna, 1 min, attempt 2)
-- [ ] W64.22aI familyUnions: couples and their children (terra)
+- [x] W64.22aI familyUnions: couples and their children (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.22T test first: layoutFamily: couples sit next to each other (luna)
 - [ ] W64.22I layoutFamily: couples sit next to each other (terra)
 - [ ] W64.23T test first: layoutFamily: second marriage and cycles (luna)

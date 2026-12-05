@@ -59,4 +59,35 @@ Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGa
 }
 
 typedef FamilyUnion = ({String id, List<String> partners, List<String> children});
-List<FamilyUnion> familyUnions(List<FamilyPerson> people) => throw UnimplementedError();
+List<FamilyUnion> familyUnions(List<FamilyPerson> people) {
+  final known = people.map((person) => person.id).toSet();
+  final unions = <String, FamilyUnion>{};
+
+  for (final person in people) {
+    final partners = person.parents.where(known.contains).toSet().toList()..sort();
+    if (partners.isEmpty) continue;
+    final id = 'u:${partners.join('+')}';
+    final union = unions.putIfAbsent(
+      id,
+      () => (id: id, partners: partners, children: <String>[]),
+    );
+    union.children.add(person.id);
+  }
+
+  for (final person in people) {
+    final spouse = person.spouse;
+    if (spouse == null || spouse == person.id || !known.contains(spouse)) continue;
+    final partners = [person.id, spouse]..sort();
+    final id = 'u:${partners.join('+')}';
+    unions.putIfAbsent(
+      id,
+      () => (id: id, partners: partners, children: <String>[]),
+    );
+  }
+
+  final result = unions.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+  for (final union in result) {
+    union.children.sort();
+  }
+  return result;
+}
