@@ -2706,7 +2706,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.8bI diagramNode: one board card as a print node (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.8cT test first: diagramEdge: one board edge as a print edge (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.8cI diagramEdge: one board edge as a print edge (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.8dT test first: boardDiagramData: a whole board as the print input (luna)
+- [x] W64.8dT test first: boardDiagramData: a whole board as the print input (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.8dI boardDiagramData: a whole board as the print input (terra)
 - [ ] W64.9aT test first: typstStringLiteral: a Dart string as a Typst string literal (luna)
 - [ ] W64.9aI typstStringLiteral: a Dart string as a Typst string literal (terra)

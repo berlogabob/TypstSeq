@@ -39,3 +39,5 @@ Map<String, Object?> diagramEdge(BoardEdge edge) {
     'style': style.style,
   };
 }
+
+Map<String, Object?> boardDiagramData(Board board, {required String Function(String ref) titleOf, String Function(String ref)? bodyOf}) => throw UnimplementedError();
