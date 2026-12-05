@@ -106,8 +106,9 @@ class MermaidDiagram {
 }
 
 class MermaidParseError extends FormatException {
-  const MermaidParseError(this.line, this.text)
-    : super('Invalid Mermaid statement on line $line: $text');
+  /// [reason] replaces the default message, e.g. 'unsupported diagram' or 'empty'.
+  const MermaidParseError(this.line, this.text, [String? reason])
+    : super(reason ?? 'Invalid Mermaid statement on line $line: $text');
 
   final int line;
   final String text;
