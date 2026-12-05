@@ -27,3 +27,5 @@ EdgeStyle edgeStyleOf(BoardEdge edge) {
     style: value('style', styles, 'solid'),
   );
 }
+
+BoardEdge edgeWithStyle(BoardEdge edge, {String? head, String? tail, String? style}) => throw UnimplementedError();

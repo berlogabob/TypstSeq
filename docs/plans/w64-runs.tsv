@@ -23,3 +23,4 @@ W64.12T	gpt-6-luna	13:35	0	test/w64/edge_marks_test.dart,lib/widgets/edge_marks.
 W64.12I	gpt-6.1-terra	13:36	2	lib/widgets/edge_marks.dart	0	fail	1
 W64.12I	gpt-6.1-terra	13:38	1	lib/widgets/edge_marks.dart	0	fail	2
 W64.12I	gpt-6.1-terra	13:48	1	lib/widgets/edge_marks.dart	0	pass	1
+W64.13T	gpt-6-luna	13:49	1	packages/tylog_core/test/edge_with_style_test.dart,packages/tylog_core/lib/src/diagram/edge_style.dart	0	pass	1
