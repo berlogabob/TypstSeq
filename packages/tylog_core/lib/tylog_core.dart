@@ -5,6 +5,7 @@ export 'src/article_links.dart';
 export 'src/board.dart';
 export 'src/diagram/edge_style.dart';
 export 'src/diagram/board_print.dart';
+export 'src/diagram/board_source.dart';
 export 'src/attention.dart';
 export 'src/date_words.dart';
 export 'src/enrich.dart';
