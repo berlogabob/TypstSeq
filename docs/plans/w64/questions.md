@@ -20,3 +20,8 @@
 
 ## Q16 (2026-12-05) Which more Mermaid types to import
 Vault corpus: flowchart 6, gantt 3, mindmap 2, pie 2, timeline 1, xychart 1. Default applied: add mindmap (a tree, fits the board); gantt/pie/xychart are charts, not boards, so they keep the fence as is; timeline maybe later. Veto to add any.
+
+## Answers 2026-12-05 (user)
+- Q9: keep ~/.cache/huggingface for 3 days, then ask again (ask on 2026-12-08).
+- Q15: go: fresh real-vault copy on the P30 as a second vault (sync off), see W64.38k.
+- Q16: go: mindmap imported; gantt/pie/xychart stay as fences.
