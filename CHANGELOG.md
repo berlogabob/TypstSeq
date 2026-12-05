@@ -3,6 +3,26 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.34.0+194
+
+### New
+
+- Diagrams on the whiteboard, printable. Print turns any board into a PDF and opens the share sheet (about 1 s for 300 cards on a phone). Printing uses a bundled pure-Typst package, `tylog-diagram`, that works offline.
+- Edges have styles: tap an edge to set its head and tail (arrow, open, inherit, compose, aggregate, crow's feet), a solid, dashed or dotted line, and a label. Labels never cover a card.
+- Database -> Diagram draws the schema (one record card per kind, with relation and inheritance edges) or these rows (one card per row, at most 300) as a new board.
+- Family tree on a person page: parents, spouses and children as a pinned board, with generations in rows and couples side by side.
+- Convert to board on a ```mermaid block in a note: flowchart, ER and mindmap diagrams become an editable board, and a `Board:` link is added under the block (the block itself stays). Blocks inside list items, as Logseq imports write them, work too.
+- Record cards (ER entities, UML classes) and person cards on the canvas; generated boards open fitted to their cards.
+
+### Fixed
+
+- Whiteboard previews no longer show a raw `= Title` heading line.
+- On a phone the whiteboard toolbar keeps More on screen; Add contained pages moved into More.
+
+### Changed
+
+- The large editor and workspace files were split into smaller parts, with no change in behaviour.
+
 ## 0.33.0+193
 
 ### Fixed
