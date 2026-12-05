@@ -2782,7 +2782,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.36aT test first: mermaidFences: find the mermaid fences of a note (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.36aI mermaidFences: find the mermaid fences of a note (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.36cT test first: linkBoardUnderFence: add a board link line under a fence (luna) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.36cI linkBoardUnderFence: add a board link line under a fence (terra)
+- [x] W64.36cI linkBoardUnderFence: add a board link line under a fence (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.37 editor action: Convert to board (creates the board, adds the link under the fence) (sonnet)
 - [ ] W64.38 P30 `.profiletest` pass with the real-vault copy (claude)
 - [ ] W64.39 A24 pass (one agent per phone) (claude)

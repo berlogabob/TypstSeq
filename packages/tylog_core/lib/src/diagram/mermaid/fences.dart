@@ -50,5 +50,14 @@ List<MermaidFence> mermaidFences(String text) {
   return fences;
 }
 
-String linkBoardUnderFence(String text, int fenceIndex, String link) =>
-    throw UnimplementedError();
+String linkBoardUnderFence(String text, int fenceIndex, String link) {
+  final offset = mermaidFences(text)[fenceIndex].endOffset;
+  if (offset < text.length) {
+    final newline = text.indexOf('\n', offset);
+    var lineEnd = newline == -1 ? text.length : newline;
+    if (lineEnd > offset && text.codeUnitAt(lineEnd - 1) == 13) lineEnd--;
+    if (text.substring(offset, lineEnd) == link) return text;
+  }
+  final separator = offset > 0 && text.codeUnitAt(offset - 1) != 10 ? '\n' : '';
+  return '${text.substring(0, offset)}$separator$link\n${text.substring(offset)}';
+}
