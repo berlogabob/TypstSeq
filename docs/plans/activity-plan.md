@@ -2763,7 +2763,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.27I sequenceBoard: a sequence diagram as a board (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.28 corpus: extract every mermaid fence from a vault copy into ~/.tylog/gold/mermaid/ (claude)
 - [ ] W64.28a mermaid model types (ornith)
-- [ ] W64.29T test first: parseFlowNode: one flowchart node token (luna)
+- [x] W64.29T test first: parseFlowNode: one flowchart node token (luna) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W64.29I parseFlowNode: one flowchart node token (terra)
 - [ ] W64.30T test first: parseFlowchart: nodes, edges, labels (luna)
 - [ ] W64.30I parseFlowchart: nodes, edges, labels (terra)

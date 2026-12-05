@@ -68,3 +68,5 @@ W64.27T	gpt-6-luna	14:38	0	packages/tylog_core/test/sequence_board_test.dart,pac
 W64.27T	gpt-6-luna	14:39	1	packages/tylog_core/test/sequence_board_test.dart,packages/tylog_core/lib/src/diagram/sequence_board.dart	0	fail	2
 W64.27T	gpt-6.1-terra	14:40	1	packages/tylog_core/test/sequence_board_test.dart,packages/tylog_core/lib/src/diagram/sequence_board.dart	0	pass	1
 W64.27I	gpt-6.1-terra	14:42	0	packages/tylog_core/lib/src/diagram/sequence_board.dart	0	pass	1
+W64.29T	gpt-6-luna	14:42	1	packages/tylog_core/test/mermaid_flow_node_test.dart,packages/tylog_core/lib/src/diagram/mermaid/flowchart.dart,packages/tylog_core/lib/tylog_core.dart	0	fail	1
+W64.29T	gpt-6-luna	14:43	0	packages/tylog_core/test/mermaid_flow_node_test.dart,packages/tylog_core/lib/src/diagram/mermaid/flowchart.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	2
