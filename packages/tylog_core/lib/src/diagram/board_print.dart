@@ -40,4 +40,29 @@ Map<String, Object?> diagramEdge(BoardEdge edge) {
   };
 }
 
-Map<String, Object?> boardDiagramData(Board board, {required String Function(String ref) titleOf, String Function(String ref)? bodyOf}) => throw UnimplementedError();
+Map<String, Object?> boardDiagramData(Board board, {required String Function(String ref) titleOf, String Function(String ref)? bodyOf}) {
+  final cardIds = {for (final card in board.cards) card.id};
+  return {
+    'title': board.title,
+    'nodes': [
+      for (final card in board.cards)
+        diagramNode(card, titleOf: titleOf, bodyOf: bodyOf),
+    ],
+    'edges': [
+      for (final edge in board.edges)
+        if (cardIds.contains(edge.from) && cardIds.contains(edge.to))
+          diagramEdge(edge),
+    ],
+    'frames': [
+      for (final frame in board.frames)
+        {
+          'id': frame.id,
+          'title': frame.title,
+          'x': frame.x,
+          'y': frame.y,
+          'w': frame.w,
+          'h': frame.h,
+        },
+    ],
+  };
+}
