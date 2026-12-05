@@ -2723,7 +2723,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.13I edgeWithStyle: write head, tail and style into an edge (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.13a edge style picker on the whiteboard (after frame W64.10) (sonnet)
 - [x] W64.14aT test first: assignLayers: longest-path layer of every node (luna) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.14aI assignLayers: longest-path layer of every node (terra)
+- [x] W64.14aI assignLayers: longest-path layer of every node (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.15T test first: orderLayers: barycenter ordering inside layers (luna)
 - [ ] W64.15I orderLayers: barycenter ordering inside layers (terra)
 - [ ] W64.14T test first: layoutLayers: positions for a layered drawing (luna)
