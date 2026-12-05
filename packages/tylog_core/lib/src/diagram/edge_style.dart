@@ -54,9 +54,9 @@ BoardEdge edgeWithStyle(BoardEdge edge, {String? head, String? tail, String? sty
     label: edge.label,
     extra: {
       ...edge.extra,
-      if (head != null) 'head': head,
-      if (tail != null) 'tail': tail,
-      if (style != null) 'style': style,
+      'head': ?head,
+      'tail': ?tail,
+      'style': ?style,
     },
   );
 }

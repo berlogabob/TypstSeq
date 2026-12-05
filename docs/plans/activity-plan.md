@@ -2802,7 +2802,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.39 final device pass on the P30 (user 2026-12-05: "go with p30"; A24 not needed) after W64.48-52 (claude)
 - [ ] W64.48 (polish, sonnet A) tests: tapping a `#link("board:id")` line in a note opens the board; a board with a user-moved viewport reopens at it (not refitted); the edge label field is outlined
 - [ ] W64.49 (polish, sonnet A) clear the 3 use_null_aware_elements infos in packages/tylog_core/lib/src/diagram/edge_style.dart; canvas goldens for record/person/edge marks in test/golden (made on the macOS CI runner)
-- [ ] W64.50 (polish, sonnet B) package: an edge label never covers a card (move it along the edge off card rects; short edges put it beside the line)
+- [x] W64.50 (polish, sonnet B) package: an edge label never covers a card (move it along the edge off card rects; short edges put it beside the line) (sonnet, label centred on the visible segment; short edges step beside the line clear of both cards; tests/board_labels.typ)
 - [ ] W64.51 (polish, sonnet B) package goldens: tool script renders typst/packages/tylog-diagram/0.1.0/tests/*.typ with --ignore-system-fonts and checks PNG hashes; run from tool/w64_gate.sh typst
 - [ ] W64.52 (polish, sonnet B) Mermaid mindmap import -> tree board (2 vault fences); gantt/pie/xychart stay out: charts, not boards (Q16)
 - [x] W64.40 Mac print + desktop render test pictures vs frames (claude) (sonnet 17:55: Mac release build; whiteboard, edge sheet (crow-many, dashed, label) and PDF show cards text, arrow, crow-many head, dashed line and label; 2 defects below; pictures /private/tmp/claude-501/s/158675207475/scratchpad/w64/board_mac.png, edge_sheet_mac.png, board_print.png)

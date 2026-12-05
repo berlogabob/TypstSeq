@@ -43,9 +43,37 @@
       #mark(head, x2, y2, angle)
       #mark(tail, x1, y1, angle + 180deg)
       #if label != "" {
-        place(top + left, dx: (x1 + x2) / 2 * 1pt, dy: (y1 + y2) / 2 * 1pt)[
-          #box(fill: white, inset: 2pt)[#label]
-        ]
+        context {
+          let b = box(fill: white, inset: 2pt)[#label]
+          let m = measure(b)
+          let w = m.width / 1pt
+          let h = m.height / 1pt
+          let len = calc.sqrt(dx * dx + dy * dy)
+          let ux = if len == 0 { 1 } else { dx / len }
+          let uy = if len == 0 { 0 } else { dy / len }
+          // extent of the label box along the line direction
+          let along = calc.abs(ux) * w + calc.abs(uy) * h
+          let across = calc.abs(uy) * w + calc.abs(ux) * h
+          // midpoint of the visible segment between the card borders; a segment
+          // shorter than the label puts the label beside the line, stepped along
+          // the perpendicular (pointing up, left on a vertical line) until its box
+          // clears both cards
+          let (nx, ny) = if ux > 0 { (uy, -ux) } else { (-uy, ux) }
+          let mx = (x1 + x2) / 2
+          let my = (y1 + y2) / 2
+          let hits(c, lx, ly) = (
+            lx + w / 2 > c.at("x") and lx - w / 2 < c.at("x") + c.at("w")
+              and ly + h / 2 > c.at("y") and ly - h / 2 < c.at("y") + c.at("h")
+          )
+          let off = 0
+          if len < along + 4 {
+            off = across / 2 + 2
+            while off < 600 and (hits(from, mx + nx * off, my + ny * off) or hits(to, mx + nx * off, my + ny * off)) {
+              off += 4
+            }
+          }
+          place(top + left, dx: (mx + nx * off - w / 2) * 1pt, dy: (my + ny * off - h / 2) * 1pt, b)
+        }
       }
     ]
   }
