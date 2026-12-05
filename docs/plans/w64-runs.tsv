@@ -77,3 +77,5 @@ W64.31T	gpt-6-luna	14:47	1	packages/tylog_core/test/mermaid_er_test.dart,package
 W64.31I	gpt-6.1-terra	14:48	0		0	fail	1
 W64.31I	gpt-6.1-terra	14:49	0		0	fail	2
 W64.31I	gpt-6.1-terra	15:10	0	packages/tylog_core/lib/src/diagram/mermaid/er.dart	0	pass	1
+W64.34T	gpt-6-luna	15:11	0	packages/tylog_core/test/mermaid_parse_test.dart,packages/tylog_core/lib/src/diagram/mermaid/parse.dart,packages/tylog_core/lib/tylog_core.dart	0	fail	1
+W64.34T	gpt-6-luna	15:12	0	packages/tylog_core/test/mermaid_parse_test.dart,packages/tylog_core/lib/src/diagram/mermaid/parse.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	2
