@@ -10,6 +10,7 @@ export 'src/diagram/board_source.dart';
 export 'src/diagram/uml.dart';
 export 'src/diagram/mermaid/flowchart.dart';
 export 'src/diagram/mermaid/er.dart';
+export 'src/diagram/mermaid/fences.dart';
 export 'src/diagram/mermaid/parse.dart';
 export 'src/diagram/er_board.dart';
 export 'src/diagram/family_pack.dart';

@@ -2779,7 +2779,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.34aI mermaidBoard: a parsed diagram as a board (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W64.35 corpus parse rate measured (target >= 90 % of fences of supported dialects) (claude)
 - [ ] W64.36 FigCraft frames: fence action "Convert to board" (claude)
-- [ ] W64.36aT test first: mermaidFences: find the mermaid fences of a note (luna)
+- [x] W64.36aT test first: mermaidFences: find the mermaid fences of a note (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.36aI mermaidFences: find the mermaid fences of a note (terra)
 - [ ] W64.36cT test first: linkBoardUnderFence: add a board link line under a fence (luna)
 - [ ] W64.36cI linkBoardUnderFence: add a board link line under a fence (terra)
