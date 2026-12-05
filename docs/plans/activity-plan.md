@@ -2683,7 +2683,7 @@ Found 2026-12-04 (user, A24 0.32.0): Library -> Boards hangs (cause: `BoardsTab.
 Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gates in tool/w64_gate.sh); claude and sonnet rows stop the loop. Twin rows (`f`) are the flint model duel: Claude keeps the better diff, results in docs/plans/w64-runs.tsv.
 - [x] W64.0 wave setup, D0 spike result (plain Typst renderer, fletcher 89 s vs 0.16 s for 500 nodes), loop flint worker + STUCK cap + disk guard (68c3f01f)
 - [x] W64.1 tylog-diagram package skeleton at typst/packages/tylog-diagram/0.1.0 (MIT, no imports) (08df50f2)
-- [ ] W64.2 typst geom: clip-rect (ornith)
+- [x] W64.2 typst geom: clip-rect (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.2f typst geom: clip-rect (flint) [twin of W64.2, throwaway worktree]
 - [ ] W64.2a typst shape: card (ornith)
 - [ ] W64.2af typst shape: card (flint) [twin of W64.2a, throwaway worktree]
