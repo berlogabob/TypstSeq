@@ -1,3 +1,16 @@
+import 'er.dart';
 import 'flowchart.dart';
 
-MermaidDiagram parseMermaid(String text) => throw UnimplementedError();
+MermaidDiagram parseMermaid(String text) {
+  final lines = text.split('\n');
+  for (var index = 0; index < lines.length; index++) {
+    final line = lines[index].trim();
+    if (line.isEmpty || line.startsWith('%%')) continue;
+    if (line.startsWith('flowchart') || line.startsWith('graph')) {
+      return parseFlowchart(text);
+    }
+    if (line.startsWith('erDiagram')) return parseMermaidEr(text);
+    throw MermaidParseError(index + 1, line, 'unsupported diagram');
+  }
+  throw const MermaidParseError(1, '', 'empty');
+}

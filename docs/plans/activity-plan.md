@@ -2774,7 +2774,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.33T CUT 2026-12-05 (Q10: Mermaid is import only; UML comes from our own boards) test first: parseMermaidSequence: sequenceDiagram (luna)
 - [x] W64.33I CUT 2026-12-05 (Q10: Mermaid is import only; UML comes from our own boards) parseMermaidSequence: sequenceDiagram (terra)
 - [x] W64.34T test first: parseMermaid: dispatch by diagram type, one error type (luna) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W64.34I parseMermaid: dispatch by diagram type, one error type (terra)
+- [x] W64.34I parseMermaid: dispatch by diagram type, one error type (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.34aT test first: mermaidBoard: a parsed diagram as a board (luna)
 - [ ] W64.34aI mermaidBoard: a parsed diagram as a board (terra)
 - [ ] W64.35 corpus parse rate measured (target >= 90 % of fences of supported dialects) (claude)
