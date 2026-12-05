@@ -54,3 +54,5 @@ List<BoardEdge> erSchemaEdges(Ontology ontology, List<String> kinds) {
   }
   return edges;
 }
+
+Board erSchemaBoard(Ontology ontology, List<String> kinds) => throw UnimplementedError();
