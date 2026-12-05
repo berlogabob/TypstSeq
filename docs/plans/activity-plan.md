@@ -2713,7 +2713,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.9bT test first: boardTypstSource: print input to Typst source that compiles (luna) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W64.9bI (waits for W64.7a: its compile test needs board()) boardTypstSource: print input to Typst source that compiles (terra)
 - [ ] W64.10 FigCraft frames: whiteboard toolbar Print, edge style menu (phone + desktop, light/dark) (claude)
-- [ ] W64.11T test first: boardPdfBytes (luna)
+- [x] W64.11T test first: boardPdfBytes (luna) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W64.11I boardPdfBytes: board to PDF bytes through compileSourcePdf (terra)
 - [ ] W64.11a whiteboard Print button -> PDF -> share sheet (after frame W64.10) (sonnet)
 - [ ] W64.12T test first: headPolygon geometry for canvas edge heads (luna)

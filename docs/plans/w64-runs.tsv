@@ -14,3 +14,5 @@ W64.9bT	gpt-6-luna	13:12	1	packages/tylog_core/test/board_source_test.dart,packa
 W64.9bT	gpt-6-luna	13:13	0	packages/tylog_core/test/board_source_test.dart,packages/tylog_core/lib/src/diagram/board_source.dart	0	pass	2
 W64.9bI	gpt-6.1-terra	13:14	0	packages/tylog_core/lib/src/diagram/board_source.dart	0	fail	1
 W64.9bI	gpt-6.1-terra	13:14	0	packages/tylog_core/lib/src/diagram/board_source.dart	0	fail	2
+W64.11T	gpt-6-luna	13:15	0	test/w64/board_pdf_test.dart,lib/board_pdf.dart	0	fail	1
+W64.11T	gpt-6-luna	13:16	0	test/w64/board_pdf_test.dart,lib/board_pdf.dart	0	pass	2
