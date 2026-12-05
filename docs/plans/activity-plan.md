@@ -2760,7 +2760,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.26I umlClassCard: a UML class as a record card (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.26a canvas draws `record` cards (title band, rows, divider) and `note` cards without a ref (sonnet)
 - [x] W64.27T test first: sequenceBoard: a sequence diagram as a board (luna) (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W64.27I sequenceBoard: a sequence diagram as a board (terra)
+- [x] W64.27I sequenceBoard: a sequence diagram as a board (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.28 corpus: extract every mermaid fence from a vault copy into ~/.tylog/gold/mermaid/ (claude)
 - [ ] W64.28a mermaid model types (ornith)
 - [ ] W64.29T test first: parseFlowNode: one flowchart node token (luna)
