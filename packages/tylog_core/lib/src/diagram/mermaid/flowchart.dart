@@ -62,6 +62,7 @@ class MermaidEdge {
     required this.to,
     this.label = '',
     this.head = 'arrow',
+    this.tail = 'none',
     this.style = 'solid',
   });
 
@@ -69,6 +70,7 @@ class MermaidEdge {
   final String to;
   final String label;
   final String head;
+  final String tail;
   final String style;
 
   @override
@@ -78,10 +80,11 @@ class MermaidEdge {
       other.to == to &&
       other.label == label &&
       other.head == head &&
+      other.tail == tail &&
       other.style == style;
 
   @override
-  int get hashCode => Object.hash(from, to, label, head, style);
+  int get hashCode => Object.hash(from, to, label, head, tail, style);
 }
 
 class MermaidDiagram {
@@ -90,12 +93,16 @@ class MermaidDiagram {
     this.direction = 'TD',
     this.nodes = const [],
     this.edges = const [],
+    this.members = const {},
   });
 
   final String kind;
   final String direction;
   final List<MermaidNode> nodes;
   final List<MermaidEdge> edges;
+
+  /// ER attributes / class members per entity, in source order (empty for flowcharts).
+  final Map<String, List<String>> members;
 }
 
 class MermaidParseError extends FormatException {
