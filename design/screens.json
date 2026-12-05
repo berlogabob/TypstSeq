@@ -776,6 +776,42 @@
     "review_slm_card": {
       "status": "covered",
       "test": "test/design/slm_card_frames_test.dart"
+    },
+    "w64_db_diagram_sheet": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_db_menu_diagram": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_edge_sheet": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_note_mermaid_converted": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_note_mermaid_fence": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_people_family_fields": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_person_family_tree": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_whiteboard_desktop": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
+    },
+    "w64_whiteboard": {
+      "status": "pending",
+      "row": "W64 UI rows build it; set covered with its widget test then"
     }
   },
   "baseline": {

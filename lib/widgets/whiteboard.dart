@@ -1021,6 +1021,44 @@ class _WhiteboardState extends State<Whiteboard> {
             : const LoadingIndicator(),
       );
     }
+    if (card.type == 'record') {
+      final rows = [for (final r in card.extra['rows'] as List? ?? const []) '$r'];
+      final sections = {
+        for (final i in card.extra['sections'] as List? ?? const [])
+          if (i is int) i,
+      };
+      final colors = Theme.of(context).colorScheme;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: colors.surfaceContainerHighest,
+            padding: const EdgeInsets.symmetric(horizontal: kSpace8),
+            child: Text(
+              card.text ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          for (var i = 0; i < rows.length; i++) ...[
+            if (sections.contains(i))
+              Divider(
+                key: ValueKey('record-divider-${card.id}-$i'),
+                height: 1,
+              ),
+            Text(
+              rows[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      );
+    }
+    if (card.type == 'note' && ref == null && card.text != null) {
+      return Text(card.text!, maxLines: 6, overflow: TextOverflow.ellipsis);
+    }
     if (card.type == 'note' || card.type == 'entity') {
       final note = widget.index?.notes.where((n) => n.id == ref).firstOrNull;
       if (note != null) {
