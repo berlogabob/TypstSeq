@@ -1,6 +1,5 @@
 import 'package:test/test.dart';
 import 'package:tylog_core/tylog_core.dart';
-import 'package:tylog_core/src/diagram/mermaid/mermaid_board.dart';
 
 void main() {
   test('flowchart TD creates note cards and directed edge metadata', () {

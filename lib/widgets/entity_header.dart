@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import '../table/record_peek.dart' show lockReasonText;
@@ -274,6 +275,14 @@ class _EntityHeaderState extends State<EntityHeader> {
                         'Board',
                         onOpenBoard!,
                       ),
+                    // With the other actions, not its own row: a row cost the editor 53 px (W64.25 regression).
+                    if (widget.familyTree != null && note.kind == 'person')
+                      IconButton(
+                        key: const Key('entity-family-tree'),
+                        tooltip: 'Family tree',
+                        onPressed: () => unawaited(_familyTree()),
+                        icon: const Icon(Icons.account_tree),
+                      ),
                     if (onEditDetails != null)
                       IconButton(
                         key: const Key('entity-edit-details'),
@@ -341,16 +350,6 @@ class _EntityHeaderState extends State<EntityHeader> {
                           if (!narrow) ...actions,
                         ],
                       ),
-                      if (widget.familyTree != null && note.kind == 'person')
-                        Padding(
-                          padding: const EdgeInsets.only(top: kSpace8),
-                          child: FilledButton.tonalIcon(
-                            key: const Key('entity-family-tree'),
-                            onPressed: _familyTree,
-                            icon: const Icon(Icons.account_tree),
-                            label: const Text('Family tree'),
-                          ),
-                        ),
                       if (narrow) Wrap(children: actions),
                     ],
                   );

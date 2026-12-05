@@ -1,5 +1,8 @@
 bool isSyncableVaultPath(String path) =>
     !path.endsWith('.local.json') &&
+    // The diagram package is written from app assets on every device and only print uses
+    // it; syncing it added folders to walk on every poll (W64 regression: +3 PROPFINDs a poll).
+    !path.startsWith('_system/packages/tylog-diagram/') &&
     !path
         .split('/')
         .any(
