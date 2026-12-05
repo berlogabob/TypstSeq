@@ -2741,7 +2741,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.18 FigCraft frames: database menu "Diagram" (schema | these rows) (claude)
 - [ ] W64.19 database menu "Diagram" creates a board and opens it (after frame W64.18) (sonnet)
 - [x] W64.20T test first: kFamilyOntology: the family domain pack (luna) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W64.20I kFamilyOntology: the family domain pack (terra)
+- [x] W64.20I kFamilyOntology: the family domain pack (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.21aT test first: familyGenerations: generation of every person (luna)
 - [ ] W64.21aI familyGenerations: generation of every person (terra)
 - [ ] W64.21T test first: layoutFamily: one row per generation, no overlaps (luna)
