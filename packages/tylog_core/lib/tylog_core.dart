@@ -4,6 +4,7 @@ export 'src/cli_typst_inspector.dart';
 export 'src/article_links.dart';
 export 'src/board.dart';
 export 'src/diagram/edge_style.dart';
+export 'src/diagram/board_print.dart';
 export 'src/attention.dart';
 export 'src/date_words.dart';
 export 'src/enrich.dart';
