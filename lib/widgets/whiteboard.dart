@@ -1256,7 +1256,8 @@ class _WhiteboardState extends State<Whiteboard> {
       leading: widget.embedded ? null : BackButton(onPressed: leave),
       title: widget.embedded ? null : Text(board.title),
       actions: [
-        if (board.scopeEntity != null)
+        // Phone: this text button pushed More off screen (P30, 2026-12-05); it lives in More there.
+        if (board.scopeEntity != null && !phone)
           TextButton(
             key: const Key('board-add-contents'),
             onPressed: pinTree,
@@ -1311,8 +1312,22 @@ class _WhiteboardState extends State<Whiteboard> {
         if (phone)
           PopupMenuButton<String>(
             tooltip: 'More',
-            onSelected: (v) => v == 'Paste' ? paste() : delete(),
+            onSelected: (v) {
+              if (v == 'Paste') {
+                paste();
+              } else if (v == 'Contents') {
+                pinTree();
+              } else {
+                delete();
+              }
+            },
             itemBuilder: (_) => [
+              if (board.scopeEntity != null)
+                const PopupMenuItem(
+                  key: Key('board-add-contents'),
+                  value: 'Contents',
+                  child: Text('Add contained pages'),
+                ),
               const PopupMenuItem(value: 'Paste', child: Text('Paste')),
               PopupMenuItem(
                 value: 'Delete',

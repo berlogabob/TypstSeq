@@ -859,6 +859,9 @@ Body
     expect(saved!.cards.first.x, greaterThan(40));
     await tester.tap(find.byKey(ValueKey('edge-${saved.edges.single.id}')));
     await tester.pumpAndSettle();
+    // The edge sheet scrolls; Delete edge sits below a 600 px test window.
+    await tester.ensureVisible(find.text('Delete edge'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete edge'));
     await tester.pump(const Duration(milliseconds: 600));
     for (var i = 0; i < 100; i++) {
