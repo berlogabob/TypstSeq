@@ -64,3 +64,6 @@ W64.23aT	gpt-6-luna	14:35	0	packages/tylog_core/test/family_board_test.dart,pack
 W64.23aI	gpt-6.1-terra	14:36	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
 W64.26T	gpt-6-luna	14:37	0	packages/tylog_core/test/uml_class_card_test.dart,packages/tylog_core/lib/src/diagram/uml.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W64.26I	gpt-6.1-terra	14:38	0	packages/tylog_core/lib/src/diagram/uml.dart	0	pass	1
+W64.27T	gpt-6-luna	14:38	0	packages/tylog_core/test/sequence_board_test.dart,packages/tylog_core/lib/src/diagram/sequence_board.dart	1	fail	1
+W64.27T	gpt-6-luna	14:39	1	packages/tylog_core/test/sequence_board_test.dart,packages/tylog_core/lib/src/diagram/sequence_board.dart	0	fail	2
+W64.27T	gpt-6.1-terra	14:40	1	packages/tylog_core/test/sequence_board_test.dart,packages/tylog_core/lib/src/diagram/sequence_board.dart	0	pass	1
