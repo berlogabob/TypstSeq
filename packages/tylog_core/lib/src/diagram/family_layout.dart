@@ -47,13 +47,29 @@ Map<String, int> familyGenerations(List<FamilyPerson> people) {
 Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGap = 280, double levelGap = 180}) {
   final generations = familyGenerations(people);
   final ids = generations.keys.toList()..sort();
+  final partners = <String, String>{};
+  for (final union in familyUnions(people)) {
+    if (union.partners.length != 2) continue;
+    final first = union.partners[0];
+    final second = union.partners[1];
+    if (generations[first] != generations[second] ||
+        partners.containsKey(first) || partners.containsKey(second)) {
+      continue;
+    }
+    partners[first] = second;
+    partners[second] = first;
+  }
   final rowCounts = <int, int>{};
   final positions = <String, TreePosition>{};
   for (final id in ids) {
+    if (positions.containsKey(id)) continue;
     final generation = generations[id]!;
-    final index = rowCounts[generation] ?? 0;
-    positions[id] = TreePosition(32 + index * leafGap, 32 + generation * levelGap);
-    rowCounts[generation] = index + 1;
+    final unit = [id, if (partners[id] != null) partners[id]!];
+    for (final member in unit) {
+      final index = rowCounts[generation] ?? 0;
+      positions[member] = TreePosition(32 + index * leafGap, 32 + generation * levelGap);
+      rowCounts[generation] = index + 1;
+    }
   }
   return positions;
 }

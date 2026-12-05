@@ -56,3 +56,4 @@ W64.22aT	gpt-6-luna	14:29	0	packages/tylog_core/test/family_unions_test.dart,pac
 W64.22aT	gpt-6-luna	14:30	1	packages/tylog_core/test/family_unions_test.dart,packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	2
 W64.22aI	gpt-6.1-terra	14:31	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
 W64.22T	gpt-6-luna	14:32	0	packages/tylog_core/test/family_couples_test.dart	0	pass	1
+W64.22I	gpt-6.1-terra	14:32	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
