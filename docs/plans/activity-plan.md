@@ -2756,7 +2756,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.23aT test first: familyBoard: people and unions as a board (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.23aI familyBoard: people and unions as a board (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.24 (frames: specs design/figcraft/specs/w64_*.json by Sonnet, whiteboard canvas redone by Claude, rendered via FigCraft to design/render/w64/, reviewed by Claude 16:55 in auto mode; Q11-Q14) FigCraft frames: "Family tree" on person page and people database (claude)
-- [ ] W64.25 Family tree action -> pinned board (after frame W64.24) (sonnet)
+- [x] W64.25 Family tree action -> pinned board (after frame W64.24) (sonnet) (sonnet, tonal Family tree button on person header installs family pack, saves pinned board, opens it; also edited lib/app_mobile/home_panes.dart (FamilyTreeHost wiring); app-bar icon not added; w64_people_family_fields left pending (not exercised))
 - [x] W64.26T test first: umlClassCard: a UML class as a record card (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.26I umlClassCard: a UML class as a record card (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.26a canvas draws `record` cards (title band, rows, divider) and `note` cards without a ref (sonnet) (sonnet code; Claude registered the 9 W64 frames as pending in design/screens.json so the ratchet passes; gate 894 pass)

@@ -802,8 +802,8 @@
       "row": "W64 UI rows build it; set covered with its widget test then"
     },
     "w64_person_family_tree": {
-      "status": "pending",
-      "row": "W64 UI rows build it; set covered with its widget test then"
+      "status": "covered",
+      "test": "test/w64/family_tree_action_test.dart"
     },
     "w64_whiteboard_desktop": {
       "status": "covered",
@@ -815,7 +815,7 @@
     }
   },
   "baseline": {
-    "covered": 34,
+    "covered": 35,
     "manual": 17,
     "drift": 246,
     "hashes": {
@@ -851,6 +851,7 @@
       "w64_db_diagram_sheet": "24273c190420433533e161993c02c4d3f66ec175a536c9ef151e14d197025816",
       "w64_db_menu_diagram": "b5b068184b96730f5253b0b3382de74c06be0ef706ef0b735e3276b6d41fe7ad",
       "w64_edge_sheet": "86b023a15ccd7dcb2a7173922b2a16db444f5fe791bc7f92965c0e14fbf8a4c8",
+      "w64_person_family_tree": "6ecefb3c85e1e628e2164a9ac849687a47a21bd93e6c372317ac4837b906cb56",
       "w64_whiteboard_desktop": "e468fe29f2c3f68e91f3beaca579dea422d04277eb6bb7812ac431b0daa35235",
       "w64_whiteboard": "b0581aad8bcd182fa2763c167a43a175ede16715a7a1c3f9a673f6fdb7c9a535"
     }

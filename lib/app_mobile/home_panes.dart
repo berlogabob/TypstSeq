@@ -766,6 +766,13 @@ extension _HomePanes on _HomeScreenState {
             note: currentNote,
             columns: headerColumns,
             lockedReason: headerLock,
+            familyTree: v == null || index == null
+                ? null
+                : FamilyTreeHost(
+                    storage: v.storage,
+                    index: index!,
+                    deviceId: vaultRegistry?.deviceId ?? 'unknown',
+                  ),
             resolveLink: (target) {
               final resolution = resolver?.resolve(target);
               if (resolution?.status != LinkResolutionStatus.resolved) {

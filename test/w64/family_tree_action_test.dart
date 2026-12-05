@@ -1,0 +1,103 @@
+// frame: w64_person_family_tree
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/widgets/entity_header.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+import '../support/temp_dir.dart';
+
+void main() {
+  late Directory dir;
+  late LocalVaultStorage storage;
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('family-tree');
+    storage = LocalVaultStorage(dir);
+  });
+  tearDown(() => deleteTempDir(dir));
+
+  const dad = NoteRef(
+    id: 'dad',
+    path: 'people/dad.typ',
+    title: 'Lord Byron',
+    kind: 'person',
+    outgoingLinks: [],
+    properties: {'spouse': '[[mom|Annabella Milbanke]]'},
+  );
+  const mom = NoteRef(
+    id: 'mom',
+    path: 'people/mom.typ',
+    title: 'Annabella Milbanke',
+    kind: 'person',
+    outgoingLinks: [],
+    properties: {'spouse': '[[dad|Lord Byron]]'},
+  );
+  const kid = NoteRef(
+    id: 'kid',
+    path: 'people/kid.typ',
+    title: 'Ada Lovelace',
+    kind: 'person',
+    outgoingLinks: [],
+    properties: {'parents': '[[dad|Lord Byron]], [[mom|Annabella Milbanke]]'},
+  );
+  final index = VaultIndex(
+    notesByPath: {for (final n in [dad, mom, kid]) n.path: n},
+    backlinksByTarget: const {},
+  );
+
+  Future<List<Board>> tapFamilyTree(WidgetTester tester, {NoteRef person = kid}) async {
+    final opened = <Board>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EntityHeader(
+            note: person,
+            onOpenUrl: (_) {},
+            familyTree: FamilyTreeHost(
+              storage: storage,
+              index: index,
+              onOpenBoard: (context, board) => opened.add(board),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Family tree'));
+    for (var i = 0; i < 100 && opened.isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    return opened;
+  }
+
+  Future<List<Board>> boards(WidgetTester tester) async => (await tester.runAsync(() async {
+    final d = Directory('${dir.path}/boards');
+    if (!d.existsSync()) return <Board>[];
+    return [for (final f in d.listSync().whereType<File>()) parseBoard(f.readAsStringSync())];
+  }))!;
+
+  testWidgets('Family tree installs the pack and saves a pinned board', (tester) async {
+    final opened = await tapFamilyTree(tester);
+    final pack = File('${dir.path}/$ontologyDir/family.json');
+    expect(pack.existsSync(), isTrue);
+    expect(pack.readAsStringSync(), familyPackJson());
+    final saved = await boards(tester);
+    expect(saved, hasLength(1));
+    expect(saved.single.cards.where((c) => c.type == 'person'), hasLength(3));
+    expect(saved.single.cards.where((c) => c.type == 'point'), hasLength(1));
+    expect(saved.single.scopeEntity, 'kid');
+    expect(opened.single.id, saved.single.id);
+  });
+
+  testWidgets('an installed family.json is kept as it is', (tester) async {
+    await tester.runAsync(() async {
+      Directory('${dir.path}/$ontologyDir').createSync(recursive: true);
+      File('${dir.path}/$ontologyDir/family.json').writeAsStringSync('{"mine": true}');
+    });
+    await tapFamilyTree(tester);
+    expect(File('${dir.path}/$ontologyDir/family.json').readAsStringSync(), '{"mine": true}');
+    await tapFamilyTree(tester);
+    expect(await boards(tester), hasLength(2));
+  });
+}

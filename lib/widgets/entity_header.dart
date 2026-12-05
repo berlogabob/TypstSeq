@@ -4,6 +4,18 @@ import '../table/record_peek.dart' show lockReasonText;
 import '../table/record_peek.dart' show PickRelation;
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show
+        Board,
+        FamilyPerson,
+        Ontology,
+        VaultIndex,
+        VaultStorage,
+        boardPath,
+        familyBoard,
+        familyPackJson,
+        ontologyDir,
+        writeBoard;
 
 import 'app_icons.dart';
 import '../calendar_feeds.dart' show googleCalendarTemplateUrl;
@@ -11,6 +23,76 @@ import '../models.dart';
 import 'constants.dart';
 import 'ds/property_pill.dart';
 import 'ds/record_properties.dart';
+import 'snack.dart';
+import 'whiteboard.dart';
+
+/// What the Family tree button needs; a header without it has no button.
+class FamilyTreeHost {
+  const FamilyTreeHost({
+    required this.storage,
+    required this.index,
+    this.deviceId = 'unknown',
+    this.onOpenBoard,
+  });
+  final VaultStorage storage;
+  final VaultIndex index;
+  final String deviceId;
+
+  /// Opens the saved board; the default pushes the whiteboard.
+  final void Function(BuildContext context, Board board)? onOpenBoard;
+}
+
+/// Installs the family pack when missing (never overwrites), draws the person
+/// and every reachable relative, and saves the drawing as a new board pinned to
+/// the person.
+Future<Board> createFamilyTreeBoard(FamilyTreeHost host, NoteRef person) async {
+  final storage = host.storage;
+  final pack = '$ontologyDir/family.json';
+  if (!await storage.exists(pack)) {
+    await storage.createDirectory(ontologyDir);
+    await storage.writeText(pack, familyPackJson());
+  }
+  final byId = {for (final n in host.index.notes) if (n.id.isNotEmpty) n.id: n};
+  List<String> links(NoteRef n, String key) =>
+      Ontology.slotValues(n.properties[key], entity: true);
+  // Parents, spouse and children, until no new person turns up.
+  final seen = <String>{person.id};
+  final queue = [person];
+  while (queue.isNotEmpty) {
+    final n = queue.removeLast();
+    final next = [
+      ...links(n, 'parents'),
+      ...links(n, 'spouse'),
+      for (final c in byId.values)
+        if (links(c, 'parents').contains(n.id) || links(c, 'spouse').contains(n.id)) c.id,
+    ];
+    for (final id in next) {
+      final found = byId[id];
+      if (found != null && seen.add(id)) queue.add(found);
+    }
+  }
+  final people = <FamilyPerson>[
+    for (final id in seen.toList()..sort())
+      (
+        id: id,
+        parents: links(byId[id] ?? person, 'parents').where(byId.containsKey).toList(),
+        spouse: links(byId[id] ?? person, 'spouse').where(byId.containsKey).firstOrNull,
+      ),
+  ];
+  final drawn = familyBoard(people, titleOf: (id) => byId[id]?.title ?? id);
+  var id = 'family-${person.id}';
+  for (var n = 2; await storage.exists(boardPath(id)); n++) {
+    id = 'family-${person.id}-$n';
+  }
+  final board = Board.fromJson({
+    ...drawn.toJson(),
+    'id': id,
+    'title': '${person.title} family tree',
+    'scope': {...drawn.scopeExtra, 'entity': person.id},
+  });
+  await writeBoard(storage, board);
+  return board;
+}
 
 /// A Logseq-style info card for an entity note (person/place/org…): avatar,
 /// title + kind, aliases, and its `properties` (email tappable), shown above the
@@ -36,7 +118,10 @@ class EntityHeader extends StatefulWidget {
     this.lockedReason,
     this.resolveLink,
     this.pickRelation,
+    this.familyTree,
   });
+
+  final FamilyTreeHost? familyTree;
 
   /// Opens the one metadata editor (`key:: value` lines).
   final VoidCallback? onEditDetails;
@@ -84,6 +169,30 @@ class _EntityHeaderState extends State<EntityHeader> {
       .where((a) => a.kind == 'image')
       .map((a) => a.path)
       .firstOrNull;
+
+  Future<void> _familyTree() async {
+    final host = widget.familyTree!;
+    try {
+      final board = await createFamilyTreeBoard(host, note);
+      if (!mounted) return;
+      if (host.onOpenBoard != null) {
+        host.onOpenBoard!(context, board);
+      } else {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Whiteboard(
+              board: board,
+              storage: host.storage,
+              index: host.index,
+              deviceId: host.deviceId,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not draw the family tree: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +341,16 @@ class _EntityHeaderState extends State<EntityHeader> {
                           if (!narrow) ...actions,
                         ],
                       ),
+                      if (widget.familyTree != null && note.kind == 'person')
+                        Padding(
+                          padding: const EdgeInsets.only(top: kSpace8),
+                          child: FilledButton.tonalIcon(
+                            key: const Key('entity-family-tree'),
+                            onPressed: _familyTree,
+                            icon: const Icon(Icons.account_tree),
+                            label: const Text('Family tree'),
+                          ),
+                        ),
                       if (narrow) Wrap(children: actions),
                     ],
                   );
