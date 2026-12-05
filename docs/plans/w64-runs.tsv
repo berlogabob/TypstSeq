@@ -3,3 +3,5 @@ W64.8aT	gpt-6-luna	13:05	0	packages/tylog_core/test/edge_style_test.dart,package
 W64.8aI	gpt-6.1-terra	13:06	0	packages/tylog_core/lib/src/diagram/edge_style.dart	0	pass	1
 W64.8bT	gpt-6-luna	13:06	0	packages/tylog_core/test/board_print_node_test.dart,packages/tylog_core/lib/src/diagram/board_print.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W64.8bI	gpt-6.1-terra	13:07	0	packages/tylog_core/lib/src/diagram/board_print.dart	0	pass	1
+W64.8cT	gpt-6-luna	13:08	0	packages/tylog_core/test/board_print_edge_test.dart,packages/tylog_core/lib/src/diagram/board_print.dart	0	fail	1
+W64.8cT	gpt-6-luna	13:09	0	packages/tylog_core/test/board_print_edge_test.dart,packages/tylog_core/lib/src/diagram/board_print.dart	0	pass	2

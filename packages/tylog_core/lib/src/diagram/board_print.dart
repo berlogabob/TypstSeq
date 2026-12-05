@@ -26,3 +26,5 @@ Map<String, Object?> diagramNode(BoardCard card, {required String Function(Strin
     'frame': card.frame,
   };
 }
+
+Map<String, Object?> diagramEdge(BoardEdge edge) => throw UnimplementedError();
