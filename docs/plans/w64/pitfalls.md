@@ -9,3 +9,4 @@
 - The Typst package `typst/packages/tylog-diagram/` imports nothing (no @preview, no /_system files).
 - Fake data only; never read or write the real vault (`~/Nextcloud/TyLogVault`) or `projects/thesis/`.
 - UI uses `lib/widgets/ds/` components and tokens only (`test/design_tokens_test.dart` fails otherwise); no UI code before its FigCraft frame row is ticked.
+- Luna writes Dart tests that compare model objects with == (BoardEdge, BoardCard have identity equality): compare toJson() instead.
