@@ -1,5 +1,8 @@
 import 'er.dart';
 import 'flowchart.dart';
+import 'mindmap.dart';
+
+export 'mindmap.dart';
 
 MermaidDiagram parseMermaid(String text) {
   final lines = text.split('\n');
@@ -10,6 +13,7 @@ MermaidDiagram parseMermaid(String text) {
       return parseFlowchart(text);
     }
     if (line.startsWith('erDiagram')) return parseMermaidEr(text);
+    if (line == 'mindmap') return parseMermaidMindmap(text);
     throw MermaidParseError(index + 1, line, 'unsupported diagram');
   }
   throw const MermaidParseError(1, '', 'empty');
