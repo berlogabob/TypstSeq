@@ -2685,7 +2685,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.1 tylog-diagram package skeleton at typst/packages/tylog-diagram/0.1.0 (MIT, no imports) (08df50f2)
 - [x] W64.2 typst geom: clip-rect (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.2f typst geom: clip-rect (flint) [twin of W64.2, throwaway worktree]
-- [ ] W64.2a typst shape: card (ornith)
+- [x] W64.2a typst shape: card (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.2af typst shape: card (flint) [twin of W64.2a, throwaway worktree]
 - [ ] W64.3 typst shape: record (ER entity / UML class) (ornith)
 - [ ] W64.3f typst shape: record (ER entity / UML class) (flint) [twin of W64.3, throwaway worktree]
