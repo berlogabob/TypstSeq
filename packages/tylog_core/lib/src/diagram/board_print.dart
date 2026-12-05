@@ -1,4 +1,5 @@
 import '../board.dart';
+import 'edge_style.dart';
 
 Map<String, Object?> diagramNode(BoardCard card, {required String Function(String ref) titleOf, String Function(String ref)? bodyOf}) {
   final ref = card.ref;
@@ -27,4 +28,14 @@ Map<String, Object?> diagramNode(BoardCard card, {required String Function(Strin
   };
 }
 
-Map<String, Object?> diagramEdge(BoardEdge edge) => throw UnimplementedError();
+Map<String, Object?> diagramEdge(BoardEdge edge) {
+  final style = edgeStyleOf(edge);
+  return {
+    'from': edge.from,
+    'to': edge.to,
+    'label': edge.label,
+    'head': style.head,
+    'tail': style.tail,
+    'style': style.style,
+  };
+}
