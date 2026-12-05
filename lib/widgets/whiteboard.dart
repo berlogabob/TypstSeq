@@ -483,6 +483,44 @@ class _WhiteboardState extends State<Whiteboard> {
         ..scaleByDouble(v.zoom.toDouble(), v.zoom.toDouble(), 1, 1),
     );
     transform.addListener(viewportChanged);
+    if (v.x == 0 && v.y == 0 && v.zoom == 1 && board.cards.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => fitNeverViewed());
+    }
+  }
+
+  /// A generated board is saved with the default viewport; open it on its cards.
+  void fitNeverViewed() {
+    if (!mounted || size.isEmpty) return;
+    final cs = board.cards;
+    final minX = cs.map((c) => c.x).reduce(math.min).toDouble();
+    final minY = cs.map((c) => c.y).reduce(math.min).toDouble();
+    final maxX = cs.map((c) => c.x + c.w).reduce(math.max).toDouble();
+    final maxY = cs.map((c) => c.y + c.h).reduce(math.max).toDouble();
+    if (minX >= 0 && minY >= 0 && maxX <= size.width && maxY <= size.height) {
+      return;
+    }
+    const pad = 16.0;
+    final fit = math.min(
+      (size.width - 2 * pad) / (maxX - minX),
+      (size.height - 2 * pad) / (maxY - minY),
+    );
+    final z = math.min(1.0, math.max(0.25, fit));
+    // Below the zoom floor the whole box cannot show: anchor on the first card (top row, leftmost).
+    final first = fit < 0.25
+        ? (cs.toList()..sort(
+                (a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x),
+              ))
+              .first
+        : null;
+    final ax = first?.x.toDouble() ?? minX, ay = first?.y.toDouble() ?? minY;
+    transform.value = Matrix4.identity()
+      ..translateByDouble(
+        pad - (ax + origin) * z,
+        pad - (ay + origin) * z,
+        0,
+        1,
+      )
+      ..scaleByDouble(z, z, z, 1);
   }
 
   void viewportChanged() {
