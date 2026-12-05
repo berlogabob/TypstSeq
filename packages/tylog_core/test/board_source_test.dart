@@ -1,0 +1,134 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+const _note = NoteRef(
+  id: 'n1',
+  path: 'notes/n1.typ',
+  title: 'A note',
+  outgoingLinks: [],
+);
+const _index = VaultIndex(
+  notesByPath: {'notes/n1.typ': _note},
+  backlinksByTarget: {},
+);
+
+String _titleOf(String ref) {
+  for (final note in _index.notes) {
+    if (note.id == ref) return note.title;
+  }
+  return ref;
+}
+
+Future<void> _compile(String source) async {
+  final dir = await Directory.systemTemp.createTemp('board-source-test');
+  addTearDown(() => dir.delete(recursive: true));
+
+  final root = _repoRoot();
+  final packageSource = Directory(
+    '${root.path}/typst/packages/tylog-diagram/0.1.0',
+  );
+  final packageCache = Directory(
+    '${dir.path}/cache/preview/tylog-diagram/0.1.0',
+  )..createSync(recursive: true);
+  for (final entity in packageSource.listSync(recursive: true)) {
+    final relative = entity.path.substring(packageSource.path.length + 1);
+    final destination = '${packageCache.path}/$relative';
+    if (entity is Directory) {
+      Directory(destination).createSync(recursive: true);
+    } else if (entity is File) {
+      Directory(File(destination).parent.path).createSync(recursive: true);
+      entity.copySync(destination);
+    }
+  }
+
+  File('${dir.path}/main.typ').writeAsStringSync(source);
+  final result = await Process.run('typst', [
+    'compile',
+    '--package-cache-path',
+    '${dir.path}/cache',
+    '${dir.path}/main.typ',
+    '${dir.path}/out.pdf',
+  ]);
+  expect(result.exitCode, 0, reason: '${result.stderr}\n${result.stdout}');
+  expect(
+    (await File('${dir.path}/out.pdf').readAsBytes()).take(4).toList(),
+    '%PDF'.codeUnits,
+  );
+}
+
+Directory _repoRoot() {
+  var current = Directory.current;
+  while (true) {
+    if (Directory(
+      '${current.path}/typst/packages/tylog-diagram/0.1.0',
+    ).existsSync()) {
+      return current;
+    }
+    final parent = current.parent;
+    if (parent.path == current.path) {
+      throw StateError('Could not find repository root from ${Directory.current.path}');
+    }
+    current = parent;
+  }
+}
+
+void main() {
+  test('prints the given input as a Typst board source', () {
+    final data = <String, Object?>{
+      'title': 't',
+      'nodes': <Object?>[],
+      'edges': <Object?>[],
+      'frames': <Object?>[],
+    };
+
+    expect(
+      boardTypstSource(data),
+      '#import "@preview/tylog-diagram:0.1.0": board\n'
+      '#board(json(bytes(${typstStringLiteral(jsonEncode(data))})))\n',
+    );
+  });
+
+  test('compiled source supports escaped text, records, edges, and frames', () async {
+    final board = Board(
+      id: 'b',
+      title: 'He said "hi" \\ Привет',
+      layout: 'free',
+      cards: const [
+        BoardCard(id: 'c1', type: 'note', ref: 'n1', x: 0, y: 0),
+        BoardCard(
+          id: 'c2',
+          type: 'record',
+          text: 'Record',
+          x: 300,
+          y: 0,
+          extra: {'rows': ['id: int'], 'sections': [0]},
+        ),
+      ],
+      edges: const [
+        BoardEdge(
+          id: 'e1',
+          from: 'c1',
+          to: 'c2',
+          label: 'a"b',
+          extra: {'head': 'crow-many'},
+        ),
+      ],
+      frames: const [
+        BoardFrame(id: 'f1', title: 'Group', x: 0, y: 0, w: 600, h: 300),
+      ],
+    );
+
+    final data = boardDiagramData(board, titleOf: _titleOf);
+    await _compile(boardTypstSource(data));
+  });
+
+  test('compiled source supports an empty board', () async {
+    final board = Board(id: 'empty', title: 'Empty', layout: 'free');
+    final data = boardDiagramData(board, titleOf: _titleOf);
+
+    await _compile(boardTypstSource(data));
+  });
+}
