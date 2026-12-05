@@ -1343,6 +1343,7 @@ class _WhiteboardState extends State<Whiteboard> {
                           rects,
                           selectedEdge,
                           Theme.of(context).colorScheme,
+                          Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
                     ),
@@ -1469,11 +1470,18 @@ class _WhiteboardState extends State<Whiteboard> {
 }
 
 class _EdgePainter extends CustomPainter {
-  _EdgePainter(this.edges, this.rects, this.selected, this.colors);
+  _EdgePainter(
+    this.edges,
+    this.rects,
+    this.selected,
+    this.colors,
+    this.labelStyle,
+  );
   final List<BoardEdge> edges;
   final Map<String, Rect> rects;
   final String? selected;
   final ColorScheme colors;
+  final TextStyle? labelStyle;
   @override
   void paint(Canvas canvas, Size size) {
     for (final edge in edges) {
@@ -1528,7 +1536,7 @@ class _EdgePainter extends CustomPainter {
         final text = TextPainter(
           text: TextSpan(
             text: edge.label,
-            style: TextStyle(color: colors.onSurface, fontSize: 12),
+            style: labelStyle?.copyWith(color: colors.onSurface),
           ),
           textDirection: TextDirection.ltr,
           maxLines: 1,
