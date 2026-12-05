@@ -1,0 +1,79 @@
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+void main() {
+  test('family ontology restates the person fields', () {
+    final ontology = Ontology([kCoreOntology, kFamilyOntology]);
+
+    expect(ontology.fieldsFor('person'), [
+      'email',
+      'link',
+      'parents',
+      'spouse',
+      'born',
+      'died',
+    ]);
+  });
+
+  test('parents is a many-valued person relation', () {
+    final slot = Ontology([
+      kCoreOntology,
+      kFamilyOntology,
+    ]).slotFor('person', 'parents');
+
+    expect(slot?['type'], 'entity');
+    expect(slot?['range'], 'person');
+    expect(slot?['max'], isNull);
+  });
+
+  test('spouse is a single-valued person relation', () {
+    expect(
+      Ontology([kCoreOntology, kFamilyOntology])
+          .slotFor('person', 'spouse')?['max'],
+      1,
+    );
+  });
+
+  test('born is a date slot', () {
+    expect(
+      Ontology([kCoreOntology, kFamilyOntology])
+          .slotFor('person', 'born')?['type'],
+      'date',
+    );
+  });
+
+  test('parents is limited to the person domain', () {
+    expect(
+      Ontology([kCoreOntology, kFamilyOntology]).slotFor(
+        'organization',
+        'parents',
+      ),
+      isNull,
+    );
+  });
+
+  test('family pack JSON decodes to the ontology document', () {
+    final decoded = jsonDecode(familyPackJson());
+
+    expect(decoded, kFamilyOntology);
+    expect((decoded as Map)['id'], 'family');
+  });
+
+  test('family pack survives JSON decoding in the ontology merge', () {
+    final ontology = Ontology([
+      kCoreOntology,
+      jsonDecode(familyPackJson()),
+    ]);
+
+    expect(ontology.fieldsFor('person'), [
+      'email',
+      'link',
+      'parents',
+      'spouse',
+      'born',
+      'died',
+    ]);
+  });
+}
