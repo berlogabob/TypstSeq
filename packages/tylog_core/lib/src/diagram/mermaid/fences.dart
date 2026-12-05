@@ -49,3 +49,6 @@ List<MermaidFence> mermaidFences(String text) {
   }
   return fences;
 }
+
+String linkBoardUnderFence(String text, int fenceIndex, String link) =>
+    throw UnimplementedError();

@@ -87,3 +87,4 @@ W64.34aT	gpt-6-luna	15:19	0	packages/tylog_core/test/mermaid_board_test.dart,pac
 W64.34aI	gpt-6.1-terra	15:20	1	packages/tylog_core/lib/src/diagram/mermaid/mermaid_board.dart	0	pass	1
 W64.36aT	gpt-6-luna	15:21	0	packages/tylog_core/test/mermaid_fences_test.dart,packages/tylog_core/lib/src/diagram/mermaid/fences.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W64.36aI	gpt-6.1-terra	15:22	0	packages/tylog_core/lib/src/diagram/mermaid/fences.dart	0	pass	1
+W64.36cT	gpt-6-luna	15:22	0	packages/tylog_core/test/mermaid_fence_link_test.dart,packages/tylog_core/lib/src/diagram/mermaid/fences.dart	0	pass	1
