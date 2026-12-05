@@ -2790,7 +2790,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.40 Mac print + desktop render test pictures vs frames (claude)
 - [ ] W64.41 perf line: 500-card PDF time (claude)
 - [ ] W64.42 release once, only when every W64 row is ticked (claude)
-- [ ] W64.43 package handoff document for the colleague (Universe, RIMS) (sonnet)
+- [x] W64.43 package handoff document for the colleague (Universe, RIMS) (sonnet) (sonnet, handoff doc 97 lines; token gate green)
 - [ ] W64.44 (claude) model duel verdict: ornith vs flint on the twin rows W64.2-W64.4 (pass / minutes / diff size from docs/plans/w64-runs.tsv); write it to the local-model-fleet memory; the winner takes the remaining local rows
 - [ ] W64.45 (claude) run `tool/championship/model_bench/run.sh studio <model>` once for each of ornith and flint (15-task baseline)
 - [ ] W64.46 (user) read docs/plans/w64/questions.md Q1-Q8 (defaults already applied) and veto any you disagree with
