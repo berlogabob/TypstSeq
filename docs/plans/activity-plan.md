@@ -2700,7 +2700,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.6c typst entry point: board() (ornith)
 - [ ] W64.7 typst fixture: every shape, head and style (ornith)
 - [ ] W64.7a typst fixture: 500 nodes generated in Typst (ornith)
-- [ ] W64.8aT test first: edgeStyleOf: the head, tail and style of an edge with defaults (luna)
+- [x] W64.8aT test first: edgeStyleOf: the head, tail and style of an edge with defaults (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.8aI edgeStyleOf: the head, tail and style of an edge with defaults (terra)
 - [ ] W64.8bT test first: diagramNode: one board card as a print node (luna)
 - [ ] W64.8bI diagramNode: one board card as a print node (terra)
