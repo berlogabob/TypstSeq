@@ -138,3 +138,5 @@ List<BoardEdge> erInstanceEdges(List<NoteRef> rows, Ontology ontology) {
   }
   return edges;
 }
+
+Board erInstanceBoard(List<NoteRef> rows, Ontology ontology) => throw UnimplementedError();
