@@ -55,3 +55,55 @@ MermaidNode? parseFlowNode(String token) {
   }
   return null;
 }
+
+class MermaidEdge {
+  const MermaidEdge({
+    required this.from,
+    required this.to,
+    this.label = '',
+    this.head = 'arrow',
+    this.style = 'solid',
+  });
+
+  final String from;
+  final String to;
+  final String label;
+  final String head;
+  final String style;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MermaidEdge &&
+      other.from == from &&
+      other.to == to &&
+      other.label == label &&
+      other.head == head &&
+      other.style == style;
+
+  @override
+  int get hashCode => Object.hash(from, to, label, head, style);
+}
+
+class MermaidDiagram {
+  const MermaidDiagram({
+    this.kind = 'flowchart',
+    this.direction = 'TD',
+    this.nodes = const [],
+    this.edges = const [],
+  });
+
+  final String kind;
+  final String direction;
+  final List<MermaidNode> nodes;
+  final List<MermaidEdge> edges;
+}
+
+class MermaidParseError extends FormatException {
+  const MermaidParseError(this.line, this.text)
+    : super('Invalid Mermaid statement on line $line: $text');
+
+  final int line;
+  final String text;
+}
+
+MermaidDiagram parseFlowchart(String text) => throw UnimplementedError();
