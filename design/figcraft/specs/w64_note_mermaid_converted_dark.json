@@ -1,0 +1,139 @@
+{
+ "name": "Note mermaid converted · Dark",
+ "page": "Notes",
+ "mode": "dark",
+ "source": "design/figcraft frame w64_note_mermaid",
+ "slot": 5,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Family notes",
+   "dot": true,
+   "actions": [
+    "visibility",
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s8",
+    "editorInset",
+    "s24",
+    "editorInset"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Family notes",
+     "style": "headlineSmall",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Who is related to whom, drawn as a diagram.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "col",
+     "gap": 0,
+     "clip": true,
+     "radius": "medium",
+     "border": "outlineVariant",
+     "bg": "surfaceContainerLow",
+     "c": [
+      {
+       "t": "row",
+       "pad": [
+        "s4",
+        "s12"
+       ],
+       "cross": "center",
+       "minH": 48,
+       "c": [
+        {
+         "t": "text",
+         "v": "mermaid",
+         "style": "labelMedium",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "pad": [
+        "s4",
+        "s12"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "graph TD",
+         "style": "bodySmall",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "pad": [
+        "s4",
+        "s12"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "  A[Ada Lovelace] --> B[Lord Byron]",
+         "style": "bodySmall",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "pad": [
+        "s4",
+        "s12"
+       ],
+       "c": [
+        {
+         "t": "text",
+         "v": "  A --> C[Annabella Milbanke]",
+         "style": "bodySmall",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "spacer",
+       "size": "s8"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "chip",
+       "v": "Board: Family of Ada Lovelace",
+       "icon": "dashboard",
+       "sel": true
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Next: add Annabella's parents once the archive reply arrives.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    }
+   ]
+  }
+ ]
+}

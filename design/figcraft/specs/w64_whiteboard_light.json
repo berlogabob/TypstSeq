@@ -1,0 +1,308 @@
+{
+ "name": "Whiteboard · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "slot": 34,
+ "source": "lib/widgets/whiteboard.dart",
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Byron family",
+   "actions": [
+    "add",
+    "crop_square",
+    "link",
+    "print",
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "bg": "surfaceContainerLowest",
+   "h": 688,
+   "c": []
+  }
+ ],
+ "overlay": [
+  {
+   "x": 16,
+   "y": 112,
+   "node": {
+    "t": "col",
+    "name": "Card Byron",
+    "w": 150,
+    "gap": "s4",
+    "pad": "s12",
+    "bg": "surfaceContainerLow",
+    "border": "outlineVariant",
+    "radius": "medium",
+    "c": [
+     {
+      "t": "text",
+      "v": "Lord Byron",
+      "style": "titleSmall",
+      "color": "onSurface"
+     },
+     {
+      "t": "text",
+      "v": "1788–1824",
+      "style": "bodySmall",
+      "color": "onSurfaceVariant"
+     }
+    ]
+   }
+  },
+  {
+   "x": 194,
+   "y": 112,
+   "node": {
+    "t": "col",
+    "name": "Card Milbanke",
+    "w": 150,
+    "gap": "s4",
+    "pad": "s12",
+    "bg": "surfaceContainerLow",
+    "border": "outlineVariant",
+    "radius": "medium",
+    "c": [
+     {
+      "t": "text",
+      "v": "Annabella Milbanke",
+      "style": "titleSmall",
+      "color": "onSurface"
+     },
+     {
+      "t": "text",
+      "v": "1792–1860",
+      "style": "bodySmall",
+      "color": "onSurfaceVariant"
+     }
+    ]
+   }
+  },
+  {
+   "x": 166,
+   "y": 146,
+   "node": {
+    "t": "box",
+    "w": 28,
+    "h": 2,
+    "bg": "outline"
+   }
+  },
+  {
+   "x": 158,
+   "y": 94,
+   "node": {
+    "t": "text",
+    "v": "married",
+    "style": "labelSmall",
+    "color": "onSurfaceVariant",
+    "w": "hug"
+   }
+  },
+  {
+   "x": 180,
+   "y": 148,
+   "node": {
+    "t": "box",
+    "w": 2,
+    "h": 92,
+    "bg": "outline"
+   }
+  },
+  {
+   "x": 176,
+   "y": 236,
+   "node": {
+    "t": "box",
+    "w": 10,
+    "h": 10,
+    "bg": "outline",
+    "radius": "full"
+   }
+  },
+  {
+   "x": 180,
+   "y": 246,
+   "node": {
+    "t": "box",
+    "w": 2,
+    "h": 46,
+    "bg": "outline"
+   }
+  },
+  {
+   "x": 173,
+   "y": 282,
+   "node": {
+    "t": "icon",
+    "v": "arrow_downward",
+    "size": "inline",
+    "color": "outline"
+   }
+  },
+  {
+   "x": 105,
+   "y": 300,
+   "node": {
+    "t": "col",
+    "name": "Card Ada",
+    "w": 150,
+    "gap": "s4",
+    "pad": "s12",
+    "bg": "surfaceContainerLow",
+    "border": "outlineVariant",
+    "radius": "medium",
+    "c": [
+     {
+      "t": "text",
+      "v": "Ada Lovelace",
+      "style": "titleSmall",
+      "color": "onSurface"
+     },
+     {
+      "t": "text",
+      "v": "1815–1852",
+      "style": "bodySmall",
+      "color": "onSurfaceVariant"
+     }
+    ]
+   }
+  },
+  {
+   "x": 16,
+   "y": 470,
+   "node": {
+    "t": "col",
+    "name": "Record card",
+    "w": 200,
+    "gap": 0,
+    "clip": true,
+    "border": "outlineVariant",
+    "radius": "medium",
+    "bg": "surfaceContainerLow",
+    "c": [
+     {
+      "t": "row",
+      "pad": "s8",
+      "bg": "surfaceContainerHigh",
+      "c": [
+       {
+        "t": "text",
+        "v": "Person",
+        "style": "titleSmall",
+        "color": "onSurface"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "pad": [
+       "s4",
+       "s8"
+      ],
+      "c": [
+       {
+        "t": "text",
+        "v": "name: text",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "pad": [
+       "s4",
+       "s8"
+      ],
+      "c": [
+       {
+        "t": "text",
+        "v": "born: date",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "pad": [
+       "s4",
+       "s8"
+      ],
+      "c": [
+       {
+        "t": "text",
+        "v": "died: date",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant"
+       }
+      ]
+     },
+     {
+      "t": "row",
+      "pad": [
+       "s4",
+       "s8"
+      ],
+      "c": [
+       {
+        "t": "text",
+        "v": "parents: Person *",
+        "style": "bodySmall",
+        "color": "onSurfaceVariant"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "x": 180,
+   "y": 374,
+   "node": {
+    "t": "box",
+    "w": 2,
+    "h": 96,
+    "bg": "outline"
+   }
+  },
+  {
+   "x": 186,
+   "y": 420,
+   "node": {
+    "t": "text",
+    "v": "1 to many",
+    "style": "labelSmall",
+    "color": "onSurfaceVariant",
+    "w": "hug"
+   }
+  },
+  {
+   "x": 0,
+   "y": 716,
+   "node": {
+    "t": "row",
+    "w": 360,
+    "pad": [
+     "s8",
+     "s16"
+    ],
+    "main": "center",
+    "c": [
+     {
+      "t": "text",
+      "v": "Tap an edge to change its arrows and label",
+      "style": "bodySmall",
+      "color": "onSurfaceVariant"
+     }
+    ]
+   }
+  }
+ ]
+}

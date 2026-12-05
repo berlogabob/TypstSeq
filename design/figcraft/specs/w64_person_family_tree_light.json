@@ -1,0 +1,113 @@
+{
+ "name": "Person page family tree · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "design/figcraft frame w64_person_family_tree",
+ "slot": 38,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "People",
+   "actions": [
+    "account_tree",
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s12",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "row",
+     "gap": "s16",
+     "cross": "center",
+     "c": [
+      {
+       "t": "avatar",
+       "icon": "person",
+       "size": 48
+      },
+      {
+       "t": "text",
+       "v": "Ada Lovelace",
+       "style": "headlineSmall",
+       "color": "onSurface",
+       "w": "fill"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "wrap": true,
+     "c": [
+      {
+       "t": "button",
+       "kind": "tonal",
+       "icon": "account_tree",
+       "v": "Family tree"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Parents",
+     "kind": "relation",
+     "v": [
+      "Lord Byron",
+      "Annabella Milbanke"
+     ]
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Spouse",
+     "kind": "relation",
+     "v": [
+      "William King"
+     ]
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Born",
+     "kind": "date",
+     "v": "10 Dec 1815"
+    },
+    {
+     "t": "field",
+     "style": "notion",
+     "label": "Died",
+     "kind": "date",
+     "v": "27 Nov 1852"
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  }
+ ]
+}

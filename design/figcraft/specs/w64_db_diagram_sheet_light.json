@@ -1,0 +1,215 @@
+{
+ "name": "Diagram sheet · Light",
+ "page": "Sheets & Dialogs",
+ "mode": "light",
+ "slot": 26,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People · 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Ada Lovelace",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": [
+        "Lord Byron",
+        "Annabella Milbanke"
+       ]
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "William King"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "10 Dec 1815"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "27 Nov 1852"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Lord Byron",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "Annabella Milbanke"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "22 Jan 1788"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "19 Apr 1824"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Annabella Milbanke",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "Lord Byron"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "17 May 1792"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "16 May 1860"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "max",
+    "pad": 0,
+    "c": [
+     {
+      "t": "sheet",
+      "title": "Diagram",
+      "gap": "s4",
+      "c": [
+       {
+        "t": "tile",
+        "lead": "schema",
+        "title": "Schema: fields and links of this kind",
+        "sub": "One record card for People with its link fields",
+        "trail": [
+         "radio_button_checked"
+        ],
+        "selected": true
+       },
+       {
+        "t": "tile",
+        "lead": "table_rows",
+        "title": "These rows: the records in this view and their links",
+        "sub": "89 cards and the links between them",
+        "trail": [
+         "radio_button_unchecked"
+        ]
+       },
+       {
+        "t": "spacer",
+        "size": "s8"
+       },
+       {
+        "t": "button",
+        "kind": "filled",
+        "v": "Create board",
+        "icon": "dashboard",
+        "w": "fill"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

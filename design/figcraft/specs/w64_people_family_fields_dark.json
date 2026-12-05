@@ -1,0 +1,160 @@
+{
+ "name": "People family fields · Dark",
+ "page": "Databases",
+ "mode": "dark",
+ "slot": 35,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "people",
+   "leadingColor": "primary",
+   "v": "People · 89",
+   "actions": [
+    "search",
+    "more_vert"
+   ]
+  },
+  {
+   "t": "row",
+   "name": "View switcher",
+   "pad": [
+    "s8",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "Cards",
+      "Table",
+      "Board"
+     ],
+     "icons": [
+      "view_agenda",
+      "table_chart",
+      "view_column"
+     ],
+     "sel": 0,
+     "w": "fill"
+    }
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": 0,
+   "c": [
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Ada Lovelace",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": [
+        "Lord Byron",
+        "Annabella Milbanke"
+       ]
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "William King"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "10 Dec 1815"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "27 Nov 1852"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Lord Byron",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "Annabella Milbanke"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "22 Jan 1788"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "19 Apr 1824"
+      }
+     ]
+    },
+    {
+     "t": "recordcard",
+     "style": "notion",
+     "title": "Annabella Milbanke",
+     "fields": [
+      {
+       "label": "Parents",
+       "kind": "relation",
+       "v": null
+      },
+      {
+       "label": "Spouse",
+       "kind": "relation",
+       "v": [
+        "Lord Byron"
+       ]
+      },
+      {
+       "label": "Born",
+       "kind": "date",
+       "v": "17 May 1792"
+      },
+      {
+       "label": "Died",
+       "kind": "date",
+       "v": "16 May 1860"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Library"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 240,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New"
+   }
+  }
+ ]
+}

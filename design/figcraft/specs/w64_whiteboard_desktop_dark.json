@@ -1,0 +1,349 @@
+{
+ "name": "Whiteboard desktop · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "slot": 37,
+ "source": "lib/widgets/whiteboard.dart",
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Family board",
+   "actions": [
+    "content_paste",
+    "add",
+    "crop_square",
+    "share",
+    "print",
+    "delete"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s24",
+   "pad": "s24",
+   "bg": "surfaceContainerLowest",
+   "h": 680,
+   "clip": true,
+   "c": [
+    {
+     "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "c": [
+      {
+       "t": "col",
+       "gap": "s4",
+       "pad": "s12",
+       "bg": "surfaceContainerLow",
+       "border": "outlineVariant",
+       "radius": "medium",
+       "c": [
+        {
+         "t": "text",
+         "v": "Lord Byron",
+         "style": "titleSmall",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Poet",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "text",
+         "v": "father of",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "icon",
+         "v": "arrow_forward",
+         "size": "small",
+         "color": "outline"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "gap": "s4",
+       "pad": "s12",
+       "bg": "surfaceContainerLow",
+       "border": "outlineVariant",
+       "radius": "medium",
+       "c": [
+        {
+         "t": "text",
+         "v": "Ada Lovelace",
+         "style": "titleSmall",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Mathematician",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "text",
+         "v": "1",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "text",
+         "v": "*",
+         "style": "labelMedium",
+         "color": "outline",
+         "w": "hug"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "gap": 0,
+       "clip": true,
+       "border": "outlineVariant",
+       "radius": "medium",
+       "bg": "surfaceContainerLow",
+       "c": [
+        {
+         "t": "row",
+         "pad": "s8",
+         "bg": "primaryContainer",
+         "c": [
+          {
+           "t": "text",
+           "v": "Person",
+           "style": "titleSmall",
+           "color": "onPrimaryContainer"
+          }
+         ]
+        },
+        {
+         "t": "row",
+         "pad": [
+          "s4",
+          "s8"
+         ],
+         "c": [
+          {
+           "t": "text",
+           "v": "id: int",
+           "style": "bodySmall",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        },
+        {
+         "t": "row",
+         "pad": [
+          "s4",
+          "s8"
+         ],
+         "c": [
+          {
+           "t": "text",
+           "v": "name: text",
+           "style": "bodySmall",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        },
+        {
+         "t": "row",
+         "pad": [
+          "s4",
+          "s8"
+         ],
+         "c": [
+          {
+           "t": "text",
+           "v": "born: date",
+           "style": "bodySmall",
+           "color": "onSurfaceVariant"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "c": [
+      {
+       "t": "col",
+       "gap": "s4",
+       "pad": "s12",
+       "bg": "surfaceContainerLow",
+       "border": "outlineVariant",
+       "radius": "medium",
+       "c": [
+        {
+         "t": "text",
+         "v": "Annabella Milbanke",
+         "style": "titleSmall",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Spouse of Lord Byron",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "text",
+         "v": "married",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "icon",
+         "v": "arrow_forward",
+         "size": "small",
+         "color": "outline"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "gap": "s4",
+       "pad": "s12",
+       "bg": "surfaceContainerLow",
+       "border": "outlineVariant",
+       "radius": "medium",
+       "c": [
+        {
+         "t": "text",
+         "v": "Lord Byron",
+         "style": "titleSmall",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Poet",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant"
+        }
+       ]
+      },
+      {
+       "t": "row",
+       "gap": "s4",
+       "cross": "center",
+       "c": [
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "text",
+         "v": "mother of",
+         "style": "labelSmall",
+         "color": "onSurfaceVariant",
+         "w": "hug"
+        },
+        {
+         "t": "box",
+         "w": 24,
+         "h": 2,
+         "bg": "outline"
+        },
+        {
+         "t": "icon",
+         "v": "arrow_forward",
+         "size": "small",
+         "color": "outline"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "gap": "s8",
+       "pad": "s12",
+       "bg": "tertiaryContainer",
+       "radius": "medium",
+       "c": [
+        {
+         "t": "text",
+         "v": "Family of Ada Lovelace",
+         "style": "bodyMedium",
+         "color": "onTertiaryContainer"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "size": "desktop"
+}

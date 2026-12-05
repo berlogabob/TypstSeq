@@ -10,3 +10,7 @@
 - Q8 Local model duel. Default: Ornith 1.5 35b vs flint-v1.1 on the first 8 local rows; the winner takes the rest. Result in docs/plans/w64-runs.tsv.
 - Q9 Disk (2026-12-05 13:40): the Mac hovers at 14-16 GB free; the gate holds below 15 GB and voided part of the model duel. Largest candidates I did not delete without your word: `~/.cache/huggingface` 14 GB, `~/.gradle/caches`, `packages/typst_flutter/rust/target` 4.3 GB. Default: I only clear this repo's `build/` caches; tell me if one of the others may go.
 - Q10 (user 15:15 "why mermaid if we build our own?") Default applied: Mermaid stays import-only for the 11 real notes and LLM output: flowchart (+ the finished erDiagram) parsers and "Convert to board". Class and sequence Mermaid parsers cut (W64.32-33); UML class and sequence come from our own boards (record cards, sequenceBoard). gantt/pie/mindmap fences stay as code.
+- Q11 Phone whiteboard toolbar. Default: Add, Frame, Connect, Print, then overflow (Paste, Delete); desktop shows all. Frame design/render/w64/w64_whiteboard_light.png.
+- Q12 Edge sheet. Default: Head and Tail as wrapping chip rows (10 marks each), Line as a segmented control, Label field, Delete edge; the sheet scrolls inside (one scroll).
+- Q13 Family tree entry. Default: tonal "Family tree" button under the person's name and an account_tree icon in the app bar.
+- Q14 Mermaid. Default: "Convert to board" text button in the fence header; after converting, a "Board: <title>" chip under the unchanged fence.
