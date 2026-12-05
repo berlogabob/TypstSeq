@@ -17,3 +17,6 @@
 
 ## Q15 (2026-12-05) P30 `.profiletest` vault copy is older than the real vault
 2024-03-19 on the phone has no ```mermaid fences; the real vault on the Mac has two. Default applied: leave the device copy as it is (refreshing it means copying private notes over USB again); Convert to board on list-item fences is covered by a widget test. Veto if you want the copy refreshed before the release pass.
+
+## Q16 (2026-12-05) Which more Mermaid types to import
+Vault corpus: flowchart 6, gantt 3, mindmap 2, pie 2, timeline 1, xychart 1. Default applied: add mindmap (a tree, fits the board); gantt/pie/xychart are charts, not boards, so they keep the fence as is; timeline maybe later. Veto to add any.
