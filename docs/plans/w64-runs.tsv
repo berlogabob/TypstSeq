@@ -104,3 +104,4 @@ W64.6a	gpt-6.1-terra	15:56	0	typst/packages/tylog-diagram/0.1.0/src/frames.typ,t
 W64.6c	gpt-6-luna	15:57	0	typst/packages/tylog-diagram/0.1.0/lib.typ,typst/packages/tylog-diagram/0.1.0/tests/board_small.typ	0	fail	1
 W64.6c	gpt-6-luna	15:58	0	typst/packages/tylog-diagram/0.1.0/lib.typ,typst/packages/tylog-diagram/0.1.0/tests/board_small.typ	0	pass	2
 W64.7	gpt-6-luna	15:59	1	typst/packages/tylog-diagram/0.1.0/tests/board_all.typ	0	pass	1
+W64.7a	gpt-6-luna	16:00	0	typst/packages/tylog-diagram/0.1.0/tests/board_500.typ	0	pass	1
