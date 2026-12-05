@@ -8,3 +8,4 @@
 - Q6 Print layout. Default: print the board exactly as laid out on screen; no re-layout at print time.
 - Q7 (D0 result) fletcher was 550x slower than plain Typst at 500 cards (89 s vs 0.16 s). Default: our renderer uses plain Typst only; fletcher, cetz and chronos are not shipped. UML sequence diagrams are drawn as boards (participants + message arrows) instead of via chronos.
 - Q8 Local model duel. Default: Ornith 1.5 35b vs flint-v1.1 on the first 8 local rows; the winner takes the rest. Result in docs/plans/w64-runs.tsv.
+- Q9 Disk (2026-12-05 13:40): the Mac hovers at 14-16 GB free; the gate holds below 15 GB and voided part of the model duel. Largest candidates I did not delete without your word: `~/.cache/huggingface` 14 GB, `~/.gradle/caches`, `packages/typst_flutter/rust/target` 4.3 GB. Default: I only clear this repo's `build/` caches; tell me if one of the others may go.
