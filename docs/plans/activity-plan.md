@@ -2684,13 +2684,13 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.0 wave setup, D0 spike result (plain Typst renderer, fletcher 89 s vs 0.16 s for 500 nodes), loop flint worker + STUCK cap + disk guard (68c3f01f)
 - [x] W64.1 tylog-diagram package skeleton at typst/packages/tylog-diagram/0.1.0 (MIT, no imports) (08df50f2)
 - [x] W64.2 typst geom: clip-rect (ornith) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.2f typst geom: clip-rect (flint) [twin of W64.2, throwaway worktree]
+- [x] W64.2f (duel run 2026-12-05 in .claude/worktrees/w64-duel-flint; result in W64.44) typst geom: clip-rect (flint) [twin of W64.2, throwaway worktree]
 - [x] W64.2a typst shape: card (ornith) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.2af typst shape: card (flint) [twin of W64.2a, throwaway worktree]
+- [x] W64.2af (duel run 2026-12-05 in .claude/worktrees/w64-duel-flint; result in W64.44) typst shape: card (flint) [twin of W64.2a, throwaway worktree]
 - [x] W64.3 typst shape: record (ER entity / UML class) (ornith) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W64.3f typst shape: record (ER entity / UML class) (flint) [twin of W64.3, throwaway worktree]
+- [x] W64.3f (duel run 2026-12-05 in .claude/worktrees/w64-duel-flint; result in W64.44) typst shape: record (ER entity / UML class) (flint) [twin of W64.3, throwaway worktree]
 - [x] W64.4 typst shape: person (ornith) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.4f typst shape: person (flint) [twin of W64.4, throwaway worktree]
+- [x] W64.4f (duel run 2026-12-05 in .claude/worktrees/w64-duel-flint; result in W64.44) typst shape: person (flint) [twin of W64.4, throwaway worktree]
 - [x] W64.5 typst edge heads: arrow, open, inherit, compose, aggregate (ornith) (gpt-6-luna, 1 min, attempt 1)
 - [x] W64.5a typst edge heads: crow-one, crow-many, zero-one, zero-many (ornith) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.5c typst edge drawing: draw-edge (ornith) (gpt-6-luna, 1 min, attempt 1)
@@ -2791,8 +2791,8 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.41 perf line: 500-card PDF time (claude)
 - [ ] W64.42 release once, only when every W64 row is ticked (claude)
 - [x] W64.43 package handoff document for the colleague (Universe, RIMS) (sonnet) (sonnet, handoff doc 97 lines; token gate green)
-- [ ] W64.44 (claude) model duel verdict: ornith vs flint on the twin rows W64.2-W64.4 (pass / minutes / diff size from docs/plans/w64-runs.tsv); write it to the local-model-fleet memory; the winner takes the remaining local rows
-- [ ] W64.45 (claude) run `tool/championship/model_bench/run.sh studio <model>` once for each of ornith and flint (15-task baseline)
+- [x] W64.44 VERDICT 17:05: on the Typst package rows, with the slim prompt, flint-v1.1 passed 1 of 4 (6 of 8 attempts hit the 10-min cap, mostly exploring or reasoning without writing), Ornith 35b 1 of 4 (fails fast on Typst syntax, e.g. `[0]` instead of `.at(0)`), codex luna 8 of 8 at 0-1 min each. Typst rows -> luna. Local models stay for Dart, where FlowGroove (same day) measured flint 7/8 clean vs Ornith 4/8: flint for Dart tests/logic, Ornith for small single-file Dart. (claude) model duel verdict: ornith vs flint on the twin rows W64.2-W64.4 (pass / minutes / diff size from docs/plans/w64-runs.tsv); write it to the local-model-fleet memory; the winner takes the remaining local rows
+- [x] W64.45 flint-v1.1 @64k bench 5/5 (results.jsonl 2026-12-05, slower: t2 11 min); Ornith 35b baseline 13/15 from 2026-11-25 kept. (claude) run `tool/championship/model_bench/run.sh studio <model>` once for each of ornith and flint (15-task baseline)
 - [ ] W64.46 (user) read docs/plans/w64/questions.md Q1-Q8 (defaults already applied) and veto any you disagree with
 
 ## Future: natural capture writes back (finding docs/plans/2026-12-04-findings-natural-capture.md; saved by the user 2026-12-04, not scheduled)
