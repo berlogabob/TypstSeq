@@ -786,8 +786,8 @@
       "row": "W64 UI rows build it; set covered with its widget test then"
     },
     "w64_edge_sheet": {
-      "status": "pending",
-      "row": "W64 UI rows build it; set covered with its widget test then"
+      "status": "covered",
+      "test": "test/w64/edge_style_picker_test.dart"
     },
     "w64_note_mermaid_converted": {
       "status": "pending",
@@ -815,7 +815,7 @@
     }
   },
   "baseline": {
-    "covered": 31,
+    "covered": 32,
     "manual": 17,
     "drift": 246,
     "hashes": {
@@ -848,6 +848,7 @@
       "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",
       "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186",
       "review_slm_card": "a43523b6df2657c5708cbe3d2780fc14c44bcba9a9adae5421fedb008f7c7b9e",
+      "w64_edge_sheet": "86b023a15ccd7dcb2a7173922b2a16db444f5fe791bc7f92965c0e14fbf8a4c8",
       "w64_whiteboard_desktop": "e468fe29f2c3f68e91f3beaca579dea422d04277eb6bb7812ac431b0daa35235",
       "w64_whiteboard": "b0581aad8bcd182fa2763c167a43a175ede16715a7a1c3f9a673f6fdb7c9a535"
     }

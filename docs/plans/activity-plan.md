@@ -2722,7 +2722,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.12a canvas draws edge labels and heads (_EdgePainter) (sonnet) (sonnet, edge labels, heads, tails, dashed/dotted drawn; gate green)
 - [x] W64.13T test first: edgeWithStyle: write head, tail and style into an edge (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W64.13I edgeWithStyle: write head, tail and style into an edge (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.13a edge style picker on the whiteboard (after frame W64.10) (sonnet)
+- [x] W64.13a edge style picker on the whiteboard (after frame W64.10) (sonnet) (sonnet, edge sheet (phone) / dialog (desktop), edgeWithStyle + label save; existing whiteboard_test edge-delete step now uses Delete edge in the sheet)
 - [x] W64.14aT test first: assignLayers: longest-path layer of every node (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.14aI assignLayers: longest-path layer of every node (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.15T test first: orderLayers: barycenter ordering inside layers (luna) (gpt-6-luna, 0 min, attempt 1)

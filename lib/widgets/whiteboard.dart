@@ -875,16 +875,67 @@ class _WhiteboardState extends State<Whiteboard> {
             child: GestureDetector(
               key: ValueKey('edge-${edge.id}'),
               behavior: HitTestBehavior.translucent,
-              onTap: () => setState(() {
-                selectedEdge = edge.id;
-                selected = null;
-              }),
+              onTap: () {
+                setState(() {
+                  selectedEdge = edge.id;
+                  selected = null;
+                });
+                editEdge(edge.id);
+              },
               child: SizedBox(width: delta.distance, height: 24),
             ),
           ),
         ),
       ),
     );
+  }
+
+  String cardTitle(String id) {
+    final card = board.cards.where((c) => c.id == id).firstOrNull;
+    if (card == null) return id;
+    final note = widget.index?.notes.where((n) => n.id == card.ref).firstOrNull;
+    return note?.title ?? card.text ?? card.ref ?? id;
+  }
+
+  void applyEdge(BoardEdge edge) {
+    setState(
+      () => board = Board.fromJson({
+        ...board.toJson(),
+        'edges': [
+          for (final e in board.edges) e.id == edge.id ? edge.toJson() : e.toJson(),
+        ],
+      }),
+    );
+    scheduleSave();
+  }
+
+  /// Head, tail, line and label of one edge: a bottom sheet on phones, a
+  /// dialog (popover) on desktop. Every choice saves through [applyEdge].
+  Future<void> editEdge(String id) async {
+    final first = board.edges.where((e) => e.id == id).firstOrNull;
+    if (first == null) return;
+    Widget body(BuildContext sheet) => _EdgeStyleSheet(
+      edge: first,
+      subtitle: '${cardTitle(first.from)} to ${cardTitle(first.to)}',
+      onChanged: applyEdge,
+      onDelete: () {
+        Navigator.of(sheet).pop();
+        delete();
+      },
+    );
+    if (phone) {
+      await showAppSheet<void>(context, isScrollControlled: true, builder: body);
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: (sheet) => Dialog(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: body(sheet),
+          ),
+        ),
+      );
+    }
   }
 
   Board get treeBoard {
@@ -1575,6 +1626,112 @@ class _WhiteboardState extends State<Whiteboard> {
       ),
     ),
   );
+}
+
+const _edgeEnds = {
+  'arrow': 'Arrow',
+  'open': 'Open',
+  'none': 'None',
+  'crow-one': 'One',
+  'crow-many': 'Many',
+  'zero-one': 'Zero or one',
+  'zero-many': 'Zero or many',
+  'inherit': 'Inherit',
+  'compose': 'Compose',
+  'aggregate': 'Aggregate',
+};
+
+class _EdgeStyleSheet extends StatefulWidget {
+  const _EdgeStyleSheet({
+    required this.edge,
+    required this.subtitle,
+    required this.onChanged,
+    required this.onDelete,
+  });
+  final BoardEdge edge;
+  final String subtitle;
+  final ValueChanged<BoardEdge> onChanged;
+  final VoidCallback onDelete;
+  @override
+  State<_EdgeStyleSheet> createState() => _EdgeStyleSheetState();
+}
+
+class _EdgeStyleSheetState extends State<_EdgeStyleSheet> {
+  late BoardEdge edge = widget.edge;
+
+  void change(BoardEdge next) {
+    setState(() => edge = next);
+    widget.onChanged(next);
+  }
+
+  Widget chips(String group, String current, void Function(String) pick) =>
+      Wrap(
+        spacing: kSpace8,
+        runSpacing: kSpace8,
+        children: [
+          for (final e in _edgeEnds.entries)
+            ChoiceChip(
+              key: ValueKey('edge-$group-${e.key}'),
+              label: Text(e.value),
+              selected: current == e.key,
+              onSelected: (_) => pick(e.key),
+            ),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final style = edgeStyleOf(edge);
+    final theme = Theme.of(context);
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(top: kSpace12, bottom: kSpace8),
+      child: Text(text, style: theme.textTheme.labelLarge),
+    );
+    return AppSheet(
+      title: 'Edge',
+      subtitle: widget.subtitle,
+      children: [
+        heading('Head'),
+        chips('head', style.head, (v) => change(edgeWithStyle(edge, head: v))),
+        heading('Tail'),
+        chips('tail', style.tail, (v) => change(edgeWithStyle(edge, tail: v))),
+        heading('Line'),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            for (final v in ['solid', 'dashed', 'dotted'])
+              ButtonSegment(
+                value: v,
+                label: Text(v[0].toUpperCase() + v.substring(1), key: ValueKey('edge-line-$v')),
+              ),
+          ],
+          selected: {style.style},
+          onSelectionChanged: (v) => change(edgeWithStyle(edge, style: v.first)),
+        ),
+        heading('Label'),
+        TextFormField(
+          key: const ValueKey('edge-label'),
+          initialValue: edge.label,
+          onChanged: (v) => change(
+            BoardEdge(id: edge.id, from: edge.from, to: edge.to, label: v, extra: edge.extra),
+          ),
+        ),
+        const SizedBox(height: kSpace12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: widget.onDelete,
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+            ),
+            icon: const Icon(AppIcons.delete),
+            label: const Text('Delete edge'),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _EdgePainter extends CustomPainter {

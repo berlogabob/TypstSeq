@@ -858,8 +858,8 @@ Body
     expect(saved?.edges, hasLength(1));
     expect(saved!.cards.first.x, greaterThan(40));
     await tester.tap(find.byKey(ValueKey('edge-${saved.edges.single.id}')));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Delete selected card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete edge'));
     await tester.pump(const Duration(milliseconds: 600));
     for (var i = 0; i < 100; i++) {
       saved = await tester.runAsync<Board?>(() => readBoard(storage, 'edges'));
