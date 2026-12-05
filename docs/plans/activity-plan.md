@@ -1077,7 +1077,7 @@ Plan: `~/.claude/plans/tell-me-updates-on-peaceful-otter.md`. The OpenLabTwin si
 ### Phase 4: thesis evidence
 - [x] W36.26 (luna) node cron after the mirror appends the snapshot to `data/storage_metrics.jsonl` — openlabtwin 508aa77: loans {returned, median_hours, open_tagged} + by_channel (tylog/import/office, closed vocabulary); cron 04:00 → ~/storage_metrics.jsonl on the node (takes effect on the next edge-setup run)
 - [ ] W36.27 (Claude) [2026-12-04 user: spreadsheet runs in parallel during the test period to compare old vs new; time both on the same loans] effort table: old office / new office / `/loan` line / TyLog sentence
-- [ ] W36.28 (user) label the gold set (40-line template from P9)
+- [x] W36.28 (user) label the gold set (40-line template from P9) -> done twice by the user: gold-user-review (66 rows, 2026-11-28) and gold-user-review-2 (39 flagged rows decided, 2026-12-04, 33ade04f); verified gold 130/156 (f5bfe4e1). Stale line, closed 2026-12-05.
 - [ ] W36.29 (Claude) status doc v2 with real numbers [2026-12-04 user: write now, human parts pending] **Draft committed 55484b01: `docs/thesis/2026-12-04-status-v2.pdf` (3 pages, every number sourced). Open until W36.27 human seconds and W36.18 shelf count are filled; vault has 0 loan tasks so loan figures are empty.**
 
 Later (only if the supervisor confirms): ontology + SHACL + RDF export, typed commands in the office, Godot twin, demand forecast, untagged items as TyLog equipment, A4.
