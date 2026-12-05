@@ -18,3 +18,5 @@ W64.11T	gpt-6-luna	13:15	0	test/w64/board_pdf_test.dart,lib/board_pdf.dart	0	fai
 W64.11T	gpt-6-luna	13:16	0	test/w64/board_pdf_test.dart,lib/board_pdf.dart	0	pass	2
 W64.11I	gpt-6.1-terra	13:17	1	lib/board_pdf.dart	0	fail	1
 W64.11I	gpt-6.1-terra	13:19	1	lib/board_pdf.dart	0	fail	2
+W64.12T	gpt-6-luna	13:34	1	test/w64/edge_marks_test.dart,lib/widgets/edge_marks.dart	0	fail	1
+W64.12T	gpt-6-luna	13:35	0	test/w64/edge_marks_test.dart,lib/widgets/edge_marks.dart	0	pass	2

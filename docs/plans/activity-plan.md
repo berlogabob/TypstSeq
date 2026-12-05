@@ -2716,7 +2716,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.11T test first: boardPdfBytes (luna) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W64.11I (code written; waits for W64.9bI) boardPdfBytes: board to PDF bytes through compileSourcePdf (terra)
 - [ ] W64.11a whiteboard Print button -> PDF -> share sheet (after frame W64.10) (sonnet)
-- [ ] W64.12T test first: headPolygon geometry for canvas edge heads (luna)
+- [x] W64.12T test first: headPolygon geometry for canvas edge heads (luna) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W64.12I headPolygon: arrow, triangle and diamond points (terra)
 - [ ] W64.12a canvas draws edge labels and heads (_EdgePainter) (sonnet)
 - [ ] W64.13T test first: edgeWithStyle: write head, tail and style into an edge (luna)
