@@ -39,3 +39,4 @@ W64.16cT	gpt-6-luna	13:58	0	packages/tylog_core/test/er_schema_edges_test.dart,p
 W64.16cI	gpt-6.1-terra	13:59	0	packages/tylog_core/lib/src/diagram/er_board.dart	0	fail	1
 W64.16cI	gpt-6.1-terra	14:00	0	packages/tylog_core/lib/src/diagram/er_board.dart	0	fail	2
 W64.16T	gpt-6-luna	14:18	0	packages/tylog_core/test/er_schema_board_test.dart,packages/tylog_core/lib/src/diagram/er_board.dart	0	pass	1
+W64.16I	gpt-6.1-terra	14:19	0	packages/tylog_core/lib/src/diagram/er_board.dart	0	pass	1

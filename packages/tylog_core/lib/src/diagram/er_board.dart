@@ -1,5 +1,6 @@
 import '../ontology.dart';
 import '../board.dart';
+import 'layers_layout.dart';
 
 List<String> erRowsFor(Ontology ontology, String kind) {
   return ontology.fieldsFor(kind).map((name) {
@@ -55,4 +56,43 @@ List<BoardEdge> erSchemaEdges(Ontology ontology, List<String> kinds) {
   return edges;
 }
 
-Board erSchemaBoard(Ontology ontology, List<String> kinds) => throw UnimplementedError();
+Board erSchemaBoard(Ontology ontology, List<String> kinds) {
+  final ids = kinds.map((kind) => kind.toLowerCase()).toSet().toList()..sort();
+  final edges = erSchemaEdges(ontology, ids);
+  final rows = {for (final id in ids) id: erRowsFor(ontology, id)};
+  final sizes = <String, (double, double)>{};
+  for (final id in ids) {
+    final fields = rows[id]!;
+    final longest = fields.fold<int>(0, (n, row) => row.length > n ? row.length : n);
+    final width = 8 * longest + 24;
+    final height = 28 + 20 * fields.length;
+    sizes[id] = ((width > 160 ? width : 160).toDouble(),
+        (height > 48 ? height : 48).toDouble());
+  }
+  final positions = layoutLayers(
+    ids,
+    edges.map((edge) => (edge.from, edge.to)).toList(),
+    sizes,
+  );
+  return Board(
+    id: 'er-schema',
+    title: 'Schema',
+    layout: 'free',
+    cards: [
+      for (final id in ids)
+        BoardCard(
+          id: id,
+          type: 'record',
+          text: ontology.classes[id]?['label'] is String
+              ? ontology.classes[id]!['label'] as String
+              : id,
+          x: positions[id]!.x,
+          y: positions[id]!.y,
+          w: sizes[id]!.$1,
+          h: sizes[id]!.$2,
+          extra: {'rows': rows[id]!, 'sections': []},
+        ),
+    ],
+    edges: edges,
+  );
+}
