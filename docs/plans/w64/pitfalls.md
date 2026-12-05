@@ -10,3 +10,4 @@
 - Fake data only; never read or write the real vault (`~/Nextcloud/TyLogVault`) or `projects/thesis/`.
 - UI uses `lib/widgets/ds/` components and tokens only (`test/design_tokens_test.dart` fails otherwise); no UI code before its FigCraft frame row is ticked.
 - Luna writes Dart tests that compare model objects with == (BoardEdge, BoardCard have identity equality): compare toJson() instead.
+- BoardEdge/BoardCard toJson() spreads `extra` into the top level (no 'extra' key): expect 'head': ..., not 'extra': {...}.

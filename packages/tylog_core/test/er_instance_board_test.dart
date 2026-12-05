@@ -55,7 +55,8 @@ void main() {
       'from': 'r1',
       'to': 'p1',
       'label': 'location',
-      'extra': {'head': 'crow-one', 'tail': 'none'},
+      'head': 'crow-one',
+      'tail': 'none',
     });
   });
 

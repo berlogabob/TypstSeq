@@ -139,4 +139,51 @@ List<BoardEdge> erInstanceEdges(List<NoteRef> rows, Ontology ontology) {
   return edges;
 }
 
-Board erInstanceBoard(List<NoteRef> rows, Ontology ontology) => throw UnimplementedError();
+Board erInstanceBoard(List<NoteRef> rows, Ontology ontology) {
+  final sortedRows = [...rows]..sort((a, b) => a.id.compareTo(b.id));
+  final ids = sortedRows.map((row) => row.id).toList();
+  final edges = erInstanceEdges(rows, ontology);
+  final cardRows = <String, List<String>>{};
+  final sizes = <String, (double, double)>{};
+  for (final row in sortedRows) {
+    final fields = <String>[];
+    for (final name in ontology.fieldsFor(row.kind)) {
+      final values = Ontology.slotValues(row.properties[name]).map((value) {
+        final links = entityLinks(value);
+        return links.isEmpty ? value : links.first.label ?? links.first.target;
+      }).toList();
+      if (values.isNotEmpty) fields.add('$name: ${values.join(', ')}');
+    }
+    cardRows[row.id] = fields;
+    final longest = fields.fold<int>(0, (n, field) => field.length > n ? field.length : n);
+    final width = 8 * longest + 24;
+    final height = 28 + 20 * fields.length;
+    sizes[row.id] = ((width > 160 ? width : 160).toDouble(),
+        (height > 48 ? height : 48).toDouble());
+  }
+  final positions = layoutLayers(
+    ids,
+    edges.map((edge) => (edge.from, edge.to)).toList(),
+    sizes,
+  );
+  return Board(
+    id: 'er-instances',
+    title: 'Rows',
+    layout: 'free',
+    cards: [
+      for (final row in sortedRows)
+        BoardCard(
+          id: row.id,
+          type: 'record',
+          text: row.title,
+          ref: row.id,
+          x: positions[row.id]!.x,
+          y: positions[row.id]!.y,
+          w: sizes[row.id]!.$1,
+          h: sizes[row.id]!.$2,
+          extra: {'rows': cardRows[row.id]!, 'sections': []},
+        ),
+    ],
+    edges: edges,
+  );
+}
