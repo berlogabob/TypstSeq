@@ -1,3 +1,5 @@
+import '../tree_layout.dart';
+
 typedef FamilyPerson = ({String id, List<String> parents, String? spouse});
 Map<String, int> familyGenerations(List<FamilyPerson> people) {
   final byId = {for (final person in people) person.id: person};
@@ -41,3 +43,5 @@ Map<String, int> familyGenerations(List<FamilyPerson> people) {
   }
   return generations;
 }
+
+Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGap = 280, double levelGap = 180}) => throw UnimplementedError();
