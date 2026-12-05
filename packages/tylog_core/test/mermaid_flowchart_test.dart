@@ -104,6 +104,14 @@ void main() {
     );
   });
 
+  test('skips styling statements after the header (real vault fence)', () {
+    final diagram = parseFlowchart(
+      'flowchart LR\nA:::hot-->B(Bee):::cold\nclassDef blue fill:#66deff,stroke:#000\nclass A blue\nstyle B fill:#f9f\nlinkStyle 0 stroke:#f00\nclick A callback',
+    );
+    expect(diagram.nodes.map((node) => node.id), ['A', 'B']);
+    expect(diagram.edges, hasLength(1));
+  });
+
   test('rejects style statements', () {
     expect(
       () => parseFlowchart('style A fill:#f9f'),

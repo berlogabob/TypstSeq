@@ -121,10 +121,11 @@ MermaidDiagram parseFlowchart(String text) {
   final edges = <MermaidEdge>[];
   var direction = 'TD';
   var first = true;
+  var sawHeader = false;
   final header = RegExp(r'^(?:flowchart|graph)(?:\s+(TD|TB|LR|RL|BT))?$');
-  final unsupported = RegExp(
-    r'^(?:subgraph|end|style|classDef|class|click|linkStyle|direction)(?:\s|$)',
-  );
+  final unsupported = RegExp(r'^(?:subgraph|end|direction)(?:\s|$)');
+  // Styling only changes colours on a board: skip it instead of refusing the diagram.
+  final styling = RegExp(r'^(?:style|classDef|class|click|linkStyle)(?:\s|$)');
   final operator = RegExp(
     r'^(?:--\s+(.+?)\s+-->|-\.\s+(.+?)\s+\.->|==\s+(.+?)\s+==>|-\.->|-\.-|-->|---|==>|===)',
   );
@@ -139,11 +140,15 @@ MermaidDiagram parseFlowchart(String text) {
       first = false;
       final match = header.firstMatch(line);
       if (match != null) {
+        sawHeader = true;
         direction = match.group(1) ?? 'TD';
         if (direction == 'TB') direction = 'TD';
         continue;
       }
     }
+    if (sawHeader && styling.hasMatch(line)) continue;
+    // `A(x):::cls` attaches a style class; the class only colours the node.
+    line = line.replaceAll(RegExp(r':::\w+(?:-\w+)*'), '');
     if (unsupported.hasMatch(line)) {
       throw MermaidParseError(index + 1, original);
     }
