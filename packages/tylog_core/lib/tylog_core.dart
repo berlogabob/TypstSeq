@@ -7,6 +7,7 @@ export 'src/diagram/edge_style.dart';
 export 'src/diagram/layers_layout.dart';
 export 'src/diagram/board_print.dart';
 export 'src/diagram/board_source.dart';
+export 'src/diagram/er_board.dart';
 export 'src/attention.dart';
 export 'src/date_words.dart';
 export 'src/enrich.dart';
