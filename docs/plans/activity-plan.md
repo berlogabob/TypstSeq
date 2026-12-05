@@ -2743,7 +2743,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.20T test first: kFamilyOntology: the family domain pack (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.20I kFamilyOntology: the family domain pack (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.21aT test first: familyGenerations: generation of every person (luna) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.21aI familyGenerations: generation of every person (terra)
+- [x] W64.21aI familyGenerations: generation of every person (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.21T test first: layoutFamily: one row per generation, no overlaps (luna)
 - [ ] W64.21I layoutFamily: one row per generation, no overlaps (terra)
 - [ ] W64.22aT test first: familyUnions: couples and their children (luna)

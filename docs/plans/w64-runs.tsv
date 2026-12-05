@@ -49,3 +49,4 @@ W64.20T	gpt-6-luna	14:25	0	packages/tylog_core/test/family_pack_test.dart,packag
 W64.20T	gpt-6-luna	14:25	0	packages/tylog_core/test/family_pack_test.dart,packages/tylog_core/lib/src/diagram/family_pack.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	2
 W64.20I	gpt-6.1-terra	14:26	0	packages/tylog_core/lib/src/diagram/family_pack.dart	0	pass	1
 W64.21aT	gpt-6-luna	14:26	0	packages/tylog_core/test/family_generations_test.dart,packages/tylog_core/lib/src/diagram/family_layout.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
+W64.21aI	gpt-6.1-terra	14:27	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
