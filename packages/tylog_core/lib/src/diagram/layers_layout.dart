@@ -87,4 +87,34 @@ List<List<String>> orderLayers(Map<String, int> layers, List<(String, String)> e
   return result;
 }
 
-Map<String, TreePosition> layoutLayers(List<String> ids, List<(String, String)> edges, Map<String, (double, double)> sizes, {double gapX = 60, double gapY = 80, bool horizontal = false}) => throw UnimplementedError();
+Map<String, TreePosition> layoutLayers(List<String> ids, List<(String, String)> edges, Map<String, (double, double)> sizes, {double gapX = 60, double gapY = 80, bool horizontal = false}) {
+  final layers = orderLayers(assignLayers(ids, edges), edges);
+  final widths = <double>[];
+  final heights = <double>[];
+  for (final layer in layers) {
+    var width = 0.0;
+    var height = 0.0;
+    for (final id in layer) {
+      final (w, h) = sizes[id] ?? (160.0, 56.0);
+      width += w;
+      final depth = horizontal ? w : h;
+      if (depth > height) height = depth;
+    }
+    if (layer.isNotEmpty) width += gapX * (layer.length - 1);
+    widths.add(width);
+    heights.add(height);
+  }
+  final widest = widths.fold<double>(0, (a, b) => a > b ? a : b);
+  final positions = <String, TreePosition>{};
+  var depth = 32.0;
+  for (var i = 0; i < layers.length; i++) {
+    var cross = 32.0 + (widest - widths[i]) / 2;
+    for (final id in layers[i]) {
+      positions[id] = horizontal ? TreePosition(depth, cross) : TreePosition(cross, depth);
+      final (w, h) = sizes[id] ?? (160.0, 56.0);
+      cross += (horizontal ? h : w) + gapX;
+    }
+    depth += heights[i] + gapY;
+  }
+  return positions;
+}
