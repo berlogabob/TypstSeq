@@ -2800,7 +2800,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.38f (found on P30) ER "these rows" for Articles (5099 rows) shows only 1 card on screen after open (4 s), print 6.5 s; the others are not visible/countable, and schema card truncates fields after llm_model (9 of 12 shown). -> fixed: layers wrap at 12 cards per row (5099 rows = grid, not one line); record rows 20 px like print so all 12 fields fit; tests in layers_positions_test + record_card_test.
 - [ ] W64.39 A24 pass (one agent per phone) (claude)
 - [ ] W64.40 Mac print + desktop render test pictures vs frames (claude)
-- [ ] W64.41 perf line: 500-card PDF time (claude)
+- [x] W64.41 perf line: 500-card PDF time (claude) (sonnet 17:30: P30 profile, 300-card rows board (Articles): open <=2.2 s, print 1.1 s / 0.5 s; Mac CLI board_500 0.16 s (D0))
 - [ ] W64.42 release once, only when every W64 row is ticked (claude)
 - [x] W64.43 package handoff document for the colleague (Universe, RIMS) (sonnet) (sonnet, handoff doc 97 lines; token gate green)
 - [x] W64.44 VERDICT 17:05: on the Typst package rows, with the slim prompt, flint-v1.1 passed 1 of 4 (6 of 8 attempts hit the 10-min cap, mostly exploring or reasoning without writing), Ornith 35b 1 of 4 (fails fast on Typst syntax, e.g. `[0]` instead of `.at(0)`), codex luna 8 of 8 at 0-1 min each. Typst rows -> luna. Local models stay for Dart, where FlowGroove (same day) measured flint 7/8 clean vs Ornith 4/8: flint for Dart tests/logic, Ornith for small single-file Dart. (claude) model duel verdict: ornith vs flint on the twin rows W64.2-W64.4 (pass / minutes / diff size from docs/plans/w64-runs.tsv); write it to the local-model-fleet memory; the winner takes the remaining local rows
