@@ -196,7 +196,16 @@ void main() {
 
 = First body line
 '''),
-      '= First body line\n',
+      'First body line\n',
+    );
+    // W64.38c (P30): a first heading that repeats the title is not repeated.
+    expect(
+      boardNotePreview('''#show: tylog.note.with(id: "lab", title: "Lab", kind: "place")
+
+= Lab
+Optics room
+''', title: 'Lab'),
+      'Optics room\n',
     );
     expect(
       boardNotePreview('''#import "/_system/tylog.typ" as tylog
@@ -211,7 +220,7 @@ void main() {
 = Castle
 Body
 '''),
-      '= Castle\nBody\n',
+      'Castle\nBody\n',
     );
   });
 

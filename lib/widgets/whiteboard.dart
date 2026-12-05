@@ -25,7 +25,7 @@ import 'edge_marks.dart';
 import 'ds/app_sheet.dart';
 import 'loading.dart';
 
-String boardNotePreview(String source) {
+String boardNotePreview(String source, {String? title}) {
   final text = source.trimLeft();
   final header = RegExp(
     r'^#show: tylog\.note',
@@ -63,6 +63,9 @@ String boardNotePreview(String source) {
       .substring(body)
       .split('\n')
       .skipWhile((line) => line.trim().isEmpty || line.startsWith('#import '))
+      // A card shows its title already: drop heading markers and a first heading that repeats it.
+      .map((line) => line.replaceFirst(RegExp(r'^=+\s+'), ''))
+      .skipWhile((line) => line.trim().isEmpty || line.trim() == title)
       .join('\n')
       .trimLeft();
 }
@@ -1213,7 +1216,7 @@ class _WhiteboardState extends State<Whiteboard> {
               FutureBuilder<String>(
                 future: noteContent(note),
                 builder: (_, s) => Text(
-                  s.data == null ? '' : boardNotePreview(s.data!),
+                  s.data == null ? '' : boardNotePreview(s.data!, title: note.title),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
