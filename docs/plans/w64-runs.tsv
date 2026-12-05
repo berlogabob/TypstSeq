@@ -96,3 +96,4 @@ W64.4	gpt-6-luna	15:40	0	typst/packages/tylog-diagram/0.1.0/src/shape_person.typ
 W64.5	gpt-6-luna	15:41	1	typst/packages/tylog-diagram/0.1.0/src/heads.typ,typst/packages/tylog-diagram/0.1.0/tests/heads.typ	0	pass	1
 W64.5a	gpt-6-luna	15:42	0	typst/packages/tylog-diagram/0.1.0/src/heads_crow.typ,typst/packages/tylog-diagram/0.1.0/tests/heads_crow.typ	0	pass	1
 W64.5c	gpt-6-luna	15:43	1	typst/packages/tylog-diagram/0.1.0/src/edges.typ,typst/packages/tylog-diagram/0.1.0/tests/edges.typ	0	pass	1
+W64.5d	gpt-6-luna	15:44	0	typst/packages/tylog-diagram/0.1.0/src/shapes.typ,typst/packages/tylog-diagram/0.1.0/tests/shapes.typ	0	pass	1
