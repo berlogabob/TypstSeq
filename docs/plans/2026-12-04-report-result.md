@@ -1,21 +1,20 @@
-# Session state 2026-12-04 (evening): handoff
+# Session state 2026-12-05 (00:50 UTC): handoff
 
 Branch `w59-heal` = `main` @ HEAD (both pushed; main follows w59-heal, workflow_dispatch needs files on main).
 Last release: 0.33.0+193 (A24 real app updated). Unreleased since: Wave 63 work below.
 No release until the user asks; splits run one at a time and no release mid-split.
-Plan: `docs/plans/activity-plan.md` (Wave 63 section, Future NC section, OLT.1-4 lines at the end).
+Plan: `docs/plans/activity-plan.md` (Wave 63 section, Future NC section, OLT.1-6 lines at the end, all ticked).
 
 ## Next for Claude (ready, no decision needed)
-1. W63.12 split `lib/rich_editor/editor_widgets.dart` (3,871 lines), same recipe as W63.11:
-   Sonnet agent does a pure move into part files (public on the class, private extensions,
-   setState shim, statics qualified, boundary asserts); Claude reviews, runs
-   `flutter test` (full, behind `/tmp/tylog-flutter-gate.lock`), commits, pushes both
-   branches, dispatches `gh workflow run integration.yml --ref main`; tick when CI + Integration green.
-   ETA ~45-60 min. Then W63.13 `lib/app_mobile.dart` `_HomeScreenState.build` (~1,600 lines).
-2. OLT.1 (openlabtwin office): Take back on an untagged item should preselect the single holder
-   (`apps/office/lib/item_page.dart:58`).
-3. OLT.2 CSV export of loans + movements on demand; OLT.3 nightly backup cron on techlab-01
-   (check existing node crons first); OLT.4 RIMS-style filtered report. Not started.
+Session 2026-12-05 00:50 UTC closed Wave 63 (W63.12-14) and OLT.1-6; full record in
+`docs/plans/2026-12-05-session-export.md`. Nothing Claude-only is queued. Candidates when the user picks:
+1. Timetable scrape guard (openlabtwin `scripts/timetable.py` check_scrape): 10,014 scraped vs 3,225
+   stored, fails every run since 2026-12-03 18:15. Check the IADE source, then one rerun with the guard
+   skipped. Deploy no longer waits for it (ef7647d).
+2. Edge-node publish commits removed ~930 lines of `apps/site/web/data/all.json` and 146 of
+   `calendar/lab.ics`: not investigated (may be the same source change).
+3. Report person filter matches full name / full student number only (contains-match would help).
+4. Release: Wave 63 is unreleased (0.33.0+193 is last); only when the user asks.
 
 ## Waiting on the user
 - W36.27: during the test period the spreadsheet runs in parallel with the office app; time the same
@@ -46,4 +45,4 @@ Plan: `docs/plans/activity-plan.md` (Wave 63 section, Future NC section, OLT.1-4
 - Drone DJI Phantom 3 handed out + taken back in the office app (live data).
 
 ## Running in background
-- 15-min status loop (`tool/status_table.sh --notify`) from this session; stops with the session.
+- Nothing. Status loop and /loop stopped with the session.
