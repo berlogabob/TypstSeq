@@ -61,3 +61,8 @@ String linkBoardUnderFence(String text, int fenceIndex, String link) {
   final separator = offset > 0 && text.codeUnitAt(offset - 1) != 10 ? '\n' : '';
   return '${text.substring(0, offset)}$separator$link\n${text.substring(offset)}';
 }
+
+/// The line written under a converted fence: a Typst link whose `board:` target
+/// the app routes to the board screen; it prints as plain text.
+String boardLinkLine(String id, String title) =>
+    '#link("board:$id")[Board: $title]'; // shortcut: id/title are [A-Za-z0-9 -] by construction, no escaping

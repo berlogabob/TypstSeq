@@ -12,6 +12,7 @@ import 'package:tylog_core/tylog_core.dart'
     show
         MermaidParseError,
         VaultStorage,
+        boardLinkLine,
         boardPath,
         linkBoardUnderFence,
         mermaidBoard,

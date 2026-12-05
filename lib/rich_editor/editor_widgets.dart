@@ -433,7 +433,7 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
         id = 'mermaid-$n';
       }
       final board = mermaidBoard(parseMermaid(fences[number].body), id: id, title: title);
-      final next = linkBoardUnderFence(source, number, 'Board: $title');
+      final next = linkBoardUnderFence(source, number, boardLinkLine(id, title));
       await writeBoard(storage, board);
       if (!mounted || next == source) return;
       // The normal edit path: reload, then the same validated save as a typed edit.

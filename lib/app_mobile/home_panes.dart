@@ -9,54 +9,7 @@ extension _HomePanes on _HomeScreenState {
     boardStorage: v?.storage,
     githubClient: workspace.githubClient,
     boardDeviceId: vaultRegistry?.deviceId ?? 'unknown',
-    onOpenColumns: (context, board) {
-      if (v == null) return;
-      if (board.scopeExtra['github_project'] is Map) {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => GitHubProjectBoard(
-              board: board,
-              storage: v.storage,
-              client: workspace.githubClient,
-              deviceId: vaultRegistry?.deviceId ?? 'unknown',
-            ),
-          ),
-        );
-        return;
-      }
-      final boardIndex =
-          index ?? const VaultIndex(notesByPath: {}, backlinksByTarget: {});
-      final entityId = board.scopeEntity ?? board.id;
-      final entity =
-          boardIndex.notes.where((note) => note.id == entityId).firstOrNull ??
-          NoteRef(
-            id: entityId,
-            path: '',
-            title: board.title,
-            outgoingLinks: const [],
-          );
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => UnifiedBoard(
-            entity: entity,
-            sourceBoardId: board.id,
-            deviceId: vaultRegistry?.deviceId ?? 'unknown',
-            imageResolver: _readAsset,
-            onOpenPath: _openPath,
-            vault: v,
-            index: boardIndex,
-            setStatus: _setTaskStatus,
-            mutateNote: workspace.mutateNote,
-            githubClient: workspace.githubClient,
-            onOpenUrl: _openUrl,
-            refreshIndex: () async {
-              await workspace.waitForMutationRefresh();
-              return index;
-            },
-          ),
-        ),
-      );
-    },
+    onOpenColumns: _openBoardScreen,
     initialTab: _libraryTab,
     onTabChanged: (tab) => _libraryTab = tab,
     articleJobs: _articleJobs,
@@ -97,6 +50,56 @@ extension _HomePanes on _HomeScreenState {
     onReadPath: _readPath,
     onDeleteArticle: _deleteArticle,
   );
+
+  void _openBoardScreen(BuildContext context, Board board) {
+    final v = vault;
+    if (v == null) return;
+    if (board.scopeExtra['github_project'] is Map) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GitHubProjectBoard(
+            board: board,
+            storage: v.storage,
+            client: workspace.githubClient,
+            deviceId: vaultRegistry?.deviceId ?? 'unknown',
+          ),
+        ),
+      );
+      return;
+    }
+    final boardIndex =
+        index ?? const VaultIndex(notesByPath: {}, backlinksByTarget: {});
+    final entityId = board.scopeEntity ?? board.id;
+    final entity =
+        boardIndex.notes.where((note) => note.id == entityId).firstOrNull ??
+        NoteRef(
+          id: entityId,
+          path: '',
+          title: board.title,
+          outgoingLinks: const [],
+        );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => UnifiedBoard(
+          entity: entity,
+          sourceBoardId: board.id,
+          deviceId: vaultRegistry?.deviceId ?? 'unknown',
+          imageResolver: _readAsset,
+          onOpenPath: _openPath,
+          vault: v,
+          index: boardIndex,
+          setStatus: _setTaskStatus,
+          mutateNote: workspace.mutateNote,
+          githubClient: workspace.githubClient,
+          onOpenUrl: _openUrl,
+          refreshIndex: () async {
+            await workspace.waitForMutationRefresh();
+            return index;
+          },
+        ),
+      ),
+    );
+  }
 
   Widget _richEditorPane(
     Vault? v,

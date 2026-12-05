@@ -138,6 +138,20 @@ extension _NavigationFlow on _HomeScreenState {
       await _openCitedPaper(citation.replaceFirst(RegExp(r'[.,;:!?]+$'), ''));
       return;
     }
+    final boardId = RegExp(
+      r'^#link\("board:([^"]+)"\)',
+    ).firstMatch(source)?.group(1);
+    if (boardId != null) {
+      final storage = vault?.storage;
+      final board = storage == null ? null : await readBoard(storage, boardId);
+      if (!mounted) return;
+      if (board == null) {
+        showSnack(context, 'Board not found');
+      } else {
+        _openBoardScreen(context, board);
+      }
+      return;
+    }
     final link = RegExp(
       r'^#link\("(mailto:[^"]+|https?://[^"]+)"\)',
     ).firstMatch(source);

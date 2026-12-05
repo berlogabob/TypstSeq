@@ -74,9 +74,17 @@ void main() {
     // Every other byte stays: the link line is the only addition.
     expect(
       e.saved.single,
-      source.replaceFirst('```\n\nNext', '```\nBoard: ${saved.single.title}\n\nNext'),
+      source.replaceFirst('```\n\nNext', '```\n#link("board:${saved.single.id}")[Board: ${saved.single.title}]\n\nNext'),
     );
     expect(e.saved.single, contains(fence));
+  });
+
+  testWidgets('the board link line survives an edit elsewhere byte-identical', (tester) async {
+    final linked = source.replaceFirst('```\n\nNext', '```\n#link("board:mermaid-1")[Board: Flow]\n\nNext');
+    final e = await pump(tester, linked);
+    expect(e.controller.document.toSource(), linked);
+    e.controller.loadSource(linked.replaceFirst('Next.', 'Next one.'));
+    expect(e.controller.document.toSource(), linked.replaceFirst('Next.', 'Next one.'));
   });
 
   testWidgets('a fence the parser refuses names its line and writes nothing', (tester) async {
