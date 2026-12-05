@@ -1,0 +1,11 @@
+# Wave 64 pitfalls (read before every task; earlier waves paid for each)
+- `docs/plans/w56/pitfalls.md` applies in full.
+- Change only the files the row lists. Create no helper scripts, no files in the repo root.
+- Never use the write tool on an existing file; edit it. Never shorten a file you were asked to extend.
+- A test row writes the test plus an `UnimplementedError` stub only; the test must fail before the code exists.
+- A writer of Typst source is tested by compiling the output (typst CLI or the engine), never by parsing it back.
+- Board JSON: keep unknown keys (`extra`) byte-for-byte; never bump the board schema for W64 fields.
+- Generators must be deterministic (sorted ids, no hash-order iteration) and must not hang on cycles or self-links.
+- The Typst package `typst/packages/tylog-diagram/` imports nothing (no @preview, no /_system files).
+- Fake data only; never read or write the real vault (`~/Nextcloud/TyLogVault`) or `projects/thesis/`.
+- UI uses `lib/widgets/ds/` components and tokens only (`test/design_tokens_test.dart` fails otherwise); no UI code before its FigCraft frame row is ticked.

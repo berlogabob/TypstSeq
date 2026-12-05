@@ -101,6 +101,7 @@ flutter:
     - docs/audio-transcription.md
     - typst/tylog/
     - typst/vault/
+    - typst/packages/tylog-diagram/0.1.0/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -59,6 +59,12 @@ class TylogAssets {
       final relative = entry.key.substring('typst/tylog/'.length);
       files['_system/packages/tylog/$packageVersion/$relative'] = entry.value;
     }
+    // Other bundled Typst packages, offline: typst/packages/<name>/<version>/...
+    for (final entry in _bytes.entries) {
+      if (!entry.key.startsWith('typst/packages/')) continue;
+      files['_system/packages/${entry.key.substring('typst/packages/'.length)}'] =
+          entry.value;
+    }
     return files;
   }
 

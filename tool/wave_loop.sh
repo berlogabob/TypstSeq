@@ -1,10 +1,11 @@
 #!/bin/bash
 # Run a wave's tasks one by one with cheap coding models and gate each result.
 # Usage: tool/wave_loop.sh <wave> [--dry-run] [--only ID]
-# Workers: ornith (Studio, pi), luna (codex gpt-6-luna), terra (codex gpt-6.1-terra), claude and sonnet (stop: done outside the loop).
-# A failed task (2 attempts) escalates ornith -> luna -> terra -> BLOCKED (exit 2).
+# Workers: ornith / flint (Studio, pi), luna (codex gpt-6-luna), terra (codex gpt-6.1-terra), claude and sonnet (stop: done outside the loop).
+# A failed task (2 attempts) escalates ornith|flint -> luna -> terra -> BLOCKED (exit 2).
 # The task list is re-read after every task, so rows added mid-run are picked up.
-# Exit: 0 all done, 1 preflight failed, 2 blocked, 3 a claude or sonnet task is next, 4 codex quota.
+# Exit: 0 all done, 1 preflight failed, 2 blocked, 3 a claude or sonnet task is next, 4 codex quota, 5 disk low.
+# WAVE_TIMEOUT (s, default 1200) caps one attempt; a capped attempt is logged as gate STUCK.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
@@ -19,6 +20,7 @@ LOGDIR=".w$WAVE-logs"
 model_for() {
   case "$1" in
     ornith) echo ornith35b ;;
+    flint) echo flint-v1.1 ;;
     luna) echo gpt-6-luna ;;
     terra) echo gpt-6.1-terra ;;
     *) echo "$1" ;;
@@ -27,7 +29,7 @@ model_for() {
 
 next_worker() {
   case "$1" in
-    ornith) echo luna ;;
+    ornith|flint) echo luna ;;
     luna) echo terra ;;
     *) echo "" ;;
   esac
@@ -152,14 +154,18 @@ $(printf '%s\n' "$prevlog" | tail -n 40)"
     fi
 
     local out="$LOGDIR/$id-$curworker-a$attempt.out"
-    if [ "$curworker" = ornith ]; then
-      PI_PROVIDER=studio PI_MODEL=ollama/ornith-1.5:35b PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-1200}" PI_TOOLS="$tools" \
+    local tmo="${WAVE_TIMEOUT:-1200}"
+    if [ "$curworker" = ornith ] || [ "$curworker" = flint ]; then
+      local pimodel=ollama/ornith-1.5:35b
+      [ "$curworker" = flint ] && pimodel=unsloth/flint-v1.1-GGUF
+      PI_PROVIDER=studio PI_MODEL="$pimodel" PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-$tmo}" PI_TOOLS="$tools" \
         ~/.claude/skills/pi-delegate/scripts/pi-run.sh "$prompt" < /dev/null > "$out" 2>&1
     else
-      perl -e 'alarm shift; exec @ARGV' 1200 codex exec -m "$model" -s workspace-write -C "$PWD" "$prompt" < /dev/null > "$out" 2>&1
+      perl -e 'alarm shift; exec @ARGV' "$tmo" codex exec -m "$model" -s workspace-write -C "$PWD" "$prompt" < /dev/null > "$out" 2>&1
     fi
 
-    if [ "$curworker" != ornith ]; then
+    local worker_secs=$(( $(date +%s) - start_epoch ))
+    if [ "$curworker" != ornith ] && [ "$curworker" != flint ]; then
       if grep -iE 'usage limit|rate limit|quota' "$out" >/dev/null 2>&1; then
         local changed="" qnow qmin
         qnow="$(git status --porcelain -uall | cut -c4- | sort)"
@@ -214,13 +220,15 @@ NOW
     local min=$(( ( $(date +%s) - start_epoch ) / 60 ))
 
     local result
-    if [ "$expect" = pass ]; then
+    if [ "$worker_secs" -ge "$((tmo - 5))" ]; then
+      result="stuck"
+    elif [ "$expect" = pass ]; then
       if [ "$gate_rc" -eq 0 ]; then result="pass"; else result="fail"; fi
     else
       if [ "$gate_rc" -ne 0 ]; then result="pass"; else result="fail"; fi
     fi
 
-    append_run "$id" "$model" "$start_hm" "$min" "$changed" "$oos" "$result" "$attempt"
+    append_run "$id" "$model" "$start_hm" "$min" "$changed" "$oos" "$(printf %s "$result" | sed 's/^stuck$/STUCK/')" "$attempt"
     echo "$id $curworker a$attempt $result ${min}m oos=$oos"
 
     if [ "$result" = pass ]; then
@@ -298,6 +306,8 @@ TSV
     DONE_IDS="$DONE_IDS $id"
     continue
   fi
+  # The Mac reboots when the disk fills: hold below 15 GB, stop below 10 GB.
+  if ! bash tool/disk_guard.sh; then echo "DISK: low free space before $id"; exit 5; fi
   process_task "$id" "$worker" "$files" "$brief" "$gate" "$expect"
   # A pass that failed to tick its line must not loop forever.
   DONE_IDS="$DONE_IDS $id"

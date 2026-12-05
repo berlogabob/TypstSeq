@@ -1,0 +1,10 @@
+# Wave 64 questions (auto mode: each has a default that is already applied; answer any time to change it)
+
+- Q1 Package name. Default: `tylog-diagram` for now; choose the Universe name at extraction (rules forbid generic names like "erd" or "family-tree").
+- Q2 Print page. Default: A4, landscape when the board is wider than tall, whole board on one page.
+- Q3 Family fields. Default: `parents` (people, several), `spouse` (person), `born`, `died` (dates), from a `family` domain pack.
+- Q4 Mermaid fence after "Convert to board". Default: the fence stays as written; a link to the new board is added under it.
+- Q5 Print colours. Default: card colours from the board, everything else neutral grey/black (prints well in black and white); no app theme in the PDF.
+- Q6 Print layout. Default: print the board exactly as laid out on screen; no re-layout at print time.
+- Q7 (D0 result) fletcher was 550x slower than plain Typst at 500 cards (89 s vs 0.16 s). Default: our renderer uses plain Typst only; fletcher, cetz and chronos are not shipped. UML sequence diagrams are drawn as boards (participants + message arrows) instead of via chronos.
+- Q8 Local model duel. Default: Ornith 1.5 35b vs flint-v1.1 on the first 8 local rows; the winner takes the rest. Result in docs/plans/w64-runs.tsv.
