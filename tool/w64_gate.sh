@@ -7,7 +7,7 @@
 #   core <test>...    tylog_core: analyze clean, the given tests + test/table pass
 #   tf <test>         test-first, app: same rule as tf-core with flutter
 #   check <test>      app: the given test passes as written (no fails-first)
-#   typst             compile every typst/packages/tylog-diagram/*/tests/*.typ with the CLI
+#   typst             compile every typst/packages/tylog-diagram/*/tests/*.typ with the CLI, then tool/diagram_goldens.sh
 #   app <test>...     app: analyze clean; given tests + test/w49 test/w50 test/w52
 #                     test/w53 + rich_editor_test pass
 # Every mode starts with the free-space guard (tool/disk_guard.sh).
@@ -68,6 +68,7 @@ case "$mode" in
     for t in typst/packages/tylog-diagram/*/tests/*.typ; do
       limit typst compile --root . "$t" "/tmp/w64-$(basename "$t" .typ).pdf" || { echo "FAIL: $t"; rc=1; }
     done
+    bash tool/diagram_goldens.sh || rc=1
     exit $rc ;;
   *)
     echo "unknown mode $mode" >&2
