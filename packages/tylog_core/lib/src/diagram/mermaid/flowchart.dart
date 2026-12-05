@@ -106,4 +106,105 @@ class MermaidParseError extends FormatException {
   final String text;
 }
 
-MermaidDiagram parseFlowchart(String text) => throw UnimplementedError();
+MermaidDiagram parseFlowchart(String text) {
+  final lines = text.split('\n');
+  final nodes = <String, MermaidNode>{};
+  final explicit = <String>{};
+  final edges = <MermaidEdge>[];
+  var direction = 'TD';
+  var first = true;
+  final header = RegExp(r'^(?:flowchart|graph)(?:\s+(TD|TB|LR|RL|BT))?$');
+  final unsupported = RegExp(
+    r'^(?:subgraph|end|style|classDef|class|click|linkStyle|direction)(?:\s|$)',
+  );
+  final operator = RegExp(
+    r'^(?:--\s+(.+?)\s+-->|-\.\s+(.+?)\s+\.->|==\s+(.+?)\s+==>|-\.->|-\.-|-->|---|==>|===)',
+  );
+
+  for (var index = 0; index < lines.length; index++) {
+    final original = lines[index].trim();
+    if (original.isEmpty || original.startsWith('%%')) continue;
+    var line = original;
+    if (line.endsWith(';')) line = line.substring(0, line.length - 1).trim();
+    if (line.isEmpty) continue;
+    if (first) {
+      first = false;
+      final match = header.firstMatch(line);
+      if (match != null) {
+        direction = match.group(1) ?? 'TD';
+        if (direction == 'TB') direction = 'TD';
+        continue;
+      }
+    }
+    if (unsupported.hasMatch(line)) {
+      throw MermaidParseError(index + 1, original);
+    }
+
+    MermaidNode readNode(String token) {
+      final node = parseFlowNode(token);
+      if (node == null) throw MermaidParseError(index + 1, original);
+      final isExplicit = token.trim() != node.id;
+      if (!nodes.containsKey(node.id) ||
+          (isExplicit && !explicit.contains(node.id))) {
+        nodes[node.id] = node;
+      }
+      if (isExplicit) explicit.add(node.id);
+      return node;
+    }
+
+    var start = 0;
+    MermaidNode? previous;
+    String? pendingHead;
+    var pendingStyle = 'solid';
+    var pendingLabel = '';
+    var depth = 0;
+    var quoted = false;
+    for (var i = 0; i <= line.length; i++) {
+      if (i < line.length) {
+        final char = line[i];
+        if (char == '"') quoted = !quoted;
+        if (!quoted) {
+          if ('[({'.contains(char)) depth++;
+          if (char == '>' && depth == 0 &&
+              RegExp(r'^[A-Za-z0-9_]+$').hasMatch(line.substring(start, i).trim())) {
+            depth++;
+          }
+          if ('])}'.contains(char) && depth > 0) depth--;
+          if (depth == 0 && char == '&') {
+            throw MermaidParseError(index + 1, original);
+          }
+        }
+      }
+      final match = i < line.length && depth == 0 && !quoted
+          ? operator.matchAsPrefix(line.substring(i))
+          : null;
+      if (match == null && i < line.length) continue;
+      final node = readNode(line.substring(start, i));
+      if (previous != null) {
+        edges.add(MermaidEdge(
+          from: previous.id,
+          to: node.id,
+          label: pendingLabel,
+          head: pendingHead!,
+          style: pendingStyle,
+        ));
+      }
+      previous = node;
+      if (match == null) break;
+      final op = match.group(0)!;
+      pendingHead = op.endsWith('>') ? 'arrow' : 'none';
+      pendingStyle = op.startsWith('-.') ? 'dashed' : 'solid';
+      pendingLabel = (match.group(1) ?? match.group(2) ?? match.group(3) ?? '').trim();
+      i += op.length;
+      if (i < line.length && line[i] == '|') {
+        final end = line.indexOf('|', i + 1);
+        if (end < 0) throw MermaidParseError(index + 1, original);
+        pendingLabel = line.substring(i + 1, end);
+        i = end + 1;
+      }
+      start = i;
+      i--;
+    }
+  }
+  return MermaidDiagram(direction: direction, nodes: nodes.values.toList(), edges: edges);
+}
