@@ -61,3 +61,4 @@ W64.23T	gpt-6-luna	14:33	0	packages/tylog_core/test/family_remarriage_test.dart	
 W64.23T	gpt-6-luna	14:34	0	packages/tylog_core/test/family_remarriage_test.dart	0	pass	2
 W64.23I	gpt-6.1-terra	14:34	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
 W64.23aT	gpt-6-luna	14:35	0	packages/tylog_core/test/family_board_test.dart,packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1
+W64.23aI	gpt-6.1-terra	14:36	0	packages/tylog_core/lib/src/diagram/family_layout.dart	0	pass	1

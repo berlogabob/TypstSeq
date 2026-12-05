@@ -128,4 +128,51 @@ List<FamilyUnion> familyUnions(List<FamilyPerson> people) {
   return result;
 }
 
-Board familyBoard(List<FamilyPerson> people, {required String Function(String id) titleOf, String Function(String id)? bodyOf}) => throw UnimplementedError();
+Board familyBoard(List<FamilyPerson> people, {required String Function(String id) titleOf, String Function(String id)? bodyOf}) {
+  final positions = layoutFamily(people);
+  final ids = positions.keys.toList()..sort();
+  final cards = <BoardCard>[
+    for (final id in ids)
+      BoardCard(
+        id: id,
+        type: 'person',
+        ref: id,
+        x: positions[id]!.x,
+        y: positions[id]!.y,
+        w: 200,
+        h: 80,
+      ),
+  ];
+  final edges = <BoardEdge>[];
+  for (final union in familyUnions(people)) {
+    final x = union.partners.fold<double>(
+      0,
+      (sum, id) => sum + positions[id]!.x,
+    ) / union.partners.length;
+    cards.add(BoardCard(
+      id: union.id,
+      type: 'point',
+      x: x + 100,
+      y: positions[union.partners.first]!.y + 40,
+      w: 0,
+      h: 0,
+    ));
+    for (final partner in union.partners) {
+      edges.add(BoardEdge(
+        id: 'e:$partner>${union.id}',
+        from: partner,
+        to: union.id,
+        extra: const {'head': 'none'},
+      ));
+    }
+    for (final child in union.children) {
+      edges.add(BoardEdge(
+        id: 'e:${union.id}>$child',
+        from: union.id,
+        to: child,
+        extra: const {'head': 'none'},
+      ));
+    }
+  }
+  return Board(id: 'family', title: 'Family tree', layout: 'free', cards: cards, edges: edges);
+}
