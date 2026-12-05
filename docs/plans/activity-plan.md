@@ -2711,7 +2711,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.9aT test first: typstStringLiteral: a Dart string as a Typst string literal (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.9aI typstStringLiteral: a Dart string as a Typst string literal (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.9bT test first: boardTypstSource: print input to Typst source that compiles (luna) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W64.9bI boardTypstSource: print input to Typst source that compiles (terra)
+- [ ] W64.9bI (waits for W64.7a: its compile test needs board()) boardTypstSource: print input to Typst source that compiles (terra)
 - [ ] W64.10 FigCraft frames: whiteboard toolbar Print, edge style menu (phone + desktop, light/dark) (claude)
 - [ ] W64.11T test first: boardPdfBytes (luna)
 - [ ] W64.11I boardPdfBytes: board to PDF bytes through compileSourcePdf (terra)

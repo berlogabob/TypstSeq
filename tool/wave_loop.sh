@@ -285,6 +285,8 @@ next_task() {
       continue
     fi
     case " $DONE_IDS " in *" $id "*) continue ;; esac
+    # WAVE_SKIP=ID,ID leaves rows open for a later run (e.g. they need another lane's work first).
+    case ",${WAVE_SKIP:-}," in *",$id,"*) continue ;; esac
     # WAVE_WORKERS=luna,terra runs only rows of those workers (others wait for a later run).
     if [ -n "${WAVE_WORKERS:-}" ]; then
       local w="${line#*$'\t'}"; w="${w%%$'\t'*}"
