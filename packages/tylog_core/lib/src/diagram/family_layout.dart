@@ -57,3 +57,6 @@ Map<String, TreePosition> layoutFamily(List<FamilyPerson> people, {double leafGa
   }
   return positions;
 }
+
+typedef FamilyUnion = ({String id, List<String> partners, List<String> children});
+List<FamilyUnion> familyUnions(List<FamilyPerson> people) => throw UnimplementedError();
