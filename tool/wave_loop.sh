@@ -158,6 +158,7 @@ $(printf '%s\n' "$prevlog" | tail -n 40)"
     if [ "$curworker" = ornith ] || [ "$curworker" = flint ]; then
       local pimodel=ollama/ornith-1.5:35b
       [ "$curworker" = flint ] && pimodel=unsloth/flint-v1.1-GGUF
+      python3 tool/studio_ensure.py "$pimodel" 65536 >/dev/null 2>&1 || echo "WARN: could not load $pimodel on Studio"
       PI_PROVIDER=studio PI_MODEL="$pimodel" PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-$tmo}" PI_TOOLS="$tools" \
         ~/.claude/skills/pi-delegate/scripts/pi-run.sh "$prompt" < /dev/null > "$out" 2>&1
     else
