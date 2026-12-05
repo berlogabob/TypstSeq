@@ -14,4 +14,9 @@ Future<Uint8List> boardPdfBytes(
     required Map<String, Uint8List> files,
     String paper,
 })? compile,
-}) => throw UnimplementedError(compileSourcePdf.toString());
+}) => (compile ?? compileSourcePdf)(
+  source: boardTypstSource(
+    boardDiagramData(board, titleOf: titleOf, bodyOf: bodyOf),
+  ),
+  files: files,
+);
