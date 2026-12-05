@@ -34,3 +34,5 @@ W64.14I	gpt-6.1-terra	13:55	0	packages/tylog_core/lib/src/diagram/layers_layout.
 W64.14I	gpt-6.1-terra	13:55	0	packages/tylog_core/lib/src/diagram/layers_layout.dart	0	pass	2
 W64.16aT	gpt-6-luna	13:56	0	packages/tylog_core/test/er_rows_test.dart,packages/tylog_core/lib/src/diagram/er_board.dart,packages/tylog_core/lib/tylog_core.dart	0	pass	1
 W64.16aI	gpt-6.1-terra	13:57	0	packages/tylog_core/lib/src/diagram/er_board.dart	0	pass	1
+W64.16cT	gpt-6-luna	13:58	0	packages/tylog_core/test/er_schema_edges_test.dart,packages/tylog_core/lib/src/diagram/er_board.dart	0	fail	1
+W64.16cT	gpt-6-luna	13:58	0	packages/tylog_core/test/er_schema_edges_test.dart,packages/tylog_core/lib/src/diagram/er_board.dart	0	pass	2

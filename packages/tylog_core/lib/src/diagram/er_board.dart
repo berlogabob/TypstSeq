@@ -1,4 +1,5 @@
 import '../ontology.dart';
+import '../board.dart';
 
 List<String> erRowsFor(Ontology ontology, String kind) {
   return ontology.fieldsFor(kind).map((name) {
@@ -12,3 +13,5 @@ List<String> erRowsFor(Ontology ontology, String kind) {
     return '$name: ${type is String ? type : 'string'}';
   }).toList();
 }
+
+List<BoardEdge> erSchemaEdges(Ontology ontology, List<String> kinds) => throw UnimplementedError();
