@@ -2709,7 +2709,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.8dT test first: boardDiagramData: a whole board as the print input (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.8dI boardDiagramData: a whole board as the print input (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.9aT test first: typstStringLiteral: a Dart string as a Typst string literal (luna) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W64.9aI typstStringLiteral: a Dart string as a Typst string literal (terra)
+- [x] W64.9aI typstStringLiteral: a Dart string as a Typst string literal (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W64.9bT test first: boardTypstSource: print input to Typst source that compiles (luna)
 - [ ] W64.9bI boardTypstSource: print input to Typst source that compiles (terra)
 - [ ] W64.10 FigCraft frames: whiteboard toolbar Print, edge style menu (phone + desktop, light/dark) (claude)
