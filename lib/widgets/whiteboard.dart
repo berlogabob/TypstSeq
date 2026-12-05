@@ -17,6 +17,7 @@ import 'entity_tree.dart';
 import 'note_picker_sheet.dart';
 import 'app_icons.dart';
 import 'snack.dart';
+import 'edge_marks.dart';
 import 'ds/app_sheet.dart';
 import 'loading.dart';
 
@@ -1490,19 +1491,98 @@ class _EdgePainter extends CustomPainter {
       final delta = end - start;
       if (delta.distance == 0) continue;
       final unit = delta / delta.distance;
-      final t = math.min(
-        (b.width / 2) / (unit.dx.abs() + 0.00001),
-        (b.height / 2) / (unit.dy.abs() + 0.00001),
-      );
-      final tip = end - unit * t;
+      Offset border(Rect r, Offset toward) {
+        final t = math.min(
+          (r.width / 2) / (toward.dx.abs() + 0.00001),
+          (r.height / 2) / (toward.dy.abs() + 0.00001),
+        );
+        return toward * t;
+      }
+
+      final tip = end - border(b, unit);
+      final tail = start + border(a, unit);
+      final style = edgeStyleOf(edge);
+      final color = edge.id == selected ? colors.primary : colors.outline;
       final paint = Paint()
-        ..color = edge.id == selected ? colors.primary : colors.outline
+        ..color = color
+        ..style = PaintingStyle.stroke
         ..strokeWidth = edge.id == selected ? 3 : 2;
-      canvas.drawLine(start, tip, paint);
-      final side = Offset(-unit.dy, unit.dx);
-      canvas.drawLine(tip, tip - unit * 12 + side * 6, paint);
-      canvas.drawLine(tip, tip - unit * 12 - side * 6, paint);
+      final length = (tip - tail).distance;
+      if (length <= 0) continue;
+      if (style.style == 'solid') {
+        canvas.drawLine(tail, tip, paint);
+      } else {
+        final dash = style.style == 'dashed' ? 8.0 : 2.0;
+        final gap = style.style == 'dashed' ? 5.0 : 4.0;
+        for (var d = 0.0; d < length; d += dash + gap) {
+          canvas.drawLine(
+            tail + unit * d,
+            tail + unit * math.min(d + dash, length),
+            paint,
+          );
+        }
+      }
+      _paintEnd(canvas, style.head, tip, tail, paint);
+      _paintEnd(canvas, style.tail, tail, tip, paint);
+      if (edge.label.isNotEmpty) {
+        final text = TextPainter(
+          text: TextSpan(
+            text: edge.label,
+            style: TextStyle(color: colors.onSurface, fontSize: 12),
+          ),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+          ellipsis: '…',
+        )..layout(maxWidth: 160);
+        final mid = (tail + tip) / 2;
+        final box = Rect.fromCenter(
+          center: mid,
+          width: text.width + 8,
+          height: text.height + 4,
+        );
+        canvas.drawRect(box, Paint()..color = colors.surface);
+        text.paint(canvas, box.topLeft + const Offset(4, 2));
+      }
     }
+  }
+
+  // Marks follow typst/packages/tylog-diagram heads.typ and heads_crow.typ.
+  void _paintEnd(Canvas canvas, String kind, Offset tip, Offset from, Paint line) {
+    if (kind == 'none') return;
+    const size = 10.0;
+    final u = (tip - from) / (tip - from).distance;
+    final p = Offset(-u.dy, u.dx);
+    Offset at(double back, double side) => tip - u * back + p * side;
+    final stroke = Paint()
+      ..color = line.color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final fill = Paint()..color = line.color;
+    final hollow = Paint()..color = colors.surface;
+    if (kind == 'crow-one' || kind == 'crow-many' || kind == 'zero-one' || kind == 'zero-many') {
+      if (kind.endsWith('many')) {
+        for (final s in const [-0.5, 0.0, 0.5]) {
+          canvas.drawLine(at(size * 0.8, 0), at(0, size * s), stroke);
+        }
+      } else {
+        canvas.drawLine(at(size * 0.35, size * 0.45), at(size * 0.35, -size * 0.45), stroke);
+      }
+      if (kind.startsWith('zero')) {
+        final c = at(size + size * 0.22, 0);
+        canvas.drawCircle(c, size * 0.22, hollow);
+        canvas.drawCircle(c, size * 0.22, stroke);
+      }
+      return;
+    }
+    if (kind == 'open') {
+      canvas.drawLine(tip, at(size, size * 0.45), stroke);
+      canvas.drawLine(tip, at(size, -size * 0.45), stroke);
+      return;
+    }
+    final path = Path()..addPolygon(headPolygon(kind, tip, from, size: size), true);
+    final solid = kind == 'arrow' || kind == 'compose';
+    canvas.drawPath(path, solid ? fill : hollow);
+    canvas.drawPath(path, stroke);
   }
 
   @override
