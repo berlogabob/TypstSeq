@@ -285,6 +285,11 @@ next_task() {
       continue
     fi
     case " $DONE_IDS " in *" $id "*) continue ;; esac
+    # WAVE_WORKERS=luna,terra runs only rows of those workers (others wait for a later run).
+    if [ -n "${WAVE_WORKERS:-}" ]; then
+      local w="${line#*$'\t'}"; w="${w%%$'\t'*}"
+      case ",$WAVE_WORKERS," in *",$w,"*) ;; *) continue ;; esac
+    fi
     is_open "$id" && { printf '%s\n' "$line"; return 0; }
   done < "$TASKS"
   return 1

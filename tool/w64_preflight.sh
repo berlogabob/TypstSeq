@@ -52,7 +52,7 @@ for r in rows:
     files = [f for f in r['files'].split(',') if f]
     if len(files) > 3:
         problems.append(f'{tid}: {len(files)} files in one row (limit 3): split it')
-    if r['worker'] not in ('luna', 'terra', 'ornith', 'claude', 'sonnet'):
+    if r['worker'] not in ('luna', 'terra', 'ornith', 'flint', 'claude', 'sonnet'):
         problems.append(f'{tid}: unknown worker {r["worker"]}')
     # Every test path a gate names must exist, or be written by this or an
     # earlier row (W56.35b named a file that was not there).
