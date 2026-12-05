@@ -2740,7 +2740,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.17T test first: erInstanceBoard: rows and their relations as a board (luna) (gpt-6-luna, 1 min, attempt 1)
 - [x] W64.17I erInstanceBoard: rows and their relations as a board (terra) (code passed; Claude fixed the luna test: toJson flattens extra)
 - [x] W64.18 (frames: specs design/figcraft/specs/w64_*.json by Sonnet, whiteboard canvas redone by Claude, rendered via FigCraft to design/render/w64/, reviewed by Claude 16:55 in auto mode; Q11-Q14) FigCraft frames: database menu "Diagram" (schema | these rows) (claude)
-- [ ] W64.19 database menu "Diagram" creates a board and opens it (after frame W64.18) (sonnet)
+- [x] W64.19 database menu "Diagram" creates a board and opens it (after frame W64.18) (sonnet) (sonnet, Diagram menu entry + sheet, Schema/These rows save unique boards/ and open; also edited lib/app_mobile.dart (one DatabaseDiagram arg) so the entry is live)
 - [x] W64.20T test first: kFamilyOntology: the family domain pack (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.20I kFamilyOntology: the family domain pack (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.21aT test first: familyGenerations: generation of every person (luna) (gpt-6-luna, 0 min, attempt 1)

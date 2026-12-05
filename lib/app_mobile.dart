@@ -2903,6 +2903,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   !Platform.environment.containsKey('FLUTTER_TEST')
               ? ViewLayout.table
               : null,
+          diagram: DatabaseDiagram(
+            storage: v!.storage,
+            index: index,
+            ontology: kindOntology,
+            entityId: _databaseTarget!.partOfId,
+            deviceId: vaultRegistry?.deviceId ?? 'unknown',
+          ),
           onAddField: _addDatabaseField,
           pickRelation: relationPickerFor(
             notes: () => index?.notes ?? const [],

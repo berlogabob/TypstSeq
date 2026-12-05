@@ -4,12 +4,25 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/table.dart';
-import 'package:tylog_core/tylog_core.dart' show AddFieldStatus;
+import 'package:tylog_core/tylog_core.dart'
+    show
+        AddFieldStatus,
+        Board,
+        NoteRef,
+        Ontology,
+        VaultIndex,
+        VaultStorage,
+        boardPath,
+        erInstanceBoard,
+        erSchemaBoard,
+        writeBoard;
 
 import '../widgets/app_icons.dart';
 import '../widgets/constants.dart';
 import '../widgets/ds/app_empty_state.dart';
 import '../widgets/ds/app_search_field.dart';
+import '../widgets/ds/app_sheet.dart';
+import '../widgets/whiteboard.dart';
 import '../widgets/ds/library_toolbar.dart';
 import '../widgets/ds/record_card.dart';
 import '../widgets/dialogs.dart';
@@ -26,6 +39,29 @@ import 'display_sheet.dart';
 import 'quick_filters.dart';
 import 'record_peek.dart';
 import 'table_grid.dart';
+
+/// What the Diagram menu entry needs to draw and save a board. A screen
+/// without it has no Diagram entry.
+class DatabaseDiagram {
+  const DatabaseDiagram({
+    required this.storage,
+    required this.index,
+    required this.ontology,
+    this.entityId,
+    this.deviceId = 'unknown',
+    this.onOpenBoard,
+  });
+  final VaultStorage storage;
+  final VaultIndex? index;
+  final Ontology ontology;
+
+  /// The entity the database belongs to; the board is pinned to it.
+  final String? entityId;
+  final String deviceId;
+
+  /// Opens the saved board; the default pushes the whiteboard.
+  final void Function(BuildContext context, Board board)? onOpenBoard;
+}
 
 /// A database destination embedded in the Library shell.
 class DatabaseScreen extends StatefulWidget {
@@ -45,8 +81,10 @@ class DatabaseScreen extends StatefulWidget {
     this.onCopySaved,
     this.leading,
     this.pickRelation,
+    this.diagram,
   });
 
+  final DatabaseDiagram? diagram;
   final DatabaseController controller;
   final String title;
   final String kind;
@@ -299,6 +337,58 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         .where((col) => col.name != 'Tags')
         .take(_maxFields)
         .toList();
+  }
+
+  /// Asks Schema or These rows, then saves the drawing as a new board.
+  Future<void> _diagram() async {
+    final d = widget.diagram;
+    if (d == null) return;
+    final choice = await showAppSheet<String>(
+      context,
+      builder: (_) => _DiagramSheet(title: widget.title, rows: _c.rows.length),
+    );
+    if (choice == null || !mounted) return;
+    try {
+      final kinds = [if (widget.kind.isNotEmpty) widget.kind];
+      final data = _c.data;
+      final notes = {for (final n in d.index?.notes ?? const <NoteRef>[]) n.path: n};
+      final drawn = choice == 'schema'
+          ? erSchemaBoard(d.ontology, kinds)
+          : erInstanceBoard([
+              for (final i in _c.rows)
+                if (data != null && i < data.rowPaths.length)
+                  ?notes[data.rowPaths[i]],
+            ], d.ontology);
+      var id = 'diagram-${widget.kind.isEmpty ? 'rows' : widget.kind}-$choice';
+      for (var n = 2; await d.storage.exists(boardPath(id)); n++) {
+        id = 'diagram-${widget.kind.isEmpty ? 'rows' : widget.kind}-$choice-$n';
+      }
+      final board = Board.fromJson({
+        ...drawn.toJson(),
+        'id': id,
+        'title': '${widget.title} ${choice == 'schema' ? 'schema' : 'diagram'}',
+        if (d.entityId != null)
+          'scope': {...drawn.scopeExtra, 'entity': d.entityId},
+      });
+      await writeBoard(d.storage, board);
+      if (!mounted) return;
+      if (d.onOpenBoard != null) {
+        d.onOpenBoard!(context, board);
+      } else {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Whiteboard(
+              board: board,
+              storage: d.storage,
+              index: d.index,
+              deviceId: d.deviceId,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not create the diagram: $e');
+    }
   }
 
   Future<void> _display() async {
@@ -609,12 +699,15 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
           icon: const Icon(AppIcons.overflowVertical),
           onSelected: (v) => switch (v) {
             'display' => _display(),
+            'diagram' => _diagram(),
             'add-field' => _addField(),
             'columns' => showColumnList(context, _c),
             'refresh' => _c.reload(),
             _ => null,
           },
           itemBuilder: (_) => [
+            if (widget.diagram != null)
+              const PopupMenuItem(value: 'diagram', child: Text('Diagram')),
             const PopupMenuItem(value: 'display', child: Text('Display…')),
             if (_fileTable && !(_c.data?.readOnly ?? true))
               const PopupMenuItem(value: 'columns', child: Text('Columns…')),
@@ -964,4 +1057,53 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
       },
     );
   }
+}
+
+class _DiagramSheet extends StatefulWidget {
+  const _DiagramSheet({required this.title, required this.rows});
+  final String title;
+  final int rows;
+  @override
+  State<_DiagramSheet> createState() => _DiagramSheetState();
+}
+
+class _DiagramSheetState extends State<_DiagramSheet> {
+  String _choice = 'schema';
+
+  @override
+  Widget build(BuildContext context) => AppSheet(
+    title: 'Diagram',
+    children: [
+      RadioGroup<String>(
+        groupValue: _choice,
+        onChanged: (v) => setState(() => _choice = v ?? _choice),
+        child: Column(
+          children: [
+            RadioListTile<String>(
+              value: 'schema',
+              secondary: const Icon(Icons.account_tree),
+              title: const Text('Schema: fields and links of this kind'),
+              subtitle: Text(
+                'One record card for ${widget.title} with its link fields',
+              ),
+            ),
+            RadioListTile<String>(
+              value: 'rows',
+              secondary: const Icon(Icons.table_rows),
+              title: const Text('These rows: the records in this view and their links'),
+              subtitle: Text(
+                '${widget.rows} cards and the links between them',
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: kSpace12),
+      FilledButton.icon(
+        onPressed: () => Navigator.of(context).pop(_choice),
+        icon: const Icon(Icons.dashboard),
+        label: const Text('Create board'),
+      ),
+    ],
+  );
 }
