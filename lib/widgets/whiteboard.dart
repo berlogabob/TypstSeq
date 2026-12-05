@@ -1780,6 +1780,7 @@ class _EdgeStyleSheetState extends State<_EdgeStyleSheet> {
         TextFormField(
           key: const ValueKey('edge-label'),
           initialValue: edge.label,
+          decoration: const InputDecoration(border: kFieldBorder, isDense: true),
           onChanged: (v) => change(
             BoardEdge(id: edge.id, from: edge.from, to: edge.to, label: v, extra: edge.extra),
           ),

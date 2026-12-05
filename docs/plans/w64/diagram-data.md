@@ -44,7 +44,7 @@ Old apps keep these keys untouched (`extra` round-trips) and draw a plain line.
 - Edges are straight lines clipped to the border of each node's rect (a `point` node is its centre). The
   label sits at the midpoint on a white pad. Heads and tails are drawn with `polygon` / `line` / `circle`.
 - Node shapes: `card` (rounded rect, title bold + body 2 lines), `record` (header band + rows, divider
-  at `sections`), `person` (rounded rect, name + years), `text` (no border), `point` (nothing).
+  at `sections`), `person` (rounded rect, name + years), `text` (no border; the app does not use it: its text cards print as `card`, boxed like the canvas), `point` (nothing).
 - Colours come from the board (`color`); otherwise neutral ink/line greys. No theme import, so the
   package stays standalone. Text is set in the document font.
 

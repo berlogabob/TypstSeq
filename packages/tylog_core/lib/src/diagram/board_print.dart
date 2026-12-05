@@ -6,7 +6,8 @@ Map<String, Object?> diagramNode(BoardCard card, {required String Function(Strin
   final rows = card.extra['rows'];
   final sections = card.extra['sections'];
   final shape = switch (card.type) {
-    'record' || 'person' || 'point' || 'text' => card.type,
+    // A text card is boxed on the canvas, so it prints boxed (W64.40b); `text` stays a package shape.
+    'record' || 'person' || 'point' => card.type,
     _ => 'card',
   };
   return {

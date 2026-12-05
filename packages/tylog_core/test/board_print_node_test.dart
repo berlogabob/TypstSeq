@@ -28,12 +28,12 @@ void main() {
     });
   });
 
-  test('prints text cards from their text', () {
+  test('prints text cards from their text, boxed like the canvas (W64.40b)', () {
     final node = diagramNode(
       const BoardCard(id: 't', type: 'text', text: 'Hello'),
       titleOf: (_) => 'unused',
     );
-    expect(node['shape'], 'text');
+    expect(node['shape'], 'card');
     expect(node['title'], 'Hello');
     expect(node['body'], '');
   });
