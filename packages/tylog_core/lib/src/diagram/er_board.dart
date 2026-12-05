@@ -1,5 +1,6 @@
 import '../ontology.dart';
 import '../board.dart';
+import '../models.dart';
 import 'layers_layout.dart';
 
 List<String> erRowsFor(Ontology ontology, String kind) {
@@ -96,3 +97,5 @@ Board erSchemaBoard(Ontology ontology, List<String> kinds) {
     edges: edges,
   );
 }
+
+List<BoardEdge> erInstanceEdges(List<NoteRef> rows, Ontology ontology) => throw UnimplementedError();

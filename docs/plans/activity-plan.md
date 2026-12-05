@@ -2734,7 +2734,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.16cI erSchemaEdges: relations between classes (terra) (terra code passed; Claude fixed the luna test: identity equality, wrong case expectation)
 - [x] W64.16T test first: erSchemaBoard: the schema of some classes as a board (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.16I erSchemaBoard: the schema of some classes as a board (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.17aT test first: erInstanceEdges: relation cells between rows as edges (luna)
+- [x] W64.17aT test first: erInstanceEdges: relation cells between rows as edges (luna) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W64.17aI erInstanceEdges: relation cells between rows as edges (terra)
 - [ ] W64.17T test first: erInstanceBoard: rows and their relations as a board (luna)
 - [ ] W64.17I erInstanceBoard: rows and their relations as a board (terra)
