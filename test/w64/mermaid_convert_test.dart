@@ -1,0 +1,91 @@
+// frame: w64_note_mermaid_fence
+// frame: w64_note_mermaid_converted
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/rich_editor.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+import '../support/temp_dir.dart';
+
+void main() {
+  late Directory dir;
+  late LocalVaultStorage storage;
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('mermaid-convert');
+    storage = LocalVaultStorage(dir);
+  });
+  tearDown(() => deleteTempDir(dir));
+
+  Future<({TyLogEditingController controller, List<String> saved})> pump(
+    WidgetTester tester,
+    String source,
+  ) async {
+    final saved = <String>[];
+    final controller = TyLogEditingController(
+      source: source,
+      onSourceChanged: saved.add,
+      onError: (e) => fail('$e'),
+      onProtectedTap: (_) {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TyLogRichEditor(
+            controller: controller,
+            onInsert: () async {},
+            boardStorage: storage,
+          ),
+        ),
+      ),
+    );
+    final at = controller.text.indexOf('graph') + 2;
+    controller.selection = TextSelection.collapsed(offset: at);
+    await tester.pumpAndSettle();
+    return (controller: controller, saved: saved);
+  }
+
+  Future<List<Board>> boards(WidgetTester tester) async => (await tester.runAsync(() async {
+    final d = Directory('${dir.path}/boards');
+    if (!d.existsSync()) return <Board>[];
+    return [for (final f in d.listSync().whereType<File>()) parseBoard(f.readAsStringSync())];
+  }))!;
+
+  Future<void> convert(WidgetTester tester, bool Function() done) async {
+    await tester.tap(find.text('Convert to board'));
+    for (var i = 0; i < 100 && !done(); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump();
+    }
+  }
+
+  const fence = '```mermaid\ngraph TD\nA[Ada] --> B[Byron]\n```\n';
+  const source = '= Family notes\n\n$fence\nNext.\n';
+
+  testWidgets('Convert to board saves a board and links it under the fence', (tester) async {
+    final e = await pump(tester, source);
+    await convert(tester, () => e.saved.isNotEmpty);
+    final saved = await boards(tester);
+    expect(saved, hasLength(1));
+    expect(saved.single.cards, hasLength(2));
+    expect(e.saved, hasLength(1));
+    // Every other byte stays: the link line is the only addition.
+    expect(
+      e.saved.single,
+      source.replaceFirst('```\n\nNext', '```\nBoard: ${saved.single.title}\n\nNext'),
+    );
+    expect(e.saved.single, contains(fence));
+  });
+
+  testWidgets('a fence the parser refuses names its line and writes nothing', (tester) async {
+    const bad = '= Notes\n\n```mermaid\ngraph TD\nsubgraph X\nA --> B\nend\n```\n\nNext.\n';
+    final e = await pump(tester, bad);
+    await convert(tester, () => find.textContaining('Mermaid line').evaluate().isNotEmpty);
+    expect(find.text('Mermaid line 2: subgraph X'), findsOneWidget);
+    expect(await boards(tester), isEmpty);
+    expect(e.saved, isEmpty);
+    expect(e.controller.document.toSource(), bad);
+  });
+}

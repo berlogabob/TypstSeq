@@ -12,6 +12,7 @@ export 'src/diagram/mermaid/flowchart.dart';
 export 'src/diagram/mermaid/er.dart';
 export 'src/diagram/mermaid/fences.dart';
 export 'src/diagram/mermaid/parse.dart';
+export 'src/diagram/mermaid/mermaid_board.dart';
 export 'src/diagram/er_board.dart';
 export 'src/diagram/family_pack.dart';
 export 'src/diagram/family_layout.dart';

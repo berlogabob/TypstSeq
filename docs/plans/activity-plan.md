@@ -2784,7 +2784,8 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.36aI mermaidFences: find the mermaid fences of a note (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.36cT test first: linkBoardUnderFence: add a board link line under a fence (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.36cI linkBoardUnderFence: add a board link line under a fence (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.37 editor action: Convert to board (creates the board, adds the link under the fence) (sonnet)
+- [x] W64.37 editor action: Convert to board (creates the board, adds the link under the fence) (sonnet) (sonnet, Convert to board strip above the editor dock when the caret is in a mermaid fence (not in-fence header); plain 'Board: <title>' line; also edited lib/rich_editor.dart (imports), lib/app_mobile/home_panes.dart (boardStorage), packages/tylog_core/lib/tylog_core.dart (export mermaid_board.dart))
+- [ ] W64.37f (found by W64.37) notes have no board link syntax: the line under a converted mermaid fence is plain text `Board: <title>`, not tappable; add a board link kind (open boards/<id>) and render it as the frame's chip (design/render/w64/w64_note_mermaid_converted_light.png). Also the Convert button sits in a strip above the dock, not in the fence header as the frame shows.
 - [ ] W64.38 P30 `.profiletest` pass with the real-vault copy (claude)
 - [ ] W64.39 A24 pass (one agent per phone) (claude)
 - [ ] W64.40 Mac print + desktop render test pictures vs frames (claude)

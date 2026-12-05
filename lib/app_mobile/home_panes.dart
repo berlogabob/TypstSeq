@@ -105,6 +105,7 @@ extension _HomePanes on _HomeScreenState {
   ) => TyLogRichEditor(
     processingJobs: _processingJobs,
     notePath: current,
+    boardStorage: v?.storage,
     issueAction:
         primaryDestination == 0 &&
             currentDaily != null &&

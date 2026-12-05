@@ -19,8 +19,12 @@ class TyLogRichEditor extends StatefulWidget {
     this.issueAction,
     this.processingJobs,
     this.notePath,
+    this.boardStorage,
   });
 
+  /// Where Convert to board saves the board of a ```mermaid fence; without it
+  /// the action is not offered.
+  final VaultStorage? boardStorage;
   final ProcessingJobs? processingJobs;
   final String? notePath;
   final VoidCallback? Function(int line)? issueAction;
@@ -384,6 +388,62 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
       _popupLayoutPending = false;
       if (mounted) _overlayEntry?.markNeedsBuild();
     });
+  }
+
+  /// The number (among the note's mermaid fences) of the fence the caret is
+  /// in, or null.
+  int? _mermaidFenceAtCaret() {
+    final c = widget.controller;
+    if (widget.boardStorage == null || widget.readOnly || !c.selection.isValid) {
+      return null;
+    }
+    final hit = c.document._blockAt(c.selection.extentOffset, preferPrevious: true);
+    if (hit == null) return null;
+    var before = 0;
+    for (var i = 0; i < hit.index; i++) {
+      final source = c.document.blocks[i].originalSource;
+      if (source.contains('mermaid')) before += mermaidFences(source).length;
+    }
+    final own = c.document.blocks[hit.index].originalSource;
+    return own.contains('mermaid') && mermaidFences(own).isNotEmpty ? before : null;
+  }
+
+  /// Draws fence [number] as a new board and links it under the fence. The
+  /// fence bytes stay as written; a parse error saves nothing.
+  Future<void> _convertMermaid(int number) async {
+    final storage = widget.boardStorage;
+    if (storage == null) return;
+    final c = widget.controller;
+    final source = c.document.toSource();
+    final fences = mermaidFences(source);
+    if (number >= fences.length) return;
+    final stem = (widget.notePath ?? '')
+        .split('/')
+        .last
+        .replaceAll(RegExp(r'\.typ$'), '')
+        .replaceAll(RegExp(r'[^A-Za-z0-9 -]'), ' ')
+        .trim();
+    final title = [
+      stem.isEmpty ? 'Mermaid diagram' : 'Diagram from $stem',
+      if (number > 0) '${number + 1}',
+    ].join(' ');
+    try {
+      var id = 'mermaid-1';
+      for (var n = 2; await storage.exists(boardPath(id)); n++) {
+        id = 'mermaid-$n';
+      }
+      final board = mermaidBoard(parseMermaid(fences[number].body), id: id, title: title);
+      final next = linkBoardUnderFence(source, number, 'Board: $title');
+      await writeBoard(storage, board);
+      if (!mounted || next == source) return;
+      // The normal edit path: reload, then the same validated save as a typed edit.
+      c.loadSource(next);
+      c.onSourceChanged(c.document.toSource());
+    } on MermaidParseError catch (e) {
+      if (mounted) showSnack(context, 'Mermaid line ${e.line}: ${e.text}');
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not convert the diagram: $e');
+    }
   }
 
   void _handleControllerChanged() {
@@ -1140,6 +1200,31 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
               },
             ),
           ),
+        ),
+        ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) {
+            final fence = _mermaidFenceAtCaret();
+            return AnimatedSize(
+              duration: kMotionDock,
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: fence == null
+                  ? const SizedBox(width: double.infinity, height: 0)
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: kSpace8),
+                        child: TextButton.icon(
+                          key: const Key('mermaid-convert'),
+                          onPressed: () => _convertMermaid(fence),
+                          icon: const Icon(Icons.account_tree),
+                          label: const Text('Convert to board'),
+                        ),
+                      ),
+                    ),
+            );
+          },
         ),
         // AnimatedSize slides the dock open/closed instead of snapping the
         // text field by 48px on every focus change. In flow on purpose:

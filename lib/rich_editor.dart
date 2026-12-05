@@ -8,7 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:tylog_core/scanner.dart';
 import 'package:tylog_core/table.dart'
     show TypstGroup, loadTypstTable, typstCellText;
-import 'package:tylog_core/tylog_core.dart' show parseDateWords;
+import 'package:tylog_core/tylog_core.dart'
+    show
+        MermaidParseError,
+        VaultStorage,
+        boardPath,
+        linkBoardUnderFence,
+        mermaidBoard,
+        mermaidFences,
+        parseDateWords,
+        parseMermaid,
+        writeBoard;
 import 'package:tylog_core/values.dart';
 
 import 'controlled_editor.dart';
