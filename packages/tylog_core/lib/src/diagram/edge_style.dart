@@ -28,4 +28,35 @@ EdgeStyle edgeStyleOf(BoardEdge edge) {
   );
 }
 
-BoardEdge edgeWithStyle(BoardEdge edge, {String? head, String? tail, String? style}) => throw UnimplementedError();
+BoardEdge edgeWithStyle(BoardEdge edge, {String? head, String? tail, String? style}) {
+  const ends = {
+    'none',
+    'arrow',
+    'open',
+    'crow-one',
+    'crow-many',
+    'zero-one',
+    'zero-many',
+    'inherit',
+    'compose',
+    'aggregate',
+  };
+  const styles = {'solid', 'dashed', 'dotted'};
+  if (head != null && !ends.contains(head)) throw ArgumentError.value(head, 'head');
+  if (tail != null && !ends.contains(tail)) throw ArgumentError.value(tail, 'tail');
+  if (style != null && !styles.contains(style)) {
+    throw ArgumentError.value(style, 'style');
+  }
+  return BoardEdge(
+    id: edge.id,
+    from: edge.from,
+    to: edge.to,
+    label: edge.label,
+    extra: {
+      ...edge.extra,
+      if (head != null) 'head': head,
+      if (tail != null) 'tail': tail,
+      if (style != null) 'style': style,
+    },
+  );
+}
