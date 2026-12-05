@@ -2726,7 +2726,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.14aI assignLayers: longest-path layer of every node (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.15T test first: orderLayers: barycenter ordering inside layers (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.15I orderLayers: barycenter ordering inside layers (terra) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W64.14T test first: layoutLayers: positions for a layered drawing (luna)
+- [x] W64.14T test first: layoutLayers: positions for a layered drawing (luna) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W64.14I layoutLayers: positions for a layered drawing (terra)
 - [ ] W64.16aT test first: erRowsFor: the box rows of one class (luna)
 - [ ] W64.16aI erRowsFor: the box rows of one class (terra)

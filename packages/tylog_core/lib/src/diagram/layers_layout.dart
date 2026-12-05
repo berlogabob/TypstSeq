@@ -1,3 +1,5 @@
+import '../tree_layout.dart';
+
 Map<String, int> assignLayers(List<String> ids, List<(String, String)> edges) {
   final nodes = ids.toSet().toList()..sort();
   final outgoing = {for (final id in nodes) id: <String>[]};
@@ -84,3 +86,5 @@ List<List<String>> orderLayers(Map<String, int> layers, List<(String, String)> e
   }
   return result;
 }
+
+Map<String, TreePosition> layoutLayers(List<String> ids, List<(String, String)> edges, Map<String, (double, double)> sizes, {double gapX = 60, double gapY = 80, bool horizontal = false}) => throw UnimplementedError();
