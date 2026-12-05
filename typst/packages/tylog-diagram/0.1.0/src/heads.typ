@@ -17,15 +17,15 @@
 
     place(top + left, dx: x * 1pt, dy: y * 1pt)[
       #if kind == "open" {
-        line(start: tip, end: flank-left, stroke: stroke)
-        line(start: tip, end: flank-right, stroke: stroke)
+        place(top + left, line(start: tip, end: flank-left, stroke: stroke))
+        place(top + left, line(start: tip, end: flank-right, stroke: stroke))
       } else if kind == "compose" or kind == "aggregate" {
         let mid = point(back * 1.65, 0)
         let far-left = point(back, half * 1.7)
         let far-right = point(back, -half * 1.7)
-        polygon(..(tip, far-left, mid, far-right), fill: if kind == "compose" { rgb("#333333") } else { white }, stroke: stroke)
+        place(top + left, polygon(..(tip, far-left, mid, far-right), fill: if kind == "compose" { rgb("#333333") } else { white }, stroke: stroke))
       } else {
-        polygon(..(tip, flank-left, flank-right), fill: if kind == "inherit" { white } else { rgb("#333333") }, stroke: stroke)
+        place(top + left, polygon(..(tip, flank-left, flank-right), fill: if kind == "inherit" { white } else { rgb("#333333") }, stroke: stroke))
       }
     ]
   }

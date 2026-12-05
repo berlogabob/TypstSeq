@@ -12,15 +12,13 @@
   let b = bounds(nodes, frames)
   let fit = page-fit(b)
 
-  if page-option == auto {
-    set page(width: fit.width, height: fit.height, margin: 28pt)
-  }
-
   let by-id = (:)
   for n in nodes {
     by-id.insert(n.at("id"), n)
   }
 
+  // `set page` must sit in the same block as the drawing: a set rule inside an `if` ends with the `if`.
+  set page(width: fit.width, height: fit.height, margin: 28pt) if page-option == auto
   scale(fit.scale * 100%, origin: top + left, reflow: true, box(
     width: (b.x1 - b.x0) * 1pt,
     height: (b.y1 - b.y0) * 1pt,

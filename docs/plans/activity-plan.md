@@ -2711,7 +2711,8 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.9aT test first: typstStringLiteral: a Dart string as a Typst string literal (luna) (gpt-6-luna, 0 min, attempt 1)
 - [x] W64.9aI typstStringLiteral: a Dart string as a Typst string literal (terra) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W64.9bT test first: boardTypstSource: print input to Typst source that compiles (luna) (gpt-6-luna, 0 min, attempt 2)
-- [ ] W64.9bI (code done by Claude 14:05; tick when the compile tests pass after W64.7a) boardTypstSource: print input to Typst source that compiles (terra)
+- [x] W64.9bI (Claude; compile tests pass through the package 16:20) boardTypstSource: print input to Typst source that compiles (terra)
+- [x] W64.7r (found 16:10 by Claude looking at the rendered sample; the CLI gate passed all three) package defects: `set page` inside an `if` left boards A4 portrait and cut off; record rows overflowed the box; open/crow mark strokes flowed apart. Fixed: page rule in the drawing block, fixed 20pt record rows, every mark part pinned with place(). 500 cards 0.18 s.
 - [ ] W64.10 FigCraft frames: whiteboard toolbar Print, edge style menu (phone + desktop, light/dark) (claude)
 - [x] W64.11T test first: boardPdfBytes (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.11I boardPdfBytes: board to PDF bytes through compileSourcePdf (terra) (terra wrote it, Claude added boardTypstSource; board_pdf_test 3/3)

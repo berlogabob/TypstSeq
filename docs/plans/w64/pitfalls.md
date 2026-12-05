@@ -12,3 +12,4 @@
 - Luna writes Dart tests that compare model objects with == (BoardEdge, BoardCard have identity equality): compare toJson() instead.
 - BoardEdge/BoardCard toJson() spreads `extra` into the top level (no 'extra' key): expect 'head': ..., not 'extra': {...}.
 - Shared Mermaid types live in mermaid/flowchart.dart; if a parser test needs a new field there, the row stops: Claude adds the field, then the loop resumes.
+- The typst gate only proves a file compiles. A package change also needs a look at a rendered page (tests/board_all.typ to PNG): W64.7r found three visual bugs behind a green gate.

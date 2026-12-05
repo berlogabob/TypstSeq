@@ -27,11 +27,11 @@
         let left-end = point(0, foot-spread)
         let mid-end = point(0, 0)
         let right-end = point(0, -foot-spread)
-        line(start: hub, end: left-end, stroke: stroke)
-        line(start: hub, end: mid-end, stroke: stroke)
-        line(start: hub, end: right-end, stroke: stroke)
+        place(top + left, line(start: hub, end: left-end, stroke: stroke))
+        place(top + left, line(start: hub, end: mid-end, stroke: stroke))
+        place(top + left, line(start: hub, end: right-end, stroke: stroke))
       } else {
-        line(start: point(bar-back, bar-half), end: point(bar-back, -bar-half), stroke: stroke)
+        place(top + left, line(start: point(bar-back, bar-half), end: point(bar-back, -bar-half), stroke: stroke))
       }
     ]
   }
