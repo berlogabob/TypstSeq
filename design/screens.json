@@ -806,16 +806,16 @@
       "row": "W64 UI rows build it; set covered with its widget test then"
     },
     "w64_whiteboard_desktop": {
-      "status": "pending",
-      "row": "W64 UI rows build it; set covered with its widget test then"
+      "status": "covered",
+      "test": "test/w64/whiteboard_print_test.dart"
     },
     "w64_whiteboard": {
-      "status": "pending",
-      "row": "W64 UI rows build it; set covered with its widget test then"
+      "status": "covered",
+      "test": "test/w64/whiteboard_print_test.dart"
     }
   },
   "baseline": {
-    "covered": 29,
+    "covered": 31,
     "manual": 17,
     "drift": 246,
     "hashes": {
@@ -847,7 +847,9 @@
       "graph_structure": "99ce1488753323325127ca8105d9ba00a0f2e0ff7209e11e74cb6601f15f096e",
       "graph_timeline_window": "4a848f840649178609831f875cfa1a2ee56180a235ce59e678fbdad9c419de0d",
       "graph_local_depth": "45289905af8a4fc88fac011124c2eb71869d736717ff15f5318dc734bfa6a186",
-      "review_slm_card": "a43523b6df2657c5708cbe3d2780fc14c44bcba9a9adae5421fedb008f7c7b9e"
+      "review_slm_card": "a43523b6df2657c5708cbe3d2780fc14c44bcba9a9adae5421fedb008f7c7b9e",
+      "w64_whiteboard_desktop": "e468fe29f2c3f68e91f3beaca579dea422d04277eb6bb7812ac431b0daa35235",
+      "w64_whiteboard": "b0581aad8bcd182fa2763c167a43a175ede16715a7a1c3f9a673f6fdb7c9a535"
     }
   }
 }

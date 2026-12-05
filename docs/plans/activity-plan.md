@@ -2716,7 +2716,7 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.10 (frames: specs design/figcraft/specs/w64_*.json by Sonnet, whiteboard canvas redone by Claude, rendered via FigCraft to design/render/w64/, reviewed by Claude 16:55 in auto mode; Q11-Q14) FigCraft frames: whiteboard toolbar Print, edge style menu (phone + desktop, light/dark) (claude)
 - [x] W64.11T test first: boardPdfBytes (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.11I boardPdfBytes: board to PDF bytes through compileSourcePdf (terra) (terra wrote it, Claude added boardTypstSource; board_pdf_test 3/3)
-- [ ] W64.11a whiteboard Print button -> PDF -> share sheet (after frame W64.10) (sonnet)
+- [x] W64.11a whiteboard Print button -> PDF -> share sheet (after frame W64.10) (sonnet) (sonnet, Print key + phone overflow; default share via SharePlus in whiteboard.dart, not share_flow.dart (private part); body omitted from print)
 - [x] W64.12T test first: headPolygon geometry for canvas edge heads (luna) (gpt-6-luna, 0 min, attempt 2)
 - [x] W64.12I headPolygon: arrow, triangle and diamond points (terra) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W64.12a canvas draws edge labels and heads (_EdgePainter) (sonnet) (sonnet, edge labels, heads, tails, dashed/dotted drawn; gate green)

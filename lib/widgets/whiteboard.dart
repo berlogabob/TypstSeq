@@ -8,8 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:tylog_core/safe_file_name.dart' show safeNoteFileName;
 import 'package:tylog_core/tylog_core.dart';
 
+import '../board_pdf.dart';
+import '../tylog_assets.dart';
 import '../github/github_client.dart';
 import '../github/github_projects.dart';
 import 'constants.dart';
@@ -352,7 +356,18 @@ class Whiteboard extends StatefulWidget {
     this.deviceId = 'unknown',
     this.embedded = false,
     this.registerFlush,
+    this.onSharePdf,
+    this.printCompile,
+    this.printFiles,
   });
+  /// Hands the printed PDF to the platform share sheet (default: share_plus).
+  final Future<void> Function(String name, Uint8List pdf)? onSharePdf;
+  final Future<Uint8List> Function({
+    required String source,
+    required Map<String, Uint8List> files,
+    String paper,
+  })? printCompile;
+  final Future<Map<String, Uint8List>> Function()? printFiles;
   final bool embedded;
   final void Function(Future<void> Function())? registerFlush;
   final String? initialHash;
@@ -570,6 +585,38 @@ class _WhiteboardState extends State<Whiteboard> {
     transform.removeListener(viewportChanged);
     transform.dispose();
     super.dispose();
+  }
+
+  Future<void> printBoard() async {
+    try {
+      final notes = {for (final n in widget.index?.notes ?? <NoteRef>[]) n.id: n.title};
+      final pdf = await boardPdfBytes(
+        board,
+        files: await (widget.printFiles ??
+            () async => (await TylogAssets.load()).managedVaultFiles)(),
+        titleOf: (ref) => notes[ref] ?? ref,
+        compile: widget.printCompile,
+      );
+      if (!mounted) return;
+      await (widget.onSharePdf ?? sharePdf)(board.title, pdf);
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not print: $e');
+    }
+  }
+
+  Future<void> sharePdf(String name, Uint8List pdf) async {
+    final filename = '${safeNoteFileName(name)}.pdf';
+    final box = context.findRenderObject() as RenderBox?;
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(pdf, mimeType: 'application/pdf', name: filename, length: pdf.length),
+        ],
+        fileNameOverrides: [filename],
+        subject: name,
+        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
   }
 
   void delete() {
@@ -1150,6 +1197,8 @@ class _WhiteboardState extends State<Whiteboard> {
           child: buildCanvas(),
         );
 
+  bool get phone => MediaQuery.sizeOf(context).width < 600;
+
   Widget buildCanvas() => Scaffold(
     appBar: AppBar(
       automaticallyImplyLeading: !widget.embedded,
@@ -1162,11 +1211,12 @@ class _WhiteboardState extends State<Whiteboard> {
             onPressed: pinTree,
             child: const Text('Add contained pages'),
           ),
-        IconButton(
-          tooltip: 'Paste',
-          onPressed: paste,
-          icon: const Icon(Icons.content_paste),
-        ),
+        if (!phone)
+          IconButton(
+            tooltip: 'Paste',
+            onPressed: paste,
+            icon: const Icon(Icons.content_paste),
+          ),
         PopupMenuButton<String>(
           tooltip: 'Add',
           icon: const Icon(Icons.add),
@@ -1202,10 +1252,30 @@ class _WhiteboardState extends State<Whiteboard> {
             icon: const Icon(Icons.open_in_new),
           ),
         IconButton(
-          tooltip: 'Delete selected card',
-          onPressed: selected == null && selectedEdge == null ? null : delete,
-          icon: const Icon(AppIcons.delete),
+          key: const ValueKey('board-print'),
+          tooltip: 'Print',
+          onPressed: printBoard,
+          icon: const Icon(Icons.print),
         ),
+        if (phone)
+          PopupMenuButton<String>(
+            tooltip: 'More',
+            onSelected: (v) => v == 'Paste' ? paste() : delete(),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'Paste', child: Text('Paste')),
+              PopupMenuItem(
+                value: 'Delete',
+                enabled: selected != null || selectedEdge != null,
+                child: const Text('Delete selected card'),
+              ),
+            ],
+          )
+        else
+          IconButton(
+            tooltip: 'Delete selected card',
+            onPressed: selected == null && selectedEdge == null ? null : delete,
+            icon: const Icon(AppIcons.delete),
+          ),
       ],
     ),
     body: Focus(
