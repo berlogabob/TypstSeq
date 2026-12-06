@@ -4,10 +4,13 @@ Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
 ## 0.34.2+197
-- Kanban: every drag sticks, not only the first (a save made while the index was refreshing was dropped); moving a card to Doing shows the previous Doing card back in Todo at once
-- Switching a place board to Whiteboard no longer creates an empty board file
 
 ### Fixed
+
+- Kanban: every drag sticks, not only the first (a save made while the index was refreshing was dropped); moving a card to Doing shows the previous Doing card back in Todo at once, with no flash back.
+- Switching a place board to Whiteboard no longer creates an empty board file.
+- Note tables and CSV files open as a table on phones; an empty first cell shows "Untitled row".
+- Settings › AI shows which device last saved the AI settings.
 
 - Library tab search finds names across Cyrillic and Latin (W64.65).
 - Library Articles, Screenshots and Audio tabs search note text (OCR, translations) like global Search (W64.66).
