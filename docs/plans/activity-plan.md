@@ -2951,4 +2951,160 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N46 (user 17:55) image collapse toggle: same alignment and button position in both states; collapsed = small whole thumbnail, not a centred crop
 
 ## Wave 67 (next session)
-- [ ] W67.0 (Claude) research + root causes for the W66.N rows above, grouped A-H in docs/plans/2026-12-06-w67-handoff.md; ask the 6 open questions once; write tasks.tsv + briefs (10-15 min subtasks, evidence per row)
+- [x] W67.0 (Claude) research + root causes for the W66.N rows above, grouped A-H in docs/plans/2026-12-06-w67-handoff.md; ask the 6 open questions once; write tasks.tsv + briefs (10-15 min subtasks, evidence per row)
+- [ ] W67.A1-1 N16 test: self-marker, code identifiers and #import/#show lines are not issues; genuine ref-note line is
+- [ ] W67.A1-2 N16 classifier: skip marker==project, match words on a prose view of the line (parent library scanner.dart)
+- [ ] W67.A1-3 N16 MANUAL read-only measure on a copy of the real index: TyLog issues < 500, OLT == 7; no version bump unless a cached path survives
+- [ ] W67.A1-4 N15b test: two IssueRef rows with the same note path and line count as one on the board
+- [ ] W67.A1-5 N15b dedupe issues by (notePath,line) in boardCounts
+- [ ] W67.A1-6 N15 test: issuePreview never returns empty for a ref-note + metadata-only issue line
+- [ ] W67.A1-7 N15 issuePreview: strip all ref-note links and metadata, fall back to "Issue"
+- [ ] W67.A1-8 N15 widget test: issue card shows title, source note title (not the id), opens the note on tap; unknown status lands in first column
+- [ ] W67.A1-9 N15 issue card: title fallback + Issue label, subtitle = source note title, onTap opens note, issuesByStatus dedupe + status fallback
+- [ ] W67.A2-1 N14 test: entity with 2 children and no board file shows 3 cards in Whiteboard and writes no file
+- [ ] W67.A2-2 N14 extract top-level treeBoardFor(Board, VaultIndex) from the treeBoard getter (no behaviour change)
+- [ ] W67.A2-3 N14 UnifiedBoard.load and select seed the in-memory tree board when no file exists
+- [ ] W67.A2-4 N19 test: Boards tab has no stacked New rows; the Library FAB offers New whiteboard / GitHub project board / page
+- [ ] W67.A2-5 N19 remove the two New rows; FAB menu on the Boards tab (BoardsTabController)
+- [ ] W67.A2-6 N20 test: new boards default to Backlog/Todo/In progress/Review/Done with labels; a saved 3-value board keeps its values
+- [ ] W67.A2-7 N20 BoardColumns default five columns + label map; update board_test.dart:206 default assertion
+- [ ] W67.A2-8 N20 evidence: every reader of columns.values and status vocabulary, behaviour with legacy 3-column boards and with article-pipeline
+- [ ] W67.A2-9 N20 test + stub: task `column` property bucketing and setTaskColumn writer (compiled with Typst)
+- [ ] W67.A2-10 N20 implement setTaskColumn + column-aware tasksByStatus bucketing, export
+- [ ] W67.A2-11 N20 test: drop into Review writes status todo + column review; headers show labels
+- [ ] W67.A2-12 N20 _moveTask/_drop use setTaskColumn, header labels, Add column (board file only)
+- [ ] W67.A2-13 N21 MANUAL Mac retest of task drag on the released build; fix only if it still fails
+- [ ] W67.A2-14 N22 test: running task card shows mm:ss and Stop; todo card with closed entries shows tracked time
+- [ ] W67.A2-15 N22 TaskClock showText flag (ticker without the task text)
+- [ ] W67.A2-16 N22 card trailing time + Stop via onStop wired to _setTaskStatus
+- [ ] W67.A2-17 N23 test + stub: TaskEditSheet has text/status/priority/due fields and an Open note button
+- [ ] W67.A2-18 N23 implement TaskEditSheet from task_fields.dart parts and existing task writers
+- [ ] W67.A2-19 N23 test: tapping a task card opens the edit sheet; long-press still drags
+- [ ] W67.A2-20 N23 card onTap opens TaskEditSheet; onOpenPath passed from UnifiedBoard
+- [ ] W67.A2-21 N24/N14 test: "+" disabled with tooltip when entity path is empty; Kanban empty text names the children count
+- [ ] W67.A2-22 N24/N14 disable "+" for an empty entity path, empty text names children and points to Whiteboard
+- [ ] W67.A2-23 N10 test: dragging a card within 48 px of the right edge scrolls the columns
+- [ ] W67.A2-24 N10 ScrollController + shared _edgeScroll for all three draggable variants; timer cancelled on end/dispose
+- [ ] W67.A2-25 N10 MANUAL P30 .profiletest drag Todo to Done in one gesture; no task left in Doing
+- [ ] W67.A2-26 N11 MANUAL proof: timestamps around nextTaskId / mutateNote / setState on a .profiletest build vs scan time
+- [ ] W67.A2-27 N11 test: card appears before a slow mutateNote returns; rolled back on false with a snack
+- [ ] W67.A2-28 N11 _addTask inserts before mutateNote, known ids instead of loadIndex, rollback on failure
+- [ ] W67.A2-29 N38 MANUAL P30 .profiletest CPU profile of Stop then pill tap; appends the ANR fix rows
+- [ ] W67.A2-30 N38 test: Stop hides the pill before the refresh future completes; restored on error
+- [ ] W67.A2-31 N38 optimistic stopped-keys set so the pill disappears at once
+- [ ] W67.A2-32 N19 FAB menu on the Boards tab (home_panes.dart, parent lib/app_mobile.dart); tick after the whiteboard row
+- [ ] W67.A2-33 N20 test: Add column writes a custom column into the board file only; task statuses unchanged
+- [ ] W67.A2-34 N20 Add column dialog (board file only)
+- [ ] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept
+- [ ] W67.B-2 N29 _match: kind thing disables the single-word and prefix branches
+- [ ] W67.B-3 N30 test: mentions inside a ref-note label and self-links yield no decision
+- [ ] W67.B-4 N30 _linkableIndex skips ref-note labels; resolveEnrichDay drops self-link decisions
+- [ ] W67.B-5 N30 pytest: body_lines skips "- Added:" lines like "- Read:"
+- [ ] W67.B-6 N30 body_lines skips "- Added:" lines
+- [ ] W67.B-7 N31 test: a card key does not change when the line moves; old-format skipped keys still match
+- [ ] W67.B-8 N31 drop the line number from EnrichLineCard.key; match old keys by prefix
+- [ ] W67.B-9 N30d test: review row shows a one-line reason (alias / same word / accepted before) when the decision has one
+- [ ] W67.B-10 N30d reason subtitle in _row of enrich_review.dart
+- [ ] W67.B-11 N33 test: visible x on each non-linked row calls onReject once and hides the row
+- [ ] W67.B-12 N33 trailing x IconButton (48 dp) wired to the existing onReject
+- [ ] W67.B-13 N33 check test (passes as written): a ledger reject of (surface, entity) drops that pair only
+- [ ] W67.B-14 N34 test: loadFillDrafts skips drafts with a status (mismatch / not found)
+- [ ] W67.B-15 N34 loadFillDrafts filters drafts that have a status
+- [ ] W67.B-16 N34 pytest: a person without public: true makes no web request and records skipped_private
+- [ ] W67.B-17 N34 fill_worker gate: kind person needs header public: true (Q18)
+- [ ] W67.B-18 N34 test: Fill info button hidden for a person without public: true (Q20), shown when public
+- [ ] W67.B-19 N34 hide the Fill info button for private people (parent lib/app_mobile.dart)
+- [ ] W67.B-20 N32 test + stub: tag suggestions for the article behind an Added/Read line, never a title rewrite (Q19)
+- [ ] W67.B-21 N32 implement article tag suggestions (reuse addEnrichHeaderTags), export
+- [ ] W67.B-22 N32 test: accepting an article tag suggestion writes the tag to the article header; reject records feedback
+- [ ] W67.B-23 N32 accept/reject cards for article tags in the enrich review flow
+- [ ] W67.C-1 N40 test: unknown calls are labelled by name, #line = Divider, #pagebreak = Page break, never "Reference"
+- [ ] W67.C-2 N40 _atomLabel fallback derived from the call name
+- [ ] W67.C-3 N40 test + stub: dividerSpec/dividerSource round trip and Typst compile of every dash/thickness
+- [ ] W67.C-4 N40 implement dividerSpec parser and dividerSource writer
+- [ ] W67.C-5 N40 test: #line paragraph draws key divider-line in editor and Read view; tap opens the style sheet; toSource unchanged
+- [ ] W67.C-6 N40 draw divider line and style picker sheet (parent lib/rich_editor.dart)
+- [ ] W67.C-7 N39 test: compiling theme.typ with tylog-page-width gives no heading numbers and visible links; PDF branch keeps numbers (Q17)
+- [ ] W67.C-8 N39 theme.typ: drop heading numbering from the preview branch, add show link rule to both
+- [ ] W67.C-9 N46 test: folded image is a whole 64 px thumbnail; toggle button keeps its place in both states
+- [ ] W67.C-10 N46 _foldedStrip uses FittedBox contain / centerLeft
+- [ ] W67.C-11 N43 test: mono spans carry a fontFamilyFallback with Menlo
+- [ ] W67.C-12 N43 shared kMonoFontFamily/kMonoFallback used by editor_spans.dart
+- [ ] W67.C-13 N43 test: a fenced block renders code-block-scroll, unwrapped and horizontally scrollable, in editor and Read view; toSource unchanged
+- [ ] W67.C-14 N43 code-block widget with h-scroll; mermaid Convert driven from the tap sheet (parent lib/rich_editor.dart)
+- [ ] W67.C-15 N44 test + stub: parseAsciiTree rows, variants, null for ordinary code
+- [ ] W67.C-16 N44 implement parseAsciiTree, export
+- [ ] W67.C-17 N44 tree function in the tylog-diagram package + package test file
+- [ ] W67.C-18 N44 MANUAL render tests/tree.typ to PNG, look at it, add the golden line
+- [ ] W67.C-19 N44 test + stub: withTreeBlocks replaces tree fences by tree calls; transformed source compiles
+- [ ] W67.C-20 N44 implement withTreeBlocks
+- [ ] W67.C-21 N44 call withTreeBlocks in _previewSource; check the export path
+- [ ] W67.C-22 N44 test: a tree fence shows tree rows with a Show as text toggle; source unchanged
+- [ ] W67.C-23 N44 tree rows in the code-block widget + toggle (after the code-block row)
+- [ ] W67.C-24 N18 test: TableGrid pinned:false scrolls header and first column away; true unchanged
+- [ ] W67.C-25 N18 pinned view option (pinnedOf, switch) + TableGrid pinned param
+- [ ] W67.C-26 N18 wire pinnedOf(view) into TableGrid
+- [ ] W67.C-27 N18 test: unset pin option defaults to off below 600 dp and on above; pinned corner cell drawn blank (Q16)
+- [ ] W67.C-28 N18 phone default and blank pinned corner
+- [ ] W67.C-29 N41 FigCraft frames for the block palette (no UI code before approval)
+- [ ] W67.C-30 N41 MANUAL review the render, user approves, then append one row per block (callout, quote, footnote, figure, outline/page break/columns, math)
+- [ ] W67.C-31 N43 swap the remaining monospace literals for the shared const (cell_editor, editor_panel, format_fix_dialog)
+- [ ] W67.C-32 N43 swap the remaining monospace literals in app_mobile parts (parent lib/app_mobile.dart)
+- [ ] W67.C-33 N18 database_screen passes effectivePin(view,width) and blankCorner (replaces the ?? true of the wiring row)
+- [ ] W67.D-1 N35 test + stub: healthCodeText maps every health code to plain words, unknown returns itself
+- [ ] W67.D-2 N35 implement healthCodeText, label fallback, update the old raw-code assertion
+- [ ] W67.D-3 N35 test: buttons read Open page / Edit source / Fix N lines; repeated labels show a count
+- [ ] W67.D-4 N35 button text, count suffix, home_panes Open Source -> Edit source (parent lib/app_mobile.dart)
+- [ ] W67.D-5 N36 test + stub: splitProtected puts projects/thesis findings in a protected group
+- [ ] W67.D-6 N36 implement splitProtected
+- [ ] W67.D-7 N36 collapsed protected group with reason (Q10), non-protected missing header text
+- [ ] W67.D-8 N37 test + stub: healSentence gives what/where/why per detector with the note title
+- [ ] W67.D-9 N37 implement healSentence
+- [ ] W67.D-10 N37 test: card shows labelled Before/After, tappable note title, text buttons Apply/Reject/Later, keys heal-* kept
+- [ ] W67.D-11 N37 heal card layout, recent rows with note + before/after + Undo
+- [ ] W67.D-12 N37 pass onOpen / titleOf into HealCardsPanel
+- [ ] W67.E-1 N42 pipeline test: an unmapped image renders as #link(url)[alt]
+- [ ] W67.E-2 N42 pipeline: link fallback in _render_inline
+- [ ] W67.E-3 N42 pipeline test: README relative image maps to raw.githubusercontent.com
+- [ ] W67.E-4 N42 pipeline: extract_image_urls GitHub relative mapping
+- [ ] W67.E-5 N45 test: rate-shit appends a junk line to the ledger file then deletes the note; ledger failure does not block delete
+- [ ] W67.E-6 N45 Junk label + ledger append before delete; update the Delete article assertion (parent lib/app_mobile.dart)
+- [ ] W67.E-7 N45 pipeline test: load_junk also reads <vault>/_system/settings/junk-urls.jsonl
+- [ ] W67.E-8 N45 pipeline: load_junk reads the vault ledger (Q12 URL only)
+- [ ] W67.E-9 Articles-off pytest: collect_links with mode off and bare links reports a health finding
+- [ ] W67.E-10 Articles-off: worker health finding "Articles is off" when bare links exist
+- [ ] W67.E-11 pipeline test: _apply_ai_settings with only mode set returns None without KeyError and logs
+- [ ] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
+- [ ] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
+- [ ] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint
+- [ ] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
+- [ ] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different
+- [ ] W67.F-2 N25 audio card readable title with raw name subtitle
+- [ ] W67.F-3 N26 pytest: context schema asks for title and tags and a reply parses them
+- [ ] W67.F-4 N26 audio_v2 schema + parser: title (<= 8 words) and tags
+- [ ] W67.F-5 N26 pytest: context_stage writes alias/tags proposal items only when aliases are empty
+- [ ] W67.F-6 N26 proposal items alias/tags in context_stage
+- [ ] W67.F-7 N26 test: accepting an alias/tags proposal writes the header (compiles with Typst), reject records nothing in the note (Q13)
+- [ ] W67.F-8 N26 accept branch for alias/tags proposal cards via replaceNoteHeader
+- [ ] W67.F-9 N27 test: a query with no match offers Create person "<q>", returns a person NoteRef
+- [ ] W67.F-10 N27 Create person row + create-and-add path (parent lib/app_mobile.dart)
+- [ ] W67.F-11 N28 test: a share payload with referrer stores source_app on the note
+- [ ] W67.F-12 N28 Kotlin referrer into the share payload; Dart stores source_app
+- [ ] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property
+- [ ] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task
+- [ ] W67.F-15 N26 Incoming card labels for alias/tags (after the accept-branch row)
+- [ ] W67.F-16 N28 test: creating an audio note from a share payload with referrer writes source_app
+- [ ] W67.F-17 N28 wire data[referrer] into the created audio note (_handlePendingShares, _createAudioNote)
+- [ ] W67.G-1 N12 pytest: probe_connection returns available; heartbeat prunes host files older than 7 d, keeps own
+- [ ] W67.G-2 N12 worker: available list + prune in write_heartbeat
+- [ ] W67.G-3 N12 test: WorkerStatus reads available; newest online heartbeat wins; files older than 7 d ignored
+- [ ] W67.G-4 N12 WorkerStatus + readWorkers + _workerView newest-online only
+- [ ] W67.G-5 N7 test: Last saved by shows name or short id, "this device", and refreshes after a section pop (Q8)
+- [ ] W67.G-6 N7 _written_by.name, stateful AiPage (parent lib/app_mobile.dart)
+- [ ] W67.G-7 N7 pass name: at app_mobile.dart:2232 (screenshots settings write)
+- [ ] W67.G-8 N9 test: an AI settings save with Nextcloud not configured shows no Connect Nextcloud dialog
+- [ ] W67.G-9 N9 _syncNow({prompt}) and prompt:false at the five settings call sites (parent lib/app_mobile.dart)
+- [ ] W67.G-10 N13 MANUAL tonight: tool/championship/run.sh unsloth/flint-v1.1-GGUF, verify LaunchAgents restored, write 5 lines
+- [ ] W67.H-1 N8 test: query while search is not ready shows Indexing search, then the result without retyping
+- [ ] W67.H-2 N8 searchReady/searchRevision into LibraryView, Indexing search state, re-run on ready
+- [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install
