@@ -2876,7 +2876,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.B5 (luna, or Sonnet if in database_screen.dart) impl: muted "Untitled row"
 
 ### Phase C: W64.61 opening a board writes an empty file
-- [ ] W66.C1 (luna) investigate every write-on-open path -> evidence/C1.md
+- [x] W66.C1 (luna) investigate every write-on-open path -> evidence/C1.md (gpt-6-luna, 1 min, attempt 1)
 - [ ] W66.C2 (flint) test: opening an entity board with no file writes nothing (path from C1)
 - [ ] W66.C3 (Sonnet, whiteboard.dart/entity_board.dart > 1000 lines) impl: write only on the first real change
 - [ ] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
