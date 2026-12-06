@@ -450,6 +450,26 @@ Future<AiSettings> readAiSettings(VaultStorage storage) async {
   }
 }
 
+Future<({String device, DateTime at})?> readAiSettingsWriter(
+  VaultStorage storage,
+) async {
+  try {
+    final path = await settingsPathFor(storage, aiSettingsPath);
+    if (!await storage.existsNow(path)) return null;
+    final data = jsonDecode(utf8.decode(await storage.readBytesNow(path)));
+    if (data is! Map || data['_written_by'] is! Map) return null;
+    final writer = data['_written_by'] as Map;
+    final device = writer['device'];
+    final at = writer['at'];
+    if (device is! String || at is! String) return null;
+    final date = DateTime.tryParse(at);
+    if (date == null) return null;
+    return (device: device, at: date);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Replaces known settings so other top-level keys and tasks survive.
 Future<void> writeAiSettings(
   VaultStorage storage,

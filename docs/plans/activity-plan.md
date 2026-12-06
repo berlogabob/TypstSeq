@@ -2885,7 +2885,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.D0 (luna) stub: writeAiSettings(device:) no-op (gpt-6-luna, 0 min, attempt 1)
 - [x] W66.D1 (flint) test: a save writes `_written_by {device, at}` (gpt-6-luna, 0 min, attempt 2)
 - [x] W66.D2 (luna) impl + pass deviceId at app callers -> luna code was right; blocked only by the old exact-map test (ai_settings_test round trip), adjusted by Claude to drop `_written_by` first
-- [ ] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>"
+- [x] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>" (gpt-6-luna, 1 min, attempt 1)
 
 ### Phase E: W64.62 full-suite flake
 - [ ] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md

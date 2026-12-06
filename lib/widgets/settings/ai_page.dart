@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
+import '../../constants.dart';
 import '../audio_processing_settings.dart';
 import '../screenshots_settings.dart';
 import '../settings_sheet.dart';
@@ -15,6 +17,21 @@ class AiPage extends StatelessWidget {
   Widget build(BuildContext context) => SettingsPage(
     title: 'AI',
     children: [
+      if (settings.storage case final storage?)
+        FutureBuilder(
+          future: readAiSettingsWriter(storage),
+          builder: (context, snapshot) {
+            final writer = snapshot.data;
+            if (writer == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: kSpace16),
+              child: Text(
+                'Last saved by ${writer.device} · ${DateFormat('dd MMM HH:mm').format(writer.at.toLocal())}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            );
+          },
+        ),
       if (settings.storage case final storage?)
         DeviceOnlySwitch(storage: storage, sharedPath: aiSettingsPath),
       _row(
