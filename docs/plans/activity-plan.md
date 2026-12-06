@@ -2883,7 +2883,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase D: W64.60b part 2, ai.json records its writer
 - [x] W66.D0 (luna) stub: writeAiSettings(device:) no-op (gpt-6-luna, 0 min, attempt 1)
-- [ ] W66.D1 (flint) test: a save writes `_written_by {device, at}`
+- [x] W66.D1 (flint) test: a save writes `_written_by {device, at}` (gpt-6-luna, 0 min, attempt 2)
 - [ ] W66.D2 (luna) impl + pass deviceId at app callers
 - [ ] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>"
 
@@ -2901,3 +2901,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.G2 (user) Library › Boards › Castle row › Delete board; the row disappears and does not come back after sync
 
 ### New findings (appended as found)
+- [x] W66.N1 (found 11:08) flint retry prompt included the gate log and flint spent 19 min grepping gate scripts -> tool/wave_loop.sh retry prompt for flint: "fix only what this output names, do not grep/search"
