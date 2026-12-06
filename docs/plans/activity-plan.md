@@ -3036,7 +3036,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-16 N44 implement parseAsciiTree, export (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-17 N44 tree function in the tylog-diagram package + package test file (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-18 N44 MANUAL render tests/tree.typ to PNG, look at it, add the golden line
-- [ ] W67.C-19 N44 test + stub: withTreeBlocks replaces tree fences by tree calls; transformed source compiles
+- [x] W67.C-19 N44 test + stub: withTreeBlocks replaces tree fences by tree calls; transformed source compiles (flint-v1.1, 3 min, attempt 1)
 - [ ] W67.C-20 N44 implement withTreeBlocks
 - [ ] W67.C-21 N44 call withTreeBlocks in _previewSource; check the export path
 - [ ] W67.C-22 N44 test: a tree fence shows tree rows with a Show as text toggle; source unchanged
