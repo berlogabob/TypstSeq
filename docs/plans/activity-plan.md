@@ -3013,7 +3013,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.B-16 N34 pytest: a person without public: true makes no web request and records skipped_private (flint-v1.1, 0 min, attempt 1)
 - [x] W67.B-17 N34 fill_worker gate: kind person needs header public: true (Q18) (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.B-18 N34 test: Fill info button hidden for a person without public: true (Q20), shown when public (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.B-19 N34 hide the Fill info button for private people (parent lib/app_mobile.dart)
+- [x] W67.B-19 N34 hide the Fill info button for private people (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.B-20 N32 test + stub: tag suggestions for the article behind an Added/Read line, never a title rewrite (Q19)
 - [ ] W67.B-21 N32 implement article tag suggestions (reuse addEnrichHeaderTags), export
 - [ ] W67.B-22 N32 test: accepting an article tag suggestion writes the tag to the article header; reject records feedback

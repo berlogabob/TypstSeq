@@ -166,6 +166,11 @@ class _EntityHeaderState extends State<EntityHeader> {
   Future<Uint8List?> Function(String path)? get imageResolver =>
       widget.imageResolver;
 
+  bool get _fillAllowed =>
+      note.kind != 'person' ||
+      note.properties['public'] == true ||
+      '${note.properties['public']}' == 'true';
+
   String? get _avatarPath => note.attachments
       .where((a) => a.kind == 'image')
       .map((a) => a.path)
@@ -290,7 +295,7 @@ class _EntityHeaderState extends State<EntityHeader> {
                         onPressed: onEditDetails,
                         icon: const Icon(Icons.edit_note),
                       ),
-                    if (onFillInfo != null)
+                    if (onFillInfo != null && _fillAllowed)
                       action(
                         'entity-fill-info',
                         Icons.auto_awesome_outlined,
