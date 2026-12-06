@@ -51,3 +51,4 @@ W67.B-16	flint-v1.1	21:03	0	tool/test_w67_fill_private.py	0	pass	1
 W67.B-17	gpt-6-luna	21:04	0	tool/fill_worker.py	0	pass	1
 W67.B-18	flint-v1.1	21:05	0	test/w67/fill_button_private_test.dart	0	pass	1
 W67.B-19	gpt-6-luna	21:05	0	lib/widgets/entity_header.dart	0	pass	1
+W67.B-20	flint-v1.1	21:05	0	packages/tylog_core/test/w67_enrich_article_tags_test.dart,packages/tylog_core/lib/src/enrich_article_tags.dart	0	pass	1
