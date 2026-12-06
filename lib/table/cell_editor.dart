@@ -67,7 +67,10 @@ class _RichCellDialogState extends State<_RichCellDialog> {
       maxLines: null,
       style: Theme.of(
         context,
-      ).textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+      ).textTheme.bodyMedium?.copyWith(
+        fontFamily: kMonoFontFamily,
+        fontFamilyFallback: kMonoFontFallback,
+      ),
       decoration: InputDecoration(
         border: kFieldBorder,
         labelText: 'Typst source',

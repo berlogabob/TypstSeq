@@ -77,7 +77,8 @@ class EditorState extends State<Editor> {
           textAlignVertical: TextAlignVertical.top,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             height: 1.45,
-            fontFamily: widget.monospace ? 'monospace' : null,
+            fontFamily: widget.monospace ? kMonoFontFamily : null,
+            fontFamilyFallback: widget.monospace ? kMonoFontFallback : null,
           ),
           decoration: const InputDecoration(
             contentPadding: EdgeInsets.all(kEditorInset),

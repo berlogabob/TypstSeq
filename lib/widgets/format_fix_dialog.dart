@@ -20,7 +20,10 @@ Future<bool> confirmFormatFixes(
         : theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
     child: Text(
       text,
-      style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+      style: theme.textTheme.bodySmall?.copyWith(
+        fontFamily: kMonoFontFamily,
+        fontFamilyFallback: kMonoFontFallback,
+      ),
     ),
   );
   final apply = await showDialog<bool>(
