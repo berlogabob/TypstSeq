@@ -387,7 +387,10 @@ extension _NavigationFlow on _HomeScreenState {
             autofocus: true,
             minLines: 5,
             maxLines: 16,
-            style: const TextStyle(fontFamily: 'monospace'),
+            style: const TextStyle(
+              fontFamily: kMonoFontFamily,
+              fontFamilyFallback: kMonoFontFallback,
+            ),
             decoration: const InputDecoration(border: kFieldBorder),
           ),
         ),

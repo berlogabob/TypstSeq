@@ -357,7 +357,10 @@ extension _SyncFlow on _HomeScreenState {
                   controller: merged,
                   minLines: 12,
                   maxLines: null,
-                  style: const TextStyle(fontFamily: 'monospace'),
+                  style: const TextStyle(
+                    fontFamily: kMonoFontFamily,
+                    fontFamilyFallback: kMonoFontFallback,
+                  ),
                   decoration: const InputDecoration(border: kFieldBorder),
                   onChanged: (_) =>
                       selected.value = SyncConflictResolution.merge,

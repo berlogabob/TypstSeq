@@ -429,7 +429,10 @@ extension _MarkdownImportFlow on _HomeScreenState {
                   textAlignVertical: TextAlignVertical.top,
                   style: Theme.of(
                     context,
-                  ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+                  ).textTheme.bodySmall?.copyWith(
+                    fontFamily: kMonoFontFamily,
+                    fontFamilyFallback: kMonoFontFallback,
+                  ),
                   decoration: const InputDecoration(
                     border: kFieldBorder,
                     labelText: 'Manual merged Typst source',
@@ -503,7 +506,10 @@ extension _MarkdownImportFlow on _HomeScreenState {
               source,
               style: Theme.of(
                 context,
-              ).textTheme.labelSmall?.copyWith(fontFamily: 'monospace'),
+              ).textTheme.labelSmall?.copyWith(
+                fontFamily: kMonoFontFamily,
+                fontFamilyFallback: kMonoFontFallback,
+              ),
             ),
           ),
         ),

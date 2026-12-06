@@ -3049,7 +3049,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.C-29 N41 FigCraft frames for the block palette (no UI code before approval)
 - [ ] W67.C-30 N41 MANUAL review the render, user approves, then append one row per block (callout, quote, footnote, figure, outline/page break/columns, math)
 - [x] W67.C-31 N43 swap the remaining monospace literals for the shared const (cell_editor, editor_panel, format_fix_dialog) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.C-32 N43 swap the remaining monospace literals in app_mobile parts (parent lib/app_mobile.dart)
+- [x] W67.C-32 N43 swap the remaining monospace literals in app_mobile parts (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-33 N18 database_screen passes effectivePin(view,width) and blankCorner (replaces the ?? true of the wiring row)
 - [ ] W67.D-1 N35 test + stub: healthCodeText maps every health code to plain words, unknown returns itself
 - [ ] W67.D-2 N35 implement healthCodeText, label fallback, update the old raw-code assertion
