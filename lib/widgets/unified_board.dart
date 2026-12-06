@@ -75,6 +75,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
           );
         }
       }
+      final hadFile = saved != null;
       saved ??= Board(
         id: widget.entity.id,
         title: widget.entity.title,
@@ -100,6 +101,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
         );
         hash = await storage.hash(boardPath(saved.id));
       }
+      if (!hadFile) board = _seeded(board!);
       if (mounted) setState(() => busy = false);
     } catch (e) {
       if (mounted) {
@@ -164,10 +166,11 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
         hash = await storage.hash(boardPath(next.id));
       }
       final canvas = await canvasBoard(next);
+      final shown = saved == null ? _seeded(canvas) : canvas;
       if (mounted) {
         setState(() {
           layout = value;
-          board = canvas;
+          board = shown;
         });
       }
     } catch (e) {
@@ -177,6 +180,52 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Board _seeded(Board base) {
+    if (base.cards.isNotEmpty ||
+        base.scopeEntity == null ||
+        (childrenByParent(widget.index.notes)[widget.entity.id] ??
+                const [])
+            .isEmpty) {
+      return base;
+    }
+    final tree = _treeBoardFor(base, widget.index);
+    return Board.fromJson({
+      ...base.toJson(),
+      'schema': 2,
+      'cards': [for (final c in tree.cards) c.toJson()],
+      'edges': [for (final e in tree.edges) e.toJson()],
+    });
+  }
+
+  Board _treeBoardFor(Board base, VaultIndex index) {
+    final layout = layoutTree(
+      base.scopeEntity!,
+      childrenByParent(index.notes),
+    );
+    return Board(
+      id: base.id,
+      title: base.title,
+      cards: [
+        for (final entry in layout.positions.entries)
+          BoardCard(
+            id: entry.key,
+            type: 'entity',
+            ref: entry.key,
+            x: entry.value.x,
+            y: entry.value.y,
+          ),
+      ],
+      edges: [
+        for (var i = 0; i < layout.edges.length; i++)
+          BoardEdge(
+            id: 'tree-$i',
+            from: layout.edges[i].from,
+            to: layout.edges[i].to,
+          ),
+      ],
+    );
   }
 
   @override
