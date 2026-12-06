@@ -32,6 +32,11 @@ def _header_text(source, field):
     return match.group(1).replace('\\"', '"') if match else None
 
 
+def is_public(source):
+    header = re.split(r"\n\)\n", source, maxsplit=1)[0]
+    return bool(re.search(r'["\']?public["\']?\s*:\s*(?:true|"true")', header))
+
+
 def read_page(path):
     source = Path(path).read_text(encoding="utf-8")
     aliases = re.search(r"aliases\s*:\s*\(([^)]*)\)", source)
@@ -39,6 +44,7 @@ def read_page(path):
         "id": _header_text(source, "id") or Path(path).stem,
         "title": _header_text(source, "title") or Path(path).stem,
         "kind": _header_text(source, "kind") or "note",
+        "public": is_public(source),
         "aliases": re.findall(r'"((?:\\.|[^"\\])*)"', aliases.group(1)) if aliases else [],
         "text": re.split(r"\n\)\n", source, maxsplit=1)[-1].strip()[:800],
     }
@@ -170,10 +176,18 @@ def process(vault, chat, opener=urlopen, now=None):
             request.unlink(missing_ok=True)
             continue
         template = template_for(vault, page["kind"])
-        sources = wikipedia([page["title"], *page["aliases"]], opener)
         draft = {"schema": 1, "note": note, "title": page["title"], "properties": {}, "sections": {},
-                 "sources": [s["url"] for s in sources if s["url"]],
+                 "sources": [],
                  "generated_at": (now or datetime.now(timezone.utc)).isoformat()}
+        if page["kind"] == "person" and not page["public"]:
+            draft["status"] = "skipped_private"
+            out = vault / "_system/enrich/fill" / f"{request.stem}.json"
+            out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            request.unlink(missing_ok=True)
+            done += 1
+            continue
+        sources = wikipedia([page["title"], *page["aliases"]], opener)
+        draft["sources"] = [s["url"] for s in sources if s["url"]]
         if sources:
             try:
                 reply, model, _ = chat(build_messages(page, template, sources))
