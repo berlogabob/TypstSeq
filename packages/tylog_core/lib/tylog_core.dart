@@ -56,6 +56,7 @@ export 'src/slm_readiness.dart';
 export 'src/storage.dart';
 export 'src/typst_projects.dart';
 export 'src/tree_layout.dart';
+export 'src/ascii_tree.dart';
 export 'src/validation.dart';
 export 'src/vault.dart';
 export 'src/voronoi.dart';
