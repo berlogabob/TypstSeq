@@ -2941,3 +2941,6 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N36 (user 17:35) Problems: protected projects/thesis files show no Fix and no reason; say "Protected folder (thesis): fix in Hermes" or hide them from the list
 - [ ] W66.N37 (user 17:37) Repairs cards in plain language: what/where/why, note title + tap to open, labelled actions (Apply / Reject / Later), auto-fixed rows show note + before/after
 - [ ] W66.N38 (user 17:42, P30) timer pill: Stop writes the file but the pill keeps running; tapping it then ANRs (UI thread busy ~6 s). Profile on .profiletest (DevTools CPU) before fixing. Also: device test runs must leave no task in Doing (cleanup line)
+- [ ] W66.N39 (user 17:45) editor vs preview: same content (heading numbers, rules, links visible as links in preview)
+- [ ] W66.N40 (user 17:46) unknown Typst calls must not be labelled "Reference" (editor_parse.dart:446); #line renders as a divider with a style picker
+- [ ] W66.N41 (user 17:46) design: block palette (divider, callout, quote, footnote, citation+bibliography, figure, highlight, outline, pagebreak/columns, math)
