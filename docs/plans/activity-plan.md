@@ -2920,3 +2920,9 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N16 (found 13:52) real index holds 27,668 "issues", 27,550 of them for the TyLog project (marker 20261102-104635-tylog): issue extraction is counting far too many lines; audit what makes a line an issue
 - [x] W66.N17 (user 13:55) Library header "…" opened the same menu as the nav bar More (added W55.M9) -> header More removed; test updated
 - [ ] W66.N18 (user 14:05) table: pinned header + name column -> corner A1 empty; option for a plain table (no header row / no name column) or no-pin scrolling; 4 narrow columns unusable on phone
+- [ ] W66.N19 (user 17:09) Boards tab: two stacked "New ..." rows + FAB; merge into the one New FAB/menu (no stacked controls)
+- [ ] W66.N20 (user 17:11) Kanban user statuses: default regular set (GitHub Projects-like) + custom columns
+- [ ] W66.N21 (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
+- [ ] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks
+- [ ] W66.N23 (user 17:11) Kanban: tap a card to edit the task
+- [ ] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal
