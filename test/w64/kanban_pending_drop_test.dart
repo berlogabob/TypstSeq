@@ -80,9 +80,14 @@ void main() {
     await drag('Card B', 'done');
     expect(inColumn('Card A', 'doing'), findsOneWidget);
     expect(inColumn('Card B', 'done'), findsOneWidget);
+    // One running timer: a second card to Doing sends the first back to
+    // Todo at once, as the write will (W66.G1b, P30 2026-12-06).
+    await drag('Card B', 'doing');
+    expect(inColumn('Card B', 'doing'), findsOneWidget);
+    expect(inColumn('Card A', 'todo'), findsOneWidget);
     gate.complete();
     await settleIo();
     await settleIo();
-    expect(writes, ['a:doing', 'b:done']);
+    expect(writes, ['a:doing', 'b:done', 'b:doing']);
   });
 }

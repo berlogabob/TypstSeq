@@ -109,7 +109,34 @@ class _EntityBoardState extends State<EntityBoard> {
               other.properties['loan'] != true &&
               other.runningClock != null,
         );
-    setState(() => _moved[key] = column);
+    // One running timer: the write sends any other Doing card back to Todo,
+    // so show that at once too (W66.G1b).
+    final sent = <String>[];
+    if (column == 'doing' && task.properties['loan'] != true) {
+      for (final other in index.tasks) {
+        final k = '${other.notePath}#${other.id}';
+        if (k == key || other.properties['loan'] == true) continue;
+        final shown = _moved[k];
+        if (shown == 'doing' ||
+            (shown == null &&
+                other.status == 'doing' &&
+                other.runningClock != null)) {
+          sent.add(k);
+        }
+      }
+    }
+    void clearSent() {
+      for (final k in sent) {
+        if (_moved[k] == 'todo') _moved.remove(k);
+      }
+    }
+
+    setState(() {
+      _moved[key] = column;
+      for (final k in sent) {
+        _moved[k] = 'todo';
+      }
+    });
     final write = _writes.then((_) async {
       try {
         await widget.setStatus(task, column);
@@ -117,6 +144,7 @@ class _EntityBoardState extends State<EntityBoard> {
         if (!mounted) return;
         setState(() {
           _moved.remove(key);
+          clearSent();
           if (updated != null) index = updated;
         });
         if (stopped &&
@@ -130,7 +158,10 @@ class _EntityBoardState extends State<EntityBoard> {
         }
       } catch (e) {
         if (!mounted) return;
-        setState(() => _moved.remove(key));
+        setState(() {
+          _moved.remove(key);
+          clearSent();
+        });
         showSnack(context, 'Could not update board: $e');
       }
     });

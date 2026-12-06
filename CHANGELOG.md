@@ -4,7 +4,7 @@ Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
 ## 0.34.2+197
-- Kanban: every drag sticks, not only the first (a save made while the index was refreshing was dropped)
+- Kanban: every drag sticks, not only the first (a save made while the index was refreshing was dropped); moving a card to Doing shows the previous Doing card back in Todo at once
 - Switching a place board to Whiteboard no longer creates an empty board file
 
 ### Fixed
