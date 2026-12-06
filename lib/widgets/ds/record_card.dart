@@ -63,11 +63,13 @@ class RecordCard extends StatelessWidget {
                     if (selected) const Checkbox(value: true, onChanged: null),
                     Expanded(
                       child: Text(
-                        title,
+                        title.trim().isEmpty ? 'Untitled row' : title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: locked ? scheme.onSurfaceVariant : null,
+                          color: title.trim().isEmpty || locked
+                              ? scheme.onSurfaceVariant
+                              : null,
                         ),
                       ),
                     ),
