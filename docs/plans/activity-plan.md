@@ -2995,7 +2995,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.A2-32 N19 FAB menu on the Boards tab (home_panes.dart, parent lib/app_mobile.dart); tick after the whiteboard row
 - [x] W67.A2-33 N20 test: Add column writes a custom column into the board file only; task statuses unchanged (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-34 N20 Add column dialog (board file only)
-- [ ] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept
+- [x] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.B-2 N29 _match: kind thing disables the single-word and prefix branches
 - [ ] W67.B-3 N30 test: mentions inside a ref-note label and self-links yield no decision
 - [ ] W67.B-4 N30 _linkableIndex skips ref-note labels; resolveEnrichDay drops self-link decisions
