@@ -2949,3 +2949,6 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N44 (user 17:53) ASCII folder trees render as a real tree in editor (tree view) and preview (tylog-diagram tree layout); text stays the source
 - [ ] W66.N45 (user 17:53) rating sheet: bring back a "junk" verdict (recorded, feeds pipeline source quality) besides Delete
 - [ ] W66.N46 (user 17:55) image collapse toggle: same alignment and button position in both states; collapsed = small whole thumbnail, not a centred crop
+
+## Wave 67 (next session)
+- [ ] W67.0 (Claude) research + root causes for the W66.N rows above, grouped A-H in docs/plans/2026-12-06-w67-handoff.md; ask the 6 open questions once; write tasks.tsv + briefs (10-15 min subtasks, evidence per row)

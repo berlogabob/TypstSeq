@@ -1,6 +1,7 @@
 # Wave 66 status
 Updated by the loop each tick. Newest first.
 
+- 18:00: session wrap. 0.34.2+197 released. User test feedback 1-40 logged (feedback-2026-12-06.md), 41 open W66.N rows. Next session: Wave 67 from docs/plans/2026-12-06-w67-handoff.md.
 - 13:45: P30 kanban run 3 PASS, board file PASS. Release 0.34.2+197 tagged. Open for later: N7-N11.
 - 13:25: P30 F2: A1 B D3 pass, C fail (layout switch wrote the file, fixed N6). User: Delete board OK, drag stuck after first -> root found + fixed (N5). Full suite 3786 green. Next: P30 drag + C recheck, then release.
 - 12:42: C3 done (Sonnet, 28e49d1c). F1 green: app 3784, core 1647, analyze clean (after fixing 3 w49 tests B3 broke, N4). Next: A1/F2 P30 pass, F3 release.
