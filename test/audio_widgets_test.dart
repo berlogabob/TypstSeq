@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/ai/ai_settings.dart';
@@ -55,6 +57,28 @@ const _sectionSettings = AiSettings(
 );
 
 void main() {
+  testWidgets('unreadable AI settings offer Retry and no save path', (
+    tester,
+  ) async {
+    var reads = 0;
+    final writes = <AiSettings>[];
+    await pumpAudioSettings(
+      tester,
+      readAi: () async {
+        if (++reads == 1) throw const FileSystemException('busy');
+        return _sectionSettings;
+      },
+      writeAi: (s) async => writes.add(s),
+    );
+    expect(find.text('AI settings unavailable'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('AI settings unavailable'), findsNothing);
+    expect(writes, isEmpty);
+  });
+
   testWidgets('parallel row shows muted translation and both lines seek', (
     tester,
   ) async {

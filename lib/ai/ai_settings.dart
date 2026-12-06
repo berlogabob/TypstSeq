@@ -163,7 +163,12 @@ class AiServerTask {
 }
 
 class SlmBinding {
-  const SlmBinding({required this.connection, this.model, this.kept, this.checked});
+  const SlmBinding({
+    required this.connection,
+    this.model,
+    this.kept,
+    this.checked,
+  });
 
   final String connection;
   final String? model;
@@ -226,6 +231,7 @@ class AiSettings {
   /// Connection order per task in [aiPriorityTasks]. A key with an empty list
   /// clears the list in the file on write; an absent key leaves the file as is.
   final Map<String, List<String>> priority;
+
   /// Small-model binding per entity class (`tasks.enrich.slm` in the file).
   final Map<String, SlmBinding> slm;
 
@@ -255,10 +261,8 @@ class AiSettings {
     slmRemoved: slmRemoved.difference({kind}),
   );
 
-  AiSettings withoutSlm(String kind) => copyWith(
-    slm: {...slm}..remove(kind),
-    slmRemoved: {...slmRemoved, kind},
-  );
+  AiSettings withoutSlm(String kind) =>
+      copyWith(slm: {...slm}..remove(kind), slmRemoved: {...slmRemoved, kind});
 
   /// A copy with [order] as the priority of [task] (duplicates dropped, first
   /// kept). An empty list clears it: the key is removed from `ai.json` on write.
@@ -432,13 +436,15 @@ class AiSettings {
 
 const aiSettingsPath = '_system/settings/ai.json';
 
+/// Absent or corrupt file means defaults; a read error propagates, because
+/// defaults loaded after a transient failure would overwrite stored values
+/// on the next save.
 Future<AiSettings> readAiSettings(VaultStorage storage) async {
+  final path = await settingsPathFor(storage, aiSettingsPath);
+  if (!await storage.existsNow(path)) return const AiSettings();
+  final bytes = await storage.readBytesNow(path);
   try {
-    final path = await settingsPathFor(storage, aiSettingsPath);
-    if (!await storage.existsNow(path)) return const AiSettings();
-    return AiSettings.fromJson(
-      jsonDecode(utf8.decode(await storage.readBytesNow(path))),
-    );
+    return AiSettings.fromJson(jsonDecode(utf8.decode(bytes)));
   } catch (_) {
     return const AiSettings();
   }

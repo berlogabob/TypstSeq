@@ -447,6 +447,17 @@ void main() {
     },
   );
 
+  test('a read error propagates instead of becoming defaults', () async {
+    await writeAiSettings(
+      storage,
+      const AiSettings(
+        connections: [AiConnection(id: 'a', url: 'http://a/v1')],
+      ),
+    );
+    final failing = _FailingReadStorage(dir);
+    await expectLater(readAiSettings(failing), throwsA(isA<IOException>()));
+  });
+
   test('screenshot OCR mode and time travel in ai.json', () async {
     const settings = AiSettings(
       screenshots: AiServerTask(
@@ -874,4 +885,11 @@ class _PriorityOnlyStorage extends LocalVaultStorage {
   @override
   Future<List<VaultStorageEntry>> listNow({String path = ''}) =>
       super.list(path: path);
+}
+
+class _FailingReadStorage extends LocalVaultStorage {
+  _FailingReadStorage(super.root);
+  @override
+  Future<Uint8List> readBytesNow(String path) async =>
+      throw const FileSystemException('busy');
 }

@@ -8,6 +8,7 @@ their history is in the commit log and the GitHub release notes.
 ### Fixed
 
 - Inserted table header row is editable (W64.54).
+- AI settings: a failed read (storage busy) no longer loads empty defaults that a later save would write over your stored settings; the page shows Retry instead (W64.60b).
 - Search finds a name written in the other script: Cyrillic queries also match the Latin spelling and the reverse (W64.55).
 - Screenshot language bar says Original until the language is known, guesses it from the OCR text, and never offers translating into the source language (W64.56).
 - Table on a phone: the pinned first column takes at most 40 % of the screen, so the other columns stay visible.

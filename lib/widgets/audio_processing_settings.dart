@@ -47,6 +47,7 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
   AudioPolicy? _policy;
   bool _busy = false;
   AiSettings? _ai;
+  Object? _aiError;
   List<WorkerStatus> _workers = const [];
   Timer? _workerTimer;
   bool _aiBusy = false;
@@ -84,9 +85,15 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
   Future<void> _loadAi() async {
     try {
       final settings = await widget.readAi!();
-      if (mounted) setState(() => _ai = settings);
+      if (mounted) {
+        setState(() {
+          _ai = settings;
+          _aiError = null;
+        });
+      }
     } catch (error) {
-      if (mounted) showSnack(context, 'Could not load AI settings: $error');
+      // _ai stays null so no save path exists from unread defaults.
+      if (mounted) setState(() => _aiError = error);
     }
   }
 
@@ -394,6 +401,20 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
   @override
   Widget build(BuildContext context) {
     final p = _policy;
+    if (_aiEnabled && _ai == null && _aiError != null) {
+      return ListTile(
+        leading: const Icon(Icons.error_outline),
+        title: const Text('AI settings unavailable'),
+        subtitle: Text('Could not read them: $_aiError'),
+        trailing: TextButton(
+          onPressed: () {
+            setState(() => _aiError = null);
+            unawaited(_loadAi());
+          },
+          child: const Text('Retry'),
+        ),
+      );
+    }
     if (p == null || (_aiEnabled && _ai == null)) {
       return const ListTile(
         leading: Icon(Icons.graphic_eq),
