@@ -43,6 +43,9 @@ class EnrichReview extends StatefulWidget {
     this.skipped = const {},
     this.onSkipLine,
     this.batch = _runDirect,
+    this.articleTags = const [],
+    this.onAcceptArticleTag,
+    this.onRejectArticleTag,
   });
 
   final List<EnrichDecision> decisions;
@@ -67,6 +70,10 @@ class EnrichReview extends StatefulWidget {
   final Set<String> skipped;
   final ValueChanged<String>? onSkipLine;
   final Future<void> Function(Future<void> Function()) batch;
+
+  final List<EnrichArticleTag> articleTags;
+  final FutureOr<void> Function(EnrichArticleTag)? onAcceptArticleTag;
+  final FutureOr<void> Function(EnrichArticleTag)? onRejectArticleTag;
 
   @override
   State<EnrichReview> createState() => _EnrichReviewState();
