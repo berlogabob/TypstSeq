@@ -121,7 +121,7 @@ void main() {
     final removed = settings.removeConnection('a');
     expect(removed.connections.single.id, 'b');
     expect(removed.articles.toJson(), isEmpty);
-    expect(removed.enrich.toJson(), isEmpty);
+    expect(removed.enrich.toJson(), {'mode': 'watch'}); // run mode survives
     final withFallback = settings.copyWith(enrichFallback: 'b');
     expect(AiSettings.fromJson(withFallback.toJson()).enrichFallback, 'b');
     expect(withFallback.removeConnection('b').enrichFallback, isNull);
@@ -236,6 +236,43 @@ void main() {
       expect(settings.priorityFor('translate'), isEmpty);
       expect(settings.priorityFor('enrich'), ['studio']);
       expect(settings.priorityFor('phrases'), ['chatgpt']);
+    });
+
+    test('a save without mode or time keeps the stored run settings', () async {
+      await storage.writeText(
+        aiSettingsPath,
+        jsonEncode({
+          'tasks': {
+            'articles': {'mode': 'watch', 'time': '04:00'},
+            'screenshots': {'mode': 'both'},
+            'enrich': {'mode': 'watch', 'connection': 'studio'},
+          },
+        }),
+      );
+      await writeAiSettings(storage, const AiSettings());
+      final tasks =
+          (jsonDecode(await storage.readText(aiSettingsPath)) as Map)['tasks']
+              as Map;
+      expect(tasks['articles'], {'mode': 'watch', 'time': '04:00'});
+      expect(tasks['screenshots']['mode'], 'both');
+      expect(tasks['enrich']['mode'], 'watch');
+      // An explicit choice still wins.
+      await writeAiSettings(
+        storage,
+        const AiSettings(articles: AiServerTask(mode: 'off')),
+      );
+      final after =
+          (jsonDecode(await storage.readText(aiSettingsPath)) as Map)['tasks']
+              as Map;
+      expect(after['articles']['mode'], 'off');
+    });
+
+    test('removing a server keeps the task run mode', () {
+      final settings = const AiSettings(
+        articles: AiServerTask(connection: 'studio', mode: 'watch'),
+      ).removeConnection('studio');
+      expect(settings.articles.mode, 'watch');
+      expect(settings.articles.connection, isNull);
     });
 
     test('writes and reads all task priorities', () async {

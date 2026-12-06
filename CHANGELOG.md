@@ -13,6 +13,7 @@ their history is in the commit log and the GitHub release notes.
 - Table on a phone: the pinned first column takes at most 40 % of the screen, so the other columns stay visible.
 - Kanban: dragging a card shows it in its new column at once and further drags work while the save runs (W64.58).
 - Library Boards: each row has a menu to rename a board or delete its board file; entity-only rows say why they cannot be removed (W64.59).
+- Saving AI settings from a device that never saw a task's mode or time no longer deletes the stored one, and removing a server keeps it; the Articles dropdown reads "Off (only when I ask)" (W64.60).
 
 ## 0.34.0+195
 

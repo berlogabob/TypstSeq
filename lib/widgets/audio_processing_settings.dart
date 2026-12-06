@@ -543,7 +543,7 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
                 items: const [
                   DropdownMenuItem(
                     value: 'off',
-                    child: Text('Only when I ask'),
+                    child: Text('Off (only when I ask)'),
                   ),
                   DropdownMenuItem(
                     value: 'watch',

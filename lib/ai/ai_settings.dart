@@ -326,6 +326,10 @@ class AiSettings {
         : [...connections, connection],
   );
 
+  // Removing a server clears its binding, never the run mode or time.
+  static AiServerTask _detach(AiServerTask t, String id) =>
+      t.connection == id ? t.copyWith(connection: null, model: null) : t;
+
   AiSettings removeConnection(String id) => copyWith(
     connections: connections.where((c) => c.id != id).toList(),
     transcribe: transcribe.connection == id
@@ -334,11 +338,9 @@ class AiSettings {
     translate: translate.connection == id
         ? translate.copyWith(connection: null, model: null)
         : translate,
-    articles: articles.connection == id ? const AiServerTask() : articles,
-    screenshots: screenshots.connection == id
-        ? const AiServerTask()
-        : screenshots,
-    enrich: enrich.connection == id ? const AiServerTask() : enrich,
+    articles: _detach(articles, id),
+    screenshots: _detach(screenshots, id),
+    enrich: _detach(enrich, id),
     enrichFallback: enrichFallback == id ? null : enrichFallback,
     priority: {
       for (final e in priority.entries)
@@ -462,8 +464,10 @@ Future<void> writeAiSettings(VaultStorage storage, AiSettings settings) async {
       if (existing is Map) ...existing.cast<String, Object?>(),
       'connection': task.connection,
       'model': task.model,
-      'mode': task.mode,
-      'time': task.time,
+      // A device that never saw a mode must not delete another device's;
+      // only an explicit choice (non-null) writes mode and time.
+      'mode': task.mode ?? (existing is Map ? existing['mode'] : null),
+      'time': task.time ?? (existing is Map ? existing['time'] : null),
     }..removeWhere(
       (key, value) =>
           const {'connection', 'model', 'mode', 'time'}.contains(key) &&
