@@ -58,6 +58,7 @@ class TableGrid extends StatefulWidget {
     this.onHeaderLongPress,
     this.rowLines = 1,
     this.showAddHint = false,
+    this.pinned = true,
   }) : assert(rowLines >= 1 && rowLines <= 3);
 
   final TableData data;
@@ -70,6 +71,11 @@ class TableGrid extends StatefulWidget {
   final void Function(int column)? onHeaderLongPress;
   final int rowLines;
   final bool showAddHint;
+
+  /// Whether the names row and the first column are pinned. The default
+  /// keeps them pinned; `false` lets the header row and the first column
+  /// scroll with the rest.
+  final bool pinned;
 
   @override
   State<TableGrid> createState() => _TableGridState();
