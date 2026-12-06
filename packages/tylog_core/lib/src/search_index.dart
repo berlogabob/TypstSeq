@@ -962,3 +962,20 @@ List<String> transliterationVariants(String query) {
   }
   return variants.toList();
 }
+
+/// The lowercased forms of [query] a plain substring filter should try: the
+/// query itself and its Cyrillic/Latin transliteration (W64.55). Empty list
+/// for a blank query, which matches everything.
+List<String> queryNeedles(String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return const [];
+  return {for (final v in transliterationVariants(q)) v.toLowerCase()}.toList();
+}
+
+/// Whether [text] contains any of [needles] (from [queryNeedles]),
+/// case-insensitively. No needles = match.
+bool containsAnyNeedle(String text, List<String> needles) {
+  if (needles.isEmpty) return true;
+  final t = text.toLowerCase();
+  return needles.any(t.contains);
+}

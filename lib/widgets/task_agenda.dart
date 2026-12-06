@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:tylog_core/tylog_core.dart'
+    show queryNeedles, containsAnyNeedle;
+
 import '../models.dart';
 import 'date_format.dart';
 
@@ -187,7 +190,7 @@ List<TaskAgendaGroup> filterTaskAgenda(
   String? project,
   String query,
 ) {
-  final search = query.trim().toLowerCase();
+  final needles = queryNeedles(query);
   final result = <TaskAgendaGroup>[];
   for (final group in groups) {
     if (filter != TaskAgendaFilter.all &&
@@ -200,7 +203,7 @@ List<TaskAgendaGroup> filterTaskAgenda(
         .where(
           (task) =>
               (project == null || task.project == project) &&
-              (search.isEmpty || task.text.toLowerCase().contains(search)),
+              containsAnyNeedle(task.text, needles),
         )
         .toList();
     if (tasks.isNotEmpty) {

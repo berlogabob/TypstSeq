@@ -2847,6 +2847,8 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [ ] W64.63 (found 2026-12-06 P30 pass, queued) a new note table opens in Cards view with blank card titles (first column empty), so it looks uneditable; open note tables in Table view and title an empty first cell "Untitled row".
 - [x] W64.64 0.34.1+196 fix release (W64.54-60b): gates app 3773 / core 1647 / analyze clean; P30 .profiletest pass: header row, cell edit via peek, search + map search Cyrillic, language bar, pinned column, Articles setting shown; kanban drag covered by widget test (adb cannot drag).
 
+- [x] W64.65 (user 2026-12-06, A24 0.34.1) Library tab search (Screenshots, Notes, Articles, Audio, Tasks) only matched the typed script; W64.55 fixed only the global index. Root: each tab had its own toLowerCase().contains. Fix: one shared queryNeedles/containsAnyNeedle in tylog_core (search_index.dart) used by every Library filter; test/unified_notes_test.dart fails before.
+
 ## Wave 65 (2026-12-06): proposed entities (self-improving enrichment, thesis)
 User 2026-12-06: "it must be done with self learning improve layer". Everything in the app is in the graph; an extracted but unresolved mention (Stravinsky in shot-b762c71df0ee862e, mentions/screenshots/... 2026-11-12) must surface as a proposed entity, not vanish. Default (questions.md Q17): after 0.34.1, not inside it.
 - [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds

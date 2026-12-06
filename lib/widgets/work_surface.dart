@@ -1,6 +1,7 @@
 import '../github/github_client.dart';
 import 'dart:async';
-import 'package:tylog_core/tylog_core.dart' show VaultStorage, Board;
+import 'package:tylog_core/tylog_core.dart'
+    show VaultStorage, Board, queryNeedles, containsAnyNeedle;
 import 'whiteboard.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -767,10 +768,10 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
       ..remove('screenshot');
     final chips = kinds.toList()..sort();
     final selected = _kind;
-    final query = _query.text.trim().toLowerCase();
+    final needles = queryNeedles(_query.text);
     final collection = _collection == 'favorites' ? favorites : recent;
     final notes = (_collection == null ? all : collection).where((note) {
-      if (!note.title.toLowerCase().contains(query)) return false;
+      if (!containsAnyNeedle(note.title, needles)) return false;
       if (_collection != null) return true;
       if (selected != null) return note.kind == selected;
       return note.kind != 'article' && note.kind != 'screenshot';
@@ -856,10 +857,10 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                   loading: widget.indexing,
                   title: widget.indexing
                       ? 'Indexing…'
-                      : query.isNotEmpty
+                      : needles.isNotEmpty
                       ? 'Nothing matches'
                       : 'No notes yet',
-                  hint: query.isNotEmpty
+                  hint: needles.isNotEmpty
                       ? 'Try another search or filter.'
                       : 'Create a note or entity to get started.',
                   primaryAction: FilledButton(
@@ -882,7 +883,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                         all,
                         notes.map((n) => n.path).toSet(),
                       ),
-                      expand: query.isNotEmpty || selected != null,
+                      expand: needles.isNotEmpty || selected != null,
                       onOpen: widget.onOpenPath,
                     ),
                   ],
@@ -1117,21 +1118,21 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
     final all = (widget.pagedNotes ?? widget.index?.notes ?? const <NoteRef>[])
         .where((note) => note.kind == widget.kind)
         .toList();
-    final q = _query.text.trim().toLowerCase();
-    final searched = q.isEmpty
+    final needles = queryNeedles(_query.text);
+    bool has(String text) => containsAnyNeedle(text, needles);
+    final searched = needles.isEmpty
         ? all
         : all
               .where(
                 (note) =>
-                    note.title.toLowerCase().contains(q) ||
-                    note.tags.any((tag) => tag.toLowerCase().contains(q)) ||
-                    (_source(note)?.toLowerCase().contains(q) ?? false) ||
+                    has(note.title) ||
+                    note.tags.any(has) ||
+                    has(_source(note) ?? '') ||
+                    (screenshots && has(_screenshotTitle(note))) ||
                     (screenshots &&
-                        _screenshotTitle(note).toLowerCase().contains(q)) ||
-                    (screenshots &&
-                        '${note.properties['source_app']} ${note.properties['keywords']}'
-                            .toLowerCase()
-                            .contains(q)),
+                        has(
+                          '${note.properties['source_app']} ${note.properties['keywords']}',
+                        )),
               )
               .toList();
     final counts = {for (final stage in statuses) stage: 0};
@@ -1365,9 +1366,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                       ),
                     if (!screenshots)
                       for (final job in widget.articleJobs.where(
-                        (job) => '${job.title ?? ''} ${job.url}'
-                            .toLowerCase()
-                            .contains(q),
+                        (job) => has('${job.title ?? ''} ${job.url}'),
                       ))
                         ListTile(
                           key: ValueKey(job.path),

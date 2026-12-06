@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:tylog_core/tylog_core.dart'
+    show queryNeedles, containsAnyNeedle;
+
 import '../models.dart';
 import 'audio_sheets.dart';
 import 'constants.dart';
@@ -36,12 +39,12 @@ class _AudioShelfState extends State<AudioShelf> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _query.text.trim().toLowerCase();
+    final needles = queryNeedles(_query.text);
     final audio = [
       for (final n in widget.notes)
         if (n.kind == 'audio' &&
-            (n.title.toLowerCase().contains(query) ||
-                n.aliases.any((alias) => alias.toLowerCase().contains(query))))
+            (containsAnyNeedle(n.title, needles) ||
+                n.aliases.any((alias) => containsAnyNeedle(alias, needles))))
           n,
     ]..sort((a, b) => b.id.compareTo(a.id)); // ids carry the timestamp
     return Column(
@@ -74,10 +77,10 @@ class _AudioShelfState extends State<AudioShelf> {
           child: audio.isEmpty
               ? AppEmptyState(
                   icon: Icons.graphic_eq,
-                  title: query.isEmpty
+                  title: needles.isEmpty
                       ? 'No recordings yet'
                       : 'Nothing matches',
-                  hint: query.isEmpty
+                  hint: needles.isEmpty
                       ? 'Record or import audio to get started.'
                       : 'Try another search.',
                 )

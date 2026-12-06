@@ -20,6 +20,8 @@ void main() {
     _note('an-article', 'article'),
     _note('an-idea', 'idea'),
     _note('a-screenshot', 'screenshot'),
+    _note('Stravinsky Petrouchka', 'note'),
+    _note('Stravinsky concert', 'screenshot'),
   ];
 
   Widget surface({
@@ -85,10 +87,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final tiles = tester.widgetList<AppTile>(find.byType(AppTile)).toList();
-    expect(tiles, hasLength(4));
+    expect(tiles, hasLength(5));
     expect(tiles.every((tile) => tile.flat), isTrue);
     expect(tiles.every((tile) => tile.chevron), isTrue);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(5));
     expect(find.byType(Divider), findsNWidgets(tiles.length - 1));
 
     await tester.tap(find.text('ilya'));
@@ -114,6 +116,29 @@ void main() {
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
     expect(find.text('the-project'), findsOneWidget);
+  });
+
+  testWidgets('Library search matches a name in the other script (W64.65)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(surface(searchOpen: true));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('notes-search')),
+      'Стравинский',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Stravinsky Petrouchka'), findsOneWidget);
+    expect(find.text('plain-note'), findsNothing);
+
+    await tester.tap(find.text('Screenshots'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('screenshots-search')),
+      'Стравинский',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('All · 1'), findsOneWidget);
   });
 
   testWidgets('library search fields follow the header search state', (
