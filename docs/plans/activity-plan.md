@@ -2940,3 +2940,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N35 (user 17:34) Problems wording: "Open" -> "Open page", "Open Source" -> "Edit source"; "Fix 19" -> "Fix 19 lines"; human text instead of raw codes (missing-note-header)
 - [ ] W66.N36 (user 17:35) Problems: protected projects/thesis files show no Fix and no reason; say "Protected folder (thesis): fix in Hermes" or hide them from the list
 - [ ] W66.N37 (user 17:37) Repairs cards in plain language: what/where/why, note title + tap to open, labelled actions (Apply / Reject / Later), auto-fixed rows show note + before/after
+- [ ] W66.N38 (user 17:42, P30) timer pill: Stop writes the file but the pill keeps running; tapping it then ANRs (UI thread busy ~6 s). Profile on .profiletest (DevTools CPU) before fixing. Also: device test runs must leave no task in Doing (cleanup line)
