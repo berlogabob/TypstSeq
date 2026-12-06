@@ -2936,3 +2936,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N31 (user 17:30) enrich: a reviewed line/article is suggested again on another day
 - [ ] W66.N32 (user 17:30) design: mentions in an article title -> article properties/tags, never rewrite the title text; "InfoQ" resolved to an unrelated article
 - [ ] W66.N33 (user 17:32) enrich review: per-suggestion reject (x on one link), and rejected word->target pairs are remembered and never suggested again (feeds Wave 65 self-learning)
+- [ ] W66.N34 (user 17:33) Fill info not-found/mismatch drafts: never shown as an action card (log it silently or auto-expire after 1 day); person notes not looked up on the web unless marked public; check why this keeps "coming back" per the user (5-8 times)
