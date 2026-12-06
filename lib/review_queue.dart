@@ -61,7 +61,18 @@ const kProtectedHealthReason = 'Protected folder (thesis): fix in Hermes';
 /// Splits findings into open ones and those under a protected folder (W67.D-6).
 ({List<HealthFinding> open, List<HealthFinding> protected}) splitProtected(
   List<HealthFinding> findings,
-) => throw UnimplementedError();
+) {
+  final open = <HealthFinding>[];
+  final protected = <HealthFinding>[];
+  for (final finding in findings) {
+    if (isHealProtectedPath(finding.path)) {
+      protected.add(finding);
+    } else {
+      open.add(finding);
+    }
+  }
+  return (open: open, protected: protected);
+}
 
 Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
   const root = '_system/health';
