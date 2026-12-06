@@ -2931,3 +2931,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N26 (user 17:20) audio: AI transcription proposes title/alias + tags, same pipeline as screenshots
 - [ ] W66.N27 (user 17:20) share flow person picker: picking Roume for a shared screenshot failed, only Flor could be added
 - [ ] W66.N28 (user 17:20) research: can the share intent (Telegram/WhatsApp) give the original sender/channel; fallback = source app + AI from content
+- [ ] W66.N29 (user 17:28) enrich resolver: plain common words ("boards") must not match inside long article titles
+- [ ] W66.N30 (user 17:28) enrich: skip mentions inside a link/article-title line (gold rule); no self-links; review card must say what changes and why
+- [ ] W66.N31 (user 17:30) enrich: a reviewed line/article is suggested again on another day
+- [ ] W66.N32 (user 17:30) design: mentions in an article title -> article properties/tags, never rewrite the title text; "InfoQ" resolved to an unrelated article
