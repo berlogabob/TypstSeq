@@ -2870,14 +2870,14 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase B: W64.63 new note table looks uneditable
 - [x] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md (gpt-6-luna, 0 min, attempt 1)
-- [ ] W66.B2 (flint) test: phone opens a note table in Table layout (brief written from B1)
-- [ ] W66.B3 (luna) impl: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards
+- [ ] W66.B3 (luna) impl + test: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards (B2 merged in: the test needs a real source setup, luna not flint)
 - [ ] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
-- [ ] W66.B5 (luna, or Sonnet if in database_screen.dart) impl: muted "Untitled row"
+- [ ] W66.B5 (luna) impl: muted "Untitled row" in lib/widgets/ds/record_card.dart:65-71
 
 ### Phase C: W64.61 opening a board writes an empty file
 - [x] W66.C1 (luna) investigate every write-on-open path -> evidence/C1.md (gpt-6-luna, 1 min, attempt 1)
-- [ ] W66.C2 (flint) test: opening an entity board with no file writes nothing (path from C1)
+- [ ] W66.C2 (luna) investigate: viewport-only change on an entity board with no file -> which write (C1 found no date-slug builder; Castle id = entity id, viewport moved)
+- [ ] W66.C2b (flint) test from C2
 - [ ] W66.C3 (Sonnet, whiteboard.dart/entity_board.dart > 1000 lines) impl: write only on the first real change
 - [ ] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
 
@@ -2889,7 +2889,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase E: W64.62 full-suite flake
 - [x] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md (gpt-6-luna, 0 min, attempt 1)
-- [ ] W66.E2 (luna) fix (brief from E1)
+- [ ] W66.E2 (luna) fix: wait for the review dialog's visible state, not fixed sleeps (E1: test/extensions_page_test.dart:614-621; proof run still owed: E1 could not run flutter)
 
 ### Phase F: release 0.34.2
 - [ ] W66.F1 (Claude) gates: analyze, full app, core
