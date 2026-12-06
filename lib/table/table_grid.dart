@@ -317,17 +317,17 @@ class _TableGridState extends State<TableGrid> {
         // TableView.builder does not yet expose scrollCacheExtent.
         // ignore: deprecated_member_use
         cacheExtent: kMinTapTarget * 2,
-        pinnedRowCount: namesAt + 1,
+        pinnedRowCount: widget.pinned ? namesAt + 1 : 0,
         // A merge may not span pinned and unpinned columns, so a table with a
         // colspan from the first column scrolls it with the rest.
-        pinnedColumnCount: pinColumn ? 1 : 0,
+        pinnedColumnCount: widget.pinned && pinColumn ? 1 : 0,
         columnCount: data.columns.length,
         rowCount: items.length + 1,
         // A pinned first column keeps at most 40 % of a narrow screen, so the
         // other columns stay readable on a phone (user 2026-12-06).
         columnBuilder: (column) => TableSpan(
           extent: FixedTableSpanExtent(
-            column == 0 && pinColumn && box.maxWidth.isFinite
+            column == 0 && widget.pinned && pinColumn && box.maxWidth.isFinite
                 ? widths[0].clamp(0, box.maxWidth * 0.4).toDouble()
                 : widths[column],
           ),

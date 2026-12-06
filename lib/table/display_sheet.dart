@@ -21,6 +21,7 @@ DatabaseView viewWith(
   String? name,
   String? id,
   int? rowLines,
+  bool? pinned,
 }) => DatabaseView(
   id: id ?? v.id,
   name: name ?? v.name,
@@ -30,13 +31,22 @@ DatabaseView viewWith(
   group: clearGroup ? null : (group ?? v.group),
   fields: fields ?? v.fields,
   widths: v.widths,
-  extra: rowLines == null ? v.extra : {...v.extra, 'rowLines': rowLines},
+  extra: {
+    ...v.extra,
+    'rowLines': ?rowLines,
+    'pinned': ?pinned,
+  },
 );
 
 /// Lines per grid row a view asks for; anything but 1, 2 or 3 reads as 1.
 int rowLinesOf(DatabaseView v) {
   final lines = v.extra['rowLines'];
   return lines is int && lines >= 1 && lines <= 3 ? lines : 1;
+}
+
+bool? pinnedOf(DatabaseView v) {
+  final pinned = v.extra['pinned'];
+  return pinned is bool ? pinned : null;
 }
 
 /// Asks for a view name (Cancel, filled Save); null when cancelled or blank.
@@ -439,6 +449,12 @@ class _DisplayBodyState extends State<_DisplayBody> {
               selected: {rowLinesOf(view)},
               onSelectionChanged: (s) =>
                   _update(viewWith(view, rowLines: s.first)),
+            ),
+            SwitchListTile(
+              key: const Key('display-pin'),
+              title: const Text('Pin header and first column'),
+              value: pinnedOf(view) ?? true,
+              onChanged: (on) => _update(viewWith(view, pinned: on)),
             ),
           ],
           _heading('fields', 'Fields'),

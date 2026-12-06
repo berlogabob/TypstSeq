@@ -80,3 +80,7 @@ W67.C-19	flint-v1.1	22:15	3	test/w67/preview_tree_test.dart,lib/preview_tree.dar
 W67.C-20	gpt-6-luna	22:18	0	lib/preview_tree.dart	0	pass	1
 W67.C-22	flint-v1.1	22:19	1	test/w67/tree_view_test.dart	0	pass	1
 W67.C-24	flint-v1.1	22:20	3	test/w67/table_pin_test.dart,lib/table/table_grid.dart	0	pass	1
+W67.C-25	gpt-6-luna	22:24	0	lib/table/display_sheet.dart,lib/table/table_grid.dart	0	fail	1
+W67.C-25	gpt-6-luna	22:24	0	lib/table/display_sheet.dart,lib/table/table_grid.dart	0	fail	2
+W67.C-25	gpt-6.1-terra	22:25	0	lib/table/display_sheet.dart,lib/table/table_grid.dart	0	fail	1
+W67.C-25	gpt-6.1-terra	22:25	0	lib/table/display_sheet.dart,lib/table/table_grid.dart	0	pass	2
