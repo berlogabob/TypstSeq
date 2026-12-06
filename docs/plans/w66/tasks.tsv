@@ -1,0 +1,8 @@
+id	worker	files	brief	gate	expect
+W66.D0	luna	lib/ai/ai_settings.dart	docs/plans/w66/briefs/W66.D0.md	bash tool/w66_gate.sh check test/ai_settings_test.dart	pass
+W66.D1	flint	test/w66/ai_settings_writer_test.dart	docs/plans/w66/briefs/W66.D1.md	bash tool/w66_gate.sh tf test/w66/ai_settings_writer_test.dart	pass
+W66.D2	luna	lib/ai/ai_settings.dart,lib/app_mobile.dart,lib/app_mobile/settings_flow.dart	docs/plans/w66/briefs/W66.D2.md	bash tool/w66_gate.sh check test/w66/ai_settings_writer_test.dart test/ai_settings_test.dart	pass
+W66.D3	luna	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,test/w66/ai_settings_writer_test.dart	docs/plans/w66/briefs/W66.D3.md	bash tool/w66_gate.sh check test/w66/ai_settings_writer_test.dart test/design_tokens_test.dart	pass
+W66.B1	luna	docs/plans/w66/evidence/B1.md	docs/plans/w66/briefs/W66.B1.md	test -s docs/plans/w66/evidence/B1.md	pass
+W66.C1	luna	docs/plans/w66/evidence/C1.md	docs/plans/w66/briefs/W66.C1.md	test -s docs/plans/w66/evidence/C1.md	pass
+W66.E1	luna	docs/plans/w66/evidence/E1.md	docs/plans/w66/briefs/W66.E1.md	test -s docs/plans/w66/evidence/E1.md	pass

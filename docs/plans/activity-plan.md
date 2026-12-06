@@ -2860,3 +2860,44 @@ User 2026-12-06: "it must be done with self learning improve layer". Everything 
 - [ ] W65.5 (Sonnet) sheet: Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
 - [ ] W65.7 (Haiku + Claude) thesis metric script: accept rate and pages created per week from the ledger
+
+## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
+User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 min), flint with a write-and-stop prompt, codex luna/terra, save Claude tokens, loop with status. Runner: `tool/wave_loop.sh 66` (rows in docs/plans/w66/tasks.tsv, briefs in docs/plans/w66/briefs/, evidence in docs/plans/w66/evidence/, run log docs/plans/w66-runs.tsv). Status: docs/plans/w66/STATUS.md (updated each loop tick). Workers: flint = Dart tests with full code in the brief; luna = small impl + read-only investigations; terra = escalation; Sonnet = files over 1,000 lines (database_screen, entity_board, whiteboard); Claude = review, device, release.
+
+### Phase A: done work waiting for release (W64.65, W64.66)
+- [x] W66.A0 code: Library tab cross-script search (8434e5d3) + tab text search via the global index (ae599439); full suite 3776 green
+- [ ] W66.A1 (Claude/Sonnet, P30) device check: Screenshots tab "Оркестр" and "Стравинский" find the Gulbenkian screenshot; link picker finds "Стравинский". Evidence: screenshot names
+
+### Phase B: W64.63 new note table looks uneditable
+- [ ] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md
+- [ ] W66.B2 (flint) test: phone opens a note table in Table layout (brief written from B1)
+- [ ] W66.B3 (luna) impl: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards
+- [ ] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
+- [ ] W66.B5 (luna, or Sonnet if in database_screen.dart) impl: muted "Untitled row"
+
+### Phase C: W64.61 opening a board writes an empty file
+- [ ] W66.C1 (luna) investigate every write-on-open path -> evidence/C1.md
+- [ ] W66.C2 (flint) test: opening an entity board with no file writes nothing (path from C1)
+- [ ] W66.C3 (Sonnet, whiteboard.dart/entity_board.dart > 1000 lines) impl: write only on the first real change
+- [ ] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
+
+### Phase D: W64.60b part 2, ai.json records its writer
+- [ ] W66.D0 (luna) stub: writeAiSettings(device:) no-op
+- [ ] W66.D1 (flint) test: a save writes `_written_by {device, at}`
+- [ ] W66.D2 (luna) impl + pass deviceId at app callers
+- [ ] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>"
+
+### Phase E: W64.62 full-suite flake
+- [ ] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md
+- [ ] W66.E2 (luna) fix (brief from E1)
+
+### Phase F: release 0.34.2
+- [ ] W66.F1 (Claude) gates: analyze, full app, core
+- [ ] W66.F2 (Sonnet, P30 .profiletest) device pass: A1 + B + C + D3
+- [ ] W66.F3 (Claude) bump 0.34.2+197, tag, release run green, assets listed
+
+### Phase G: never checked on a real phone (needs the user)
+- [ ] W66.G1 (user, A24 0.34.1) kanban: drag two cards quickly; both stay
+- [ ] W66.G2 (user) Library › Boards › Castle row › Delete board; the row disappears and does not come back after sync
+
+### New findings (appended as found)
