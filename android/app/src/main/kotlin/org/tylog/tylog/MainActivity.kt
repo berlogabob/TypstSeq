@@ -53,6 +53,7 @@ class MainActivity : FlutterActivity() {
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         val title = intent.getStringExtra(Intent.EXTRA_SUBJECT)
         val intentMime = intent.type
+        val referrerPackage = referrer?.takeIf { it.scheme == "android-app" }?.host
         intent.action = null
         shareWorker.execute {
             val root = File(cacheDir, "shared")
@@ -82,6 +83,7 @@ class MainActivity : FlutterActivity() {
                     }
                     val payload = mutableMapOf("path" to file.path, "name" to name, "mime" to mime)
                     text?.let { payload["text"] = it }
+                    referrerPackage?.let { payload["referrer"] = it }
                     runOnUiThread { enqueueShare(payload) }
                 } catch (error: Exception) {
                     directory.deleteRecursively()
@@ -92,6 +94,7 @@ class MainActivity : FlutterActivity() {
         if (streams.isEmpty() && intentMime == "text/plain" && text != null) {
             val payload = mutableMapOf("text" to text)
             title?.let { payload["title"] = it }
+            referrerPackage?.let { payload["referrer"] = it }
             enqueueShare(payload)
         }
     }
