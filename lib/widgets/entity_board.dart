@@ -143,7 +143,8 @@ class _EntityBoardState extends State<EntityBoard> {
         final updated = await widget.refreshIndex();
         if (!mounted) return;
         setState(() {
-          _moved.remove(key);
+          // A later drop may have moved this card again; keep that column.
+          if (_moved[key] == column) _moved.remove(key);
           clearSent();
           if (updated != null) index = updated;
         });
@@ -159,7 +160,7 @@ class _EntityBoardState extends State<EntityBoard> {
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          _moved.remove(key);
+          if (_moved[key] == column) _moved.remove(key);
           clearSent();
         });
         showSnack(context, 'Could not update board: $e');
