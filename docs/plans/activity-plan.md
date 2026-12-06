@@ -3051,7 +3051,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-31 N43 swap the remaining monospace literals for the shared const (cell_editor, editor_panel, format_fix_dialog) (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-32 N43 swap the remaining monospace literals in app_mobile parts (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-33 N18 database_screen passes effectivePin(view,width) and blankCorner (replaces the ?? true of the wiring row)
-- [ ] W67.D-1 N35 test + stub: healthCodeText maps every health code to plain words, unknown returns itself
+- [x] W67.D-1 N35 test + stub: healthCodeText maps every health code to plain words, unknown returns itself (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.D-2 N35 implement healthCodeText, label fallback, update the old raw-code assertion
 - [ ] W67.D-3 N35 test: buttons read Open page / Edit source / Fix N lines; repeated labels show a count
 - [ ] W67.D-4 N35 button text, count suffix, home_panes Open Source -> Edit source (parent lib/app_mobile.dart)

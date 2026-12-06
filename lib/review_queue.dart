@@ -19,6 +19,9 @@ enum ReviewQueueType {
 
 const reviewQueueTypes = ReviewQueueType.values;
 
+/// Plain words for a health report code; an unknown code is returned as is (W67.D-2).
+String healthCodeText(String code) => throw UnimplementedError();
+
 class HealthFinding {
   const HealthFinding(this.path, this.code, {this.format});
   final String path, code;
