@@ -2869,7 +2869,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.A1 (Claude/Sonnet, P30) device check: Screenshots tab "Оркестр" and "Стравинский" find the Gulbenkian screenshot; link picker finds "Стравинский". Evidence: screenshot names
 
 ### Phase B: W64.63 new note table looks uneditable
-- [ ] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md
+- [x] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md (gpt-6-luna, 0 min, attempt 1)
 - [ ] W66.B2 (flint) test: phone opens a note table in Table layout (brief written from B1)
 - [ ] W66.B3 (luna) impl: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards
 - [ ] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
