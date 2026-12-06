@@ -1,0 +1,79 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/widgets/task_edit_sheet.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+const _task = TaskRef(
+  id: 't',
+  notePath: 'notes/a.typ',
+  text: 'Write report',
+  priority: 'high',
+  due: '2026-12-01',
+);
+
+class _Calls {
+  final text = <String>[];
+  final status = <String>[];
+  final field = <String>[];
+  var opened = 0;
+}
+
+Future<_Calls> _pump(WidgetTester tester) async {
+  final calls = _Calls();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: TaskEditSheet(
+          task: _task,
+          onSetText: (t, text) async => calls.text.add('${t.id}|$text'),
+          onSetStatus: (t, s) async => calls.status.add('${t.id}|$s'),
+          onSetField: (t, f, v) async => calls.field.add('${t.id}|$f|$v'),
+          onOpenNote: () => calls.opened++,
+        ),
+      ),
+    ),
+  );
+  return calls;
+}
+
+void main() {
+  testWidgets('shows the task text and an Open note button', (tester) async {
+    await _pump(tester);
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('task-edit-text')),
+    );
+    expect(field.controller!.text, 'Write report');
+    expect(find.text('Open note'), findsOneWidget);
+  });
+
+  testWidgets('Save writes the changed text once', (tester) async {
+    final calls = await _pump(tester);
+    await tester.enterText(
+      find.byKey(const Key('task-edit-text')),
+      'Write report v2',
+    );
+    await tester.tap(find.byKey(const Key('task-edit-save')));
+    await tester.pump();
+    expect(calls.text, ['t|Write report v2']);
+    expect(calls.field, isEmpty);
+  });
+
+  testWidgets('choosing a priority and a status calls the writers', (
+    tester,
+  ) async {
+    final calls = await _pump(tester);
+    await tester.tap(find.byKey(const Key('task-edit-priority-low')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('task-edit-status-doing')));
+    await tester.pump();
+    expect(calls.field, ['t|priority|low']);
+    expect(calls.status, ['t|doing']);
+  });
+
+  testWidgets('Open note calls back', (tester) async {
+    final calls = await _pump(tester);
+    await tester.tap(find.text('Open note'));
+    await tester.pump();
+    expect(calls.opened, 1);
+  });
+}
