@@ -200,11 +200,14 @@ void main() {
     );
     // W64.38c (P30): a first heading that repeats the title is not repeated.
     expect(
-      boardNotePreview('''#show: tylog.note.with(id: "lab", title: "Lab", kind: "place")
+      boardNotePreview(
+        '''#show: tylog.note.with(id: "lab", title: "Lab", kind: "place")
 
 = Lab
 Optics room
-''', title: 'Lab'),
+''',
+        title: 'Lab',
+      ),
       'Optics room\n',
     );
     expect(
@@ -637,14 +640,17 @@ Body
     );
     await tester.tap(find.byKey(const Key('entity-board-button')));
     await tester.pump();
-    final created = await pollIo(
-      tester,
-      () async => readBoard(storage, 'person-42-wb'),
+    for (var i = 0; i < 10 && find.byType(Whiteboard).evaluate().isEmpty; i++) {
+      await settleIo(tester);
+    }
+    // Opening creates the board in memory only; the first edit writes the file.
+    final state = tester.state(find.byType(Whiteboard)) as dynamic;
+    expect((state.board as Board).title, 'Ada');
+    expect((state.board as Board).scopeEntity, 'person-42');
+    expect(
+      await tester.runAsync(() => readBoard(storage, 'person-42-wb')),
+      isNull,
     );
-    expect(created, isNotNull);
-    expect(created!.title, 'Ada');
-    expect(created.scopeEntity, 'person-42');
-    expect(find.text('Ada'), findsOneWidget);
   });
   testWidgets(
     'entity Tree opens and pins nodes and edges without duplicate cards',

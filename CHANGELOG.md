@@ -9,6 +9,7 @@ their history is in the commit log and the GitHub release notes.
 
 - Library tab search finds names across Cyrillic and Latin (W64.65).
 - Library Articles, Screenshots and Audio tabs search note text (OCR, translations) like global Search (W64.66).
+- Opening or panning a board no longer creates an empty board file (W64.61).
 
 ## 0.34.1+196
 

@@ -427,15 +427,15 @@ Future<void> openEntityWhiteboard(
   final id = '$entityId-wb';
   final path = boardPath(id);
   late Board board;
-  late String hash;
+  String? hash;
   if (await storage.exists(path)) {
     final text = await storage.readText(path);
     board = parseBoard(text);
     hash = sha256.convert(utf8.encode(text)).toString();
   } else {
+    // Created in memory; the first real edit writes the file.
     board = Board(id: id, title: title, layout: 'free', scopeEntity: entityId);
-    await writeBoard(storage, board);
-    hash = await storage.hash(path);
+    hash = null;
   }
   if (!context.mounted) return;
   await Navigator.of(context).push(
@@ -576,6 +576,7 @@ class _WhiteboardState extends State<Whiteboard> {
           await widget.storage.exists(boardPath(board.id))) {
         savedHash = await widget.storage.hash(boardPath(board.id));
       }
+      fileExists = savedHash != null;
     }();
     final v = board.viewport;
     transform = TransformationController(
@@ -639,8 +640,11 @@ class _WhiteboardState extends State<Whiteboard> {
     );
     board = Board.fromJson({...board.toJson(), 'viewport': v.toJson()});
     if (mounted) setState(() {});
-    scheduleSave();
+    // A viewport-only change never creates the board file.
+    if (fileExists) scheduleSave();
   }
+
+  bool fileExists = false;
 
   void scheduleSave() {
     timer?.cancel();
@@ -697,6 +701,7 @@ class _WhiteboardState extends State<Whiteboard> {
           }
           await writeBoard(widget.storage, snapshot);
           saveFailed = false;
+          fileExists = true;
           savedHash = await widget.storage.hash(path);
         })
         .catchError((Object e) {
