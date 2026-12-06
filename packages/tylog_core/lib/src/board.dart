@@ -494,7 +494,11 @@ List<IssueRef> issuesForEntity(String entityId, VaultIndex index) {
       if (ids.add(child.id)) pending.add(child.id);
     }
   }
-  return index.issues.where((issue) => ids.contains(issue.projectId)).toList();
+  final seen = <String>{};
+  return index.issues.where((issue) {
+    if (!ids.contains(issue.projectId)) return false;
+    return seen.add('${issue.notePath}:${issue.line}');
+  }).toList();
 }
 
 Map<String, ({int tasks, int issues, int children})> boardCounts(
@@ -517,8 +521,8 @@ Map<String, ({int tasks, int issues, int children})> boardCounts(
     (paths[note.path] ??= {}).add(note.id);
   }
   final tasks = <String, int>{};
-  final issues = <String, int>{};
-  void countOwners(Set<String> owners, Map<String, int> counts) {
+  final issueKeys = <String, Set<String>>{};
+  void countOwners(Set<String> owners, void Function(String owner) count) {
     final pending = owners.toList();
     while (pending.isNotEmpty) {
       for (final parent in parents[pending.removeLast()] ?? <String>{}) {
@@ -526,7 +530,7 @@ Map<String, ({int tasks, int issues, int children})> boardCounts(
       }
     }
     for (final owner in owners) {
-      counts[owner] = (counts[owner] ?? 0) + 1;
+      count(owner);
     }
   }
 
@@ -538,16 +542,19 @@ Map<String, ({int tasks, int issues, int children})> boardCounts(
             ? project
             : names[project.toLowerCase()] ?? project,
       ...?paths[task.notePath],
-    }, tasks);
+    }, (owner) => tasks[owner] = (tasks[owner] ?? 0) + 1);
   }
   for (final issue in index.issues) {
-    countOwners({issue.projectId}, issues);
+    final key = '${issue.notePath}:${issue.line}';
+    countOwners({issue.projectId}, (owner) {
+      (issueKeys[owner] ??= <String>{}).add(key);
+    });
   }
   return {
     for (final id in ids)
       id: (
         tasks: tasks[id] ?? 0,
-        issues: issues[id] ?? 0,
+        issues: issueKeys[id]?.length ?? 0,
         children: children[id]?.length ?? 0,
       ),
   };

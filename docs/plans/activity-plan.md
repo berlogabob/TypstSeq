@@ -2956,7 +2956,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A1-2 N16 classifier: skip marker==project, match words on a prose view of the line (parent library scanner.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.A1-3 N16 MANUAL read-only measure on a copy of the real index: TyLog issues < 500, OLT == 7; no version bump unless a cached path survives
 - [x] W67.A1-4 N15b test: two IssueRef rows with the same note path and line count as one on the board (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.A1-5 N15b dedupe issues by (notePath,line) in boardCounts
+- [x] W67.A1-5 N15b dedupe issues by (notePath,line) in boardCounts (gpt-6-luna, 1 min, attempt 1)
 - [ ] W67.A1-6 N15 test: issuePreview never returns empty for a ref-note + metadata-only issue line
 - [ ] W67.A1-7 N15 issuePreview: strip all ref-note links and metadata, fall back to "Issue"
 - [ ] W67.A1-8 N15 widget test: issue card shows title, source note title (not the id), opens the note on tap; unknown status lands in first column
