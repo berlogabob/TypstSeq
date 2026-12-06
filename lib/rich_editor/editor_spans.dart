@@ -181,7 +181,8 @@ TextStyle _styleFor(
     decoration: decorations.isEmpty
         ? style.decoration
         : TextDecoration.combine(decorations),
-    fontFamily: inline.mono ? 'monospace' : style.fontFamily,
+    fontFamily: inline.mono ? kMonoFontFamily : style.fontFamily,
+    fontFamilyFallback: inline.mono ? kMonoFontFallback : style.fontFamilyFallback,
     fontSize: inline.mono && style.fontSize != null
         ? style.fontSize! * 0.9
         : style.fontSize,

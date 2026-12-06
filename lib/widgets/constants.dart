@@ -175,6 +175,10 @@ const kPickerPopoverMaxHeight = 360.0;
 /// Height of a collapsed image's visible strip.
 const kImageFoldHeight = 64.0;
 
+/// Monospace stack: `monospace` is an Android alias; desktop needs real names.
+const kMonoFontFamily = 'monospace';
+const kMonoFontFallback = ['Menlo', 'Consolas', 'Courier New', 'Roboto Mono'];
+
 /// Motion tokens: 150ms, 200ms, 260ms
 const kMotionDock = Duration(milliseconds: 150);
 const kMotionStatus = Duration(milliseconds: 200);

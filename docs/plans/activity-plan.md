@@ -3029,7 +3029,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-9 N46 test: folded image is a whole 64 px thumbnail; toggle button keeps its place in both states (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-10 N46 _foldedStrip uses FittedBox contain / centerLeft
 - [x] W67.C-11 N43 test: mono spans carry a fontFamilyFallback with Menlo (flint-v1.1, 2 min, attempt 1)
-- [ ] W67.C-12 N43 shared kMonoFontFamily/kMonoFallback used by editor_spans.dart
+- [x] W67.C-12 N43 shared kMonoFontFamily/kMonoFallback used by editor_spans.dart (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-13 N43 test: a fenced block renders code-block-scroll, unwrapped and horizontally scrollable, in editor and Read view; toSource unchanged
 - [ ] W67.C-14 N43 code-block widget with h-scroll; mermaid Convert driven from the tap sheet (parent lib/rich_editor.dart)
 - [ ] W67.C-15 N44 test + stub: parseAsciiTree rows, variants, null for ordinary code
