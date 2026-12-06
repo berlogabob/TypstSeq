@@ -42,7 +42,8 @@ def content_sha(text):
 def body_lines(text):
     """(1-based line number, line) pairs of user-written text.
 
-    Drops the header, headings, marker comment and generated `- Read:` lines
+    Drops the header, headings, marker comment and generated `- Read:` and
+    `- Added:` lines
     (the `== Reading` section has no end marker; user text follows it).
     """
     lines = text.split("\n")
@@ -59,7 +60,7 @@ def body_lines(text):
         if in_header:
             in_header = stripped != ")"
             continue
-        if not stripped or stripped.startswith(("=", "- Read:", "//")):
+        if not stripped or stripped.startswith(("=", "- Read:", "- Added:", "//")):
             continue
         kept.append((number, line))
     return kept
