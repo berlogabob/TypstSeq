@@ -55,6 +55,9 @@ class _EntityBoardState extends State<EntityBoard> {
   late VaultIndex index = widget.index;
   bool loading = true;
   bool busy = false;
+  // Optimistic column per task key while its status write is pending.
+  final _moved = <String, String>{};
+  Future<void> _writes = Future.value();
   bool loadFailed = false;
   List<Map<String, dynamic>> remoteIssues = [];
 
@@ -93,12 +96,58 @@ class _EntityBoardState extends State<EntityBoard> {
     }
   }
 
+  /// Shows the card in its new column at once; writes run one after another
+  /// and never block further drops or wait on the reindex UI-side.
+  Future<void> _moveTask(TaskRef task, String column) async {
+    final key = '${task.notePath}#${task.id}';
+    final stopped =
+        column == 'doing' &&
+        task.properties['loan'] != true &&
+        index.tasks.any(
+          (other) =>
+              (other.id != task.id || other.notePath != task.notePath) &&
+              other.properties['loan'] != true &&
+              other.runningClock != null,
+        );
+    setState(() => _moved[key] = column);
+    final write = _writes.then((_) async {
+      try {
+        await widget.setStatus(task, column);
+        final updated = await widget.refreshIndex();
+        if (!mounted) return;
+        setState(() {
+          _moved.remove(key);
+          if (updated != null) index = updated;
+        });
+        if (stopped &&
+            index.tasks.any(
+              (t) =>
+                  t.id == task.id &&
+                  t.notePath == task.notePath &&
+                  t.runningClock != null,
+            )) {
+          showSnack(context, 'Stopped the other running timer');
+        }
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _moved.remove(key));
+        showSnack(context, 'Could not update board: $e');
+      }
+    });
+    _writes = write;
+    await write;
+  }
+
   Future<void> _drop(
     TaskRef task,
     String column,
     int position,
     List<TaskRef> cards,
   ) async {
+    if (task.status != column) {
+      await _moveTask(task, column);
+      return;
+    }
     if (busy) return;
     setState(() => busy = true);
     try {
@@ -783,7 +832,11 @@ class _EntityBoardState extends State<EntityBoard> {
     final tasks = tasksForEntity(widget.entity.id, index);
     final issues = issuesForEntity(widget.entity.id, index);
     final tasksByStatus = <String, List<TaskRef>>{};
-    for (final task in tasks) {
+    for (var task in tasks) {
+      final moved = _moved['${task.notePath}#${task.id}'];
+      if (moved != null && moved != task.status) {
+        task = TaskRef.fromJson({...task.toJson(), 'status': moved});
+      }
       (tasksByStatus[task.status] ??= []).add(task);
     }
     final issuesByStatus = <String, List<IssueRef>>{};
@@ -871,7 +924,8 @@ class _EntityBoardState extends State<EntityBoard> {
                             remoteByStatus[column] ?? <Map<String, dynamic>>[];
                         Widget target(int position, {bool fill = false}) =>
                             DragTarget<Object>(
-                              onWillAcceptWithDetails: (_) => !busy,
+                              onWillAcceptWithDetails: (d) =>
+                                  d.data is TaskRef || !busy,
                               onAcceptWithDetails: (details) {
                                 final item = details.data;
                                 if (item is TaskRef) {
