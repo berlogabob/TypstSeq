@@ -2866,7 +2866,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase A: done work waiting for release (W64.65, W64.66)
 - [x] W66.A0 code: Library tab cross-script search (8434e5d3) + tab text search via the global index (ae599439); full suite 3776 green
-- [ ] W66.A1 (Claude/Sonnet, P30) device check: Screenshots tab "Оркестр" and "Стравинский" find the Gulbenkian screenshot; link picker finds "Стравинский". Evidence: screenshot names
+- [x] W66.A1 (Claude/Sonnet, P30) device check: Screenshots tab "Оркестр" and "Стравинский" find the Gulbenkian screenshot; link picker finds "Стравинский". Evidence: screenshot names
 
 ### Phase B: W64.63 new note table looks uneditable
 - [x] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md (gpt-6-luna, 0 min, attempt 1)
@@ -2904,3 +2904,10 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.N1 (found 11:08) flint retry prompt included the gate log and flint spent 19 min grepping gate scripts -> tool/wave_loop.sh retry prompt for flint: "fix only what this output names, do not grep/search"
 - [x] W66.N3 (found 11:45) W66.D3 was committed with a broken import (lib/widgets/settings/ai_page.dart `../../constants.dart`): the `check` gate mode ran tests without analyze; B4 then blocked 6x on that error. Fixed import; tool/w66_gate.sh check now runs analyze first.
 - [x] W66.N4 (found 12:40) W66.B3 gate missed test/w49: 3 old tests asserted phone = Cards; updated (desktop_test expects Table, e2e switches to Cards before editing a card). Briefs that change a default must gate the old tests of that screen.
+- [x] W66.G2 (user, A24 2026-12-06) Delete board works; Castle file gone from the real vault boards/ after sync
+- [x] W66.N5 (found 13:10, user G1) kanban: first drag works, then stuck. Root: _queueMutationRefresh (lib/workspace_index.dart) returned the running refresh to a write made mid-scan, so that write never reached the index and the board got the old status back. Fix: always call refreshIndex (_scan already queues a repeat). Test test/w66/mutation_refresh_inflight_test.dart fails before.
+- [x] W66.N6 (found 13:00, P30 F2) C3 incomplete: switching an entity board to Whiteboard wrote a board file (UnifiedBoard.select, layout "free"). Fix: no file -> switch in memory only. Test in test/unified_board_test.dart fails before.
+- [ ] W66.N7 (P30 F2) "Last saved by" shows the raw device id (313f9503…) and only after re-entering the page; show the device name, refresh after a save
+- [ ] W66.N8 (P30 F2) first Screenshots search right after launch returned 0, retry found 4 (index still loading); show "Indexing…" instead of "Nothing matches"
+- [ ] W66.N9 (P30 F2) changing the AI Links fallback dropdown opened a "Connect Nextcloud" dialog once
+- [ ] W66.G1b (Claude, P30) device check: drag 3 cards in a row on a place board, all stay

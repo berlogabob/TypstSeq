@@ -19,7 +19,6 @@ extension _WorkspaceVaultOpen on WorkspaceController {
     _shutdownWorker();
     _noteMutations.clear();
     _noteMutationVersions.clear();
-    _mutationRefreshQueued = false;
     _mutationRefreshFuture = null;
     _rescanQueued = false;
     syncing = false;
@@ -95,7 +94,6 @@ extension _WorkspaceVaultOpen on WorkspaceController {
     _shutdownWorker();
     _noteMutations.clear();
     _noteMutationVersions.clear();
-    _mutationRefreshQueued = false;
     _mutationRefreshFuture = null;
     if (_foregroundGeneration != null) {
       _foregroundGeneration = null;

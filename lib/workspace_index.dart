@@ -19,10 +19,9 @@ extension _WorkspaceIndex on WorkspaceController {
   }
 
   Future<void> _queueMutationRefresh() {
-    final existing = _mutationRefreshFuture;
-    if (_mutationRefreshQueued && existing != null) return existing;
+    // Never join a running refresh: it began before this write. _scan queues
+    // a repeat for a call that lands mid-scan (W66.G1: kanban second drag).
     final generation = _vaultGeneration;
-    _mutationRefreshQueued = true;
     final refresh = refreshIndex(always: true);
     _mutationRefreshFuture = refresh;
     unawaited(
@@ -30,14 +29,12 @@ extension _WorkspaceIndex on WorkspaceController {
         (_) {
           if (_vaultGeneration == generation &&
               identical(_mutationRefreshFuture, refresh)) {
-            _mutationRefreshQueued = false;
             _mutationRefreshFuture = null;
           }
         },
         onError: (Object error, StackTrace stack) {
           if (_vaultGeneration == generation &&
               identical(_mutationRefreshFuture, refresh)) {
-            _mutationRefreshQueued = false;
             _mutationRefreshFuture = null;
           }
         },

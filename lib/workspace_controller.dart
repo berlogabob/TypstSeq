@@ -542,7 +542,6 @@ class WorkspaceController extends ChangeNotifier {
   Timer? _pushDebounce;
   final Map<String, Future<bool>> _noteMutations = {};
   final Map<String, int> _noteMutationVersions = {};
-  bool _mutationRefreshQueued = false;
   Future<void>? _mutationRefreshFuture;
   DateTime? _lastForegroundNotice;
   String? _pollConfigKey;

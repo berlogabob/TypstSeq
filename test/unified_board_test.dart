@@ -127,4 +127,60 @@ void main() {
     expect(find.byKey(const Key('board-add-contents')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('switching to Whiteboard with no board file writes nothing '
+      '(W66.C3b)', (tester) async {
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('unified-board-nofile'),
+    ))!;
+    addTearDown(() => deleteTempDir(dir));
+    final vault = Vault(dir);
+    const entity = NoteRef(
+      id: 'place',
+      path: 'place.typ',
+      title: 'Place',
+      outgoingLinks: [],
+    );
+    const index = VaultIndex(
+      notesByPath: {'place.typ': entity},
+      backlinksByTarget: {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UnifiedBoard(
+          entity: entity,
+          vault: vault,
+          index: index,
+          setStatus: (_, _) async {},
+          mutateNote: (_, _) async => false,
+          refreshIndex: () async => index,
+        ),
+      ),
+    );
+    for (var i = 0; i < 500; i++) {
+      final switches = find.byType(SegmentedButton<String>);
+      if (switches.evaluate().isNotEmpty &&
+          tester
+                  .widget<SegmentedButton<String>>(switches)
+                  .onSelectionChanged !=
+              null) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.tap(find.text('Whiteboard'));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final saved = await tester.runAsync<Board?>(
+      () => readBoard(vault.storage, 'place'),
+    );
+    expect(saved, isNull);
+  });
 }

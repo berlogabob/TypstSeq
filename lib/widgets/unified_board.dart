@@ -139,8 +139,9 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
       await flush?.call();
       flush = null;
       final storage = widget.vault.storage;
+      final saved = await readBoard(storage, widget.entity.id);
       final current =
-          await readBoard(storage, widget.entity.id) ??
+          saved ??
           Board(
             id: widget.entity.id,
             title: widget.entity.title,
@@ -151,13 +152,17 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
         'schema': 2,
         'layout': value,
       });
-      await writeBoard(storage, next);
-      widget.vault.restoreWriteMarkers(
-        boardPath(next.id),
-        stale: false,
-        pendingSync: true,
-      );
-      hash = await storage.hash(boardPath(next.id));
+      // W66.C3b: switching the view of a board with no file is not an edit;
+      // the first real change writes the file with this layout.
+      if (saved != null) {
+        await writeBoard(storage, next);
+        widget.vault.restoreWriteMarkers(
+          boardPath(next.id),
+          stale: false,
+          pendingSync: true,
+        );
+        hash = await storage.hash(boardPath(next.id));
+      }
       final canvas = await canvasBoard(next);
       if (mounted) {
         setState(() {
