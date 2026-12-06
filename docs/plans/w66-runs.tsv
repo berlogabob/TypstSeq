@@ -1,0 +1,2 @@
+task	model	start	minutes	files	out_of_scope	gate	attempt
+W66.D0	gpt-6-luna	10:45	0	lib/ai/ai_settings.dart	0	pass	1

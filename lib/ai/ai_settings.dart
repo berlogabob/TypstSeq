@@ -451,7 +451,12 @@ Future<AiSettings> readAiSettings(VaultStorage storage) async {
 }
 
 /// Replaces known settings so other top-level keys and tasks survive.
-Future<void> writeAiSettings(VaultStorage storage, AiSettings settings) async {
+Future<void> writeAiSettings(
+  VaultStorage storage,
+  AiSettings settings, {
+  String? device,
+}) async {
+  // W66.D2 writes _written_by.
   final path = await settingsPathFor(storage, aiSettingsPath);
   Map<String, Object?> all = {};
   try {

@@ -2882,7 +2882,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
 
 ### Phase D: W64.60b part 2, ai.json records its writer
-- [ ] W66.D0 (luna) stub: writeAiSettings(device:) no-op
+- [x] W66.D0 (luna) stub: writeAiSettings(device:) no-op (gpt-6-luna, 0 min, attempt 1)
 - [ ] W66.D1 (flint) test: a save writes `_written_by {device, at}`
 - [ ] W66.D2 (luna) impl + pass deviceId at app callers
 - [ ] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>"
