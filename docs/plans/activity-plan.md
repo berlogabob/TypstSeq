@@ -2955,7 +2955,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A1-1 N16 test: self-marker, code identifiers and #import/#show lines are not issues; genuine ref-note line is (flint-v1.1, 0 min, attempt 1)
 - [x] W67.A1-2 N16 classifier: skip marker==project, match words on a prose view of the line (parent library scanner.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.A1-3 N16 MANUAL read-only measure on a copy of the real index: TyLog issues < 500, OLT == 7; no version bump unless a cached path survives
-- [ ] W67.A1-4 N15b test: two IssueRef rows with the same note path and line count as one on the board
+- [x] W67.A1-4 N15b test: two IssueRef rows with the same note path and line count as one on the board (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A1-5 N15b dedupe issues by (notePath,line) in boardCounts
 - [ ] W67.A1-6 N15 test: issuePreview never returns empty for a ref-note + metadata-only issue line
 - [ ] W67.A1-7 N15 issuePreview: strip all ref-note links and metadata, fall back to "Issue"
