@@ -2974,7 +2974,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-11 N20 test: drop into Review writes status todo + column review; headers show labels (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-12 N20 _moveTask/_drop use setTaskColumn, header labels, Add column (board file only)
 - [ ] W67.A2-13 N21 MANUAL Mac retest of task drag on the released build; fix only if it still fails
-- [ ] W67.A2-14 N22 test: running task card shows mm:ss and Stop; todo card with closed entries shows tracked time
+- [x] W67.A2-14 N22 test: running task card shows mm:ss and Stop; todo card with closed entries shows tracked time (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W67.A2-15 N22 TaskClock showText flag (ticker without the task text)
 - [ ] W67.A2-16 N22 card trailing time + Stop via onStop wired to _setTaskStatus
 - [ ] W67.A2-17 N23 test + stub: TaskEditSheet has text/status/priority/due fields and an Open note button

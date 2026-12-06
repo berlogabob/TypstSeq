@@ -16,3 +16,9 @@ W67.A2-9	flint-v1.1	18:54	2	packages/tylog_core/test/w67_task_column_test.dart,p
 W67.A2-9	flint-v1.1	18:56	5	packages/tylog_core/test/w67_task_column_test.dart,packages/tylog_core/lib/src/scanner/task_mutation.dart	0	pass	2
 W67.A2-10	gpt-6.1-terra	19:02	0	packages/tylog_core/lib/src/scanner/task_mutation.dart	0	pass	1
 W67.A2-11	flint-v1.1	19:02	0	test/w67/kanban_column_drop_test.dart	0	pass	1
+W67.A2-14	flint-v1.1	19:03	0	test/w67/card_clock_test.dart	0	fail	1
+W67.A2-14	flint-v1.1	19:03	6	test/w67/card_clock_test.dart	0	fail	2
+W67.A2-14	gpt-6-luna	19:09	0	test/w67/card_clock_test.dart	0	fail	1
+W67.A2-14	gpt-6-luna	19:10	0	test/w67/card_clock_test.dart	0	fail	2
+W67.A2-14	gpt-6.1-terra	19:10	0	test/w67/card_clock_test.dart	0	fail	1
+W67.A2-14	gpt-6.1-terra	19:11	0	test/w67/card_clock_test.dart	0	pass	2
