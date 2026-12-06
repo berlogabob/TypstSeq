@@ -90,3 +90,5 @@ W67.C-31	gpt-6-luna	22:32	0	lib/table/cell_editor.dart,lib/widgets/editor_panel.
 W67.C-32	gpt-6-luna	22:33	0	lib/app_mobile/navigation_flow.dart,lib/app_mobile/markdown_import_flow.dart,lib/app_mobile/sync_flow.dart	0	pass	1
 W67.D-1	flint-v1.1	22:33	0	test/w67/health_text_test.dart,lib/review_queue.dart	0	pass	1
 W67.D-2	gpt-6-luna	22:34	2	lib/review_queue.dart,test/review_queue_test.dart,test/enrich_flow_test.dart	0	pass	1
+W67.D-3	flint-v1.1	22:36	3	test/w67/health_buttons_test.dart	0	fail	1
+W67.D-3	flint-v1.1	22:40	2	test/w67/health_buttons_test.dart	0	pass	2
