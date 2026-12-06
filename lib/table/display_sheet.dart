@@ -50,7 +50,7 @@ bool? pinnedOf(DatabaseView v) {
 }
 
 bool effectivePin(DatabaseView view, double width) {
-  throw UnimplementedError();
+  return pinnedOf(view) ?? width >= 600;
 }
 
 /// Asks for a view name (Cancel, filled Save); null when cancelled or blank.

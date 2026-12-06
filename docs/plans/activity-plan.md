@@ -3045,7 +3045,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-25 N18 pinned view option (pinnedOf, switch) + TableGrid pinned param (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W67.C-26 N18 wire pinnedOf(view) into TableGrid
 - [x] W67.C-27 N18 test: unset pin option defaults to off below 600 dp and on above; pinned corner cell drawn blank (Q16) (flint-v1.1, 5 min, attempt 1)
-- [ ] W67.C-28 N18 phone default and blank pinned corner
+- [x] W67.C-28 N18 phone default and blank pinned corner (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-29 N41 FigCraft frames for the block palette (no UI code before approval)
 - [ ] W67.C-30 N41 MANUAL review the render, user approves, then append one row per block (callout, quote, footnote, figure, outline/page break/columns, math)
 - [ ] W67.C-31 N43 swap the remaining monospace literals for the shared const (cell_editor, editor_panel, format_fix_dialog)

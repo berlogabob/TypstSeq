@@ -421,7 +421,9 @@ class _TableGridState extends State<TableGrid> {
                     padding: const EdgeInsets.symmetric(horizontal: kSpace12),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: content(column, rowIndex),
+                      child: widget.blankCorner && header && column == 0
+                          ? const SizedBox.shrink()
+                          : content(column, rowIndex),
                     ),
                   ),
                 ),
