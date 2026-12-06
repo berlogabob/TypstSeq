@@ -2970,7 +2970,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-7 N20 BoardColumns default five columns + label map; update board_test.dart:206 default assertion (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.A2-8 N20 evidence: every reader of columns.values and status vocabulary, behaviour with legacy 3-column boards and with article-pipeline (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.A2-9 N20 test + stub: task `column` property bucketing and setTaskColumn writer (compiled with Typst) (flint-v1.1, 5 min, attempt 2)
-- [ ] W67.A2-10 N20 implement setTaskColumn + column-aware tasksByStatus bucketing, export
+- [x] W67.A2-10 N20 implement setTaskColumn + column-aware tasksByStatus bucketing, export (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W67.A2-11 N20 test: drop into Review writes status todo + column review; headers show labels
 - [ ] W67.A2-12 N20 _moveTask/_drop use setTaskColumn, header labels, Add column (board file only)
 - [ ] W67.A2-13 N21 MANUAL Mac retest of task drag on the released build; fix only if it still fails

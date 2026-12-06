@@ -595,8 +595,25 @@ bool _identifierStart(int code) =>
     code >= 65 && code <= 90 || code >= 97 && code <= 122 || code == 95;
 
 /// Column id of a task on a board: the `column` property while the status is todo, else the status (W67.A2-10).
-String taskColumn(TaskRef task) => throw UnimplementedError();
+String taskColumn(TaskRef task) {
+  if (task.status != 'todo') return task.status;
+  final column = task.properties['column'];
+  return column is String && column.isNotEmpty ? column : 'todo';
+}
 
 /// Sets (or, with null, clears) the task `column` property; every other byte stays (W67.A2-10).
-String setTaskColumn(String source, String id, String? column) =>
-    throw UnimplementedError();
+String setTaskColumn(String source, String id, String? column) {
+  if (column != null && column.isEmpty) {
+    throw ArgumentError.value(column, 'column', 'Must not be empty');
+  }
+  final call = _locateTaskCall(source, id);
+  return source.replaceRange(
+    call.start,
+    call.end,
+    _setTaskProperty(
+      call.source,
+      'column',
+      column == null ? null : typstString(column),
+    ),
+  );
+}
