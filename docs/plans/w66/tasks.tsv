@@ -10,3 +10,4 @@ W66.B4	flint	test/w66/record_card_title_test.dart	docs/plans/w66/briefs/W66.B4.m
 W66.B5	luna	lib/widgets/ds/record_card.dart	docs/plans/w66/briefs/W66.B5.md	bash tool/w66_gate.sh check test/w66/record_card_title_test.dart test/design_tokens_test.dart	pass
 W66.B3	luna	lib/table/table_entry.dart,test/w66/table_host_layout_test.dart	docs/plans/w66/briefs/W66.B3.md	bash tool/w66_gate.sh check test/w66/table_host_layout_test.dart test/w55	pass
 W66.C2	luna	docs/plans/w66/evidence/C2.md	docs/plans/w66/briefs/W66.C2.md	test -s docs/plans/w66/evidence/C2.md	pass
+W66.E2	luna	test/extensions_page_test.dart	docs/plans/w66/briefs/W66.E2.md	for i in 1 2 3 4 5; do bash tool/w66_gate.sh check test/extensions_page_test.dart || exit 1; done; bash tool/w66_gate.sh check test/extensions_page_test.dart test/w64	pass

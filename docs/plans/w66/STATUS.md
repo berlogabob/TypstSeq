@@ -1,6 +1,7 @@
 # Wave 66 status
 Updated by the loop each tick. Newest first.
 
+- 12:05: B5 B3 C2 pass (luna, 0 min). Phase B code done. C2 traced the empty file: pan/zoom or fitNeverViewed -> viewportChanged -> scheduleSave -> writeBoard (whiteboard.dart:632-698). Next: E2 (luna, loop), then C3 (Sonnet, big file).
 - 11:46: B4 BLOCKED 6x, not flint's fault: D3 had committed a broken import; check gate lacked analyze (N3, fixed). B4 test is right and passes the gate now. Loop restarted on B5 B3 C2.
 - 11:40: D3 B1 C1 E1 pass (luna, 0-1 min each). Evidence read. Queued B4 (flint) B5 B3 C2 (luna). E1 has no slowdown proof (worker may not run flutter): E2 brief to include the proof run by the gate.
 - 11:15: D1 pass (luna a2 after flint STUCK). D2 code right but BLOCKED by an old exact-map test; Claude adjusted the test, gate green. Next: D3, B1, C1, E1 (loop restarted).
