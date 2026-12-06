@@ -2924,5 +2924,6 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N20 (user 17:11) Kanban user statuses: default regular set (GitHub Projects-like) + custom columns
 - [ ] W66.N21 (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
 - [ ] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks
-- [ ] W66.N23 (user 17:11) Kanban: tap a card to edit the task
+- [ ] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task
 - [ ] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal
+- [ ] W66.N15b (user 17:18) issue cards render empty text + raw marker-id chip; show the journal line text, the source note title, and open it on tap
