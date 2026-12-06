@@ -41,3 +41,4 @@ W67.B-3	flint-v1.1	20:45	10	packages/tylog_core/test/w67_enrich_link_label_test.
 W67.B-5	flint-v1.1	20:56	0	tool/test_w67_enrich_added.py	0	pass	1
 W67.B-6	gpt-6-luna	20:56	0	tool/enrich_worker.py	0	pass	1
 W67.B-7	flint-v1.1	20:56	0	packages/tylog_core/test/w67_enrich_card_key_test.dart	0	pass	1
+W67.B-8	gpt-6-luna	20:56	2	packages/tylog_core/lib/src/enrich_cards.dart	0	pass	1

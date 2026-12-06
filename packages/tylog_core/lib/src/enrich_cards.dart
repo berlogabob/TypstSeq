@@ -237,7 +237,7 @@ List<EnrichLineCard> enrichLineCards({
           willLinkCount: count,
           primaryLabel: enrichPrimaryLabel(count, loan),
           key:
-              '$line|${source.replaceAllMapped(markup, (match) => match[2]!).replaceFirst(RegExp(r'^\s*[-+*] '), '')}|${signatures.join('|')}|${loan != null}',
+              '${source.replaceAllMapped(markup, (match) => match[2]!).replaceFirst(RegExp(r'^\s*[-+*] '), '')}|${signatures.join('|')}|${loan != null}',
         );
       })(),
   ];
