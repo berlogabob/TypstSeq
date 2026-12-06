@@ -130,7 +130,7 @@ extension _SettingsFlow on _HomeScreenState {
                             device: registry?.deviceId,
                             deviceName: aiDeviceName(),
                           );
-                          unawaited(_syncNow());
+                          unawaited(_syncNow(prompt: false));
                         },
                   readWorkers: vault == null
                       ? null
@@ -142,7 +142,7 @@ extension _SettingsFlow on _HomeScreenState {
                       ? null
                       : (policy) async {
                           await writeAudioPolicy(vault!.storage, policy);
-                          unawaited(_syncNow());
+                          unawaited(_syncNow(prompt: false));
                         },
                   onProcessAudio: vault == null
                       ? null
@@ -150,7 +150,7 @@ extension _SettingsFlow on _HomeScreenState {
                           final currentVault = vault!;
                           await requestProcessNow(currentVault.storage);
                           _processingJobWritten(currentVault, processNowPath);
-                          unawaited(_syncNow());
+                          unawaited(_syncNow(prompt: false));
                         },
                   screenshotsMode: registry?.screenshotsMode ?? 'off',
                   screenshotsTime: registry?.screenshotsTime ?? '03:00',
@@ -182,7 +182,7 @@ extension _SettingsFlow on _HomeScreenState {
                       );
                       await registry?.setScreenshotsOcr(mode, time);
                     } else {
-                      unawaited(_syncNow());
+                      unawaited(_syncNow(prompt: false));
                     }
                   },
                   readScreenshotsWanted: () async {
@@ -216,7 +216,7 @@ extension _SettingsFlow on _HomeScreenState {
                       );
                     } else {
                       await requestScreenshotsRun(vault!.storage);
-                      unawaited(_syncNow());
+                      unawaited(_syncNow(prompt: false));
                     }
                   },
                   pdfPaper: registry?.pdfPaper ?? 'a4',

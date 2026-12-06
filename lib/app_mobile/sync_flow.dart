@@ -1,11 +1,11 @@
 part of '../app_mobile.dart';
 
 extension _SyncFlow on _HomeScreenState {
-  Future<void> _syncNow({String trigger = 'manual'}) async {
+  Future<void> _syncNow({String trigger = 'manual', bool prompt = true}) async {
     try {
       await workspace.syncNow(trigger: trigger);
     } on WorkspaceSyncNotConfigured {
-      await _showSyncSettings();
+      if (prompt) await _showSyncSettings();
     }
   }
 

@@ -3104,7 +3104,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.G-6 N7 _written_by.name, stateful AiPage (parent lib/app_mobile.dart) (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W67.G-7 N7 pass name: at app_mobile.dart:2232 (screenshots settings write)
 - [x] W67.G-8 N9 test: an AI settings save with Nextcloud not configured shows no Connect Nextcloud dialog (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.G-9 N9 _syncNow({prompt}) and prompt:false at the five settings call sites (parent lib/app_mobile.dart)
+- [x] W67.G-9 N9 _syncNow({prompt}) and prompt:false at the five settings call sites (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.G-10 N13 MANUAL tonight: tool/championship/run.sh unsloth/flint-v1.1-GGUF, verify LaunchAgents restored, write 5 lines
 - [ ] W67.H-1 N8 test: query while search is not ready shows Indexing search, then the result without retyping
 - [ ] W67.H-2 N8 searchReady/searchRevision into LibraryView, Indexing search state, re-run on ready
