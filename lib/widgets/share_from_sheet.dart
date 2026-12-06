@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show queryNeedles, containsAnyNeedle;
 import 'package:tylog_core/values.dart';
 
 import '../models.dart';
@@ -63,6 +65,7 @@ class _ShareFromSheetState extends State<ShareFromSheet> {
     final candidates = widget.notes
         .where((n) => n.kind == 'person' || n.kind == 'note')
         .toList();
+    final needles = queryNeedles(query);
     final visible = query.trim().isEmpty
         ? [
             for (final id in widget.recent)
@@ -71,13 +74,8 @@ class _ShareFromSheetState extends State<ShareFromSheet> {
         : candidates
               .where(
                 (n) =>
-                    n.title.toLowerCase().contains(
-                      query.trim().toLowerCase(),
-                    ) ||
-                    n.aliases.any(
-                      (a) =>
-                          a.toLowerCase().contains(query.trim().toLowerCase()),
-                    ),
+                    containsAnyNeedle(n.title, needles) ||
+                    n.aliases.any((a) => containsAnyNeedle(a, needles)),
               )
               .toList();
     return Padding(

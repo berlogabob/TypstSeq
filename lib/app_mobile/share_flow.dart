@@ -258,15 +258,15 @@ extension _ShareFlow on _HomeScreenState {
           title: 'Citations',
           child: StatefulBuilder(
             builder: (context, setSheetState) {
-              final q = query.trim().toLowerCase();
-              final filtered = q.isEmpty
+              final needles = queryNeedles(query);
+              final filtered = needles.isEmpty
                   ? entries
                   : entries
                         .where(
                           (entry) =>
-                              entry.title.toLowerCase().contains(q) ||
-                              entry.key.toLowerCase().contains(q) ||
-                              (entry.author ?? '').toLowerCase().contains(q),
+                              containsAnyNeedle(entry.title, needles) ||
+                              containsAnyNeedle(entry.key, needles) ||
+                              containsAnyNeedle(entry.author ?? '', needles),
                         )
                         .toList();
               return Padding(

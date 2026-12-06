@@ -28,6 +28,7 @@ import 'task_agenda.dart';
 import 'today_dock.dart';
 import 'today_sheet.dart';
 import 'ds/app_sheet.dart';
+import 'debounced_search_paths.dart';
 export 'task_agenda.dart' show isTaskInTodayAgenda, isTaskOverdue;
 
 class WorkSurface extends StatelessWidget {
@@ -514,8 +515,11 @@ class LibraryView extends StatelessWidget {
     this.onOpenColumns,
     this.onOpenKindTable,
     this.boardDeviceId = 'unknown',
+    this.searchPaths,
   });
 
+  /// Paths of notes whose text matches a query (the global Search index).
+  final Future<Set<String>> Function(String query)? searchPaths;
   final Future<GitHubClient> Function()? githubClient;
   final bool searchOpen;
   final VaultStorage? boardStorage;
@@ -601,6 +605,7 @@ class LibraryView extends StatelessWidget {
                     onOpenKindTable: onOpenKindTable,
                   ),
                   _ArticlesShelf(
+                    searchPaths: searchPaths,
                     searchOpen: searchOpen,
                     articleJobs: articleJobs,
                     index: index,
@@ -617,6 +622,7 @@ class LibraryView extends StatelessWidget {
                     onShelfPrefsChanged: onShelfPrefsChanged,
                   ),
                   _ArticlesShelf(
+                    searchPaths: searchPaths,
                     searchOpen: searchOpen,
                     kind: 'screenshot',
                     imageResolver: imageResolver,
@@ -942,8 +948,10 @@ class _ArticlesShelf extends StatefulWidget {
     required this.shelfPrefs,
     required this.onShelfPrefsChanged,
     this.searchOpen = false,
+    this.searchPaths,
   });
 
+  final Future<Set<String>> Function(String query)? searchPaths;
   final bool searchOpen;
   final String kind;
   final Future<Uint8List?> Function(String)? imageResolver;
@@ -967,6 +975,12 @@ class _ArticlesShelf extends StatefulWidget {
 
 class _ArticlesShelfState extends State<_ArticlesShelf> {
   final _query = TextEditingController();
+  late final _textHits = DebouncedSearchPaths(
+    search: widget.searchPaths,
+    onChanged: () {
+      if (mounted) setState(() {});
+    },
+  );
   String? statusFilter;
   String? relevanceFilter;
   String? categoryFilter;
@@ -976,7 +990,10 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
   @override
   void didUpdateWidget(covariant _ArticlesShelf oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.searchOpen && !widget.searchOpen) _query.clear();
+    if (oldWidget.searchOpen && !widget.searchOpen) {
+      _query.clear();
+      _textHits.update('');
+    }
   }
 
   @override
@@ -1058,6 +1075,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
 
   @override
   void dispose() {
+    _textHits.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -1125,6 +1143,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
         : all
               .where(
                 (note) =>
+                    _textHits.paths.contains(note.path) ||
                     has(note.title) ||
                     note.tags.any(has) ||
                     has(_source(note) ?? '') ||
@@ -1217,7 +1236,10 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
           searchKey: Key('${screenshots ? 'screenshots' : 'articles'}-search'),
           filtersKey: screenshots ? const Key('screenshots-filters') : null,
           hintText: 'Search ${screenshots ? 'screenshots' : 'articles'}',
-          onChanged: (_) => setState(() {}),
+          onChanged: (text) {
+            _textHits.update(text);
+            setState(() {});
+          },
           trailing: [
             PopupMenuButton<String>(
               key: Key('${screenshots ? 'screenshots' : 'articles'}-sort'),

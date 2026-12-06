@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show queryNeedles, containsAnyNeedle;
 
 import 'app_icons.dart';
 import 'constants.dart';
@@ -213,8 +215,12 @@ class _PickerListState extends State<_PickerList> {
     ).hasMatch(title)) {
       return 2;
     }
-    if (title.contains(q)) return 3;
-    if (aliases.any((alias) => alias.contains(q))) return 4;
+    final needles = queryNeedles(q);
+    if (title.contains(q) || containsAnyNeedle(note.title, needles)) return 3;
+    if (aliases.any((alias) => alias.contains(q)) ||
+        note.aliases.any((alias) => containsAnyNeedle(alias, needles))) {
+      return 4;
+    }
     if (note.id.toLowerCase().contains(q)) return 5;
     return null;
   }

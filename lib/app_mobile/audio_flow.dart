@@ -3,6 +3,7 @@ part of '../app_mobile.dart';
 extension _AudioFlow on _HomeScreenState {
   Widget _audioShelf(List<NoteRef> notes) => AudioShelf(
     notes: notes,
+    searchPaths: _searchPaths,
     onOpen: (note) => unawaited(_openAudioNote(note)),
     onRecord: () => unawaited(_recordAudioNote()),
     onImport: () => unawaited(_importAudioNote()),

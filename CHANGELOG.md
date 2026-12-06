@@ -3,6 +3,13 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.34.2+197
+
+### Fixed
+
+- Library tab search finds names across Cyrillic and Latin (W64.65).
+- Library Articles, Screenshots and Audio tabs search note text (OCR, translations) like global Search (W64.66).
+
 ## 0.34.1+196
 
 ### Fixed

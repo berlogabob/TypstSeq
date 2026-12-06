@@ -2849,6 +2849,8 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 
 - [x] W64.65 (user 2026-12-06, A24 0.34.1) Library tab search (Screenshots, Notes, Articles, Audio, Tasks) only matched the typed script; W64.55 fixed only the global index. Root: each tab had its own toLowerCase().contains. Fix: one shared queryNeedles/containsAnyNeedle in tylog_core (search_index.dart) used by every Library filter; test/unified_notes_test.dart fails before.
 
+- [x] W64.66 (user 2026-12-06) Library tabs did not search note text (OCR, translations) that global Search finds -> LibraryView takes searchPaths (global Search index, 250 ms debounce, stale answers dropped); Articles/Screenshots/Audio tabs merge it with the local filter; share/picker filters use queryNeedles
+
 ## Wave 65 (2026-12-06): proposed entities (self-improving enrichment, thesis)
 User 2026-12-06: "it must be done with self learning improve layer". Everything in the app is in the graph; an extracted but unresolved mention (Stravinsky in shot-b762c71df0ee862e, mentions/screenshots/... 2026-11-12) must surface as a proposed entity, not vanish. Default (questions.md Q17): after 0.34.1, not inside it.
 - [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds

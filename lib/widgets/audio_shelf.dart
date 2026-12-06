@@ -8,6 +8,7 @@ import 'audio_sheets.dart';
 import 'constants.dart';
 import 'ds/library_toolbar.dart';
 import 'ds/app_empty_state.dart';
+import 'debounced_search_paths.dart';
 
 /// Library > Audio: every `kind: audio` note, newest first, plus record/import.
 class AudioShelf extends StatefulWidget {
@@ -17,7 +18,10 @@ class AudioShelf extends StatefulWidget {
     required this.onOpen,
     required this.onRecord,
     required this.onImport,
+    this.searchPaths,
   });
+
+  final Future<Set<String>> Function(String query)? searchPaths;
 
   final List<NoteRef> notes;
   final ValueChanged<NoteRef> onOpen;
@@ -30,9 +34,16 @@ class AudioShelf extends StatefulWidget {
 
 class _AudioShelfState extends State<AudioShelf> {
   final _query = TextEditingController();
+  late final _textHits = DebouncedSearchPaths(
+    search: widget.searchPaths,
+    onChanged: () {
+      if (mounted) setState(() {});
+    },
+  );
 
   @override
   void dispose() {
+    _textHits.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -43,7 +54,9 @@ class _AudioShelfState extends State<AudioShelf> {
     final audio = [
       for (final n in widget.notes)
         if (n.kind == 'audio' &&
-            (containsAnyNeedle(n.title, needles) ||
+            (needles.isEmpty ||
+                _textHits.paths.contains(n.path) ||
+                containsAnyNeedle(n.title, needles) ||
                 n.aliases.any((alias) => containsAnyNeedle(alias, needles))))
           n,
     ]..sort((a, b) => b.id.compareTo(a.id)); // ids carry the timestamp
@@ -53,7 +66,10 @@ class _AudioShelfState extends State<AudioShelf> {
           controller: _query,
           searchKey: const Key('audio-search'),
           hintText: 'Search audio',
-          onChanged: (_) => setState(() {}),
+          onChanged: (text) {
+            _textHits.update(text);
+            setState(() {});
+          },
         ),
         Padding(
           padding: const EdgeInsets.all(kSpace16),

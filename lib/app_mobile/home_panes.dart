@@ -2,7 +2,13 @@ part of '../app_mobile.dart';
 
 // Widgets cut out of _HomeScreenState.build (W63.13); context is the State's.
 extension _HomePanes on _HomeScreenState {
+  /// Same index as global Search, so a tab finds what Search finds.
+  Future<Set<String>> _searchPaths(String query) async => {
+    for (final r in await workspace.searchNotes(query, limit: 1000)) r.path,
+  };
+
   Widget _libraryPane(Vault? v, CommunityMap? communities) => LibraryView(
+    searchPaths: _searchPaths,
     searchOpen: _librarySearchOpen,
     favoriteIds: _favoriteIds,
     recentPaths: _recentPaths(),
