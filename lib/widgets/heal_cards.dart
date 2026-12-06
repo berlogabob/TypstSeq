@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/tylog_core.dart' show HealRecord;
 
-import 'app_icons.dart';
 import 'constants.dart';
 
 /// One review card: [before] and [after] are the span with context (`healPreview`).
@@ -127,6 +126,7 @@ class HealCardsPanel extends StatefulWidget {
 
   /// Tap on the note title opens its path.
   final ValueChanged<String>? onOpen;
+
   /// Title lookup by path.
   final String Function(String path)? titleOf;
 
@@ -146,6 +146,8 @@ class _HealCardsPanelState extends State<HealCardsPanel> {
       :onDecline,
       :onLater,
       :onUndo,
+      :onOpen,
+      :titleOf,
     ) = widget;
     final text = Theme.of(context).textTheme;
     final left = cards.length - _shown;
@@ -153,67 +155,99 @@ class _HealCardsPanelState extends State<HealCardsPanel> {
       String name,
       String id,
       String tip,
-      IconData icon,
+      String label,
       VoidCallback onTap,
-    ) => IconButton(
-      key: Key('heal-$name-$id'),
-      tooltip: tip,
-      icon: Icon(icon),
-      constraints: const BoxConstraints(
-        minWidth: kMinTapTarget,
-        minHeight: kMinTapTarget,
+    ) => Tooltip(
+      message: tip,
+      child: TextButton(
+        key: Key('heal-$name-$id'),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(kMinTapTarget, kMinTapTarget),
+        ),
+        onPressed: onTap,
+        child: Text(label),
       ),
-      onPressed: onTap,
     );
+    String cut(String value) =>
+        value.length > 40 ? value.substring(0, 40) : value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final card in cards.take(_shown))
-          Padding(
-            key: Key('heal-card-${card.record.id}'),
-            padding: const EdgeInsets.symmetric(
-              horizontal: kSpace16,
-              vertical: kSpace8,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  healDetectorLabel(card.record.detector),
-                  style: text.titleSmall,
+          Builder(
+            builder: (context) {
+              final s = healSentence(
+                card.record,
+                titleOf?.call(card.record.subject) ?? card.record.subject,
+              );
+              return Padding(
+                key: Key('heal-card-${card.record.id}'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kSpace16,
+                  vertical: kSpace8,
                 ),
-                const SizedBox(height: kSpace4),
-                Text(card.before, style: text.bodySmall),
-                Text(card.after, style: text.bodySmall),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (card.record.edits.isNotEmpty)
-                      action(
-                        'accept',
-                        card.record.id,
-                        'Accept',
-                        Icons.check,
-                        () => onAccept(card),
-                      ),
-                    action(
-                      'decline',
-                      card.record.id,
-                      'Decline',
-                      AppIcons.close,
-                      () => onDecline(card),
+                    Text(s.what, style: text.titleSmall),
+                    Text(
+                      healDetectorLabel(card.record.detector),
+                      style: text.bodySmall,
                     ),
-                    action(
-                      'later',
-                      card.record.id,
-                      'Later',
-                      AppIcons.schedule,
-                      () => onLater(card),
+                    InkWell(
+                      onTap: onOpen == null
+                          ? null
+                          : () => onOpen(card.record.subject),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: kMinTapTarget,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(s.where, style: text.bodySmall),
+                        ),
+                      ),
+                    ),
+                    Text(s.why, style: text.bodySmall),
+                    if (card.record.detector == 'create-page')
+                      Text('New page starts with: ${card.after}')
+                    else ...[
+                      Text('Before: ${card.before}'),
+                      Text('After: ${card.after}'),
+                    ],
+                    Text(card.before, style: text.bodySmall),
+                    Text(card.after, style: text.bodySmall),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (card.record.edits.isNotEmpty)
+                          action(
+                            'accept',
+                            card.record.id,
+                            'Accept',
+                            'Apply',
+                            () => onAccept(card),
+                          ),
+                        action(
+                          'decline',
+                          card.record.id,
+                          'Decline',
+                          'Reject',
+                          () => onDecline(card),
+                        ),
+                        action(
+                          'later',
+                          card.record.id,
+                          'Later',
+                          'Later',
+                          () => onLater(card),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         if (left > 0)
           Padding(
@@ -233,25 +267,41 @@ class _HealCardsPanelState extends State<HealCardsPanel> {
             child: Text('Recently auto-fixed', style: text.titleSmall),
           ),
         for (final record in recent)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kSpace16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    healDetectorLabel(record.detector),
-                    style: text.bodyMedium,
-                  ),
+          Builder(
+            builder: (context) {
+              final title = titleOf?.call(record.subject) ?? record.subject;
+              final what = healSentence(record, title).what;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: kSpace16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('$what in $title', style: text.bodyMedium),
+                          Text(
+                            healDetectorLabel(record.detector),
+                            style: text.bodySmall,
+                          ),
+                          if (record.edits.isNotEmpty)
+                            Text(
+                              '${cut(record.edits.first.before)} -> ${cut(record.edits.first.after)}',
+                            ),
+                        ],
+                      ),
+                    ),
+                    action(
+                      'undo',
+                      record.id,
+                      'Undo',
+                      'Undo',
+                      () => onUndo(record),
+                    ),
+                  ],
                 ),
-                action(
-                  'undo',
-                  record.id,
-                  'Undo',
-                  Icons.undo,
-                  () => onUndo(record),
-                ),
-              ],
-            ),
+              );
+            },
           ),
       ],
     );

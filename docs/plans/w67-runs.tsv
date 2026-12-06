@@ -97,3 +97,6 @@ W67.D-6	gpt-6-luna	22:43	0	lib/review_queue.dart	0	pass	1
 W67.D-8	flint-v1.1	22:44	1	test/w67/heal_sentence_test.dart,lib/widgets/heal_cards.dart	0	pass	1
 W67.D-9	gpt-6-luna	22:46	0	lib/widgets/heal_cards.dart	0	pass	1
 W67.D-10	flint-v1.1	22:46	3	test/w67/heal_cards_layout_test.dart	0	pass	1
+W67.D-11	gpt-6-luna	22:51	0	lib/widgets/heal_cards.dart	0	fail	2
+W67.D-11	gpt-6.1-terra	22:52	1	lib/widgets/heal_cards.dart	0	fail	1
+W67.D-11	gpt-6.1-terra	22:53	0	lib/widgets/heal_cards.dart	0	pass	2
