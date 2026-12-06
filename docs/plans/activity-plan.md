@@ -2927,3 +2927,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task
 - [ ] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal
 - [ ] W66.N15b (user 17:18) issue cards render empty text + raw marker-id chip; show the journal line text, the source note title, and open it on tap
+- [ ] W66.N25 (user 17:19) audio: show a readable title next to the raw shared file name (planned 2 names); today only a hand-added alias works
+- [ ] W66.N26 (user 17:20) audio: AI transcription proposes title/alias + tags, same pipeline as screenshots
+- [ ] W66.N27 (user 17:20) share flow person picker: picking Roume for a shared screenshot failed, only Flor could be added
+- [ ] W66.N28 (user 17:20) research: can the share intent (Telegram/WhatsApp) give the original sender/channel; fallback = source app + AI from content
