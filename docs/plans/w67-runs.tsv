@@ -56,3 +56,5 @@ W67.B-21	gpt-6-luna	21:06	2	packages/tylog_core/lib/src/enrich_article_tags.dart
 W67.B-22	flint-v1.1	21:08	0	test/w67/enrich_article_tag_flow_test.dart,lib/widgets/enrich_review.dart	0	pass	1
 W67.C-1	flint-v1.1	21:08	0	test/w67/atom_label_test.dart	0	pass	1
 W67.C-2	gpt-6-luna	21:09	0	lib/rich_editor/editor_parse.dart	0	pass	1
+W67.C-3	flint-v1.1	21:09	3		0	fail	1
+W67.C-3	flint-v1.1	21:13	6	test/w67/divider_spec_test.dart,lib/rich_editor/divider_spec.dart	0	pass	2
