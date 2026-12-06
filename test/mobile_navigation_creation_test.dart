@@ -564,7 +564,8 @@ void main() {
         .onDestinationSelected!(2);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-header-search')), findsOneWidget);
-    expect(find.byKey(const Key('page-header-more')), findsOneWidget);
+    // W66.N17: one More, in the nav bar; the header has none.
+    expect(find.byKey(const Key('page-header-more')), findsNothing);
     expect(find.byKey(const Key('notes-search')), findsNothing);
     await tester.tap(find.byKey(const Key('page-header-search')));
     await tester.pumpAndSettle();
@@ -572,10 +573,7 @@ void main() {
     await tester.tap(find.byKey(const Key('page-header-search')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('notes-search')), findsNothing);
-    await tester.tap(find.byKey(const Key('page-header-more')));
-    await tester.pumpAndSettle();
-    expect(find.text('New page'), findsOneWidget);
-    Navigator.of(tester.element(find.byType(AppSheet))).pop();
+
     await tester.pumpAndSettle();
   });
 

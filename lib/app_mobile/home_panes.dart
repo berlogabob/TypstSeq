@@ -487,9 +487,7 @@ extension _HomePanes on _HomeScreenState {
                       )
                     : null,
                 searchActive: _librarySearchOpen,
-                onMore: mode == 'library'
-                    ? () => unawaited(_showMoreMenu(linksPanel))
-                    : null,
+                // No header More: the nav bar's More opens the same menu (W66.N17).
                 // The slot is always there, so the title never jumps when the
                 // back button appears (e.g. stepping from Today to another day).
                 leading:
