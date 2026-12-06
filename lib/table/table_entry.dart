@@ -164,7 +164,7 @@ class _TableHostState extends State<TableHost> {
           controller: _controller,
           title: data?.title ?? '',
           icon: AppIcons.table,
-          initialLayout: widget.desktop ? ViewLayout.table : ViewLayout.cards,
+          initialLayout: ViewLayout.table,
           onViewChanged: _viewChanged,
           onOpenUrl: openExternalUrl,
           onCopySaved: widget.storage == null ? null : _copySaved,

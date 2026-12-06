@@ -2870,7 +2870,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase B: W64.63 new note table looks uneditable
 - [x] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md (gpt-6-luna, 0 min, attempt 1)
-- [ ] W66.B3 (luna) impl + test: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards (B2 merged in: the test needs a real source setup, luna not flint)
+- [x] W66.B3 (luna) impl + test: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards (B2 merged in: the test needs a real source setup, luna not flint) (gpt-6-luna, 0 min, attempt 1)
 - [x] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
 - [x] W66.B5 (luna) impl: muted "Untitled row" in lib/widgets/ds/record_card.dart:65-71 (gpt-6-luna, 0 min, attempt 1)
 
