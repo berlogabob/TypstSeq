@@ -26,3 +26,4 @@ Vault corpus: flowchart 6, gantt 3, mindmap 2, pie 2, timeline 1, xychart 1. Def
 - Q15: go: fresh real-vault copy on the P30 as a second vault (sync off), see W64.38k.
 - Q16: go: mindmap imported; gantt/pie/xychart stay as fences.
 - Q17 (2026-12-06): proposed entities (W65) ship after 0.34.1, not inside it. Default applied: Wave 65 after the release.
+- Q18 (2026-12-06, W66.C4): 3 empty entity board files in the real vault (list in docs/plans/w66/evidence/C4.md) only make their places show in Library › Boards. Default: leave them; you can remove each with the row menu › Delete board. Say "clean boards" and I delete all 3.

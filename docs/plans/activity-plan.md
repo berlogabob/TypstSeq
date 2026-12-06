@@ -2878,7 +2878,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.C1 (luna) investigate every write-on-open path -> evidence/C1.md (gpt-6-luna, 1 min, attempt 1)
 - [x] W66.C2 (luna) investigate: viewport-only change on an entity board with no file -> which write (C1 found no date-slug builder; Castle id = entity id, viewport moved) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W66.C3 (Sonnet, whiteboard.dart > 1000 lines) test + impl: a viewport-only change (pan, zoom, fitNeverViewed) never creates a board file (C2: whiteboard.dart:632-698 viewportChanged -> scheduleSave -> writeBoard); openEntityWhiteboard (whiteboard.dart:426-438) no longer writes eagerly
-- [ ] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
+- [x] W66.C4 (Claude, read-only) real vault audit: count + list empty scoped boards -> evidence/C4.md; cleanup offered to the user (questions)
 
 ### Phase D: W64.60b part 2, ai.json records its writer
 - [x] W66.D0 (luna) stub: writeAiSettings(device:) no-op (gpt-6-luna, 0 min, attempt 1)
