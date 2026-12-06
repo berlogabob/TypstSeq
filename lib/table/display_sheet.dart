@@ -49,6 +49,10 @@ bool? pinnedOf(DatabaseView v) {
   return pinned is bool ? pinned : null;
 }
 
+bool effectivePin(DatabaseView view, double width) {
+  throw UnimplementedError();
+}
+
 /// Asks for a view name (Cancel, filled Save); null when cancelled or blank.
 Future<String?> askViewName(BuildContext context, {required String initial}) =>
     showDialog<String>(

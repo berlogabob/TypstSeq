@@ -59,6 +59,7 @@ class TableGrid extends StatefulWidget {
     this.rowLines = 1,
     this.showAddHint = false,
     this.pinned = true,
+    this.blankCorner = false,
   }) : assert(rowLines >= 1 && rowLines <= 3);
 
   final TableData data;
@@ -76,6 +77,9 @@ class TableGrid extends StatefulWidget {
   /// keeps them pinned; `false` lets the header row and the first column
   /// scroll with the rest.
   final bool pinned;
+
+  /// Whether the header cell of column 0 draws no text or icon.
+  final bool blankCorner;
 
   @override
   State<TableGrid> createState() => _TableGridState();
