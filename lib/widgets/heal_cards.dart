@@ -29,6 +29,12 @@ String healDetectorLabel(String detector) => switch (detector) {
   _ => detector,
 };
 
+/// What, where and why for a repair, in words ([noteTitle] = title of the note named by `record.subject`).
+({String what, String where, String why}) healSentence(
+  HealRecord record,
+  String noteTitle,
+) => throw UnimplementedError();
+
 /// Cards shown at first and added per "Show more": a vault with thousands of
 /// broken links built every card at once (FR recheck on the P30).
 const kHealCardsPage = 20;
@@ -42,11 +48,18 @@ class HealCardsPanel extends StatefulWidget {
     required this.onDecline,
     required this.onLater,
     required this.onUndo,
+    this.onOpen,
+    this.titleOf,
   });
   final List<HealCard> cards;
   final List<HealRecord> recent; // auto-fixed lately, newest first
   final Future<void> Function(HealCard) onAccept, onDecline, onLater;
   final Future<void> Function(HealRecord) onUndo;
+
+  /// Tap on the note title opens its path.
+  final ValueChanged<String>? onOpen;
+  /// Title lookup by path.
+  final String Function(String path)? titleOf;
 
   @override
   State<HealCardsPanel> createState() => _HealCardsPanelState();
