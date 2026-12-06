@@ -3076,7 +3076,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.E-11 pipeline test: _apply_ai_settings with only mode set returns None without KeyError and logs
 - [ ] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
 - [ ] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
-- [ ] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint
+- [x] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
 - [ ] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different
 - [ ] W67.F-2 N25 audio card readable title with raw name subtitle
