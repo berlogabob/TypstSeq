@@ -567,8 +567,10 @@ void main() {
     test('exact date phrase ranks first inside the same title tier', () async {
       final root = await Directory.systemTemp.createTemp('tylog_search_num_');
       addTearDown(() => root.delete(recursive: true));
-      final scattered = List.filled(20, 'Year 2026. Item 11. Row 12.')
-          .join(' ');
+      final scattered = List.filled(
+        20,
+        'Year 2026. Item 11. Row 12.',
+      ).join(' ');
       final index = await _buildIndex(root, {
         'journal':
             '#show: tylog.note.with(id: "journal", title: "2026-11-12")\nDay.',
@@ -636,14 +638,11 @@ void main() {
       final numberResults = index.search('2026');
       expect(numberResults.map((r) => r.id), containsAll(['exact', 'journal']));
       expect(numberResults, hasLength(2));
+      expect(numberResults.where((r) => r.id == 'exact').single.textHits, 1);
       expect(
-        numberResults.where((r) => r.id == 'exact').single.textHits,
-        1,
-      );
-      expect(
-        numberResults.where((r) => r.matchedIn == SearchMatch.text).every(
-          (r) => r.textHits <= 1,
-        ),
+        numberResults
+            .where((r) => r.matchedIn == SearchMatch.text)
+            .every((r) => r.textHits <= 1),
         isTrue,
       );
     });
@@ -668,5 +667,18 @@ void main() {
       );
       expect(loaded.search('2026-11-12'), isEmpty);
     });
+  });
+
+  test('W64.55 cross-script query finds the other spelling', () async {
+    final root = await Directory.systemTemp.createTemp('xscript');
+    addTearDown(() => root.delete(recursive: true));
+    final index = await _buildIndex(root, {
+      'a': '#show: tylog.note.with(id: "a", title: "Shot")\nStravinsky concert',
+      'b': '#show: tylog.note.with(id: "b", title: "Other")\nplain words',
+    });
+    expect(index.search('Стравинский').map((r) => r.id), ['a']);
+    expect(index.search('Stravinsky').map((r) => r.id), ['a']);
+    expect(index.search('plain').map((r) => r.id), ['b']);
+    expect(index.search('ПЛЕЙН').map((r) => r.id), isEmpty);
   });
 }
