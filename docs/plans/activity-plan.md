@@ -3071,7 +3071,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-6 N45 Junk label + ledger append before delete; update the Delete article assertion (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.E-7 N45 pipeline test: load_junk also reads <vault>/_system/settings/junk-urls.jsonl
 - [ ] W67.E-8 N45 pipeline: load_junk reads the vault ledger (Q12 URL only)
-- [ ] W67.E-9 Articles-off pytest: collect_links with mode off and bare links reports a health finding
+- [x] W67.E-9 Articles-off pytest: collect_links with mode off and bare links reports a health finding (flint-v1.1, 18 min, attempt 1)
 - [ ] W67.E-10 Articles-off: worker health finding "Articles is off" when bare links exist
 - [ ] W67.E-11 pipeline test: _apply_ai_settings with only mode set returns None without KeyError and logs
 - [ ] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
