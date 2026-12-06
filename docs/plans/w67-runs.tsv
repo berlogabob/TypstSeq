@@ -62,3 +62,6 @@ W67.C-4	gpt-6-luna	21:19	0	lib/rich_editor/divider_spec.dart	0	pass	1
 W67.C-5	flint-v1.1	21:20	1	test/w67/divider_widget_test.dart	0	pass	1
 W67.C-7	flint-v1.1	21:21	2	test/w67/theme_parity_test.dart	0	pass	1
 W67.C-8	gpt-6-luna	21:24	0	typst/vault/theme.typ	0	pass	1
+W67.C-9	flint-v1.1	21:25	20		0	STUCK	1
+W67.C-9	flint-v1.1	21:45	20		0	STUCK	2
+W67.C-9	gpt-6-luna	22:05	0	test/w67/image_fold_test.dart	0	pass	1
