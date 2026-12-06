@@ -2945,3 +2945,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N40 (user 17:46) unknown Typst calls must not be labelled "Reference" (editor_parse.dart:446); #line renders as a divider with a style picker
 - [ ] W66.N41 (user 17:46) design: block palette (divider, callout, quote, footnote, citation+bibliography, figure, highlight, outline, pagebreak/columns, math)
 - [ ] W66.N42 (user 17:50) article-pipeline drops images and keeps alt text as bare lines (GitHub README relative images); embed images as attachments, fallback = visible link
+- [ ] W66.N43 (user 17:51) editor/read mode: code blocks in monospace, no wrap, horizontal scroll (folder tree distorted vs preview)
