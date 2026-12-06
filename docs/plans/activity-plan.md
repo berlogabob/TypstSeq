@@ -3001,7 +3001,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.B-4 N30 _linkableIndex skips ref-note labels; resolveEnrichDay drops self-link decisions
 - [x] W67.B-5 N30 pytest: body_lines skips "- Added:" lines like "- Read:" (flint-v1.1, 0 min, attempt 1)
 - [x] W67.B-6 N30 body_lines skips "- Added:" lines (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.B-7 N31 test: a card key does not change when the line moves; old-format skipped keys still match
+- [x] W67.B-7 N31 test: a card key does not change when the line moves; old-format skipped keys still match (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.B-8 N31 drop the line number from EnrichLineCard.key; match old keys by prefix
 - [ ] W67.B-9 N30d test: review row shows a one-line reason (alias / same word / accepted before) when the decision has one
 - [ ] W67.B-10 N30d reason subtitle in _row of enrich_review.dart
