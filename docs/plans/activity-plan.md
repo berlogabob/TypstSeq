@@ -3034,7 +3034,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.C-14 N43 code-block widget with h-scroll; mermaid Convert driven from the tap sheet (parent lib/rich_editor.dart)
 - [x] W67.C-15 N44 test + stub: parseAsciiTree rows, variants, null for ordinary code (flint-v1.1, 0 min, attempt 1)
 - [x] W67.C-16 N44 implement parseAsciiTree, export (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.C-17 N44 tree function in the tylog-diagram package + package test file
+- [x] W67.C-17 N44 tree function in the tylog-diagram package + package test file (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-18 N44 MANUAL render tests/tree.typ to PNG, look at it, add the golden line
 - [ ] W67.C-19 N44 test + stub: withTreeBlocks replaces tree fences by tree calls; transformed source compiles
 - [ ] W67.C-20 N44 implement withTreeBlocks

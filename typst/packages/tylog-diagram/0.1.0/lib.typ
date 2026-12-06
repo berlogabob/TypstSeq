@@ -1,4 +1,5 @@
 // tylog-diagram: draws a laid-out board. Contract: docs/plans/w64/diagram-data.md
+#import "src/tree.typ": tree
 #import "src/page.typ": bounds, page-fit
 #import "src/frames.typ": draw-frame
 #import "src/edges.typ": draw-edge
