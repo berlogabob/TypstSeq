@@ -2939,3 +2939,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N34 (user 17:33) Fill info not-found/mismatch drafts: never shown as an action card (log it silently or auto-expire after 1 day); person notes not looked up on the web unless marked public; check why this keeps "coming back" per the user (5-8 times)
 - [ ] W66.N35 (user 17:34) Problems wording: "Open" -> "Open page", "Open Source" -> "Edit source"; "Fix 19" -> "Fix 19 lines"; human text instead of raw codes (missing-note-header)
 - [ ] W66.N36 (user 17:35) Problems: protected projects/thesis files show no Fix and no reason; say "Protected folder (thesis): fix in Hermes" or hide them from the list
+- [ ] W66.N37 (user 17:37) Repairs cards in plain language: what/where/why, note title + tap to open, labelled actions (Apply / Reject / Later), auto-fixed rows show note + before/after
