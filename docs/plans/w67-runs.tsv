@@ -47,3 +47,4 @@ W67.B-11	flint-v1.1	20:59	0	test/w67/enrich_reject_x_test.dart	0	pass	1
 W67.B-13	flint-v1.1	20:59	2	packages/tylog_core/test/w67_enrich_reject_pair_test.dart	0	pass	1
 W67.B-14	flint-v1.1	21:01	0	test/w67/fill_drafts_test.dart	0	pass	1
 W67.B-15	gpt-6-luna	21:02	1	lib/review_queue.dart	0	pass	1
+W67.B-16	flint-v1.1	21:03	0	tool/test_w67_fill_private.py	0	pass	1
