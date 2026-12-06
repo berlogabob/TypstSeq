@@ -3091,7 +3091,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.F-11 N28 test: a share payload with referrer stores source_app on the note (flint-v1.1, 0 min, attempt 1)
 - [x] W67.F-12 N28 Kotlin referrer into the share payload; Dart stores source_app (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property
-- [ ] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task
+- [x] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.F-15 N26 Incoming card labels for alias/tags (after the accept-branch row)
 - [ ] W67.F-16 N28 test: creating an audio note from a share payload with referrer writes source_app
 - [ ] W67.F-17 N28 wire data[referrer] into the created audio note (_handlePendingShares, _createAudioNote)
