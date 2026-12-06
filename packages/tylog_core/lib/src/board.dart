@@ -8,7 +8,7 @@ import 'storage.dart';
 class BoardColumns {
   const BoardColumns({
     this.field = 'status',
-    this.values = const ['todo', 'doing', 'done'],
+    this.values = const ['backlog', 'todo', 'doing', 'review', 'done'],
     this.showCancelled = false,
     this.extra = const {},
   });
@@ -264,7 +264,7 @@ class Board {
           : const {},
       columns: columns is Map<String, Object?>
           ? BoardColumns.fromJson(columns)
-          : const BoardColumns(),
+          : const BoardColumns(values: ['todo', 'doing', 'done']),
       order: order is Map<String, Object?>
           ? {
               for (final entry in order.entries)
@@ -604,4 +604,12 @@ Set<String> boardEntityIds(VaultIndex index) {
 }
 
 /// Display label of a board column id (W67.A2-7 implements it).
-String boardColumnLabel(String id) => throw UnimplementedError();
+String boardColumnLabel(String id) => switch (id) {
+  'backlog' => 'Backlog',
+  'todo' => 'Todo',
+  'doing' => 'In progress',
+  'review' => 'Review',
+  'done' => 'Done',
+  'cancelled' => 'Cancelled',
+  _ => id.isEmpty ? id : '${id[0].toUpperCase()}${id.substring(1)}',
+};

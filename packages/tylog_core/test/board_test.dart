@@ -208,6 +208,13 @@ void main() {
       expect(board.order, isEmpty);
     });
 
+    test('new boards default to five columns', () {
+      expect(
+        const Board(id: 'n', title: 'N').columns.values,
+        ['backlog', 'todo', 'doing', 'review', 'done'],
+      );
+    });
+
     test('defaults empty JSON and retains required identity fields', () {
       final empty = Board.fromJson({});
       expect(empty.id, '');
