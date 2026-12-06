@@ -25,3 +25,4 @@ Vault corpus: flowchart 6, gantt 3, mindmap 2, pie 2, timeline 1, xychart 1. Def
 - Q9: keep ~/.cache/huggingface for 3 days, then ask again (ask on 2026-12-08).
 - Q15: go: fresh real-vault copy on the P30 as a second vault (sync off), see W64.38k.
 - Q16: go: mindmap imported; gantt/pie/xychart stay as fences.
+- Q17 (2026-12-06): proposed entities (W65) ship after 0.34.1, not inside it. Default applied: Wave 65 after the release.
