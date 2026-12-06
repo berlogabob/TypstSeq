@@ -29,3 +29,5 @@ W67.A2-18	gpt-6-luna	19:14	0	lib/widgets/task_edit_sheet.dart	0	pass	2
 W67.A2-19	flint-v1.1	19:14	14	test/w67/card_tap_test.dart	0	pass	1
 W67.A2-21	flint-v1.1	19:29	0	test/w67/add_task_guard_test.dart	0	pass	1
 W67.A2-23	flint-v1.1	19:29	5	test/w67/edge_scroll_test.dart	0	pass	1
+W67.A2-27	flint-v1.1	19:35	20		0	STUCK	1
+W67.A2-27	flint-v1.1	19:55	8	test/w67/add_task_optimistic_test.dart	0	pass	2

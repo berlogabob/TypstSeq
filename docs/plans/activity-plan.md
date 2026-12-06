@@ -2987,7 +2987,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.A2-24 N10 ScrollController + shared _edgeScroll for all three draggable variants; timer cancelled on end/dispose
 - [ ] W67.A2-25 N10 MANUAL P30 .profiletest drag Todo to Done in one gesture; no task left in Doing
 - [ ] W67.A2-26 N11 MANUAL proof: timestamps around nextTaskId / mutateNote / setState on a .profiletest build vs scan time
-- [ ] W67.A2-27 N11 test: card appears before a slow mutateNote returns; rolled back on false with a snack
+- [x] W67.A2-27 N11 test: card appears before a slow mutateNote returns; rolled back on false with a snack (flint-v1.1, 8 min, attempt 2)
 - [ ] W67.A2-28 N11 _addTask inserts before mutateNote, known ids instead of loadIndex, rollback on failure
 - [ ] W67.A2-29 N38 MANUAL P30 .profiletest CPU profile of Stop then pill tap; appends the ANR fix rows
 - [ ] W67.A2-30 N38 test: Stop hides the pill before the refresh future completes; restored on error
