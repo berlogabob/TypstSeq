@@ -2968,7 +2968,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.A2-5 N19 remove the two New rows; FAB menu on the Boards tab (BoardsTabController)
 - [x] W67.A2-6 N20 test: new boards default to Backlog/Todo/In progress/Review/Done with labels; a saved 3-value board keeps its values (flint-v1.1, 5 min, attempt 1)
 - [x] W67.A2-7 N20 BoardColumns default five columns + label map; update board_test.dart:206 default assertion (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.A2-8 N20 evidence: every reader of columns.values and status vocabulary, behaviour with legacy 3-column boards and with article-pipeline
+- [x] W67.A2-8 N20 evidence: every reader of columns.values and status vocabulary, behaviour with legacy 3-column boards and with article-pipeline (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.A2-9 N20 test + stub: task `column` property bucketing and setTaskColumn writer (compiled with Typst)
 - [ ] W67.A2-10 N20 implement setTaskColumn + column-aware tasksByStatus bucketing, export
 - [ ] W67.A2-11 N20 test: drop into Review writes status todo + column review; headers show labels

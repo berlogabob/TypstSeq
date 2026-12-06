@@ -11,3 +11,4 @@ W67.A2-3	gpt-6-luna	18:44	1	lib/widgets/unified_board.dart	0	pass	2
 W67.A2-4	flint-v1.1	18:46	0	test/w67/boards_fab_test.dart	0	pass	1
 W67.A2-6	flint-v1.1	18:46	5	packages/tylog_core/test/w67_board_columns_test.dart,packages/tylog_core/lib/src/board.dart	0	pass	1
 W67.A2-7	gpt-6-luna	18:52	0	packages/tylog_core/lib/src/board.dart,packages/tylog_core/test/board_test.dart	0	pass	1
+W67.A2-8	gpt-6-luna	18:53	0	docs/plans/w67/evidence/A2-columns-compat.md	0	pass	1
