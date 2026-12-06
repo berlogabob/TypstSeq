@@ -31,3 +31,7 @@ W67.A2-21	flint-v1.1	19:29	0	test/w67/add_task_guard_test.dart	0	pass	1
 W67.A2-23	flint-v1.1	19:29	5	test/w67/edge_scroll_test.dart	0	pass	1
 W67.A2-27	flint-v1.1	19:35	20		0	STUCK	1
 W67.A2-27	flint-v1.1	19:55	8	test/w67/add_task_optimistic_test.dart	0	pass	2
+W67.A2-30	flint-v1.1	20:03	20		0	STUCK	1
+W67.A2-30	flint-v1.1	20:23	20		0	STUCK	2
+W67.A2-30	gpt-6-luna	20:43	0	test/w67/pill_stop_test.dart	0	fail	1
+W67.A2-30	gpt-6-luna	20:44	0	test/w67/pill_stop_test.dart	0	pass	2
