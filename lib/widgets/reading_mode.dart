@@ -223,11 +223,8 @@ class _ReadingModeState extends State<ReadingMode> {
                 ],
               ),
               const Divider(height: 24),
-              // Not just another rating: the caller deletes the article on
-              // 'shit', so this reads as a distinct destructive action
-              // rather than a sixth star. The "…" flags a confirm dialog
-              // follows; the returned value must stay the literal 'shit'
-              // string the caller switches on.
+              // The caller records the source URL and deletes the article on
+              // 'shit'; keep the returned value literal for that branch.
               TextButton.icon(
                 key: const Key('rate-shit'),
                 style: TextButton.styleFrom(
@@ -235,7 +232,19 @@ class _ReadingModeState extends State<ReadingMode> {
                 ),
                 onPressed: () => Navigator.pop(context, 'shit'),
                 icon: const Icon(AppIcons.delete),
-                label: const Text('Delete article'),
+                label: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Junk'),
+                    Text(
+                      'Delete and never fetch this source again',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: kSpace8),
             ],

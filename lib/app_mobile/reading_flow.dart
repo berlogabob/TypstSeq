@@ -268,6 +268,31 @@ extension _ReadingFlow on _HomeScreenState {
       );
     }
     if (value != 'shit' || !mounted) return;
-    if (rated != null) await _deleteArticle(rated, logDeleted: false);
+    if (rated != null) {
+      final url = rated.properties['url'] as String?;
+      if (url != null && url.isNotEmpty) {
+        try {
+          final storage = vault!.storage;
+          const directory = '_system/settings';
+          if (!await storage.exists(directory)) {
+            await storage.createDirectory(directory);
+          }
+          final line =
+              '${jsonEncode({
+                'ts': DateTime.now().toUtc().toIso8601String(),
+                'url': url,
+                'host': Uri.tryParse(url)?.host ?? '',
+                'reason': 'user-junk',
+              })}\n';
+          await storage.appendBytes(
+            '$directory/junk-urls.jsonl',
+            utf8.encode(line),
+          );
+        } catch (error) {
+          debugPrint('Could not record junk URL: $error');
+        }
+      }
+      await _deleteArticle(rated, logDeleted: false);
+    }
   }
 }

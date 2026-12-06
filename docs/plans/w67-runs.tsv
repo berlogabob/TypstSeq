@@ -101,3 +101,4 @@ W67.D-11	gpt-6-luna	22:51	0	lib/widgets/heal_cards.dart	0	fail	2
 W67.D-11	gpt-6.1-terra	22:52	1	lib/widgets/heal_cards.dart	0	fail	1
 W67.D-11	gpt-6.1-terra	22:53	0	lib/widgets/heal_cards.dart	0	pass	2
 W67.E-5	flint-v1.1	22:54	1	test/w67/junk_verdict_test.dart	0	pass	1
+W67.E-6	gpt-6-luna	22:56	0	lib/app_mobile/reading_flow.dart,lib/widgets/reading_mode.dart	0	pass	1
