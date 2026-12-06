@@ -2964,7 +2964,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-1 N14 test: entity with 2 children and no board file shows 3 cards in Whiteboard and writes no file (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-2 N14 extract top-level treeBoardFor(Board, VaultIndex) from the treeBoard getter (no behaviour change)
 - [x] W67.A2-3 N14 UnifiedBoard.load and select seed the in-memory tree board when no file exists (gpt-6-luna, 1 min, attempt 2)
-- [ ] W67.A2-4 N19 test: Boards tab has no stacked New rows; the Library FAB offers New whiteboard / GitHub project board / page
+- [x] W67.A2-4 N19 test: Boards tab has no stacked New rows; the Library FAB offers New whiteboard / GitHub project board / page (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-5 N19 remove the two New rows; FAB menu on the Boards tab (BoardsTabController)
 - [ ] W67.A2-6 N20 test: new boards default to Backlog/Todo/In progress/Review/Done with labels; a saved 3-value board keeps its values
 - [ ] W67.A2-7 N20 BoardColumns default five columns + label map; update board_test.dart:206 default assertion
