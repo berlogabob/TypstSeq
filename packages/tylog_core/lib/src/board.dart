@@ -602,3 +602,6 @@ Set<String> boardEntityIds(VaultIndex index) {
   }
   return owners;
 }
+
+/// Display label of a board column id (W67.A2-7 implements it).
+String boardColumnLabel(String id) => throw UnimplementedError();

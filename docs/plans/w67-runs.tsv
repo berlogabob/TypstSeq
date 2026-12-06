@@ -9,3 +9,4 @@ W67.A1-8	flint-v1.1	18:43	0	test/w67/issue_card_test.dart	0	pass	1
 W67.A2-1	flint-v1.1	18:43	0	test/w67/board_tree_seed_test.dart	0	pass	1
 W67.A2-3	gpt-6-luna	18:44	1	lib/widgets/unified_board.dart	0	pass	2
 W67.A2-4	flint-v1.1	18:46	0	test/w67/boards_fab_test.dart	0	pass	1
+W67.A2-6	flint-v1.1	18:46	5	packages/tylog_core/test/w67_board_columns_test.dart,packages/tylog_core/lib/src/board.dart	0	pass	1
