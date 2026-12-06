@@ -2888,7 +2888,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>" (gpt-6-luna, 1 min, attempt 1)
 
 ### Phase E: W64.62 full-suite flake
-- [ ] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md
+- [x] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md (gpt-6-luna, 0 min, attempt 1)
 - [ ] W66.E2 (luna) fix (brief from E1)
 
 ### Phase F: release 0.34.2

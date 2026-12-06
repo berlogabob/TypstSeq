@@ -11,3 +11,4 @@ W66.D2	gpt-6.1-terra	11:10	0	lib/ai/ai_settings.dart,lib/app_mobile.dart,lib/app
 W66.D3	gpt-6-luna	11:11	1	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,test/w66/ai_settings_writer_test.dart	0	pass	1
 W66.B1	gpt-6-luna	11:12	0	docs/plans/w66/evidence/B1.md	0	pass	1
 W66.C1	gpt-6-luna	11:13	1	docs/plans/w66/evidence/C1.md	0	pass	1
+W66.E1	gpt-6-luna	11:14	0	docs/plans/w66/evidence/E1.md	0	pass	1
