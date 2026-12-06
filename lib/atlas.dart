@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show KnowledgeStatus, NoteRef, VaultIndex;
+    show KnowledgeStatus, NoteRef, VaultIndex, transliterationVariants;
 
 import 'graph.dart' show boundGraphForLayout, colorForSlot, clusterLabelOf;
 
@@ -113,7 +113,12 @@ class AtlasState {
 /// blank query; otherwise [node]'s title contains the trimmed query, ignoring case.
 bool atlasNodeMatches(GraphNode node, String query) {
   final needle = query.trim().toLowerCase();
-  return needle.isEmpty || node.title.toLowerCase().contains(needle);
+  if (needle.isEmpty) return true;
+  final title = node.title.toLowerCase();
+  // Same cross-script rule as note search (W64.55): Стравинский finds Stravinsky.
+  return transliterationVariants(
+    needle,
+  ).any((v) => title.contains(v.toLowerCase()));
 }
 
 Set<T> toggled<T>(Set<T> set, T value) =>

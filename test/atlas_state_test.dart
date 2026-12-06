@@ -79,6 +79,16 @@ void main() {
     expect(atlasNodeMatches(node, 'printer'), isFalse);
   });
 
+  test('atlas search matches a name written in the other script', () {
+    const node = GraphNode(
+      path: 'screenshots/s.typ',
+      title: 'Orquestra Gulbenkian Stravinsky Petrouchka',
+    );
+    expect(atlasNodeMatches(node, 'Стравинский'), isTrue);
+    expect(atlasNodeMatches(node, 'Stravinsky'), isTrue);
+    expect(atlasNodeMatches(node, 'Прокофьев'), isFalse);
+  });
+
   test('atlas search matches hub and day nodes by title', () {
     const hub = GraphNode(
       path: 'concept:laser',
