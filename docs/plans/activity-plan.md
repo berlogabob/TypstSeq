@@ -3060,7 +3060,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.D-7 N36 collapsed protected group with reason (Q10), non-protected missing header text
 - [x] W67.D-8 N37 test + stub: healSentence gives what/where/why per detector with the note title (flint-v1.1, 1 min, attempt 1)
 - [x] W67.D-9 N37 implement healSentence (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.D-10 N37 test: card shows labelled Before/After, tappable note title, text buttons Apply/Reject/Later, keys heal-* kept
+- [x] W67.D-10 N37 test: card shows labelled Before/After, tappable note title, text buttons Apply/Reject/Later, keys heal-* kept (flint-v1.1, 3 min, attempt 1)
 - [ ] W67.D-11 N37 heal card layout, recent rows with note + before/after + Undo
 - [ ] W67.D-12 N37 pass onOpen / titleOf into HealCardsPanel
 - [ ] W67.E-1 N42 pipeline test: an unmapped image renders as #link(url)[alt]
