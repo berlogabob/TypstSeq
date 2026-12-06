@@ -84,7 +84,7 @@ void main() {
     addTearDown(() => deleteTempDir(dir));
     final finding = (await loadHealthFindings(storage)).single;
     expect(finding.format, isNull);
-    expect(finding.label, 'typst-compile-error');
+    expect(finding.label, 'Typst cannot compile this page');
   });
 
   test('stale model proposals do not become format findings', () async {
