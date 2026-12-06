@@ -3067,7 +3067,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.E-2 N42 pipeline: link fallback in _render_inline
 - [ ] W67.E-3 N42 pipeline test: README relative image maps to raw.githubusercontent.com
 - [ ] W67.E-4 N42 pipeline: extract_image_urls GitHub relative mapping
-- [ ] W67.E-5 N45 test: rate-shit appends a junk line to the ledger file then deletes the note; ledger failure does not block delete
+- [x] W67.E-5 N45 test: rate-shit appends a junk line to the ledger file then deletes the note; ledger failure does not block delete (flint-v1.1, 1 min, attempt 1)
 - [ ] W67.E-6 N45 Junk label + ledger append before delete; update the Delete article assertion (parent lib/app_mobile.dart)
 - [ ] W67.E-7 N45 pipeline test: load_junk also reads <vault>/_system/settings/junk-urls.jsonl
 - [ ] W67.E-8 N45 pipeline: load_junk reads the vault ledger (Q12 URL only)
