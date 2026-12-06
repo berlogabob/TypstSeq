@@ -2884,7 +2884,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 ### Phase D: W64.60b part 2, ai.json records its writer
 - [x] W66.D0 (luna) stub: writeAiSettings(device:) no-op (gpt-6-luna, 0 min, attempt 1)
 - [x] W66.D1 (flint) test: a save writes `_written_by {device, at}` (gpt-6-luna, 0 min, attempt 2)
-- [ ] W66.D2 (luna) impl + pass deviceId at app callers
+- [x] W66.D2 (luna) impl + pass deviceId at app callers -> luna code was right; blocked only by the old exact-map test (ai_settings_test round trip), adjusted by Claude to drop `_written_by` first
 - [ ] W66.D3 (luna) Settings › AI shows "Last saved by <device> · <time>"
 
 ### Phase E: W64.62 full-suite flake
@@ -2901,4 +2901,5 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.G2 (user) Library › Boards › Castle row › Delete board; the row disappears and does not come back after sync
 
 ### New findings (appended as found)
+- [x] W66.N2 (found 11:12) briefs must list existing tests that assert whole-file contents of the file being changed, or the row blocks (W66.D2 blocked 4x on test/ai_settings_test.dart)
 - [x] W66.N1 (found 11:08) flint retry prompt included the gate log and flint spent 19 min grepping gate scripts -> tool/wave_loop.sh retry prompt for flint: "fix only what this output names, do not grep/search"

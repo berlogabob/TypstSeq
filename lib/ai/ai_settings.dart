@@ -456,7 +456,6 @@ Future<void> writeAiSettings(
   AiSettings settings, {
   String? device,
 }) async {
-  // W66.D2 writes _written_by.
   final path = await settingsPathFor(storage, aiSettingsPath);
   Map<String, Object?> all = {};
   try {
@@ -540,6 +539,10 @@ Future<void> writeAiSettings(
   } else {
     enrichEntry['slm'] = slm;
   }
+  all['_written_by'] = {
+    'device': device ?? 'unknown',
+    'at': DateTime.now().toUtc().toIso8601String(),
+  };
   await storage.createDirectory('_system/settings');
   await storage.writeText(path, jsonEncode(all));
 }

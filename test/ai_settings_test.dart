@@ -603,6 +603,7 @@ void main() {
     );
     await writeAiSettings(storage, settings);
     final raw = jsonDecode(await storage.readText(aiSettingsPath)) as Map;
+    expect(raw.remove('_written_by'), isA<Map>()); // W66.D2
     expect(raw, {
       'schema': 1,
       'other': {'enabled': true},

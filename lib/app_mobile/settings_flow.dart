@@ -124,7 +124,11 @@ extension _SettingsFlow on _HomeScreenState {
                   writeAi: vault == null
                       ? null
                       : (settings) async {
-                          await writeAiSettings(vault!.storage, settings);
+                          await writeAiSettings(
+                            vault!.storage,
+                            settings,
+                            device: registry?.deviceId,
+                          );
                           unawaited(_syncNow());
                         },
                   readWorkers: vault == null
@@ -165,6 +169,7 @@ extension _SettingsFlow on _HomeScreenState {
                           time: time,
                         ),
                       ),
+                      device: registry?.deviceId,
                     );
                     if (Platform.isMacOS) {
                       await configureScreenshotsOcr(
