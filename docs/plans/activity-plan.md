@@ -3088,7 +3088,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.F-8 N26 accept branch for alias/tags proposal cards via replaceNoteHeader
 - [x] W67.F-9 N27 test: a query with no match offers Create person "<q>", returns a person NoteRef (flint-v1.1, 6 min, attempt 1)
 - [ ] W67.F-10 N27 Create person row + create-and-add path (parent lib/app_mobile.dart)
-- [ ] W67.F-11 N28 test: a share payload with referrer stores source_app on the note
+- [x] W67.F-11 N28 test: a share payload with referrer stores source_app on the note (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.F-12 N28 Kotlin referrer into the share payload; Dart stores source_app
 - [ ] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property
 - [ ] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task
