@@ -33,7 +33,76 @@ String healDetectorLabel(String detector) => switch (detector) {
 ({String what, String where, String why}) healSentence(
   HealRecord record,
   String noteTitle,
-) => throw UnimplementedError();
+) {
+  final target = record.evidence['target'] as String? ?? '';
+  return switch (record.detector) {
+    'create-page' => (
+      what: "Create page '$target'",
+      where: 'linked from $noteTitle',
+      why: 'the link points to a page that does not exist',
+    ),
+    'drop-link' || 'deleted-target' => (
+      what: "Unlink '$target'",
+      where: 'in $noteTitle',
+      why: 'the page was deleted',
+    ),
+    'empty-target' => (
+      what: 'Remove empty link',
+      where: 'in $noteTitle',
+      why: 'the link has no target',
+    ),
+    'journal-date' => (
+      what: 'Fix date link',
+      where: 'in $noteTitle',
+      why: 'the date link does not match a daily page',
+    ),
+    'literal-code' => (
+      what: 'Show text literally',
+      where: 'in $noteTitle',
+      why: 'the text was read as code',
+    ),
+    'case-only' => (
+      what: 'Fix capitalisation of link',
+      where: 'in $noteTitle',
+      why: 'the link differs from the page name only in capitals',
+    ),
+    'md-path' => (
+      what: 'Fix Markdown path link',
+      where: 'in $noteTitle',
+      why: 'the link uses a Markdown path',
+    ),
+    'anchor' => (
+      what: 'Fix heading link',
+      where: 'in $noteTitle',
+      why: 'the heading the link points to changed',
+    ),
+    'redirect' => (
+      what: 'Point link to moved page',
+      where: 'in $noteTitle',
+      why: 'the page was renamed or moved',
+    ),
+    'raw-ref' => (
+      what: 'Fix link inside code',
+      where: 'in $noteTitle',
+      why: 'the link sits inside code',
+    ),
+    'same-name' => (
+      what: 'Link to the page of the same name',
+      where: 'in $noteTitle',
+      why: 'a page with this name exists',
+    ),
+    'needs-import' => (
+      what: 'Page needs import',
+      where: 'in $noteTitle',
+      why: 'the page lacks the TyLog import line',
+    ),
+    _ => (
+      what: record.detector,
+      where: 'in $noteTitle',
+      why: 'the repair was detected automatically',
+    ),
+  };
+}
 
 /// Cards shown at first and added per "Show more": a vault with thousands of
 /// broken links built every card at once (FR recheck on the P30).
