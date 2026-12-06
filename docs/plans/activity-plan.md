@@ -2891,7 +2891,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.E2 (luna) fix: wait for the review dialog's visible state, not fixed sleeps (E1: test/extensions_page_test.dart:614-621; proof run still owed: E1 could not run flutter) (gpt-6-luna, 4 min, attempt 1)
 
 ### Phase F: release 0.34.2
-- [ ] W66.F1 (Claude) gates: analyze, full app, core
+- [x] W66.F1 (Claude) gates: analyze, full app, core
 - [ ] W66.F2 (Sonnet, P30 .profiletest) device pass: A1 + B + C + D3
 - [ ] W66.F3 (Claude) bump 0.34.2+197, tag, release run green, assets listed
 
@@ -2903,3 +2903,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.N2 (found 11:12) briefs must list existing tests that assert whole-file contents of the file being changed, or the row blocks (W66.D2 blocked 4x on test/ai_settings_test.dart)
 - [x] W66.N1 (found 11:08) flint retry prompt included the gate log and flint spent 19 min grepping gate scripts -> tool/wave_loop.sh retry prompt for flint: "fix only what this output names, do not grep/search"
 - [x] W66.N3 (found 11:45) W66.D3 was committed with a broken import (lib/widgets/settings/ai_page.dart `../../constants.dart`): the `check` gate mode ran tests without analyze; B4 then blocked 6x on that error. Fixed import; tool/w66_gate.sh check now runs analyze first.
+- [x] W66.N4 (found 12:40) W66.B3 gate missed test/w49: 3 old tests asserted phone = Cards; updated (desktop_test expects Table, e2e switches to Cards before editing a card). Briefs that change a default must gate the old tests of that screen.

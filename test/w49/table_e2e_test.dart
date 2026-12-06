@@ -59,6 +59,9 @@ void main() {
       await tester.pump();
     }
     expect(find.byType(DatabaseScreen), findsOneWidget);
+    // W66.B3: phones open CSV as a table now; this test edits through a card.
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('record-card-0')));
     await tester.pumpAndSettle();

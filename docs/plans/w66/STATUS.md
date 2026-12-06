@@ -1,6 +1,7 @@
 # Wave 66 status
 Updated by the loop each tick. Newest first.
 
+- 12:42: C3 done (Sonnet, 28e49d1c). F1 green: app 3784, core 1647, analyze clean (after fixing 3 w49 tests B3 broke, N4). Next: A1/F2 P30 pass, F3 release.
 - 12:12: E2 pass (luna 4 min, test 5x + with w64). C4 audit: 7 board files, 3 empty entity boards (Q18, default leave). C3 with Sonnet now. Then F1 gates, A1/F2 P30, F3 release.
 - 12:05: B5 B3 C2 pass (luna, 0 min). Phase B code done. C2 traced the empty file: pan/zoom or fitNeverViewed -> viewportChanged -> scheduleSave -> writeBoard (whiteboard.dart:632-698). Next: E2 (luna, loop), then C3 (Sonnet, big file).
 - 11:46: B4 BLOCKED 6x, not flint's fault: D3 had committed a broken import; check gate lacked analyze (N3, fixed). B4 test is right and passes the gate now. Loop restarted on B5 B3 C2.
