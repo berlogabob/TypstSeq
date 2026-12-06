@@ -3,6 +3,14 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.34.1+196
+
+### Fixed
+
+- Inserted table header row is editable (W64.54).
+- Search finds a name written in the other script: Cyrillic queries also match the Latin spelling and the reverse (W64.55).
+- Screenshot language bar says Original until the language is known, guesses it from the OCR text, and never offers translating into the source language (W64.56).
+
 ## 0.34.0+195
 
 ### New

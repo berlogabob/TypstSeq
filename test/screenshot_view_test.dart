@@ -199,7 +199,7 @@ void main() {
         job: (_) async => null,
         request: (_, language) async => requestedLanguage = language,
       );
-      expect(find.text('SOURCE'), findsOneWidget);
+      expect(find.text('Original'), findsOneWidget);
       await tester.tap(find.byTooltip('Translate to RU'));
       await tester.pump();
       expect(requestedLanguage, 'auto');
@@ -344,5 +344,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('screenshot-back')));
     expect(back, isTrue);
+  });
+
+  testWidgets('W64.56 language bar guesses the source before any job', (
+    tester,
+  ) async {
+    final english = source.replaceFirst(
+      'CAMADA A CAMADA\nVAI\\-SE CURANDO',
+      'Layer by layer the old cake slowly heals itself in the oven',
+    );
+    await pumpText(tester, text: english, job: (_) async => null);
+    expect(find.text('SOURCE'), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'EN'), findsOneWidget);
+    expect(find.widgetWithText(Chip, 'EN'), findsNothing);
+    expect(find.widgetWithText(Chip, 'RU'), findsOneWidget);
+    expect(find.widgetWithText(Chip, 'PT'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await pumpText(tester, text: source, job: (_) async => null);
+    expect(find.text('Original'), findsOneWidget);
+    expect(find.text('SOURCE'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

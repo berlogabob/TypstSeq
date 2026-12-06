@@ -279,6 +279,20 @@ class ScreenshotTextView extends StatefulWidget {
   State<ScreenshotTextView> createState() => _ScreenshotTextViewState();
 }
 
+/// Cheap OCR-text guess: 'ru', 'pt' or 'en'; null when too little text.
+/// shortcut: three languages only, upgrade when the bar offers more.
+String? guessTextLanguage(String text) {
+  final letters = RegExp(r'\p{L}', unicode: true).allMatches(text).length;
+  if (letters < 40) return null;
+  final cyrillic = RegExp(r'[а-яёА-ЯЁ]').allMatches(text).length;
+  if (cyrillic * 2 > letters) return 'ru';
+  final pt = RegExp(
+    r'[ãõç]|ção| de | que | não | para | com ',
+    caseSensitive: false,
+  ).allMatches(text).length;
+  return pt >= 2 ? 'pt' : 'en';
+}
+
 class _ScreenshotTextViewState extends State<ScreenshotTextView> {
   late String _source = widget.source;
   String? _language;
@@ -300,7 +314,9 @@ class _ScreenshotTextViewState extends State<ScreenshotTextView> {
       if (line.trim().isNotEmpty) line.trim(),
   ];
 
-  String get _sourceLanguage => _language ?? 'source';
+  String? get _guessed => guessTextLanguage(_original.join(' '));
+
+  String get _sourceLanguage => _language ?? _guessed ?? 'source';
 
   @override
   void initState() {
@@ -353,7 +369,10 @@ class _ScreenshotTextViewState extends State<ScreenshotTextView> {
     _generation++;
     setState(() => _statuses[target] = 'queued');
     try {
-      await widget.requestTranslation?.call(target, _language ?? 'auto');
+      await widget.requestTranslation?.call(
+        target,
+        _language ?? _guessed ?? 'auto',
+      );
       if (mounted) unawaited(_refresh());
     } catch (error) {
       if (!mounted) return;

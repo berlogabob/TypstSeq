@@ -92,7 +92,11 @@ class AudioLanguageBar extends StatelessWidget {
               Tooltip(
                 message: 'Original',
                 child: ChoiceChip(
-                  label: Text(sourceLanguage!.toUpperCase()),
+                  label: Text(
+                    sourceLanguage == 'source'
+                        ? 'Original'
+                        : sourceLanguage!.toUpperCase(),
+                  ),
                   selected: view == sourceLanguage,
                   onSelected: (_) => onView(sourceLanguage!),
                   showCheckmark: false,

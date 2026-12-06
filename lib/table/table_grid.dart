@@ -303,108 +303,123 @@ class _TableGridState extends State<TableGrid> {
       );
     }
 
-    return TableView.builder(
-      // TableView.builder does not yet expose scrollCacheExtent.
-      // ignore: deprecated_member_use
-      cacheExtent: kMinTapTarget * 2,
-      pinnedRowCount: namesAt + 1,
-      // A merge may not span pinned and unpinned columns, so a table with a
-      // colspan from the first column scrolls it with the rest.
-      pinnedColumnCount:
-          merges.keys.any((k) => k.$2 == 0 && merges[k]!.columns > 1) ? 0 : 1,
-      columnCount: data.columns.length,
-      rowCount: items.length + 1,
-      columnBuilder: (column) =>
-          TableSpan(extent: FixedTableSpanExtent(widths[column])),
-      rowBuilder: (_) => TableSpan(extent: FixedTableSpanExtent(rowExtent)),
-      cellBuilder: (context, vicinity) {
-        final column = vicinity.column;
-        final header = vicinity.row == namesAt;
-        final item = header
-            ? null
-            : items[vicinity.row < namesAt ? vicinity.row : vicinity.row - 1];
-        final rowIndex = item?.row;
-        if (item != null && rowIndex == null) {
-          final group = groups![item.group];
-          return TableViewCell(
-            child: ColoredBox(
-              color: scheme.surfaceContainerLow,
-              child: column == 0
-                  ? Padding(
-                      key: Key('grid-group-${item.group}'),
-                      padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '${group.name.isEmpty ? 'No value' : group.name}'
-                          ' · ${group.rows.length}',
-                          style: theme.textTheme.labelLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+    final pinColumn = !merges.keys.any(
+      (k) => k.$2 == 0 && merges[k]!.columns > 1,
+    );
+    return LayoutBuilder(
+      builder: (context, box) => TableView.builder(
+        // TableView.builder does not yet expose scrollCacheExtent.
+        // ignore: deprecated_member_use
+        cacheExtent: kMinTapTarget * 2,
+        pinnedRowCount: namesAt + 1,
+        // A merge may not span pinned and unpinned columns, so a table with a
+        // colspan from the first column scrolls it with the rest.
+        pinnedColumnCount: pinColumn ? 1 : 0,
+        columnCount: data.columns.length,
+        rowCount: items.length + 1,
+        // A pinned first column keeps at most 40 % of a narrow screen, so the
+        // other columns stay readable on a phone (user 2026-12-06).
+        columnBuilder: (column) => TableSpan(
+          extent: FixedTableSpanExtent(
+            column == 0 && pinColumn && box.maxWidth.isFinite
+                ? widths[0].clamp(0, box.maxWidth * 0.4).toDouble()
+                : widths[column],
+          ),
+        ),
+        rowBuilder: (_) => TableSpan(extent: FixedTableSpanExtent(rowExtent)),
+        cellBuilder: (context, vicinity) {
+          final column = vicinity.column;
+          final header = vicinity.row == namesAt;
+          final item = header
+              ? null
+              : items[vicinity.row < namesAt ? vicinity.row : vicinity.row - 1];
+          final rowIndex = item?.row;
+          if (item != null && rowIndex == null) {
+            final group = groups![item.group];
+            return TableViewCell(
+              child: ColoredBox(
+                color: scheme.surfaceContainerLow,
+                child: column == 0
+                    ? Padding(
+                        key: Key('grid-group-${item.group}'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: kSpace12,
                         ),
-                      ),
-                    )
-                  : null,
-            ),
-          );
-        }
-        final side = BorderSide(color: scheme.outlineVariant);
-        final merge = merges[(vicinity.row, column)];
-        return TableViewCell(
-          rowMergeStart: merge == null ? null : vicinity.row,
-          rowMergeSpan: merge?.rows,
-          columnMergeStart: merge == null ? null : column,
-          columnMergeSpan: merge?.columns,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              // A note table's header and footer rows are shaded like the names row.
-              color:
-                  header ||
-                      (rowIndex != null && data.fixedRows.containsKey(rowIndex))
-                  ? scheme.surfaceContainerHigh
-                  : null,
-              border: Border(right: side, bottom: side),
-            ),
-            child: Builder(
-              builder: (cellContext) => InkWell(
-                key: header
-                    ? Key('grid-header-${data.columns[column].name}')
-                    : Key('grid-cell-$rowIndex-$column'),
-                onTapDown: (details) => _tapKind = details.kind,
-                onTap:
-                    header ||
-                        (widget.onCellTap == null && widget.onCellClick == null)
-                    ? null
-                    : () {
-                        final click = widget.onCellClick;
-                        if (click != null &&
-                            _tapKind == PointerDeviceKind.mouse) {
-                          final box =
-                              cellContext.findRenderObject()! as RenderBox;
-                          click(
-                            rowIndex!,
-                            column,
-                            box.localToGlobal(Offset.zero) & box.size,
-                          );
-                        } else {
-                          widget.onCellTap?.call(rowIndex!, column);
-                        }
-                      },
-                onLongPress: header && widget.onHeaderLongPress != null
-                    ? () => widget.onHeaderLongPress!(column)
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${group.name.isEmpty ? 'No value' : group.name}'
+                            ' · ${group.rows.length}',
+                            style: theme.textTheme.labelLarge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
                     : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: kSpace12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: content(column, rowIndex),
+              ),
+            );
+          }
+          final side = BorderSide(color: scheme.outlineVariant);
+          final merge = merges[(vicinity.row, column)];
+          return TableViewCell(
+            rowMergeStart: merge == null ? null : vicinity.row,
+            rowMergeSpan: merge?.rows,
+            columnMergeStart: merge == null ? null : column,
+            columnMergeSpan: merge?.columns,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                // A note table's header and footer rows are shaded like the names row.
+                color:
+                    header ||
+                        (rowIndex != null &&
+                            data.fixedRows.containsKey(rowIndex))
+                    ? scheme.surfaceContainerHigh
+                    : null,
+                border: Border(right: side, bottom: side),
+              ),
+              child: Builder(
+                builder: (cellContext) => InkWell(
+                  key: header
+                      ? Key('grid-header-${data.columns[column].name}')
+                      : Key('grid-cell-$rowIndex-$column'),
+                  onTapDown: (details) => _tapKind = details.kind,
+                  onTap:
+                      header ||
+                          (widget.onCellTap == null &&
+                              widget.onCellClick == null)
+                      ? null
+                      : () {
+                          final click = widget.onCellClick;
+                          if (click != null &&
+                              _tapKind == PointerDeviceKind.mouse) {
+                            final box =
+                                cellContext.findRenderObject()! as RenderBox;
+                            click(
+                              rowIndex!,
+                              column,
+                              box.localToGlobal(Offset.zero) & box.size,
+                            );
+                          } else {
+                            widget.onCellTap?.call(rowIndex!, column);
+                          }
+                        },
+                  onLongPress: header && widget.onHeaderLongPress != null
+                      ? () => widget.onHeaderLongPress!(column)
+                      : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: kSpace12),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: content(column, rowIndex),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
