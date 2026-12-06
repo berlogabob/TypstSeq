@@ -3021,7 +3021,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-1 N40 test: unknown calls are labelled by name, #line = Divider, #pagebreak = Page break, never "Reference" (flint-v1.1, 0 min, attempt 1)
 - [x] W67.C-2 N40 _atomLabel fallback derived from the call name (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-3 N40 test + stub: dividerSpec/dividerSource round trip and Typst compile of every dash/thickness (flint-v1.1, 6 min, attempt 2)
-- [ ] W67.C-4 N40 implement dividerSpec parser and dividerSource writer
+- [x] W67.C-4 N40 implement dividerSpec parser and dividerSource writer (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-5 N40 test: #line paragraph draws key divider-line in editor and Read view; tap opens the style sheet; toSource unchanged
 - [ ] W67.C-6 N40 draw divider line and style picker sheet (parent lib/rich_editor.dart)
 - [ ] W67.C-7 N39 test: compiling theme.typ with tylog-page-width gives no heading numbers and visible links; PDF branch keeps numbers (Q17)
