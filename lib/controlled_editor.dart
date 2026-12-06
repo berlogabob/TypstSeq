@@ -718,8 +718,10 @@ String taskSnippet({
     ')';
 
 String _tableSnippet(int rows, int columns) {
+  // A real header row: the grid editor reads the first row as column names.
+  final names = [for (var c = 1; c <= columns; c++) '[Column $c]'].join(', ');
   final cells = List.filled(rows * columns, '[]').join(', ');
-  return '#table(columns: $columns, $cells)';
+  return '#table(columns: $columns, table.header($names), $cells)';
 }
 
 /// A Markdown pipe table (a header row, a `---` row, then data rows) as the
