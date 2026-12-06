@@ -2953,7 +2953,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 ## Wave 67 (next session)
 - [x] W67.0 (Claude) research + root causes for the W66.N rows above, grouped A-H in docs/plans/2026-12-06-w67-handoff.md; ask the 6 open questions once; write tasks.tsv + briefs (10-15 min subtasks, evidence per row)
 - [x] W67.A1-1 N16 test: self-marker, code identifiers and #import/#show lines are not issues; genuine ref-note line is (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.A1-2 N16 classifier: skip marker==project, match words on a prose view of the line (parent library scanner.dart)
+- [x] W67.A1-2 N16 classifier: skip marker==project, match words on a prose view of the line (parent library scanner.dart) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.A1-3 N16 MANUAL read-only measure on a copy of the real index: TyLog issues < 500, OLT == 7; no version bump unless a cached path survives
 - [ ] W67.A1-4 N15b test: two IssueRef rows with the same note path and line count as one on the board
 - [ ] W67.A1-5 N15b dedupe issues by (notePath,line) in boardCounts

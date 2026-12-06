@@ -10,6 +10,23 @@ final _issueLink = RegExp(r'#tylog\.ref-note\("([^"\n]+)"\)(?:\[[^\]\n]*\])?');
 final _issuePrefix = RegExp(
   r'^\s*(?:(?:\\-|[-+*]|\d+\.)\s+)?(?:\d{1,2}:\d{2}\s+)?',
 );
+final _issueImport = RegExp(r'#import\s+"[^"]*"(?:\s+as\s+\w+)?');
+final _issueShow = RegExp(r'#show:[^\n]*');
+final _issueCall = RegExp(r'#tylog\.[\w-]+');
+final _issueMetadata = RegExp(r'#metadata\(\([^)]*\)\)');
+
+String _issueProse(String text) {
+  var prose = text.substring(0, _issueCommentStart(text));
+  for (final pattern in [
+    _issueImport,
+    _issueShow,
+    _issueCall,
+    _issueMetadata,
+  ]) {
+    prose = prose.replaceAll(pattern, ' ');
+  }
+  return prose;
+}
 
 int _issueCommentStart(String text) {
   var quoted = false;
@@ -216,16 +233,17 @@ Future<List<IssueRef>> _scanIssues(
       final separator = candidate.indexOf(':');
       final lineNumber = int.parse(candidate.substring(0, separator));
       final text = candidate.substring(separator + 1);
+      final prose = _issueProse(text);
       final links = _issueLink.allMatches(text).toList();
       final found = <String>{};
       for (final link in links) {
         final id = byName[link[1]]?.id ?? link[1]!;
         if (markers.contains(id)) found.add(id);
       }
-      final lower = text.toLowerCase();
+      final lower = prose.toLowerCase();
       for (final marker in markerPatterns.entries) {
         if (markerWords[marker.key]!.any(lower.contains) &&
-            marker.value.any((pattern) => pattern.hasMatch(text))) {
+            marker.value.any((pattern) => pattern.hasMatch(prose))) {
           found.add(marker.key);
         }
       }
@@ -236,12 +254,13 @@ Future<List<IssueRef>> _scanIssues(
         if (note?.kind == 'project') projects.add(note!.id);
       }
       for (final project in projectPatterns.entries) {
-        if (project.value.any((pattern) => pattern.hasMatch(text))) {
+        if (project.value.any((pattern) => pattern.hasMatch(prose))) {
           projects.add(project.key);
         }
       }
       for (final project in projects) {
         for (final marker in found) {
+          if (marker == project) continue;
           issues.add(
             IssueRef(
               notePath: entry.key,
