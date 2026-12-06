@@ -420,7 +420,8 @@ String issuePreview(String source) {
     RegExp(r'^(?:#tylog\.ref-note\("(?:\\.|[^"])*"\)\[[^\]]*\]\s*)+'),
     '',
   );
-  return _inlinePreview(readable).trim();
+  final preview = _inlinePreview(readable).trim();
+  return preview.isEmpty ? 'Issue' : preview;
 }
 
 String? _namedString(String source, String name) {
