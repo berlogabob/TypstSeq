@@ -2888,7 +2888,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase E: W64.62 full-suite flake
 - [x] W66.E1 (luna) cause + slowdown proof -> evidence/E1.md (gpt-6-luna, 0 min, attempt 1)
-- [ ] W66.E2 (luna) fix: wait for the review dialog's visible state, not fixed sleeps (E1: test/extensions_page_test.dart:614-621; proof run still owed: E1 could not run flutter)
+- [x] W66.E2 (luna) fix: wait for the review dialog's visible state, not fixed sleeps (E1: test/extensions_page_test.dart:614-621; proof run still owed: E1 could not run flutter) (gpt-6-luna, 4 min, attempt 1)
 
 ### Phase F: release 0.34.2
 - [ ] W66.F1 (Claude) gates: analyze, full app, core

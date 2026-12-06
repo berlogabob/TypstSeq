@@ -616,9 +616,14 @@ void main() {
     await tester.runAsync(() async {
       await tester.tap(find.text('item-123'));
       await tester.pump();
-      await Future<void>.delayed(const Duration(seconds: 2));
     });
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+      if (find.text('Accept').evaluate().isNotEmpty) break;
+    }
     await tester.runAsync(() async {
       await tester.tap(find.text('Accept'));
       // A fixed 200 ms lost the race under a full-suite load (W45.18); the
