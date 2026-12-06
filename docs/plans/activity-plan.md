@@ -3093,7 +3093,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property
 - [x] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.F-15 N26 Incoming card labels for alias/tags (after the accept-branch row)
-- [ ] W67.F-16 N28 test: creating an audio note from a share payload with referrer writes source_app
+- [x] W67.F-16 N28 test: creating an audio note from a share payload with referrer writes source_app (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.F-17 N28 wire data[referrer] into the created audio note (_handlePendingShares, _createAudioNote)
 - [ ] W67.G-1 N12 pytest: probe_connection returns available; heartbeat prunes host files older than 7 d, keeps own
 - [ ] W67.G-2 N12 worker: available list + prune in write_heartbeat
