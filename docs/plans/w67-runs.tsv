@@ -116,3 +116,5 @@ W67.F-12	gpt-6-luna	23:30	0	android/app/src/main/kotlin/org/tylog/tylog/MainActi
 W67.F-14	flint-v1.1	23:31	0	test/w67/incoming_alias_label_test.dart	0	pass	1
 W67.F-16	flint-v1.1	23:31	0	test/w67/audio_source_app_test.dart	0	pass	1
 W67.G-1	flint-v1.1	23:32	1	tool/test_w67_heartbeat.py	0	pass	1
+W67.G-3	flint-v1.1	23:33	0	test/w67/worker_status_test.dart	0	fail	1
+W67.G-3	flint-v1.1	23:34	3	test/w67/worker_status_test.dart	0	pass	2
