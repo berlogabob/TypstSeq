@@ -633,6 +633,27 @@ def bare_links(text):
     return urls
 
 
+def _recent_article_links(vault, now, clock):
+    oldest = (now.astimezone().date() - timedelta(days=LINK_DAYS)).isoformat()
+    for note in sorted((vault / "daily").glob("*/*/*.typ"), reverse=True):
+        if note.stem < oldest:
+            break
+        if clock() - note.stat().st_mtime < SETTLE_SECONDS:
+            continue
+        for url in bare_links(note.read_text(encoding="utf-8")):
+            if not _NOT_ARTICLES.search(url):
+                yield note, url
+
+
+def _note_articles_off(vault, now, clock=time.time):
+    marker = vault / "_system/enrich/articles-off.json"
+    links = {url for _, url in _recent_article_links(vault, now, clock)}
+    if links:
+        _write_json_atomic(marker, {"mode": "off", "links": len(links)})
+    else:
+        marker.unlink(missing_ok=True)
+
+
 def collect_links(vault, now=None, state=None, clock=time.time):
     """Queue the bare links of recent days as article jobs, when
     tasks.articles.mode says so (watch: soon after writing; schedule: nightly).
@@ -648,27 +669,22 @@ def collect_links(vault, now=None, state=None, clock=time.time):
     task = tasks.get("articles") if isinstance(tasks.get("articles"), dict) else {}
     links_state = state.setdefault("links", {})
     if not due(task, links_state, now):
+        if task.get("mode", "off") == "off":
+            _note_articles_off(vault, now, clock)
         return 0
-    oldest = (now.astimezone().date() - timedelta(days=LINK_DAYS)).isoformat()
+    (vault / "_system/enrich/articles-off.json").unlink(missing_ok=True)
     jobs = vault / "_system/jobs/articles"
     queued = 0
-    for note in sorted((vault / "daily").glob("*/*/*.typ"), reverse=True):
-        if note.stem < oldest:
-            break
-        if clock() - note.stat().st_mtime < SETTLE_SECONDS:
+    for note, url in _recent_article_links(vault, now, clock):
+        path = jobs / (hashlib.sha1(url.encode("utf-8")).hexdigest() + ".json")
+        if path.exists():
             continue
-        for url in bare_links(note.read_text(encoding="utf-8")):
-            if _NOT_ARTICLES.search(url):
-                continue
-            path = jobs / (hashlib.sha1(url.encode("utf-8")).hexdigest() + ".json")
-            if path.exists():
-                continue
-            jobs.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({
-                "url": url, "shared_at": now.astimezone(timezone.utc).isoformat(),
-                "status": "queued", "origin": note.relative_to(vault).as_posix()}) + "\n",
-                encoding="utf-8")
-            queued += 1
+        jobs.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "url": url, "shared_at": now.astimezone(timezone.utc).isoformat(),
+            "status": "queued", "origin": note.relative_to(vault).as_posix()}) + "\n",
+            encoding="utf-8")
+        queued += 1
     if task.get("mode") == "schedule":
         links_state["last_scheduled_date"] = now.astimezone().date().isoformat()
     return queued
