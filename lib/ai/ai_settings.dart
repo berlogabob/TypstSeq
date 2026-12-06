@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:tylog_core/storage.dart';
 
@@ -436,6 +437,12 @@ class AiSettings {
 
 const aiSettingsPath = '_system/settings/ai.json';
 
+String aiDeviceName() {
+  if (Platform.isAndroid) return 'Android phone';
+  if (Platform.isIOS) return 'iPhone';
+  return Platform.localHostname;
+}
+
 /// Absent or corrupt file means defaults; a read error propagates, because
 /// defaults loaded after a transient failure would overwrite stored values
 /// on the next save.
@@ -450,7 +457,7 @@ Future<AiSettings> readAiSettings(VaultStorage storage) async {
   }
 }
 
-Future<({String device, DateTime at})?> readAiSettingsWriter(
+Future<({String device, String? name, DateTime at})?> readAiSettingsWriter(
   VaultStorage storage,
 ) async {
   try {
@@ -464,7 +471,8 @@ Future<({String device, DateTime at})?> readAiSettingsWriter(
     if (device is! String || at is! String) return null;
     final date = DateTime.tryParse(at);
     if (date == null) return null;
-    return (device: device, at: date);
+    final name = writer['name'];
+    return (device: device, name: name is String ? name : null, at: date);
   } catch (_) {
     return null;
   }
@@ -475,6 +483,7 @@ Future<void> writeAiSettings(
   VaultStorage storage,
   AiSettings settings, {
   String? device,
+  String? deviceName,
 }) async {
   final path = await settingsPathFor(storage, aiSettingsPath);
   Map<String, Object?> all = {};
@@ -561,6 +570,7 @@ Future<void> writeAiSettings(
   }
   all['_written_by'] = {
     'device': device ?? 'unknown',
+    'name': ?deviceName,
     'at': DateTime.now().toUtc().toIso8601String(),
   };
   await storage.createDirectory('_system/settings');

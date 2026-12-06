@@ -128,6 +128,7 @@ extension _SettingsFlow on _HomeScreenState {
                             vault!.storage,
                             settings,
                             device: registry?.deviceId,
+                            deviceName: aiDeviceName(),
                           );
                           unawaited(_syncNow());
                         },
@@ -170,6 +171,7 @@ extension _SettingsFlow on _HomeScreenState {
                         ),
                       ),
                       device: registry?.deviceId,
+                      deviceName: aiDeviceName(),
                     );
                     if (Platform.isMacOS) {
                       await configureScreenshotsOcr(

@@ -9,24 +9,54 @@ import 'device_only_switch.dart';
 import '../../ai/ai_settings.dart';
 import '../../audio/processing_policy.dart';
 
-class AiPage extends StatelessWidget {
+class AiPage extends StatefulWidget {
   const AiPage({super.key, required this.settings});
   final SettingsSheet settings;
+
+  @override
+  State<AiPage> createState() => _AiPageState();
+}
+
+class _AiPageState extends State<AiPage> {
+  late Future<({String device, String? name, DateTime at})?>? _writer;
+
+  SettingsSheet get settings => widget.settings;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWriter();
+  }
+
+  @override
+  void didUpdateWidget(AiPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.settings.storage != settings.storage) _loadWriter();
+  }
+
+  void _loadWriter() {
+    final storage = settings.storage;
+    _writer = storage == null ? null : readAiSettingsWriter(storage);
+  }
+
+  void _refreshWriter() {
+    if (mounted) setState(_loadWriter);
+  }
 
   @override
   Widget build(BuildContext context) => SettingsPage(
     title: 'AI',
     children: [
-      if (settings.storage case final storage?)
+      if (settings.storage != null)
         FutureBuilder(
-          future: readAiSettingsWriter(storage),
+          future: _writer,
           builder: (context, snapshot) {
             final writer = snapshot.data;
             if (writer == null) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: kSpace16),
               child: Text(
-                'Last saved by ${writer.device} · ${DateFormat('dd MMM HH:mm').format(writer.at.toLocal())}',
+                'Last saved by ${writer.name ?? 'device ${writer.device.substring(0, writer.device.length < 4 ? writer.device.length : 4)}'} · ${DateFormat('dd MMM HH:mm').format(writer.at.toLocal())}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             );
@@ -70,7 +100,7 @@ class AiPage extends StatelessWidget {
                   settings: const RouteSettings(name: '$kSettingsRoute/ai'),
                   builder: (_) => screenshotsPage(settings),
                 ),
-              ),
+              ).then((_) => _refreshWriter()),
       ),
     ],
   );
@@ -92,7 +122,7 @@ class AiPage extends StatelessWidget {
               settings: const RouteSettings(name: '$kSettingsRoute/ai'),
               builder: (_) => aiSectionPage(settings, title, section),
             ),
-          ),
+          ).then((_) => _refreshWriter()),
   );
 }
 

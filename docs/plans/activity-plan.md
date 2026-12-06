@@ -3101,7 +3101,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.G-3 N12 test: WorkerStatus reads available; newest online heartbeat wins; files older than 7 d ignored (flint-v1.1, 3 min, attempt 2)
 - [x] W67.G-4 N12 WorkerStatus + readWorkers + _workerView newest-online only
 - [x] W67.G-5 N7 test: Last saved by shows name or short id, "this device", and refreshes after a section pop (Q8) (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.G-6 N7 _written_by.name, stateful AiPage (parent lib/app_mobile.dart)
+- [x] W67.G-6 N7 _written_by.name, stateful AiPage (parent lib/app_mobile.dart) (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W67.G-7 N7 pass name: at app_mobile.dart:2232 (screenshots settings write)
 - [ ] W67.G-8 N9 test: an AI settings save with Nextcloud not configured shows no Connect Nextcloud dialog
 - [ ] W67.G-9 N9 _syncNow({prompt}) and prompt:false at the five settings call sites (parent lib/app_mobile.dart)

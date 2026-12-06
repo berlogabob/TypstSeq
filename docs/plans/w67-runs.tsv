@@ -124,3 +124,7 @@ W67.G-4	gpt-6.1-terra	23:39	0	lib/ai/ai_settings.dart,lib/widgets/audio_processi
 W67.G-4	gpt-6.1-terra	23:40	0	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	fail	2
 W67.G-4	claude	23:42	10	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	pass	1
 W67.G-5	flint-v1.1	23:44	0	test/w67/ai_writer_label_test.dart	0	pass	1
+W67.G-6	gpt-6-luna	23:44	1	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,lib/app_mobile/settings_flow.dart	0	fail	1
+W67.G-6	gpt-6-luna	23:45	0	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,lib/app_mobile/settings_flow.dart	0	fail	2
+W67.G-6	gpt-6.1-terra	23:46	1	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,lib/app_mobile/settings_flow.dart	0	fail	1
+W67.G-6	gpt-6.1-terra	23:47	0	lib/ai/ai_settings.dart,lib/widgets/settings/ai_page.dart,lib/app_mobile/settings_flow.dart	0	pass	2
