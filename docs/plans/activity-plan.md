@@ -3024,7 +3024,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-4 N40 implement dividerSpec parser and dividerSource writer (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-5 N40 test: #line paragraph draws key divider-line in editor and Read view; tap opens the style sheet; toSource unchanged (flint-v1.1, 1 min, attempt 1)
 - [ ] W67.C-6 N40 draw divider line and style picker sheet (parent lib/rich_editor.dart)
-- [ ] W67.C-7 N39 test: compiling theme.typ with tylog-page-width gives no heading numbers and visible links; PDF branch keeps numbers (Q17)
+- [x] W67.C-7 N39 test: compiling theme.typ with tylog-page-width gives no heading numbers and visible links; PDF branch keeps numbers (Q17) (flint-v1.1, 2 min, attempt 1)
 - [ ] W67.C-8 N39 theme.typ: drop heading numbering from the preview branch, add show link rule to both
 - [ ] W67.C-9 N46 test: folded image is a whole 64 px thumbnail; toggle button keeps its place in both states
 - [ ] W67.C-10 N46 _foldedStrip uses FittedBox contain / centerLeft
