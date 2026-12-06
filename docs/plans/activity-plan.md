@@ -2997,7 +2997,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.A2-34 N20 Add column dialog (board file only)
 - [x] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.B-2 N29 _match: kind thing disables the single-word and prefix branches
-- [ ] W67.B-3 N30 test: mentions inside a ref-note label and self-links yield no decision
+- [x] W67.B-3 N30 test: mentions inside a ref-note label and self-links yield no decision (flint-v1.1, 10 min, attempt 1)
 - [ ] W67.B-4 N30 _linkableIndex skips ref-note labels; resolveEnrichDay drops self-link decisions
 - [ ] W67.B-5 N30 pytest: body_lines skips "- Added:" lines like "- Read:"
 - [ ] W67.B-6 N30 body_lines skips "- Added:" lines
