@@ -11,6 +11,8 @@ their history is in the commit log and the GitHub release notes.
 - Search finds a name written in the other script: Cyrillic queries also match the Latin spelling and the reverse (W64.55).
 - Screenshot language bar says Original until the language is known, guesses it from the OCR text, and never offers translating into the source language (W64.56).
 - Table on a phone: the pinned first column takes at most 40 % of the screen, so the other columns stay visible.
+- Kanban: dragging a card shows it in its new column at once and further drags work while the save runs (W64.58).
+- Library Boards: each row has a menu to rename a board or delete its board file; entity-only rows say why they cannot be removed (W64.59).
 
 ## 0.34.0+195
 

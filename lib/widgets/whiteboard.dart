@@ -17,6 +17,7 @@ import '../tylog_assets.dart';
 import '../github/github_client.dart';
 import '../github/github_projects.dart';
 import 'constants.dart';
+import 'dialogs.dart';
 import 'entity_tree.dart';
 import 'note_picker_sheet.dart';
 import 'app_icons.dart';
@@ -96,7 +97,10 @@ class _BoardsTabState extends State<BoardsTab> {
   late Future<List<Board>> boards = load();
   Map<String, ({int tasks, int issues, int children})> counts = {};
   final hashes = <String, String>{};
+  // Row id -> board files behind that row (empty for an entity-only row).
+  final files = <String, List<String>>{};
   Future<List<Board>> load() async {
+    files.clear();
     final entries = await widget.storage.list(path: 'boards');
     final result = <Board>[];
     for (final entry in entries) {
@@ -110,6 +114,9 @@ class _BoardsTabState extends State<BoardsTab> {
           /* Keep other boards accessible. */
         }
       }
+    }
+    for (final board in result) {
+      files[board.id] = [board.id];
     }
     final index = widget.index;
     counts = index == null ? {} : boardCounts(index);
@@ -134,18 +141,13 @@ class _BoardsTabState extends State<BoardsTab> {
           continue;
         }
         result.removeWhere((board) => scoped.contains(board));
+        final rowId =
+            scoped.where((b) => b.id == entity.id).firstOrNull?.id ??
+            scoped.where((b) => b.id != '${entity.id}-wb').firstOrNull?.id ??
+            entity.id;
+        files[rowId] = [for (final b in scoped) b.id];
         result.add(
-          Board(
-            id:
-                scoped.where((b) => b.id == entity.id).firstOrNull?.id ??
-                scoped
-                    .where((b) => b.id != '${entity.id}-wb')
-                    .firstOrNull
-                    ?.id ??
-                entity.id,
-            title: entity.title,
-            scopeEntity: entity.id,
-          ),
+          Board(id: rowId, title: entity.title, scopeEntity: entity.id),
         );
       }
     }
@@ -158,6 +160,101 @@ class _BoardsTabState extends State<BoardsTab> {
     final children = count?.children ?? 0;
     return '$tasks tasks · $issues issues · '
         "$children ${children == 1 ? 'child' : 'children'}";
+  }
+
+  Future<void> _rename(Board board) async {
+    final controller = TextEditingController(text: board.title);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename board'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(border: kFieldBorder),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Rename'),
+          ),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || name == board.title) return;
+    try {
+      await writeBoard(
+        widget.storage,
+        Board.fromJson({...board.toJson(), 'title': name}),
+      );
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not rename board: $e');
+    }
+    if (mounted) {
+      setState(() {
+        boards = load();
+      });
+    }
+  }
+
+  /// Deletes only the board file(s) behind the row, never the entity or tasks.
+  Future<void> _delete(Board board) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Delete board?',
+      message:
+          'Deletes the board layout of "${board.title}". '
+          'Notes and tasks stay.',
+      confirmLabel: 'Delete board',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    try {
+      for (final id in files[board.id] ?? const <String>[]) {
+        await widget.storage.delete(boardPath(id));
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not delete board: $e');
+    }
+    if (mounted) {
+      setState(() {
+        boards = load();
+      });
+    }
+  }
+
+  Widget _menu(Board board) {
+    final hasFile = (files[board.id] ?? const <String>[]).isNotEmpty;
+    return PopupMenuButton<String>(
+      key: ValueKey('board-menu-${board.id}'),
+      tooltip: 'Board actions',
+      onSelected: (value) =>
+          value == 'rename' ? _rename(board) : _delete(board),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'rename',
+          enabled: board.scopeEntity == null,
+          child: Text(
+            board.scopeEntity == null
+                ? 'Rename'
+                : 'Rename (rename the entity instead)',
+          ),
+        ),
+        PopupMenuItem(
+          value: 'delete',
+          enabled: hasFile,
+          child: Text(
+            hasFile
+                ? 'Delete board'
+                : 'Remove (no board file; listed for its tasks or children)',
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> open(Board board, {bool create = false}) async {
@@ -185,7 +282,11 @@ class _BoardsTabState extends State<BoardsTab> {
         ),
       ),
     );
-    if (mounted) setState(() => boards = load());
+    if (mounted) {
+      setState(() {
+        boards = load();
+      });
+    }
   }
 
   Future<void> newProjectBoard() async {
@@ -228,7 +329,11 @@ class _BoardsTabState extends State<BoardsTab> {
         ),
         create: true,
       );
-      if (mounted) setState(() => boards = load());
+      if (mounted) {
+      setState(() {
+        boards = load();
+      });
+    }
     } catch (error) {
       if (mounted) {
         showSnack(context, 'Could not load GitHub projects: $error');
@@ -296,6 +401,7 @@ class _BoardsTabState extends State<BoardsTab> {
                             ? _countSubtitle(counts[board.scopeEntity!])
                             : '${board.layout} · ${board.cards.length} cards',
                       ),
+                      trailing: _menu(board),
                       onTap: () => open(board),
                     ),
                 ],
