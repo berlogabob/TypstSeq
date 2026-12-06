@@ -2871,7 +2871,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 ### Phase B: W64.63 new note table looks uneditable
 - [x] W66.B1 (luna) investigate: who opens note tables / CSV / kinds, where card titles are drawn -> evidence/B1.md (gpt-6-luna, 0 min, attempt 1)
 - [ ] W66.B3 (luna) impl + test: note tables + CSV open in Table layout on phones (table_entry.dart:167); kinds keep Cards (B2 merged in: the test needs a real source setup, luna not flint)
-- [ ] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
+- [x] W66.B4 (flint) test: empty first cell -> card title "Untitled row"
 - [ ] W66.B5 (luna) impl: muted "Untitled row" in lib/widgets/ds/record_card.dart:65-71
 
 ### Phase C: W64.61 opening a board writes an empty file
@@ -2903,3 +2903,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 ### New findings (appended as found)
 - [x] W66.N2 (found 11:12) briefs must list existing tests that assert whole-file contents of the file being changed, or the row blocks (W66.D2 blocked 4x on test/ai_settings_test.dart)
 - [x] W66.N1 (found 11:08) flint retry prompt included the gate log and flint spent 19 min grepping gate scripts -> tool/wave_loop.sh retry prompt for flint: "fix only what this output names, do not grep/search"
+- [x] W66.N3 (found 11:45) W66.D3 was committed with a broken import (lib/widgets/settings/ai_page.dart `../../constants.dart`): the `check` gate mode ran tests without analyze; B4 then blocked 6x on that error. Fixed import; tool/w66_gate.sh check now runs analyze first.

@@ -59,6 +59,8 @@ case "$mode" in
   check)
     # A check row: the test is expected to pass as written (it proves an
     # existing behaviour); a red result is a finding, not a failed worker.
+    # W66.D3 passed check with an analyzer error in lib (broken import).
+    flutter analyze lib test || exit 1
     limit flutter test "$@" ;;
   app)
     flutter analyze lib test &&

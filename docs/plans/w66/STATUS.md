@@ -1,6 +1,7 @@
 # Wave 66 status
 Updated by the loop each tick. Newest first.
 
+- 11:46: B4 BLOCKED 6x, not flint's fault: D3 had committed a broken import; check gate lacked analyze (N3, fixed). B4 test is right and passes the gate now. Loop restarted on B5 B3 C2.
 - 11:40: D3 B1 C1 E1 pass (luna, 0-1 min each). Evidence read. Queued B4 (flint) B5 B3 C2 (luna). E1 has no slowdown proof (worker may not run flutter): E2 brief to include the proof run by the gate.
 - 11:15: D1 pass (luna a2 after flint STUCK). D2 code right but BLOCKED by an old exact-map test; Claude adjusted the test, gate green. Next: D3, B1, C1, E1 (loop restarted).
 - 11:08: D1 flint a2 explored 19 min (grepping gate scripts after seeing the gate log); wave_loop.sh now tells flint on a retry: fix only what the output names, no grep/search. Cap then escalates D1 to luna.
