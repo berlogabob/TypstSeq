@@ -155,3 +155,9 @@ W67.G-10	claude	tool/championship/2026-12-flint.md	docs/plans/w67/briefs/W67.G-1
 W67.H-1	flint	test/w67/library_search_ready_test.dart,lib/widgets/work_surface.dart	docs/plans/w67/briefs/W67.H-1.md	bash tool/w67_gate.sh tf test/w67/library_search_ready_test.dart	pass
 W67.H-2	sonnet	lib/widgets/work_surface.dart,lib/app_mobile/home_panes.dart	docs/plans/w67/briefs/W67.H-2.md	bash tool/w67_gate.sh check test/w67/library_search_ready_test.dart test/library_text_search_test.dart test/library_ds_test.dart test/screenshots_library_default_test.dart	pass
 W67.REL-1	claude	docs/plans/w67/evidence/REL.md	docs/plans/w67/briefs/W67.REL-1.md	manual	pass
+W67.B-24	flint	tool/test_w67_fill_private.py	docs/plans/w67/briefs/W67.B-24.md	bash tool/w67_gate.sh tf-py python3 -m pytest tool/test_w67_fill_private.py -q	pass
+W67.B-25	luna	tool/fill_worker.py	docs/plans/w67/briefs/W67.B-25.md	bash tool/w67_gate.sh py python3 -m pytest tool/test_w67_fill_private.py tool/test_fill_worker.py -q	pass
+W67.B-26	flint	test/w67/fill_button_private_test.dart	docs/plans/w67/briefs/W67.B-26.md	bash tool/w67_gate.sh tf test/w67/fill_button_private_test.dart	pass
+W67.B-27	luna	lib/widgets/entity_header.dart	docs/plans/w67/briefs/W67.B-27.md	bash tool/w67_gate.sh check test/w67/fill_button_private_test.dart test/entity_page_test.dart test/design/gap_entity_header_test.dart test/design/gap_entity_chips_test.dart test/w64/family_tree_action_test.dart test/design_tokens_test.dart	pass
+W67.E-16	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-16.md	manual	pass
+W67.T-1	sonnet	docs/plans/w67/evidence/thesis-conversion.md	docs/plans/w67/briefs/W67.T-1.md	manual	pass

@@ -2949,6 +2949,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N44 (user 17:53) ASCII folder trees render as a real tree in editor (tree view) and preview (tylog-diagram tree layout); text stays the source
 - [ ] W66.N45 (user 17:53) rating sheet: bring back a "junk" verdict (recorded, feeds pipeline source quality) besides Delete
 - [ ] W66.N46 (user 17:55) image collapse toggle: same alignment and button position in both states; collapsed = small whole thumbnail, not a centred crop
+- [ ] W66.N47 (user 23:50, Q10) projects/thesis -> TyLog inner format keeping structure + behaviour; Hermes keeps writing there in TyLog format (header contract). Research + reversible dry-run diff + backup in ~/.tylog/backups; user approves before any write (W67.T-1 research; conversion in a later wave)
 
 ## Wave 67 (next session)
 - [x] W67.0 (Claude) research + root causes for the W66.N rows above, grouped A-H in docs/plans/2026-12-06-w67-handoff.md; ask the 6 open questions once; write tasks.tsv + briefs (10-15 min subtasks, evidence per row)
@@ -3107,4 +3108,10 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.G-10 N13 MANUAL tonight: tool/championship/run.sh unsloth/flint-v1.1-GGUF, verify LaunchAgents restored, write 5 lines
 - [ ] W67.H-1 N8 test: query while search is not ready shows Indexing search, then the result without retyping
 - [ ] W67.H-2 N8 searchReady/searchRevision into LibraryView, Indexing search state, re-run on ready
+- [ ] W67.B-24 Q18/Q20 pytest: private entity of any kind: no web request; vault-only fill from mentions
+- [ ] W67.B-25 Q18/Q20 fill_worker: public gate for all kinds + vault-only sources
+- [ ] W67.B-26 Q18/Q20 widget test: Fill info on every entity; private shows "Mark public to search the web"
+- [ ] W67.B-27 Q18/Q20 entity_header: Fill info always shown; private hint caption
+- [ ] W67.E-16 Q14 re-fetch articles that lost images (pipeline repo; dry-run list, backup, keep user properties)
+- [ ] W67.T-1 N47 research: thesis folder -> TyLog format (read-only evidence + dry-run design)
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

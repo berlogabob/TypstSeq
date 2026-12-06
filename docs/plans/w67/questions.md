@@ -1,4 +1,6 @@
-# Wave 67 questions (defaults applied; answer any time to override)
+# Wave 67 questions
+
+All answered by the user 2026-12-06 23:20-23:55. Recommended defaults confirmed except where marked CHANGED.
 
 | # | Row | Question | Default applied |
 |---|---|---|---|
@@ -22,3 +24,10 @@
 | Q18 | N34 | What marks a person as public (web lookup allowed)? | A `public: true` property on the person note; default private |
 | Q19 | N32 | Title mentions write tags to articles now, or wait? | Now, as accept/reject suggestions (never rewrite the title) |
 | Q20 | N34 | Fill button on a private person? | Hidden; vault-only fill |
+
+## User answers 2026-12-06
+- Q1-Q9, Q11, Q13, Q15-Q17, Q19: default confirmed. Q3: bench after the codex loop (~01:00). Q15: install 0.34.2 on the Mac now.
+- Q10: group confirmed. CHANGED scope: projects/thesis is a core concept; convert it to TyLog format keeping structure/behaviour, Hermes keeps writing in TyLog format; research + dry-run + backup, user approves before writes (W66.N47, W67.T-1).
+- Q14 CHANGED: re-fetch affected articles (W67.E-16).
+- Q18 CHANGED: `public: true` for ALL entity kinds, default private for all (W67.B-24/25).
+- Q20 CHANGED: private entity = vault-only fill + hint "Mark public to search the web" (W67.B-26/27).
