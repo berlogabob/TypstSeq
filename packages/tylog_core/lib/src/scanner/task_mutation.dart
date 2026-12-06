@@ -593,3 +593,10 @@ _TopLevelField? _locateTopLevelField(String callSource, String name) {
 
 bool _identifierStart(int code) =>
     code >= 65 && code <= 90 || code >= 97 && code <= 122 || code == 95;
+
+/// Column id of a task on a board: the `column` property while the status is todo, else the status (W67.A2-10).
+String taskColumn(TaskRef task) => throw UnimplementedError();
+
+/// Sets (or, with null, clears) the task `column` property; every other byte stays (W67.A2-10).
+String setTaskColumn(String source, String id, String? column) =>
+    throw UnimplementedError();
