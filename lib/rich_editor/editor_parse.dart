@@ -339,16 +339,17 @@ bool _isReferenceAtom(String source) =>
 }
 
 /// Asset path for a bare image or an image attachment; null for other atoms.
-/// Top strip of a collapsed picture; the text after it moves up.
-Widget _foldedStrip(Widget picture) => SizedBox(
-  key: const ValueKey('image-folded'),
-  height: kImageFoldHeight,
-  child: ClipRect(
-    child: OverflowBox(
-      alignment: Alignment.topCenter,
-      maxHeight: double.infinity,
-      child: picture,
-    ),
+/// Thumbnail of a collapsed picture; the text after it moves up.
+Widget _foldedStrip(Widget picture) => Align(
+  alignment: Alignment.centerLeft,
+  widthFactor: 1,
+  heightFactor: 1,
+  // Loose width: the image sizes itself to 64 px high at its own aspect (no transform, so
+  // the toolbar's CompositedTransformTarget stays unscaled).
+  child: SizedBox(
+    key: const ValueKey('image-folded'),
+    height: kImageFoldHeight,
+    child: picture,
   ),
 );
 

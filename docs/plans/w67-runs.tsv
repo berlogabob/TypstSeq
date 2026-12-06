@@ -65,3 +65,8 @@ W67.C-8	gpt-6-luna	21:24	0	typst/vault/theme.typ	0	pass	1
 W67.C-9	flint-v1.1	21:25	20		0	STUCK	1
 W67.C-9	flint-v1.1	21:45	20		0	STUCK	2
 W67.C-9	gpt-6-luna	22:05	0	test/w67/image_fold_test.dart	0	pass	1
+W67.C-10	gpt-6-luna	22:05	0	lib/rich_editor/editor_parse.dart	0	fail	1
+W67.C-10	gpt-6-luna	22:06	0	lib/rich_editor/editor_parse.dart	0	fail	2
+W67.C-10	gpt-6.1-terra	22:06	0	lib/rich_editor/editor_parse.dart	0	fail	1
+W67.C-10	gpt-6.1-terra	22:07	0	lib/rich_editor/editor_parse.dart	0	fail	2
+W67.C-10	claude	22:09	15	lib/rich_editor/editor_parse.dart	0	pass	1
