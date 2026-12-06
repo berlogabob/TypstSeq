@@ -1,0 +1,2 @@
+task	model	start	minutes	files	out_of_scope	gate	attempt
+W67.A1-1	flint-v1.1	18:39	0	packages/tylog_core/test/w67_issue_classifier_test.dart	0	pass	1
