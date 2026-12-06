@@ -600,6 +600,7 @@ Future<List<FillDraft>> loadFillDrafts(
       if (file.isDirectory || !file.path.endsWith('.json')) continue;
       try {
         final data = jsonDecode(await storage.readText(file.path)) as Map;
+        if (data['status'] is String) continue;
         final note = data['note'];
         if (note is! String || !note.endsWith('.typ')) continue;
         final stem = file.path.split('/').last.replaceFirst('.json', '');
