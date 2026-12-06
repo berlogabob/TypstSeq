@@ -443,7 +443,15 @@ String _atomLabel(String source) {
   if (source.startsWith('#cite(')) {
     return source.substring(6, source.length - 1);
   }
-  return source.startsWith('#image') ? 'Image' : 'Reference';
+  if (source.startsWith('#image')) return 'Image';
+  final name = RegExp(r'^#([A-Za-z][\w.\-]*)').firstMatch(source)?.group(1);
+  if (name == null) return 'Reference';
+  return switch (name) {
+    'line' => 'Divider',
+    'pagebreak' => 'Page break',
+    'colbreak' => 'Column break',
+    _ => '#$name',
+  };
 }
 
 /// The chip icon for an inline atom, by what it points at: email vs web link,

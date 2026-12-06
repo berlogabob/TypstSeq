@@ -3019,7 +3019,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.B-22 N32 test: accepting an article tag suggestion writes the tag to the article header; reject records feedback (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.B-23 N32 accept/reject cards for article tags in the enrich review flow
 - [x] W67.C-1 N40 test: unknown calls are labelled by name, #line = Divider, #pagebreak = Page break, never "Reference" (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.C-2 N40 _atomLabel fallback derived from the call name
+- [x] W67.C-2 N40 _atomLabel fallback derived from the call name (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.C-3 N40 test + stub: dividerSpec/dividerSource round trip and Typst compile of every dash/thickness
 - [ ] W67.C-4 N40 implement dividerSpec parser and dividerSource writer
 - [ ] W67.C-5 N40 test: #line paragraph draws key divider-line in editor and Read view; tap opens the style sheet; toSource unchanged
