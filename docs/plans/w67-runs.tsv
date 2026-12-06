@@ -118,3 +118,8 @@ W67.F-16	flint-v1.1	23:31	0	test/w67/audio_source_app_test.dart	0	pass	1
 W67.G-1	flint-v1.1	23:32	1	tool/test_w67_heartbeat.py	0	pass	1
 W67.G-3	flint-v1.1	23:33	0	test/w67/worker_status_test.dart	0	fail	1
 W67.G-3	flint-v1.1	23:34	3	test/w67/worker_status_test.dart	0	pass	2
+W67.G-4	gpt-6-luna	23:37	1	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	fail	1
+W67.G-4	gpt-6-luna	23:38	0	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	fail	2
+W67.G-4	gpt-6.1-terra	23:39	0	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	fail	1
+W67.G-4	gpt-6.1-terra	23:40	0	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	fail	2
+W67.G-4	claude	23:42	10	lib/ai/ai_settings.dart,lib/widgets/audio_processing_settings.dart	0	pass	1

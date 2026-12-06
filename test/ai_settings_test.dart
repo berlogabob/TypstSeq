@@ -742,12 +742,16 @@ void main() {
       final priority = _PriorityOnlyStorage(dir);
       expect(await readWorkers(priority), isEmpty);
       await storage.createDirectory('_system/workers/nested.json');
+      // Recent: readWorkers drops heartbeats older than 7 days (W67.G-4).
+      final today = DateTime.now().toUtc();
+      final seen = DateTime.utc(today.year, today.month, today.day, 12)
+          .subtract(const Duration(days: 1));
       for (final host in ['desktop', 'laptop']) {
         await storage.writeText(
           '_system/workers/$host.json',
           jsonEncode({
             'host': host,
-            'last_seen': '2026-10-14T12:00:00Z',
+            'last_seen': seen.toIso8601String(),
             'whisper_models': ['small', 'large-v3'],
             'connections': {
               'studio': {
@@ -768,7 +772,7 @@ void main() {
         unorderedEquals(['desktop', 'laptop']),
       );
       for (final worker in workers) {
-        expect(worker.lastSeen, DateTime.utc(2026, 10, 14, 12));
+        expect(worker.lastSeen, seen);
         expect(worker.whisperModels, ['small', 'large-v3']);
         expect(worker.connections['studio']!.reachable, isTrue);
         expect(worker.connections['studio']!.loaded, ['llm']);

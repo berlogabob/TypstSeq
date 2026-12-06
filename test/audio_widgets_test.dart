@@ -313,7 +313,7 @@ void main() {
     expect(find.text('Mac online'), findsOneWidget);
     expect(find.byIcon(Icons.computer), findsOneWidget);
     expect(
-      find.text('Server Studio PC: reachable, loaded: ornith-1.5:35b, model'),
+      find.text('Server Studio PC: reachable, models: ornith-1.5:35b, model'),
       findsOneWidget,
     );
     expect(find.text('large-v3'), findsOneWidget);

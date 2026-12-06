@@ -595,6 +595,12 @@ class WorkerStatus {
     final lastSeen = json['last_seen'];
     final whisperModels = json['whisper_models'];
     final connections = json['connections'];
+    List<String> models(Map connection) {
+      final available = connection['available'];
+      final values = available is List ? available : connection['loaded'];
+      return values is List ? values.whereType<String>().toList() : <String>[];
+    }
+
     return WorkerStatus(
       host: json['host'] is String ? json['host'] as String : '',
       lastSeen: lastSeen is String ? DateTime.tryParse(lastSeen) : null,
@@ -610,12 +616,7 @@ class WorkerStatus {
                 if (entry.key is String && entry.value is Map)
                   entry.key as String: (
                     reachable: entry.value['reachable'] == true,
-                    loaded: entry.value['loaded'] is List
-                        ? [
-                            for (final model in entry.value['loaded'])
-                              if (model is String) model,
-                          ]
-                        : <String>[],
+                    loaded: models(entry.value),
                   ),
             }
           : const {},
@@ -627,6 +628,7 @@ Future<List<WorkerStatus>> readWorkers(VaultStorage storage) async {
   const directory = '_system/workers';
   if (!await storage.existsNow(directory)) return const [];
   final workers = <WorkerStatus>[];
+  final cutoff = DateTime.now().subtract(const Duration(days: 7));
   for (final entry in await storage.listNow(path: directory)) {
     if (entry.isDirectory || !entry.path.endsWith('.json')) continue;
     try {
@@ -634,7 +636,11 @@ Future<List<WorkerStatus>> readWorkers(VaultStorage storage) async {
         utf8.decode(await storage.readBytesNow(entry.path)),
       );
       if (data is! Map) continue;
-      workers.add(WorkerStatus.fromJson(data));
+      final worker = WorkerStatus.fromJson(data);
+      if (worker.lastSeen != null && worker.lastSeen!.isBefore(cutoff)) {
+        continue;
+      }
+      workers.add(worker);
     } catch (_) {}
   }
   return workers;

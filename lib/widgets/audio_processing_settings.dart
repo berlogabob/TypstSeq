@@ -177,19 +177,15 @@ class _AudioProcessingSettingsState extends State<AudioProcessingSettings> {
     final probe = worker.connections[connection.id]!;
     final label = connection.label.isEmpty ? connection.id : connection.label;
     return probe.reachable
-        ? 'Server $label: reachable, loaded: ${probe.loaded.map((id) => id.split('/').last).join(', ')}'
+        ? 'Server $label: reachable, models: ${probe.loaded.map((id) => id.split('/').last).join(', ')}'
         : 'Server $label: not reachable';
   }
 
   Map<String, ({bool reachable, List<String> loaded})> get _workerView {
     final now = DateTime.now();
-    return {
-      for (final worker in [
-        ..._workers.where((w) => !w.isOnline(now: now)),
-        ..._workers.where((w) => w.isOnline(now: now)),
-      ])
-        ...worker.connections,
-    };
+    final online = _workers.where((w) => w.isOnline(now: now)).toList()
+      ..sort((a, b) => a.lastSeen!.compareTo(b.lastSeen!));
+    return {for (final worker in online) ...worker.connections};
   }
 
   Widget _translationOverrides(AiSettings ai) {
