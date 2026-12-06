@@ -105,14 +105,19 @@ class _AudioShelfState extends State<AudioShelf> {
                   itemBuilder: (context, i) {
                     final n = audio[i];
                     final ms = n.properties['duration_ms'];
+                    final parts = [
+                      if (n.aliases.isNotEmpty) n.title,
+                      if (ms is int)
+                        formatClock(Duration(milliseconds: ms)),
+                    ];
                     return ListTile(
                       leading: const Icon(Icons.graphic_eq, size: kIcon),
                       title: Text(
                         n.aliases.isEmpty ? n.title : n.aliases.first,
                       ),
-                      subtitle: ms is int
-                          ? Text(formatClock(Duration(milliseconds: ms)))
-                          : null,
+                      subtitle: parts.isEmpty
+                          ? null
+                          : Text(parts.join(' · ')),
                       onTap: () => widget.onOpen(n),
                     );
                   },

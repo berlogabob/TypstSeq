@@ -3079,7 +3079,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
 - [x] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.F-2 N25 audio card readable title with raw name subtitle
+- [x] W67.F-2 N25 audio card readable title with raw name subtitle (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.F-3 N26 pytest: context schema asks for title and tags and a reply parses them
 - [ ] W67.F-4 N26 audio_v2 schema + parser: title (<= 8 words) and tags
 - [ ] W67.F-5 N26 pytest: context_stage writes alias/tags proposal items only when aliases are empty
