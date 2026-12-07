@@ -621,9 +621,12 @@ class LibraryView extends StatelessWidget {
                       shelfPrefs: shelfPrefs,
                       onShelfPrefsChanged: onShelfPrefsChanged,
                       onOpenKindTable: onOpenKindTable,
+                      searchReady: searchReady,
                     ),
                     _ArticlesShelf(
                       searchPaths: searchPaths,
+                      searchReady: searchReady,
+                      searchRevision: searchRevision,
                       searchOpen: searchOpen,
                       articleJobs: articleJobs,
                       index: index,
@@ -643,6 +646,8 @@ class LibraryView extends StatelessWidget {
                       searchPaths: searchPaths,
                       searchOpen: searchOpen,
                       kind: 'screenshot',
+                      searchReady: searchReady,
+                      searchRevision: searchRevision,
                       imageResolver: imageResolver,
                       index: index,
                       pagedNotes: pagedNotes,
@@ -728,9 +733,11 @@ class _UnifiedNotesView extends StatefulWidget {
     required this.onShelfPrefsChanged,
     required this.onOpenKindTable,
     this.searchOpen = false,
+    this.searchReady = true,
   });
 
   final bool searchOpen;
+  final bool searchReady;
   final Map<String, String> shelfPrefs;
   final ValueChanged<Map<String, String>>? onShelfPrefsChanged;
   final VaultIndex? index;
@@ -795,6 +802,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
     final chips = kinds.toList()..sort();
     final selected = _kind;
     final needles = queryNeedles(_query.text);
+    final searching = !widget.searchReady && needles.isNotEmpty;
     final collection = _collection == 'favorites' ? favorites : recent;
     final notes = (_collection == null ? all : collection).where((note) {
       if (!containsAnyNeedle(note.title, needles)) return false;
@@ -880,9 +888,11 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
           child: notes.isEmpty
               ? AppEmptyState(
                   icon: Icons.description_outlined,
-                  loading: widget.indexing,
+                  loading: widget.indexing || searching,
                   title: widget.indexing
                       ? 'Indexing…'
+                      : searching
+                      ? 'Indexing search…'
                       : needles.isNotEmpty
                       ? 'Nothing matches'
                       : 'No notes yet',
@@ -969,7 +979,12 @@ class _ArticlesShelf extends StatefulWidget {
     required this.onShelfPrefsChanged,
     this.searchOpen = false,
     this.searchPaths,
+    this.searchReady = true,
+    this.searchRevision = 0,
   });
+
+  final bool searchReady;
+  final int searchRevision;
 
   final Future<Set<String>> Function(String query)? searchPaths;
   final bool searchOpen;
@@ -1013,6 +1028,12 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
     if (oldWidget.searchOpen && !widget.searchOpen) {
       _query.clear();
       _textHits.update('');
+    }
+    // The index finished after the query was typed: ask again.
+    if ((widget.searchReady && !oldWidget.searchReady ||
+            widget.searchRevision != oldWidget.searchRevision) &&
+        _query.text.trim().isNotEmpty) {
+      _textHits.update(_query.text);
     }
   }
 
@@ -1452,26 +1473,31 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
     );
   }
 
-  Widget _emptyState(List<NoteRef> all) => AppEmptyState(
-    icon: screenshots ? AppIcons.screenshot : Icons.article_outlined,
-    loading: widget.indexing && all.isEmpty,
-    title: widget.indexing && all.isEmpty
-        ? 'Indexing…'
-        : all.isNotEmpty ||
-              _query.text.trim().isNotEmpty ||
-              statusFilter != null ||
-              relevanceFilter != null ||
-              categoryFilter != null
-        ? 'Nothing matches'
-        : screenshots
-        ? 'No screenshots yet'
-        : 'No articles yet',
-    hint: all.isEmpty
-        ? screenshots
-              ? 'Import screenshots to get started.'
-              : 'Import an article above to get started.'
-        : 'Try another search or filter.',
-  );
+  Widget _emptyState(List<NoteRef> all) {
+    final searching = !widget.searchReady && _query.text.trim().isNotEmpty;
+    return AppEmptyState(
+      icon: screenshots ? AppIcons.screenshot : Icons.article_outlined,
+      loading: widget.indexing && all.isEmpty || searching,
+      title: widget.indexing && all.isEmpty
+          ? 'Indexing…'
+          : searching
+          ? 'Indexing search…'
+          : all.isNotEmpty ||
+                _query.text.trim().isNotEmpty ||
+                statusFilter != null ||
+                relevanceFilter != null ||
+                categoryFilter != null
+          ? 'Nothing matches'
+          : screenshots
+          ? 'No screenshots yet'
+          : 'No articles yet',
+      hint: all.isEmpty
+          ? screenshots
+                ? 'Import screenshots to get started.'
+                : 'Import an article above to get started.'
+          : 'Try another search or filter.',
+    );
+  }
 
   String _screenshotMetadata(NoteRef note) => [
     if (screenshotCapturedAt(note) case final time?) localTime(time),

@@ -43,6 +43,8 @@ extension _HomePanes on _HomeScreenState {
 
   Widget _libraryPane(Vault? v, CommunityMap? communities) => LibraryView(
     searchPaths: _searchPaths,
+    searchReady: workspace.searchReady,
+    searchRevision: workspace.searchRevision,
     searchOpen: _librarySearchOpen,
     favoriteIds: _favoriteIds,
     recentPaths: _recentPaths(),
