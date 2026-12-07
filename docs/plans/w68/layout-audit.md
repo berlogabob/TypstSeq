@@ -37,3 +37,6 @@ Source: user fixit 2026-12-07 11:02 ("interaction all over the place: top, inlin
 Cuts that follow: drop app-bar Undo/Redo (dock has them), drop the Add-to-note FAB in Source/Split (dock has it), review card = one primary button + overflow (Skip line, Not this, Choose equipment), same-title rows show kind + date like @ suggestions (W68.4).
 
 Next: FigCraft frames for the screens the user picks, light + dark, before any code (D16 pipeline).
+
+## Correction (2026-12-07, after reading the code)
+App-bar Undo/Redo shows only for the plain long-note editor, which has no dock; the Add-to-note FAB shows only in Source/Split, which have no dock. Neither is a duplicate, so Today keeps them (frame w68_today shows normal mode only). Frames rendered to design/render/w68/, all four approved by the user 2026-12-07; code rows W68.11 (entity header), W68.12 (review card), W68.13 (library rows).

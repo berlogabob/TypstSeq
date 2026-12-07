@@ -3182,3 +3182,9 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.9-1 test: review Skip line works during a save; buttons show busy, no dropped taps (12-07 11:02 "skip line, link as btn doesn't work") (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W68.9-2 review card: Skip line outside batch, busy state for all card actions (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W68.6-mac (Claude) render frames, run test/w68, Mac check of the W68 UI
+- [ ] W68.11-1 test: entity header shows Timeline, Board, Fill info + ⋮ (frame w68_entity approved 12-07)
+- [ ] W68.11-2 entity header: Loans, Family tree, Edit details, Calendar into ⋮
+- [ ] W68.12-1 test: review card = one primary button + ⋮ (frame w68_review approved 12-07)
+- [ ] W68.12-2 review card: Skip line, Not a loan, Choose equipment into ⋮
+- [ ] W68.13-1 test: library article long-press opens the menu (no direct delete); list clears the New button (frame w68_library approved 12-07)
+- [ ] W68.13-2 library rows: long-press = ⋮ menu; bottom padding 88
