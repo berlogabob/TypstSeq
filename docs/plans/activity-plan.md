@@ -3210,4 +3210,5 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W69.2 packages/tylog_core/bin/mcp.dart: tool upsert_record(kind, id, title, properties, body?, owner) — create like save_conversation (serializeNoteHeader + guardNoteWrite + exclusive create, folder notes/records/<kind>/), update only when properties.owner == owner (gpt-6.1-terra, 2 min, attempt 1)
 - [x] W69.3 docs/mcp.md tool section + docs/vault-format.md: records written via MCP (owner property rule) (gpt-6-luna, 1 min, attempt 1)
 - [x] W69.4 check: database view lists kind news-item with its properties as columns (widget test on EntityTableSource with an MCP-written fixture) (gpt-6.1-terra, 1 min, attempt 1)
+- [x] W69.5 (found by the Amadora session) upsert_record notes lacked `#import "/_system/tylog.typ" as tylog` and did not compile; the W69.1 test prepended the import itself. Fixed + test compiles the file as written (fails pre-fix); docs/mcp.md: body escaping, ~800-record first sync (done 2026-12-07)
 

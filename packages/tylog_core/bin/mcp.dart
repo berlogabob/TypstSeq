@@ -353,7 +353,8 @@ Future<Object> _call(Directory root, Object? params) async {
       final header = serializeNoteHeader(
         NoteMetadataDraft(id: id, title: title, kind: kind, properties: merged),
       );
-      final source = '$header\n\n${escapeMarkup(body as String? ?? '')}\n';
+      final source =
+          '#import "/_system/tylog.typ" as tylog\n\n$header\n\n${escapeMarkup(body as String? ?? '')}\n';
       guardNoteWrite(path, utf8.encode(source));
       if (existing) {
         final random = Random.secure();

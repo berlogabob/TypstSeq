@@ -93,16 +93,16 @@ void main() {
       expect(entries.single, containsPair('owner', 'agent-a'));
       expect(entries.single, containsPair('action', 'create'));
 
-      await File('../../typst/tylog/lib.typ').copy('${vault.path}/tylog.typ');
-      final compileSource = File('${vault.path}/compile.typ');
-      await compileSource.writeAsString(
-        '#import "/tylog.typ" as tylog\n$source',
-      );
+      expect(source, startsWith('#import "/_system/tylog.typ" as tylog'));
+      await Directory('${vault.path}/_system').create(recursive: true);
+      await File(
+        '../../typst/tylog/lib.typ',
+      ).copy('${vault.path}/_system/tylog.typ');
       final compile = await Process.run('typst', [
         'compile',
         '--root',
         vault.path,
-        compileSource.path,
+        '${vault.path}/notes/records/news-item/n1.typ',
         '${vault.path}/out.pdf',
       ]);
       expect(compile.exitCode, 0, reason: '${compile.stderr}');
