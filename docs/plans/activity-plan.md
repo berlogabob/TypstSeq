@@ -3202,7 +3202,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 
 ## Wave 69 (MCP upsert_record, request from the Amadora News bot session 2026-12-07, user-approved there)
 - [x] W69.1 test first (test/mcp_cli_test.dart): upsert_record creates a note (kind + properties, compiles); same owner updates (properties merged, unknown keys kept, body replaced); other owner / user note (no owner) refused; one decisions row per call in _system/decisions/mcp.jsonl; bad input refused (multi-line kind/id/owner, non-string values, control chars) (gpt-6.1-terra, 2 min, attempt 1)
-- [ ] W69.2 packages/tylog_core/bin/mcp.dart: tool upsert_record(kind, id, title, properties, body?, owner) — create like save_conversation (serializeNoteHeader + guardNoteWrite + exclusive create, folder notes/records/<kind>/), update only when properties.owner == owner
+- [x] W69.2 packages/tylog_core/bin/mcp.dart: tool upsert_record(kind, id, title, properties, body?, owner) — create like save_conversation (serializeNoteHeader + guardNoteWrite + exclusive create, folder notes/records/<kind>/), update only when properties.owner == owner (gpt-6.1-terra, 2 min, attempt 1)
 - [ ] W69.3 docs/mcp.md tool section + docs/vault-format.md: records written via MCP (owner property rule)
 - [ ] W69.4 check: database view lists kind news-item with its properties as columns (widget test on EntityTableSource with an MCP-written fixture)
 

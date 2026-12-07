@@ -10,6 +10,22 @@ import 'tylog.dart' show generateHealthReport;
 
 const _tools = [
   {
+    'name': 'upsert_record',
+    'description': 'Create or update an owned record.',
+    'inputSchema': {
+      'type': 'object',
+      'properties': {
+        'kind': {'type': 'string'},
+        'id': {'type': 'string'},
+        'title': {'type': 'string'},
+        'properties': {'type': 'object'},
+        'body': {'type': 'string'},
+        'owner': {'type': 'string'},
+      },
+      'required': ['kind', 'id', 'title', 'properties', 'owner'],
+    },
+  },
+  {
     'name': 'propose_mention',
     'description': 'Queue a mention from a daily note for Incoming review.',
     'inputSchema': {
@@ -223,6 +239,150 @@ Future<Object> _call(Directory root, Object? params) async {
   }
   final name = params['name'];
   final args = params['arguments'] as Map;
+  if (name == 'upsert_record') {
+    final kind = args['kind'], id = args['id'], title = args['title'];
+    final owner = args['owner'], properties = args['properties'];
+    final body = args['body'];
+    final identifier = RegExp(r'^[a-z0-9][a-z0-9._-]{0,79}$');
+    final controls = RegExp(r'[\x00-\x1f\x7f-\x9f]');
+    bool validValue(Object? value) =>
+        value is String && !controls.hasMatch(value);
+    if (kind is! String ||
+        !identifier.hasMatch(kind) ||
+        id is! String ||
+        !identifier.hasMatch(id) ||
+        title is! String ||
+        title.trim().isEmpty ||
+        controls.hasMatch(title) ||
+        owner is! String ||
+        owner.trim().isEmpty ||
+        controls.hasMatch(owner) ||
+        properties is! Map ||
+        (body != null && (body is! String || body.contains('\x00')))) {
+      return reply('Invalid arguments', error: true);
+    }
+    for (final entry in properties.entries) {
+      if (entry.key is! String ||
+          !RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(entry.key as String) ||
+          !(validValue(entry.value) ||
+              (entry.value is List &&
+                  (entry.value as List).every(validValue)))) {
+        return reply('Invalid arguments', error: true);
+      }
+    }
+    try {
+      final path = 'notes/records/$kind/$id.typ';
+      for (final part in [
+        'notes',
+        '_system',
+        '_system/decisions',
+        '_system/decisions/mcp.jsonl',
+      ]) {
+        final type = await FileSystemEntity.type(
+          '${root.path}/$part',
+          followLinks: false,
+        );
+        if (part == 'notes'
+            ? type != FileSystemEntityType.directory
+            : type != FileSystemEntityType.notFound &&
+                  type !=
+                      (part.endsWith('.jsonl')
+                          ? FileSystemEntityType.file
+                          : FileSystemEntityType.directory)) {
+          throw const FileSystemException('Unsafe path');
+        }
+      }
+      for (final dir in [
+        'daily',
+        'notes',
+        'projects',
+        'articles',
+        'screenshots',
+        'ext',
+      ]) {
+        final folder = Directory('${root.path}/$dir');
+        if (await FileSystemEntity.type(folder.path, followLinks: false) !=
+            FileSystemEntityType.directory)
+          continue;
+        await for (final entry in folder.list(
+          recursive: true,
+          followLinks: false,
+        )) {
+          if (entry is! File || !entry.path.endsWith('.typ')) continue;
+          final otherPath = entry.path
+              .substring(root.path.length + 1)
+              .replaceAll(Platform.pathSeparator, '/');
+          if (otherPath != path &&
+              scanNote(otherPath, await entry.readAsString()).id == id) {
+            throw const FormatException('Note ID already exists');
+          }
+        }
+      }
+      for (final part in ['notes/records', 'notes/records/$kind']) {
+        final directory = Directory('${root.path}/$part');
+        final type = await FileSystemEntity.type(
+          directory.path,
+          followLinks: false,
+        );
+        if (type == FileSystemEntityType.notFound) {
+          await directory.create();
+        } else if (type != FileSystemEntityType.directory) {
+          throw const FileSystemException('Unsafe record directory');
+        }
+      }
+      final file = File('${root.path}/$path');
+      final type = await FileSystemEntity.type(file.path, followLinks: false);
+      if (type != FileSystemEntityType.notFound &&
+          type != FileSystemEntityType.file) {
+        throw const FileSystemException('Unsafe record path');
+      }
+      final existing = type == FileSystemEntityType.file;
+      final merged = <String, Object?>{};
+      if (existing) {
+        final source = await file.readAsString();
+        guardNoteWrite(path, utf8.encode(source));
+        final note = scanNote(path, source);
+        if (note.id != id || note.properties['owner'] != owner) {
+          throw const FormatException('Record owner or ID does not match');
+        }
+        merged.addAll(note.properties);
+      }
+      merged.addAll(Map<String, Object?>.from(properties));
+      merged['owner'] = owner;
+      final header = serializeNoteHeader(
+        NoteMetadataDraft(id: id, title: title, kind: kind, properties: merged),
+      );
+      final source = '$header\n\n${escapeMarkup(body as String? ?? '')}\n';
+      guardNoteWrite(path, utf8.encode(source));
+      if (existing) {
+        final random = Random.secure();
+        final suffix = List.generate(
+          16,
+          (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+        ).join();
+        final replacement = File('${file.parent.path}/.mcp-$suffix.tmp');
+        await replacement.create(exclusive: true);
+        try {
+          await replacement.writeAsString(source);
+          await replacement.rename(file.path);
+        } finally {
+          if (await replacement.exists()) await replacement.delete();
+        }
+      } else {
+        await file.create(exclusive: true);
+        await file.writeAsString(source);
+      }
+      await LocalVaultStorage(root).appendBytes(
+        '_system/decisions/mcp.jsonl',
+        utf8.encode(
+          '${jsonEncode({'tool': 'upsert_record', 'id': id, 'kind': kind, 'owner': owner, 'action': existing ? 'update' : 'create'})}\n',
+        ),
+      );
+      return reply(jsonEncode({'path': path, 'id': id}));
+    } catch (error) {
+      return reply('Unable to upsert record: $error', error: true);
+    }
+  }
   if (name == 'propose_mention') {
     final id = args['id'],
         surface = args['surface'],
