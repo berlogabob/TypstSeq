@@ -195,6 +195,15 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
     ),
   );
   await tester.ensureVisible(finder);
+  // The lazy list's extent grows as rows build (taller heal cards, W67.D-11),
+  // so one ensureVisible can stop short of the buttons.
+  for (var i = 0; i < 20 && finder.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(
+      find.byKey(const ValueKey('enrich-sheet-scroll')),
+      const Offset(0, -200),
+    );
+    await tester.pump();
+  }
 }
 
 Future<void> _openIncoming(WidgetTester tester) async {
@@ -330,7 +339,7 @@ void main() {
       ),
     );
     expect(
-      find.descendant(of: repair, matching: find.textContaining('abc-2')),
+      find.descendant(of: repair, matching: find.text("Unlink 'abc-2'")),
       findsOneWidget,
     );
   });
