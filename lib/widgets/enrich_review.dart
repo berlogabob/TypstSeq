@@ -190,6 +190,13 @@ class _EnrichReviewState extends State<EnrichReview> {
     }
   }
 
+  Future<void> _reject(EnrichCardRow row) async {
+    setState(() => _hidden.add(row.decision!));
+    await widget.batch(() async {
+      await widget.onReject(row.decision!.mention, row.target!);
+    });
+  }
+
   Future<void> _rowMenu(EnrichCardRow row) async {
     final choice = await showAppSheet<String>(
       context,
@@ -222,10 +229,7 @@ class _EnrichReviewState extends State<EnrichReview> {
         await widget.onAccept(row.decision!.mention, row.target!);
       });
     } else if (choice == 'reject') {
-      setState(() => _hidden.add(row.decision!));
-      await widget.batch(() async {
-        await widget.onReject(row.decision!.mention, row.target!);
-      });
+      await _reject(row);
     }
   }
 
@@ -280,7 +284,7 @@ class _EnrichReviewState extends State<EnrichReview> {
         fullTarget.properties['color'],
       ),
     };
-    return InkWell(
+    final inkwell = InkWell(
       key: ValueKey('enrich-row-${card.line}-${row.surface}'),
       onTap: row.state == EnrichRowState.linked
           ? null
@@ -375,6 +379,18 @@ class _EnrichReviewState extends State<EnrichReview> {
           ),
         ),
       ),
+    );
+    if (row.state != EnrichRowState.willLink) return inkwell;
+    return Row(
+      children: [
+        Expanded(child: inkwell),
+        IconButton(
+          key: ValueKey('enrich-row-reject-${card.line}-${row.surface}'),
+          tooltip: 'Not this',
+          icon: Icon(AppIcons.close),
+          onPressed: () => _reject(row),
+        ),
+      ],
     );
   }
 
