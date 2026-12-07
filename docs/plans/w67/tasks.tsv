@@ -199,3 +199,4 @@ W67.C-56	flint	test/w67/block_math_test.dart	docs/plans/w67/briefs/W67.C-56.md	b
 W67.C-57	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-57.md	bash tool/w67_gate.sh check test/w67/block_math_test.dart test/w67/block_palette_sheet_test.dart	pass
 W67.X-7	sonnet	android/app/build.gradle.kts,android/app/src/main/AndroidManifest.xml	docs/plans/w67/briefs/W67.X-7.md	bash tool/w67_gate.sh check test/release_config_test.dart	pass
 W67.E-18	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-18.md	manual	pass
+W67.F-18	sonnet	lib/mobile_share_intake.dart,lib/app_mobile/audio_flow.dart,android/app/src/main/kotlin/org/tylog/tylog/MainActivity.kt	docs/plans/w67/briefs/W67.F-18.md	bash tool/w67_gate.sh check test/w67	pass
