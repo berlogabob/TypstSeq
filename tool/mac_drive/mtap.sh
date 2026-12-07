@@ -1,6 +1,6 @@
 #!/bin/bash
 # Drive an isolated TyLog Mac window: activate it, then a guarded HID click.
-# usage: tool/mac_drive/mtap.sh <pid> <x> <y> [shot.png] [wait-seconds]
+# usage: tool/mac_drive/mtap.sh <pid> <x> <y> [shot.png] [wait-seconds] [holdMs|r]
 # x y are window points (= pixels/2 of a `screencapture -o -l<wid>` shot).
 # hclick refuses when the window is off screen or another window covers the
 # point, so a click never lands in another app. Per-PID posting (postToPid)
@@ -17,5 +17,5 @@ osascript -e "tell application \"System Events\" to set frontmost of (first proc
 sleep 0.4
 [ -n "$W" ] || W=$("$B/wins" "$P" | awk '$3==1 && $6>100{print $1; exit}')
 [ -n "$W" ] || { echo "REFUSED: no on-screen window for pid $P"; exit 2; }
-"$B/hclick" "$P" "$W" "$2" "$3" || exit 1
+"$B/hclick" "$P" "$W" "$2" "$3" ${6:-} || exit 1
 if [ -n "${4:-}" ]; then sleep "${5:-1.5}"; screencapture -x -o -l"$W" "$4"; fi

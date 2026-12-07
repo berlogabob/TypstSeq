@@ -1070,7 +1070,9 @@ class TyLogDocument {
     }
   }
 
-  int insertBlock(TextRange selection, String source) {
+  /// [inPlace]: split a paragraph at the selection so the block lands there,
+  /// not after the whole paragraph (To table on some of a paragraph's lines).
+  int insertBlock(TextRange selection, String source, {bool inPlace = false}) {
     final parsed = parseControlledTypst(source);
     final replacements = [
       for (var i = 0; i < parsed.blocks.length; i++)
@@ -1106,6 +1108,40 @@ class TyLogDocument {
       return isTask
           ? _ranges[hit.index + count - 1].end
           : _ranges[hit.index + count].start;
+    }
+    if (inPlace && !current.isProtected && count == 1) {
+      final units = _units(current.parts);
+      final local = (selection.start - hit.start).clamp(0, units.length);
+      var a = local, b = local;
+      while (a > 0 && units[a - 1].code == 10) {
+        a--;
+      }
+      while (b < units.length && units[b].code == 10) {
+        b++;
+      }
+      final before = _parts(units.sublist(0, a));
+      final after = _parts(units.sublist(b));
+      if (after.isNotEmpty) {
+        final tail = current.separator;
+        final rest = _newParagraph(
+          '',
+          DateTime.now().microsecondsSinceEpoch,
+          separator: tail,
+        )..parts = after;
+        if (before.isEmpty) {
+          blocks.replaceRange(hit.index, hit.index + 1, [
+            ...replacements,
+            rest,
+          ]);
+          return _ranges[hit.index + 1].start;
+        }
+        current
+          ..parts = before
+          ..separator = '\n\n'
+          ..dirty = true;
+        blocks.insertAll(hit.index + 1, [...replacements, rest]);
+        return _ranges[hit.index + 2].start;
+      }
     }
     final tailSeparator = current.separator;
     if (!current.isProtected) {

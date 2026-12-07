@@ -43,4 +43,33 @@ void main() {
     );
     expect(controller.selectedPlainLines, isNull);
   });
+
+  testWidgets('a table from part of a paragraph lands in place (Mac check)', (
+    tester,
+  ) async {
+    // Lines typed with Return stay one paragraph; the table used to go after
+    // the whole paragraph, behind the unselected line.
+    var saved = '';
+    final controller = TyLogEditingController(
+      source: 'Before\n\nname;qty\ndrill;2\nsaw;1',
+      onSourceChanged: (value) => saved = value,
+      onError: (error) => fail('$error'),
+      onProtectedTap: (_) {},
+    );
+    addTearDown(controller.dispose);
+    final start = controller.text.indexOf('name;qty');
+    final end = controller.text.indexOf('drill;2') + 'drill;2'.length;
+    controller.selection = TextSelection(baseOffset: start, extentOffset: end);
+    final lines = controller.selectedPlainLines!;
+    expect(
+      controller.convertSelectionToTable(
+        source: delimitedTableSource(lines, ';', header: true),
+      ),
+      isTrue,
+    );
+    expect(saved.indexOf('#table('), lessThan(saved.indexOf('saw;1')));
+    expect(saved.indexOf('Before'), lessThan(saved.indexOf('#table(')));
+    expect(saved, isNot(contains('name;qty')));
+    await expectTypstCompiles(tester, saved);
+  });
 }

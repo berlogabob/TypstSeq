@@ -3181,7 +3181,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.10-2 kind + date subtitle on Linked references and Contains rows (gpt-6-luna, 0 min, attempt 1)
 - [x] W68.9-1 test: review Skip line works during a save; buttons show busy, no dropped taps (12-07 11:02 "skip line, link as btn doesn't work") (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W68.9-2 review card: Skip line outside batch, busy state for all card actions (gpt-6.1-terra, 0 min, attempt 2)
-- [ ] W68.6-mac (Claude) render frames, run test/w68, Mac check of the W68 UI
+- [x] W68.6-mac (Claude) render frames, run test/w68, Mac check of the W68 UI (done 12-07: evidence.md; found + fixed To-table-in-place bug)
 - [x] W68.11-1 test: entity header shows Timeline, Board, Fill info + ⋮ (frame w68_entity approved 12-07) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W68.11-2 entity header: Loans, Family tree, Edit details, Calendar into ⋮ (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W68.12-1 test: review card = one primary button + ⋮ (frame w68_review approved 12-07) (gpt-6.1-terra, 1 min, attempt 1)

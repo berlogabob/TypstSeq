@@ -914,7 +914,7 @@ class TyLogEditingController extends TextEditingController {
     final sel = TextSelection(baseOffset: start, extentOffset: end);
     var offset = sel.end;
     return _format(() {
-      offset = document.insertBlock(sel, table);
+      offset = document.insertBlock(sel, table, inPlace: true);
     }, selectionOffset: () => offset);
   }
 
@@ -1129,13 +1129,13 @@ class TyLogEditingController extends TextEditingController {
         };
         final before = _snapshot();
         try {
-          final isBlock = const {
-            MagicAction.task,
-            MagicAction.table,
-            MagicAction.equation,
-          }.contains(request.action) ||
-              (request.action == MagicAction.block &&
-                  request.kind != 'inline');
+          final isBlock =
+              const {
+                MagicAction.task,
+                MagicAction.table,
+                MagicAction.equation,
+              }.contains(request.action) ||
+              (request.action == MagicAction.block && request.kind != 'inline');
           final offset =
               request.action == MagicAction.attachment &&
                   (request.kind == 'image' || request.kind == 'audio')
