@@ -3,6 +3,26 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased (Wave 68)
+
+### Added
+
+- Select lines like `drill;2` or `a | b`, then right-click › Make table (phone: Magic › Table): the separator is detected, a preview shows the table, and a switch makes the first line the header.
+- Page headers show "Mentioned in N" beside Contains; Contains and Linked references rows show kind and date.
+
+### Changed
+
+- Person and entity headers keep Timeline, Board and Fill info; Loans, Family tree, Edit details and Calendar moved into ⋮.
+- Review cards have one main button; Skip line and Not a loan are in ⋮ beside it.
+- Long-press on an article or screenshot row opens its menu instead of deleting it; the list leaves room under the New button.
+- A picked chip gets a space after it.
+- @ suggestions rank real pages first; screenshot rows show the screenshot icon, kind and date.
+
+### Fixed
+
+- A link pasted in Today turns into the article link on the same day, even when the article finished before the app noticed.
+- Review taps are no longer dropped while a save runs; Skip line works at once.
+
 ## 0.35.0+198
 
 ### Added

@@ -102,12 +102,15 @@ Entity tables: in Library > Notes, pick a kind chip (for example, person) and ta
 Saving rewrites only the rows you changed.
 If the file changed on another device, choose Reload or Save as copy.
 New table: In this note or Data table (creates a CSV file).
+To table: select two or more lines that share a separator (`|`, Tab, `;`, `:` or `,`), then right-click › Make table (phone: selection menu or Magic › Table). Pick the separator, turn on "First line is header" if needed, and Insert; the table replaces the selected lines.
 Tables in articles, course packs and the thesis are read-only.
 Tables with a header row or bold text also open read-only; edit their source to change them.
 
 ## Favorites and Recent
 
 Star a note: More > This note > Add to favorites. Tap again to remove it.
+Item actions: tap a row or card to open it; ⋮ holds the rest, and long-press opens the same menu (nothing is deleted by a long-press). Entity headers keep Timeline, Board and Fill info visible; Loans, Family tree, Edit details and Calendar are in ⋮. Review cards show one main button with Skip line and Not a loan in ⋮.
+
 Library > Notes shows a Favorites chip (starred notes, newest first) and a Recent chip (notes you opened lately).
 Favorites sync with the vault in `_system/favorites.json`.
 
