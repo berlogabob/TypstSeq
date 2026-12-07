@@ -798,13 +798,16 @@ bool? _match(
   // title merely starts with the same letters ("Заку" -> "Закупка на 2019")
   // is not that person. Case endings still match via _sameStem.
   final prefixOk = entity.kind != 'note';
+  // Articles (folded to thing) match whole titles/aliases only: "boards"
+  // must not find every article with the word in its title.
+  final whole = entity.kind == 'thing';
   final prefix =
       names.any(keys.contains) ||
-      words.any(keys.contains) ||
+      (!whole && words.any(keys.contains)) ||
       names.any(
         (name) => keys.any(
           (key) =>
-              (prefixOk && key.length >= 4 && name.startsWith(key)) ||
+              (!whole && prefixOk && key.length >= 4 && name.startsWith(key)) ||
               _sameStem(name, key),
         ),
       );
