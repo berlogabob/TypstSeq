@@ -12,7 +12,7 @@ Devices: test app 0.36.0 on P30 (XPH0219904001750) and the Nothing phone (000251
 1. Install 0.36.0 where the user wants (prod phones, Mac). Then W67.E-13 (Mac: Info.plist version, tasks.articles.mode still watch) and W67.A2-13 / W66.N21 (Mac task-drag retest).
 2. User check: board shows one card per issue, no "Issue line changed" (report "Check now").
 3. W68.15 / W68.16: release-speed proposals (skip duplicate local tests; CI builds in parallel with tests), need user yes.
-4. Next wave: W65.1-7 proposed entities, step by step with the user (user chose: after this release).
+4. Wave 69: MCP upsert_record for the Amadora News bot (rows W69.1-4; reply to that session with schema + commit when done). Then W65.1-7 proposed entities, step by step with the user (user chose: after this release).
 5. Carried from docs/plans/2026-12-07-w67-close-handoff.md, not rechecked: W67.E-16 (~730 article re-fetches, needs yes), HF cache ask 2026-12-08, stale worker prune 2026-12-11, thesis T-1 approval.
 
 ## Decisions this session
