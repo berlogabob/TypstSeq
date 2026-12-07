@@ -277,6 +277,9 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
                     ListTile(
                       dense: true,
                       title: Text(child.title),
+                      subtitle: child.date != null && child.date != child.title
+                          ? Text('${child.kind} · ${child.date}')
+                          : null,
                       onTap: () {
                         Navigator.pop(sheetContext);
                         widget.onOpen(child.path);

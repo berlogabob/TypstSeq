@@ -215,6 +215,9 @@ class _LinkedReferencesState extends State<LinkedReferences> {
                                 widget.index?.notesByPath[path]?.title ?? path,
                             kind:
                                 widget.index?.notesByPath[path]?.kind ?? 'note',
+                            subtitle: _referenceSubtitle(
+                              widget.index?.notesByPath[path],
+                            ),
                             excerpts: _excerptsFor(path),
                             onOpen: () => widget.onOpenPath(path),
                           );
@@ -267,6 +270,7 @@ class _LinkedReferencesState extends State<LinkedReferences> {
               _Reference(
                 title: widget.index?.notesByPath[path]?.title ?? path,
                 kind: widget.index?.notesByPath[path]?.kind ?? 'note',
+                subtitle: _referenceSubtitle(widget.index?.notesByPath[path]),
                 excerpts: SynchronousFuture([if (text.isNotEmpty) text]),
                 onOpen: () => widget.onOpenPath(path),
               ),
@@ -284,16 +288,23 @@ typedef _PartGroup = ({
   List<(String, String)> rows,
 });
 
+String? _referenceSubtitle(NoteRef? note) =>
+    note?.date != null && note!.date != note.title
+    ? '${note.kind} · ${note.date}'
+    : null;
+
 class _Reference extends StatelessWidget {
   const _Reference({
     required this.title,
     required this.kind,
+    this.subtitle,
     required this.excerpts,
     required this.onOpen,
   });
 
   final String title;
   final String kind;
+  final String? subtitle;
 
   /// Already parsed and cached by the parent — see `_excerptsFor`.
   final Future<List<String>> excerpts;
@@ -330,6 +341,17 @@ class _Reference extends StatelessWidget {
                 ),
               ],
             ),
+            if (subtitle != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 22),
+                child: Text(
+                  subtitle!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                ),
+              ),
             FutureBuilder<List<String>>(
               future: excerpts,
               builder: (context, snapshot) {
