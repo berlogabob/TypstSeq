@@ -3108,7 +3108,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.G-10 N13 MANUAL tonight: tool/championship/run.sh unsloth/flint-v1.1-GGUF, verify LaunchAgents restored, write 5 lines
 - [x] W67.H-1 N8 test: query while search is not ready shows Indexing search, then the result without retyping (gpt-6-luna, 1 min, attempt 1)
 - [ ] W67.H-2 N8 searchReady/searchRevision into LibraryView, Indexing search state, re-run on ready
-- [ ] W67.B-24 Q18/Q20 pytest: private entity of any kind: no web request; vault-only fill from mentions
+- [x] W67.B-24 Q18/Q20 pytest: private entity of any kind: no web request; vault-only fill from mentions (flint-v1.1, 9 min, attempt 2)
 - [ ] W67.B-25 Q18/Q20 fill_worker: public gate for all kinds + vault-only sources
 - [ ] W67.B-26 Q18/Q20 widget test: Fill info on every entity; private shows "Mark public to search the web"
 - [ ] W67.B-27 Q18/Q20 entity_header: Fill info always shown; private hint caption

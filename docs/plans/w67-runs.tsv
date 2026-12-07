@@ -133,3 +133,5 @@ W67.G-9	gpt-6-luna	23:48	0	lib/app_mobile/sync_flow.dart,lib/app_mobile/settings
 W67.H-1	flint-v1.1	23:48	20		0	STUCK	1
 W67.H-1	flint-v1.1	00:09	20	test/w67/library_search_ready_test.dart,lib/widgets/work_surface.dart	0	STUCK	2
 W67.H-1	gpt-6-luna	00:29	1	test/w67/library_search_ready_test.dart,lib/widgets/work_surface.dart	0	pass	1
+W67.B-24	flint-v1.1	00:30	5		0	fail	1
+W67.B-24	flint-v1.1	00:36	9	tool/test_w67_fill_private.py	0	pass	2
