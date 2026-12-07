@@ -453,6 +453,37 @@ Future<void> openEntityWhiteboard(
   );
 }
 
+/// The family tree of [board]'s scope entity as a free board (W67.A2-2).
+Board treeBoardFor(Board board, VaultIndex? index) {
+  final layout = layoutTree(
+    board.scopeEntity!,
+    childrenByParent(index?.notes ?? []),
+  );
+  return Board(
+    id: board.id,
+    title: board.title,
+    layout: 'free',
+    cards: [
+      for (final entry in layout.positions.entries)
+        BoardCard(
+          id: entry.key,
+          type: 'entity',
+          ref: entry.key,
+          x: entry.value.x,
+          y: entry.value.y,
+        ),
+    ],
+    edges: [
+      for (var i = 0; i < layout.edges.length; i++)
+        BoardEdge(
+          id: 'tree-$i',
+          from: layout.edges[i].from,
+          to: layout.edges[i].to,
+        ),
+    ],
+  );
+}
+
 class Whiteboard extends StatefulWidget {
   const Whiteboard({
     super.key,
@@ -1090,35 +1121,7 @@ class _WhiteboardState extends State<Whiteboard> {
     }
   }
 
-  Board get treeBoard {
-    final layout = layoutTree(
-      board.scopeEntity!,
-      childrenByParent(widget.index?.notes ?? []),
-    );
-    return Board(
-      id: board.id,
-      title: board.title,
-      layout: 'free',
-      cards: [
-        for (final entry in layout.positions.entries)
-          BoardCard(
-            id: entry.key,
-            type: 'entity',
-            ref: entry.key,
-            x: entry.value.x,
-            y: entry.value.y,
-          ),
-      ],
-      edges: [
-        for (var i = 0; i < layout.edges.length; i++)
-          BoardEdge(
-            id: 'tree-$i',
-            from: layout.edges[i].from,
-            to: layout.edges[i].to,
-          ),
-      ],
-    );
-  }
+  Board get treeBoard => treeBoardFor(board, widget.index);
 
   void addOltTree() {
     final notes = (widget.index?.notes ?? <NoteRef>[])
