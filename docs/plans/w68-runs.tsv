@@ -20,3 +20,4 @@ W68.7-3	gpt-6.1-terra	14:33	1	test/w68/to_table_sheet_test.dart,lib/table/to_tab
 W68.7-4	gpt-6.1-terra	14:34	0	lib/table/to_table_sheet.dart	0	fail	1
 W68.7-4	gpt-6.1-terra	14:35	0	lib/table/to_table_sheet.dart	0	fail	2
 W68.7-5	gpt-6.1-terra	14:37	1	lib/rich_editor/editing_controller.dart	1	pass	1
+W68.6-today	gpt-6.1-terra	14:38	0	design/figcraft/specs/w68_today_light.json,design/figcraft/specs/w68_today_dark.json	0	pass	1
