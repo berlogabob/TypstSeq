@@ -3143,7 +3143,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-48 N41 test: Outline snippet is registered, round-trips the editor and compiles
 - [x] W67.C-49 N41 Outline snippet entry
 - [x] W67.C-50 N41 test: Page break snippet is registered, round-trips the editor and compiles
-- [ ] W67.C-51 N41 Page break snippet entry
+- [x] W67.C-51 N41 Page break snippet entry
 - [ ] W67.C-52 N41 test: Columns snippet is registered, round-trips the editor and compiles
 - [ ] W67.C-53 N41 Columns snippet entry
 - [ ] W67.C-54 N41 test: Citation tile reuses MagicAction.citation and opens the existing picker
