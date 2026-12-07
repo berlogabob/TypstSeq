@@ -3,3 +3,5 @@ W65.1-1	terra	packages/tylog_core/test/proposed_entities_test.dart,packages/tylo
 W65.1-2	terra	packages/tylog_core/lib/src/proposed_entities.dart	docs/plans/w65/briefs/W65.1-2.md	bash tool/w67_gate.sh core test/proposed_entities_test.dart	pass
 W65.2-1	luna	packages/tylog_core/test/proposed_entities_test.dart,packages/tylog_core/lib/src/proposed_entities.dart	docs/plans/w65/briefs/W65.2-1.md	bash tool/w67_gate.sh tf-core test/proposed_entities_test.dart	pass
 W65.2-2	luna	packages/tylog_core/lib/src/proposed_entities.dart	docs/plans/w65/briefs/W65.2-2.md	bash tool/w67_gate.sh core test/proposed_entities_test.dart	pass
+W65.1b-1	flint	packages/tylog_core/test/proposed_entities_test.dart	docs/plans/w65/briefs/W65.1b-1.md	bash tool/w67_gate.sh tf-core test/proposed_entities_test.dart	pass
+W65.1b-2	flint	packages/tylog_core/lib/src/proposed_entities.dart	docs/plans/w65/briefs/W65.1b-2.md	bash tool/w67_gate.sh core test/proposed_entities_test.dart	pass
