@@ -164,3 +164,6 @@ W67.T-1	sonnet	docs/plans/w67/evidence/thesis-conversion.md	docs/plans/w67/brief
 W67.E-17	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-17.md	manual	pass
 W67.X-1	sonnet	test/widget_test.dart	docs/plans/w67/briefs/W67.X-1.md	bash tool/w67_gate.sh check test/widget_test.dart	pass
 W67.X-2	sonnet	lib/app_mobile/enrich_flow.dart,test/w59/repairs_sheet_test.dart	docs/plans/w67/briefs/W67.X-2.md	bash tool/w67_gate.sh check test/w59/repairs_sheet_test.dart	pass
+W67.A2-35	flint	test/w67/library_reload_lazy_test.dart,lib/app_mobile.dart	docs/plans/w67/briefs/W67.A2-35.md	bash tool/w67_gate.sh tf test/w67/library_reload_lazy_test.dart	pass
+W67.A2-36	sonnet	lib/app_mobile.dart	docs/plans/w67/briefs/W67.A2-36.md	bash tool/w67_gate.sh check test/w67/library_reload_lazy_test.dart test/w67/pill_stop_test.dart test/widget_test.dart	pass
+W67.A2-37	claude	docs/plans/w67/evidence/A2-n38-recheck.md	docs/plans/w67/briefs/W67.A2-37.md	manual	pass
