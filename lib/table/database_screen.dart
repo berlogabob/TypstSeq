@@ -999,6 +999,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                         onCellTap: (row, _) => _peek(row),
                         onCellClick: _cellClick,
                         rowLines: rowLinesOf(_c.view),
+                        pinned: pinnedOf(_c.view) ?? true,
                         showAddHint: _wide,
                         onHeaderLongPress: _fileTable && !data.readOnly
                             ? (column) => showColumnMenu(context, _c, column)
