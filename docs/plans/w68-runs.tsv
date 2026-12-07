@@ -24,3 +24,4 @@ W68.6-today	gpt-6.1-terra	14:38	0	design/figcraft/specs/w68_today_light.json,des
 W68.6-review	gpt-6.1-terra	14:39	0	design/figcraft/specs/w68_review_light.json,design/figcraft/specs/w68_review_dark.json	0	pass	1
 W68.6-entity	gpt-6.1-terra	14:40	0	design/figcraft/specs/w68_entity_light.json,design/figcraft/specs/w68_entity_dark.json	0	pass	1
 W68.6-library	gpt-6.1-terra	14:41	0	design/figcraft/specs/w68_library_light.json,design/figcraft/specs/w68_library_dark.json	0	pass	1
+W68.11-1	gpt-6.1-terra	14:50	1	test/w68/entity_header_overflow_test.dart	0	pass	1
