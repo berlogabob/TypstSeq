@@ -29,3 +29,4 @@ W68.11-2	gpt-6.1-terra	14:51	1	lib/widgets/entity_header.dart,test/entity_page_t
 W68.12-1	gpt-6.1-terra	14:52	1	test/w68/enrich_card_overflow_test.dart	0	pass	1
 W68.12-2	gpt-6.1-terra	14:53	3	lib/widgets/enrich_review.dart,test/w68/enrich_review_busy_test.dart,test/w34/enrich_loan_chip_test.dart	0	fail	1
 W68.12-2	gpt-6.1-terra	14:56	2	lib/widgets/enrich_review.dart,test/w68/enrich_review_busy_test.dart,test/w34/enrich_loan_chip_test.dart	0	fail	2
+W68.13-1	gpt-6.1-terra	15:12	0	test/w68/library_row_menu_test.dart	0	pass	1
