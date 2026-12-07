@@ -3111,7 +3111,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.B-24 Q18/Q20 pytest: private entity of any kind: no web request; vault-only fill from mentions (flint-v1.1, 9 min, attempt 2)
 - [x] W67.B-25 Q18/Q20 fill_worker: public gate for all kinds + vault-only sources
 - [x] W67.B-26 Q18/Q20 widget test: Fill info on every entity; private shows "Mark public to search the web" (flint-v1.1, 16 min, attempt 2)
-- [ ] W67.B-27 Q18/Q20 entity_header: Fill info always shown; private hint caption
+- [x] W67.B-27 Q18/Q20 entity_header: Fill info always shown; private hint caption (gpt-6-luna, 0 min, attempt 1)
 - [ ] W67.E-16 Q14 re-fetch articles that lost images (pipeline repo; dry-run list, backup, keep user properties)
 - [ ] W67.T-1 N47 research: thesis folder -> TyLog format (read-only evidence + dry-run design)
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

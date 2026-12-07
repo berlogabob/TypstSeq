@@ -166,8 +166,7 @@ class _EntityHeaderState extends State<EntityHeader> {
   Future<Uint8List?> Function(String path)? get imageResolver =>
       widget.imageResolver;
 
-  bool get _fillAllowed =>
-      note.kind != 'person' ||
+  bool get _isPublic =>
       note.properties['public'] == true ||
       '${note.properties['public']}' == 'true';
 
@@ -295,7 +294,7 @@ class _EntityHeaderState extends State<EntityHeader> {
                         onPressed: onEditDetails,
                         icon: const Icon(Icons.edit_note),
                       ),
-                    if (onFillInfo != null && _fillAllowed)
+                    if (onFillInfo != null)
                       action(
                         'entity-fill-info',
                         Icons.auto_awesome_outlined,
@@ -356,6 +355,11 @@ class _EntityHeaderState extends State<EntityHeader> {
                         ],
                       ),
                       if (narrow) Wrap(children: actions),
+                      if (!_isPublic)
+                        Text(
+                          'Mark public to search the web',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                     ],
                   );
                 },
