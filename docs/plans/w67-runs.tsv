@@ -143,3 +143,4 @@ W67.B-25	claude	00:48	8	tool/fill_worker.py	0	pass	1
 W67.B-26	flint-v1.1	00:48	3		0	fail	1
 W67.B-26	flint-v1.1	00:52	16	test/w67/fill_button_private_test.dart	0	pass	2
 W67.B-27	gpt-6-luna	01:09	0	lib/widgets/entity_header.dart	0	pass	1
+W67.G-2	sonnet	00:10	0	tool/transcribe_worker.py tool/test_transcribe_worker.py	0	pass	1

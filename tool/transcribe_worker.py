@@ -830,8 +830,10 @@ def probe_connection(base, key):
     request = Request(base.rstrip("/") + "/models", headers=headers)
     with deadline(PROBE_DEADLINE), urlopen(request, timeout=15) as response:
         entries = json.load(response)["data"]
-    return {"reachable": True, "loaded": [entry["id"] for entry in entries
-            if isinstance(entry.get("id"), str) and entry.get("loaded", True) is True]}
+    ids = [entry for entry in entries if isinstance(entry.get("id"), str)]
+    return {"reachable": True,
+            "loaded": [e["id"] for e in ids if e.get("loaded", True) is True],
+            "available": [e["id"] for e in ids]}
 
 
 def write_heartbeat(vault, settings, state, state_path, now, hostname, probe):
@@ -866,6 +868,13 @@ def write_heartbeat(vault, settings, state, state_path, now, hostname, probe):
         directory = vault / "_system/workers"
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / (filename + ".json")
+        for other in directory.glob("*.json"):  # stale hosts must not win the app's merge
+            try:
+                if other != target and now - datetime.fromisoformat(json.loads(
+                        other.read_text(encoding="utf-8"))["last_seen"]) > timedelta(days=7):
+                    other.unlink()
+            except Exception:
+                pass
         # Rewrite only on change or every 4 min (apps treat >5 min as offline): each write changes the synced
         # folder, and phones then run a full sync on every poll.
         try:

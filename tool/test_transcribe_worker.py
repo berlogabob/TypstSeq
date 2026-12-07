@@ -1741,7 +1741,8 @@ def test_probe_http_contract(monkeypatch):
         return BytesIO(b'{"data": [{"id": "loaded", "loaded": true}, {"id": "off", "loaded": false}, {"id": "openai"}]}')
     monkeypatch.setattr(worker, "urlopen", http)
     assert worker.probe_connection("https://studio/v1/", "secret") == {
-        "reachable": True, "loaded": ["loaded", "openai"]}
+        "reachable": True, "loaded": ["loaded", "openai"],
+        "available": ["loaded", "off", "openai"]}
 
 
 def test_heartbeat_write_failure_ignored(sweep_vault):
