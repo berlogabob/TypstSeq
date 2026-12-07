@@ -3066,7 +3066,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.D-12 N37 pass onOpen / titleOf into HealCardsPanel
 - [x] W67.E-1 N42 pipeline test: an unmapped image renders as #link(url)[alt]
 - [x] W67.E-2 N42 pipeline: link fallback in _render_inline
-- [ ] W67.E-3 N42 pipeline test: README relative image maps to raw.githubusercontent.com
+- [x] W67.E-3 N42 pipeline test: README relative image maps to raw.githubusercontent.com
 - [ ] W67.E-4 N42 pipeline: extract_image_urls GitHub relative mapping
 - [x] W67.E-5 N45 test: rate-shit appends a junk line to the ledger file then deletes the note; ledger failure does not block delete (flint-v1.1, 1 min, attempt 1)
 - [x] W67.E-6 N45 Junk label + ledger append before delete; update the Delete article assertion (parent lib/app_mobile.dart) (gpt-6-luna, 0 min, attempt 1)
