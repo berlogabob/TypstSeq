@@ -302,8 +302,9 @@ Future<Object> _call(Directory root, Object? params) async {
       ]) {
         final folder = Directory('${root.path}/$dir');
         if (await FileSystemEntity.type(folder.path, followLinks: false) !=
-            FileSystemEntityType.directory)
+            FileSystemEntityType.directory) {
           continue;
+        }
         await for (final entry in folder.list(
           recursive: true,
           followLinks: false,

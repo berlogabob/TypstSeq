@@ -3,6 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Added
+
+- MCP tool `upsert_record`: an agent or bot can create and update its own records (`notes/records/<kind>/<id>.typ`, any kind and properties); it can change only notes whose `owner` matches, never yours. See docs/mcp.md.
+
 ## 0.36.0+199
 
 ### Added
