@@ -3194,10 +3194,10 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 
 ## Wave PUB: public packages (2026-12-07)
 - [x] PUB.1 TypstRAG: luna checks (doctor, smoke, eval); terra makes `uvx` install work outside the repo; Claude deletes the stray transcript, tags v0.1.1 — done 2026-12-07: v0.1.1 pushed (91ee3e9), uvx doctor passes outside the repo
-- [ ] PUB.2 ragged-paper: luna checks typst/packages rules + local `@preview` compile; user opens the PR — checks all PASS 2026-12-07
-- [ ] PUB.3 tylog Typst package: luna runs tests, name check, README example compile; terra fixes; user opens the PR — all PASS after `exclude` added; name free
-- [ ] PUB.4 TyLog MCP: terra builds the `tylog` binary in release.yml (Mac first) + install steps in docs/mcp.md; luna tests the binary answers `tylog mcp sample_vault`
-- [ ] PUB.5 QuickLook: terra adds the Xcode target for the existing Swift + Rust code, embedded in the Mac app; Claude builds + `qlmanage -p`; user checks space bar in Finder
+- [x] PUB.2 ragged-paper: luna checks typst/packages rules + local `@preview` compile; user opens the PR — checks all PASS 2026-12-07; PR typst/packages#6619 opened by Claude
+- [x] PUB.3 tylog Typst package: luna runs tests, name check, README example compile; terra fixes; user opens the PR — all PASS after `exclude` added; name free; PR typst/packages#6620 opened by Claude
+- [x] PUB.4 TyLog MCP: terra builds the `tylog` binary in release.yml (Mac first) + install steps in docs/mcp.md; luna tests the binary answers `tylog mcp sample_vault`
+- [ ] PUB.5 QuickLook: terra adds the Xcode target for the existing Swift + Rust code, embedded in the Mac app; Claude builds + `qlmanage -p`; user checks space bar in Finder — appex builds (befafbff); Mac app build blocked: 6.1 GB free < 10 GB guard
 - [ ] PUB.6 dataset stays private (real notes); synthetic public set only if the user asks
 
 ## Wave 69 (MCP upsert_record, request from the Amadora News bot session 2026-12-07, user-approved there)
