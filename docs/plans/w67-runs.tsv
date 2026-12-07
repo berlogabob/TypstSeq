@@ -140,3 +140,5 @@ W67.B-25	gpt-6-luna	00:45	0	tool/fill_worker.py	0	fail	2
 W67.B-25	gpt-6.1-terra	00:46	0	tool/fill_worker.py	0	fail	1
 W67.B-25	gpt-6.1-terra	00:47	0	tool/fill_worker.py	0	fail	2
 W67.B-25	claude	00:48	8	tool/fill_worker.py	0	pass	1
+W67.B-26	flint-v1.1	00:48	3		0	fail	1
+W67.B-26	flint-v1.1	00:52	16	test/w67/fill_button_private_test.dart	0	pass	2
