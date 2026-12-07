@@ -804,12 +804,15 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                     action!();
                   },
                 ),
-              if (widget.controller.selectedTableSource != null)
+              if (widget.controller.selectedPlainLines case final lines?)
                 ContextMenuButtonItem(
                   label: 'Make table',
-                  onPressed: () {
+                  onPressed: () async {
                     state.hideToolbar();
-                    widget.controller.convertSelectionToTable();
+                    final table = await showToTableSheet(context, lines);
+                    if (table != null) {
+                      widget.controller.convertSelectionToTable(source: table);
+                    }
                   },
                 ),
               if (!widget.controller.selection.isCollapsed)

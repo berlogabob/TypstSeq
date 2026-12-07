@@ -520,6 +520,14 @@ extension _MagicFlow on _HomeScreenState {
         _applyMagic(MagicRequest(action: action, value: value));
         return;
       case MagicAction.table:
+        if (mode == 'normal' && richController.selectedPlainLines != null) {
+          final lines = richController.selectedPlainLines!;
+          final table = await showToTableSheet(context, lines);
+          if (table != null) {
+            richController.convertSelectionToTable(source: table);
+          }
+          return;
+        }
         final size = await _askTableSize();
         if (size == null) return;
         final tableName = size.$3;

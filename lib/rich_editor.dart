@@ -24,6 +24,7 @@ import 'package:tylog_core/tylog_core.dart'
 import 'package:tylog_core/values.dart';
 
 import 'controlled_editor.dart';
+import 'table/to_table_sheet.dart';
 import 'processing_jobs.dart';
 import 'widgets/failed_article_row.dart';
 import 'image_crop.dart';

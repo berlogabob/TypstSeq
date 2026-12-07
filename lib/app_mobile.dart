@@ -120,6 +120,7 @@ import 'table/entity_table_source.dart'
     show EntityTableSource, installedPackPaths;
 import 'table/relation_picker.dart' show relationPickerFor;
 import 'table/table_entry.dart';
+import 'table/to_table_sheet.dart';
 import 'table/database_controller.dart';
 import 'table/database_screen.dart';
 import 'table/database_view_store.dart';
