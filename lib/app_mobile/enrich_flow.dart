@@ -1511,6 +1511,16 @@ extension _EnrichIncoming on _HomeScreenState {
                               HealCardsPanel(
                                 cards: healCards.cards,
                                 recent: healCards.recent,
+                                onOpen: (path) {
+                                  Navigator.of(context).pop();
+                                  unawaited(_openNote(path));
+                                },
+                                titleOf: (path) =>
+                                    currentIndex.notesByPath[path]?.title ??
+                                    path
+                                        .split('/')
+                                        .last
+                                        .replaceFirst('.typ', ''),
                                 onAccept: (card) async {
                                   await workspace.acceptHealCard(card);
                                   setSheetState(() {

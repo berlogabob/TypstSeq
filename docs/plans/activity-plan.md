@@ -3063,7 +3063,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.D-9 N37 implement healSentence (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.D-10 N37 test: card shows labelled Before/After, tappable note title, text buttons Apply/Reject/Later, keys heal-* kept (flint-v1.1, 3 min, attempt 1)
 - [x] W67.D-11 N37 heal card layout, recent rows with note + before/after + Undo (gpt-6.1-terra, 0 min, attempt 2)
-- [ ] W67.D-12 N37 pass onOpen / titleOf into HealCardsPanel
+- [x] W67.D-12 N37 pass onOpen / titleOf into HealCardsPanel
 - [x] W67.E-1 N42 pipeline test: an unmapped image renders as #link(url)[alt]
 - [x] W67.E-2 N42 pipeline: link fallback in _render_inline
 - [x] W67.E-3 N42 pipeline test: README relative image maps to raw.githubusercontent.com
