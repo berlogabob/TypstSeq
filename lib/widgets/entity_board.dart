@@ -990,6 +990,7 @@ class _EntityBoardState extends State<EntityBoard> {
   Widget build(BuildContext context) {
     final tasks = tasksForEntity(widget.entity.id, index);
     final issues = issuesForEntity(widget.entity.id, index);
+    final kids = childrenByParent(index.notes)[widget.entity.id]?.length ?? 0;
     final tasksByStatus = <String, List<TaskRef>>{};
     for (var task in tasks) {
       final moved = _moved['${task.notePath}#${task.id}'];
@@ -1148,8 +1149,13 @@ class _EntityBoardState extends State<EntityBoard> {
                                       if (column == 'todo')
                                         IconButton(
                                           key: const Key('board-add-task'),
-                                          tooltip: 'Add task',
-                                          onPressed: busy ? null : _addTask,
+                                          tooltip: widget.entity.path.isEmpty
+                                              ? 'Open or create the page first'
+                                              : 'Add task',
+                                          onPressed:
+                                              busy || widget.entity.path.isEmpty
+                                              ? null
+                                              : _addTask,
                                           icon: const Icon(Icons.add),
                                         ),
                                     ],
@@ -1164,10 +1170,12 @@ class _EntityBoardState extends State<EntityBoard> {
                                       top: kSpace8,
                                     ),
                                     child: Text(
-                                      'No tasks yet. Tap + or write a task on '
-                                      'any page that is part of '
-                                      '${widget.entity.title}. Drag cards '
-                                      'between columns to change status.',
+                                      kids > 0 && widget.entity.path.isEmpty
+                                          ? '$kids child page${kids == 1 ? '' : 's'}. Switch to Whiteboard to see them.'
+                                          : 'No tasks yet. Tap + or write a task on '
+                                                'any page that is part of '
+                                                '${widget.entity.title}. Drag cards '
+                                                'between columns to change status.',
                                       style: Theme.of(
                                         context,
                                       ).textTheme.bodySmall,
