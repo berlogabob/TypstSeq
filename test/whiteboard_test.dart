@@ -484,12 +484,20 @@ Body
   });
 
   testWidgets("New whiteboard creates a board file", (tester) async {
+    final controller = BoardsTabController();
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: BoardsTab(storage: storage, index: null)),
+        home: Scaffold(
+          body: BoardsTab(
+            storage: storage,
+            index: null,
+            controller: controller,
+          ),
+        ),
       ),
     );
-    await tester.tap(find.text('New whiteboard'));
+    await tester.pump();
+    controller.newWhiteboard!();
     await tester.pump();
     final files = await pollIo(tester, () async {
       final entries = await storage.list(path: 'boards');

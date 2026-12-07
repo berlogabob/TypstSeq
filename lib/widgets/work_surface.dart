@@ -513,6 +513,8 @@ class LibraryView extends StatelessWidget {
     this.recentPaths = const [],
     this.onShelfPrefsChanged,
     this.boardStorage,
+    this.boardsController,
+    this.onBoardsTab,
     this.githubClient,
     this.onOpenColumns,
     this.onOpenKindTable,
@@ -527,6 +529,10 @@ class LibraryView extends StatelessWidget {
   final bool searchReady;
   final int searchRevision;
   final VaultStorage? boardStorage;
+  final BoardsTabController? boardsController;
+
+  /// Called with true when the Boards tab becomes the selected tab, false otherwise.
+  final ValueChanged<bool>? onBoardsTab;
   final void Function(BuildContext, Board)? onOpenColumns;
   final ValueChanged<String>? onOpenKindTable;
   final String boardDeviceId;
@@ -567,128 +573,138 @@ class LibraryView extends StatelessWidget {
     length: (audioShelf == null ? 5 : 6) + (boardStorage == null ? 0 : 1),
     initialIndex: initialTab,
     child: Builder(
-      builder: (context) => NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.depth == 0 &&
-              notification is ScrollEndNotification) {
-            onTabChanged?.call(DefaultTabController.of(context).index);
-          }
-          return false;
-        },
-        child: Column(
-          children: [
-            TabBar(
-              onTap: onTabChanged,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: [
-                const Tab(text: 'Notes'),
-                const Tab(text: 'Articles'),
-                const Tab(text: 'Screenshots'),
-                const Tab(text: 'Tasks'),
-                const Tab(text: 'Calendar'),
-                if (audioShelf != null) const Tab(text: 'Audio'),
-                if (boardStorage != null) const Tab(text: 'Boards'),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _UnifiedNotesView(
-                    searchOpen: searchOpen,
-                    index: index,
-                    pagedNotes: pagedNotes,
-                    favoriteIds: favoriteIds,
-                    recentPaths: recentPaths,
-                    indexing: indexing,
-                    onOpenPath: onOpenPath,
-                    onCreateNote: onCreateNote,
-                    onCreateEntity: onCreateEntity,
-                    shelfPrefs: shelfPrefs,
-                    onShelfPrefsChanged: onShelfPrefsChanged,
-                    onOpenKindTable: onOpenKindTable,
-                  ),
-                  _ArticlesShelf(
-                    searchPaths: searchPaths,
-                    searchOpen: searchOpen,
-                    articleJobs: articleJobs,
-                    index: index,
-                    pagedNotes: pagedNotes,
-                    indexing: indexing,
-                    progressByPath: progressByPath,
-                    onReadPath: onReadPath,
-                    onSetReadStatus: onSetReadStatus,
-                    onSetRelevance: onSetRelevance,
-                    onDeleteArticle: onDeleteArticle,
-                    onImportMarkdownArticles: onImportMarkdownArticles,
-                    noteToCluster: noteToCluster,
-                    shelfPrefs: shelfPrefs,
-                    onShelfPrefsChanged: onShelfPrefsChanged,
-                  ),
-                  _ArticlesShelf(
-                    searchPaths: searchPaths,
-                    searchOpen: searchOpen,
-                    kind: 'screenshot',
-                    imageResolver: imageResolver,
-                    index: index,
-                    pagedNotes: pagedNotes,
-                    indexing: indexing,
-                    progressByPath: progressByPath,
-                    onReadPath: onReadPath,
-                    onSetReadStatus: onSetReadStatus,
-                    onSetRelevance: onSetRelevance,
-                    onDeleteArticle: onDeleteArticle,
-                    onImportMarkdownArticles: onImportMarkdownArticles,
-                    noteToCluster: noteToCluster,
-                    shelfPrefs: shelfPrefs,
-                    onShelfPrefsChanged: onShelfPrefsChanged,
-                  ),
-                  _PrimaryTasksView(
-                    searchOpen: searchOpen,
-                    tasks: index?.tasks ?? const <TaskRef>[],
-                    notes: index?.notesByPath ?? const <String, NoteRef>{},
-                    indexing: indexing,
-                    onSetStatus: onSetTaskStatus,
-                    onSetField: onSetTaskField,
-                    onOpenPath: onOpenPath,
-                  ),
-                  CalendarTab(
-                    onSetStatus: onSetTaskStatus,
-                    onSetField: onSetTaskField,
-                    imageResolver: imageResolver,
-                    index: index,
-                    calendar: calendar,
-                    dayMarks: dayMarks,
-                    indexing: indexing,
-                    onOpenPath: onOpenPath,
-                    onOpenDay: onOpenDay,
-                  ),
-                  if (audioShelf != null)
-                    Padding(
-                      // shortcut: a fixed gap above New, not an in-list padding.
-                      padding: const EdgeInsets.only(
-                        bottom: kMinTapTarget + kSpace16,
-                      ),
-                      child: audioShelf!(
-                        pagedNotes ?? index?.notes ?? const <NoteRef>[],
-                      ),
-                    ),
-                  if (boardStorage != null)
-                    BoardsTab(
-                      storage: boardStorage!,
-                      githubClient: githubClient,
-                      onOpenColumns: onOpenColumns,
-                      deviceId: boardDeviceId,
-                      index: index,
-                      onOpenPath: onOpenPath,
-                      imageResolver: imageResolver,
-                    ),
+      builder: (context) {
+        void changed(int tab) {
+          onTabChanged?.call(tab);
+          onBoardsTab?.call(
+            boardStorage != null && tab == (audioShelf == null ? 5 : 6),
+          );
+        }
+
+        return NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.depth == 0 &&
+                notification is ScrollEndNotification) {
+              changed(DefaultTabController.of(context).index);
+            }
+            return false;
+          },
+          child: Column(
+            children: [
+              TabBar(
+                onTap: changed,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  const Tab(text: 'Notes'),
+                  const Tab(text: 'Articles'),
+                  const Tab(text: 'Screenshots'),
+                  const Tab(text: 'Tasks'),
+                  const Tab(text: 'Calendar'),
+                  if (audioShelf != null) const Tab(text: 'Audio'),
+                  if (boardStorage != null) const Tab(text: 'Boards'),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _UnifiedNotesView(
+                      searchOpen: searchOpen,
+                      index: index,
+                      pagedNotes: pagedNotes,
+                      favoriteIds: favoriteIds,
+                      recentPaths: recentPaths,
+                      indexing: indexing,
+                      onOpenPath: onOpenPath,
+                      onCreateNote: onCreateNote,
+                      onCreateEntity: onCreateEntity,
+                      shelfPrefs: shelfPrefs,
+                      onShelfPrefsChanged: onShelfPrefsChanged,
+                      onOpenKindTable: onOpenKindTable,
+                    ),
+                    _ArticlesShelf(
+                      searchPaths: searchPaths,
+                      searchOpen: searchOpen,
+                      articleJobs: articleJobs,
+                      index: index,
+                      pagedNotes: pagedNotes,
+                      indexing: indexing,
+                      progressByPath: progressByPath,
+                      onReadPath: onReadPath,
+                      onSetReadStatus: onSetReadStatus,
+                      onSetRelevance: onSetRelevance,
+                      onDeleteArticle: onDeleteArticle,
+                      onImportMarkdownArticles: onImportMarkdownArticles,
+                      noteToCluster: noteToCluster,
+                      shelfPrefs: shelfPrefs,
+                      onShelfPrefsChanged: onShelfPrefsChanged,
+                    ),
+                    _ArticlesShelf(
+                      searchPaths: searchPaths,
+                      searchOpen: searchOpen,
+                      kind: 'screenshot',
+                      imageResolver: imageResolver,
+                      index: index,
+                      pagedNotes: pagedNotes,
+                      indexing: indexing,
+                      progressByPath: progressByPath,
+                      onReadPath: onReadPath,
+                      onSetReadStatus: onSetReadStatus,
+                      onSetRelevance: onSetRelevance,
+                      onDeleteArticle: onDeleteArticle,
+                      onImportMarkdownArticles: onImportMarkdownArticles,
+                      noteToCluster: noteToCluster,
+                      shelfPrefs: shelfPrefs,
+                      onShelfPrefsChanged: onShelfPrefsChanged,
+                    ),
+                    _PrimaryTasksView(
+                      searchOpen: searchOpen,
+                      tasks: index?.tasks ?? const <TaskRef>[],
+                      notes: index?.notesByPath ?? const <String, NoteRef>{},
+                      indexing: indexing,
+                      onSetStatus: onSetTaskStatus,
+                      onSetField: onSetTaskField,
+                      onOpenPath: onOpenPath,
+                    ),
+                    CalendarTab(
+                      onSetStatus: onSetTaskStatus,
+                      onSetField: onSetTaskField,
+                      imageResolver: imageResolver,
+                      index: index,
+                      calendar: calendar,
+                      dayMarks: dayMarks,
+                      indexing: indexing,
+                      onOpenPath: onOpenPath,
+                      onOpenDay: onOpenDay,
+                    ),
+                    if (audioShelf != null)
+                      Padding(
+                        // shortcut: a fixed gap above New, not an in-list padding.
+                        padding: const EdgeInsets.only(
+                          bottom: kMinTapTarget + kSpace16,
+                        ),
+                        child: audioShelf!(
+                          pagedNotes ?? index?.notes ?? const <NoteRef>[],
+                        ),
+                      ),
+                    if (boardStorage != null)
+                      BoardsTab(
+                        storage: boardStorage!,
+                        githubClient: githubClient,
+                        onOpenColumns: onOpenColumns,
+                        deviceId: boardDeviceId,
+                        index: index,
+                        onOpenPath: onOpenPath,
+                        imageResolver: imageResolver,
+                        controller: boardsController,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     ),
   );
 }

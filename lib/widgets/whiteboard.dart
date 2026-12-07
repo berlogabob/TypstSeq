@@ -71,6 +71,12 @@ String boardNotePreview(String source, {String? title}) {
       .trimLeft();
 }
 
+/// Lets the Library FAB menu start a new board on the Boards tab (W67.A2-5).
+class BoardsTabController {
+  VoidCallback? newWhiteboard;
+  VoidCallback? newProjectBoard;
+}
+
 class BoardsTab extends StatefulWidget {
   const BoardsTab({
     super.key,
@@ -81,7 +87,9 @@ class BoardsTab extends StatefulWidget {
     this.onOpenColumns,
     this.githubClient,
     this.deviceId = 'unknown',
+    this.controller,
   });
+  final BoardsTabController? controller;
   final Future<GitHubClient> Function()? githubClient;
   final void Function(BuildContext, Board)? onOpenColumns;
   final String deviceId;
@@ -94,6 +102,27 @@ class BoardsTab extends StatefulWidget {
 }
 
 class _BoardsTabState extends State<BoardsTab> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.newWhiteboard = _newWhiteboard;
+    widget.controller?.newProjectBoard = widget.githubClient == null
+        ? null
+        : newProjectBoard;
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.newWhiteboard = null;
+    widget.controller?.newProjectBoard = null;
+    super.dispose();
+  }
+
+  void _newWhiteboard() {
+    final id = 'wb-${DateTime.now().microsecondsSinceEpoch}';
+    open(Board(id: id, title: 'Whiteboard', layout: 'free'), create: true);
+  }
+
   late Future<List<Board>> boards = load();
   Map<String, ({int tasks, int issues, int children})> counts = {};
   final hashes = <String, String>{};
@@ -344,29 +373,6 @@ class _BoardsTabState extends State<BoardsTab> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      if (widget.githubClient != null)
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: newProjectBoard,
-            icon: const Icon(Icons.add),
-            label: const Text('New GitHub project board'),
-          ),
-        ),
-      Align(
-        alignment: Alignment.centerRight,
-        child: TextButton.icon(
-          onPressed: () {
-            final id = 'wb-${DateTime.now().microsecondsSinceEpoch}';
-            open(
-              Board(id: id, title: 'Whiteboard', layout: 'free'),
-              create: true,
-            );
-          },
-          icon: const Icon(Icons.add),
-          label: const Text('New whiteboard'),
-        ),
-      ),
       Expanded(
         child: FutureBuilder<List<Board>>(
           future: boards,
