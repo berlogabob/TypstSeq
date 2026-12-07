@@ -794,7 +794,44 @@ String localTime(DateTime time) =>
 
 /// The separator every non-empty line of [text] shares (`|`, tab, `;`, `:`,
 /// `,`, first match wins), splitting each line into the same 2+ cells; else null.
-String? detectTableSeparator(String text) => throw UnimplementedError();
+String? detectTableSeparator(String text) {
+  final lines = text
+      .replaceAll('\r', '')
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .map((line) => line.replaceFirst(RegExp(r'^[-*] '), ''))
+      .toList();
+  if (lines.length < 2) return null;
+
+  const separators = ['|', '\t', ';', ':', ','];
+  final rulePattern = RegExp(r'^:?-{3,}:?$');
+  for (final separator in separators) {
+    final rows = <List<String>>[];
+    var valid = true;
+    for (final line in lines) {
+      if (!line.contains(separator)) {
+        valid = false;
+        break;
+      }
+      var cells = line.split(separator).map((cell) => cell.trim()).toList();
+      if (separator == '|') {
+        if (cells.isNotEmpty && cells.first.isEmpty) cells = cells.skip(1).toList();
+        if (cells.isNotEmpty && cells.last.isEmpty) cells = cells.take(cells.length - 1).toList();
+      }
+      rows.add(cells);
+    }
+    if (!valid) continue;
+
+    final dataRows = rows.where((row) => !row.every(rulePattern.hasMatch)).toList();
+    if (dataRows.isEmpty) continue;
+    final count = dataRows.first.length;
+    if (count >= 2 && dataRows.every((row) => row.length == count)) {
+      return separator;
+    }
+  }
+  return null;
+}
 
 /// Lines of [text] split on [separator] as one Typst table; with [header]
 /// the first line is a bold header row.
@@ -802,4 +839,45 @@ String delimitedTableSource(
   String text,
   String separator, {
   required bool header,
-}) => throw UnimplementedError();
+}) {
+  final rulePattern = RegExp(r'^:?-{3,}:?$');
+  final lines = text
+      .replaceAll('\r', '')
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .map((line) => line.replaceFirst(RegExp(r'^[-*] '), ''))
+      .toList();
+  List<String> cells(String line) {
+    var values = line.split(separator).map((cell) => cell.trim()).toList();
+    if (separator == '|') {
+      if (values.isNotEmpty && values.first.isEmpty) values = values.skip(1).toList();
+      if (values.isNotEmpty && values.last.isEmpty) values = values.take(values.length - 1).toList();
+    }
+    return values;
+  }
+
+  final rows = <List<String>>[];
+  for (final line in lines) {
+    final values = cells(line);
+    if (values.every(rulePattern.hasMatch)) continue;
+    rows.add(values);
+  }
+  final columns = rows.fold<int>(0, (max, row) => row.length > max ? row.length : max);
+  String rowSource(List<String> values, {bool bold = false}) => [
+    for (var i = 0; i < columns; i++)
+      switch (i < values.length ? values[i] : '') {
+        '' => '[]',
+        final value when bold => '[*${escapeMarkup(value)}*]',
+        final value => '[${escapeMarkup(value)}]',
+      },
+  ].join(', ');
+
+  return [
+    '#table(',
+    '  columns: $columns,',
+    for (var i = 0; i < rows.length; i++)
+      '  ${rowSource(rows[i], bold: header && i == 0)},',
+    ')',
+  ].join('\n');
+}
