@@ -222,7 +222,7 @@ int _mentionScore(
   final kindBonus = switch (note.kind) {
     'person' || 'place' || 'organization' || 'event' || 'website' => 120,
     'project' => 120,
-    'article' => 0,
+    'article' || 'screenshot' => 0,
     _ => 60,
   };
   final position = recencyByPath[note.path];
@@ -365,6 +365,9 @@ String mentionSubtitle(NoteRef note) {
   if (url is String) {
     final host = Uri.tryParse(url)?.host;
     if (host != null && host.isNotEmpty) return '${note.kind} · $host';
+  }
+  if (note.kind == 'screenshot' && note.date != null) {
+    return 'screenshot · ${note.date}';
   }
   return '${note.kind} · ${note.path}';
 }
