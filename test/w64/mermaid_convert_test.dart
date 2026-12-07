@@ -41,8 +41,13 @@ void main() {
         ),
       ),
     );
-    final at = controller.text.indexOf('graph') + 2;
-    controller.selection = TextSelection.collapsed(offset: at);
+    final at = controller.text.indexOf('graph');
+    if (at >= 0) {
+      controller.selection = TextSelection.collapsed(offset: at + 2);
+    } else {
+      // W67.C-14: a lone fence is a code block; tapping it puts the caret on it.
+      await tester.tap(find.byKey(const Key('code-block-scroll')));
+    }
     await tester.pumpAndSettle();
     return (controller: controller, saved: saved);
   }

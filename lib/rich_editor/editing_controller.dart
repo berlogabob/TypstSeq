@@ -1974,6 +1974,35 @@ class TyLogEditingController extends TextEditingController {
           ),
         );
         global++;
+      } else if (block.isProtected && block.protectedLabel == 'Code') {
+        final range = document.blockRanges[i];
+        children.add(
+          widgetSpan(
+            offset: global,
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: EdgeInsets.only(top: stripHeight),
+              child: SizedBox(
+                width: imageContentWidth ?? 320,
+                child: _CodeBlock(
+                  source: block.originalSource,
+                  onTap: interactive || tappable
+                      ? () {
+                          // The caret on the block lets Convert to board find a mermaid fence.
+                          if (interactive) {
+                            selection = TextSelection.collapsed(
+                              offset: range.start,
+                            );
+                          }
+                          onProtectedTap(block.id);
+                        }
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        );
+        global++;
       } else if (block.isProtected) {
         children.add(
           widgetSpan(
@@ -2026,7 +2055,9 @@ class TyLogEditingController extends TextEditingController {
                     width: imageContentWidth ?? 320,
                     child: _DividerLine(
                       spec: divider,
-                      onTap: interactive ? () => onProtectedTap(part.id!) : null,
+                      onTap: interactive
+                          ? () => onProtectedTap(part.id!)
+                          : null,
                     ),
                   ),
                 ),

@@ -3032,7 +3032,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-11 N43 test: mono spans carry a fontFamilyFallback with Menlo (flint-v1.1, 2 min, attempt 1)
 - [x] W67.C-12 N43 shared kMonoFontFamily/kMonoFallback used by editor_spans.dart (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-13 N43 test: a fenced block renders code-block-scroll, unwrapped and horizontally scrollable, in editor and Read view; toSource unchanged (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.C-14 N43 code-block widget with h-scroll; mermaid Convert driven from the tap sheet (parent lib/rich_editor.dart)
+- [x] W67.C-14 N43 code-block widget with h-scroll; mermaid Convert driven from the tap sheet (parent lib/rich_editor.dart)
 - [x] W67.C-15 N44 test + stub: parseAsciiTree rows, variants, null for ordinary code (flint-v1.1, 0 min, attempt 1)
 - [x] W67.C-16 N44 implement parseAsciiTree, export (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-17 N44 tree function in the tylog-diagram package + package test file (gpt-6-luna, 0 min, attempt 1)

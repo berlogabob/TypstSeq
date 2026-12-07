@@ -601,6 +601,53 @@ class _TypstTableView extends StatelessWidget {
   }
 }
 
+/// A ```` ``` ```` code fence drawn as a block that scrolls sideways (W67.C-14).
+class _CodeBlock extends StatelessWidget {
+  const _CodeBlock({required this.source, this.onTap});
+
+  final String source;
+  final VoidCallback? onTap;
+
+  /// The code between the fences, without the language word and the last break.
+  static String code(String source) {
+    var body = source.trim();
+    body = body.substring(3, math.max(3, body.length - 3));
+    final lines = body.split('\n');
+    if (lines.length > 1 &&
+        RegExp(r'^[\p{L}\p{N}_-]*$', unicode: true).hasMatch(lines.first)) {
+      lines.removeAt(0);
+    }
+    return lines.join('\n').replaceFirst(RegExp(r'\n$'), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final block = Container(
+      key: const Key('code-block-scroll'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(kSpace8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(kRadiusMedium),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Text(
+          code(source),
+          softWrap: false,
+          style: theme.textTheme.bodyMedium?.apply(
+            fontFamily: kMonoFontFamily,
+            fontFamilyFallback: kMonoFontFallback,
+            fontSizeFactor: 0.9,
+          ),
+        ),
+      ),
+    );
+    return onTap == null ? block : GestureDetector(onTap: onTap, child: block);
+  }
+}
+
 /// A `#line(length: 100%)` divider drawn as a rule (W67.C-6).
 class _DividerLine extends StatelessWidget {
   const _DividerLine({required this.spec, this.onTap});

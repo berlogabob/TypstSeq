@@ -101,6 +101,23 @@ TyLogBlock _parseBlock(ControlledBlock block, String separator, int index) {
       protectedLabel: 'Custom Typst',
     );
   }
+  // A paragraph that is one code fence is drawn as a scrolling code block, so
+  // it is protected like a table: its bytes are kept, edits go through the tap
+  // dialog (W67.C-14).
+  if (style == TyLogBlockStyle.paragraph &&
+      parts.length == 1 &&
+      !parts.first.isAtom &&
+      parts.first.style.fence >= 3 &&
+      source.trimLeft().startsWith('```')) {
+    return TyLogBlock(
+      id: id,
+      style: TyLogBlockStyle.protected,
+      parts: const [],
+      originalSource: source,
+      separator: separator,
+      protectedLabel: 'Code',
+    );
+  }
   for (var i = 0; i < parts.length; i++) {
     final part = parts[i];
     if (part.isAtom && _imageAtomPath(part.source!) != null) {

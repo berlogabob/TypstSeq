@@ -85,10 +85,12 @@ void main() {
 
   test('deleting the line break after ``` keeps the first word as code, '
       'not a language tag', () {
+    // W67.C-14: a fence alone in its paragraph is a protected code block, so
+    // trailing text keeps this one editable.
     // Backspace at a code block's start removed the hidden newline; Typst then
     // read `Ты` of ```Ты работаешь… as the language and the PDF dropped it.
     final document = TyLogDocument.parse(
-      '$_headerруками:\n\n```\nТы работаешь в проекте.\nВторая.\n```',
+      '$_headerруками:\n\n```\nТы работаешь в проекте.\nВторая.\n``` и всё.',
     );
     final at = document.visibleText.indexOf('Ты');
     document.replace(at - 1, at, '');
