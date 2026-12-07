@@ -25,6 +25,12 @@ extension _ArticleLinksFlow on _HomeScreenState {
         continue;
       }
     }
+    // shortcut: reads every job file per refresh (~120 today); index jobs by origin if the folder grows past a few thousand.
+    try {
+      origins.add(await v.todayNote());
+    } catch (_) {
+      // Today's note may be unavailable; relink the vanished job origins.
+    }
     for (final origin in origins) {
       try {
         await _relinkArticles(v, only: origin);

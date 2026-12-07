@@ -3160,4 +3160,4 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 ## Wave 68 (2026-12-07): fixit audit leftovers, one task at a time
 Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-867e-a0b9441371db.md`. Done fixits: vault `notes/TyLog fixit report 2026-12-07.typ`; other projects: `notes/Other projects fixit 2026-12-07.typ`. Loop: `tool/wave_loop.sh 68` (flint -> luna -> terra). User decisions per task in the plan.
 - [x] W68.1-1 test: a job already done when the app first sees it relinks today's bare link (12-07 12:13 link) (flint-v1.1, 0 min, attempt 1)
-- [ ] W68.1-2 relink today's note on every article-job refresh, not only when a job vanishes
+- [x] W68.1-2 relink today's note on every article-job refresh, not only when a job vanishes (gpt-6-luna, 0 min, attempt 1)
