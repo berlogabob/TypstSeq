@@ -6,6 +6,7 @@ import 'package:tylog_core/tylog_core.dart';
 import 'constants.dart';
 import 'app_icons.dart';
 import 'ds/app_sheet.dart';
+import 'loading.dart';
 import 'dialogs.dart';
 
 /// Why a surface was matched to [target]; null when it is the whole title.
@@ -425,11 +426,7 @@ class _EnrichReviewState extends State<EnrichReview> {
       return FilledButton.tonal(
         key: ValueKey('enrich-primary-${card.line}'),
         onPressed: null,
-        child: const SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        child: const LoadingIndicator(size: kIconInline, strokeWidth: 2),
       );
     }
     return Container(
@@ -517,11 +514,7 @@ class _EnrichReviewState extends State<EnrichReview> {
                   ),
                   onPressed: _busy ? null : () async => await _runCard(card),
                   child: _busy && _busyCardKey == card.key
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const LoadingIndicator(size: kIconInline, strokeWidth: 2)
                       : Text(label),
                 ),
               TextButton(
