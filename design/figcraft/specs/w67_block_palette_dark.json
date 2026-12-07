@@ -1,0 +1,614 @@
+{
+ "name": "Block palette · Dark",
+ "page": "Sheets & Dialogs",
+ "mode": "dark",
+ "source": "design/figcraft frame w67_block_palette",
+ "slot": 29,
+ "top": [
+  {
+   "t": "appbar",
+   "leading": "arrow_back",
+   "v": "Reading list",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "gap": "s16",
+   "pad": "editorInset",
+   "c": [
+    {
+     "t": "text",
+     "v": "Reading list",
+     "style": "headlineSmall",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Three papers to read before the indexing review.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    },
+    {
+     "t": "text",
+     "v": "Notes on each paper go below.",
+     "style": "bodyLarge",
+     "color": "onSurface"
+    }
+   ]
+  }
+ ],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32,
+    "name": "Scrim"
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "max",
+    "pad": 0,
+    "c": [
+     {
+      "t": "sheet",
+      "title": "Blocks",
+      "gap": "s4",
+      "c": [
+       {
+        "t": "col",
+        "gap": "s8",
+        "pad": [
+         "s8",
+         "s16",
+         0,
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "text",
+          "v": "Structure",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant"
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "horizontal_rule",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Divider",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a thin rule",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "insert_page_break",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Page break",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "starts a new page",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "view_column",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Columns",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "text side by side",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "list",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Outline",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "headings as contents",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "col",
+        "gap": "s8",
+        "pad": [
+         "s8",
+         "s16",
+         0,
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "text",
+          "v": "Callouts",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant"
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "sticky_note_2",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Note",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a neutral aside",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "lightbulb",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Tip",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a helpful hint",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "warning",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Warning",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "something to avoid",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "format_quote",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Quote",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "words from a source",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "col",
+        "gap": "s8",
+        "pad": [
+         "s8",
+         "s16",
+         0,
+         "s16"
+        ],
+        "c": [
+         {
+          "t": "text",
+          "v": "References",
+          "style": "labelMedium",
+          "color": "onSurfaceVariant"
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "notes",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Footnote",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a note at the page foot",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "menu_book",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Citation",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a cited source",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "row",
+          "gap": "s8",
+          "c": [
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "image",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Figure with caption",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "a picture and label",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "t": "card",
+            "dir": "h",
+            "gap": "s8",
+            "cross": "center",
+            "w": "fill",
+            "minH": "tap",
+            "c": [
+             {
+              "t": "icon",
+              "v": "functions",
+              "size": "base",
+              "color": "primary"
+             },
+             {
+              "t": "col",
+              "gap": 0,
+              "w": "fill",
+              "c": [
+               {
+                "t": "text",
+                "v": "Math",
+                "style": "labelLarge",
+                "color": "onSurface",
+                "maxLines": 1
+               },
+               {
+                "t": "text",
+                "v": "an equation",
+                "style": "bodySmall",
+                "color": "onSurfaceVariant",
+                "maxLines": 1
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

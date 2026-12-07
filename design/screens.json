@@ -812,6 +812,10 @@
     "w64_whiteboard": {
       "status": "covered",
       "test": "test/w64/whiteboard_print_test.dart"
+    },
+    "w67_block_palette": {
+      "status": "pending",
+      "reason": "frame W67.C-29 drawn; approval W67.C-30"
     }
   },
   "baseline": {
