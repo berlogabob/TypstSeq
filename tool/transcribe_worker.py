@@ -1403,6 +1403,15 @@ def context_stage(vault, job, note, sidecar, lines, settings, translate):
     for item in result.get("action_items", []):
         identity = json.dumps([job["note"], item], ensure_ascii=False, sort_keys=True)
         items.append({**item, "id": "audio:" + hashlib.sha1(identity.encode("utf-8")).hexdigest()})
+    header = read_note(note)
+    extras = []
+    if result.get("title") and not re.search(r'^\s*aliases:\s*\(\s*"', header, re.M):
+        extras.append(("alias", result["title"]))
+    if result.get("tags"):
+        extras.append(("tags", ", ".join(result["tags"])))
+    for kind, text in extras:
+        digest = hashlib.sha1(json.dumps([job["note"], kind, text], ensure_ascii=False).encode("utf-8")).hexdigest()
+        items.append({"id": f"audio-{kind}:{digest}", "kind": kind, "text": text})
     proposal = Path(vault) / "_system/enrich/audio" / (hashlib.sha1(job["note"].encode("utf-8")).hexdigest() + ".json")
     audio_v2.save_sidecar(proposal, {"note": job["note"], "items": items})
 
