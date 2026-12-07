@@ -75,6 +75,45 @@ class _EntityBoardState extends State<EntityBoard> {
     _load();
   }
 
+  final _hScroll = ScrollController();
+  Timer? _edgeTimer;
+  double _edgeDx = 0;
+
+  @override
+  void dispose() {
+    _edgeTimer?.cancel();
+    _hScroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls the columns while a card is held near the left or right edge (W67.A2-24).
+  void _edgeScroll(DragUpdateDetails d) {
+    final w = MediaQuery.sizeOf(context).width;
+    final x = d.globalPosition.dx;
+    _edgeDx = x < kMinTapTarget
+        ? -12
+        : x > w - kMinTapTarget
+        ? 12
+        : 0;
+    if (_edgeDx == 0) {
+      _stopEdge();
+      return;
+    }
+    _edgeTimer ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      if (!_hScroll.hasClients) return;
+      final p = _hScroll.position;
+      _hScroll.jumpTo(
+        (p.pixels + _edgeDx).clamp(p.minScrollExtent, p.maxScrollExtent),
+      );
+    });
+  }
+
+  void _stopEdge() {
+    _edgeTimer?.cancel();
+    _edgeTimer = null;
+    _edgeDx = 0;
+  }
+
   @override
   void didUpdateWidget(EntityBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -1075,6 +1114,7 @@ class _EntityBoardState extends State<EntityBoard> {
       body: loading
           ? const Center(child: LoadingIndicator())
           : SingleChildScrollView(
+              controller: _hScroll,
               scrollDirection: Axis.horizontal,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1196,6 +1236,10 @@ class _EntityBoardState extends State<EntityBoard> {
                                               return target(i);
                                             }
                                             return LongPressDraggable<Object>(
+                                              onDragUpdate: _edgeScroll,
+                                              onDragEnd: (_) => _stopEdge(),
+                                              onDraggableCanceled: (_, _) => _stopEdge(),
+                                              onDragCompleted: _stopEdge,
                                               data: cards[i],
                                               feedback: Material(
                                                 elevation: 4,
@@ -1286,6 +1330,10 @@ class _EntityBoardState extends State<EntityBoard> {
                                             final issue =
                                                 columnIssues[issueIndex];
                                             return LongPressDraggable<Object>(
+                                              onDragUpdate: _edgeScroll,
+                                              onDragEnd: (_) => _stopEdge(),
+                                              onDraggableCanceled: (_, _) => _stopEdge(),
+                                              onDragCompleted: _stopEdge,
                                               data: issue,
                                               feedback: Material(
                                                 child: SizedBox(
@@ -1378,6 +1426,10 @@ class _EntityBoardState extends State<EntityBoard> {
                                               columnRemote[issueIndex -
                                                   columnIssues.length];
                                           return LongPressDraggable<Object>(
+                                              onDragUpdate: _edgeScroll,
+                                              onDragEnd: (_) => _stopEdge(),
+                                              onDraggableCanceled: (_, _) => _stopEdge(),
+                                              onDragCompleted: _stopEdge,
                                             data: remote,
                                             feedback: Material(
                                               child: SizedBox(
