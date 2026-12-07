@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'enrich.dart';
 import 'models.dart';
 import 'search_index.dart';
@@ -126,5 +128,54 @@ List<ProposedEntity> weeklyProposals(
   List<EnrichFeedback> ledger,
   DateTime now,
 ) {
-  throw UnimplementedError();
+  final byKey = <String, List<EnrichFeedback>>{};
+  for (final row in ledger) {
+    if (!row.entity.startsWith('proposed:')) continue;
+    final key = row.entity.substring('proposed:'.length);
+    (byKey[key] ??= []).add(row);
+  }
+
+  final ranked = <(ProposedEntity, double)>[];
+  for (final entity in all) {
+    final rows = byKey[entity.key] ?? const <EnrichFeedback>[];
+    if (rows.any((row) => !row.shown && !row.accepted)) continue;
+
+    final decisions = rows.where((row) => !row.shown).toList();
+    if (decisions.isEmpty) {
+      final showings = rows.where((row) => row.shown).toList();
+      if (showings.length >= 3) {
+        DateTime? lastShown;
+        for (final row in showings) {
+          final at = DateTime.tryParse(row.at);
+          if (at != null && (lastShown == null || at.isAfter(lastShown))) {
+            lastShown = at;
+          }
+        }
+        if (lastShown != null &&
+            now.isBefore(lastShown.add(const Duration(days: 30)))) {
+          continue;
+        }
+      }
+    }
+
+    final base = entity.notes.length *
+        (1 + math.log(1 + entity.days.length)) *
+        entity.sources.length;
+    final lifted = rows.any(
+      (row) => row.accepted &&
+          !row.shown &&
+          row.context.any(
+            (feature) =>
+                feature.startsWith('src:') &&
+                entity.sources.contains(feature.substring(4)),
+          ),
+    );
+    ranked.add((entity, base * (lifted ? 1.5 : 1)));
+  }
+
+  ranked.sort((a, b) {
+    final scoreOrder = b.$2.compareTo(a.$2);
+    return scoreOrder != 0 ? scoreOrder : a.$1.key.compareTo(b.$1.key);
+  });
+  return [for (final item in ranked.take(10)) item.$1];
 }
