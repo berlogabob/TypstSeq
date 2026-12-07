@@ -195,3 +195,4 @@ W67.A1-3	sonnet	03:59	0	docs/plans/w67/evidence/A1-measure.md	0	pass	1
 W67.C-18	sonnet	03:59	0	tool/diagram_goldens.sha256	0	pass	1
 W67.A2-28	sonnet	04:56	0	lib/widgets/entity_board.dart	0	pass	1
 W67.A2-38	sonnet	04:59	0	test/w67/kanban_empty_column_drop_test.dart	0	pass	1
+W67.A2-35	sonnet	04:59	0	test/w67/library_reload_lazy_test.dart,lib/app_mobile.dart	0	pass	1

@@ -781,6 +781,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   List<NoteRef>? _pagedLibraryNotes;
   int _pagedLibraryRevision = -1;
+  @visibleForTesting
+  int get pagedLibraryRevisionForTest => _pagedLibraryRevision;
   Vault? _pagedLibraryVault;
   bool _pagedLibraryLoading = false;
   String? get note => workspace.note;
