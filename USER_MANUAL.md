@@ -69,7 +69,11 @@ Type `- `, `* `, or `1. ` at the start of a line to start a list.
 The Indent and Outdent buttons sit right after Undo and Redo; on a keyboard, use Tab and Shift+Tab.
 Indenting a text line always makes it a sub-bullet (`- bullet`) one level under the line above; a list item can be at most one level deeper than the line above it.
 Picking a tag at the start of a bullet puts it after the bullet dot. Pasting lines that start with `- ` or `1. ` makes a list.
-Typing # opens tag suggestions.
+Typing # opens tag suggestions; typing @ opens page suggestions. They do different things:
+- A tag (`#shop`) is a label. Many notes share it; it groups them in Topics and in tag search. A tag has no page of its own.
+- An @ link (`@TyLog`) points to one page. That page lists the note under Linked references and counts it as "Mentioned in N"; the graph draws the link.
+- Contains on a page lists only notes that belong to it (their project or Part of), not notes that mention it.
+A picked tag or link is followed by a space, so the next # or @ works right away.
 
 The clock button adds a `- HH:MM` list item to today's page, above the app-written `== Reading` section, so it never joins the reading list. Finishing an article adds `- Read: <title>` there; rating adds stars, and trashing it adds 🗑 with the article's source link, so a deleted article can still be found by searching.
 

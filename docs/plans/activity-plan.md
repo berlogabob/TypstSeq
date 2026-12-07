@@ -3167,4 +3167,4 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.8-2 "Mentioned in N" label beside the Contains chip (gpt-6-luna, 1 min, attempt 1)
 - [x] W68.4-1 test: screenshot @ rows show "screenshot · date" and rank below a same-titled page (12-07 11:02, "3 Metronome pages") (flint-v1.1, 0 min, attempt 1)
 - [x] W68.4-2 mentionSubtitle date for screenshots + kindBonus 0 (gpt-6-luna, 0 min, attempt 1)
-- [ ] W68.5-1 manual: #tag vs @page, Contains vs mentions (11-30 fixit question)
+- [x] W68.5-1 manual: #tag vs @page, Contains vs mentions (11-30 fixit question) (flint-v1.1, 0 min, attempt 1)
