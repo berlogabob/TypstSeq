@@ -55,37 +55,61 @@ enum VaultLookup {
     /// (vendored `@preview/...` packages under `_system/packages/` come along
     /// for free — no separate package resolution needed).
     static func readAllFiles(root: URL) -> [(path: String, bytes: Data)] {
-        guard
-            let enumerator = FileManager.default.enumerator(
-                at: root,
-                includingPropertiesForKeys: [.isDirectoryKey],
-                options: [.skipsHiddenFiles]
-            )
-        else { return [] }
+        let enumerator = FileManager.default.enumerator(
+            at: root,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        )
 
         var files: [(path: String, bytes: Data)] = []
         let rootPath = root.path
 
-        for case let url as URL in enumerator {
-            guard
-                let isDirectory = try? url.resourceValues(forKeys: [.isDirectoryKey])
-                    .isDirectory,
-                !isDirectory
-            else { continue }
+        if let enumerator {
+            for case let url as URL in enumerator {
+                guard
+                    let isDirectory = try? url.resourceValues(forKeys: [.isDirectoryKey])
+                        .isDirectory,
+                    !isDirectory
+                else { continue }
+    
+                var relative = url.path
+                if relative.hasPrefix(rootPath + "/") {
+                    relative = String(relative.dropFirst(rootPath.count + 1))
+                }
+                // "_system/index/" is TylogVaultPaths.indexDonors: per-device index
+                // caches, megabytes each, never a compile input.
+                if relative.hasPrefix("_index/") || relative.hasPrefix("_system/index/")
+                    || relative.hasPrefix(".tylog/") || relative.hasSuffix(".tmp")
+                {
+                    continue
+                }
+                guard let bytes = try? Data(contentsOf: url) else { continue }
+                files.append((path: relative, bytes: bytes))
+            }
+        }
 
-            var relative = url.path
-            if relative.hasPrefix(rootPath + "/") {
-                relative = String(relative.dropFirst(rootPath.count + 1))
+        if let assets = Bundle.main.resourceURL?.appendingPathComponent("typst"),
+            let helper = try? String(contentsOf: assets.appendingPathComponent("vault/tylog.typ"), encoding: .utf8),
+            let version = helper.components(separatedBy: "\n")
+                .first(where: { $0.hasPrefix("// tylog-package: ") })?
+                .replacingOccurrences(of: "// tylog-package: ", with: "")
+        {
+            var existing = Set(files.map { $0.path })
+            for (directory, prefix) in [
+                ("vault", "_system"),
+                ("tylog", "_system/packages/tylog/\(version)"),
+                ("packages", "_system/packages"),
+            ] {
+                let base = assets.appendingPathComponent(directory)
+                guard let bundled = FileManager.default.enumerator(at: base, includingPropertiesForKeys: [.isDirectoryKey]) else { continue }
+                for case let url as URL in bundled {
+                    guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == false else { continue }
+                    let path = prefix + "/" + String(url.path.dropFirst(base.path.count + 1))
+                    guard !existing.contains(path), let bytes = try? Data(contentsOf: url) else { continue }
+                    files.append((path: path, bytes: bytes))
+                    existing.insert(path)
+                }
             }
-            // "_system/index/" is TylogVaultPaths.indexDonors: per-device index
-            // caches, megabytes each, never a compile input.
-            if relative.hasPrefix("_index/") || relative.hasPrefix("_system/index/")
-                || relative.hasPrefix(".tylog/") || relative.hasSuffix(".tmp")
-            {
-                continue
-            }
-            guard let bytes = try? Data(contentsOf: url) else { continue }
-            files.append((path: relative, bytes: bytes))
         }
         return files
     }

@@ -1521,6 +1521,7 @@ Directory _findRepositoryRoot() {
   for (final start in [
     Directory.current,
     File.fromUri(Platform.script).parent,
+    File(Platform.resolvedExecutable).parent,
   ]) {
     var current = start.absolute;
     while (true) {
@@ -1531,7 +1532,7 @@ Directory _findRepositoryRoot() {
     }
   }
   throw StateError(
-    'Run the repository-local CLI from the TypstSeq checkout or set TYLOG_REPOSITORY_ROOT',
+    'Typst assets not found; place typst/ next to tylog or set TYLOG_REPOSITORY_ROOT',
   );
 }
 

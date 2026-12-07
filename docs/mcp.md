@@ -6,7 +6,7 @@ read a note by its TyLog ID, list its backlinks and tasks, append text to an exi
 
 ## Requirements and launch command
 
-The server requires Dart and a valid TyLog vault (including
+The server requires a valid TyLog vault (including
 `.tylog/settings.json`). From a checkout of this repository, launch it with:
 
 ```sh
@@ -19,6 +19,38 @@ process and exchanges newline-delimited JSON-RPC messages over stdin/stdout;
 do not add logging or other output to stdout when running the server. The
 process exits when its input closes. A missing or invalid vault marker causes
 startup to fail.
+
+## Install without the repo
+
+On Apple Silicon, download `tylog-cli-macos-arm64.tar.gz` and its `.sha256`
+file from [GitHub Releases](https://github.com/berlogabob/TypstSeq/releases).
+In the download directory, verify and install them:
+
+```sh
+shasum -a 256 -c tylog-cli-macos-arm64.tar.gz.sha256
+mkdir -p "$HOME/.local/share/tylog-cli"
+tar xzf tylog-cli-macos-arm64.tar.gz -C "$HOME/.local/share/tylog-cli"
+xattr -d com.apple.quarantine "$HOME/.local/share/tylog-cli/tylog"
+```
+
+Keep the extracted `typst/` directory next to `tylog`; the CLI uses it for
+vault initialization and maintenance. The compiled CLI does not require Dart.
+If the binary has no quarantine attribute, `xattr` reports that it is absent.
+
+For Claude Code, add the following to a project `.mcp.json`; for Claude Desktop,
+add it to `claude_desktop_config.json`. Replace both paths with absolute paths
+for your machine:
+
+```json
+{
+  "mcpServers": {
+    "tylog": {
+      "command": "/Users/YOU/.local/share/tylog-cli/tylog",
+      "args": ["mcp", "/absolute/path/to/vault"]
+    }
+  }
+}
+```
 
 ## Available tools
 

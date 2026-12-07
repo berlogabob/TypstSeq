@@ -3191,3 +3191,11 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.14 (user 12-07 P30 smoke) share "From whom?": one-tap last sender per app + up to 5 recents; Attach to today records source_app (test/w69/share_from_last_test.dart, attach_source_app_test.dart)
 - [ ] W68.15 (proposal 12-07, needs user yes) make release: skip the local `make test` when the suite already passed on HEAD (saves ~7 min)
 - [ ] W68.16 (proposal 12-07, needs user yes) release.yml: run platform builds alongside the test job, publish only if tests pass (66 -> ~35 min)
+
+## Wave PUB: public packages (2026-12-07)
+- [x] PUB.1 TypstRAG: luna checks (doctor, smoke, eval); terra makes `uvx` install work outside the repo; Claude deletes the stray transcript, tags v0.1.1 — done 2026-12-07: v0.1.1 pushed (91ee3e9), uvx doctor passes outside the repo
+- [ ] PUB.2 ragged-paper: luna checks typst/packages rules + local `@preview` compile; user opens the PR — checks all PASS 2026-12-07
+- [ ] PUB.3 tylog Typst package: luna runs tests, name check, README example compile; terra fixes; user opens the PR — all PASS after `exclude` added; name free
+- [ ] PUB.4 TyLog MCP: terra builds the `tylog` binary in release.yml (Mac first) + install steps in docs/mcp.md; luna tests the binary answers `tylog mcp sample_vault`
+- [ ] PUB.5 QuickLook: terra adds the Xcode target for the existing Swift + Rust code, embedded in the Mac app; Claude builds + `qlmanage -p`; user checks space bar in Finder
+- [ ] PUB.6 dataset stays private (real notes); synthetic public set only if the user asks

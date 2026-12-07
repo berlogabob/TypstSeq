@@ -255,6 +255,15 @@ jobs:
       # integrity check, not an authenticity one — that needs Developer ID
       # signing and notarization, which this build does not do yet.
       - run: shasum -a 256 TyLog-macos.zip | awk '{print $1}' > TyLog-macos.zip.sha256
+      - name: Build and package macOS arm64 CLI
+        run: |
+          mkdir -p tylog-cli
+          cd packages/tylog_core
+          dart compile exe bin/tylog.dart -o ../../tylog-cli/tylog
+          cd ../..
+          cp -R typst tylog-cli/typst
+          tar czf tylog-cli-macos-arm64.tar.gz -C tylog-cli .
+          shasum -a 256 tylog-cli-macos-arm64.tar.gz > tylog-cli-macos-arm64.tar.gz.sha256
       - run: flutter build ios --release --no-codesign
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app TyLog-ios-unsigned.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -264,6 +273,8 @@ jobs:
             TyLog-macos.zip
             TyLog-macos.zip.sha256
             TyLog-ios-unsigned.zip
+            tylog-cli-macos-arm64.tar.gz
+            tylog-cli-macos-arm64.tar.gz.sha256
 
   release:
     runs-on: ubuntu-latest
@@ -292,5 +303,7 @@ jobs:
             dist/TyLog-macos.zip
             dist/TyLog-macos.zip.sha256
             dist/TyLog-ios-unsigned.zip
+            dist/tylog-cli-macos-arm64.tar.gz
+            dist/tylog-cli-macos-arm64.tar.gz.sha256
             dist/TyLog-windows.exe
             dist/TyLog-windows.exe.sha256

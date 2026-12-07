@@ -7,6 +7,7 @@ license = "MIT"
 description = "Semantic note, link, tag, attachment, and task metadata for TyLog vaults."
 repository = "https://github.com/berlogabob/TypstSeq"
 compiler = "0.15.0"
+exclude = ["/tests/", "/examples/"]
 categories = ["utility"]
 disciplines = ["computer-science"]
 
