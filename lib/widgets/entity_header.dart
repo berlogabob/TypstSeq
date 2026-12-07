@@ -258,13 +258,6 @@ class _EntityHeaderState extends State<EntityHeader> {
                           label: Text(label),
                         );
                   final actions = <Widget>[
-                    if (onOpenLoans != null)
-                      action(
-                        'entity-loans',
-                        Icons.outbox_outlined,
-                        'Loans',
-                        onOpenLoans!,
-                      ),
                     if (onOpenTimeline != null)
                       action(
                         'entity-timeline',
@@ -279,21 +272,6 @@ class _EntityHeaderState extends State<EntityHeader> {
                         'Board',
                         onOpenBoard!,
                       ),
-                    // With the other actions, not its own row: a row cost the editor 53 px (W64.25 regression).
-                    if (widget.familyTree != null && note.kind == 'person')
-                      IconButton(
-                        key: const Key('entity-family-tree'),
-                        tooltip: 'Family tree',
-                        onPressed: () => unawaited(_familyTree()),
-                        icon: const Icon(Icons.account_tree),
-                      ),
-                    if (onEditDetails != null)
-                      IconButton(
-                        key: const Key('entity-edit-details'),
-                        tooltip: 'Edit details',
-                        onPressed: onEditDetails,
-                        icon: const Icon(Icons.edit_note),
-                      ),
                     if (onFillInfo != null)
                       action(
                         'entity-fill-info',
@@ -301,12 +279,41 @@ class _EntityHeaderState extends State<EntityHeader> {
                         'Fill info',
                         onFillInfo!,
                       ),
-                    if (calendarUrl != null)
-                      action(
-                        'entity-google-calendar',
-                        Icons.edit_calendar_outlined,
-                        'Add to Google Calendar',
-                        () => onOpenUrl(calendarUrl),
+                    if (onOpenLoans != null ||
+                        (widget.familyTree != null && note.kind == 'person') ||
+                        onEditDetails != null ||
+                        calendarUrl != null)
+                      PopupMenuButton<VoidCallback>(
+                        key: const Key('entity-more'),
+                        tooltip: 'More',
+                        icon: const Icon(AppIcons.overflow, size: kIcon),
+                        onSelected: (callback) => callback(),
+                        itemBuilder: (context) => [
+                          if (onOpenLoans != null)
+                            PopupMenuItem(
+                              key: const Key('entity-loans'),
+                              value: onOpenLoans!,
+                              child: const Text('Loans'),
+                            ),
+                          if (widget.familyTree != null && note.kind == 'person')
+                            PopupMenuItem(
+                              key: const Key('entity-family-tree'),
+                              value: () => unawaited(_familyTree()),
+                              child: const Text('Family tree'),
+                            ),
+                          if (onEditDetails != null)
+                            PopupMenuItem(
+                              key: const Key('entity-edit-details'),
+                              value: onEditDetails!,
+                              child: const Text('Edit details'),
+                            ),
+                          if (calendarUrl != null)
+                            PopupMenuItem(
+                              key: const Key('entity-google-calendar'),
+                              value: () => onOpenUrl(calendarUrl),
+                              child: const Text('Add to Google Calendar'),
+                            ),
+                        ],
                       ),
                   ];
                   return Column(

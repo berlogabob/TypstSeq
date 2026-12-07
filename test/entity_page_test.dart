@@ -217,7 +217,10 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Edit details'));
+    await tester.tap(find.byKey(const Key('entity-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entity-edit-details')));
+    await tester.pumpAndSettle();
     expect(edits, 1);
   });
 
@@ -238,7 +241,10 @@ void main() {
         ),
       ),
     );
+    await tester.tap(find.byKey(const Key('entity-more')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('entity-google-calendar')));
+    await tester.pumpAndSettle();
     expect(opened.single, startsWith('https://calendar.google.com/'));
     expect(opened.single, contains('20261112T203000'));
   });

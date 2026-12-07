@@ -63,7 +63,9 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Family tree'));
+    await tester.tap(find.byKey(const Key('entity-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entity-family-tree')));
     for (var i = 0; i < 100 && opened.isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
