@@ -2250,6 +2250,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             screenshots: task.copyWith(mode: publish.$1, time: publish.$2),
           ),
           device: registry.deviceId,
+          deviceName: aiDeviceName(),
         );
         return;
       }
