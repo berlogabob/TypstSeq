@@ -151,7 +151,7 @@ Only change these files: $files. Create no other files. Do not commit. Do not ru
     fi
     # flint (reasoning model) writes the file early, then re-reads until the time cap (FlowGroove 2026-12-05).
     [ "$curworker" = flint ] && prompt="$prompt
-Stop as soon as the files are written. Do not re-read or re-check them; the gate runs outside."
+Stop as soon as the files are written. Do not re-read or re-check them; the gate runs outside. Edit only the allowed files."
     if [ "$attempt" -eq 2 ]; then
       local prevlog=""
       if [ -f "$LOGDIR/$id-$curworker-a$((attempt-1)).gate" ]; then
@@ -171,7 +171,7 @@ $(printf '%s\n' "$prevlog" | tail -n 40)"
       # user 2026-12-07: flint runs as the XXS quant, not the default Q4
       [ "$curworker" = flint ] && pimodel=unsloth/flint-v1.1-GGUF && variant=UD-IQ2_XXS
       python3 tool/studio_ensure.py "$pimodel" 65536 $variant >/dev/null 2>&1 || echo "WARN: could not load $pimodel on Studio"
-      PI_PROVIDER=studio PI_MODEL="$pimodel" PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-$tmo}" PI_TOOLS="$tools" \
+      PI_PROVIDER=studio PI_MODEL="$pimodel" PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-$([ "$curworker" = flint ] && echo 540 || echo "$tmo")}" PI_TOOLS="$tools" \
         ~/.claude/skills/pi-delegate/scripts/pi-run.sh "$prompt" < /dev/null > "$out" 2>&1
     else
       perl -e 'alarm shift; exec @ARGV' "$tmo" codex exec -m "$model" -s workspace-write -C "$PWD" "$prompt" < /dev/null > "$out" 2>&1
