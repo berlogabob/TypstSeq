@@ -1032,7 +1032,8 @@ EnrichDayResolution resolveEnrichDay(
       for (final decision in allDecisions)
         if ((decision.status != EnrichStatus.linked ||
                 !typed.contains(decision.target!.id)) &&
-            !enrichLinkedOnLine(decision.mention, lines))
+            !enrichLinkedOnLine(decision.mention, lines) &&
+            !_isSelfLink(decision, lines))
           decision,
     ],
     tags: enrichTags(mentions.keywords, index, memory: memory),
@@ -1047,6 +1048,16 @@ EnrichDayResolution resolveEnrichDay(
           : null,
     ),
   );
+}
+
+/// The target is already linked on the decision's own line.
+bool _isSelfLink(EnrichDecision decision, List<String> lines) {
+  final target = decision.target;
+  final n = decision.mention.line;
+  return target != null &&
+      n > 0 &&
+      n <= lines.length &&
+      lines[n - 1].contains('#tylog.ref-note(${typstString(target.id)})');
 }
 
 /// Removes our block (marker, heading, link and tag items) and keeps
@@ -1126,6 +1137,29 @@ String selfHealAutoEntities(String source) {
   return tags.isEmpty ? cleaned : updateNoteTags(cleaned, add: tags);
 }
 
+/// [start, end) of every `[label]` of a `#tylog.ref-note("id")[label]` call.
+List<(int, int)> _refLabelRanges(String line) {
+  final out = <(int, int)>[];
+  for (final m in RegExp(
+    r'#tylog\.ref-note\((?:\\.|[^)])*\)\[',
+  ).allMatches(line)) {
+    var depth = 1;
+    var i = m.end;
+    for (; i < line.length && depth > 0; i++) {
+      final c = line[i];
+      if (c == '\\') {
+        i++;
+      } else if (c == '[') {
+        depth++;
+      } else if (c == ']') {
+        depth--;
+      }
+    }
+    out.add((m.end, i));
+  }
+  return out;
+}
+
 /// First occurrence of [surface] that may become a link, or -1. Also gates
 /// the review list: an offer that cannot be linked must not be shown.
 int _linkableIndex(String line, String surface) {
@@ -1133,9 +1167,15 @@ int _linkableIndex(String line, String surface) {
   // A whole word outside URLs, paths and handles: "hermesagent" inside
   // reddit.com/r/hermesagent/... must stay text (a link there breaks the
   // URL and the note stops compiling).
+  final labels = _refLabelRanges(line);
   for (var from = 0; ;) {
     final hit = enrichSurfaceIndex(line, surface, from);
     if (hit < 0) return -1;
+    // Nothing inside a link label is a mention.
+    if (labels.any((r) => hit >= r.$1 && hit < r.$2)) {
+      from = hit + 1;
+      continue;
+    }
     final end = hit + surface.length;
     final start = line.lastIndexOf(RegExp(r'\s'), hit) + 1;
     final stop = line.indexOf(RegExp(r'\s'), end);
