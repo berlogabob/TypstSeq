@@ -115,6 +115,7 @@ const List<BlockTile> kBlockTiles = [
 ];
 
 final Map<String, String> kBlockSnippets = {
+  'quote': r'''#quote(block: true, attribution: [Source])[Quote text]''',
   'note':
       r'''#block(fill: luma(96%), inset: 8pt, radius: 4pt, stroke: (left: 2pt + blue))[*Note* Text]''',
   'tip':
