@@ -7,3 +7,4 @@ W68.8-1	flint	test/w68/mentioned_in_test.dart	docs/plans/w68/briefs/W68.8-1.md	b
 W68.8-2	luna	lib/widgets/entity_relationships.dart	docs/plans/w68/briefs/W68.8-2.md	bash tool/w67_gate.sh check test/w68/mentioned_in_test.dart test/entity_relationships_test.dart test/w50/entity_table_entry_test.dart test/w61/part_of_readers_test.dart test/design/relations_frames_test.dart	pass
 W68.4-1	flint	test/w68/mention_screenshot_test.dart	docs/plans/w68/briefs/W68.4-1.md	bash tool/w67_gate.sh tf test/w68/mention_screenshot_test.dart	pass
 W68.4-2	luna	lib/editor_autocomplete.dart	docs/plans/w68/briefs/W68.4-2.md	bash tool/w67_gate.sh check test/w68/mention_screenshot_test.dart test/editor_autocomplete_test.dart	pass
+W68.5-1	flint	USER_MANUAL.md	docs/plans/w68/briefs/W68.5-1.md	bash tool/w67_gate.sh py grep -q 'Mentioned in N' USER_MANUAL.md	pass
