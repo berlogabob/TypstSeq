@@ -135,6 +135,14 @@ List<ProposedEntity> weeklyProposals(
     (byKey[key] ??= []).add(row);
   }
 
+  // (type, source) pairs of proposals the user accepted earlier.
+  final accepted = <String>{
+    for (final row in ledger)
+      if (row.accepted && !row.shown && row.entity.startsWith('proposed:'))
+        for (final type in row.context.where((f) => f.startsWith('type:')))
+          for (final src in row.context.where((f) => f.startsWith('src:')))
+            '${type.substring(5)}|${src.substring(4)}',
+  };
   final ranked = <(ProposedEntity, double)>[];
   for (final entity in all) {
     final rows = byKey[entity.key] ?? const <EnrichFeedback>[];
@@ -158,17 +166,12 @@ List<ProposedEntity> weeklyProposals(
       }
     }
 
-    final base = entity.notes.length *
+    final base =
+        entity.notes.length *
         (1 + math.log(1 + entity.days.length)) *
         entity.sources.length;
-    final lifted = rows.any(
-      (row) => row.accepted &&
-          !row.shown &&
-          row.context.any(
-            (feature) =>
-                feature.startsWith('src:') &&
-                entity.sources.contains(feature.substring(4)),
-          ),
+    final lifted = entity.sources.any(
+      (source) => accepted.contains('${entity.type}|$source'),
     );
     ranked.add((entity, base * (lifted ? 1.5 : 1)));
   }
@@ -177,5 +180,18 @@ List<ProposedEntity> weeklyProposals(
     final scoreOrder = b.$2.compareTo(a.$2);
     return scoreOrder != 0 ? scoreOrder : a.$1.key.compareTo(b.$1.key);
   });
-  return [for (final item in ranked.take(10)) item.$1];
+  return [
+    for (final (e, score) in ranked.take(10))
+      ProposedEntity(
+        key: e.key,
+        name: e.name,
+        type: e.type,
+        typeVotes: e.typeVotes,
+        notes: e.notes,
+        sources: e.sources,
+        days: e.days,
+        surfaces: e.surfaces,
+        score: score,
+      ),
+  ];
 }

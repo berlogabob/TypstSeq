@@ -52,16 +52,17 @@ void main() {
 
     test('never returns a rejected key', () {
       final rejected = proposal('rejected');
-      final result = weeklyProposals([
-        rejected,
-        proposal('kept'),
-      ], [
-        proposalFeedback(
-          rejected.key,
-          accepted: false,
-          at: '2026-12-06T12:00:00Z',
-        ),
-      ], now);
+      final result = weeklyProposals(
+        [rejected, proposal('kept')],
+        [
+          proposalFeedback(
+            rejected.key,
+            accepted: false,
+            at: '2026-12-06T12:00:00Z',
+          ),
+        ],
+        now,
+      );
 
       expect(result.map((entity) => entity.key), isNot(contains('rejected')));
     });
@@ -82,29 +83,50 @@ void main() {
 
     test('accepted person from screenshots lifts an equal daily person', () {
       final screenshotPerson = proposal('screenshots-person');
-      final dailyPerson = proposal(
-        'daily-person',
-        sources: {'daily', 'notes'},
+      final dailyPerson = proposal('daily-person', sources: {'daily', 'notes'});
+      final result = weeklyProposals(
+        [dailyPerson, screenshotPerson],
+        [
+          // An earlier accepted proposal of the same type and source.
+          proposalFeedback(
+            'earlier-person',
+            accepted: true,
+            at: '2026-12-06T12:00:00Z',
+            context: ['type:person', 'src:screenshots'],
+          ),
+        ],
+        now,
       );
-      final result = weeklyProposals([
-        dailyPerson,
-        screenshotPerson,
-      ], [
-        proposalFeedback(
-          screenshotPerson.key,
-          accepted: true,
-          at: '2026-12-06T12:00:00Z',
-          context: ['src:screenshots'],
-        ),
-      ], now);
 
       expect(result.first.key, screenshotPerson.key);
+      expect(result.first.score, greaterThan(result.last.score));
+    });
+
+    test('an accepted pattern of another type does not lift', () {
+      final screenshotPerson = proposal('screenshots-person');
+      final dailyPerson = proposal('daily-person', sources: {'daily', 'notes'});
+      final result = weeklyProposals(
+        [dailyPerson, screenshotPerson],
+        [
+          proposalFeedback(
+            'earlier-place',
+            accepted: true,
+            at: '2026-12-06T12:00:00Z',
+            context: ['type:place', 'src:screenshots'],
+          ),
+        ],
+        now,
+      );
+
+      expect(result.first.key, dailyPerson.key);
     });
 
     test('returns at most ten candidates', () {
-      final result = weeklyProposals([
-        for (var i = 0; i < 12; i++) proposal('candidate-$i'),
-      ], const [], now);
+      final result = weeklyProposals(
+        [for (var i = 0; i < 12; i++) proposal('candidate-$i')],
+        const [],
+        now,
+      );
 
       expect(result, hasLength(10));
     });
@@ -130,11 +152,15 @@ void main() {
   });
 
   test('groups transliterated surfaces across notes', () {
-    final result = proposedEntities({
-      'daily/2026/12/2026-12-01.typ': mentions('a', [mention('Stravinsky')]),
-      'notes/music.typ': mentions('b', [mention('Stravinsky')]),
-      'screenshots/concert.typ': mentions('c', [mention('Стравинский')]),
-    }, indexOf(), const []);
+    final result = proposedEntities(
+      {
+        'daily/2026/12/2026-12-01.typ': mentions('a', [mention('Stravinsky')]),
+        'notes/music.typ': mentions('b', [mention('Stravinsky')]),
+        'screenshots/concert.typ': mentions('c', [mention('Стравинский')]),
+      },
+      indexOf(),
+      const [],
+    );
 
     expect(result, hasLength(1));
     final entity = result.single;
@@ -154,10 +180,14 @@ void main() {
       aliases: ['Stravinsky'],
       outgoingLinks: [],
     );
-    final result = proposedEntities({
-      'daily/2026-12-01.typ': mentions('a', [mention('Stravinsky')]),
-      'notes/music.typ': mentions('b', [mention('Stravinsky')]),
-    }, indexOf([note]), const []);
+    final result = proposedEntities(
+      {
+        'daily/2026-12-01.typ': mentions('a', [mention('Stravinsky')]),
+        'notes/music.typ': mentions('b', [mention('Stravinsky')]),
+      },
+      indexOf([note]),
+      const [],
+    );
 
     expect(result, isEmpty);
   });
@@ -168,23 +198,31 @@ void main() {
       proposedEntities({'daily/2026-12-01.typ': daily}, indexOf(), const []),
       isEmpty,
     );
-    final result = proposedEntities({
-      'daily/2026-12-01.typ': daily,
-      'screenshots/one.typ': mentions('b', [mention('Ada')]),
-    }, indexOf(), const []);
+    final result = proposedEntities(
+      {
+        'daily/2026-12-01.typ': daily,
+        'screenshots/one.typ': mentions('b', [mention('Ada')]),
+      },
+      indexOf(),
+      const [],
+    );
     expect(result, hasLength(1));
     expect(result.single.sources, {'daily', 'screenshots'});
     expect(result.single.notes, hasLength(2));
   });
 
   test('chooses the type with the most votes', () {
-    final result = proposedEntities({
-      'notes/one.typ': mentions('a', [
-        mention('Acme', 'organization'),
-        mention('Acme', 'project'),
-      ]),
-      'notes/two.typ': mentions('b', [mention('Acme', 'organization')]),
-    }, indexOf(), const []);
+    final result = proposedEntities(
+      {
+        'notes/one.typ': mentions('a', [
+          mention('Acme', 'organization'),
+          mention('Acme', 'project'),
+        ]),
+        'notes/two.typ': mentions('b', [mention('Acme', 'organization')]),
+      },
+      indexOf(),
+      const [],
+    );
 
     expect(result, hasLength(1));
     expect(result.single.type, 'organization');

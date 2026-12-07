@@ -5,3 +5,4 @@
 - A brief whose row creates a new test file lists that file in the row files column, or the loop deletes it (W68.7-5 oos=1). A wiring row needs a test that exercises the wiring, not only the model.
 - A UI row that moves buttons must run every test file that taps those keys (grep the keys in test/) and keep card height unless the frame says otherwise (W68.12-2: 9 enrich_flow taps went off-screen).
 - Mockup frames (layout alternatives) go in design/figcraft/specs/alternatives/; a frame spec outside it must have a design/screens.json entry or frames_ratchet_test fails (W68 release gate).
+- A ranking test whose fixture uses the same key as the candidate can pass while the rule never fires on real data: run new core logic on the real vault (read-only) before ticking (W65.2).
