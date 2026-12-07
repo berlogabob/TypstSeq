@@ -2998,7 +2998,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-34 N20 Add column dialog (board file only)
 - [x] W67.A2-35 N38 test: library paged-notes reload is skipped while Library is hidden (evidence A2-n38-cpu: 270-290 ms root isolate per revision)
 - [x] W67.A2-36 N38 impl: _refreshPagedLibraryNotes only runs when the library destination is visible
-- [ ] W67.A2-37 N38 MANUAL P30 re-measure root-isolate bursts and try to catch the 6 s ANR with sync running, after A2-31 and A2-36
+- [x] W67.A2-37 N38 MANUAL P30 re-measure root-isolate bursts and try to catch the 6 s ANR with sync running, after A2-31 and A2-36
 - [x] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept (flint-v1.1, 0 min, attempt 1)
 - [x] W67.B-2 N29 _match: kind thing disables the single-word and prefix branches
 - [x] W67.B-3 N30 test: mentions inside a ref-note label and self-links yield no decision (flint-v1.1, 10 min, attempt 1)
@@ -3125,4 +3125,5 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.X-4 (found 05:09, REL gates) 14 design frame tests + frames ratchet red (grid/relations/typst frames)
 - [x] W67.X-5 (found 05:09, REL gates) Database -> Diagram schema test: Bad state No element
 - [x] W67.X-6 (found 05:09, REL gates) 3 python tests fail while the TyLog app runs (vault_dedupe running guard not injectable)
+- [ ] W67.A2-39 (found 06:30, P30) Stop on the running pill followed within 1.4 s by tab switches can be lost: pill returns after ~4 s and the clock stays open (1 of 2 repros); test first, then fix
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install
