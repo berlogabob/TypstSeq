@@ -93,6 +93,7 @@ import 'olt/olt_client.dart';
 import 'olt/olt_cache.dart';
 import 'connectors/olt_connector.dart';
 import 'widgets/external_entity_page.dart';
+import 'mobile_share_intake.dart';
 import 'models.dart';
 import 'month_calendar.dart';
 import 'nextcloud_sync.dart';
@@ -966,7 +967,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           _processingJobWritten(targetVault, article.path);
           if (mounted) _showProcessingQueued();
         } else if (choice == 'audio' && path != null) {
-          await _saveSharedAudio(File(path));
+          await _saveSharedAudio(
+            File(path),
+            sourceApp: shareSourceApp(data['referrer']),
+          );
         } else if (choice == 'attach' && path != null) {
           if (!await _captureTimestamp()) continue;
           if (!mounted || !identical(vault, targetVault)) continue;

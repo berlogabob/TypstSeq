@@ -119,12 +119,14 @@ extension _AudioFlow on _HomeScreenState {
   }
 
   /// A file shared from another app (voice recorder, call recording).
-  Future<void> _saveSharedAudio(File source) => _createAudioNote(
-    null,
-    source.path.split('.').last.toLowerCase(),
-    source: source,
-    shared: true,
-  );
+  Future<void> _saveSharedAudio(File source, {String? sourceApp}) =>
+      _createAudioNote(
+        null,
+        source.path.split('.').last.toLowerCase(),
+        source: source,
+        shared: true,
+        sourceApp: sourceApp,
+      );
 
   Future<void> _importAudioNote({bool inline = false}) async {
     final picked = await FilePicker.pickFiles(type: FileType.audio);
@@ -157,6 +159,7 @@ extension _AudioFlow on _HomeScreenState {
     DateTime? at,
     bool open = true,
     bool shared = false,
+    String? sourceApp,
   }) async {
     final v = vault;
     if (v == null) return;
@@ -199,6 +202,7 @@ extension _AudioFlow on _HomeScreenState {
             kind: 'audio',
             properties: {
               'duration_ms': ?durationMs,
+              'source_app': ?sourceApp,
               if (peaks.isNotEmpty) 'peaks': encodePeaks(peaks),
             },
           ),
