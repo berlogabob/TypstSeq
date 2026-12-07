@@ -1,0 +1,3 @@
+id	worker	files	brief	gate	expect
+W68.1-1	flint	test/article_links_flow_test.dart	docs/plans/w68/briefs/W68.1-1.md	bash tool/w67_gate.sh tf test/article_links_flow_test.dart	pass
+W68.1-2	luna	lib/app_mobile/article_links_flow.dart	docs/plans/w68/briefs/W68.1-2.md	bash tool/w67_gate.sh check test/article_links_flow_test.dart	pass

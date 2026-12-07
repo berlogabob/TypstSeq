@@ -167,8 +167,10 @@ $(printf '%s\n' "$prevlog" | tail -n 40)"
     local tmo="${WAVE_TIMEOUT:-1200}"
     if [ "$curworker" = ornith ] || [ "$curworker" = flint ]; then
       local pimodel=ollama/ornith-1.5:35b
-      [ "$curworker" = flint ] && pimodel=unsloth/flint-v1.1-GGUF
-      python3 tool/studio_ensure.py "$pimodel" 65536 >/dev/null 2>&1 || echo "WARN: could not load $pimodel on Studio"
+      local variant=""
+      # user 2026-12-07: flint runs as the XXS quant, not the default Q4
+      [ "$curworker" = flint ] && pimodel=unsloth/flint-v1.1-GGUF && variant=UD-IQ2_XXS
+      python3 tool/studio_ensure.py "$pimodel" 65536 $variant >/dev/null 2>&1 || echo "WARN: could not load $pimodel on Studio"
       PI_PROVIDER=studio PI_MODEL="$pimodel" PI_VERIFY='' PI_CHECKPOINT=0 PI_MAX_ITERS=1 PI_TIMEOUT="${WAVE_PI_TIMEOUT:-$tmo}" PI_TOOLS="$tools" \
         ~/.claude/skills/pi-delegate/scripts/pi-run.sh "$prompt" < /dev/null > "$out" 2>&1
     else
