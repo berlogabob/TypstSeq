@@ -3188,3 +3188,4 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.12-2 review card: Skip line, Not a loan into ⋮ beside the primary button (terra 2x BLOCKED; Claude: Choose equipment stays a visible button (it unlocks Track loan), ⋮ usable during a save so Skip works (W68.9), ⋮ moved from the title row into the button row (title-row ⋮ made cards 28 px taller and pushed 9 enrich_flow taps off-screen), enrich_flow/busy/overflow tests open ⋮ first; gate 82 pass)
 - [x] W68.13-1 test: library article long-press opens the menu (no direct delete); list clears the New button (frame w68_library approved 12-07) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.13-2 library rows: long-press = ⋮ menu; bottom padding 88 (gpt-6.1-terra, 0 min, attempt 1)
+- [x] W68.14 (user 12-07 P30 smoke) share "From whom?": one-tap last sender per app + up to 5 recents; Attach to today records source_app (test/w69/share_from_last_test.dart, attach_source_app_test.dart)

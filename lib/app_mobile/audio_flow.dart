@@ -240,7 +240,9 @@ extension _AudioFlow on _HomeScreenState {
           index?.notesByPath[path] ??
           scanNote(path, await workspace.readNote(path));
       if (mounted) await _openAudioNote(note);
-      if (shared && mounted) unawaited(_askShareSender(path, v));
+      if (shared && mounted) {
+        unawaited(_askShareSender(path, v, app: sourceApp));
+      }
     } catch (error) {
       if (mounted) showSnack(context, 'Could not save recording: $error');
     }
@@ -351,6 +353,7 @@ extension _AudioFlow on _HomeScreenState {
     AudioTab? tab,
     bool open = true,
     bool shared = false,
+    String? sourceApp,
   }) async {
     final v = vault;
     if (v == null) return;
@@ -364,7 +367,9 @@ extension _AudioFlow on _HomeScreenState {
     for (final n in index?.notes ?? const <NoteRef>[]) {
       if (n.kind == 'audio' && n.attachments.any((a) => a.path == assetPath)) {
         if (open) await _openAudioNote(n, tab: tab);
-        if (shared && mounted) unawaited(_askShareSender(n.path, v));
+        if (shared && mounted) {
+          unawaited(_askShareSender(n.path, v, app: sourceApp));
+        }
         return;
       }
     }
@@ -380,7 +385,12 @@ extension _AudioFlow on _HomeScreenState {
         await workspace.mutateNote(path, (current) {
           final header = replaceNoteHeader(
             current,
-            NoteMetadataDraft(id: id, title: title, kind: 'audio'),
+            NoteMetadataDraft(
+              id: id,
+              title: title,
+              kind: 'audio',
+              properties: {'source_app': ?sourceApp},
+            ),
           );
           return header +
               audioNoteBody(
@@ -407,21 +417,23 @@ extension _AudioFlow on _HomeScreenState {
           ),
         );
       }
-      if (shared && mounted) unawaited(_askShareSender(path, v));
+      if (shared && mounted) {
+        unawaited(_askShareSender(path, v, app: sourceApp));
+      }
     } catch (error) {
       if (mounted) showSnack(context, 'Could not open audio: $error');
     }
   }
 
-  Future<void> _askShareSender(String path, Vault target) async {
-    final recent = await readShareRecents();
+  Future<void> _askShareSender(String path, Vault target, {String? app}) async {
+    final recent = await readShareRecents(app: app);
     final notes =
         await _pagedPickerNotes() ?? index?.notes ?? const <NoteRef>[];
     if (!mounted || vault != target) return;
     final person = await showAppSheet<NoteRef>(
       context,
       isScrollControlled: true,
-      builder: (_) => ShareFromSheet(notes: notes, recent: recent),
+      builder: (_) => ShareFromSheet(notes: notes, recent: recent, app: app),
     );
     if (person == null || !mounted || vault != target) return;
     var sender = person;
@@ -450,7 +462,7 @@ extension _AudioFlow on _HomeScreenState {
         throw StateError('Could not update note');
       }
       try {
-        await rememberSharePerson(sender.id, recent);
+        await rememberSharePerson(sender.id, app: app);
       } catch (_) {}
       unawaited(workspace.refreshIndex(updateStatus: false, always: true));
     } catch (error) {

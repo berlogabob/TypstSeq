@@ -986,7 +986,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (!mounted || !identical(vault, targetVault)) continue;
           final asset = await _attachFile(File(path));
           if (asset != null && isSharedAudio(asset, mime)) {
-            await _openAudioAsset(asset, open: false, shared: true);
+            await _openAudioAsset(
+              asset,
+              open: false,
+              shared: true,
+              sourceApp: shareSourceApp(data['referrer']),
+            );
           }
         } else if (choice == 'today') {
           if (!await _captureTimestamp()) continue;

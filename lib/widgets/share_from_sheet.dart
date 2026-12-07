@@ -31,27 +31,51 @@ Future<File> _recentFile() async => File(
   '${(await getApplicationSupportDirectory()).path}/share-from-recent.json',
 );
 
-Future<List<String>> readShareRecents() async {
+/// Recent senders per source app ('' = any app). The file was a plain list
+/// before 0.36.0; that list is read as the any-app entry.
+Future<Map<String, List<String>>> _readRecentMap() async {
   try {
     final data = jsonDecode(await (await _recentFile()).readAsString());
-    return (data as List).whereType<String>().take(5).toList();
+    if (data is List) return {'': data.whereType<String>().toList()};
+    return {
+      for (final e in (data as Map).entries)
+        '${e.key}': (e.value as List).whereType<String>().toList(),
+    };
   } catch (_) {
-    return [];
+    return {};
   }
 }
 
-Future<void> rememberSharePerson(String id, List<String> recent) async {
+/// Up to 5 recent senders, newest first: those picked for [app] first, then
+/// the any-app list.
+Future<List<String>> readShareRecents({String? app}) async {
+  final map = await _readRecentMap();
+  return {...?map[app ?? ''], ...?map['']}.take(5).toList();
+}
+
+Future<void> rememberSharePerson(String id, {String? app}) async {
+  final map = await _readRecentMap();
+  List<String> bump(List<String>? list) =>
+      [id, ...?list?.where((e) => e != id)].take(5).toList();
+  map[''] = bump(map['']);
+  if (app != null && app.isNotEmpty) map[app] = bump(map[app]);
   final file = await _recentFile();
   await file.parent.create(recursive: true);
-  await file.writeAsString(
-    jsonEncode([id, ...recent.where((e) => e != id)].take(5).toList()),
-  );
+  await file.writeAsString(jsonEncode(map));
 }
 
 class ShareFromSheet extends StatefulWidget {
-  const ShareFromSheet({super.key, required this.notes, required this.recent});
+  const ShareFromSheet({
+    super.key,
+    required this.notes,
+    required this.recent,
+    this.app,
+  });
   final List<NoteRef> notes;
   final List<String> recent;
+
+  /// Source app of the share ('Telegram'), shown in the title.
+  final String? app;
 
   @override
   State<ShareFromSheet> createState() => _ShareFromSheetState();
@@ -83,7 +107,9 @@ class _ShareFromSheetState extends State<ShareFromSheet> {
       child: SizedBox(
         height: 400,
         child: AppSheet.body(
-          title: 'From whom?',
+          title: widget.app == null
+              ? 'From whom?'
+              : 'From whom? (${widget.app})',
           trailing: TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Skip'),
@@ -97,6 +123,21 @@ class _ShareFromSheetState extends State<ShareFromSheet> {
               Expanded(
                 child: ListView(
                   children: [
+                    // One tap for the usual sender (Telegram gives no sender).
+                    if (query.trim().isEmpty && visible.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: kSpace16),
+                        child: FilledButton.icon(
+                          key: const Key('share-from-last'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, kMinTapTarget),
+                          ),
+                          icon: const Icon(Icons.person),
+                          label: Text('From ${visible.first.title}'),
+                          onPressed: () =>
+                              Navigator.pop(context, visible.first),
+                        ),
+                      ),
                     if (query.trim().isEmpty && visible.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: kSpace16),

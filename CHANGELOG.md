@@ -3,7 +3,7 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased (Wave 68)
+## 0.36.0+199
 
 ### Added
 
@@ -17,12 +17,14 @@ their history is in the commit log and the GitHub release notes.
 - Review cards have one main button; Skip line and Not a loan are in ⋮ beside it.
 - Long-press on an article or screenshot row opens its menu instead of deleting it; the list leaves room under the New button.
 - A picked chip gets a space after it.
+- Shared voice messages: "From whom?" opens with a one-tap button for the person you last picked from that app (Telegram, WhatsApp), and lists up to 5 recent senders. Telegram does not tell apps who sent a message, so the pick stays yours.
 - @ suggestions rank real pages first; screenshot rows show the screenshot icon, kind and date.
 
 ### Fixed
 
 - A link pasted in Today turns into the article link on the same day, even when the article finished before the app noticed.
 - Review taps are no longer dropped while a save runs; Skip line works at once.
+- "Attach to today" on a shared voice message records the app it came from, like "Save as audio note".
 
 ## 0.35.0+198
 
