@@ -112,6 +112,7 @@ const List<BlockTile> kBlockTiles = [
     icon: Icons.functions,
     label: 'Math',
     preview: 'an equation',
+    action: MagicAction.equation,
   ),
 ];
 
