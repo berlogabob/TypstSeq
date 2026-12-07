@@ -115,6 +115,7 @@ const List<BlockTile> kBlockTiles = [
 ];
 
 final Map<String, String> kBlockSnippets = {
+  'outline': r'''#outline()''',
   'figure':
       r'''#figure(rect(width: 60%, height: 3cm, fill: luma(92%)), caption: [Caption])''',
   'footnote': r'''#footnote[Footnote text]''',
