@@ -115,6 +115,12 @@ const List<BlockTile> kBlockTiles = [
 ];
 
 final Map<String, String> kBlockSnippets = {
+  'note':
+      r'''#block(fill: luma(96%), inset: 8pt, radius: 4pt, stroke: (left: 2pt + blue))[*Note* Text]''',
+  'tip':
+      r'''#block(fill: luma(96%), inset: 8pt, radius: 4pt, stroke: (left: 2pt + green))[*Tip* Text]''',
+  'warning':
+      r'''#block(fill: luma(96%), inset: 8pt, radius: 4pt, stroke: (left: 2pt + orange))[*Warning* Text]''',
   'divider': dividerSource((thickness: 1.0, dash: 'solid')),
 };
 
