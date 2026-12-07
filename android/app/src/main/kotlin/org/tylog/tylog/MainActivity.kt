@@ -86,7 +86,13 @@ class MainActivity : FlutterActivity() {
                     }
                     val payload = mutableMapOf("path" to file.path, "name" to named, "mime" to mime)
                     text?.let { payload["text"] = it }
-                    referrerPackage?.let { payload["referrer"] = it }
+                    // Huawei's chooser hides the sender (referrer null or the chooser
+                    // itself); the file provider authority still names the app.
+                    val from = referrerPackage?.takeUnless {
+                        it == "android" || it.startsWith("com.huawei.android.internal")
+                    } ?: uri.authority
+                    Log.i("TyLog", "share referrer=$referrerPackage authority=${uri.authority}")
+                    from?.let { payload["referrer"] = it }
                     runOnUiThread { enqueueShare(payload) }
                 } catch (error: Exception) {
                     directory.deleteRecursively()

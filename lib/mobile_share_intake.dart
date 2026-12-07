@@ -12,7 +12,10 @@ String? shareSourceApp(String? referrer) {
   }
   if (referrer.startsWith('org.telegram')) return 'Telegram';
   if (referrer.startsWith('com.whatsapp')) return 'WhatsApp';
-  return referrer;
+  // A file-provider authority stands in when the chooser hides the sender:
+  // `media`/`downloads` name no app, `x.y.provider` names x.y.
+  if (!referrer.contains('.') || referrer.startsWith('com.android.')) return null;
+  return referrer.replaceFirst(RegExp(r'\.(file)?provider$'), '');
 }
 
 String addSourceApp(String source, String app) =>
