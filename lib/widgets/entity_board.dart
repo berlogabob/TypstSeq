@@ -969,41 +969,64 @@ class _EntityBoardState extends State<EntityBoard> {
     // Not disposed here: the dialog still reads it while animating closed.
     if (text == null || text.trim().isEmpty || !mounted) return;
     setState(() => busy = true);
+    String? added;
+    VaultIndex withTasks(VaultIndex from, List<TaskRef> tasks) => VaultIndex(
+      version: from.version,
+      queryVersion: from.queryVersion,
+      notesByPath: from.notesByPath,
+      backlinksByTarget: from.backlinksByTarget,
+      attachmentBacklinksByPath: from.attachmentBacklinksByPath,
+      problems: from.problems,
+      tasks: tasks,
+      tasksByEntityPath: from.tasksByEntityPath,
+      issues: from.issues,
+      issueLines: from.issueLines,
+    );
     try {
-      final id = await widget.vault.nextTaskId(text.trim());
+      final id = await widget.vault.nextTaskId(
+        text.trim(),
+        knownIds: index.tasks.map((t) => t.id).toSet(),
+      );
+      // Show the card before the slow SAF write; the catch below rolls it back.
+      added = id;
+      if (mounted) {
+        setState(() {
+          index = withTasks(index, [
+            ...index.tasks,
+            TaskRef(id: id, notePath: widget.entity.path, text: text.trim()),
+          ]);
+        });
+      }
       final saved = await widget.mutateNote(widget.entity.path, (source) {
         final separator = source.isEmpty || source.endsWith('\n') ? '' : '\n';
         return '$source$separator${taskSnippet(id: id, text: text.trim())}\n';
       });
       if (!saved) throw StateError('Task could not be saved');
-      // Show the card now; a full index refresh took ~15 s on the P30.
-      final shown = index;
-      if (mounted) {
-        setState(() {
-          index = VaultIndex(
-            version: shown.version,
-            queryVersion: shown.queryVersion,
-            notesByPath: shown.notesByPath,
-            backlinksByTarget: shown.backlinksByTarget,
-            attachmentBacklinksByPath: shown.attachmentBacklinksByPath,
-            problems: shown.problems,
-            tasks: [
-              ...shown.tasks,
-              TaskRef(id: id, notePath: widget.entity.path, text: text.trim()),
-            ],
-            tasksByEntityPath: shown.tasksByEntityPath,
-            issues: shown.issues,
-            issueLines: shown.issueLines,
-          );
-        });
-      }
       unawaited(
         widget.refreshIndex().then((next) {
-          if (mounted && next != null) setState(() => index = next);
+          if (!mounted || next == null) return;
+          // A refresh that began before the write lacks the new task: keep it.
+          final task = TaskRef(
+            id: id,
+            notePath: widget.entity.path,
+            text: text.trim(),
+          );
+          setState(
+            () => index = next.tasks.any((t) => t.id == id)
+                ? next
+                : withTasks(next, [...next.tasks, task]),
+          );
         }),
       );
     } catch (e) {
       if (mounted) {
+        if (added != null) {
+          setState(() {
+            index = withTasks(index, [
+              ...index.tasks.where((t) => t.id != added),
+            ]);
+          });
+        }
         showSnack(context, 'Could not add task: $e');
       }
     } finally {
