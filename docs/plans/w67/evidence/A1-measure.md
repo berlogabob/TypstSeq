@@ -18,3 +18,5 @@ Samples (note path: text):
 - daily/2026/11/2026-11-11.typ: "- #tylog.ref-note(...)[TyLog] ..." (todo)
 - projects/thesis/notes/problem-and-rqs-proposal-2026-11-11.typ: "*Artifact (to verify, not claimed):* TyLog as the ..." (OLT)
 - daily/2026/07/2026-07-28.typ: "Today working whole day on ...[\@Barbara] project ... TyLog ... [\@FlowGroove]" (FlowGroove)
+
+Claude check 04:00: the 7 old OLT issues in the real index were all marker `tylog`. Four of them matched only the `#tylog.` code on lines that mention OpenLabTwin (2026-10-24:78, 11-03:41, 11-06:15, 11-12:13), so they were false positives. The remaining 3 are correct. OLT == 3 is the right number; the brief's 7 was the old over-count.
