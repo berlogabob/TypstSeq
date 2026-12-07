@@ -197,3 +197,5 @@ W67.C-54	flint	test/w67/block_citation_test.dart	docs/plans/w67/briefs/W67.C-54.
 W67.C-55	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-55.md	bash tool/w67_gate.sh check test/w67/block_citation_test.dart test/w67/block_palette_sheet_test.dart	pass
 W67.C-56	flint	test/w67/block_math_test.dart	docs/plans/w67/briefs/W67.C-56.md	bash tool/w67_gate.sh tf test/w67/block_math_test.dart	pass
 W67.C-57	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-57.md	bash tool/w67_gate.sh check test/w67/block_math_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.X-7	sonnet	android/app/build.gradle.kts,android/app/src/main/AndroidManifest.xml	docs/plans/w67/briefs/W67.X-7.md	bash tool/w67_gate.sh check test/release_config_test.dart	pass
+W67.E-18	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-18.md	manual	pass
