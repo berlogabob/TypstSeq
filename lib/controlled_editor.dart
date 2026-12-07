@@ -615,7 +615,7 @@ SourceEdit applyMagicEdit(
     MagicAction.equation => '\$${selected.isEmpty ? value ?? '' : selected}\$',
     MagicAction.report => '',
     MagicAction.articles => '',
-    MagicAction.block => throw UnimplementedError(),
+    MagicAction.block => value ?? selected,
   };
   if (request.action == MagicAction.attachment &&
       (request.kind == 'image' || request.kind == 'audio')) {

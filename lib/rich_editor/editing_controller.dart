@@ -1122,7 +1122,9 @@ class TyLogEditingController extends TextEditingController {
             MagicAction.task,
             MagicAction.table,
             MagicAction.equation,
-          }.contains(request.action);
+          }.contains(request.action) ||
+              (request.action == MagicAction.block &&
+                  request.kind != 'inline');
           final offset =
               request.action == MagicAction.attachment &&
                   (request.kind == 'image' || request.kind == 'audio')

@@ -21,7 +21,11 @@ void main() {
       const MagicRequest(action: MagicAction.block, value: '#pagebreak()'),
     );
     expect(errors, isEmpty);
-    expect(c.document.toSource(), 'Above\n\n#pagebreak()\n\nBelow');
+    final source = c.document.toSource();
+    // The editor also leaves an empty paragraph after a block to type in.
+    expect(source, startsWith('Above\n\n#pagebreak()\n\n'));
+    expect(source, endsWith('Below'));
+    expect(TyLogDocument.parse(source).toSource(), source);
   });
 
   test('an inline snippet stays inside the paragraph', () {

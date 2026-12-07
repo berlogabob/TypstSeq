@@ -25,6 +25,7 @@ const Map<MagicAction, (IconData, String)> kMagicActionDisplay = {
   MagicAction.highlight: (Icons.border_color, 'Highlight'),
   MagicAction.table: (Icons.table_chart, 'Table'),
   MagicAction.equation: (Icons.functions, 'Equation'),
+  MagicAction.block: (Icons.dashboard_customize_outlined, 'Blocks'),
   MagicAction.report: (Icons.picture_as_pdf, 'Report'),
   MagicAction.articles: (Icons.article_outlined, 'Save links as articles'),
   MagicAction.draft: (Icons.edit_note, 'Draft note'),
@@ -41,6 +42,7 @@ const Map<String, List<MagicAction>> kMagicActionGroups = {
     MagicAction.attachment,
     MagicAction.audio,
     MagicAction.equation,
+    MagicAction.block,
     MagicAction.draft,
   ],
   'Text style': [
