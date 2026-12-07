@@ -3147,7 +3147,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-52 N41 test: Columns snippet is registered, round-trips the editor and compiles
 - [x] W67.C-53 N41 Columns snippet entry
 - [x] W67.C-54 N41 test: Citation tile reuses MagicAction.citation and opens the existing picker
-- [ ] W67.C-55 N41 Citation tile gets action: MagicAction.citation
+- [x] W67.C-55 N41 Citation tile gets action: MagicAction.citation
 - [ ] W67.C-56 N41 test: Math tile reuses MagicAction.equation; its output round-trips and compiles
 - [ ] W67.C-57 N41 Math tile gets action: MagicAction.equation
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

@@ -97,6 +97,7 @@ const List<BlockTile> kBlockTiles = [
     icon: Icons.menu_book,
     label: 'Citation',
     preview: 'cited source',
+    action: MagicAction.citation,
   ),
   BlockTile(
     id: 'figure',
