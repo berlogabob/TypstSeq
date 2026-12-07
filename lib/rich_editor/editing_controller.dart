@@ -883,11 +883,22 @@ class TyLogEditingController extends TextEditingController {
     return markdownTableSource(text.substring(selection.start, selection.end));
   }
 
-  /// Replaces a selected Markdown table with a Typst table. Returns whether
+  String? get selectedPlainLines {
+    if (!selection.isValid || selection.isCollapsed) return null;
+    final lines = text.substring(selection.start, selection.end);
+    return markdownTableSource(lines) != null ||
+            detectTableSeparator(lines) != null
+        ? lines
+        : null;
+  }
+
+  /// Replaces a selected table with a Typst table. Returns whether
   /// it did; an unchanged selection means it was not a table.
-  bool convertSelectionToTable() {
-    final table = selectedTableSource;
-    if (table == null) return false;
+  bool convertSelectionToTable({String? source}) {
+    final table = source ?? selectedTableSource;
+    if (table == null || !selection.isValid || selection.isCollapsed) {
+      return false;
+    }
     _clearComposition();
     // Trim surrounding blank lines off the selection: a selection that runs
     // into the next paragraph would merge it into the table's block, and the
