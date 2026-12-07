@@ -3116,4 +3116,5 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.T-1 N47 research: thesis folder -> TyLog format (read-only evidence + dry-run design)
 - [x] W67.E-17 (found 01:15) E-16 dry-run heuristic is noisy (2149 -> 1124 listed, sample mostly quotes/bylines): detect affected articles by comparing source image count vs embedded images on re-fetch (dry run, no writes); never --apply from the current list
 - [x] W67.X-1 (found 03:25) test/widget_test.dart "entity editor occupies at least half a short window" fails without W67 A-row changes; find which commit broke it (git bisect over W67 commits) and fix before REL-1
+- [ ] W67.X-2 (found 04:10) test/w59/repairs_sheet_test.dart (4 tests) fails: Unlink 'abc-2' text matches 3 widgets inside the heal card (before W67.C-6); likely W67.D-4/D-12 wording change; fix the screen or update the test minimally
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install
