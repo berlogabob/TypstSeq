@@ -860,6 +860,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
         ),
       );
     }
+    final pin = effectivePin(_c.view, MediaQuery.sizeOf(context).width);
     final notice = Container(
       margin: const EdgeInsets.all(kSpace16),
       padding: const EdgeInsets.all(kSpace12),
@@ -999,7 +1000,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                         onCellTap: (row, _) => _peek(row),
                         onCellClick: _cellClick,
                         rowLines: rowLinesOf(_c.view),
-                        pinned: pinnedOf(_c.view) ?? true,
+                        pinned: pin,
+                        blankCorner: pin,
                         showAddHint: _wide,
                         onHeaderLongPress: _fileTable && !data.readOnly
                             ? (column) => showColumnMenu(context, _c, column)
