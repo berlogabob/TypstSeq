@@ -398,6 +398,65 @@ class _EntityBoardState extends State<EntityBoard> {
     }
   }
 
+  /// A custom column lives only in the board file; tasks dropped there stay
+  /// todo and get the `column` property (W67.A2-34).
+  Future<void> _addColumn() async {
+    var input = '';
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add column'),
+        content: TextFormField(
+          onChanged: (value) => input = value,
+          decoration: const InputDecoration(
+            border: kFieldBorder,
+            labelText: 'Name',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, input),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+    final newId = name?.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '-');
+    if (newId == null ||
+        newId.isEmpty ||
+        newId == 'cancelled' ||
+        board.columns.values.contains(newId) ||
+        !mounted) {
+      return;
+    }
+    try {
+      if (loadFailed) throw StateError('Board file could not be read');
+      final current = await readBoard(widget.vault.storage, id) ?? board;
+      final json = current.toJson();
+      final next = Board.fromJson({
+        ...json,
+        'schema': 2,
+        'columns': {
+          ...(json['columns'] as Map<String, Object?>? ?? const {}),
+          'values': [...current.columns.values, newId],
+        },
+      });
+      await writeBoard(widget.vault.storage, next);
+      widget.vault.restoreWriteMarkers(
+        boardPath(id),
+        stale: false,
+        pendingSync: true,
+      );
+      if (mounted) setState(() => board = next);
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not add column: $e');
+    }
+  }
+
   Future<void> _configureRepo() async {
     var input = repo ?? '';
     final value = await showDialog<String>(
@@ -1274,6 +1333,12 @@ class _EntityBoardState extends State<EntityBoard> {
                         );
                       },
                     ),
+                  IconButton(
+                    key: const ValueKey('board-add-column'),
+                    tooltip: 'Add column',
+                    onPressed: busy ? null : _addColumn,
+                    icon: const Icon(Icons.add),
+                  ),
                 ],
               ),
             ),
