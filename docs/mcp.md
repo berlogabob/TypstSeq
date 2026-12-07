@@ -2,7 +2,7 @@
 
 TyLog exposes a local Model Context Protocol (MCP) server over
 standard input and output. It lets an MCP client search note source text and
-read a note by its TyLog ID, list its backlinks and tasks, append text to an existing daily note, add tasks to notes, and read or refresh the vault health report. It does not open a network listener. Refreshing a health report writes report and scan cursor files under `_system/health/`.
+read a note by its TyLog ID, list its backlinks and tasks, append text to an existing daily note, add tasks to notes, upsert an owned record, and read or refresh the vault health report. It does not open a network listener. Refreshing a health report writes report and scan cursor files under `_system/health/`.
 
 ## Requirements and launch command
 
@@ -65,6 +65,42 @@ for your machine:
 | `incoming_list` | None | Returns vault notes with new attention, sorted by path, with `id`, `title`, `path`, `kind`, and `date` (which may be null). |
 | `propose_mention` | `id`: unique daily note ID; `surface`: non-empty single-line text; `type`: person, place, organization, project, or event; `line`: 1-based line number | Queues a mention present on that line in the Incoming suggestions sidecar and records a decision. Returns the note and proposal paths. |
 | `health_report` | Optional `refresh`: boolean | Returns the latest dated report from `_system/health/` as JSON. Set `refresh` to `true` to scan the vault and generate a fresh report. |
+
+### `upsert_record`
+
+Arguments: `kind`, `id`, `title`, `properties`, and `owner` are required. `body` is optional and defaults to an empty string. The record path is `notes/records/<kind>/<id>.typ`.
+
+The tool creates the record when the path does not exist. To update a record, its `owner` property must equal the supplied `owner`; user notes are never updated. Existing properties not sent in `properties` are kept, sent keys replace their old values, and the body is replaced.
+
+`kind` and `id` must each be 1–80 lowercase letters, digits, dots, underscores, or hyphens, beginning with a lowercase letter or digit. `title` and `owner` must be non-empty and contain no control characters. Property names must start with a lowercase letter and contain at most 64 lowercase letters, digits, or underscores. Property values must be strings or lists of strings without control characters. `body` must be a string without NUL. The id must not already belong to another scanned note. Each successful write adds a create or update line to `_system/decisions/mcp.jsonl`.
+
+Example call:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "upsert_record",
+    "arguments": {
+      "kind": "news-item",
+      "id": "example-news-2026-12-07",
+      "title": "Example news item",
+      "owner": "news-bot",
+      "properties": {
+        "source": "Example News",
+        "status": "draft",
+        "reason": "Relevant to the project",
+        "note": "A short editorial note",
+        "drafted_at": "2026-12-07T10:00:00Z",
+        "decided_at": "2026-12-07T10:05:00Z"
+      },
+      "body": "Draft summary of the news item."
+    }
+  }
+}
+```
 
 Search checks `.typ` files recursively in `daily/`, `notes/`, `projects/`,
 `articles/`, `screenshots/`, and `ext/`. `get_note` reports an error when no
