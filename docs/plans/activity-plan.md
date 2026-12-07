@@ -3041,7 +3041,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-20 N44 implement withTreeBlocks (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-21 N44 call withTreeBlocks in _previewSource; check the export path
 - [x] W67.C-22 N44 test: a tree fence shows tree rows with a Show as text toggle; source unchanged (flint-v1.1, 1 min, attempt 1)
-- [ ] W67.C-23 N44 tree rows in the code-block widget + toggle (after the code-block row)
+- [x] W67.C-23 N44 tree rows in the code-block widget + toggle (after the code-block row)
 - [x] W67.C-24 N18 test: TableGrid pinned:false scrolls header and first column away; true unchanged (flint-v1.1, 3 min, attempt 1)
 - [x] W67.C-25 N18 pinned view option (pinnedOf, switch) + TableGrid pinned param (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W67.C-26 N18 wire pinnedOf(view) into TableGrid

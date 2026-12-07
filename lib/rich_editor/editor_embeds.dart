@@ -602,7 +602,7 @@ class _TypstTableView extends StatelessWidget {
 }
 
 /// A ```` ``` ```` code fence drawn as a block that scrolls sideways (W67.C-14).
-class _CodeBlock extends StatelessWidget {
+class _CodeBlock extends StatefulWidget {
   const _CodeBlock({required this.source, this.onTap});
 
   final String source;
@@ -621,30 +621,94 @@ class _CodeBlock extends StatelessWidget {
   }
 
   @override
+  State<_CodeBlock> createState() => _CodeBlockState();
+}
+
+class _CodeBlockState extends State<_CodeBlock> {
+  // In memory only: nothing is written to the note.
+  bool showTree = true;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final code = _CodeBlock.code(widget.source);
+    final rows = parseAsciiTree(code);
+    final asTree = rows != null && showTree;
+    final scheme = theme.colorScheme;
+    final Widget body = asTree
+        ? Column(
+            key: const Key('tree-view'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final row in rows)
+                Padding(
+                  padding: EdgeInsets.only(left: row.depth * kSpace16),
+                  child: Row(
+                    children: [
+                      Icon(
+                        row.isDir
+                            ? AppIcons.folder
+                            : Icons.insert_drive_file_outlined,
+                        size: kIconSmall,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: kSpace8),
+                      Flexible(child: Text(row.name)),
+                      if (row.comment != null) ...[
+                        const SizedBox(width: kSpace8),
+                        Flexible(
+                          child: Text(
+                            row.comment!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Text(
+              code,
+              softWrap: false,
+              style: theme.textTheme.bodyMedium?.apply(
+                fontFamily: kMonoFontFamily,
+                fontFamilyFallback: kMonoFontFallback,
+                fontSizeFactor: 0.9,
+              ),
+            ),
+          );
     final block = Container(
-      key: const Key('code-block-scroll'),
+      key: asTree ? null : const Key('code-block-scroll'),
       width: double.infinity,
       padding: const EdgeInsets.all(kSpace8),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(kRadiusMedium),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Text(
-          code(source),
-          softWrap: false,
-          style: theme.textTheme.bodyMedium?.apply(
-            fontFamily: kMonoFontFamily,
-            fontFamilyFallback: kMonoFontFallback,
-            fontSizeFactor: 0.9,
-          ),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (rows != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                tooltip: showTree ? 'Show as text' : 'Show as tree',
+                icon: Icon(showTree ? Icons.code : Icons.account_tree_outlined),
+                onPressed: () => setState(() => showTree = !showTree),
+              ),
+            ),
+          body,
+        ],
       ),
     );
-    return onTap == null ? block : GestureDetector(onTap: onTap, child: block);
+    return widget.onTap == null
+        ? block
+        : GestureDetector(onTap: widget.onTap, child: block);
   }
 }
 

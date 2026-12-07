@@ -18,6 +18,7 @@ import 'package:tylog_core/tylog_core.dart'
         mermaidBoard,
         mermaidFences,
         parseDateWords,
+        parseAsciiTree,
         parseMermaid,
         writeBoard;
 import 'package:tylog_core/values.dart';
