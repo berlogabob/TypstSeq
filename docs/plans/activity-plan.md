@@ -3199,3 +3199,10 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [ ] PUB.4 TyLog MCP: terra builds the `tylog` binary in release.yml (Mac first) + install steps in docs/mcp.md; luna tests the binary answers `tylog mcp sample_vault`
 - [ ] PUB.5 QuickLook: terra adds the Xcode target for the existing Swift + Rust code, embedded in the Mac app; Claude builds + `qlmanage -p`; user checks space bar in Finder
 - [ ] PUB.6 dataset stays private (real notes); synthetic public set only if the user asks
+
+## Wave 69 (MCP upsert_record, request from the Amadora News bot session 2026-12-07, user-approved there)
+- [ ] W69.1 test first (test/mcp_cli_test.dart): upsert_record creates a note (kind + properties, compiles); same owner updates (properties merged, unknown keys kept, body replaced); other owner / user note (no owner) refused; one decisions row per call in _system/decisions/mcp.jsonl; bad input refused (multi-line kind/id/owner, non-string values, control chars)
+- [ ] W69.2 packages/tylog_core/bin/mcp.dart: tool upsert_record(kind, id, title, properties, body?, owner) — create like save_conversation (serializeNoteHeader + guardNoteWrite + exclusive create, folder records/<kind>/), update only when properties.owner == owner
+- [ ] W69.3 docs/mcp.md tool section + docs/vault-format.md: records written via MCP (owner property rule)
+- [ ] W69.4 check: database view lists kind news-item with its properties as columns (widget test on EntityTableSource with an MCP-written fixture)
+
