@@ -915,7 +915,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final text = data['text'] ?? '';
         final article = SharedArticle.parse(text, title: data['title']);
         final targetVault = vault!;
-        final audioNote = path != null && isAudioPath(path);
+        final audioNote = path != null && isSharedAudio(path, mime);
         final choice = await showAppSheet<String>(
           context,
           builder: (context) => AppSheet(
@@ -984,7 +984,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (!await _captureTimestamp()) continue;
           if (!mounted || !identical(vault, targetVault)) continue;
           final asset = await _attachFile(File(path));
-          if (asset != null && isAudioPath(asset)) {
+          if (asset != null && isSharedAudio(asset, mime)) {
             await _openAudioAsset(asset, open: false, shared: true);
           }
         } else if (choice == 'today') {

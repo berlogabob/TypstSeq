@@ -9,7 +9,7 @@ import 'package:tylog_audio/tylog_audio.dart';
 import 'ds/app_sheet.dart';
 import 'constants.dart';
 
-const _audioExtensions = ['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.opus'];
+const _audioExtensions = ['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus'];
 
 bool isAudioPath(String path) {
   final lower = path.toLowerCase();

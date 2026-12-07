@@ -1,9 +1,13 @@
 // lib/mobile_share_intake.dart
 import 'package:tylog_core/tylog_core.dart';
 
+import 'widgets/audio_sheets.dart' show isAudioPath;
+
 String? shareSourceApp(String? referrer) {
-  if (referrer == null || referrer.isEmpty ||
-      referrer == 'org.tylog.tylog' || referrer.startsWith('org.tylog.tylog.')) {
+  if (referrer == null ||
+      referrer.isEmpty ||
+      referrer == 'org.tylog.tylog' ||
+      referrer.startsWith('org.tylog.tylog.')) {
     return null;
   }
   if (referrer.startsWith('org.telegram')) return 'Telegram';
@@ -13,3 +17,8 @@ String? shareSourceApp(String? referrer) {
 
 String addSourceApp(String source, String app) =>
     replaceNoteProperty(source, 'source_app', app);
+
+/// A shared file is audio by extension or by its MIME type: Telegram names a
+/// voice message by its bare numeric stem, so the path alone says nothing.
+bool isSharedAudio(String path, String mime) =>
+    isAudioPath(path) || mime.toLowerCase().startsWith('audio/');

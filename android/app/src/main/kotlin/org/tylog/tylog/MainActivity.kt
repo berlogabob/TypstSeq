@@ -75,13 +75,16 @@ class MainActivity : FlutterActivity() {
                     val name = displayName?.replace(Regex("[\\\\/\\p{Cntrl}]"), "_")
                         ?.trim()?.takeIf { it.isNotEmpty() && it != "." && it != ".." }
                         ?: fallback
+                    // Telegram names a voice message by its bare stem: keep the
+                    // type visible to the Dart side by the MIME extension.
+                    val named = if (name.contains('.') || extension == null) name else "$name.$extension"
                     check(directory.mkdirs()) { "Could not create shared file directory" }
-                    val file = File(directory, name)
+                    val file = File(directory, named)
                     contentResolver.openInputStream(uri).use { input ->
                         checkNotNull(input) { "Could not open shared file" }
                         file.outputStream().use { output -> input.copyTo(output) }
                     }
-                    val payload = mutableMapOf("path" to file.path, "name" to name, "mime" to mime)
+                    val payload = mutableMapOf("path" to file.path, "name" to named, "mime" to mime)
                     text?.let { payload["text"] = it }
                     referrerPackage?.let { payload["referrer"] = it }
                     runOnUiThread { enqueueShare(payload) }
