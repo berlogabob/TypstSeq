@@ -486,6 +486,8 @@ class LibraryView extends StatelessWidget {
     this.pagedNotes,
     this.initialTab = 0,
     this.searchOpen = false,
+    this.searchReady = true,
+    this.searchRevision = 0,
     this.onTabChanged,
     this.articleJobs = const [],
     required this.calendar,
@@ -522,6 +524,8 @@ class LibraryView extends StatelessWidget {
   final Future<Set<String>> Function(String query)? searchPaths;
   final Future<GitHubClient> Function()? githubClient;
   final bool searchOpen;
+  final bool searchReady;
+  final int searchRevision;
   final VaultStorage? boardStorage;
   final void Function(BuildContext, Board)? onOpenColumns;
   final ValueChanged<String>? onOpenKindTable;
