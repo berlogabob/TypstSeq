@@ -3131,7 +3131,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-36 N41 test + stub: MagicAction.block inserts a Typst snippet as its own block (or inline) and the menu lists Blocks
 - [x] W67.C-37 N41 implement MagicAction.block insertion and the Blocks entry in the Insert menu
 - [x] W67.C-38 N41 test: divider block snippet compiles, round-trips, and Add to note > Blocks > Divider inserts it (flow)
-- [ ] W67.C-39 N41 divider snippet + the Blocks menu flow in _runMagic
+- [x] W67.C-39 N41 divider snippet + the Blocks menu flow in _runMagic
 - [ ] W67.C-40 N41 test: Callout (Note, Tip, Warning) snippet is registered, round-trips the editor and compiles
 - [ ] W67.C-41 N41 Callout (Note, Tip, Warning) snippet entry
 - [ ] W67.C-42 N41 test: Quote snippet is registered, round-trips the editor and compiles

@@ -712,7 +712,25 @@ extension _MagicFlow on _HomeScreenState {
         await _saveLinksAsArticles();
         return;
       case MagicAction.block:
-        return; // W67.C-39
+        final id = await showAppSheet<String>(
+          context,
+          isScrollControlled: true,
+          builder: (_) => const BlockPaletteSheet(),
+        );
+        if (!mounted || id == null) return;
+        final tile = kBlockTiles.firstWhere((t) => t.id == id);
+        if (tile.action != null) {
+          await _runMagic(tile.action!);
+          return;
+        }
+        _applyMagic(
+          MagicRequest(
+            action: MagicAction.block,
+            value: kBlockSnippets[id],
+            kind: tile.inline ? 'inline' : null,
+          ),
+        );
+        return;
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controlled_editor.dart';
+import 'divider_spec.dart';
 import '../widgets/ds/ds.dart';
 
 enum BlockSection { structure, callouts, references }
@@ -113,7 +114,9 @@ const List<BlockTile> kBlockTiles = [
   ),
 ];
 
-final Map<String, String> kBlockSnippets = {};
+final Map<String, String> kBlockSnippets = {
+  'divider': dividerSource((thickness: 1.0, dash: 'solid')),
+};
 
 bool blockTileReady(BlockTile t) =>
     kBlockSnippets.containsKey(t.id) || t.action != null;

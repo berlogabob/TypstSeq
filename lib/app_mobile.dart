@@ -111,6 +111,7 @@ import 'retrieval/semantic_search_controller.dart';
 import 'preview_tree.dart';
 import 'rich_editor.dart';
 import 'rich_editor/divider_spec.dart';
+import 'rich_editor/block_palette.dart';
 import 'image_crop.dart';
 import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
