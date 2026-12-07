@@ -3168,6 +3168,6 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.4-1 test: screenshot @ rows show "screenshot · date" and rank below a same-titled page (12-07 11:02, "3 Metronome pages") (flint-v1.1, 0 min, attempt 1)
 - [x] W68.4-2 mentionSubtitle date for screenshots + kindBonus 0 (gpt-6-luna, 0 min, attempt 1)
 - [x] W68.5-1 manual: #tag vs @page, Contains vs mentions (11-30 fixit question) (flint-v1.1, 0 min, attempt 1)
-- [ ] W68.7-1 test + stubs: detectTableSeparator / delimitedTableSource, output compiles (12-07 12:51 newfeature)
+- [x] W68.7-1 test + stubs: detectTableSeparator / delimitedTableSource, output compiles (12-07 12:51 newfeature) (flint-v1.1, 0 min, attempt 1)
 - [ ] W68.7-2 separator detection + delimited lines -> Typst table
 - [ ] W68.7-3 To table preview sheet (separator picker, "First line is header"), from the selection menu "Make table" and Magic; test-first, terra; after W68.7-2 (rows written when W68.7-2 is green)

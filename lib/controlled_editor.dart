@@ -791,3 +791,15 @@ String _citationKey(String value) {
 
 String localTime(DateTime time) =>
     '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+/// The separator every non-empty line of [text] shares (`|`, tab, `;`, `:`,
+/// `,`, first match wins), splitting each line into the same 2+ cells; else null.
+String? detectTableSeparator(String text) => throw UnimplementedError();
+
+/// Lines of [text] split on [separator] as one Typst table; with [header]
+/// the first line is a bold header row.
+String delimitedTableSource(
+  String text,
+  String separator, {
+  required bool header,
+}) => throw UnimplementedError();
