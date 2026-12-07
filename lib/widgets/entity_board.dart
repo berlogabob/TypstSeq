@@ -12,6 +12,7 @@ import 'constants.dart';
 import 'app_icons.dart';
 import 'snack.dart';
 import 'loading.dart';
+import 'task_clock.dart';
 
 class EntityBoard extends StatefulWidget {
   const EntityBoard({
@@ -1163,6 +1164,46 @@ class _EntityBoardState extends State<EntityBoard> {
                                               child: Card(
                                                 child: ListTile(
                                                   title: Text(cards[i].text),
+                                                  trailing:
+                                                      cards[i].runningClock !=
+                                                          null
+                                                      ? TaskClock(
+                                                          showText: false,
+                                                          task: cards[i],
+                                                          onOpen: () {},
+                                                          onStop: (t) =>
+                                                              _moveTask(
+                                                                t,
+                                                                'todo',
+                                                              ),
+                                                          timeKey: ValueKey(
+                                                            'card-time-${cards[i].id}',
+                                                          ),
+                                                          stopKey: ValueKey(
+                                                            'card-stop-${cards[i].id}',
+                                                          ),
+                                                        )
+                                                      : cards[i]
+                                                                .clockedTotal >
+                                                            Duration.zero
+                                                      ? Text(
+                                                          trackedTime(
+                                                            cards[i]
+                                                                .clockedTotal,
+                                                          ),
+                                                          key: ValueKey(
+                                                            'card-time-${cards[i].id}',
+                                                          ),
+                                                          style: Theme.of(context)
+                                                              .textTheme
+                                                              .bodySmall
+                                                              ?.copyWith(
+                                                                color: Theme.of(
+                                                                  context,
+                                                                ).colorScheme.onSurfaceVariant,
+                                                              ),
+                                                        )
+                                                      : null,
                                                   subtitle:
                                                       [
                                                         if (cards[i].priority !=

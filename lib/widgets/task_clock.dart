@@ -30,12 +30,18 @@ class TaskClock extends StatefulWidget {
     required this.onOpen,
     this.onStop,
     this.showText = true,
+    this.timeKey,
+    this.stopKey,
   });
 
   final TaskRef task;
   final VoidCallback onOpen;
   final Future<void> Function(TaskRef)? onStop;
   final bool showText;
+
+  /// Keys for the elapsed text and the Stop button of the compact form.
+  final Key? timeKey;
+  final Key? stopKey;
 
   @override
   State<TaskClock> createState() => _TaskClockState();
@@ -94,11 +100,12 @@ class _TaskClockState extends State<TaskClock> with WidgetsBindingObserver {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (running != null) Text(timerTime(elapsed)),
+          if (running != null) Text(timerTime(elapsed), key: widget.timeKey),
           if (running != null && widget.onStop != null)
             const SizedBox(width: kSpace8),
           if (widget.onStop != null)
             IconButton(
+              key: widget.stopKey,
               tooltip: 'Stop timer',
               icon: const Icon(Icons.stop),
               onPressed: () => unawaited(widget.onStop!(widget.task)),
