@@ -93,11 +93,27 @@ class EnrichReview extends StatefulWidget {
 }
 
 class _EnrichReviewState extends State<EnrichReview> {
+  bool _busy = false;
+  String? _busyCardKey;
   final Set<String> _skipped = {};
   final Set<EnrichDecision> _hidden = {};
   final Set<String> _hiddenArticleTags = {};
   final Set<String> _accepted = {};
   final Map<int, NoteRef> _loanSelection = {};
+
+  Future<void> _batch(Future<void> Function() body) async {
+    setState(() => _busy = true);
+    try {
+      await widget.batch(body);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _busyCardKey = null;
+        });
+      }
+    }
+  }
 
   @override
   void didUpdateWidget(covariant EnrichReview oldWidget) {
@@ -154,8 +170,11 @@ class _EnrichReviewState extends State<EnrichReview> {
   }
 
   Future<void> _runCard(EnrichLineCard card) async {
-    setState(() => _accepted.add(card.key));
-    await widget.batch(() async => await _cardBody(card));
+    setState(() {
+      _accepted.add(card.key);
+      _busyCardKey = card.key;
+    });
+    await _batch(() async => await _cardBody(card));
   }
 
   Future<void> _acceptAll(List<EnrichLineCard> cards) async {
@@ -183,7 +202,7 @@ class _EnrichReviewState extends State<EnrichReview> {
     );
     if (confirmed && mounted) {
       setState(() => _accepted.addAll(cards.map((card) => card.key)));
-      await widget.batch(() async {
+      await _batch(() async {
         for (final card in acceptAllOrder(cards)) {
           await _cardBody(card);
         }
@@ -191,14 +210,17 @@ class _EnrichReviewState extends State<EnrichReview> {
     }
   }
 
-  Future<void> _reject(EnrichCardRow row) async {
-    setState(() => _hidden.add(row.decision!));
-    await widget.batch(() async {
+  Future<void> _reject(EnrichLineCard card, EnrichCardRow row) async {
+    setState(() {
+      _hidden.add(row.decision!);
+      _busyCardKey = card.key;
+    });
+    await _batch(() async {
       await widget.onReject(row.decision!.mention, row.target!);
     });
   }
 
-  Future<void> _rowMenu(EnrichCardRow row) async {
+  Future<void> _rowMenu(EnrichLineCard card, EnrichCardRow row) async {
     final choice = await showAppSheet<String>(
       context,
       builder: (context) => AppSheet(
@@ -224,13 +246,14 @@ class _EnrichReviewState extends State<EnrichReview> {
     );
     if (!mounted) return;
     if (choice == 'other') {
-      await _choose(context, row.decision!);
+      await _choose(context, row.decision!, card.key);
     } else if (choice == 'link') {
-      await widget.batch(() async {
+      _busyCardKey = card.key;
+      await _batch(() async {
         await widget.onAccept(row.decision!.mention, row.target!);
       });
     } else if (choice == 'reject') {
-      await _reject(row);
+      await _reject(card, row);
     }
   }
 
@@ -287,13 +310,13 @@ class _EnrichReviewState extends State<EnrichReview> {
     };
     final inkwell = InkWell(
       key: ValueKey('enrich-row-${card.line}-${row.surface}'),
-      onTap: row.state == EnrichRowState.linked
+      onTap: _busy || row.state == EnrichRowState.linked
           ? null
           : () async {
               if (row.state == EnrichRowState.willLink) {
-                await _rowMenu(row);
+                await _rowMenu(card, row);
               } else {
-                await _choose(context, row.decision!);
+                await _choose(context, row.decision!, card.key);
               }
             },
       child: Padding(
@@ -389,7 +412,7 @@ class _EnrichReviewState extends State<EnrichReview> {
           key: ValueKey('enrich-row-reject-${card.line}-${row.surface}'),
           tooltip: 'Not this',
           icon: Icon(AppIcons.close),
-          onPressed: () => _reject(row),
+          onPressed: _busy ? null : () => _reject(card, row),
         ),
       ],
     );
@@ -398,6 +421,17 @@ class _EnrichReviewState extends State<EnrichReview> {
   Widget _card(EnrichLineCard card) {
     final scheme = Theme.of(context).colorScheme;
     final label = _label(card);
+    if (_accepted.contains(card.key) && _busy && _busyCardKey == card.key) {
+      return FilledButton.tonal(
+        key: ValueKey('enrich-primary-${card.line}'),
+        onPressed: null,
+        child: const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
     return Container(
       key: ValueKey('enrich-card-${card.line}'),
       margin: const EdgeInsets.only(bottom: kSpace8),
@@ -428,28 +462,32 @@ class _EnrichReviewState extends State<EnrichReview> {
           if (card.loan?.channel == 'typed' && card.loan!.equipment.isEmpty)
             TextButton(
               key: ValueKey('enrich-loan-choose-${card.line}'),
-              onPressed: () async {
-                final offer = card.loan!;
-                final choices = offer.equipmentCandidates.isEmpty
-                    ? widget.pages.where((p) => p.kind == 'equipment').toList()
-                    : offer.equipmentCandidates;
-                final chosen = await showAppSheet<NoteRef>(
-                  context,
-                  builder: (context) => AppSheet(
-                    title: 'Which “${offer.equipmentSurface}”?',
-                    children: [
-                      for (final page in choices)
-                        ListTile(
-                          title: Text(page.title),
-                          onTap: () => Navigator.pop(context, page),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final offer = card.loan!;
+                      final choices = offer.equipmentCandidates.isEmpty
+                          ? widget.pages
+                                .where((p) => p.kind == 'equipment')
+                                .toList()
+                          : offer.equipmentCandidates;
+                      final chosen = await showAppSheet<NoteRef>(
+                        context,
+                        builder: (context) => AppSheet(
+                          title: 'Which “${offer.equipmentSurface}”?',
+                          children: [
+                            for (final page in choices)
+                              ListTile(
+                                title: Text(page.title),
+                                onTap: () => Navigator.pop(context, page),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
-                );
-                if (chosen != null && mounted) {
-                  setState(() => _loanSelection[card.line] = chosen);
-                }
-              },
+                      );
+                      if (chosen != null && mounted) {
+                        setState(() => _loanSelection[card.line] = chosen);
+                      }
+                    },
               child: Text(
                 _loanSelection[card.line]?.title ?? 'Choose equipment…',
               ),
@@ -477,18 +515,24 @@ class _EnrichReviewState extends State<EnrichReview> {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, kMinTapTarget),
                   ),
-                  onPressed: () async => await _runCard(card),
-                  child: Text(label),
+                  onPressed: _busy ? null : () async => await _runCard(card),
+                  child: _busy && _busyCardKey == card.key
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(label),
                 ),
               TextButton(
                 key: ValueKey('enrich-skip-${card.line}'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, kMinTapTarget),
                 ),
-                onPressed: () async => await widget.batch(() async {
+                onPressed: () {
                   setState(() => _skipped.add(card.key));
                   widget.onSkipLine?.call(card.key);
-                }),
+                },
                 child: const Text('Skip line'),
               ),
               if (card.loan != null)
@@ -497,11 +541,14 @@ class _EnrichReviewState extends State<EnrichReview> {
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, kMinTapTarget),
                   ),
-                  onPressed: widget.onRejectLoan == null
+                  onPressed: _busy || widget.onRejectLoan == null
                       ? null
-                      : () async => await widget.batch(() async {
-                          await widget.onRejectLoan!(card.loan!);
-                        }),
+                      : () async {
+                          _busyCardKey = card.key;
+                          await _batch(() async {
+                            await widget.onRejectLoan!(card.loan!);
+                          });
+                        },
                   child: const Text('Not a loan'),
                 ),
             ],
@@ -522,7 +569,8 @@ class _EnrichReviewState extends State<EnrichReview> {
     final visible = cards
         .where(
           (card) =>
-              !_accepted.contains(card.key) &&
+              (!_accepted.contains(card.key) ||
+                  (_busy && _busyCardKey == card.key)) &&
               !_skipped.contains(card.key) &&
               !widget.skipped.contains(card.key) &&
               (_rows(card).isNotEmpty || card.loan != null),
@@ -571,7 +619,9 @@ class _EnrichReviewState extends State<EnrichReview> {
                             style: TextButton.styleFrom(
                               minimumSize: const Size(0, kMinTapTarget),
                             ),
-                            onPressed: () async => await _acceptAll(visible),
+                            onPressed: _busy
+                                ? null
+                                : () async => await _acceptAll(visible),
                             child: const Text('Accept all'),
                           ),
                       ],
@@ -611,10 +661,10 @@ class _EnrichReviewState extends State<EnrichReview> {
                             ),
                             tooltip:
                                 'Tap to file this line under ${offer.marker.title}',
-                            onPressed: widget.onAcceptMarker == null
+                            onPressed: _busy || widget.onAcceptMarker == null
                                 ? null
                                 : () async {
-                                    await widget.batch(
+                                    await _batch(
                                       () async =>
                                           await widget.onAcceptMarker!(offer),
                                     );
@@ -623,10 +673,10 @@ class _EnrichReviewState extends State<EnrichReview> {
                               AppIcons.close,
                               size: kIconInline,
                             ),
-                            onDeleted: widget.onRejectMarker == null
+                            onDeleted: _busy || widget.onRejectMarker == null
                                 ? null
                                 : () async {
-                                    await widget.batch(
+                                    await _batch(
                                       () async =>
                                           await widget.onRejectMarker!(offer),
                                     );
@@ -656,17 +706,21 @@ class _EnrichReviewState extends State<EnrichReview> {
                                   avatar: Icon(Icons.tag, size: kIconInline),
                                   label: Text(t.tag),
                                   tooltip: 'Add to "${t.article.title}"',
-                                  onPressed: widget.onAcceptArticleTag == null
+                                  onPressed:
+                                      _busy || widget.onAcceptArticleTag == null
                                       ? null
-                                      : () async => await widget.batch(
-                                          () async => await widget
-                                              .onAcceptArticleTag!(t),
+                                      : () async => await _batch(
+                                          () async =>
+                                              await widget.onAcceptArticleTag!(
+                                                t,
+                                              ),
                                         ),
                                   deleteIcon: const Icon(
                                     AppIcons.close,
                                     size: kIconInline,
                                   ),
-                                  onDeleted: widget.onRejectArticleTag == null
+                                  onDeleted:
+                                      _busy || widget.onRejectArticleTag == null
                                       ? null
                                       : () async {
                                           setState(
@@ -674,7 +728,7 @@ class _EnrichReviewState extends State<EnrichReview> {
                                               '${t.article.id}:${t.tag}',
                                             ),
                                           );
-                                          await widget.batch(
+                                          await _batch(
                                             () async => await widget
                                                 .onRejectArticleTag!(t),
                                           );
@@ -711,8 +765,9 @@ class _EnrichReviewState extends State<EnrichReview> {
                                       ? 'Tag added to this day'
                                       : 'Suggested tag: tap to add or remove',
                                   onPressed:
-                                      widget.onRejectTag == null &&
-                                          widget.onAcceptTag == null
+                                      _busy ||
+                                          widget.onRejectTag == null &&
+                                              widget.onAcceptTag == null
                                       ? null
                                       : () async => await _confirmRemoveTag(
                                           context,
@@ -722,10 +777,10 @@ class _EnrichReviewState extends State<EnrichReview> {
                                     AppIcons.close,
                                     size: kIconInline,
                                   ),
-                                  onDeleted: widget.onRejectTag == null
+                                  onDeleted: _busy || widget.onRejectTag == null
                                       ? null
                                       : () async {
-                                          await widget.batch(
+                                          await _batch(
                                             () async =>
                                                 await widget.onRejectTag!(tag),
                                           );
@@ -768,14 +823,18 @@ class _EnrichReviewState extends State<EnrichReview> {
       ),
     );
     if (choice == true) {
-      await widget.batch(() async => await widget.onAcceptTag!(tag));
+      await _batch(() async => await widget.onAcceptTag!(tag));
     }
     if (choice == false) {
-      await widget.batch(() async => await widget.onRejectTag!(tag));
+      await _batch(() async => await widget.onRejectTag!(tag));
     }
   }
 
-  Future<void> _choose(BuildContext context, EnrichDecision decision) async {
+  Future<void> _choose(
+    BuildContext context,
+    EnrichDecision decision,
+    String cardKey,
+  ) async {
     final mention = decision.mention;
     final lines = widget.source.split('\n');
     var searching = false;
@@ -894,7 +953,8 @@ class _EnrichReviewState extends State<EnrichReview> {
                             title: const Text('Not a person/ignore'),
                             onTap: () async {
                               Navigator.pop(context);
-                              await widget.batch(() async {
+                              _busyCardKey = cardKey;
+                              await _batch(() async {
                                 await widget.onIgnore(mention);
                               });
                             },
@@ -904,7 +964,8 @@ class _EnrichReviewState extends State<EnrichReview> {
                             title: const Text('New page'),
                             onTap: () async {
                               Navigator.pop(context);
-                              await widget.batch(() async {
+                              _busyCardKey = cardKey;
+                              await _batch(() async {
                                 await widget.onCreate(mention);
                               });
                             },
@@ -920,7 +981,8 @@ class _EnrichReviewState extends State<EnrichReview> {
       ),
     );
     if (chosen != null) {
-      await widget.batch(() async {
+      _busyCardKey = cardKey;
+      await _batch(() async {
         await widget.onAccept(mention, chosen);
       });
     }
