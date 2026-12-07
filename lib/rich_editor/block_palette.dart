@@ -115,6 +115,7 @@ const List<BlockTile> kBlockTiles = [
 ];
 
 final Map<String, String> kBlockSnippets = {
+  'columns': r'''#columns(2)[Left #colbreak() Right]''',
   'page-break': r'''#pagebreak()''',
   'outline': r'''#outline()''',
   'figure':
