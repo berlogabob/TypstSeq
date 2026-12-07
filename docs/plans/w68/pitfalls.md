@@ -4,3 +4,4 @@
 - Every UI row gate includes `test/design_tokens_test.dart`; spinners are `LoadingIndicator(size: kIcon…)`, never raw `CircularProgressIndicator` or a literal size (W68.9-2 broke it, W68.7-4 blocked).
 - A brief whose row creates a new test file lists that file in the row files column, or the loop deletes it (W68.7-5 oos=1). A wiring row needs a test that exercises the wiring, not only the model.
 - A UI row that moves buttons must run every test file that taps those keys (grep the keys in test/) and keep card height unless the frame says otherwise (W68.12-2: 9 enrich_flow taps went off-screen).
+- Mockup frames (layout alternatives) go in design/figcraft/specs/alternatives/; a frame spec outside it must have a design/screens.json entry or frames_ratchet_test fails (W68 release gate).
