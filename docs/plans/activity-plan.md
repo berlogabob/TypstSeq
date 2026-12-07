@@ -3075,7 +3075,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-9 Articles-off pytest: collect_links with mode off and bare links reports a health finding (flint-v1.1, 18 min, attempt 1)
 - [x] W67.E-10 Articles-off: worker health finding "Articles is off" when bare links exist (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.E-11 pipeline test: _apply_ai_settings with only mode set returns None without KeyError and logs
-- [ ] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
+- [x] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
 - [ ] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
 - [x] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
