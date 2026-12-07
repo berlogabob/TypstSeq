@@ -156,6 +156,29 @@ extension _ReadingFlow on _HomeScreenState {
     }
   }
 
+  /// Logs a kanban "+" task on today's page: the task stays in the entity
+  /// note, the day gets one line linking it (W66.N24, Q5).
+  Future<void> _logBoardTask(NoteRef entity, String text) async {
+    if (vault == null || entity.id.isEmpty) return;
+    try {
+      final dayPath = await workspace.ensureTodayNote();
+      final line = boardTaskLogLine(entity.id, entity.title, text);
+      String apply(String current) {
+        final sep = current.isEmpty || current.endsWith('\n') ? '' : '\n';
+        return '$current$sep$line\n';
+      }
+
+      if (note == dayPath) {
+        _loadSource(apply(_currentSource()));
+        _queueAutosave();
+      } else {
+        await workspace.mutateNote(dayPath, apply);
+      }
+    } catch (_) {
+      // Logging must never undo the saved task.
+    }
+  }
+
   List<String> _recentPaths() =>
       [for (final r in _mergedRecent()) r.path].take(30).toList();
 
@@ -278,12 +301,7 @@ extension _ReadingFlow on _HomeScreenState {
             await storage.createDirectory(directory);
           }
           final line =
-              '${jsonEncode({
-                'ts': DateTime.now().toUtc().toIso8601String(),
-                'url': url,
-                'host': Uri.tryParse(url)?.host ?? '',
-                'reason': 'user-junk',
-              })}\n';
+              '${jsonEncode({'ts': DateTime.now().toUtc().toIso8601String(), 'url': url, 'host': Uri.tryParse(url)?.host ?? '', 'reason': 'user-junk'})}\n';
           await storage.appendBytes(
             '$directory/junk-urls.jsonl',
             utf8.encode(line),

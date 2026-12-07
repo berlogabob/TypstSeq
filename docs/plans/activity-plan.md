@@ -2926,7 +2926,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W66.N21 (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
 - [x] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks (verified done 2026-12-07)
 - [x] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task (verified done 2026-12-07)
-- [ ] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal
+- [x] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal (done 2026-12-07, user chose "line in today": task stays in the entity note, today gets "- Added task @Entity: text"; test/w69/board_task_today_test.dart)
 - [x] W66.N15b (user 17:18) issue cards render empty text + raw marker-id chip; show the journal line text, the source note title, and open it on tap (verified done 2026-12-07)
 - [x] W66.N25 (user 17:19) audio: show a readable title next to the raw shared file name (planned 2 names); today only a hand-added alias works (verified done 2026-12-07)
 - [x] W66.N26 (user 17:20) audio: AI transcription proposes title/alias + tags, same pipeline as screenshots (verified done 2026-12-07)

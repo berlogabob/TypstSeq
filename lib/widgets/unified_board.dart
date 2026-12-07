@@ -23,6 +23,7 @@ class UnifiedBoard extends StatefulWidget {
     this.githubClient,
     this.onOpenUrl,
     this.onOpenPath,
+    this.onTaskAdded,
     this.imageResolver,
     this.deviceId = 'unknown',
   });
@@ -36,6 +37,9 @@ class UnifiedBoard extends StatefulWidget {
   final Future<GitHubClient> Function()? githubClient;
   final void Function(String)? onOpenUrl;
   final ValueChanged<String>? onOpenPath;
+
+  /// Called after a "+" task is saved, to log it on today's page (W66.N24).
+  final void Function(NoteRef entity, String text)? onTaskAdded;
   final Future<Uint8List?> Function(String)? imageResolver;
   final String deviceId;
 
@@ -185,8 +189,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
   Board _seeded(Board base) {
     if (base.cards.isNotEmpty ||
         base.scopeEntity == null ||
-        (childrenByParent(widget.index.notes)[widget.entity.id] ??
-                const [])
+        (childrenByParent(widget.index.notes)[widget.entity.id] ?? const [])
             .isEmpty) {
       return base;
     }
@@ -200,10 +203,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
   }
 
   Board _treeBoardFor(Board base, VaultIndex index) {
-    final layout = layoutTree(
-      base.scopeEntity!,
-      childrenByParent(index.notes),
-    );
+    final layout = layoutTree(base.scopeEntity!, childrenByParent(index.notes));
     return Board(
       id: base.id,
       title: base.title,
@@ -260,6 +260,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
                         githubClient: widget.githubClient,
                         onOpenUrl: widget.onOpenUrl,
                         onOpenPath: widget.onOpenPath,
+                        onTaskAdded: widget.onTaskAdded,
                       )
                     : Whiteboard(
                         key: ValueKey(layout),

@@ -125,6 +125,7 @@ extension _HomePanes on _HomeScreenState {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => UnifiedBoard(
+          onTaskAdded: _logBoardTask,
           entity: entity,
           sourceBoardId: board.id,
           deviceId: vaultRegistry?.deviceId ?? 'unknown',
@@ -710,14 +711,15 @@ extension _HomePanes on _HomeScreenState {
             : primaryDestination == 2 && mode == 'library' && !keyboardUp
             ? ValueListenableBuilder<bool>(
                 valueListenable: _onBoards,
-                builder: (context, onBoards, _) => FloatingActionButton.extended(
-                  key: const ValueKey('library-new'),
-                  onPressed: onBoards
-                      ? () => unawaited(_showNewBoardMenu())
-                      : () => unawaited(_newPage()),
-                  icon: const Icon(Icons.add),
-                  label: const Text('New'),
-                ),
+                builder: (context, onBoards, _) =>
+                    FloatingActionButton.extended(
+                      key: const ValueKey('library-new'),
+                      onPressed: onBoards
+                          ? () => unawaited(_showNewBoardMenu())
+                          : () => unawaited(_newPage()),
+                      icon: const Icon(Icons.add),
+                      label: const Text('New'),
+                    ),
               )
             : null,
         bottomNavigationBar: wideNavigation
@@ -937,6 +939,7 @@ extension _HomePanes on _HomeScreenState {
                 ? () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => UnifiedBoard(
+                        onTaskAdded: _logBoardTask,
                         entity: currentNote,
                         onOpenPath: _openPath,
                         imageResolver: _readAsset,

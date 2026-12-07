@@ -8,6 +8,7 @@ their history is in the commit log and the GitHub release notes.
 ### Added
 
 - Select lines like `drill;2` or `a | b`, then right-click › Make table (phone: Magic › Table): the separator is detected, a preview shows the table, and a switch makes the first line the header.
+- A task added with + on a kanban also adds a line to today's page: "Added task" with a link to the project.
 - Page headers show "Mentioned in N" beside Contains; Contains and Linked references rows show kind and date.
 
 ### Changed

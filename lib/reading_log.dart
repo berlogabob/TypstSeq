@@ -1,4 +1,5 @@
 import 'package:tylog_core/models.dart';
+import 'package:tylog_core/values.dart';
 
 /// The daily-note reading-log line for [safeTitle] (already Typst-escaped).
 /// [rating] null = finished, a number string '1'..'5' = stars, anything else
@@ -126,3 +127,7 @@ String applyReadingLog(
   final newline = before.endsWith('\n') ? '' : '\n';
   return '$before$newline$line\n${source.substring(insertAt)}';
 }
+
+/// Today's line for a task added with "+" on [title]'s kanban (W66.N24).
+String boardTaskLogLine(String entityId, String title, String task) =>
+    '- Added task #tylog.ref-note(${typstString(entityId)})[${escapeMarkup(title)}]: ${escapeMarkup(task)}';

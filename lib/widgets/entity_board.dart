@@ -29,6 +29,7 @@ class EntityBoard extends StatefulWidget {
     this.githubClient,
     this.onOpenUrl,
     this.onOpenPath,
+    this.onTaskAdded,
     this.boardId,
     this.embedded = false,
   });
@@ -38,6 +39,9 @@ class EntityBoard extends StatefulWidget {
   final Future<GitHubClient> Function()? githubClient;
   final void Function(String)? onOpenUrl;
   final ValueChanged<String>? onOpenPath;
+
+  /// Called after a "+" task is saved, to log it on today's page (W66.N24).
+  final void Function(NoteRef entity, String text)? onTaskAdded;
   final NoteRef entity;
   final Vault vault;
   final VaultIndex index;
@@ -177,7 +181,12 @@ class _EntityBoardState extends State<EntityBoard> {
     }
 
     // Backlog, Review and custom columns are the `column` property on a todo task.
-    final isCore = const ['todo', 'doing', 'done', 'cancelled'].contains(column);
+    final isCore = const [
+      'todo',
+      'doing',
+      'done',
+      'cancelled',
+    ].contains(column);
     final targetStatus = isCore ? column : 'todo';
     setState(() {
       _moved[key] = column;
@@ -1002,6 +1011,7 @@ class _EntityBoardState extends State<EntityBoard> {
         return '$source$separator${taskSnippet(id: id, text: text.trim())}\n';
       });
       if (!saved) throw StateError('Task could not be saved');
+      widget.onTaskAdded?.call(widget.entity, text.trim());
       unawaited(
         widget.refreshIndex().then((next) {
           if (!mounted || next == null) return;
@@ -1057,7 +1067,12 @@ class _EntityBoardState extends State<EntityBoard> {
     for (var task in tasks) {
       final moved = _moved['${task.notePath}#${task.id}'];
       if (moved != null && moved != taskColumn(task)) {
-        final core = const ['todo', 'doing', 'done', 'cancelled'].contains(moved);
+        final core = const [
+          'todo',
+          'doing',
+          'done',
+          'cancelled',
+        ].contains(moved);
         task = TaskRef.fromJson({
           ...task.toJson(),
           'status': core ? moved : 'todo',
@@ -1261,7 +1276,8 @@ class _EntityBoardState extends State<EntityBoard> {
                                             return LongPressDraggable<Object>(
                                               onDragUpdate: _edgeScroll,
                                               onDragEnd: (_) => _stopEdge(),
-                                              onDraggableCanceled: (_, _) => _stopEdge(),
+                                              onDraggableCanceled: (_, _) =>
+                                                  _stopEdge(),
                                               onDragCompleted: _stopEdge,
                                               data: cards[i],
                                               feedback: Material(
@@ -1300,8 +1316,7 @@ class _EntityBoardState extends State<EntityBoard> {
                                                             'card-stop-${cards[i].id}',
                                                           ),
                                                         )
-                                                      : cards[i]
-                                                                .clockedTotal >
+                                                      : cards[i].clockedTotal >
                                                             Duration.zero
                                                       ? Text(
                                                           trackedTime(
@@ -1315,9 +1330,9 @@ class _EntityBoardState extends State<EntityBoard> {
                                                               .textTheme
                                                               .bodySmall
                                                               ?.copyWith(
-                                                                color: Theme.of(
-                                                                  context,
-                                                                ).colorScheme.onSurfaceVariant,
+                                                                color: Theme.of(context)
+                                                                    .colorScheme
+                                                                    .onSurfaceVariant,
                                                               ),
                                                         )
                                                       : null,
@@ -1355,7 +1370,8 @@ class _EntityBoardState extends State<EntityBoard> {
                                             return LongPressDraggable<Object>(
                                               onDragUpdate: _edgeScroll,
                                               onDragEnd: (_) => _stopEdge(),
-                                              onDraggableCanceled: (_, _) => _stopEdge(),
+                                              onDraggableCanceled: (_, _) =>
+                                                  _stopEdge(),
                                               onDragCompleted: _stopEdge,
                                               data: issue,
                                               feedback: Material(
@@ -1373,12 +1389,13 @@ class _EntityBoardState extends State<EntityBoard> {
                                               ),
                                               child: Card(
                                                 child: ListTile(
-                                                  onTap: widget.onOpenPath == null
+                                                  onTap:
+                                                      widget.onOpenPath == null
                                                       ? null
-                                                      : () => widget
-                                                            .onOpenPath!(
-                                                          issue.notePath,
-                                                        ),
+                                                      : () =>
+                                                            widget.onOpenPath!(
+                                                              issue.notePath,
+                                                            ),
                                                   title: Text(
                                                     issuePreview(issue.text),
                                                   ),
@@ -1449,10 +1466,11 @@ class _EntityBoardState extends State<EntityBoard> {
                                               columnRemote[issueIndex -
                                                   columnIssues.length];
                                           return LongPressDraggable<Object>(
-                                              onDragUpdate: _edgeScroll,
-                                              onDragEnd: (_) => _stopEdge(),
-                                              onDraggableCanceled: (_, _) => _stopEdge(),
-                                              onDragCompleted: _stopEdge,
+                                            onDragUpdate: _edgeScroll,
+                                            onDragEnd: (_) => _stopEdge(),
+                                            onDraggableCanceled: (_, _) =>
+                                                _stopEdge(),
+                                            onDragCompleted: _stopEdge,
                                             data: remote,
                                             feedback: Material(
                                               child: SizedBox(
