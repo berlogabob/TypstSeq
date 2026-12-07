@@ -3176,7 +3176,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.6-today FigCraft frames: Today page, one home per action type (layout-audit.md) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.6-review FigCraft frames: review card, one primary + overflow (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.6-entity FigCraft frames: entity header, max 3 actions + overflow, one chip strip (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W68.6-library FigCraft frames: library cards, one tap + overflow
+- [x] W68.6-library FigCraft frames: library cards, one tap + overflow (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.10-1 test: Linked references and Contains rows show "kind · date" (same-title rows, 12-07 11:02) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.10-2 kind + date subtitle on Linked references and Contains rows (gpt-6-luna, 0 min, attempt 1)
 - [x] W68.9-1 test: review Skip line works during a save; buttons show busy, no dropped taps (12-07 11:02 "skip line, link as btn doesn't work") (gpt-6.1-terra, 0 min, attempt 2)
