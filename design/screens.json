@@ -814,12 +814,12 @@
       "test": "test/w64/whiteboard_print_test.dart"
     },
     "w67_block_palette": {
-      "status": "pending",
-      "reason": "frame approved 2026-12-07 (W67.C-30); sheet built by W67.C-35, set covered with its test then"
+      "status": "covered",
+      "test": "test/w67/block_palette_sheet_test.dart"
     }
   },
   "baseline": {
-    "covered": 37,
+    "covered": 38,
     "manual": 17,
     "drift": 246,
     "hashes": {
@@ -859,7 +859,8 @@
       "w64_note_mermaid_fence": "7152a7ec7b0bd1bcb200c7cb4a8890616c2ce9a41adc89f59d11e040861dac5f",
       "w64_person_family_tree": "6ecefb3c85e1e628e2164a9ac849687a47a21bd93e6c372317ac4837b906cb56",
       "w64_whiteboard_desktop": "e468fe29f2c3f68e91f3beaca579dea422d04277eb6bb7812ac431b0daa35235",
-      "w64_whiteboard": "b0581aad8bcd182fa2763c167a43a175ede16715a7a1c3f9a673f6fdb7c9a535"
+      "w64_whiteboard": "b0581aad8bcd182fa2763c167a43a175ede16715a7a1c3f9a673f6fdb7c9a535",
+      "w67_block_palette": "029f8706d5316841964cfc9bc24500ac3a1d22757178ab3748ee0e289f1e0f45"
     }
   }
 }

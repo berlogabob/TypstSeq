@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controlled_editor.dart';
+import '../widgets/ds/ds.dart';
 
 enum BlockSection { structure, callouts, references }
 
@@ -24,7 +25,93 @@ class BlockTile {
   final bool inline;
 }
 
-List<BlockTile> get kBlockTiles => throw UnimplementedError();
+const List<BlockTile> kBlockTiles = [
+  BlockTile(
+    id: 'divider',
+    section: BlockSection.structure,
+    icon: Icons.horizontal_rule,
+    label: 'Divider',
+    preview: 'a thin rule',
+  ),
+  BlockTile(
+    id: 'page-break',
+    section: BlockSection.structure,
+    icon: Icons.insert_page_break,
+    label: 'Page break',
+    preview: 'new page',
+  ),
+  BlockTile(
+    id: 'columns',
+    section: BlockSection.structure,
+    icon: Icons.view_column,
+    label: 'Columns',
+    preview: 'side by side',
+  ),
+  BlockTile(
+    id: 'outline',
+    section: BlockSection.structure,
+    icon: Icons.list,
+    label: 'Outline',
+    preview: 'heading list',
+  ),
+  BlockTile(
+    id: 'note',
+    section: BlockSection.callouts,
+    icon: Icons.sticky_note_2,
+    label: 'Note',
+    preview: 'neutral aside',
+  ),
+  BlockTile(
+    id: 'tip',
+    section: BlockSection.callouts,
+    icon: Icons.lightbulb,
+    label: 'Tip',
+    preview: 'helpful hint',
+  ),
+  BlockTile(
+    id: 'warning',
+    section: BlockSection.callouts,
+    icon: AppIcons.warning,
+    label: 'Warning',
+    preview: 'something to avoid',
+  ),
+  BlockTile(
+    id: 'quote',
+    section: BlockSection.callouts,
+    icon: Icons.format_quote,
+    label: 'Quote',
+    preview: 'quoted words',
+  ),
+  BlockTile(
+    id: 'footnote',
+    section: BlockSection.references,
+    icon: Icons.vertical_align_bottom,
+    label: 'Footnote',
+    preview: 'page-foot note',
+    inline: true,
+  ),
+  BlockTile(
+    id: 'citation',
+    section: BlockSection.references,
+    icon: Icons.menu_book,
+    label: 'Citation',
+    preview: 'cited source',
+  ),
+  BlockTile(
+    id: 'figure',
+    section: BlockSection.references,
+    icon: Icons.image,
+    label: 'Figure',
+    preview: 'picture, caption',
+  ),
+  BlockTile(
+    id: 'math',
+    section: BlockSection.references,
+    icon: Icons.functions,
+    label: 'Math',
+    preview: 'an equation',
+  ),
+];
 
 final Map<String, String> kBlockSnippets = {};
 
@@ -37,5 +124,74 @@ class BlockPaletteSheet extends StatelessWidget {
   final Set<String>? ready;
 
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ready =
+        this.ready ??
+        {
+          for (final t in kBlockTiles)
+            if (blockTileReady(t)) t.id,
+        };
+    Widget tile(BlockTile t) {
+      final on = ready.contains(t.id);
+      return Expanded(
+        child: IconTheme.merge(
+          data: IconThemeData(color: on ? null : theme.disabledColor),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: on ? null : theme.disabledColor),
+            child: InkWell(
+              key: Key('block-tile-${t.id}'),
+              borderRadius: kRadiusListTile,
+              onTap: on ? () => Navigator.pop(context, t.id) : null,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: kMinTapTarget + kSpace16,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(kSpace8),
+                  child: Row(
+                    children: [
+                      Icon(t.icon),
+                      const SizedBox(width: kSpace8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(t.label, style: theme.textTheme.labelLarge),
+                            Text(t.preview, style: theme.textTheme.labelMedium),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AppSheet(
+      title: 'Blocks',
+      children: [
+        for (final section in BlockSection.values) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: kSpace8),
+            child: Text(switch (section) {
+              BlockSection.structure => 'Structure',
+              BlockSection.callouts => 'Callouts',
+              BlockSection.references => 'References',
+            }, style: theme.textTheme.titleMedium),
+          ),
+          for (final row in [
+            for (var i = 0; i < 4; i += 2)
+              kBlockTiles.where((t) => t.section == section).skip(i).take(2),
+          ])
+            Row(children: [for (final t in row) tile(t)]),
+        ],
+      ],
+    );
+  }
 }
