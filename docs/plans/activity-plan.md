@@ -3170,8 +3170,15 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.5-1 manual: #tag vs @page, Contains vs mentions (11-30 fixit question) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.7-1 test + stubs: detectTableSeparator / delimitedTableSource, output compiles (12-07 12:51 newfeature) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.7-2 separator detection + delimited lines -> Typst table (gpt-6-luna, 0 min, attempt 1)
-- [ ] W68.7-3 To table preview sheet (separator picker, "First line is header"), from the selection menu "Make table" and Magic; test-first, terra; after W68.7-2 (rows written when W68.7-2 is green)
+- [ ] W68.7-3 test + stub: To table preview sheet (separator chips, header switch, preview, Insert)
+- [ ] W68.7-4 To table preview sheet
+- [ ] W68.7-5 wire To table: selection menu "Make table" for delimited lines + Magic Table with a selection
+- [ ] W68.6-today FigCraft frames: Today page, one home per action type (layout-audit.md)
+- [ ] W68.6-review FigCraft frames: review card, one primary + overflow
+- [ ] W68.6-entity FigCraft frames: entity header, max 3 actions + overflow, one chip strip
+- [ ] W68.6-library FigCraft frames: library cards, one tap + overflow
 - [x] W68.10-1 test: Linked references and Contains rows show "kind · date" (same-title rows, 12-07 11:02) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.10-2 kind + date subtitle on Linked references and Contains rows (gpt-6-luna, 0 min, attempt 1)
 - [x] W68.9-1 test: review Skip line works during a save; buttons show busy, no dropped taps (12-07 11:02 "skip line, link as btn doesn't work") (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W68.9-2 review card: Skip line outside batch, busy state for all card actions (gpt-6.1-terra, 0 min, attempt 2)
+- [ ] W68.6-mac (Claude) render frames, run test/w68, Mac check of the W68 UI
