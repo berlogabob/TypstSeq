@@ -22,6 +22,9 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:47821 claude   # in a new terminal
 ```
 Caveat: imaging is lossy — byte-exact recall of long hex/IDs/secrets is imperfect, so keep those as text. Metrics log to `~/.pxpipe/events.jsonl`.
 
+## Sessions
+`/session:end` (plugin `session@berloga`) closes a session; `/session:continue` resumes. Task list: `docs/plans/activity-plan.md`. Handoffs: `docs/plans/YYYY-MM-DD-<topic>-handoff.md`. Project steps: `.claude/session-end.sh` (graphify before the commit; main and w59-heal fast-forwarded after the push).
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
