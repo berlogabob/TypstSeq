@@ -170,3 +170,4 @@ W67.A2-24	sonnet	03:22	0	lib/widgets/entity_board.dart	0	pass	1
 W67.X-1	sonnet	03:24	0	test/widget_test.dart	0	pass	1
 W67.B-2	sonnet	03:25	0	packages/tylog_core/lib/src/enrich.dart	0	pass	1
 W67.B-4	sonnet	03:27	0	packages/tylog_core/lib/src/enrich.dart	0	pass	1
+W67.B-10	sonnet	03:29	0	lib/widgets/enrich_review.dart	0	pass	1

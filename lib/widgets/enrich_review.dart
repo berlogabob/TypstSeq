@@ -8,6 +8,19 @@ import 'app_icons.dart';
 import 'ds/app_sheet.dart';
 import 'dialogs.dart';
 
+/// Why a surface was matched to [target]; null when it is the whole title.
+String? enrichRowReason(String surface, NoteRef target) {
+  final key = enrichKey(surface);
+  for (final alias in target.aliases) {
+    if (enrichKey(alias) == key) return 'Matches alias $alias';
+  }
+  if (key == enrichKey(target.title)) return null;
+  final inTitle = target.title
+      .split(RegExp(r'\s+'))
+      .any((word) => word.isNotEmpty && enrichKey(word) == key);
+  return inTitle ? 'Same word as in the title' : null;
+}
+
 Future<void> _runDirect(Future<void> Function() body) async => await body();
 
 String ellipsizeMiddle(String text, int maxLength) {
@@ -252,6 +265,9 @@ class _EnrichReviewState extends State<EnrichReview> {
         ? null
         : widget.pages.where((page) => page.id == target.id).firstOrNull ??
               target;
+    final reason = fullTarget == null
+        ? null
+        : enrichRowReason(row.surface, fullTarget);
     final label = switch (row.state) {
       EnrichRowState.ambiguous => 'choose…',
       EnrichRowState.propose =>
@@ -281,66 +297,81 @@ class _EnrichReviewState extends State<EnrichReview> {
           constraints: const BoxConstraints(
             minHeight: kMinTapTarget - 2 * kSpace4,
           ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final surface = ellipsizeMiddle(row.surface, 28);
-              final linked = row.state == EnrichRowState.linked;
-              final painter = TextPainter(
-                text: TextSpan(
-                  text: '$surface  →  $label${linked ? '  ✓ linked' : ''}',
-                  style: DefaultTextStyle.of(context).style,
-                ),
-                textDirection: Directionality.of(context),
-                textScaler: MediaQuery.textScalerOf(context),
-                maxLines: 1,
-              )..layout();
-              final wrap = painter.width + 2 * kSpace8 > constraints.maxWidth;
-              painter.dispose();
-              final surfaceText = Tooltip(
-                message: row.surface,
-                child: Text(
-                  surface,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-              final destination = Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('→'),
-                  const SizedBox(width: kSpace8),
-                  Flexible(child: Text(label)),
-                  if (linked)
-                    Padding(
-                      padding: const EdgeInsets.only(left: kSpace8),
-                      child: Text(
-                        '✓ linked',
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final surface = ellipsizeMiddle(row.surface, 28);
+                  final linked = row.state == EnrichRowState.linked;
+                  final painter = TextPainter(
+                    text: TextSpan(
+                      text: '$surface  →  $label${linked ? '  ✓ linked' : ''}',
+                      style: DefaultTextStyle.of(context).style,
                     ),
-                ],
-              );
-              return wrap
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        surfaceText,
+                    textDirection: Directionality.of(context),
+                    textScaler: MediaQuery.textScalerOf(context),
+                    maxLines: 1,
+                  )..layout();
+                  final wrap =
+                      painter.width + 2 * kSpace8 > constraints.maxWidth;
+                  painter.dispose();
+                  final surfaceText = Tooltip(
+                    message: row.surface,
+                    child: Text(
+                      surface,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                  final destination = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('→'),
+                      const SizedBox(width: kSpace8),
+                      Flexible(child: Text(label)),
+                      if (linked)
                         Padding(
                           padding: const EdgeInsets.only(left: kSpace8),
-                          child: destination,
+                          child: Text(
+                            '✓ linked',
+                            style: TextStyle(color: scheme.onSurfaceVariant),
+                          ),
                         ),
-                      ],
-                    )
-                  : Row(
-                      children: [
-                        Expanded(child: surfaceText),
-                        const SizedBox(width: kSpace8),
-                        destination,
-                      ],
-                    );
-            },
+                    ],
+                  );
+                  return wrap
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            surfaceText,
+                            Padding(
+                              padding: const EdgeInsets.only(left: kSpace8),
+                              child: destination,
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(child: surfaceText),
+                            const SizedBox(width: kSpace8),
+                            destination,
+                          ],
+                        );
+                },
+              ),
+              if (row.state == EnrichRowState.willLink && reason != null)
+                Text(
+                  reason,
+                  key: ValueKey('enrich-reason-${card.line}-${row.surface}'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
