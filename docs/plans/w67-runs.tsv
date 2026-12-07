@@ -135,3 +135,8 @@ W67.H-1	flint-v1.1	00:09	20	test/w67/library_search_ready_test.dart,lib/widgets/
 W67.H-1	gpt-6-luna	00:29	1	test/w67/library_search_ready_test.dart,lib/widgets/work_surface.dart	0	pass	1
 W67.B-24	flint-v1.1	00:30	5		0	fail	1
 W67.B-24	flint-v1.1	00:36	9	tool/test_w67_fill_private.py	0	pass	2
+W67.B-25	gpt-6-luna	00:45	0	tool/fill_worker.py	0	fail	1
+W67.B-25	gpt-6-luna	00:45	0	tool/fill_worker.py	0	fail	2
+W67.B-25	gpt-6.1-terra	00:46	0	tool/fill_worker.py	0	fail	1
+W67.B-25	gpt-6.1-terra	00:47	0	tool/fill_worker.py	0	fail	2
+W67.B-25	claude	00:48	8	tool/fill_worker.py	0	pass	1

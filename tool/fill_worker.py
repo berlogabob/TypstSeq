@@ -8,6 +8,7 @@ Incoming. It never edits notes.
 """
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -123,6 +124,26 @@ def wikipedia(names, opener=urlopen):
     return []
 
 
+def vault_mentions(vault, page, path):
+    sources = []
+    marker = f'ref-note("{page["id"]}")'
+    for root, dirs, files in os.walk(vault):
+        root = Path(root)
+        dirs[:] = [d for d in dirs if not (root / d).is_symlink()
+                   and (root / d).relative_to(vault).as_posix() not in ("_system", "projects/thesis")]
+        for name in files:
+            candidate = root / name
+            if candidate.suffix != ".typ" or candidate.is_symlink() or candidate.resolve() == path:
+                continue
+            lines = [line.strip() for line in candidate.read_text(encoding="utf-8", errors="replace").splitlines()
+                     if marker in line]
+            if lines:
+                rel = candidate.relative_to(vault).as_posix()
+                sources.append({"lang": "vault", "title": rel, "url": f"vault:{rel}",
+                                "text": " ".join(lines)[:400]})
+    return sorted(sources, key=lambda source: source["title"])[:10]
+
+
 def build_messages(page, template, sources):
     return [
         {"role": "system", "content": (
@@ -162,7 +183,7 @@ def parse_reply(reply, template):
 
 def process(vault, chat, opener=urlopen, now=None):
     """Answers every pending request; returns the number of drafts written."""
-    vault = Path(vault)
+    vault = Path(vault).resolve()
     requests = sorted((vault / "_system/enrich/fill/requests").glob("*.json"))
     done = 0
     for request in requests:
@@ -179,14 +200,8 @@ def process(vault, chat, opener=urlopen, now=None):
         draft = {"schema": 1, "note": note, "title": page["title"], "properties": {}, "sections": {},
                  "sources": [],
                  "generated_at": (now or datetime.now(timezone.utc)).isoformat()}
-        if page["kind"] == "person" and not page["public"]:
-            draft["status"] = "skipped_private"
-            out = vault / "_system/enrich/fill" / f"{request.stem}.json"
-            out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            request.unlink(missing_ok=True)
-            done += 1
-            continue
-        sources = wikipedia([page["title"], *page["aliases"]], opener)
+        sources = (wikipedia([page["title"], *page["aliases"]], opener) if page["public"]
+                   else vault_mentions(vault, page, path))
         draft["sources"] = [s["url"] for s in sources if s["url"]]
         if sources:
             try:
@@ -201,7 +216,7 @@ def process(vault, chat, opener=urlopen, now=None):
                 print(f"fill {note}: {error}")
                 continue
         else:
-            draft["status"] = "not_found"
+            draft["status"] = "not_found" if page["public"] else "skipped_private"
         out = vault / "_system/enrich/fill" / f"{request.stem}.json"
         out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         request.unlink(missing_ok=True)

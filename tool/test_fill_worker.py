@@ -10,7 +10,7 @@ PAGE = """#import "/_system/tylog.typ" as tylog
   title: "Конимбрига",
   kind: "place",
   aliases: ("Conímbriga",),
-  properties: (:),
+  properties: ("public": true),
 )
 
 = Конимбрига
