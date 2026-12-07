@@ -2,6 +2,8 @@ part of '../app_mobile.dart';
 
 extension _NavigationFlow on _HomeScreenState {
   Future<void> _tapProtected(String id) async {
+    final divider = dividerSpec(richController.protectedSource(id));
+    if (divider != null) return _editDivider(id, divider);
     final path = note;
     if (path != null &&
         await openNoteTable(context, richController, id, path)) {
@@ -12,6 +14,46 @@ extension _NavigationFlow on _HomeScreenState {
       allowEdit: true,
       protectedId: id,
     );
+  }
+
+  Future<void> _editDivider(String id, DividerSpec spec) async {
+    final next = await showAppSheet<DividerSpec>(
+      context,
+      builder: (context) => AppSheet(
+        title: 'Divider',
+        children: [
+          for (final dash in ['solid', 'dashed', 'dotted'])
+            ListTile(
+              key: Key('divider-style-$dash'),
+              minTileHeight: kMinTapTarget,
+              title: Text(dash[0].toUpperCase() + dash.substring(1)),
+              trailing: spec.dash == dash ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, (
+                thickness: spec.thickness,
+                dash: dash,
+              )),
+            ),
+          for (final (weight, label) in [
+            (1.0, 'Thin'),
+            (2.0, 'Medium'),
+            (4.0, 'Thick'),
+          ])
+            ListTile(
+              key: Key('divider-weight-${weight.toInt()}'),
+              minTileHeight: kMinTapTarget,
+              title: Text(label),
+              trailing: spec.thickness == weight
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () =>
+                  Navigator.pop(context, (thickness: weight, dash: spec.dash)),
+            ),
+        ],
+      ),
+    );
+    if (next != null && mounted) {
+      richController.replaceProtected(id, dividerSource(next));
+    }
   }
 
   Future<void> _longPressProtected(String id) async {

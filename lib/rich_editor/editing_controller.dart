@@ -2012,6 +2012,28 @@ class TyLogEditingController extends TextEditingController {
               global++;
               continue;
             }
+            final divider =
+                block.style == TyLogBlockStyle.paragraph &&
+                    block.parts.length == 1
+                ? dividerSpec(part.source!)
+                : null;
+            if (divider != null) {
+              children.add(
+                widgetSpan(
+                  offset: global,
+                  alignment: PlaceholderAlignment.middle,
+                  child: SizedBox(
+                    width: imageContentWidth ?? 320,
+                    child: _DividerLine(
+                      spec: divider,
+                      onTap: interactive ? () => onProtectedTap(part.id!) : null,
+                    ),
+                  ),
+                ),
+              );
+              global++;
+              continue;
+            }
             // Read mode never writes back to source, so an unknown wrapper
             // call (e.g. a hand-authored `#step[...]`) can safely be shown
             // as its real inner text instead of a truncated chip. Known

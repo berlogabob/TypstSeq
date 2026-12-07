@@ -108,6 +108,7 @@ import 'retrieval/graph_svg.dart';
 import 'retrieval/hybrid_search.dart';
 import 'retrieval/semantic_search_controller.dart';
 import 'rich_editor.dart';
+import 'rich_editor/divider_spec.dart';
 import 'image_crop.dart';
 import 'scanner.dart';
 import 'package:tylog_core/search_index.dart';
