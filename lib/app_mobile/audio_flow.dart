@@ -420,15 +420,33 @@ extension _AudioFlow on _HomeScreenState {
       builder: (_) => ShareFromSheet(notes: notes, recent: recent),
     );
     if (person == null || !mounted || vault != target) return;
+    var sender = person;
+    if (person.path.isEmpty) {
+      // The Create person row: the page exists only after the user tapped it.
+      try {
+        final created = await workspace.createPage(
+          person.title,
+          kind: 'person',
+          exclusive: true,
+        );
+        await workspace.refreshIndex(updateStatus: false, always: true);
+        final made = index?.notesByPath[created];
+        if (made == null) throw StateError('not indexed');
+        sender = made;
+      } catch (_) {
+        if (mounted) showSnack(context, 'Could not create person');
+        return;
+      }
+    }
     try {
       if (!await workspace.mutateNote(
         path,
-        (source) => addShareSender(source, person),
+        (source) => addShareSender(source, sender),
       )) {
         throw StateError('Could not update note');
       }
       try {
-        await rememberSharePerson(person.id, recent);
+        await rememberSharePerson(sender.id, recent);
       } catch (_) {}
       unawaited(workspace.refreshIndex(updateStatus: false, always: true));
     } catch (error) {

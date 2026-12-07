@@ -116,6 +116,22 @@ class _ShareFromSheetState extends State<ShareFromSheet> {
                               : 'No matching people or pages',
                         ),
                       ),
+                    if (visible.isEmpty && query.trim().isNotEmpty)
+                      ListTile(
+                        key: const Key('share-create-person'),
+                        leading: const Icon(Icons.person_add_alt),
+                        title: Text('Create person "${query.trim()}"'),
+                        onTap: () => Navigator.pop(
+                          context,
+                          NoteRef(
+                            id: '',
+                            path: '',
+                            title: query.trim(),
+                            kind: 'person',
+                            outgoingLinks: const [],
+                          ),
+                        ),
+                      ),
                     for (final note in visible)
                       ListTile(
                         title: Text(note.title),
