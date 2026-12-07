@@ -177,7 +177,7 @@ W67.C-34	flint	test/w67/block_palette_sheet_test.dart,lib/rich_editor/block_pale
 W67.C-35	sonnet	lib/rich_editor/block_palette.dart,design/screens.json	docs/plans/w67/briefs/W67.C-35.md	bash tool/w67_gate.sh check test/w67/block_palette_sheet_test.dart test/design_tokens_test.dart test/design/frames_ratchet_test.dart	pass
 W67.C-36	flint	test/w67/block_insert_test.dart,lib/controlled_editor.dart,lib/app_mobile/magic_flow.dart	docs/plans/w67/briefs/W67.C-36.md	bash tool/w67_gate.sh tf test/w67/block_insert_test.dart	pass
 W67.C-37	sonnet	lib/controlled_editor.dart,lib/rich_editor/editing_controller.dart,lib/rich_editor/document_model.dart	docs/plans/w67/briefs/W67.C-37.md	bash tool/w67_gate.sh check test/w67/block_insert_test.dart test/rich_editor_test.dart test/image_block_test.dart test/draft_note_test.dart	pass
-W67.C-38	flint	test/w67/block_divider_test.dart	docs/plans/w67/briefs/W67.C-38.md	bash tool/w67_gate.sh tf test/w67/block_divider_test.dart	pass
+W67.C-38	flint	test/w67/block_divider_test.dart,test/w67/block_flow_harness.dart	docs/plans/w67/briefs/W67.C-38.md	bash tool/w67_gate.sh tf test/w67/block_divider_test.dart	pass
 W67.C-39	sonnet	lib/rich_editor/block_palette.dart,lib/app_mobile/magic_flow.dart	docs/plans/w67/briefs/W67.C-39.md	bash tool/w67_gate.sh check test/w67/block_divider_test.dart test/w67/block_palette_sheet_test.dart test/navigation_part_link_test.dart	pass
 W67.C-40	flint	test/w67/block_callout_test.dart	docs/plans/w67/briefs/W67.C-40.md	bash tool/w67_gate.sh tf test/w67/block_callout_test.dart	pass
 W67.C-41	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-41.md	bash tool/w67_gate.sh check test/w67/block_callout_test.dart test/w67/block_palette_sheet_test.dart	pass
