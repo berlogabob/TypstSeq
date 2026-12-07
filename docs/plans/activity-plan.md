@@ -3095,7 +3095,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.F-10 N27 Create person row + create-and-add path (parent lib/app_mobile.dart)
 - [x] W67.F-11 N28 test: a share payload with referrer stores source_app on the note (flint-v1.1, 0 min, attempt 1)
 - [x] W67.F-12 N28 Kotlin referrer into the share payload; Dart stores source_app (gpt-6-luna, 0 min, attempt 1)
-- [ ] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property
+- [x] W67.F-13 N27/N28 MANUAL P30 .profiletest share audio from Telegram: picker create person, source_app property (done 2026-12-07 on 0.36.0: P30 log referrer=org.telegram.messenger.beta; Nothing phone note has source_app "Telegram" + From person; user accepted that Telegram never names the sender, W68.14)
 - [x] W67.F-14 N26 test: Incoming cards for alias/tags proposals say Set title / Add tags, not Add task (flint-v1.1, 0 min, attempt 1)
 - [x] W67.F-15 N26 Incoming card labels for alias/tags (after the accept-branch row)
 - [x] W67.F-16 N28 test: creating an audio note from a share payload with referrer writes source_app (flint-v1.1, 0 min, attempt 1)
@@ -3155,7 +3155,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-18 (found 08:35, E-16 sample) re-fetch must keep old import_*/source_url/author and summary; repair the 20 sample files from backup
 - [x] W67.X-8 (found 09:05, REL gates) integration_test/rich_editor_native_test.dart switches missed MagicAction.block (analyze error; palette runner analyzed lib+test only); added page-break case
 - [x] W67.F-18 (found 09:05, P30 F-13) share from Telegram (beta, org.telegram.messenger.beta) to the test app saved the audio note but no source_app property and From: is the date link, not a person; check the referrer read (W67.F-12) on device and whether the From whom? sheet showed
-- [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install | 0.35.0+198 published 2026-12-07 (tests green, tag pushed); P30 smoke + Mac install still open
+- [x] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install | 0.35.0+198 published 2026-12-07 (tests green, tag pushed); P30 smoke + Mac install still open (superseded: 0.36.0+199 published 2026-12-07, run 47875564879, P30 + Nothing smoke by user; Mac install stays in W67.E-13)
 
 ## Wave 68 (2026-12-07): fixit audit leftovers, one task at a time
 Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-867e-a0b9441371db.md`. Done fixits: vault `notes/TyLog fixit report 2026-12-07.typ`; other projects: `notes/Other projects fixit 2026-12-07.typ`. Loop: `tool/wave_loop.sh 68` (flint -> luna -> terra). User decisions per task in the plan.
@@ -3189,3 +3189,5 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.13-1 test: library article long-press opens the menu (no direct delete); list clears the New button (frame w68_library approved 12-07) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.13-2 library rows: long-press = ⋮ menu; bottom padding 88 (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.14 (user 12-07 P30 smoke) share "From whom?": one-tap last sender per app + up to 5 recents; Attach to today records source_app (test/w69/share_from_last_test.dart, attach_source_app_test.dart)
+- [ ] W68.15 (proposal 12-07, needs user yes) make release: skip the local `make test` when the suite already passed on HEAD (saves ~7 min)
+- [ ] W68.16 (proposal 12-07, needs user yes) release.yml: run platform builds alongside the test job, publish only if tests pass (66 -> ~35 min)
