@@ -10,3 +10,7 @@ W68.4-2	luna	lib/editor_autocomplete.dart	docs/plans/w68/briefs/W68.4-2.md	bash 
 W68.5-1	flint	USER_MANUAL.md	docs/plans/w68/briefs/W68.5-1.md	bash tool/w67_gate.sh py grep -q 'Mentioned in N' USER_MANUAL.md	pass
 W68.7-1	flint	test/w68/to_table_core_test.dart,lib/controlled_editor.dart	docs/plans/w68/briefs/W68.7-1.md	bash tool/w67_gate.sh tf test/w68/to_table_core_test.dart	pass
 W68.7-2	luna	lib/controlled_editor.dart	docs/plans/w68/briefs/W68.7-2.md	bash tool/w67_gate.sh check test/w68/to_table_core_test.dart test/rich_editor_test.dart	pass
+W68.10-1	flint	test/w68/row_subtitle_test.dart	docs/plans/w68/briefs/W68.10-1.md	bash tool/w67_gate.sh tf test/w68/row_subtitle_test.dart	pass
+W68.10-2	luna	lib/widgets/linked_references.dart,lib/widgets/entity_relationships.dart	docs/plans/w68/briefs/W68.10-2.md	bash tool/w67_gate.sh check test/w68/row_subtitle_test.dart test/linked_references_title_test.dart test/entity_relationships_test.dart test/w68/mentioned_in_test.dart	pass
+W68.9-1	terra	test/w68/enrich_review_busy_test.dart	docs/plans/w68/briefs/W68.9-1.md	bash tool/w67_gate.sh tf test/w68/enrich_review_busy_test.dart	pass
+W68.9-2	terra	lib/widgets/enrich_review.dart	docs/plans/w68/briefs/W68.9-2.md	bash tool/w67_gate.sh check test/w68/enrich_review_busy_test.dart test/enrich_review_test.dart test/w34/enrich_card_rows_test.dart test/w34/enrich_optimistic_test.dart test/w34/enrich_loan_chip_test.dart test/w67/enrich_reject_x_test.dart test/w67/enrich_reason_test.dart	pass
