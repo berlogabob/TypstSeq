@@ -555,7 +555,7 @@ void main() {
     Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
     await _pump(tester);
     await _openIncoming(tester);
-    final fix = find.text('Fix 2');
+    final fix = find.text('Fix 2 lines');
     await _reveal(tester, fix);
     await tester.ensureVisible(fix);
     await tester.pump();
@@ -572,7 +572,7 @@ void main() {
     print(
       'DEBUG snack=${find.textContaining('Fixed').evaluate().length} could=${find.textContaining('Could not').evaluate().length}',
     );
-    expect(find.text('Fix 2'), findsNothing);
+    expect(find.text('Fix 2 lines'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -597,7 +597,7 @@ void main() {
           find.text('No TyLog header, so the app cannot read this page'),
           findsOneWidget,
         );
-        final action = find.text(sourceMode ? 'Open Source' : 'Open');
+        final action = find.text(sourceMode ? 'Edit source' : 'Open page');
         await _reveal(tester, action);
         await tester.tap(action);
         await _pump(tester);

@@ -1549,12 +1549,7 @@ extension _EnrichIncoming on _HomeScreenState {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        findings
-                                            .map((finding) => finding.label)
-                                            .toSet()
-                                            .join('\n'),
-                                      ),
+                                      Text(_healthLabels(findings)),
                                       Wrap(
                                         spacing: kSpace8,
                                         children: [
@@ -1611,7 +1606,7 @@ extension _EnrichIncoming on _HomeScreenState {
                                                 });
                                               },
                                               child: Text(
-                                                'Fix ${fixable.length}',
+                                                'Fix ${fixable.length} ${fixable.length == 1 ? 'line' : 'lines'}',
                                               ),
                                             ),
                                           TextButton(
@@ -1619,7 +1614,7 @@ extension _EnrichIncoming on _HomeScreenState {
                                               Navigator.of(context).pop();
                                               await _openNote(path);
                                             },
-                                            child: const Text('Open'),
+                                            child: const Text('Open page'),
                                           ),
                                           TextButton(
                                             onPressed: () async {
@@ -1629,7 +1624,7 @@ extension _EnrichIncoming on _HomeScreenState {
                                                 _setEditorMode('source');
                                               }
                                             },
-                                            child: const Text('Open Source'),
+                                            child: const Text('Edit source'),
                                           ),
                                         ],
                                       ),
@@ -2018,6 +2013,18 @@ extension _EnrichIncoming on _HomeScreenState {
 }
 
 /// Health findings grouped by page, in report order.
+/// One line per distinct label, with a count when it repeats.
+String _healthLabels(List<HealthFinding> findings) {
+  final counts = <String, int>{};
+  for (final f in findings) {
+    counts[f.label] = (counts[f.label] ?? 0) + 1;
+  }
+  return [
+    for (final e in counts.entries)
+      e.value == 1 ? e.key : '${e.key} (\u00d7${e.value})',
+  ].join('\n');
+}
+
 List<(String, List<HealthFinding>)> _healthByPage(List<HealthFinding> health) {
   final byPage = <String, List<HealthFinding>>{};
   for (final finding in health) {
