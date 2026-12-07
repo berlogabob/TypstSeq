@@ -120,3 +120,11 @@ List<ProposedEntity> proposedEntities(
   }
   return result;
 }
+
+List<ProposedEntity> weeklyProposals(
+  List<ProposedEntity> all,
+  List<EnrichFeedback> ledger,
+  DateTime now,
+) {
+  throw UnimplementedError();
+}

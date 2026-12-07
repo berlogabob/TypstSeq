@@ -2857,7 +2857,7 @@ User 2026-12-06: "it must be done with self learning improve layer". Everything 
 User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (notes x days x sources, minus rejected); generic names (Instagram, Lisbon) become normal pages. Real vault: 17461 mentions, 8751 unresolved names, 1671 in 2+ notes; Stravinsky present.
 - [x] W65.1-1 (terra) test first + stub: packages/tylog_core/test/proposed_entities_test.dart (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.1-2 (terra) packages/tylog_core/lib/src/proposed_entities.dart grouping (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W65.2-1 (luna) test first: ranking, rejection forever, weekly top 10, 3x-shown snooze
+- [x] W65.2-1 (luna) test first: ranking, rejection forever, weekly top 10, 3x-shown snooze (gpt-6-luna, 1 min, attempt 1)
 - [ ] W65.2-2 (luna) ranking + weeklyProposals
 - [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds
 - [ ] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test

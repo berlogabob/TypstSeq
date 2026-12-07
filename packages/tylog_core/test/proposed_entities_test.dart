@@ -7,12 +7,128 @@ EnrichMentions mentions(String path, List<EnrichMention> values) =>
 EnrichMention mention(String surface, [String type = 'person']) =>
     EnrichMention(surface: surface, type: type, line: 1);
 
+ProposedEntity proposal(
+  String key, {
+  String type = 'person',
+  Set<String> notes = const {'a', 'b'},
+  Set<String> sources = const {'daily', 'screenshots'},
+  Set<String> days = const {'2026-12-01'},
+}) => ProposedEntity(
+  key: key,
+  name: key,
+  type: type,
+  typeVotes: {type: 1},
+  notes: notes,
+  sources: sources,
+  days: days,
+  surfaces: [key],
+  score: 0,
+);
+
+EnrichFeedback proposalFeedback(
+  String key, {
+  required bool accepted,
+  required String at,
+  bool shown = false,
+  List<String> context = const [],
+}) => EnrichFeedback(
+  surface: key,
+  entity: 'proposed:$key',
+  accepted: accepted,
+  note: '',
+  at: at,
+  shown: shown,
+  context: context,
+);
+
 VaultIndex indexOf([List<NoteRef> notes = const []]) => VaultIndex(
   notesByPath: {for (final note in notes) note.path: note},
   backlinksByTarget: const {},
 );
 
 void main() {
+  group('weekly proposals', () {
+    final now = DateTime.utc(2026, 12, 7);
+
+    test('never returns a rejected key', () {
+      final rejected = proposal('rejected');
+      final result = weeklyProposals([
+        rejected,
+        proposal('kept'),
+      ], [
+        proposalFeedback(
+          rejected.key,
+          accepted: false,
+          at: '2026-12-06T12:00:00Z',
+        ),
+      ], now);
+
+      expect(result.map((entity) => entity.key), isNot(contains('rejected')));
+    });
+
+    test('orders by score consistently across runs', () {
+      final candidates = [
+        proposal('zeta'),
+        proposal('alpha'),
+        proposal('middle', notes: {'a', 'b', 'c', 'd'}),
+      ];
+
+      final first = weeklyProposals(candidates, const [], now);
+      final second = weeklyProposals(candidates, const [], now);
+
+      expect(first.map((entity) => entity.key), ['middle', 'alpha', 'zeta']);
+      expect(second.map((entity) => entity.key), first.map((e) => e.key));
+    });
+
+    test('accepted person from screenshots lifts an equal daily person', () {
+      final screenshotPerson = proposal('screenshots-person');
+      final dailyPerson = proposal(
+        'daily-person',
+        sources: {'daily', 'notes'},
+      );
+      final result = weeklyProposals([
+        dailyPerson,
+        screenshotPerson,
+      ], [
+        proposalFeedback(
+          screenshotPerson.key,
+          accepted: true,
+          at: '2026-12-06T12:00:00Z',
+          context: ['src:screenshots'],
+        ),
+      ], now);
+
+      expect(result.first.key, screenshotPerson.key);
+    });
+
+    test('returns at most ten candidates', () {
+      final result = weeklyProposals([
+        for (var i = 0; i < 12; i++) proposal('candidate-$i'),
+      ], const [], now);
+
+      expect(result, hasLength(10));
+    });
+
+    test('a group shown three times returns after 30 days', () {
+      final candidate = proposal('shown-often');
+      final ledger = [
+        for (var i = 1; i <= 3; i++)
+          proposalFeedback(
+            candidate.key,
+            accepted: false,
+            shown: true,
+            at: '2026-12-0${i}T12:00:00Z',
+          ),
+      ];
+
+      expect(weeklyProposals([candidate], ledger, now), isEmpty);
+      expect(
+        weeklyProposals([candidate], ledger, DateTime.utc(2027, 1, 3)),
+        hasLength(1),
+      );
+    });
+  });
+
   test('groups transliterated surfaces across notes', () {
     final result = proposedEntities({
       'daily/2026/12/2026-12-01.typ': mentions('a', [mention('Stravinsky')]),
