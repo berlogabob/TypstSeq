@@ -3152,4 +3152,6 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-57 N41 Math tile gets action: MagicAction.equation
 - [x] W67.X-7 (found 08:30, user) test builds share the launcher name TyLog: .profiletest = TyLog Test, .debug = TyLog Debug, release stays TyLog
 - [x] W67.E-18 (found 08:35, E-16 sample) re-fetch must keep old import_*/source_url/author and summary; repair the 20 sample files from backup
+- [x] W67.X-8 (found 09:05, REL gates) integration_test/rich_editor_native_test.dart switches missed MagicAction.block (analyze error; palette runner analyzed lib+test only); added page-break case
+- [ ] W67.F-18 (found 09:05, P30 F-13) share from Telegram (beta, org.telegram.messenger.beta) to the test app saved the audio note but no source_app property and From: is the date link, not a person; check the referrer read (W67.F-12) on device and whether the From whom? sheet showed
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

@@ -199,6 +199,10 @@ MagicRequest _requestFor(MagicAction action) => switch (action) {
   MagicAction.underline => const MagicRequest(action: MagicAction.underline),
   MagicAction.mono => const MagicRequest(action: MagicAction.mono),
   MagicAction.highlight => const MagicRequest(action: MagicAction.highlight),
+  MagicAction.block => const MagicRequest(
+    action: MagicAction.block,
+    value: '#pagebreak()',
+  ),
   MagicAction.table => const MagicRequest(
     action: MagicAction.table,
     rows: 2,
@@ -245,6 +249,7 @@ String _sourceMarker(MagicAction action) => switch (action) {
   MagicAction.underline => '#underline[',
   MagicAction.mono => '`',
   MagicAction.highlight => '#highlight[',
+  MagicAction.block => '#pagebreak()',
   MagicAction.table => '#table(columns: 3',
   MagicAction.equation => r'$x + 1$',
   MagicAction.report => '|тест-report|',
