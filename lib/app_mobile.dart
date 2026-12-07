@@ -107,6 +107,7 @@ import 'report.dart';
 import 'retrieval/graph_svg.dart';
 import 'retrieval/hybrid_search.dart';
 import 'retrieval/semantic_search_controller.dart';
+import 'preview_tree.dart';
 import 'rich_editor.dart';
 import 'rich_editor/divider_spec.dart';
 import 'image_crop.dart';
@@ -1588,11 +1589,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return projectPreviewSource(main, project.rel);
     }
     final bib = bibliographySource.trim();
-    return withBibliography(sourceController.text, [
-      if (bib.isNotEmpty && bib != '{}') '/${Vault.bibliographyPath}',
-      if (zoteroBibSource.trim().isNotEmpty) '/${Vault.zoteroBibPath}',
-      for (final path in workspace.projectBibSources.keys) '/$path',
-    ]);
+    return withTreeBlocks(
+      withBibliography(sourceController.text, [
+        if (bib.isNotEmpty && bib != '{}') '/${Vault.bibliographyPath}',
+        if (zoteroBibSource.trim().isNotEmpty) '/${Vault.zoteroBibPath}',
+        for (final path in workspace.projectBibSources.keys) '/$path',
+      ]),
+    );
   }
 
   // Debounces the preview source by 400ms so a recompile isn't triggered on
