@@ -1371,6 +1371,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _pagedLibraryNotes = null;
       _pagedLibraryRevision = -1;
     }
+    // Hidden Library: skip the 270 ms page decode; the pane build calls this again.
+    if (mode != 'library') return;
     final revision = workspace.indexRevision;
     if (_pagedLibraryLoading || revision == _pagedLibraryRevision) return;
     _pagedLibraryRevision = revision;
@@ -2922,7 +2924,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           unawaited(_openPath(path));
         },
       ),
-      'library' => _libraryPane(v, communities),
+      'library' => () {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _refreshPagedLibraryNotes();
+        });
+        return _libraryPane(v, communities);
+      }(),
       'graph' => _graphPane(index, current),
       'database' when _databaseController != null => SafeArea(
         bottom: false,

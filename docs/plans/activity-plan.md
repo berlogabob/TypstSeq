@@ -2997,7 +2997,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-33 N20 test: Add column writes a custom column into the board file only; task statuses unchanged (flint-v1.1, 0 min, attempt 1)
 - [x] W67.A2-34 N20 Add column dialog (board file only)
 - [x] W67.A2-35 N38 test: library paged-notes reload is skipped while Library is hidden (evidence A2-n38-cpu: 270-290 ms root isolate per revision)
-- [ ] W67.A2-36 N38 impl: _refreshPagedLibraryNotes only runs when the library destination is visible
+- [x] W67.A2-36 N38 impl: _refreshPagedLibraryNotes only runs when the library destination is visible
 - [ ] W67.A2-37 N38 MANUAL P30 re-measure root-isolate bursts and try to catch the 6 s ANR with sync running, after A2-31 and A2-36
 - [x] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept (flint-v1.1, 0 min, attempt 1)
 - [x] W67.B-2 N29 _match: kind thing disables the single-word and prefix branches
