@@ -3082,7 +3082,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different (flint-v1.1, 0 min, attempt 1)
 - [x] W67.F-2 N25 audio card readable title with raw name subtitle (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.F-3 N26 pytest: context schema asks for title and tags and a reply parses them (flint-v1.1, 4 min, attempt 1)
-- [ ] W67.F-4 N26 audio_v2 schema + parser: title (<= 8 words) and tags
+- [x] W67.F-4 N26 audio_v2 schema + parser: title (<= 8 words) and tags
 - [x] W67.F-5 N26 pytest: context_stage writes alias/tags proposal items only when aliases are empty (flint-v1.1, 1 min, attempt 1)
 - [ ] W67.F-6 N26 proposal items alias/tags in context_stage
 - [x] W67.F-7 N26 test: accepting an alias/tags proposal writes the header (compiles with Typst), reject records nothing in the note (Q13) (flint-v1.1, 1 min, attempt 1)

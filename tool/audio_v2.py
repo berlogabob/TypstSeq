@@ -682,7 +682,8 @@ def context_messages(context_text, target, window, song=None, source=None):
     language = worker.LANGUAGE_NAMES.get(target, target)
     schema = ('{"summary": string, "scenes": [{"line": int, "title": string}], '
               f'"glossary": [{{"heard": string, "spelling": string, "{target}": string}}], '
-              '"references": [{"line": int, "term": string, "explanation": string}], "action_items": [{"line": int, "text": string, "date": string or null, "kind": "task" or "agenda"}]}')
+              '"references": [{"line": int, "term": string, "explanation": string}], "action_items": [{"line": int, "text": string, "date": string or null, "kind": "task" or "agenda"}], '
+              '"title": string, "tags": [string]}')
     intro = "You read the transcript of one audio recording. "
     summary = "summary: 5 to 10 sentences on what the recording is and what happens in it. "
     if song is not None:
@@ -700,6 +701,8 @@ def context_messages(context_text, target, window, song=None, source=None):
         "references: allusions, quotations, places and names a listener may not know, with the number of the line "
         "where each occurs and a one or two sentence explanation. "
         "action_items: explicit actions and dated appointments only; date is YYYY-MM-DD when known, otherwise null. "
+        "title: a title for the recording in the language of the transcript, at most 8 words. "
+        "tags: at most 5 lowercase topic tags, not names of people unless central. "
         "Use only line numbers from the input. Add nothing that is neither in the transcript nor in the Context. "
         "The Context is written by the user (programme, cast, notes); use it for names and spelling."
     )
@@ -742,6 +745,15 @@ def _text(item, key):
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+def _tags(value):
+    tags = []
+    for tag in value if isinstance(value, list) else []:
+        tag = tag.strip().lower() if isinstance(tag, str) else ""
+        if tag and tag not in tags:
+            tags.append(tag)
+    return tags[:5]
+
+
 def _line_number(item, numbers):
     number = item.get("line")
     return number if type(number) is int and number in numbers else None
@@ -779,7 +791,11 @@ def parse_context_reply(reply, numbers, target):
                 date = None
             actions.append({"line": number, "text": text, "date": date,
                             "kind": "agenda" if item.get("kind") == "agenda" and date else "task"})
-    return {"summary": summary.strip(), "scenes": scenes, "glossary": glossary, "references": references, "action_items": actions}
+    title = _text(value, "title") or ""
+    if len(title.split()) > 8:
+        title = ""
+    return {"summary": summary.strip(), "scenes": scenes, "glossary": glossary, "references": references,
+            "action_items": actions, "title": title, "tags": _tags(value.get("tags"))}
 
 
 def parse_summary_reply(reply):
@@ -818,6 +834,8 @@ def context_pass(speech, context_text, target, chat, song=None, source=None):
         "glossary": glossary,
         "references": sorted((r for part in parts for r in part["references"]), key=lambda r: r["line"]),
         "action_items": [a for part in parts for a in part["action_items"]],
+        "title": parts[0]["title"],
+        "tags": _tags([t for part in parts for t in part["tags"]]),
     }
 
 
