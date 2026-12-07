@@ -178,6 +178,8 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
   Widget build(BuildContext context) {
     final note = widget.note;
     final children = _children[note.id] ?? const <NoteRef>[];
+    final mentionedIn =
+        widget.index?.backlinksByTarget[note.path]?.length ?? 0;
     final groups = <String, List<NoteRef>>{};
     for (final child in children) {
       (groups[child.kind] ??= []).add(child);
@@ -287,6 +289,12 @@ class _EntityRelationshipsState extends State<EntityRelationships> {
             ),
           ),
         ),
+        if (mentionedIn > 0)
+          Text(
+            'Mentioned in $mentionedIn',
+            key: const Key('mentioned-in-count'),
+            style: theme.textTheme.labelLarge?.copyWith(color: muted),
+          ),
         for (final item in _incoming)
           ActionChip(
             label: Text(

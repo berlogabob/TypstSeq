@@ -3164,4 +3164,4 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.3-1 test: a picked tag chip is followed by a space, next # opens suggestions (12-07 fixit) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.3-2 picked chip adds a trailing space unless whitespace/punctuation follows (gpt-6-luna, 0 min, attempt 1)
 - [x] W68.8-1 test: entity header shows "Mentioned in N" (backlinks) beside Contains (user 12-07: "why TyLog Contains shows Journal (1)") (flint-v1.1, 0 min, attempt 1)
-- [ ] W68.8-2 "Mentioned in N" label beside the Contains chip
+- [x] W68.8-2 "Mentioned in N" label beside the Contains chip (gpt-6-luna, 1 min, attempt 1)
