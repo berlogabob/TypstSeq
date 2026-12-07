@@ -66,10 +66,15 @@ void main() {
     try {
       await tester.tap(find.byKey(const ValueKey('enrich-primary-1')));
       await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('enrich-more-2')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.byKey(const ValueKey('enrich-skip-2')));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400)); // menu closes
 
       expect(find.byKey(const ValueKey('enrich-skip-2')), findsNothing);
+      expect(find.byKey(const ValueKey('enrich-more-2')), findsNothing);
       expect(batches, 1);
     } finally {
       save.complete();
@@ -98,7 +103,10 @@ void main() {
     }
 
     expect(tester.widget<FilledButton>(primary).onPressed, isNotNull);
-    expect(tester.widget<TextButton>(skip).onPressed, isNotNull);
+    await tester.tap(find.byKey(const ValueKey('enrich-more-2')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<PopupMenuItem<String>>(skip).enabled, isTrue);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

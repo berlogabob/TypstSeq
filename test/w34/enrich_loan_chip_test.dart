@@ -173,6 +173,9 @@ void main() {
         await body();
       },
     );
+    await tester.tap(find.byKey(const ValueKey('enrich-more-1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(const ValueKey('enrich-not-loan-1')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -184,6 +187,9 @@ void main() {
     final events = <String>[];
     String? key;
     await mount(tester, events: events, onSkip: (value) => key = value);
+    await tester.tap(find.byKey(const ValueKey('enrich-more-1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(const ValueKey('enrich-skip-1')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

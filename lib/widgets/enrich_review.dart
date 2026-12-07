@@ -440,16 +440,14 @@ class _EnrichReviewState extends State<EnrichReview> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (card.taskId == null)
-            _lineText(card)
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _lineText(card)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _lineText(card)),
+              if (card.taskId != null)
                 Text('task', style: Theme.of(context).textTheme.labelSmall),
-              ],
-            ),
+            ],
+          ),
           if (card.loan != null && card.loan!.channel != 'typed')
             Text(
               typedLoanCommand(card.loan!),
@@ -514,36 +512,40 @@ class _EnrichReviewState extends State<EnrichReview> {
                   ),
                   onPressed: _busy ? null : () async => await _runCard(card),
                   child: _busy && _busyCardKey == card.key
-                      ? const LoadingIndicator(size: kIconInline, strokeWidth: 2)
+                      ? const LoadingIndicator(
+                          size: kIconInline,
+                          strokeWidth: 2,
+                        )
                       : Text(label),
                 ),
-              TextButton(
-                key: ValueKey('enrich-skip-${card.line}'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, kMinTapTarget),
-                ),
-                onPressed: () {
-                  setState(() => _skipped.add(card.key));
-                  widget.onSkipLine?.call(card.key);
-                },
-                child: const Text('Skip line'),
-              ),
-              if (card.loan != null)
-                TextButton(
-                  key: ValueKey('enrich-not-loan-${card.line}'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, kMinTapTarget),
+              PopupMenuButton<String>(
+                key: ValueKey('enrich-more-${card.line}'),
+                tooltip: 'More',
+                icon: const Icon(AppIcons.overflow, size: kIcon),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    key: ValueKey('enrich-skip-${card.line}'),
+                    onTap: () {
+                      setState(() => _skipped.add(card.key));
+                      widget.onSkipLine?.call(card.key);
+                    },
+                    child: const Text('Skip line'),
                   ),
-                  onPressed: _busy || widget.onRejectLoan == null
-                      ? null
-                      : () async {
-                          _busyCardKey = card.key;
-                          await _batch(() async {
-                            await widget.onRejectLoan!(card.loan!);
-                          });
-                        },
-                  child: const Text('Not a loan'),
-                ),
+                  if (card.loan != null) ...[
+                    PopupMenuItem(
+                      key: ValueKey('enrich-not-loan-${card.line}'),
+                      enabled: !_busy && widget.onRejectLoan != null,
+                      onTap: () async {
+                        _busyCardKey = card.key;
+                        await _batch(() async {
+                          await widget.onRejectLoan!(card.loan!);
+                        });
+                      },
+                      child: const Text('Not a loan'),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ],

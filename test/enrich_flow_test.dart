@@ -492,6 +492,9 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
     await _openIncoming(tester);
+    // Skip line lives in the card's ⋮ menu (W68.12).
+    await tester.tap(find.byKey(const ValueKey('enrich-more-7')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('enrich-skip-7')));
     await _pump(tester);
     Navigator.of(tester.element(find.byType(EnrichReview).first)).pop();
@@ -993,6 +996,9 @@ void main() {
     tester,
   ) async {
     final (_, storage) = await _mount(tester);
+    // Skip line lives in the card's ⋮ menu (W68.12).
+    await tester.tap(find.byKey(const ValueKey('enrich-more-7')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('enrich-skip-7')));
     await _pump(tester);
     expect(await storage.exists('$enrichFeedbackDir/dev1.jsonl'), isFalse);

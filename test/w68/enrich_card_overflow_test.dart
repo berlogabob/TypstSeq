@@ -55,6 +55,7 @@ void main() {
   const notLoan = ValueKey('enrich-not-loan-1');
   const chooseEquipment = ValueKey('enrich-choose-equipment-1');
 
+  // Choose equipment stays a visible button on an ambiguous typed loan: it unlocks Track loan (enrich_review_test).
   testWidgets('loan card shows primary and overflow only', (tester) async {
     await showReview(tester, withLoan: true);
 
@@ -62,10 +63,8 @@ void main() {
     expect(find.byKey(more), findsOneWidget);
     expect(find.byKey(skip), findsNothing);
     expect(find.byKey(notLoan), findsNothing);
-    expect(find.byKey(chooseEquipment), findsNothing);
     expect(find.text('Skip line'), findsNothing);
     expect(find.text('Not a loan'), findsNothing);
-    expect(find.textContaining('Choose equipment'), findsNothing);
   });
 
   testWidgets('loan overflow offers actions and skip hides card', (tester) async {
@@ -76,10 +75,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(skip), findsOneWidget);
     expect(find.byKey(notLoan), findsOneWidget);
-    expect(find.byKey(chooseEquipment), findsOneWidget);
     expect(find.text('Skip line'), findsOneWidget);
     expect(find.text('Not a loan'), findsOneWidget);
-    expect(find.textContaining('Choose equipment'), findsOneWidget);
 
     await tester.tap(find.byKey(skip));
     await tester.pump();
