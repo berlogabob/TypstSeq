@@ -3,6 +3,22 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## 0.35.0+198
+
+### Added
+
+- Insert › Blocks: a palette of divider, page break, columns, outline, note/tip/warning callouts, quote, footnote, citation, figure and math blocks.
+- Test builds show their own launcher name ("TyLog Test", "TyLog Debug").
+
+### Fixed
+
+- Sharing a Telegram voice message opens the "From whom?" sheet and saves it as an audio note; the sending app is recorded even behind Huawei's share menu.
+- Editing a note while its tab switches no longer loses the last change.
+- Folded images show as a 64 px thumbnail and keep the toolbar tappable.
+- Settings › AI shows only the current, online worker and its models.
+- Private entities are filled from the vault only; mark one public to search the web.
+- Article re-fetch keeps the original metadata and summary.
+
 ## 0.34.2+197
 
 ### Fixed
