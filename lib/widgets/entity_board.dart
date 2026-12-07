@@ -13,6 +13,9 @@ import 'app_icons.dart';
 import 'snack.dart';
 import 'loading.dart';
 import 'task_clock.dart';
+import 'task_edit_sheet.dart';
+import 'task_fields.dart' show setOneTaskField;
+import 'ds/app_sheet.dart';
 
 class EntityBoard extends StatefulWidget {
   const EntityBoard({
@@ -135,7 +138,7 @@ class _EntityBoardState extends State<EntityBoard> {
     }
 
     // Backlog, Review and custom columns are the `column` property on a todo task.
-    final isCore = const ['todo', 'doing', 'done'].contains(column);
+    final isCore = const ['todo', 'doing', 'done', 'cancelled'].contains(column);
     final targetStatus = isCore ? column : 'todo';
     setState(() {
       _moved[key] = column;
@@ -457,6 +460,43 @@ class _EntityBoardState extends State<EntityBoard> {
       if (mounted) showSnack(context, 'Could not add column: $e');
     }
   }
+
+  Future<void> _writeTask(TaskRef t, String Function(String) edit) async {
+    try {
+      final ok = await widget.mutateNote(t.notePath, edit);
+      if (!mounted) return;
+      if (!ok) {
+        showSnack(context, 'Could not update that task: the vault changed.');
+        return;
+      }
+      unawaited(
+        widget.refreshIndex().then((n) {
+          if (mounted && n != null) setState(() => index = n);
+        }),
+      );
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not update that task: $e');
+    }
+  }
+
+  Future<void> _editTask(TaskRef task) => showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (sheet) => TaskEditSheet(
+      task: task,
+      onSetText: (t, text) =>
+          _writeTask(t, (s) => replaceTaskText(s, t.id, text)),
+      onSetField: (t, f, v) =>
+          _writeTask(t, (s) => setOneTaskField(s, t.id, f, v)),
+      onSetStatus: (t, s) => _moveTask(t, s),
+      onOpenNote: widget.onOpenPath == null
+          ? null
+          : () {
+              Navigator.of(sheet).pop();
+              widget.onOpenPath!(task.notePath);
+            },
+    ),
+  );
 
   Future<void> _configureRepo() async {
     var input = repo ?? '';
@@ -954,7 +994,7 @@ class _EntityBoardState extends State<EntityBoard> {
     for (var task in tasks) {
       final moved = _moved['${task.notePath}#${task.id}'];
       if (moved != null && moved != taskColumn(task)) {
-        final core = const ['todo', 'doing', 'done'].contains(moved);
+        final core = const ['todo', 'doing', 'done', 'cancelled'].contains(moved);
         task = TaskRef.fromJson({
           ...task.toJson(),
           'status': core ? moved : 'todo',
@@ -1163,6 +1203,8 @@ class _EntityBoardState extends State<EntityBoard> {
                                               ),
                                               child: Card(
                                                 child: ListTile(
+                                                  onTap: () =>
+                                                      _editTask(cards[i]),
                                                   title: Text(cards[i].text),
                                                   trailing:
                                                       cards[i].runningClock !=

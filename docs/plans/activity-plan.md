@@ -2981,7 +2981,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-17 N23 test + stub: TaskEditSheet has text/status/priority/due fields and an Open note button (flint-v1.1, 0 min, attempt 1)
 - [x] W67.A2-18 N23 implement TaskEditSheet from task_fields.dart parts and existing task writers (gpt-6-luna, 0 min, attempt 2)
 - [x] W67.A2-19 N23 test: tapping a task card opens the edit sheet; long-press still drags (flint-v1.1, 14 min, attempt 1)
-- [ ] W67.A2-20 N23 card onTap opens TaskEditSheet; onOpenPath passed from UnifiedBoard
+- [x] W67.A2-20 N23 card onTap opens TaskEditSheet; onOpenPath passed from UnifiedBoard
 - [x] W67.A2-21 N24/N14 test: "+" disabled with tooltip when entity path is empty; Kanban empty text names the children count (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-22 N24/N14 disable "+" for an empty entity path, empty text names children and points to Whiteboard
 - [x] W67.A2-23 N10 test: dragging a card within 48 px of the right edge scrolls the columns (flint-v1.1, 5 min, attempt 1)
