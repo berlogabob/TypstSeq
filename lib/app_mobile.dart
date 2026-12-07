@@ -1282,6 +1282,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ).map((c) => c.source).toList(),
           );
       sourceController.text = workspace.source;
+      _controllerRevision = workspace.editRevision;
       if (changed) {
         final oldText = richController.text;
         final oldSelection = richController.selection;
@@ -1432,7 +1433,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
     }
     _plainEditorKey.currentState?.flush();
-    if (_currentSource() != workspace.source) {
+    // A mutation (timer Stop) moved workspace.source since the controller last
+    // matched it: the controller is stale, writing it back reopens the clock.
+    if (_currentSource() != workspace.source &&
+        workspace.editRevision == _controllerRevision) {
       workspace.source = _currentSource();
     }
     return workspace.save(syncAfter: syncAfter);
@@ -1446,10 +1450,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   bool get _editingRecently => workspace.editingRecently;
 
+  /// workspace.editRevision when sourceController last held workspace.source.
+  int _controllerRevision = 0;
+
   void _queueAutosave() {
     if (workspace.noteIsExtension) return;
     _refreshNoteAssets(_currentSource());
     workspace.edit(_currentSource());
+    _controllerRevision = workspace.editRevision;
   }
 
   String _currentSource() => sourceController.text;
@@ -1649,6 +1657,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _loadSource(String source) {
     sourceController.text = source;
+    _controllerRevision = workspace.editRevision;
     richController.foldScope = note;
     richController.loadSource(source);
     _refreshNoteAssets(source);

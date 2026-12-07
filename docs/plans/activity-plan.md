@@ -3125,5 +3125,5 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.X-4 (found 05:09, REL gates) 14 design frame tests + frames ratchet red (grid/relations/typst frames)
 - [x] W67.X-5 (found 05:09, REL gates) Database -> Diagram schema test: Bad state No element
 - [x] W67.X-6 (found 05:09, REL gates) 3 python tests fail while the TyLog app runs (vault_dedupe running guard not injectable)
-- [ ] W67.A2-39 (found 06:30, P30) Stop on the running pill followed within 1.4 s by tab switches can be lost: pill returns after ~4 s and the clock stays open (1 of 2 repros); test first, then fix
+- [x] W67.A2-39 (found 06:30, P30) Stop on the running pill followed within 1.4 s by tab switches can be lost: pill returns after ~4 s and the clock stays open (1 of 2 repros); test first, then fix
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install
