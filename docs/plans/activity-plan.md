@@ -3114,4 +3114,5 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.B-27 Q18/Q20 entity_header: Fill info always shown; private hint caption (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.E-16 Q14 re-fetch articles that lost images (pipeline repo; dry-run list, backup, keep user properties)
 - [x] W67.T-1 N47 research: thesis folder -> TyLog format (read-only evidence + dry-run design)
+- [ ] W67.E-17 (found 01:15) E-16 dry-run heuristic is noisy (2149 -> 1124 listed, sample mostly quotes/bylines): detect affected articles by comparing source image count vs embedded images on re-fetch (dry run, no writes); never --apply from the current list
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

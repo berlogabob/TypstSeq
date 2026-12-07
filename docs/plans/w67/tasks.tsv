@@ -161,3 +161,4 @@ W67.B-26	flint	test/w67/fill_button_private_test.dart	docs/plans/w67/briefs/W67.
 W67.B-27	luna	lib/widgets/entity_header.dart	docs/plans/w67/briefs/W67.B-27.md	bash tool/w67_gate.sh check test/w67/fill_button_private_test.dart test/entity_page_test.dart test/design/gap_entity_header_test.dart test/design/gap_entity_chips_test.dart test/w64/family_tree_action_test.dart test/design_tokens_test.dart	pass
 W67.E-16	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-16.md	manual	pass
 W67.T-1	sonnet	docs/plans/w67/evidence/thesis-conversion.md	docs/plans/w67/briefs/W67.T-1.md	manual	pass
+W67.E-17	sonnet	scripts/refetch_lost_images.py	docs/plans/w67/briefs/W67.E-17.md	manual	pass
