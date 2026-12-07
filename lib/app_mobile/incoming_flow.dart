@@ -63,6 +63,37 @@ extension _IncomingFlow on _HomeScreenState {
           },
         ),
       );
+    } else if (accept &&
+        (proposal.kind == 'alias' || proposal.kind == 'tags')) {
+      // An accepted card writes the header through the guarded writer; the
+      // title and the file name are never touched.
+      final written = await workspace.mutateNote(proposal.note, (source) {
+        if (proposal.kind == 'tags') {
+          return addEnrichHeaderTags(source, proposal.note, [
+            for (final tag in proposal.text.split(','))
+              if (tag.trim().isNotEmpty) tag.trim(),
+          ]);
+        }
+        final m = scanNote(proposal.note, source);
+        if (m.aliases.isNotEmpty) return source;
+        return replaceNoteHeader(
+          source,
+          NoteMetadataDraft(
+            id: m.id,
+            title: m.title,
+            kind: m.kind,
+            project: m.project,
+            date: m.date,
+            tags: m.tags,
+            aliases: [proposal.text.trim()],
+            properties: m.properties,
+          ),
+        );
+      });
+      if (!written) {
+        if (mounted) showSnack(context, 'Could not update that note.');
+        return;
+      }
     } else if (accept) {
       await workspace.mutateNote(proposal.note, (source) {
         final id = proposal.id

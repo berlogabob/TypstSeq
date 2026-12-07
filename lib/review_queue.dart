@@ -503,7 +503,9 @@ List<AudioProposal> _parseAudio(
             item['id'] as String,
             note,
             item['text'] as String,
-            item['kind'] == 'agenda' && item['date'] is String
+            item['kind'] == 'alias' || item['kind'] == 'tags'
+                ? item['kind'] as String
+                : item['kind'] == 'agenda' && item['date'] is String
                 ? 'agenda'
                 : 'task',
             item['date'] is String && date.hasMatch(item['date'] as String)
