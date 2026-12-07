@@ -983,6 +983,8 @@ void main() {
   });
 
   testWidgets('dragging a card to done writes the task status', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1600, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final dir = await tester.runAsync(
       () => Directory.systemTemp.createTemp('entity-board'),
     );
@@ -1118,6 +1120,8 @@ void main() {
   testWidgets('issue from descendant is shown and dragged to done', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(1600, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final dir = await tester.runAsync(
       () => Directory.systemTemp.createTemp('issue-board'),
     );
@@ -1214,6 +1218,8 @@ void main() {
   testWidgets('linked issue moves push and stale remote status wins', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(1600, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final dir = await tester.runAsync(
       () => Directory.systemTemp.createTemp('linked-move'),
     );

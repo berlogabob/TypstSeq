@@ -24,6 +24,7 @@ class EntityBoard extends StatefulWidget {
     required this.refreshIndex,
     this.githubClient,
     this.onOpenUrl,
+    this.onOpenPath,
     this.boardId,
     this.embedded = false,
   });
@@ -32,6 +33,7 @@ class EntityBoard extends StatefulWidget {
   final bool embedded;
   final Future<GitHubClient> Function()? githubClient;
   final void Function(String)? onOpenUrl;
+  final ValueChanged<String>? onOpenPath;
   final NoteRef entity;
   final Vault vault;
   final VaultIndex index;
@@ -859,6 +861,20 @@ class _EntityBoardState extends State<EntityBoard> {
     }
   }
 
+  String _noteTitle(String id) {
+    for (final n in index.notes) {
+      if (n.id == id) return n.title;
+    }
+    return id;
+  }
+
+  String _sourceTitle(String path) {
+    final n = index.notesByPath[path];
+    if (n != null) return n.title;
+    final file = path.split('/').last;
+    return file.endsWith('.typ') ? file.substring(0, file.length - 4) : file;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tasks = tasksForEntity(widget.entity.id, index);
@@ -874,7 +890,12 @@ class _EntityBoardState extends State<EntityBoard> {
     final issuesByStatus = <String, List<IssueRef>>{};
     final linkedNumbers = <Object?>{};
     for (final issue in issues) {
-      (issuesByStatus[issue.status] ??= []).add(issue);
+      final columnValues = board.columns.values;
+      final status =
+          columnValues.contains(issue.status) || issue.status == 'cancelled'
+          ? issue.status
+          : columnValues.first;
+      (issuesByStatus[status] ??= []).add(issue);
       if (_repo(issue)?.toLowerCase() == repo?.toLowerCase()) {
         linkedNumbers.add(issue.githubNumber);
       }
@@ -1111,6 +1132,12 @@ class _EntityBoardState extends State<EntityBoard> {
                                               ),
                                               child: Card(
                                                 child: ListTile(
+                                                  onTap: widget.onOpenPath == null
+                                                      ? null
+                                                      : () => widget
+                                                            .onOpenPath!(
+                                                          issue.notePath,
+                                                        ),
                                                   title: Text(
                                                     issuePreview(issue.text),
                                                   ),
@@ -1156,7 +1183,19 @@ class _EntityBoardState extends State<EntityBoard> {
                                                           ),
                                                         ),
                                                         label: Text(
-                                                          issue.marker,
+                                                          _noteTitle(
+                                                            issue.marker,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Chip(
+                                                        key: ValueKey(
+                                                          'issue-source-${issue.notePath}:${issue.line}',
+                                                        ),
+                                                        label: Text(
+                                                          _sourceTitle(
+                                                            issue.notePath,
+                                                          ),
                                                         ),
                                                       ),
                                                     ],

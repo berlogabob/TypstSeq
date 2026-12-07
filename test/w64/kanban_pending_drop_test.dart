@@ -32,6 +32,8 @@ void main() {
         TaskRef(id: 'b', notePath: 'notes/project.typ', text: 'Card B'),
       ],
     );
+    await tester.binding.setSurfaceSize(const Size(1600, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final gate = Completer<void>();
     final writes = <String>[];
     Future<void> settleIo() async {

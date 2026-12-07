@@ -259,6 +259,7 @@ class _UnifiedBoardState extends State<UnifiedBoard> {
                         refreshIndex: widget.refreshIndex,
                         githubClient: widget.githubClient,
                         onOpenUrl: widget.onOpenUrl,
+                        onOpenPath: widget.onOpenPath,
                       )
                     : Whiteboard(
                         key: ValueKey(layout),
