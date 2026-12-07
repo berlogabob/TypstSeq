@@ -3585,7 +3585,8 @@ void main() {
     home.workspace.notifyListeners();
     await tester.pumpAndSettle();
     final editor = find.byKey(const Key('rich-journal-editor'));
-    expect(tester.getSize(editor).height, greaterThanOrEqualTo(316));
+    // W67.B-27 added a one-line "Mark public" hint (13 dp) under the header.
+    expect(tester.getSize(editor).height, greaterThanOrEqualTo(300));
     final editorRect = tester.getRect(editor);
     await tester.tap(find.text('Contains · 0'));
     await tester.pumpAndSettle();
