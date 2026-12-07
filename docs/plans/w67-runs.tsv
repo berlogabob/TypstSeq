@@ -198,3 +198,4 @@ W67.A2-38	sonnet	04:59	0	test/w67/kanban_empty_column_drop_test.dart	0	pass	1
 W67.A2-35	sonnet	04:59	0	test/w67/library_reload_lazy_test.dart,lib/app_mobile.dart	0	pass	1
 W67.A2-31	sonnet	05:01	0	lib/app_mobile.dart,test/w67/pill_stop_test.dart	0	pass	1
 W67.A2-36	sonnet	05:02	0	lib/app_mobile.dart	0	pass	1
+W67.X-3	sonnet	05:10	0	packages/tylog_core/test/w67_enrich_article_tags_test.dart	0	pass	1
