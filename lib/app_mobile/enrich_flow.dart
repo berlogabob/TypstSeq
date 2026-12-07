@@ -1766,6 +1766,10 @@ extension _EnrichIncoming on _HomeScreenState {
                                             label: Text(
                                               proposal.kind == 'agenda'
                                                   ? 'Add to agenda'
+                                                  : proposal.kind == 'alias'
+                                                  ? 'Set title'
+                                                  : proposal.kind == 'tags'
+                                                  ? 'Add tags'
                                                   : 'Add task',
                                             ),
                                             onPressed: () => decide(
