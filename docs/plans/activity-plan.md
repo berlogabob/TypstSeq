@@ -3123,6 +3123,6 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-38 (found 05:00, P30) drop into an EMPTY kanban column works only on the thin strip under its header; the whole column body must accept the drop
 - [x] W67.X-3 (found 05:09, REL gates) analyze: unnecessary import in core test w67_enrich_article_tags_test.dart
 - [ ] W67.X-4 (found 05:09, REL gates) 14 design frame tests + frames ratchet red (grid/relations/typst frames)
-- [ ] W67.X-5 (found 05:09, REL gates) Database -> Diagram schema test: Bad state No element
+- [x] W67.X-5 (found 05:09, REL gates) Database -> Diagram schema test: Bad state No element
 - [x] W67.X-6 (found 05:09, REL gates) 3 python tests fail while the TyLog app runs (vault_dedupe running guard not injectable)
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install
