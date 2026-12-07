@@ -209,3 +209,4 @@ W67.C-36	sonnet	08:21	0	test/w67/block_insert_test.dart,lib/controlled_editor.da
 W67.C-37	sonnet	08:22	0	lib/controlled_editor.dart,lib/rich_editor/editing_controller.dart,lib/rich_editor/document_model.dart	0	pass	1
 W67.C-38	sonnet	08:22	0	test/w67/block_divider_test.dart,test/w67/block_flow_harness.dart	0	pass	1
 W67.C-39	sonnet	08:23	0	lib/rich_editor/block_palette.dart,lib/app_mobile/magic_flow.dart	0	pass	1
+W67.C-40	sonnet	08:23	0	test/w67/block_callout_test.dart	0	pass	1
