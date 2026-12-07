@@ -3078,7 +3078,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
 - [ ] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
 - [x] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
+- [x] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
 - [x] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different (flint-v1.1, 0 min, attempt 1)
 - [x] W67.F-2 N25 audio card readable title with raw name subtitle (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.F-3 N26 pytest: context schema asks for title and tags and a reply parses them (flint-v1.1, 4 min, attempt 1)

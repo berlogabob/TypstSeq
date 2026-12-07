@@ -24,6 +24,8 @@ String healthCodeText(String code) => switch (code) {
   'missing-note-header' => 'No TyLog header, so the app cannot read this page',
   'auto-entities' =>
     'Contains an auto-generated entities block that should not be saved in the page',
+  'articles-off' =>
+    'Articles is off: links in your log are not fetched. Turn it on in Settings > AI.',
   'unreadable' => 'File cannot be read (bad encoding or permissions)',
   'typst-compile-error' => 'Typst cannot compile this page',
   'metadata-fallback' => 'Page details could not be read',
@@ -39,8 +41,9 @@ String healthCodeText(String code) => switch (code) {
   'custom-typst-helper' => 'Custom Typst helper problem',
   'custom-typst-theme' => 'Custom Typst theme problem',
   'extension-note-kind' => 'Unknown extension page kind',
-  'donor-skipped' || 'donor-publish-failed' || 'index-publish-held' =>
-    'Index publish note',
+  'donor-skipped' ||
+  'donor-publish-failed' ||
+  'index-publish-held' => 'Index publish note',
   _ when code.startsWith('invalid-task-') =>
     'A task line has a bad id, status, date, priority or text',
   _ => code,
@@ -74,7 +77,19 @@ const kProtectedHealthReason = 'Protected folder (thesis): fix in Hermes';
   return (open: open, protected: protected);
 }
 
+const _articlesOffMarker = '_system/enrich/articles-off.json';
+
 Future<List<HealthFinding>> loadHealthFindings(VaultStorage storage) async {
+  final findings = await _loadHealthReport(storage);
+  try {
+    if (await storage.exists(_articlesOffMarker)) {
+      findings.add(const HealthFinding(_articlesOffMarker, 'articles-off'));
+    }
+  } catch (_) {}
+  return findings;
+}
+
+Future<List<HealthFinding>> _loadHealthReport(VaultStorage storage) async {
   const root = '_system/health';
   if (!await storage.exists(root)) return [];
   final reports =

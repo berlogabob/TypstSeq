@@ -1553,94 +1553,99 @@ extension _EnrichIncoming on _HomeScreenState {
                               for (final (path, findings) in _healthByPage(
                                 splitProtected(health).open,
                               ))
-                                ListTile(
-                                  title: Text(path),
-                                  subtitle: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(_healthLabels(findings)),
-                                      Wrap(
-                                        spacing: kSpace8,
-                                        children: [
-                                          if (findings
-                                                  .where(
-                                                    (f) =>
-                                                        f.format?.fix != null,
-                                                  )
-                                                  .toList()
-                                              case final fixable
-                                              when fixable.isNotEmpty)
+                                if (path.startsWith('_system/'))
+                                  ListTile(title: Text(_healthLabels(findings)))
+                                else
+                                  ListTile(
+                                    title: Text(path),
+                                    subtitle: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(_healthLabels(findings)),
+                                        Wrap(
+                                          spacing: kSpace8,
+                                          children: [
+                                            if (findings
+                                                    .where(
+                                                      (f) =>
+                                                          f.format?.fix != null,
+                                                    )
+                                                    .toList()
+                                                case final fixable
+                                                when fixable.isNotEmpty)
+                                              TextButton(
+                                                onPressed: () async {
+                                                  final formats = [
+                                                    for (final f in fixable)
+                                                      f.format!,
+                                                  ];
+                                                  if (!await confirmFormatFixes(
+                                                        context,
+                                                        path,
+                                                        formats,
+                                                      ) ||
+                                                      !identical(vault, v)) {
+                                                    return;
+                                                  }
+                                                  var applied = 0;
+                                                  final saved = await workspace
+                                                      .mutateNote(path, (
+                                                        source,
+                                                      ) {
+                                                        final (
+                                                          fixed,
+                                                          count,
+                                                        ) = applyPageFixes(
+                                                          source,
+                                                          formats,
+                                                        );
+                                                        applied = count;
+                                                        return fixed;
+                                                      });
+                                                  if (!context.mounted) return;
+                                                  showSnack(
+                                                    context,
+                                                    !saved
+                                                        ? 'Could not fix $path'
+                                                        : applied ==
+                                                              formats.length
+                                                        ? 'Fixed $applied'
+                                                        : 'Fixed $applied; the rest changed since the check',
+                                                  );
+                                                  setSheetState(() {
+                                                    if (saved) {
+                                                      fixedHealth.add(path);
+                                                    }
+                                                    future = loadQueue();
+                                                  });
+                                                },
+                                                child: Text(
+                                                  'Fix ${fixable.length} ${fixable.length == 1 ? 'line' : 'lines'}',
+                                                ),
+                                              ),
                                             TextButton(
                                               onPressed: () async {
-                                                final formats = [
-                                                  for (final f in fixable)
-                                                    f.format!,
-                                                ];
-                                                if (!await confirmFormatFixes(
-                                                      context,
-                                                      path,
-                                                      formats,
-                                                    ) ||
-                                                    !identical(vault, v)) {
-                                                  return;
-                                                }
-                                                var applied = 0;
-                                                final saved = await workspace
-                                                    .mutateNote(path, (source) {
-                                                      final (
-                                                        fixed,
-                                                        count,
-                                                      ) = applyPageFixes(
-                                                        source,
-                                                        formats,
-                                                      );
-                                                      applied = count;
-                                                      return fixed;
-                                                    });
-                                                if (!context.mounted) return;
-                                                showSnack(
-                                                  context,
-                                                  !saved
-                                                      ? 'Could not fix $path'
-                                                      : applied ==
-                                                            formats.length
-                                                      ? 'Fixed $applied'
-                                                      : 'Fixed $applied; the rest changed since the check',
-                                                );
-                                                setSheetState(() {
-                                                  if (saved) {
-                                                    fixedHealth.add(path);
-                                                  }
-                                                  future = loadQueue();
-                                                });
+                                                Navigator.of(context).pop();
+                                                await _openNote(path);
                                               },
-                                              child: Text(
-                                                'Fix ${fixable.length} ${fixable.length == 1 ? 'line' : 'lines'}',
-                                              ),
+                                              child: const Text('Open page'),
                                             ),
-                                          TextButton(
-                                            onPressed: () async {
-                                              Navigator.of(context).pop();
-                                              await _openNote(path);
-                                            },
-                                            child: const Text('Open page'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () async {
-                                              Navigator.of(context).pop();
-                                              if (await _openNote(path) &&
-                                                  mounted) {
-                                                _setEditorMode('source');
-                                              }
-                                            },
-                                            child: const Text('Edit source'),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                            TextButton(
+                                              onPressed: () async {
+                                                Navigator.of(context).pop();
+                                                if (await _openNote(path) &&
+                                                    mounted) {
+                                                  _setEditorMode('source');
+                                                }
+                                              },
+                                              child: const Text('Edit source'),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
                               if (splitProtected(health).protected
                                   case final protected
                                   when protected.isNotEmpty)
