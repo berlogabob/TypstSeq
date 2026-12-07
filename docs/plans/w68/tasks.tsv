@@ -3,3 +3,7 @@ W68.1-1	flint	test/article_links_flow_test.dart	docs/plans/w68/briefs/W68.1-1.md
 W68.1-2	luna	lib/app_mobile/article_links_flow.dart	docs/plans/w68/briefs/W68.1-2.md	bash tool/w67_gate.sh check test/article_links_flow_test.dart	pass
 W68.3-1	flint	test/w68/chip_space_test.dart	docs/plans/w68/briefs/W68.3-1.md	bash tool/w67_gate.sh tf test/w68/chip_space_test.dart	pass
 W68.3-2	luna	lib/rich_editor/editor_popup.dart,test/autocomplete_popup_test.dart,test/optimistic_mention_create_test.dart	docs/plans/w68/briefs/W68.3-2.md	bash tool/w67_gate.sh check test/w68/chip_space_test.dart test/w48/hash_popup_test.dart test/autocomplete_popup_test.dart test/optimistic_mention_create_test.dart test/rich_editor_test.dart	pass
+W68.8-1	flint	test/w68/mentioned_in_test.dart	docs/plans/w68/briefs/W68.8-1.md	bash tool/w67_gate.sh tf test/w68/mentioned_in_test.dart	pass
+W68.8-2	luna	lib/widgets/entity_relationships.dart	docs/plans/w68/briefs/W68.8-2.md	bash tool/w67_gate.sh check test/w68/mentioned_in_test.dart test/entity_relationships_test.dart test/w50/entity_table_entry_test.dart test/w61/part_of_readers_test.dart test/design/relations_frames_test.dart	pass
+W68.4-1	flint	test/w68/mention_screenshot_test.dart	docs/plans/w68/briefs/W68.4-1.md	bash tool/w67_gate.sh tf test/w68/mention_screenshot_test.dart	pass
+W68.4-2	luna	lib/editor_autocomplete.dart	docs/plans/w68/briefs/W68.4-2.md	bash tool/w67_gate.sh check test/w68/mention_screenshot_test.dart test/editor_autocomplete_test.dart	pass
