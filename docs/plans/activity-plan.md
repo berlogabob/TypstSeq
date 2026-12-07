@@ -2993,7 +2993,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [ ] W67.A2-29 N38 MANUAL P30 .profiletest CPU profile of Stop then pill tap; appends the ANR fix rows
 - [x] W67.A2-30 N38 test: Stop hides the pill before the refresh future completes; restored on error (gpt-6-luna, 0 min, attempt 2)
 - [ ] W67.A2-31 N38 optimistic stopped-keys set so the pill disappears at once
-- [ ] W67.A2-32 N19 FAB menu on the Boards tab (home_panes.dart, parent lib/app_mobile.dart); tick after the whiteboard row
+- [x] W67.A2-32 N19 FAB menu on the Boards tab (home_panes.dart, parent lib/app_mobile.dart); tick after the whiteboard row
 - [x] W67.A2-33 N20 test: Add column writes a custom column into the board file only; task statuses unchanged (flint-v1.1, 0 min, attempt 1)
 - [ ] W67.A2-34 N20 Add column dialog (board file only)
 - [x] W67.B-1 N29 test: single word of an article title is no candidate; full title/alias still match; person word match kept (flint-v1.1, 0 min, attempt 1)

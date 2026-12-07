@@ -636,6 +636,31 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Library New on the Boards tab opens a menu (W67.A2-32)', (
+    tester,
+  ) async {
+    await _mountToday(tester, const Size(400, 800));
+    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    nav.onDestinationSelected!(2);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Boards'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Boards'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('library-new')));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('New whiteboard')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('New page')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Library New is hidden outside the Library and with keyboard', (
     tester,
   ) async {

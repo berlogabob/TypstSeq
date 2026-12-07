@@ -1,7 +1,41 @@
 part of '../app_mobile.dart';
 
+// The Library FAB menu on the Boards tab (W67.A2-32). Top level because a part
+// file cannot add State fields; one Library is mounted at a time.
+final _boardsController = BoardsTabController();
+final _onBoards = ValueNotifier<bool>(false);
+
 // Widgets cut out of _HomeScreenState.build (W63.13); context is the State's.
 extension _HomePanes on _HomeScreenState {
+  Future<void> _showNewBoardMenu() => showAppSheet<void>(
+    context,
+    builder: (sheet) {
+      void pick(VoidCallback? action) {
+        Navigator.pop(sheet);
+        action?.call();
+      }
+
+      return AppSheet(
+        title: 'New',
+        children: [
+          ListTile(
+            title: const Text('New whiteboard'),
+            onTap: () => pick(_boardsController.newWhiteboard),
+          ),
+          if (_boardsController.newProjectBoard != null)
+            ListTile(
+              title: const Text('New GitHub project board'),
+              onTap: () => pick(_boardsController.newProjectBoard),
+            ),
+          ListTile(
+            title: const Text('New page'),
+            onTap: () => pick(() => unawaited(_newPage())),
+          ),
+        ],
+      );
+    },
+  );
+
   /// Same index as global Search, so a tab finds what Search finds.
   Future<Set<String>> _searchPaths(String query) async => {
     for (final r in await workspace.searchNotes(query, limit: 1000)) r.path,
@@ -13,6 +47,8 @@ extension _HomePanes on _HomeScreenState {
     favoriteIds: _favoriteIds,
     recentPaths: _recentPaths(),
     boardStorage: v?.storage,
+    boardsController: _boardsController,
+    onBoardsTab: (on) => _onBoards.value = on,
     githubClient: workspace.githubClient,
     boardDeviceId: vaultRegistry?.deviceId ?? 'unknown',
     onOpenColumns: _openBoardScreen,
@@ -670,11 +706,16 @@ extension _HomePanes on _HomeScreenState {
                 ),
               )
             : primaryDestination == 2 && mode == 'library' && !keyboardUp
-            ? FloatingActionButton.extended(
-                key: const ValueKey('library-new'),
-                onPressed: () => unawaited(_newPage()),
-                icon: const Icon(Icons.add),
-                label: const Text('New'),
+            ? ValueListenableBuilder<bool>(
+                valueListenable: _onBoards,
+                builder: (context, onBoards, _) => FloatingActionButton.extended(
+                  key: const ValueKey('library-new'),
+                  onPressed: onBoards
+                      ? () => unawaited(_showNewBoardMenu())
+                      : () => unawaited(_newPage()),
+                  icon: const Icon(Icons.add),
+                  label: const Text('New'),
+                ),
               )
             : null,
         bottomNavigationBar: wideNavigation

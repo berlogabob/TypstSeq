@@ -177,6 +177,7 @@ import 'widgets/sync_status.dart';
 import 'widgets/idea_hub.dart';
 import 'widgets/vaults_sheet.dart';
 import 'widgets/work_surface.dart';
+import 'widgets/whiteboard.dart' show BoardsTabController;
 import 'widgets/today_dock.dart';
 import 'widgets/today_sheet.dart';
 import 'widgets/task_clock.dart';
