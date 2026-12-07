@@ -133,6 +133,9 @@ class _EntityBoardState extends State<EntityBoard> {
       }
     }
 
+    // Backlog, Review and custom columns are the `column` property on a todo task.
+    final isCore = const ['todo', 'doing', 'done'].contains(column);
+    final targetStatus = isCore ? column : 'todo';
     setState(() {
       _moved[key] = column;
       for (final k in sent) {
@@ -141,7 +144,15 @@ class _EntityBoardState extends State<EntityBoard> {
     });
     final write = _writes.then((_) async {
       try {
-        await widget.setStatus(task, column);
+        if (task.status != targetStatus) {
+          await widget.setStatus(task, targetStatus);
+        }
+        if (!isCore || task.properties['column'] != null) {
+          await widget.mutateNote(
+            task.notePath,
+            (s) => setTaskColumn(s, task.id, isCore ? null : column),
+          );
+        }
         final updated = await widget.refreshIndex();
         if (!mounted) return;
         setState(() {
@@ -178,7 +189,7 @@ class _EntityBoardState extends State<EntityBoard> {
     int position,
     List<TaskRef> cards,
   ) async {
-    if (task.status != column) {
+    if (taskColumn(task) != column) {
       await _moveTask(task, column);
       return;
     }
@@ -882,10 +893,19 @@ class _EntityBoardState extends State<EntityBoard> {
     final tasksByStatus = <String, List<TaskRef>>{};
     for (var task in tasks) {
       final moved = _moved['${task.notePath}#${task.id}'];
-      if (moved != null && moved != task.status) {
-        task = TaskRef.fromJson({...task.toJson(), 'status': moved});
+      if (moved != null && moved != taskColumn(task)) {
+        final core = const ['todo', 'doing', 'done'].contains(moved);
+        task = TaskRef.fromJson({
+          ...task.toJson(),
+          'status': core ? moved : 'todo',
+          'properties': {
+            for (final e in task.properties.entries)
+              if (e.key != 'column') e.key: e.value,
+            if (!core) 'column': moved,
+          },
+        });
       }
-      (tasksByStatus[task.status] ??= []).add(task);
+      (tasksByStatus[taskColumn(task)] ??= []).add(task);
     }
     final issuesByStatus = <String, List<IssueRef>>{};
     final linkedNumbers = <Object?>{};
@@ -1019,7 +1039,7 @@ class _EntityBoardState extends State<EntityBoard> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          column.toUpperCase(),
+                                          boardColumnLabel(column),
                                           style: Theme.of(
                                             context,
                                           ).textTheme.titleMedium,
