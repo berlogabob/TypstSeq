@@ -3,7 +3,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+// ignore_for_file: depend_on_referenced_packages
+import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog/app_mobile.dart';
 import 'package:tylog/vault.dart';
@@ -26,6 +29,7 @@ class _SlowScanStorage extends _FailingStorage {
 }
 
 void main() {
+  FlutterLocalNotificationsPlatform.instance = _FakeNotificationsPlatform();
   testWidgets('Stop hides the timer pill before the refresh completes', (
     tester,
   ) async {
@@ -149,4 +153,10 @@ class _FailingStorage extends VaultStorage {
           ),
     ];
   }
+}
+
+class _FakeNotificationsPlatform extends FlutterLocalNotificationsPlatform
+    with MockPlatformInterfaceMixin {
+  @override
+  Future<void> cancelAll() async {}
 }

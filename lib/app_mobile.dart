@@ -550,7 +550,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _clockMutation = Future<void>.value();
 
-  TaskRef? get _runningTask => runningWorkTask(index?.tasks ?? const []);
+  /// Tasks whose Stop is queued: the pill hides at once, not after the scan.
+  final Set<String> _stoppedKeys = {};
+  TaskRef? get _runningTask => runningWorkTask(
+    (index?.tasks ?? const <TaskRef>[]).where(
+      (t) => !_stoppedKeys.contains('${t.notePath}#${t.id}'),
+    ),
+  );
 
   /// The day the arrows have stepped to but not opened yet. The header reads
   /// this first so a tap moves the date immediately.
@@ -1806,7 +1812,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _setTaskStatus(
+  Future<void> _setTaskStatus(TaskRef task, String nextStatus) {
+    final key = '${task.notePath}#${task.id}';
+    if (nextStatus == 'doing') _stoppedKeys.remove(key);
+    if (nextStatus == 'todo' && task.runningClock != null && mounted) {
+      setState(() => _stoppedKeys.add(key));
+    }
+    // On failure the key goes too, so the pill comes back; on success the
+    // refreshed index no longer has a running clock.
+    return _applyTaskStatus(task, nextStatus).whenComplete(() {
+      if (_stoppedKeys.remove(key) && mounted) setState(() {});
+    });
+  }
+
+  Future<void> _applyTaskStatus(
     TaskRef task,
     String nextStatus,
   ) => _queueClockMutation(() async {
