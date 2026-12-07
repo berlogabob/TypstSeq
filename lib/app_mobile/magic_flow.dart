@@ -711,6 +711,8 @@ extension _MagicFlow on _HomeScreenState {
       case MagicAction.articles:
         await _saveLinksAsArticles();
         return;
+      case MagicAction.block:
+        return; // W67.C-39
     }
   }
 

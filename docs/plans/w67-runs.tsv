@@ -205,3 +205,4 @@ W67.X-4	sonnet	05:15	0	design/figcraft/specs,design/screens.json,test/design/fra
 W67.A2-39	sonnet	06:41	0	test/w67/pill_stop_nav_test.dart,lib/app_mobile.dart	0	pass	1
 W67.C-34	sonnet	08:20	0	test/w67/block_palette_sheet_test.dart,lib/rich_editor/block_palette.dart	0	pass	1
 W67.C-35	sonnet	08:21	0	lib/rich_editor/block_palette.dart,design/screens.json	0	pass	1
+W67.C-36	sonnet	08:21	0	test/w67/block_insert_test.dart,lib/controlled_editor.dart,lib/app_mobile/magic_flow.dart	0	pass	1
