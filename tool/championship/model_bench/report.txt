@@ -59,6 +59,11 @@ unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF    t5_write_test        3/3        0  
 unsloth/Qwen3.8-27B-GGUF@64k                 t1_new_file          3/3        0   0.0    39     0  18.4
 unsloth/Qwen3.8-27B-GGUF@64k                 t2_same_value_edit   3/3        0   0.0     7     4  16.2
 unsloth/Qwen3.8-27B-GGUF@64k                 t3_large_file_edit   3/3        0   0.0     7     0   4.4
+unsloth/flint-v1.1-GGUF@64k                  t1_new_file          1/1        0   0.0    52     0   3.6
+unsloth/flint-v1.1-GGUF@64k                  t2_same_value_edit   1/1        0   0.0     6     5  11.3
+unsloth/flint-v1.1-GGUF@64k                  t3_large_file_edit   1/1        0   0.0    10     0   0.5
+unsloth/flint-v1.1-GGUF@64k                  t4_bug_fix           1/1        0   0.0    11     1   3.0
+unsloth/flint-v1.1-GGUF@64k                  t5_write_test        1/1        0   1.0    32     0   2.0
 unsloth/gemma-4-26B-A4B-it-qat-GGUF@64k      t1_new_file          3/3        0   0.0    48     0   0.4
 unsloth/gemma-4-26B-A4B-it-qat-GGUF@64k      t2_same_value_edit   3/3        0   0.0     6     4   1.9
 unsloth/gemma-4-26B-A4B-it-qat-GGUF@64k      t3_large_file_edit   3/3        0   0.0     6     0   0.4
@@ -68,6 +73,7 @@ unsloth/gemma-4-26B-A4B-it-qat-GGUF@64k      t5_write_test        3/3        0  
 prism-ml/Ternary-Bonsai-2-27B-gguf@64k       pass 1/1 (100%)  silent-wrong 0
 unsloth/Muse-Glimmer-30B-GGUF@64k            pass 1/1 (100%)  silent-wrong 0
 unsloth/Qwen3.8-27B-GGUF@64k                 pass 9/9 (100%)  silent-wrong 0
+unsloth/flint-v1.1-GGUF@64k                  pass 5/5 (100%)  silent-wrong 0
 ollama/ornith-1.5:35b                        pass 14/15 (93%)  silent-wrong 1
 F:Ornith-1.5-35B-A3B-GSQ-RCO-3.5bit.gguf@64k pass 13/15 (86%)  silent-wrong 2
 ollama/ornith-1.5:35b@64k                    pass 13/15 (86%)  silent-wrong 2
