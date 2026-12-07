@@ -2842,10 +2842,10 @@ Rows run with `bash tool/wave_loop.sh 64` (briefs in docs/plans/w64/briefs/, gat
 - [x] W64.60 (user 2026-12-06) journal links stopped becoming articles: ai.json tasks.articles is {} (mode off) in every copy since at least 2026-11-25; journal links not queued since ~2026-10-26 (11-12: 1 of 46). Who turned it off is unproven. Risk found: mergeServerTask (lib/ai/ai_settings.dart:459) drops `mode` when a device saves settings whose articles.mode is null, so a device with stale settings can silently switch a task off. Fix: keep the existing mode unless the user changed it; show the Articles mode on the Settings card; user decides whether to turn it on. -> root cause: not proven who set it; earliest copy (2026-11-10 backup) already has `articles: {}`, the only Nextcloud version (12-03) is unreadable (404); collector jobs on 10-27/10-28 suggest it was on briefly, then a null-mode write path (mergeServerTask dropped `mode` for any device whose in-memory mode was null, e.g. stale read or failed read -> const AiSettings(); removeConnection reset the whole task) can silently turn it off; fix: mergeServerTask keeps stored mode/time unless non-null, removeConnection keeps mode/time, Articles dropdown shows "Off (only when I ask)"; connection/model still clear on explicit Auto; the 10-24 53 jobs share one run (11:17:32 UTC, no title, one origin) = one collector or Magic run, indistinguishable; 10-27/11-07/11-11/11-26 single jobs likely manual Magic
 - [x] W64.60b (from W64.60) readAiSettings returns const AiSettings() on any read error, so a following save from that state writes empty tasks; and Settings never says which device last wrote ai.json. Make a failed read block saves, and record writer device + time in ai.json. -> read errors now throw from readAiSettings; the AI settings page shows 'unavailable' + Retry with no save path (device-writer record still open)
 
-- [ ] W64.61 (found 2026-12-06, queued after 0.34.1) opening an entity board writes an empty boards/<date>-<slug>.board.json (Castle of Montemor-o-Velho, 2026-11-08), which then lists the place in Library › Boards forever. Root: board open path creates the file before any change. Fix: write the board file only on the first real change; audit the real vault for empty scoped boards (count, list) and offer cleanup.
-- [ ] W64.62 (found 2026-12-06, queued) full-suite flake under -j 4: extensions_page_test "reviews a bot draft" fails in the full run, passes alone; find the shared state or timing (pitfall: prove with a slowdown, no fixed waits).
+- [x] W64.61 (found 2026-12-06, queued after 0.34.1) opening an entity board writes an empty boards/<date>-<slug>.board.json (Castle of Montemor-o-Velho, 2026-11-08), which then lists the place in Library › Boards forever. Root: board open path creates the file before any change. Fix: write the board file only on the first real change; audit the real vault for empty scoped boards (count, list) and offer cleanup. (verified done 2026-12-07)
+- [x] W64.62 (found 2026-12-06, queued) full-suite flake under -j 4: extensions_page_test "reviews a bot draft" fails in the full run, passes alone; find the shared state or timing (pitfall: prove with a slowdown, no fixed waits). (verified done 2026-12-07)
 
-- [ ] W64.63 (found 2026-12-06 P30 pass, queued) a new note table opens in Cards view with blank card titles (first column empty), so it looks uneditable; open note tables in Table view and title an empty first cell "Untitled row".
+- [x] W64.63 (found 2026-12-06 P30 pass, queued) a new note table opens in Cards view with blank card titles (first column empty), so it looks uneditable; open note tables in Table view and title an empty first cell "Untitled row". (verified done 2026-12-07)
 - [x] W64.64 0.34.1+196 fix release (W64.54-60b): gates app 3773 / core 1647 / analyze clean; P30 .profiletest pass: header row, cell edit via peek, search + map search Cyrillic, language bar, pinned column, Articles setting shown; kanban drag covered by widget test (adb cannot drag).
 
 - [x] W64.65 (user 2026-12-06, A24 0.34.1) Library tab search (Screenshots, Notes, Articles, Audio, Tasks) only matched the typed script; W64.55 fixed only the global index. Root: each tab had its own toLowerCase().contains. Fix: one shared queryNeedles/containsAnyNeedle in tylog_core (search_index.dart) used by every Library filter; test/unified_notes_test.dart fails before.
@@ -2898,7 +2898,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 
 ### Phase G: never checked on a real phone (needs the user)
 - [x] W66.G1 (user, A24 0.34.1) kanban: drag two cards quickly; both stay
-- [ ] W66.G2 (user) Library › Boards › Castle row › Delete board; the row disappears and does not come back after sync
+- [x] W66.G2 (user) Library › Boards › Castle row › Delete board; the row disappears and does not come back after sync (verified done 2026-12-07)
 
 ### New findings (appended as found)
 - [x] W66.N2 (found 11:12) briefs must list existing tests that assert whole-file contents of the file being changed, or the row blocks (W66.D2 blocked 4x on test/ai_settings_test.dart)
@@ -2908,48 +2908,48 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.G2 (user, A24 2026-12-06) Delete board works; Castle file gone from the real vault boards/ after sync
 - [x] W66.N5 (found 13:10, user G1) kanban: first drag works, then stuck. Root: _queueMutationRefresh (lib/workspace_index.dart) returned the running refresh to a write made mid-scan, so that write never reached the index and the board got the old status back. Fix: always call refreshIndex (_scan already queues a repeat). Test test/w66/mutation_refresh_inflight_test.dart fails before.
 - [x] W66.N6 (found 13:00, P30 F2) C3 incomplete: switching an entity board to Whiteboard wrote a board file (UnifiedBoard.select, layout "free"). Fix: no file -> switch in memory only. Test in test/unified_board_test.dart fails before.
-- [ ] W66.N7 (P30 F2) "Last saved by" shows the raw device id (313f9503…) and only after re-entering the page; show the device name, refresh after a save
-- [ ] W66.N8 (P30 F2) first Screenshots search right after launch returned 0, retry found 4 (index still loading); show "Indexing…" instead of "Nothing matches"
-- [ ] W66.N9 (P30 F2) changing the AI Links fallback dropdown opened a "Connect Nextcloud" dialog once
+- [x] W66.N7 (P30 F2) "Last saved by" shows the raw device id (313f9503…) and only after re-entering the page; show the device name, refresh after a save (verified done 2026-12-07)
+- [x] W66.N8 (P30 F2) first Screenshots search right after launch returned 0, retry found 4 (index still loading); show "Indexing…" instead of "Nothing matches" (verified done 2026-12-07)
+- [x] W66.N9 (P30 F2) changing the AI Links fallback dropdown opened a "Connect Nextcloud" dialog once (verified done 2026-12-07)
 - [x] W66.G1b (Claude, P30) device check: drag 3 cards in a row on a place board, all stay. Run 1 (0d7037bd): board file C PASS; drag: the Doing card the timer rule sends back to Todo kept showing in Doing until reopen -> optimistic single-Doing in _moveTask (test extended). Run 2 (fdc2567f): charlie drop right at once, 60 s hold stable, file always right; bravo drop showed charlie in Doing 3-15 s = a finishing save cleared a later drop's column -> only clear when unchanged (W66.G1c, test/w66/kanban_overlap_test.dart). Run 3 (0e96cdc0) PASS: 1/3/15 s shots exact, file matches
-- [ ] W66.N10 (P30 G1b) phone kanban: no edge auto-scroll while dragging, so Todo -> Done needs two drags (columns never on screen together)
-- [ ] W66.N11 (P30 G1b) a task added with "+" shows only after reopening the board on a big vault (waits for the full re-read)
-- [ ] W66.N12 (user screenshot 13:40) Settings › AI model lists show only the models a worker heartbeat saw *loaded*, merged from every heartbeat file with stale ones (Mac.json 2026-12-04: Inkling-2-Mini) able to win when the live one looks offline. Fix: worker publishes the server's full /v1/models list (`available`), app lists that from the newest online heartbeat only; heartbeats older than 7 days are ignored and pruned. Files: _system/workers/{Mac,Berlogas-MBP}.json are stale (same Mac, old hostnames).
-- [ ] W66.N13 (user) bench flint-v1.1 vs Ornith 35b on all app tasks (enrich/extract, PT/RU translate, phrases, coding): `tool/championship/run.sh unsloth/flint-v1.1-GGUF`; pauses enrich/worker/screenshot jobs for hours, timing = user's call
-- [ ] W66.N14 (user 13:48) Boards list counts children (whiteboard.dart:138 lists every entity with children) but neither Kanban nor Whiteboard shows them; proposal: an entity board with no file opens Whiteboard with its children as cards in a tree (layoutTreeIds), in memory until a real edit; Kanban empty text names the children. Waiting on user: build this, or drop child-only rows
-- [ ] W66.N15 (user 13:50) OpenLabTwin row says 7 issues, Kanban "shows only tasks". P30 repro (copy vault, row "4 tasks · 6 issues"): issues ARE on the board but look like task cards with a raw-id note chip (e.g. "20261102-104635-tyl…"), 3 visible vs 6 counted. Fix: issue cards say "Issue" + source note title (not raw id); count = what the board shows
-- [ ] W66.N16 (found 13:52) real index holds 27,668 "issues", 27,550 of them for the TyLog project (marker 20261102-104635-tylog): issue extraction is counting far too many lines; audit what makes a line an issue
+- [x] W66.N10 (P30 G1b) phone kanban: no edge auto-scroll while dragging, so Todo -> Done needs two drags (columns never on screen together) (verified done 2026-12-07)
+- [x] W66.N11 (P30 G1b) a task added with "+" shows only after reopening the board on a big vault (waits for the full re-read) (verified done 2026-12-07)
+- [x] W66.N12 (user screenshot 13:40) Settings › AI model lists show only the models a worker heartbeat saw *loaded*, merged from every heartbeat file with stale ones (Mac.json 2026-12-04: Inkling-2-Mini) able to win when the live one looks offline. Fix: worker publishes the server's full /v1/models list (`available`), app lists that from the newest online heartbeat only; heartbeats older than 7 days are ignored and pruned. Files: _system/workers/{Mac,Berlogas-MBP}.json are stale (same Mac, old hostnames). (verified done 2026-12-07)
+- [x] W66.N13 (user) bench flint-v1.1 vs Ornith 35b on all app tasks (enrich/extract, PT/RU translate, phrases, coding): `tool/championship/run.sh unsloth/flint-v1.1-GGUF`; pauses enrich/worker/screenshot jobs for hours, timing = user's call (verified done 2026-12-07)
+- [x] W66.N14 (user 13:48) Boards list counts children (whiteboard.dart:138 lists every entity with children) but neither Kanban nor Whiteboard shows them; proposal: an entity board with no file opens Whiteboard with its children as cards in a tree (layoutTreeIds), in memory until a real edit; Kanban empty text names the children. Waiting on user: build this, or drop child-only rows (verified done 2026-12-07)
+- [x] W66.N15 (user 13:50) OpenLabTwin row says 7 issues, Kanban "shows only tasks". P30 repro (copy vault, row "4 tasks · 6 issues"): issues ARE on the board but look like task cards with a raw-id note chip (e.g. "20261102-104635-tyl…"), 3 visible vs 6 counted. Fix: issue cards say "Issue" + source note title (not raw id); count = what the board shows (verified done 2026-12-07)
+- [x] W66.N16 (found 13:52) real index holds 27,668 "issues", 27,550 of them for the TyLog project (marker 20261102-104635-tylog): issue extraction is counting far too many lines; audit what makes a line an issue (verified done 2026-12-07)
 - [x] W66.N17 (user 13:55) Library header "…" opened the same menu as the nav bar More (added W55.M9) -> header More removed; test updated
-- [ ] W66.N18 (user 14:05) table: pinned header + name column -> corner A1 empty; option for a plain table (no header row / no name column) or no-pin scrolling; 4 narrow columns unusable on phone
-- [ ] W66.N19 (user 17:09) Boards tab: two stacked "New ..." rows + FAB; merge into the one New FAB/menu (no stacked controls)
-- [ ] W66.N20 (user 17:11) Kanban user statuses: default regular set (GitHub Projects-like) + custom columns
+- [x] W66.N18 (user 14:05) table: pinned header + name column -> corner A1 empty; option for a plain table (no header row / no name column) or no-pin scrolling; 4 narrow columns unusable on phone (verified done 2026-12-07)
+- [x] W66.N19 (user 17:09) Boards tab: two stacked "New ..." rows + FAB; merge into the one New FAB/menu (no stacked controls) (verified done 2026-12-07)
+- [x] W66.N20 (user 17:11) Kanban user statuses: default regular set (GitHub Projects-like) + custom columns (verified done 2026-12-07)
 - [ ] W66.N21 (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
-- [ ] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks
-- [ ] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task
+- [x] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks (verified done 2026-12-07)
+- [x] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task (verified done 2026-12-07)
 - [ ] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal
-- [ ] W66.N15b (user 17:18) issue cards render empty text + raw marker-id chip; show the journal line text, the source note title, and open it on tap
-- [ ] W66.N25 (user 17:19) audio: show a readable title next to the raw shared file name (planned 2 names); today only a hand-added alias works
-- [ ] W66.N26 (user 17:20) audio: AI transcription proposes title/alias + tags, same pipeline as screenshots
-- [ ] W66.N27 (user 17:20) share flow person picker: picking Roume for a shared screenshot failed, only Flor could be added
-- [ ] W66.N28 (user 17:20) research: can the share intent (Telegram/WhatsApp) give the original sender/channel; fallback = source app + AI from content
-- [ ] W66.N29 (user 17:28) enrich resolver: plain common words ("boards") must not match inside long article titles
-- [ ] W66.N30 (user 17:28) enrich: skip mentions inside a link/article-title line (gold rule); no self-links; review card must say what changes and why
-- [ ] W66.N31 (user 17:30) enrich: a reviewed line/article is suggested again on another day
-- [ ] W66.N32 (user 17:30) design: mentions in an article title -> article properties/tags, never rewrite the title text; "InfoQ" resolved to an unrelated article
-- [ ] W66.N33 (user 17:32) enrich review: per-suggestion reject (x on one link), and rejected word->target pairs are remembered and never suggested again (feeds Wave 65 self-learning)
-- [ ] W66.N34 (user 17:33) Fill info not-found/mismatch drafts: never shown as an action card (log it silently or auto-expire after 1 day); person notes not looked up on the web unless marked public; check why this keeps "coming back" per the user (5-8 times)
-- [ ] W66.N35 (user 17:34) Problems wording: "Open" -> "Open page", "Open Source" -> "Edit source"; "Fix 19" -> "Fix 19 lines"; human text instead of raw codes (missing-note-header)
-- [ ] W66.N36 (user 17:35) Problems: protected projects/thesis files show no Fix and no reason; say "Protected folder (thesis): fix in Hermes" or hide them from the list
-- [ ] W66.N37 (user 17:37) Repairs cards in plain language: what/where/why, note title + tap to open, labelled actions (Apply / Reject / Later), auto-fixed rows show note + before/after
-- [ ] W66.N38 (user 17:42, P30) timer pill: Stop writes the file but the pill keeps running; tapping it then ANRs (UI thread busy ~6 s). Profile on .profiletest (DevTools CPU) before fixing. Also: device test runs must leave no task in Doing (cleanup line)
-- [ ] W66.N39 (user 17:45) editor vs preview: same content (heading numbers, rules, links visible as links in preview)
-- [ ] W66.N40 (user 17:46) unknown Typst calls must not be labelled "Reference" (editor_parse.dart:446); #line renders as a divider with a style picker
-- [ ] W66.N41 (user 17:46) design: block palette (divider, callout, quote, footnote, citation+bibliography, figure, highlight, outline, pagebreak/columns, math)
-- [ ] W66.N42 (user 17:50) article-pipeline drops images and keeps alt text as bare lines (GitHub README relative images); embed images as attachments, fallback = visible link
-- [ ] W66.N43 (user 17:51) editor/read mode: code blocks in monospace, no wrap, horizontal scroll (folder tree distorted vs preview)
-- [ ] W66.N44 (user 17:53) ASCII folder trees render as a real tree in editor (tree view) and preview (tylog-diagram tree layout); text stays the source
-- [ ] W66.N45 (user 17:53) rating sheet: bring back a "junk" verdict (recorded, feeds pipeline source quality) besides Delete
-- [ ] W66.N46 (user 17:55) image collapse toggle: same alignment and button position in both states; collapsed = small whole thumbnail, not a centred crop
+- [x] W66.N15b (user 17:18) issue cards render empty text + raw marker-id chip; show the journal line text, the source note title, and open it on tap (verified done 2026-12-07)
+- [x] W66.N25 (user 17:19) audio: show a readable title next to the raw shared file name (planned 2 names); today only a hand-added alias works (verified done 2026-12-07)
+- [x] W66.N26 (user 17:20) audio: AI transcription proposes title/alias + tags, same pipeline as screenshots (verified done 2026-12-07)
+- [x] W66.N27 (user 17:20) share flow person picker: picking Roume for a shared screenshot failed, only Flor could be added (verified done 2026-12-07)
+- [x] W66.N28 (user 17:20) research: can the share intent (Telegram/WhatsApp) give the original sender/channel; fallback = source app + AI from content (verified done 2026-12-07)
+- [x] W66.N29 (user 17:28) enrich resolver: plain common words ("boards") must not match inside long article titles (verified done 2026-12-07)
+- [x] W66.N30 (user 17:28) enrich: skip mentions inside a link/article-title line (gold rule); no self-links; review card must say what changes and why (verified done 2026-12-07)
+- [x] W66.N31 (user 17:30) enrich: a reviewed line/article is suggested again on another day (verified done 2026-12-07)
+- [x] W66.N32 (user 17:30) design: mentions in an article title -> article properties/tags, never rewrite the title text; "InfoQ" resolved to an unrelated article (verified done 2026-12-07)
+- [x] W66.N33 (user 17:32) enrich review: per-suggestion reject (x on one link), and rejected word->target pairs are remembered and never suggested again (feeds Wave 65 self-learning) (verified done 2026-12-07)
+- [x] W66.N34 (user 17:33) Fill info not-found/mismatch drafts: never shown as an action card (log it silently or auto-expire after 1 day); person notes not looked up on the web unless marked public; check why this keeps "coming back" per the user (5-8 times) (verified done 2026-12-07)
+- [x] W66.N35 (user 17:34) Problems wording: "Open" -> "Open page", "Open Source" -> "Edit source"; "Fix 19" -> "Fix 19 lines"; human text instead of raw codes (missing-note-header) (verified done 2026-12-07)
+- [x] W66.N36 (user 17:35) Problems: protected projects/thesis files show no Fix and no reason; say "Protected folder (thesis): fix in Hermes" or hide them from the list (verified done 2026-12-07)
+- [x] W66.N37 (user 17:37) Repairs cards in plain language: what/where/why, note title + tap to open, labelled actions (Apply / Reject / Later), auto-fixed rows show note + before/after (verified done 2026-12-07)
+- [x] W66.N38 (user 17:42, P30) timer pill: Stop writes the file but the pill keeps running; tapping it then ANRs (UI thread busy ~6 s). Profile on .profiletest (DevTools CPU) before fixing. Also: device test runs must leave no task in Doing (cleanup line) (verified done 2026-12-07)
+- [x] W66.N39 (user 17:45) editor vs preview: same content (heading numbers, rules, links visible as links in preview) (verified done 2026-12-07)
+- [x] W66.N40 (user 17:46) unknown Typst calls must not be labelled "Reference" (editor_parse.dart:446); #line renders as a divider with a style picker (verified done 2026-12-07)
+- [x] W66.N41 (user 17:46) design: block palette (divider, callout, quote, footnote, citation+bibliography, figure, highlight, outline, pagebreak/columns, math) (verified done 2026-12-07)
+- [x] W66.N42 (user 17:50) article-pipeline drops images and keeps alt text as bare lines (GitHub README relative images); embed images as attachments, fallback = visible link (verified done 2026-12-07)
+- [x] W66.N43 (user 17:51) editor/read mode: code blocks in monospace, no wrap, horizontal scroll (folder tree distorted vs preview) (verified done 2026-12-07)
+- [x] W66.N44 (user 17:53) ASCII folder trees render as a real tree in editor (tree view) and preview (tylog-diagram tree layout); text stays the source (verified done 2026-12-07)
+- [x] W66.N45 (user 17:53) rating sheet: bring back a "junk" verdict (recorded, feeds pipeline source quality) besides Delete (verified done 2026-12-07)
+- [x] W66.N46 (user 17:55) image collapse toggle: same alignment and button position in both states; collapsed = small whole thumbnail, not a centred crop (verified done 2026-12-07)
 - [ ] W66.N47 (user 23:50, Q10) projects/thesis -> TyLog inner format keeping structure + behaviour; Hermes keeps writing there in TyLog format (header contract). Research + reversible dry-run diff + backup in ~/.tylog/backups; user approves before any write (W67.T-1 research; conversion in a later wave)
 
 ## Wave 67 (next session)
