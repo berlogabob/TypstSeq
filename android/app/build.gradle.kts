@@ -13,6 +13,19 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Launcher label per build so test installs are distinguishable from the real app.
+androidComponents.onVariants { variant ->
+    val test = (project.findProperty("tylogProfileSuffix") == ".profiletest" &&
+        variant.buildType != "debug") ||
+        (variant.buildType == "debug" && project.findProperty("tylogDebugSuffix") == ".profiletest")
+    val label = when {
+        test -> "TyLog Test"
+        variant.buildType == "debug" -> "TyLog Debug"
+        else -> "TyLog"
+    }
+    variant.manifestPlaceholders.put("appLabel", label)
+}
+
 android {
     namespace = "org.tylog.tylog"
     compileSdk = flutter.compileSdkVersion
