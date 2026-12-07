@@ -12,3 +12,5 @@ W68.7-1	flint-v1.1	14:16	0	test/w68/to_table_core_test.dart,lib/controlled_edito
 W68.7-2	gpt-6-luna	14:17	0	lib/controlled_editor.dart	0	pass	1
 W68.10-1	flint-v1.1	14:27	0	test/w68/row_subtitle_test.dart	0	pass	1
 W68.10-2	gpt-6-luna	14:27	0	lib/widgets/linked_references.dart,lib/widgets/entity_relationships.dart	0	pass	1
+W68.9-1	gpt-6.1-terra	14:28	0	test/w68/enrich_review_busy_test.dart	0	fail	1
+W68.9-1	gpt-6.1-terra	14:29	0	test/w68/enrich_review_busy_test.dart	0	pass	2

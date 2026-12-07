@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/widgets/enrich_review.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+const linked = NoteRef(
+  id: 'linked',
+  path: 'linked.typ',
+  title: 'A very long destination title that wraps on a phone',
+  kind: 'person',
+  outgoingLinks: [],
+);
+const decisions = [
+  EnrichDecision(
+    EnrichMention(surface: 'José Graça', type: 'person', line: 1),
+    EnrichStatus.review,
+    [EnrichCandidate(linked, 1, strong: true)],
+  ),
+  EnrichDecision(
+    EnrichMention(surface: 'José Graça', type: 'person', line: 2),
+    EnrichStatus.review,
+    [EnrichCandidate(linked, 1, strong: true)],
+  ),
+];
+
+Future<void> showReview(
+  WidgetTester tester,
+  Future<void> Function(Future<void> Function()) batch,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ListView(
+          children: [
+            EnrichReview(
+              source: 'José Graça\nMet José Graça',
+              decisions: decisions,
+              onAccept: (_, _) {},
+              onReject: (_, _) {},
+              onCreate: (_) {},
+              onIgnore: (_) {},
+              batch: batch,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  expect(find.byKey(const ValueKey('enrich-primary-1')), findsOneWidget);
+  expect(find.byKey(const ValueKey('enrich-primary-2')), findsOneWidget);
+}
+
+void main() {
+  testWidgets('Skip line works while a save is running (W68.9)', (tester) async {
+    final save = Completer<void>();
+    var batches = 0;
+    await showReview(tester, (body) async {
+      batches++;
+      await save.future;
+      await body();
+    });
+
+    try {
+      await tester.tap(find.byKey(const ValueKey('enrich-primary-1')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('enrich-skip-2')));
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('enrich-skip-2')), findsNothing);
+      expect(batches, 1);
+    } finally {
+      save.complete();
+      await tester.pump();
+    }
+  });
+
+  testWidgets('buttons show busy while a save runs (W68.9)', (tester) async {
+    final save = Completer<void>();
+    await showReview(tester, (body) async {
+      await save.future;
+      await body();
+    });
+    final primary = find.byKey(const ValueKey('enrich-primary-2'));
+    final skip = find.byKey(const ValueKey('enrich-skip-2'));
+
+    try {
+      await tester.tap(find.byKey(const ValueKey('enrich-primary-1')));
+      await tester.pump();
+
+      expect(tester.widget<FilledButton>(primary).onPressed, isNull);
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+    } finally {
+      save.complete();
+      await tester.pump();
+    }
+
+    expect(tester.widget<FilledButton>(primary).onPressed, isNotNull);
+    expect(tester.widget<TextButton>(skip).onPressed, isNotNull);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+}
