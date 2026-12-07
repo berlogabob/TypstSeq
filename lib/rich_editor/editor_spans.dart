@@ -182,7 +182,9 @@ TextStyle _styleFor(
         ? style.decoration
         : TextDecoration.combine(decorations),
     fontFamily: inline.mono ? kMonoFontFamily : style.fontFamily,
-    fontFamilyFallback: inline.mono ? kMonoFontFallback : style.fontFamilyFallback,
+    fontFamilyFallback: inline.mono
+        ? kMonoFontFallback
+        : style.fontFamilyFallback,
     fontSize: inline.mono && style.fontSize != null
         ? style.fontSize! * 0.9
         : style.fontSize,

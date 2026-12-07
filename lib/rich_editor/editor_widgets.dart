@@ -394,10 +394,15 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
   /// in, or null.
   int? _mermaidFenceAtCaret() {
     final c = widget.controller;
-    if (widget.boardStorage == null || widget.readOnly || !c.selection.isValid) {
+    if (widget.boardStorage == null ||
+        widget.readOnly ||
+        !c.selection.isValid) {
       return null;
     }
-    final hit = c.document._blockAt(c.selection.extentOffset, preferPrevious: true);
+    final hit = c.document._blockAt(
+      c.selection.extentOffset,
+      preferPrevious: true,
+    );
     if (hit == null) return null;
     var before = 0;
     for (var i = 0; i < hit.index; i++) {
@@ -405,7 +410,9 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
       if (source.contains('mermaid')) before += mermaidFences(source).length;
     }
     final own = c.document.blocks[hit.index].originalSource;
-    return own.contains('mermaid') && mermaidFences(own).isNotEmpty ? before : null;
+    return own.contains('mermaid') && mermaidFences(own).isNotEmpty
+        ? before
+        : null;
   }
 
   /// Draws fence [number] as a new board and links it under the fence. The
@@ -432,8 +439,16 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
       for (var n = 2; await storage.exists(boardPath(id)); n++) {
         id = 'mermaid-$n';
       }
-      final board = mermaidBoard(parseMermaid(fences[number].body), id: id, title: title);
-      final next = linkBoardUnderFence(source, number, boardLinkLine(id, title));
+      final board = mermaidBoard(
+        parseMermaid(fences[number].body),
+        id: id,
+        title: title,
+      );
+      final next = linkBoardUnderFence(
+        source,
+        number,
+        boardLinkLine(id, title),
+      );
       await writeBoard(storage, board);
       if (!mounted || next == source) return;
       // The normal edit path: reload, then the same validated save as a typed edit.
@@ -1214,7 +1229,9 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                   : Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: kSpace8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: kSpace8,
+                        ),
                         child: TextButton.icon(
                           key: const Key('mermaid-convert'),
                           onPressed: () => _convertMermaid(fence),

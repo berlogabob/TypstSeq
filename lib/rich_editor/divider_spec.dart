@@ -15,8 +15,9 @@ DividerSpec? dividerSpec(String source) {
   var dash = 'solid';
   final dashArgument = RegExp(r'\bdash\s*:').firstMatch(arguments);
   if (dashArgument != null) {
-    final value = RegExp(r'^\s*"([^"]*)"')
-        .firstMatch(arguments.substring(dashArgument.end));
+    final value = RegExp(
+      r'^\s*"([^"]*)"',
+    ).firstMatch(arguments.substring(dashArgument.end));
     if (value == null || !{'solid', 'dashed', 'dotted'}.contains(value[1])) {
       return null;
     }
@@ -41,8 +42,9 @@ DividerSpec? dividerSpec(String source) {
         break;
       }
     }
-    final match = RegExp(r'(\d+(?:\.\d+)?)pt')
-        .firstMatch(rest.substring(0, end));
+    final match = RegExp(
+      r'(\d+(?:\.\d+)?)pt',
+    ).firstMatch(rest.substring(0, end));
     if (match != null) thickness = double.parse(match[1]!);
   }
 
