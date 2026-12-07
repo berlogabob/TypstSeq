@@ -3126,4 +3126,28 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.X-5 (found 05:09, REL gates) Database -> Diagram schema test: Bad state No element
 - [x] W67.X-6 (found 05:09, REL gates) 3 python tests fail while the TyLog app runs (vault_dedupe running guard not injectable)
 - [x] W67.A2-39 (found 06:30, P30) Stop on the running pill followed within 1.4 s by tab switches can be lost: pill returns after ~4 s and the clock stays open (1 of 2 repros); test first, then fix
+- [ ] W67.C-34 N41 test + stub: the Blocks sheet lists 12 approved tiles in 3 sections, 48 dp tall, not-ready tiles inert
+- [ ] W67.C-35 N41 implement the Blocks sheet from the approved frame; screens.json covered
+- [ ] W67.C-36 N41 test + stub: MagicAction.block inserts a Typst snippet as its own block (or inline) and the menu lists Blocks
+- [ ] W67.C-37 N41 implement MagicAction.block insertion and the Blocks entry in the Insert menu
+- [ ] W67.C-38 N41 test: divider block snippet compiles, round-trips, and Add to note > Blocks > Divider inserts it (flow)
+- [ ] W67.C-39 N41 divider snippet + the Blocks menu flow in _runMagic
+- [ ] W67.C-40 N41 test: Callout (Note, Tip, Warning) snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-41 N41 Callout (Note, Tip, Warning) snippet entry
+- [ ] W67.C-42 N41 test: Quote snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-43 N41 Quote snippet entry
+- [ ] W67.C-44 N41 test: Footnote (inline) snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-45 N41 Footnote (inline) snippet entry
+- [ ] W67.C-46 N41 test: Figure snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-47 N41 Figure snippet entry
+- [ ] W67.C-48 N41 test: Outline snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-49 N41 Outline snippet entry
+- [ ] W67.C-50 N41 test: Page break snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-51 N41 Page break snippet entry
+- [ ] W67.C-52 N41 test: Columns snippet is registered, round-trips the editor and compiles
+- [ ] W67.C-53 N41 Columns snippet entry
+- [ ] W67.C-54 N41 test: Citation tile reuses MagicAction.citation and opens the existing picker
+- [ ] W67.C-55 N41 Citation tile gets action: MagicAction.citation
+- [ ] W67.C-56 N41 test: Math tile reuses MagicAction.equation; its output round-trips and compiles
+- [ ] W67.C-57 N41 Math tile gets action: MagicAction.equation
 - [ ] W67.REL-1 MANUAL release once: full app + core + python suites green, version bump, tag, P30 check on .profiletest, Mac install

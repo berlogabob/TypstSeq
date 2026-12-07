@@ -156,7 +156,7 @@
                },
                {
                 "t": "text",
-                "v": "starts a new page",
+                "v": "new page",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -199,7 +199,7 @@
                },
                {
                 "t": "text",
-                "v": "text side by side",
+                "v": "side by side",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -236,7 +236,7 @@
                },
                {
                 "t": "text",
-                "v": "headings as contents",
+                "v": "heading list",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -297,7 +297,7 @@
                },
                {
                 "t": "text",
-                "v": "a neutral aside",
+                "v": "neutral aside",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -334,7 +334,7 @@
                },
                {
                 "t": "text",
-                "v": "a helpful hint",
+                "v": "helpful hint",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -414,7 +414,7 @@
                },
                {
                 "t": "text",
-                "v": "words from a source",
+                "v": "quoted words",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -475,7 +475,7 @@
                },
                {
                 "t": "text",
-                "v": "a note at the page foot",
+                "v": "page-foot note",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -512,7 +512,7 @@
                },
                {
                 "t": "text",
-                "v": "a cited source",
+                "v": "cited source",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1
@@ -548,14 +548,14 @@
               "c": [
                {
                 "t": "text",
-                "v": "Figure with caption",
+                "v": "Figure",
                 "style": "labelLarge",
                 "color": "onSurface",
                 "maxLines": 1
                },
                {
                 "t": "text",
-                "v": "a picture and label",
+                "v": "picture, caption",
                 "style": "bodySmall",
                 "color": "onSurfaceVariant",
                 "maxLines": 1

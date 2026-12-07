@@ -173,3 +173,27 @@ W67.X-4	sonnet	design/figcraft/specs,design/screens.json,test/design/frames_ratc
 W67.X-5	sonnet	test/w64/database_diagram_menu_test.dart,lib/widgets/database_screen.dart	docs/plans/w67/briefs/W67.X-5.md	bash tool/w67_gate.sh check test/w64/database_diagram_menu_test.dart	pass
 W67.X-6	sonnet	tool/vault_dedupe.py,tool/conftest.py	docs/plans/w67/briefs/W67.X-6.md	bash tool/w67_gate.sh py python3 -m pytest tool -q	pass
 W67.A2-39	sonnet	test/w67/pill_stop_nav_test.dart,lib/app_mobile.dart	docs/plans/w67/briefs/W67.A2-39.md	bash tool/w67_gate.sh check test/w67/pill_stop_nav_test.dart test/w67/pill_stop_test.dart test/w66/mutation_refresh_inflight_test.dart test/widget_test.dart	pass
+W67.C-34	flint	test/w67/block_palette_sheet_test.dart,lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-34.md	bash tool/w67_gate.sh tf test/w67/block_palette_sheet_test.dart	pass
+W67.C-35	sonnet	lib/rich_editor/block_palette.dart,design/screens.json	docs/plans/w67/briefs/W67.C-35.md	bash tool/w67_gate.sh check test/w67/block_palette_sheet_test.dart test/design_tokens_test.dart test/design/frames_ratchet_test.dart	pass
+W67.C-36	flint	test/w67/block_insert_test.dart,lib/controlled_editor.dart	docs/plans/w67/briefs/W67.C-36.md	bash tool/w67_gate.sh tf test/w67/block_insert_test.dart	pass
+W67.C-37	sonnet	lib/controlled_editor.dart,lib/rich_editor/editing_controller.dart,lib/rich_editor/document_model.dart	docs/plans/w67/briefs/W67.C-37.md	bash tool/w67_gate.sh check test/w67/block_insert_test.dart test/rich_editor_test.dart test/image_block_test.dart test/draft_note_test.dart	pass
+W67.C-38	flint	test/w67/block_divider_test.dart	docs/plans/w67/briefs/W67.C-38.md	bash tool/w67_gate.sh tf test/w67/block_divider_test.dart	pass
+W67.C-39	sonnet	lib/rich_editor/block_palette.dart,lib/app_mobile/magic_flow.dart	docs/plans/w67/briefs/W67.C-39.md	bash tool/w67_gate.sh check test/w67/block_divider_test.dart test/w67/block_palette_sheet_test.dart test/navigation_part_link_test.dart	pass
+W67.C-40	flint	test/w67/block_callout_test.dart	docs/plans/w67/briefs/W67.C-40.md	bash tool/w67_gate.sh tf test/w67/block_callout_test.dart	pass
+W67.C-41	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-41.md	bash tool/w67_gate.sh check test/w67/block_callout_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-42	flint	test/w67/block_quote_test.dart	docs/plans/w67/briefs/W67.C-42.md	bash tool/w67_gate.sh tf test/w67/block_quote_test.dart	pass
+W67.C-43	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-43.md	bash tool/w67_gate.sh check test/w67/block_quote_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-44	flint	test/w67/block_footnote_test.dart	docs/plans/w67/briefs/W67.C-44.md	bash tool/w67_gate.sh tf test/w67/block_footnote_test.dart	pass
+W67.C-45	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-45.md	bash tool/w67_gate.sh check test/w67/block_footnote_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-46	flint	test/w67/block_figure_test.dart	docs/plans/w67/briefs/W67.C-46.md	bash tool/w67_gate.sh tf test/w67/block_figure_test.dart	pass
+W67.C-47	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-47.md	bash tool/w67_gate.sh check test/w67/block_figure_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-48	flint	test/w67/block_outline_test.dart	docs/plans/w67/briefs/W67.C-48.md	bash tool/w67_gate.sh tf test/w67/block_outline_test.dart	pass
+W67.C-49	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-49.md	bash tool/w67_gate.sh check test/w67/block_outline_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-50	flint	test/w67/block_pagebreak_test.dart	docs/plans/w67/briefs/W67.C-50.md	bash tool/w67_gate.sh tf test/w67/block_pagebreak_test.dart	pass
+W67.C-51	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-51.md	bash tool/w67_gate.sh check test/w67/block_pagebreak_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-52	flint	test/w67/block_columns_test.dart	docs/plans/w67/briefs/W67.C-52.md	bash tool/w67_gate.sh tf test/w67/block_columns_test.dart	pass
+W67.C-53	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-53.md	bash tool/w67_gate.sh check test/w67/block_columns_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-54	flint	test/w67/block_citation_test.dart	docs/plans/w67/briefs/W67.C-54.md	bash tool/w67_gate.sh tf test/w67/block_citation_test.dart	pass
+W67.C-55	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-55.md	bash tool/w67_gate.sh check test/w67/block_citation_test.dart test/w67/block_palette_sheet_test.dart	pass
+W67.C-56	flint	test/w67/block_math_test.dart	docs/plans/w67/briefs/W67.C-56.md	bash tool/w67_gate.sh tf test/w67/block_math_test.dart	pass
+W67.C-57	sonnet	lib/rich_editor/block_palette.dart	docs/plans/w67/briefs/W67.C-57.md	bash tool/w67_gate.sh check test/w67/block_math_test.dart test/w67/block_palette_sheet_test.dart	pass
