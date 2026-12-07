@@ -5,7 +5,13 @@ import 'reading_log.dart';
 import 'review_queue.dart';
 import 'widgets/heal_cards.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show HealRecord, partOfTargets, partOfValue, partOfWritesLinks;
+    show
+        EnrichArticleTag,
+        HealRecord,
+        enrichArticleTags,
+        partOfTargets,
+        partOfValue,
+        partOfWritesLinks;
 import 'namespace_migration.dart';
 import 'dart:async';
 import 'widgets/app_icons.dart';

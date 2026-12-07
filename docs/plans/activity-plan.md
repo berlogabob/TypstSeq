@@ -3018,7 +3018,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.B-20 N32 test + stub: tag suggestions for the article behind an Added/Read line, never a title rewrite (Q19) (flint-v1.1, 0 min, attempt 1)
 - [x] W67.B-21 N32 implement article tag suggestions (reuse addEnrichHeaderTags), export (gpt-6-luna, 2 min, attempt 1)
 - [x] W67.B-22 N32 test: accepting an article tag suggestion writes the tag to the article header; reject records feedback (flint-v1.1, 0 min, attempt 1)
-- [ ] W67.B-23 N32 accept/reject cards for article tags in the enrich review flow
+- [x] W67.B-23 N32 accept/reject cards for article tags in the enrich review flow
 - [x] W67.C-1 N40 test: unknown calls are labelled by name, #line = Divider, #pagebreak = Page break, never "Reference" (flint-v1.1, 0 min, attempt 1)
 - [x] W67.C-2 N40 _atomLabel fallback derived from the call name (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.C-3 N40 test + stub: dividerSpec/dividerSource round trip and Typst compile of every dash/thickness (flint-v1.1, 6 min, attempt 2)

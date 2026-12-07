@@ -95,6 +95,7 @@ class EnrichReview extends StatefulWidget {
 class _EnrichReviewState extends State<EnrichReview> {
   final Set<String> _skipped = {};
   final Set<EnrichDecision> _hidden = {};
+  final Set<String> _hiddenArticleTags = {};
   final Set<String> _accepted = {};
   final Map<int, NoteRef> _loanSelection = {};
 
@@ -530,8 +531,15 @@ class _EnrichReviewState extends State<EnrichReview> {
     final count = visible.length;
     final header =
         '${widget.dayLabel == null ? '' : '${widget.dayLabel!} · '}$count ${count == 1 ? 'line' : 'lines'} to review';
+    final shownArticleTags = [
+      for (final t in widget.articleTags)
+        if (!_hiddenArticleTags.contains('${t.article.id}:${t.tag}')) t,
+    ];
     final empty =
-        visible.isEmpty && widget.tags.isEmpty && widget.markers.isEmpty;
+        visible.isEmpty &&
+        widget.tags.isEmpty &&
+        widget.markers.isEmpty &&
+        shownArticleTags.isEmpty;
     return AnimatedSize(
       duration: kMotionStatus,
       alignment: Alignment.topCenter,
@@ -626,6 +634,55 @@ class _EnrichReviewState extends State<EnrichReview> {
                             deleteButtonTooltipMessage:
                                 'Not ${offer.marker.title}',
                           ),
+                      ],
+                    ),
+                  if (shownArticleTags.isNotEmpty)
+                    Row(
+                      key: const ValueKey('enrich-article-tags'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Article tags'),
+                        const SizedBox(width: kSpace8),
+                        Expanded(
+                          child: Wrap(
+                            spacing: kSpace8,
+                            runSpacing: kSpace4,
+                            children: [
+                              for (final t in shownArticleTags)
+                                InputChip(
+                                  key: ValueKey(
+                                    'enrich-article-tag-${t.article.id}-${t.tag}',
+                                  ),
+                                  avatar: Icon(Icons.tag, size: kIconInline),
+                                  label: Text(t.tag),
+                                  tooltip: 'Add to "${t.article.title}"',
+                                  onPressed: widget.onAcceptArticleTag == null
+                                      ? null
+                                      : () async => await widget.batch(
+                                          () async => await widget
+                                              .onAcceptArticleTag!(t),
+                                        ),
+                                  deleteIcon: const Icon(
+                                    AppIcons.close,
+                                    size: kIconInline,
+                                  ),
+                                  onDeleted: widget.onRejectArticleTag == null
+                                      ? null
+                                      : () async {
+                                          setState(
+                                            () => _hiddenArticleTags.add(
+                                              '${t.article.id}:${t.tag}',
+                                            ),
+                                          );
+                                          await widget.batch(
+                                            () async => await widget
+                                                .onRejectArticleTag!(t),
+                                          );
+                                        },
+                                ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   if (widget.tags.isNotEmpty)

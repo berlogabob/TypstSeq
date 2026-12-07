@@ -33,6 +33,7 @@ typedef _EnrichView = ({
   List<String> tags,
   List<EnrichMarkerOffer> markers,
   List<EnrichLoanOffer> loans,
+  List<EnrichArticleTag> articleTags,
   String source,
 });
 
@@ -41,6 +42,7 @@ const _EnrichView _noEnrich = (
   tags: [],
   markers: [],
   loans: [],
+  articleTags: [],
   source: '',
 );
 
@@ -394,6 +396,7 @@ extension _EnrichFlow on _HomeScreenState {
         tags: <String>[],
         markers: <EnrichMarkerOffer>[],
         loans: typed,
+        articleTags: <EnrichArticleTag>[],
         source: source,
       );
     }
@@ -431,6 +434,11 @@ extension _EnrichFlow on _HomeScreenState {
         ),
         ...typed,
       ],
+      articleTags: enrichArticleTags(
+        source.split('\n'),
+        currentIndex,
+        memory: memory,
+      ),
       source: source,
     );
     _enrichMemo = (memoKey, result);
@@ -540,6 +548,11 @@ extension _EnrichFlow on _HomeScreenState {
           ),
           ...typed,
         ],
+        articleTags: enrichArticleTags(
+          work.source.split('\n'),
+          currentIndex,
+          memory: memory,
+        ),
         source: work.source,
       );
       final memoKey = (
@@ -782,6 +795,37 @@ extension _EnrichFlow on _HomeScreenState {
     );
     await _refreshEnrichDay(path);
     unawaited(workspace.refreshIndex(always: true));
+  }
+
+  Future<void> _acceptEnrichArticleTag(
+    String dayPath,
+    EnrichArticleTag t,
+  ) async {
+    await _recordEnrichFeedback(
+      EnrichMention(surface: t.tag, type: 'topic', line: t.line),
+      enrichTagEntity(t.tag),
+      path: dayPath,
+      accepted: true,
+    );
+    await workspace.mutateNote(
+      t.article.path,
+      (current) => addEnrichHeaderTags(current, t.article.path, [t.tag]),
+    );
+    await _refreshEnrichDay(dayPath);
+    unawaited(workspace.refreshIndex(always: true));
+  }
+
+  Future<void> _rejectEnrichArticleTag(
+    String dayPath,
+    EnrichArticleTag t,
+  ) async {
+    await _recordEnrichFeedback(
+      EnrichMention(surface: t.tag, type: 'topic', line: t.line),
+      enrichTagEntity(t.tag),
+      path: dayPath,
+      accepted: false,
+    );
+    await _refreshEnrichDay(dayPath);
   }
 
   /// A header tag edit is the user's own answer, not new text: re-stamp the
@@ -1607,6 +1651,11 @@ extension _EnrichIncoming on _HomeScreenState {
                                   tags: entry.value.tags,
                                   markers: entry.value.markers,
                                   loans: entry.value.loans,
+                                  articleTags: entry.value.articleTags,
+                                  onAcceptArticleTag: (t) =>
+                                      _acceptEnrichArticleTag(entry.key, t),
+                                  onRejectArticleTag: (t) =>
+                                      _rejectEnrichArticleTag(entry.key, t),
                                   openLoans: openLoansByEquipment(currentIndex),
                                   skipped:
                                       _enrichSkipped.notes[entry.key] ??
