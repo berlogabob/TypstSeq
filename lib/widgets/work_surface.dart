@@ -911,7 +911,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
               : _tree && _collection == null
               ? ListView(
                   padding: const EdgeInsets.only(
-                    bottom: kMinTapTarget + kSpace16,
+                    bottom: 88,
                   ),
                   children: [
                     EntityTree(
@@ -926,7 +926,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                 )
               : ListView.separated(
                   padding: const EdgeInsets.only(
-                    bottom: kMinTapTarget + kSpace16,
+                    bottom: 88,
                   ),
                   itemCount: notes.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
@@ -1382,7 +1382,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                     return ListView.builder(
                       padding: const EdgeInsets.all(
                         kSpace4,
-                      ).copyWith(bottom: kMinTapTarget + kSpace16),
+                      ).copyWith(bottom: 88),
                       itemCount: rows.length,
                       itemBuilder: (context, i) => switch (rows[i]) {
                         final String header => AppSectionHeader(title: header),
@@ -1413,7 +1413,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                 )
               : ListView(
                   padding: const EdgeInsets.only(
-                    bottom: kMinTapTarget + kSpace16,
+                    bottom: 88,
                   ),
                   children: [
                     if (!screenshots)
@@ -1740,6 +1740,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
   }
 
   Widget _row(NoteRef note) {
+    final menuKey = GlobalKey<PopupMenuButtonState<String>>();
     final subtitle = [
       ?_source(note),
       if (note.tags.isNotEmpty) note.tags.map((tag) => '#$tag').join(' '),
@@ -1758,6 +1759,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
         ],
       ),
       trailing: PopupMenuButton<String>(
+        key: menuKey,
         tooltip: 'More',
         icon: const Icon(AppIcons.overflow, size: kIcon),
         onSelected: (value) {
@@ -1774,7 +1776,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
         ],
       ),
       onTap: () => widget.onReadPath(note.path),
-      onLongPress: () => unawaited(widget.onDeleteArticle(note)),
+      onLongPress: () => menuKey.currentState?.showButtonMenu(),
     );
   }
 
