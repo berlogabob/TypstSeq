@@ -159,6 +159,21 @@ extension _EditorPopup on _TyLogRichEditorState {
               ),
     };
     (widget.onApplyMagic ?? widget.controller.applyMagic)(request);
+    final value = widget.controller.value;
+    final at = value.selection.extentOffset;
+    if (value.selection.isCollapsed &&
+        at >= 0 &&
+        at <= value.text.length &&
+        (at == value.text.length ||
+            (!RegExp(r'\s').hasMatch(value.text[at]) &&
+                !'.,;:!?)]'.contains(value.text[at])))) {
+      // User 2026-12-07: next # or @ needs a space after the chip.
+      widget.controller.value = value.copyWith(
+        text: value.text.replaceRange(at, at, ' '),
+        selection: TextSelection.collapsed(offset: at + 1),
+        composing: TextRange.empty,
+      );
+    }
     focusNode.requestFocus();
     if (creation != null) {
       unawaited(
