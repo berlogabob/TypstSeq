@@ -1541,7 +1541,7 @@ extension _EnrichIncoming on _HomeScreenState {
                                 health.isNotEmpty) ...[
                               ListTile(title: Text(type.label)),
                               for (final (path, findings) in _healthByPage(
-                                health,
+                                splitProtected(health).open,
                               ))
                                 ListTile(
                                   title: Text(path),
@@ -1630,6 +1630,35 @@ extension _EnrichIncoming on _HomeScreenState {
                                       ),
                                     ],
                                   ),
+                                ),
+                              if (splitProtected(health).protected
+                                  case final protected
+                                  when protected.isNotEmpty)
+                                ExpansionTile(
+                                  key: const ValueKey('health-protected-group'),
+                                  title: Text(
+                                    'Thesis folder (${_healthByPage(protected).length} page${_healthByPage(protected).length == 1 ? '' : 's'}, protected)',
+                                  ),
+                                  subtitle: const Text(kProtectedHealthReason),
+                                  children: [
+                                    for (final (path, _) in _healthByPage(
+                                      protected,
+                                    ))
+                                      ListTile(
+                                        title: Text(path),
+                                        subtitle: Wrap(
+                                          children: [
+                                            TextButton(
+                                              onPressed: () async {
+                                                Navigator.of(context).pop();
+                                                await _openNote(path);
+                                              },
+                                              child: const Text('Open page'),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
                                 ),
                             ],
                             if (type == ReviewQueueType.mentions &&
