@@ -1,5 +1,5 @@
 {
- "name": "People grid desktop chips · Light",
+ "name": "People grid desktop chips \u00b7 Light",
  "page": "Databases",
  "mode": "light",
  "size": "desktop",
@@ -10,7 +10,7 @@
    "t": "appbar",
    "leading": "people",
    "leadingColor": "primary",
-   "v": "People · 89",
+   "v": "People \u00b7 89",
    "actions": [
     "search",
     "more_vert"
@@ -135,7 +135,7 @@
        "t": "gridtable",
        "cols": [
         {
-         "title": "Name",
+         "title": null,
          "kind": "text",
          "w": 200,
          "pin": true

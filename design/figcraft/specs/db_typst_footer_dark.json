@@ -135,21 +135,7 @@
          "gap": "s8",
          "cross": "center",
          "bg": "none",
-         "c": [
-          {
-           "t": "icon",
-           "v": "short_text",
-           "size": "inline",
-           "color": "onSurfaceVariant"
-          },
-          {
-           "t": "text",
-           "v": "Name",
-           "style": "labelMedium",
-           "color": "onSurfaceVariant",
-           "w": "fill"
-          }
-         ]
+         "c": []
         },
         {
          "t": "divider"
