@@ -26,3 +26,4 @@ W68.6-entity	gpt-6.1-terra	14:40	0	design/figcraft/specs/w68_entity_light.json,d
 W68.6-library	gpt-6.1-terra	14:41	0	design/figcraft/specs/w68_library_light.json,design/figcraft/specs/w68_library_dark.json	0	pass	1
 W68.11-1	gpt-6.1-terra	14:50	1	test/w68/entity_header_overflow_test.dart	0	pass	1
 W68.11-2	gpt-6.1-terra	14:51	1	lib/widgets/entity_header.dart,test/entity_page_test.dart,test/w64/family_tree_action_test.dart	0	pass	1
+W68.12-1	gpt-6.1-terra	14:52	1	test/w68/enrich_card_overflow_test.dart	0	pass	1
