@@ -3174,7 +3174,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.7-4 To table preview sheet (terra 2 attempts BLOCKED on design_tokens_test: W68.9-2 spinners were raw CircularProgressIndicator at 16 px, my brief asked for that; Claude switched to LoadingIndicator(size: kIconInline); sheet code by terra, gate green)
 - [x] W68.7-5 wire To table: selection menu "Make table" for delimited lines + Magic Table with a selection (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W68.6-today FigCraft frames: Today page, one home per action type (layout-audit.md) (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W68.6-review FigCraft frames: review card, one primary + overflow
+- [x] W68.6-review FigCraft frames: review card, one primary + overflow (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W68.6-entity FigCraft frames: entity header, max 3 actions + overflow, one chip strip
 - [ ] W68.6-library FigCraft frames: library cards, one tap + overflow
 - [x] W68.10-1 test: Linked references and Contains rows show "kind · date" (same-title rows, 12-07 11:02) (flint-v1.1, 0 min, attempt 1)
