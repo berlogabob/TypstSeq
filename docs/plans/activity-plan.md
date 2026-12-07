@@ -3170,7 +3170,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.5-1 manual: #tag vs @page, Contains vs mentions (11-30 fixit question) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.7-1 test + stubs: detectTableSeparator / delimitedTableSource, output compiles (12-07 12:51 newfeature) (flint-v1.1, 0 min, attempt 1)
 - [x] W68.7-2 separator detection + delimited lines -> Typst table (gpt-6-luna, 0 min, attempt 1)
-- [ ] W68.7-3 test + stub: To table preview sheet (separator chips, header switch, preview, Insert)
+- [x] W68.7-3 test + stub: To table preview sheet (separator chips, header switch, preview, Insert) (gpt-6.1-terra, 1 min, attempt 1)
 - [ ] W68.7-4 To table preview sheet
 - [ ] W68.7-5 wire To table: selection menu "Make table" for delimited lines + Magic Table with a selection
 - [ ] W68.6-today FigCraft frames: Today page, one home per action type (layout-audit.md)
