@@ -3134,7 +3134,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.C-39 N41 divider snippet + the Blocks menu flow in _runMagic
 - [x] W67.C-40 N41 test: Callout (Note, Tip, Warning) snippet is registered, round-trips the editor and compiles
 - [x] W67.C-41 N41 Callout (Note, Tip, Warning) snippet entry
-- [ ] W67.C-42 N41 test: Quote snippet is registered, round-trips the editor and compiles
+- [x] W67.C-42 N41 test: Quote snippet is registered, round-trips the editor and compiles
 - [ ] W67.C-43 N41 Quote snippet entry
 - [ ] W67.C-44 N41 test: Footnote (inline) snippet is registered, round-trips the editor and compiles
 - [ ] W67.C-45 N41 Footnote (inline) snippet entry

@@ -1,0 +1,56 @@
+import 'package:flutter/services.dart' show TextSelection;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/controlled_editor.dart';
+import 'package:tylog/rich_editor.dart';
+import 'package:tylog/rich_editor/block_palette.dart';
+
+import '../w48/typst_compile.dart';
+
+const _cases = [
+  (
+    'quote',
+    r'''#quote(block: true, attribution: [Source])[Quote text]''',
+    false,
+  ),
+];
+
+String _insert(String base, bool inline, String? snippet) {
+  final errors = <Object>[];
+  final c = TyLogEditingController(
+    source: base,
+    onSourceChanged: (_) {},
+    onError: errors.add,
+    onProtectedTap: (_) {},
+  );
+  addTearDown(c.dispose);
+  c.selection = TextSelection.collapsed(offset: base.length);
+  c.applyMagic(
+    MagicRequest(
+      action: MagicAction.block,
+      kind: inline ? 'inline' : null,
+      value: snippet,
+    ),
+  );
+  expect(errors, isEmpty);
+  return c.document.toSource();
+}
+
+void main() {
+  for (final (id, snippet, inline) in _cases) {
+    test('$id snippet is registered and round-trips the editor', () {
+      expect(kBlockSnippets[id], snippet);
+      final source = _insert(
+        inline ? 'Text' : 'Above',
+        inline,
+        kBlockSnippets[id],
+      );
+      expect(source, startsWith(inline ? 'Text$snippet' : 'Above\n\n$snippet'));
+      expect(TyLogDocument.parse(source).toSource(), source);
+    });
+
+    testWidgets('$id snippet compiles', (tester) async {
+      final source = _insert(inline ? 'Text' : 'Above', inline, snippet);
+      await expectTypstCompiles(tester, '$source\n');
+    });
+  }
+}
