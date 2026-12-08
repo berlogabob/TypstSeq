@@ -1,3 +1,4 @@
 task	model	start	minutes	files	out_of_scope	gate	attempt
 W71.1	gpt-6-luna	19:01	0	Makefile,.gitignore	0	fail	1
 W71.1	gpt-6-luna	19:02	0	Makefile,.gitignore	0	pass	2
+W71.2	gpt-6-luna	19:02	0	.github/workflows/release.yml	0	pass	1
