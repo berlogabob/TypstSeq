@@ -17,3 +17,4 @@ W71.13	gpt-6-luna	20:33	1	typst/vault/theme.typ,packages/tylog_core/lib/src/vaul
 W71.13	gpt-6.1-terra	20:34	1	typst/vault/theme.typ,packages/tylog_core/lib/src/vault.dart,packages/tylog_core/lib/src/validation.dart,test/preview_theme_test.dart	0	pass	1
 W71.14	gpt-6-luna	21:15	1	test/w71/board_desktop_drag_test.dart	0	fail	1
 W71.14	gpt-6-luna	21:16	0	test/w71/board_desktop_drag_test.dart	0	pass	2
+W71.15	gpt-6.1-terra	21:17	1	lib/widgets/entity_board.dart	0	pass	1

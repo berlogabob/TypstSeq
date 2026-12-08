@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/tylog_core.dart';
 
@@ -54,6 +55,41 @@ class EntityBoard extends StatefulWidget {
 }
 
 class _EntityBoardState extends State<EntityBoard> {
+  Widget _draggable({
+    required Object data,
+    required Widget feedback,
+    required Widget childWhenDragging,
+    required Widget child,
+  }) {
+    final desktop = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
+        true,
+      _ => false,
+    };
+    if (desktop) {
+      return Draggable<Object>(
+        data: data,
+        feedback: feedback,
+        childWhenDragging: childWhenDragging,
+        onDragUpdate: _edgeScroll,
+        onDragEnd: (_) => _stopEdge(),
+        onDraggableCanceled: (_, _) => _stopEdge(),
+        onDragCompleted: _stopEdge,
+        child: child,
+      );
+    }
+    return LongPressDraggable<Object>(
+      data: data,
+      feedback: feedback,
+      childWhenDragging: childWhenDragging,
+      onDragUpdate: _edgeScroll,
+      onDragEnd: (_) => _stopEdge(),
+      onDraggableCanceled: (_, _) => _stopEdge(),
+      onDragCompleted: _stopEdge,
+      child: child,
+    );
+  }
+
   late final String id =
       widget.boardId ??
       base64Url.encode(utf8.encode(widget.entity.id)).replaceAll('=', '');
@@ -1273,12 +1309,7 @@ class _EntityBoardState extends State<EntityBoard> {
                                             if (itemIndex.isEven) {
                                               return target(i);
                                             }
-                                            return LongPressDraggable<Object>(
-                                              onDragUpdate: _edgeScroll,
-                                              onDragEnd: (_) => _stopEdge(),
-                                              onDraggableCanceled: (_, _) =>
-                                                  _stopEdge(),
-                                              onDragCompleted: _stopEdge,
+                                            return _draggable(
                                               data: cards[i],
                                               feedback: Material(
                                                 elevation: 4,
@@ -1367,12 +1398,7 @@ class _EntityBoardState extends State<EntityBoard> {
                                               columnIssues.length) {
                                             final issue =
                                                 columnIssues[issueIndex];
-                                            return LongPressDraggable<Object>(
-                                              onDragUpdate: _edgeScroll,
-                                              onDragEnd: (_) => _stopEdge(),
-                                              onDraggableCanceled: (_, _) =>
-                                                  _stopEdge(),
-                                              onDragCompleted: _stopEdge,
+                                            return _draggable(
                                               data: issue,
                                               feedback: Material(
                                                 child: SizedBox(
@@ -1465,12 +1491,7 @@ class _EntityBoardState extends State<EntityBoard> {
                                           final remote =
                                               columnRemote[issueIndex -
                                                   columnIssues.length];
-                                          return LongPressDraggable<Object>(
-                                            onDragUpdate: _edgeScroll,
-                                            onDragEnd: (_) => _stopEdge(),
-                                            onDraggableCanceled: (_, _) =>
-                                                _stopEdge(),
-                                            onDragCompleted: _stopEdge,
+                                          return _draggable(
                                             data: remote,
                                             feedback: Material(
                                               child: SizedBox(
