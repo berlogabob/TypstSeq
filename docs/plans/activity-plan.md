@@ -2859,8 +2859,8 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [x] W65.1-2 (terra) packages/tylog_core/lib/src/proposed_entities.dart grouping (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.2-1 (luna) test first: ranking, rejection forever, weekly top 10, 3x-shown snooze (gpt-6-luna, 1 min, attempt 1)
 - [x] W65.2-2 (luna) ranking + weeklyProposals (done 2026-12-07; Claude fixed: pattern lift looked only at the same key and never fired, now any earlier accepted proposal with the same type: and src: lifts; returned score is the rank. Real vault: 1345 candidates in 0.4 s, Stravinsky in 4 notes; top 10 = Lisbon, Amadora, Vo LTE, Andrey, DIGI PT, reddit.com, berlogabob, Антон, Porto, Reels) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds
-- [ ] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test
+- [x] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds
+- [x] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test
 - [x] W65.1b-1 (flint) test first: first name + another alias of the same page in one note = that page (user 2026-12-07: "Andrey" next to "@berlogabob" is me) (gpt-6-luna, 0 min, attempt 1)
 - [x] W65.1b-2 (flint) proposedEntities: skip such first-name mentions (done 2026-12-08: flint a2 pass, test by luna after 2 flint fails; real vault: berlogabob gone via alias on the user page, Andrey 27 -> 20 notes, 1339 candidates in 0.8 s) (flint-v1.1, 9 min, attempt 2)
 - [x] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
@@ -2879,14 +2879,14 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.4b-3a (terra) graph_flow passes the cached proposals; atlas_bar "All proposals (N)" switch (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W65.4b-3b (terra) graph.dart ghost tap opens ProposedEntitySheet with the Review handlers; Review passes onOpenInGraph (terra a2 code; Claude fixed the test: reject button was below the 800x600 surface)
 - [x] W65.4b-4 (terra) main Graph screen: lift the Review proposal closures to extension methods; graph_flow passes proposals, proposalCount and onProposedTap (W65.4b-3a only added the switch) (gpt-6.1-terra, 2 min, attempt 2)
-- [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
-- [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
+- [x] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
+- [x] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [x] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
   - 2026-12-08 second pass: Graph screen shows 10 dashed ghosts with ? labels, no overlap; rejected Amadora and created Vo LTE are gone; tapping the Lisbon ghost opens the sheet (type chips, Mentioned in). Small: sheet bolds 'lisbon' inside the handle paodelo.lisbon and shows a raw Typst escape 'close\-up' (W65.9)
   - 2026-12-08 Mac release build (8c6fb67c) on ~/.tylog/backups/w55-mac-check (enrich + notes refreshed from the real vault): Review shows "New pages? · this week" (Lisbon 109 notes, Amadora 41, Vo LTE 61); real example line with bold name + true sources; Not an entity on Amadora -> ledger reject proposed:amadora, card gone; Create page on Vo LTE -> notes/Vo LTE.typ + 61/61 mentioning notes linked surgically (#tylog.ref-note), ledger accept with type:equipment + src context. Graph screen ghosts NOT checked yet (window moved to another Space; did not steal focus)
-- [ ] W65.9 (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
-- [ ] W65.8 (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
-- [ ] W65.7 (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
+- [ ] W65.9 (-> W72.3/4) (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
+- [ ] W65.8 (-> W72.1/2) (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
+- [ ] W65.7 (-> W72.5-7) (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
 User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 min), flint with a write-and-stop prompt, codex luna/terra, save Claude tokens, loop with status. Runner: `tool/wave_loop.sh 66` (rows in docs/plans/w66/tasks.tsv, briefs in docs/plans/w66/briefs/, evidence in docs/plans/w66/evidence/, run log docs/plans/w66-runs.tsv). Status: docs/plans/w66/STATUS.md (updated each loop tick). Workers: flint = Dart tests with full code in the brief; luna = small impl + read-only investigations; terra = escalation; Sonnet = files over 1,000 lines (database_screen, entity_board, whiteboard); Claude = review, device, release.
@@ -3106,7 +3106,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.E-10 Articles-off: worker health finding "Articles is off" when bare links exist (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.E-11 pipeline test: _apply_ai_settings with only mode set returns None without KeyError and logs
 - [x] W67.E-12 pipeline: _apply_ai_settings tolerates a missing connection
-- [ ] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
+- [x] W67.E-13 Q15 MANUAL install the release on the Mac (Info.plist version), then check tasks.articles.mode is still watch
 - [x] W67.E-14 Articles-off: test that the app shows the worker hint file _system/enrich/articles-off.json as a health hint (flint-v1.1, 0 min, attempt 1)
 - [x] W67.E-15 Articles-off: show the hint in the Vault health block (parent lib/app_mobile.dart)
 - [x] W67.F-1 N25 test: audio card title = alias or title, raw title as subtitle when different (flint-v1.1, 0 min, attempt 1)
@@ -3215,8 +3215,8 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W68.13-1 test: library article long-press opens the menu (no direct delete); list clears the New button (frame w68_library approved 12-07) (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.13-2 library rows: long-press = ⋮ menu; bottom padding 88 (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W68.14 (user 12-07 P30 smoke) share "From whom?": one-tap last sender per app + up to 5 recents; Attach to today records source_app (test/w69/share_from_last_test.dart, attach_source_app_test.dart)
-- [ ] W68.15 (proposal 12-07, needs user yes) make release: skip the local `make test` when the suite already passed on HEAD (saves ~7 min)
-- [ ] W68.16 (proposal 12-07, needs user yes) release.yml: run platform builds alongside the test job, publish only if tests pass (66 -> ~35 min)
+- [x] W68.15 (proposal 12-07, needs user yes) make release: skip the local `make test` when the suite already passed on HEAD (saves ~7 min)
+- [x] W68.16 (proposal 12-07, needs user yes) release.yml: run platform builds alongside the test job, publish only if tests pass (66 -> ~35 min)
 
 ## Wave PUB: public packages (2026-12-07)
 - [x] PUB.1 TypstRAG: luna checks (doctor, smoke, eval); terra makes `uvx` install work outside the repo; Claude deletes the stray transcript, tags v0.1.1 — done 2026-12-07: v0.1.1 pushed (91ee3e9), uvx doctor passes outside the repo
@@ -3264,3 +3264,14 @@ Results 2026-12-08:
 - [x] Thesis .md decisions (user 2026-12-08): keep everything; old drafts stay in archive, IADE guide submodule untouched, placeholders/meeting .md/email report kept
 - [x] OLT.8 cause: source lists ~3x lessons for the same weeks (2556/2561 stored kept; +3805 groups outside IADE's programme tree, +1593 on Mestrado em Marketing e Inovação). User: accept all. lessons backed up (11348 rows, ~/.tylog/backups/olt8/), `timetable.py --force`: upserted 8013, deleted 5; sync+deploy dispatched
 - [x] W71.6 result: thesis repo snapshot 7a26592 + conversion 8c02e89 (local, not pushed); backup ~/.tylog/backups/thesis-2026-12-08; copy proof: main.pdf 20 pages, text identical; 16 notes compile, page counts unchanged; vault-health on the copy: 0 missing-note-header in 131 thesis files after the CLI fix (bin/tylog.dart accepted only tylog.note.with; now also a `#metadata(...) <tylog-note>` line, test added). Needs `make install-indexer` with the next release
+
+## Wave 72 (2026-12-08): W65.7/8/9 + leftovers, then release 0.38.0
+Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3.md (user-approved). Runner: `bash tool/wave_loop.sh 72`. Stale parents ticked (W65.1/2/4/5, W67.E-13, W68.15/16).
+- [ ] W72.1 (luna) test first: Create page links in one batch, card hidden at once, progress
+- [ ] W72.2 (terra) Create page: refresh once, optimistic card, "Linking n of N"
+- [ ] W72.3 (luna) test first: proposal lines plain text, whole-word bold
+- [ ] W72.4 (luna) proposalPlainLine + proposalBoldRange wired into the sheet and cards
+- [ ] W72.5 (luna) test first: tool/proposal_metrics.py
+- [ ] W72.6 (luna) tool/proposal_metrics.py
+- [ ] W72.7 (Claude) proposal metrics on the real vault (read-only) into W65.7; closes W71.12
+- [ ] W72.8 (Claude) CHANGELOG Unreleased, full `make test`, merge main, `make release KIND=minor` -> 0.38.0 (closes W70.2), install-indexer, memory
