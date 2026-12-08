@@ -2863,10 +2863,18 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [ ] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test
 - [x] W65.1b-1 (flint) test first: first name + another alias of the same page in one note = that page (user 2026-12-07: "Andrey" next to "@berlogabob" is me) (gpt-6-luna, 0 min, attempt 1)
 - [x] W65.1b-2 (flint) proposedEntities: skip such first-name mentions (done 2026-12-08: flint a2 pass, test by luna after 2 flint fails; real vault: berlogabob gone via alias on the user page, Andrey 27 -> 20 notes, 1339 candidates in 0.8 s) (flint-v1.1, 9 min, attempt 2)
-- [ ] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
+- [x] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
 - [x] W65.3-graph (terra) desktop graph with ghost nodes + "proposed" Kind chip (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W65.3-review (terra) phone Review "New pages? · this week" cards (gpt-6.1-terra, 0 min, attempt 1)
+User 2026-12-08: frames approved with fixes (real example line + true sources on the card, spaces around the bold name, no overlapping graph labels, every proposal a ghost; top 10 by default, all via a switch). Renders design/render/w65/.
+- [ ] W65.4a-1 (flint) test first: loadAllEnrichMentions(storage)
+- [ ] W65.4a-2 (flint) loadAllEnrichMentions
+- [ ] W65.5a-1 (flint) test first + stub: ProposedEntityCard / ProposedEntitySheet
+- [ ] W65.5a-2 (terra) card + sheet widgets per frames
+- [ ] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention
+- [ ] W65.4b-1 (terra) graph ghost nodes: buildAtlasMap + AtlasState.allProposals + test
+- [ ] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
