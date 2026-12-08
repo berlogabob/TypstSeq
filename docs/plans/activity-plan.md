@@ -2882,6 +2882,8 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
+  - 2026-12-08 Mac release build (8c6fb67c) on ~/.tylog/backups/w55-mac-check (enrich + notes refreshed from the real vault): Review shows "New pages? · this week" (Lisbon 109 notes, Amadora 41, Vo LTE 61); real example line with bold name + true sources; Not an entity on Amadora -> ledger reject proposed:amadora, card gone; Create page on Vo LTE -> notes/Vo LTE.typ + 61/61 mentioning notes linked surgically (#tylog.ref-note), ledger accept with type:equipment + src context. Graph screen ghosts NOT checked yet (window moved to another Space; did not steal focus)
+- [ ] W65.8 (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
 - [ ] W65.7 (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
