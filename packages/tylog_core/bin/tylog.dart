@@ -399,7 +399,8 @@ Future<String> generateHealthReport(Directory root) async {
         issues.add({'path': path, 'code': 'unreadable'});
         continue;
       }
-      if (!RegExp(r'#show\s*:\s*tylog\.note\.with\s*\(').hasMatch(source)) {
+      if (!RegExp(r'#show\s*:\s*tylog\.note\.with\s*\(').hasMatch(source) &&
+          !RegExp(r'^#metadata\(.*\)\s*<tylog-note>', multiLine: true).hasMatch(source)) {
         issues.add({'path': path, 'code': 'missing-note-header'});
       }
       if (source.split('\n').any(_isAutoEntitiesMarkerLine)) {

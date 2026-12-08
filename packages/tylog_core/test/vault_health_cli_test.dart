@@ -17,6 +17,10 @@ void main() {
     await File('${notes.path}/a.typ').writeAsString(good);
     await File('${notes.path}/bad.typ').writeAsString('{"revision": 1}');
     await File('${notes.path}/empty.typ').writeAsString('');
+    // W71.6: thesis chapters carry only an inline metadata header (no import).
+    await File('${notes.path}/chapter.typ').writeAsString(
+      '#metadata((id: "thesis-ch01-x", title: "X", kind: "chapter")) <tylog-note>\n= X\n',
+    );
     final result = await Process.run(Platform.resolvedExecutable, [
       'run',
       'bin/tylog.dart',
@@ -41,6 +45,10 @@ void main() {
         {'path': 'notes/bad.typ', 'code': 'missing-note-header'},
         {'path': 'notes/empty.typ', 'code': 'missing-note-header'},
       ]),
+    );
+    expect(
+      issues.where((issue) => issue['path'] == 'notes/chapter.typ'),
+      isEmpty,
     );
     expect(await File('${notes.path}/a.typ').readAsString(), good);
     expect(
