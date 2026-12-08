@@ -66,7 +66,10 @@ extension _GraphFlow on _HomeScreenState {
         : const <(String, String)>[];
     final key = (
       revision: workspace.indexRevision,
-      pendingRevision: Object.hash(Object.hashAll(pending), proposals),
+      pendingRevision: Object.hash(
+        Object.hashAll(pending),
+        Object.hashAll(proposals.map((p) => p.key)),
+      ),
       mode: _atlas.map,
       filter: _atlas.graphKey,
       focus: _graphFocusPath,

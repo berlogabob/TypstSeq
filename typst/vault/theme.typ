@@ -4,7 +4,7 @@
     set page(width: float(sys.inputs.at("tylog-page-width")) * 1pt, height: auto, margin: 12pt)
     set text(font: "Libertinus Serif", size: 11pt)
     context {
-    set heading(numbering: if query(<tylog-note>).any(it => it.value.at("kind", default: none) == "daily") { none } else { "1.1" })
+    set heading(numbering: none)
     show link: it => underline(text(fill: rgb("#1a56c4"), it))
     body
     }

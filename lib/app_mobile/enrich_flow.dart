@@ -1129,8 +1129,9 @@ extension _EnrichIncoming on _HomeScreenState {
                 path: path,
                 title: currentIndex.notesByPath[path]?.title ?? path,
                 subtitle: path.split('/').first,
-                line: enrichPlainLine(sourceLines[mention.line - 1])
-                    .replaceAllMapped(RegExp(r'\\(.)'), (match) => match[1]!),
+                line: enrichPlainLine(
+                  sourceLines[mention.line - 1],
+                ).replaceAllMapped(RegExp(r'\\(.)'), (match) => match[1]!),
               ));
             }
           } catch (_) {
@@ -1200,20 +1201,19 @@ extension _EnrichIncoming on _HomeScreenState {
         )
         .toSet()
         .toList();
-    final messenger = mounted ? ScaffoldMessenger.maybeOf(context) : null;
-    // One SnackBar for the whole run; closing and reopening per note trips
+    // One snack for the whole run; closing and reopening per note trips
     // the Scaffold's snack bar queue assertion.
     final linking = ValueNotifier<int>(0);
-    final progress = paths.isEmpty
+    final progress = paths.isEmpty || !mounted
         ? null
-        : messenger?.showSnackBar(
-            SnackBar(
-              content: ValueListenableBuilder<int>(
-                valueListenable: linking,
-                builder: (_, n, _) => Text('Linking $n of ${paths.length}'),
-              ),
-              duration: const Duration(days: 1),
+        : showSnack(
+            context,
+            'Linking',
+            content: ValueListenableBuilder<int>(
+              valueListenable: linking,
+              builder: (_, n, _) => Text('Linking $n of ${paths.length}'),
             ),
+            duration: const Duration(days: 1),
           );
     try {
       for (var i = 0; i < paths.length; i++) {

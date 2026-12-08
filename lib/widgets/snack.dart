@@ -6,9 +6,11 @@ import 'constants.dart';
 ///
 /// [duration] overrides the default display time, for messages the user has to
 /// act on elsewhere before they disappear.
-void showSnack(
+/// [content] replaces the text, for a message that updates while it shows.
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnack(
   BuildContext context,
   String message, {
+  Widget? content,
   SnackBarAction? action,
   Duration? duration,
   // Flutter keeps a snack with an action until dismissed; false lets it go.
@@ -16,9 +18,9 @@ void showSnack(
   // Floats the snack this far above the bottom edge, clear of a button there.
   double? bottomInset,
 }) {
-  ScaffoldMessenger.of(context).showSnackBar(
+  return ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: content ?? Text(message),
       action: action,
       duration: duration ?? const Duration(milliseconds: 4000),
       persist: persist,
