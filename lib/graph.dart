@@ -667,7 +667,9 @@ class _GraphViewState extends State<GraphView>
     final positions = _positions;
     if (positions == null) return;
     final clusters = _clusters;
-    if (_collapsed && clusters != null) {
+    if (_collapsed &&
+        clusters != null &&
+        !widget.graph.nodes.any((node) => node.noteKind == 'proposed')) {
       // Nearest zone whose radius contains the tap (canvas coords).
       ClusterAgg? hit;
       var best = double.infinity;
@@ -1586,6 +1588,7 @@ class GraphPainter extends CustomPainter {
     if (communities != null &&
         aggs != null &&
         aggs.length >= 2 &&
+        !graph.nodes.any((node) => node.noteKind == 'proposed') &&
         scale < kLodZoomThreshold) {
       _paintZones(canvas, scale);
       return;
@@ -1669,6 +1672,7 @@ class GraphPainter extends CustomPainter {
       if (edge.from == selectedPath) neighbors.add(edge.to);
       if (edge.to == selectedPath) neighbors.add(edge.from);
     }
+    final labelRects = <Rect>[];
     for (final node in graph.nodes) {
       final center = positions[node.path];
       if (center == null) continue;
@@ -1676,6 +1680,7 @@ class GraphPainter extends CustomPainter {
       final selected = node.path == selectedPath;
       final related = selected || neighbors.contains(node.path);
       final isEntity = node.kind != GraphNodeKind.note;
+      final isProposed = node.noteKind == 'proposed';
       final radius = _radiusFor(node);
       final baseColor =
           lensColor(node, lens, colorScheme, communities: communities) ??
@@ -1702,8 +1707,21 @@ class GraphPainter extends CustomPainter {
         )
         ..style = PaintingStyle.stroke
         ..strokeWidth = selected ? 3 : 1;
-      canvas.drawCircle(center, radius, fill);
-      canvas.drawCircle(center, radius, stroke);
+      if (isProposed) {
+        final circle = Path()
+          ..addOval(Rect.fromCircle(center: center, radius: radius));
+        for (final metric in circle.computeMetrics()) {
+          for (var start = 0.0; start < metric.length; start += 8) {
+            canvas.drawPath(
+              metric.extractPath(start, math.min(start + 4, metric.length)),
+              stroke,
+            );
+          }
+        }
+      } else {
+        canvas.drawCircle(center, radius, fill);
+        canvas.drawCircle(center, radius, stroke);
+      }
       if (node.problemCount > 0) {
         canvas.drawCircle(
           center,
@@ -1717,7 +1735,7 @@ class GraphPainter extends CustomPainter {
 
       // Note labels appear only near the selection to cut clutter; concept/work
       // hubs are always labelled so the map reads as a set of named topics.
-      if (!related && !isEntity && !alwaysLabel) continue;
+      if (!related && !isEntity && !isProposed && !alwaysLabel) continue;
       final title = node.kind == GraphNodeKind.concept
           ? prettyGraphLabel(node.title)
           : node.title;
@@ -1725,7 +1743,9 @@ class GraphPainter extends CustomPainter {
         text: TextSpan(
           text: title,
           style: labelStyle.copyWith(
-            color: faded(colorScheme.onSurface),
+            color: faded(
+              isProposed ? colorScheme.onSurfaceVariant : colorScheme.onSurface,
+            ),
             fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
           ),
           children: [
@@ -1755,10 +1775,12 @@ class GraphPainter extends CustomPainter {
           textPainter
             ..textAlign = TextAlign.left
             ..layout(maxWidth: maxWidth);
-          textPainter.paint(
-            canvas,
-            center + Offset(radius + 6, -textPainter.height / 2),
-          );
+          final offset = center + Offset(radius + 6, -textPainter.height / 2);
+          final rect = offset & Size(textPainter.width, textPainter.height);
+          if (!labelRects.any(rect.overlaps)) {
+            labelRects.add(rect);
+            textPainter.paint(canvas, offset);
+          }
           continue;
         }
         final daysPainter = TextPainter(
@@ -1778,6 +1800,14 @@ class GraphPainter extends CustomPainter {
           ..layout(maxWidth: maxWidth);
         final top = -(textPainter.height + daysPainter.height) / 2;
         final left = radius + 6;
+        final rect =
+            (center + Offset(left, top)) &
+            Size(
+              math.max(textPainter.width, daysPainter.width),
+              textPainter.height + daysPainter.height,
+            );
+        if (labelRects.any(rect.overlaps)) continue;
+        labelRects.add(rect);
         textPainter.paint(canvas, center + Offset(left, top));
         daysPainter.paint(
           canvas,
@@ -1786,10 +1816,12 @@ class GraphPainter extends CustomPainter {
         continue;
       }
       textPainter.layout(maxWidth: 96);
-      textPainter.paint(
-        canvas,
-        center + Offset(-textPainter.width / 2, radius + 4),
-      );
+      final offset = center + Offset(-textPainter.width / 2, radius + 4);
+      final rect = offset & Size(textPainter.width, textPainter.height);
+      if (!labelRects.any(rect.overlaps)) {
+        labelRects.add(rect);
+        textPainter.paint(canvas, offset);
+      }
     }
   }
 
