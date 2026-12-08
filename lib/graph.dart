@@ -14,6 +14,9 @@ import 'widgets/app_icons.dart';
 import 'widgets/ds/app_empty_state.dart';
 import 'widgets/loading.dart';
 
+export 'widgets/proposed_entities.dart'
+    show ProposedEntityCard, ProposedEntitySheet;
+
 export 'package:tylog_core/graph.dart'
     show
         GraphEdge,
@@ -125,6 +128,7 @@ class GraphView extends StatefulWidget {
     this.onRejectSuggestion,
     this.initialSelectedPath,
     this.onSelectionChanged,
+    this.onProposedTap,
   });
 
   final NoteGraph graph;
@@ -147,6 +151,7 @@ class GraphView extends StatefulWidget {
   final Future<void> Function(String from, String to)? onRejectSuggestion;
   final String? initialSelectedPath;
   final ValueChanged<String?>? onSelectionChanged;
+  final ValueChanged<String>? onProposedTap;
 
   /// Community assignment (from [computeCommunities]): node colours under the
   /// Topic lens on every map; on Network also clustered layout and zones.
@@ -510,8 +515,14 @@ class _GraphViewState extends State<GraphView>
                                 ),
                               FilledButton.tonalIcon(
                                 key: const Key('graph-open'),
-                                onPressed: () =>
-                                    widget.onOpenPath(selected.path),
+                                onPressed: () {
+                                  if (selected.noteKind == 'proposed' &&
+                                      widget.onProposedTap != null) {
+                                    widget.onProposedTap!(selected.path);
+                                  } else {
+                                    widget.onOpenPath(selected.path);
+                                  }
+                                },
                                 icon: const Icon(Icons.open_in_new),
                                 label: const Text('Open'),
                               ),
@@ -592,6 +603,14 @@ class _GraphViewState extends State<GraphView>
   }
 
   void _setSelectedPath(String? path) {
+    if (path != null &&
+        widget.onProposedTap != null &&
+        widget.graph.nodes.any(
+          (node) => node.path == path && node.noteKind == 'proposed',
+        )) {
+      widget.onProposedTap!(path);
+      return;
+    }
     if (_selectedPath == path) return;
     setState(() => _selectedPath = path);
     widget.onSelectionChanged?.call(path);

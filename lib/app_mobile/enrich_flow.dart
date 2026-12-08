@@ -1205,6 +1205,25 @@ extension _EnrichIncoming on _HomeScreenState {
       _proposalCache[this] = null;
     }
 
+    Future<void> showProposal(ProposedEntity entity, BuildContext context) =>
+        showAppSheet<void>(
+          context,
+          isScrollControlled: true,
+          builder: (sheetContext) => ProposedEntitySheet(
+            entity: entity,
+            mentions: proposalData.lines[entity.key] ?? const [],
+            onCreate: (type) async {
+              if (await createProposal(entity, type) && sheetContext.mounted) {
+                Navigator.pop(sheetContext);
+              }
+            },
+            onReject: () async {
+              await rejectProposal(entity);
+              if (sheetContext.mounted) Navigator.pop(sheetContext);
+            },
+          ),
+        );
+
     List<String>? paths;
     var cursor = 0;
     var more = false;
@@ -1823,20 +1842,98 @@ extension _EnrichIncoming on _HomeScreenState {
                                 proposalData.proposals.any(
                                   (p) => !removedProposals.contains(p.key),
                                 ))
-                              EnrichReview(
-                                decisions: const [],
-                                proposals: proposalData.proposals
-                                    .where(
-                                      (p) => !removedProposals.contains(p.key),
-                                    )
-                                    .toList(),
-                                proposalMentions: proposalData.lines,
-                                onCreateProposal: createProposal,
-                                onRejectProposal: rejectProposal,
-                                onAccept: (_, _) {},
-                                onReject: (_, _) {},
-                                onCreate: (_) {},
-                                onIgnore: (_) {},
+                              Column(
+                                children: [
+                                  const Text('New pages? · this week'),
+                                  for (final entity in proposalData.proposals)
+                                    if (!removedProposals.contains(entity.key))
+                                      ProposedEntityCard(
+                                        entity: entity,
+                                        exampleLine:
+                                            proposalData
+                                                .lines[entity.key]
+                                                ?.firstOrNull
+                                                ?.line ??
+                                            '',
+                                        onCreate: () async {
+                                          await createProposal(
+                                            entity,
+                                            entity.type,
+                                          );
+                                          if (context.mounted) {
+                                            setSheetState(() {});
+                                          }
+                                        },
+                                        onReject: () async {
+                                          await rejectProposal(entity);
+                                          if (context.mounted) {
+                                            setSheetState(() {});
+                                          }
+                                        },
+                                        onChangeType: () async {
+                                          await showProposal(entity, context);
+                                          if (context.mounted) {
+                                            setSheetState(() {});
+                                          }
+                                        },
+                                        onOpenInGraph: () async {
+                                          const atlas = AtlasState(
+                                            map: 'allFiles',
+                                            allProposals: true,
+                                          );
+                                          final graph = buildAtlasMap(
+                                            atlas,
+                                            currentIndex,
+                                            proposed: proposalData.proposals,
+                                          );
+                                          await Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (graphContext) => Scaffold(
+                                                appBar: AppBar(
+                                                  title: const Text('Graph'),
+                                                ),
+                                                body: GraphView(
+                                                  graph: graph,
+                                                  atlas: atlas,
+                                                  currentPath: null,
+                                                  initialSelectedPath:
+                                                      'proposed:${entity.key}',
+                                                  onOpenPath: (path) =>
+                                                      unawaited(
+                                                        _openPath(path),
+                                                      ),
+                                                  onProposedTap: (path) {
+                                                    final selected = proposalData
+                                                        .proposals
+                                                        .where(
+                                                          (p) =>
+                                                              'proposed:${p.key}' ==
+                                                                  path &&
+                                                              !removedProposals
+                                                                  .contains(
+                                                                    p.key,
+                                                                  ),
+                                                        )
+                                                        .firstOrNull;
+                                                    if (selected != null) {
+                                                      unawaited(
+                                                        showProposal(
+                                                          selected,
+                                                          graphContext,
+                                                        ),
+                                                      );
+                                                    }
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                          if (context.mounted) {
+                                            setSheetState(() {});
+                                          }
+                                        },
+                                      ),
+                                ],
                               ),
                             if (type == ReviewQueueType.mentions &&
                                 views != null &&

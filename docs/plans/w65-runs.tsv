@@ -27,3 +27,5 @@ W65.5b	gpt-6.1-terra	20:43	3	lib/app_mobile/enrich_flow.dart,lib/widgets/enrich_
 W65.5b	gpt-6.1-terra	20:47	2	lib/app_mobile/enrich_flow.dart,lib/widgets/enrich_review.dart,test/w65/proposed_review_test.dart	0	pass	2
 W65.4b-3a	gpt-6.1-terra	20:49	0		0	fail	1
 W65.4b-3a	gpt-6.1-terra	20:50	1	lib/widgets/atlas_bar.dart,test/w65/graph_ghost_tap_test.dart	0	pass	2
+W65.4b-3b	gpt-6.1-terra	20:51	0		0	fail	1
+W65.4b-3b	gpt-6.1-terra	20:52	2	lib/graph.dart,lib/app_mobile/enrich_flow.dart,test/w65/graph_ghost_tap_test.dart	0	fail	2
