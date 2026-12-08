@@ -5,9 +5,24 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Added
+
+- Review › "New pages? · this week": names seen in several notes or sources but with no page yet, ten a week. Each card shows a real line from a note and where the name came from. Create page links every mention; Not an entity hides the name for good; Change type and Open in graph are in ⋮.
+- Graph: proposed pages appear as dashed "Name?" nodes (top ten by default, "All proposals (N)" under Show). Tap one to create or dismiss it.
+- `tool/proposal_metrics.py <vault>`: proposals shown, accepted and rejected per week, with pages created and sources.
+
+### Changed
+
+- Daily notes print without heading numbers (Quick Look, PDF, preview); other notes keep 1, 1.1. Unedited vault themes upgrade by themselves.
+- Mac, Windows, Linux: kanban cards drag with a plain mouse drag; touch keeps the long press.
+- Create page hides its card at once, shows "Linking n of N" and refreshes the index once at the end.
+- Vault health accepts a one-line `#metadata(...) <tylog-note>` header, so thesis chapters that keep their own template no longer show as missing a header.
+- Releases: `make release` skips the local test run when the suite already passed on the same commit, and the platform builds run beside the tests (publishing still waits for them).
+
 ### Fixed
 
 - A mention picked at the end of a line now gets a space after it, so the next @ opens the list.
+- Proposal cards no longer bold a name inside an account or web address, and show plain text instead of Typst escapes.
 
 ## 0.37.0+201
 
