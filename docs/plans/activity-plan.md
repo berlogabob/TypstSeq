@@ -2877,7 +2877,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [ ] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
-- [ ] W65.6 (Claude) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
+- [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
 - [ ] W65.7 (Haiku + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
