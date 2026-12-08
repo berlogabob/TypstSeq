@@ -2886,7 +2886,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
   - 2026-12-08 Mac release build (8c6fb67c) on ~/.tylog/backups/w55-mac-check (enrich + notes refreshed from the real vault): Review shows "New pages? · this week" (Lisbon 109 notes, Amadora 41, Vo LTE 61); real example line with bold name + true sources; Not an entity on Amadora -> ledger reject proposed:amadora, card gone; Create page on Vo LTE -> notes/Vo LTE.typ + 61/61 mentioning notes linked surgically (#tylog.ref-note), ledger accept with type:equipment + src context. Graph screen ghosts NOT checked yet (window moved to another Space; did not steal focus)
 - [ ] W65.9 (-> W72.3/4) (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
 - [ ] W65.8 (-> W72.1/2) (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
-- [ ] W65.7 (-> W72.5-7) (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
+- [x] W65.7 (-> W72.5-7, `python3 tool/proposal_metrics.py <vault> [--json]`) (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
 User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 min), flint with a write-and-stop prompt, codex luna/terra, save Claude tokens, loop with status. Runner: `tool/wave_loop.sh 66` (rows in docs/plans/w66/tasks.tsv, briefs in docs/plans/w66/briefs/, evidence in docs/plans/w66/evidence/, run log docs/plans/w66-runs.tsv). Status: docs/plans/w66/STATUS.md (updated each loop tick). Workers: flint = Dart tests with full code in the brief; luna = small impl + read-only investigations; terra = escalation; Sonnet = files over 1,000 lines (database_screen, entity_board, whiteboard); Claude = review, device, release.
@@ -3251,7 +3251,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.9 (Claude) Mac: (already 0.37.0+201, no install; mode watch; Quick Look ok; drag -> W71.14/15) install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
 - [x] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
 - [x] W71.11 (Claude) W36.29 status doc v2 (8 Dec re-check section: loans 0, 83 equipment + 51 places, timetable 8,013 lessons; human parts still pending, W36.29 stays open): fill what is measurable now; W36.27 seconds + shelf count stay marked pending
-- [ ] W71.12 (Claude) W65.6 Mac-copy check (done) + W65.7 metric review after the W65 rows
+- [x] W71.12 (Claude) W65.6 Mac-copy check (done) + W65.7 metric review after the W65 rows
 - [x] W71.14 (luna) test first: desktop kanban cards drag without a long press (gpt-6-luna, 0 min, attempt 2)
 - [x] W71.15 (terra) entity_board: Draggable on desktop, LongPressDraggable on touch (gpt-6.1-terra, 1 min, attempt 1)
 Results 2026-12-08:
@@ -3272,6 +3272,6 @@ Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3
 - [x] W72.3 (luna) test first: proposal lines plain text, whole-word bold (gpt-6-luna, 0 min, attempt 1)
 - [x] W72.4 (luna) proposalPlainLine + proposalBoldRange wired into the sheet and cards (gpt-6-luna, 1 min, attempt 2)
 - [x] W72.5 (luna) test first: tool/proposal_metrics.py (gpt-6-luna, 1 min, attempt 1)
-- [ ] W72.6 (luna) tool/proposal_metrics.py
-- [ ] W72.7 (Claude) proposal metrics on the real vault (read-only) into W65.7; closes W71.12
+- [x] W72.6 (luna) tool/proposal_metrics.py (terra/luna blocked on a wrong test: weeks swapped, duplicate shown counted; Claude fixed the expectations, pages = distinct keys, load() also reads _system/enrich/shown/ where the app writes shown rows)
+- [x] W72.7 (Claude) proposal metrics: real vault has no proposed: rows yet (feature unreleased); Mac copy 2026-W50: shown 10, accepted 1, rejected 1, rate 50%, pages 1, src screenshots=1 = hand count; closes W71.12
 - [ ] W72.8 (Claude) CHANGELOG Unreleased, full `make test`, merge main, `make release KIND=minor` -> 0.38.0 (closes W70.2), install-indexer, memory

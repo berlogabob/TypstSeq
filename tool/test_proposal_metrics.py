@@ -38,21 +38,21 @@ def test_metrics_weekly_counts_and_attribution():
     assert pm.metrics(_rows()) == [
         {
             "week": "2026-W02",
-            "shown": 2,
-            "accepted": 1,
-            "rejected": 1,
-            "accept_rate": 0.5,
-            "pages": 1,
-            "by_source": {"import": 1, "manual": 1},
-        },
-        {
-            "week": "2026-W03",
-            "shown": 2,
+            "shown": 1,
             "accepted": 1,
             "rejected": 1,
             "accept_rate": 0.5,
             "pages": 1,
             "by_source": {"manual": 2},
+        },
+        {
+            "week": "2026-W03",
+            "shown": 1,
+            "accepted": 1,
+            "rejected": 1,
+            "accept_rate": 0.5,
+            "pages": 1,
+            "by_source": {"import": 1, "manual": 1},
         },
     ]
 
@@ -124,3 +124,13 @@ def test_cli_json_output(tmp_path):
             "by_source": {"voice": 1},
         }
     ]
+
+
+def test_load_reads_shown_folder(tmp_path):
+    shown = tmp_path / "_system" / "enrich" / "shown"
+    shown.mkdir(parents=True)
+    (shown / "dev.jsonl").write_text(
+        json.dumps(_row("2026-01-05T09:00:00Z", "shown", "proposed:a")) + "\n",
+        encoding="utf-8",
+    )
+    assert pm.metrics(pm.load(tmp_path))[0]["shown"] == 1
