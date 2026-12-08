@@ -3248,7 +3248,7 @@ Results 2026-12-08:
 - [x] W71.10 OLT.7 fixed: d7159f0 (luna), CI Test green on branch, Pages deploy job success 2026-12-08 18:38; live form not clicked through yet
 - [ ] OLT.8 (user check) timetable scrape guard refuses every run since 2026-12-07: 8013 lessons scraped vs 2561 stored (>25%); 1926 pages, 0 failed. New semester or a scraper double-count? Deploys still go out (OLT.6)
 - [x] W71.7 thesis .md review (terra, read-only): ~/.tylog/w71/thesis-md-review.md, keep 31 / delete 26 (16 are pt-pt pages in the IADE guide submodule) / merge 3; user decides later
-- [ ] W71.13 Quick Look renders headings numbered ("1", "1.1"), app does not: match the app (no numbering) in TypstQuickLook
+- [ ] W71.13 (luna) theme v3: daily notes without heading numbers (user 2026-12-08: daily only; Quick Look/PDF showed "1", "1.1"); unedited v2 upgrades
 - [x] E-13 tasks.articles.mode = watch on Mac 0.37.0+201; Quick Look registered 0.37.0 and renders in Finder (space bar, 2026-12-08)
 - [x] W71.8 E-16 re-fetch: 133/135 re-rendered 2026-12-08 (2 refused by source: kdnuggets 403, nature empty); backup ~/.tylog/backups/w67-refetch/2026-12-08 (135); sample of 4: images 0->1..8, user properties unchanged (adds llm_model/llm_provider), all compile
 - [x] Thesis .md decisions (user 2026-12-08): keep everything; old drafts stay in archive, IADE guide submodule untouched, placeholders/meeting .md/email report kept
