@@ -131,6 +131,24 @@ const legacyManagedThemeV2 = '''// tylog-theme-version: 2
 
 ''';
 
+// The first v2 (before W67.C-8 changed it without a version bump); real vaults still carry it.
+const legacyManagedThemeV2a = '''// tylog-theme-version: 2
+#let document(body) = {
+  if "tylog-page-width" in sys.inputs {
+    set page(width: float(sys.inputs.at("tylog-page-width")) * 1pt, height: auto, margin: 12pt)
+    set text(font: "Libertinus Serif", size: 11pt)
+    set heading(numbering: "1.1")
+    body
+  } else {
+    set page(paper: sys.inputs.at("tylog-paper", default: "a4"), margin: 2cm)
+    set text(font: "Libertinus Serif", size: 11pt)
+    set heading(numbering: "1.1")
+    body
+  }
+}
+
+''';
+
 Future<void> initializeVaultStorage(
   VaultStorage storage, {
   required Map<String, List<int>> managedFiles,
@@ -186,7 +204,8 @@ Future<void> initializeVaultStorage(
   for (final path in [TylogVaultPaths.theme, TylogVaultPaths.export]) {
     if (!await storage.exists(path) ||
         (path == TylogVaultPaths.theme &&
-            [legacyManagedTheme.trimRight(), legacyManagedThemeV2.trimRight()]
+            [legacyManagedTheme, legacyManagedThemeV2, legacyManagedThemeV2a]
+                .map((theme) => theme.trimRight())
                 .contains((await storage.readText(path)).trimRight()))) {
       await storage.writeBytes(path, managedFiles[path]!);
     }

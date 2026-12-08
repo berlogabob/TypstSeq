@@ -9,7 +9,7 @@ import 'package:tylog/report.dart' show withPaper;
 import 'package:tylog/vault.dart';
 import 'package:tylog/vault_registry.dart';
 import 'package:tylog_core/src/vault.dart'
-    show legacyManagedTheme, legacyManagedThemeV2;
+    show legacyManagedTheme, legacyManagedThemeV2, legacyManagedThemeV2a;
 import 'support/temp_dir.dart';
 
 void main() {
@@ -27,6 +27,8 @@ void main() {
       legacyManagedTheme.trimRight(),
       legacyManagedThemeV2,
       legacyManagedThemeV2.trimRight(),
+      legacyManagedThemeV2a,
+      legacyManagedThemeV2a.trimRight(),
     ]) {
       await theme.writeAsString(legacy);
       await vault.ensureCreated();
