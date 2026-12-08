@@ -3248,9 +3248,9 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.6 (Claude) thesis apply: commit projects/thesis as-is, dry run on a copy, compile main.typ before/after (same pages + text), Hermes idle, apply, scanner missing-note-header 0
 - [x] W71.7 (luna, read-only, Claude checks) thesis .md review: 60 files, one line each + keep/delete/merge suggestion; report outside the repo (private), user decides later
 - [x] W71.8 (Claude) E-16: back up then re-fetch ~730 articles (~/.tylog/gold/w67-refetch-list.txt, refetch_lost_images.py --apply), sample diff check after
-- [ ] W71.9 (Claude) Mac: install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
+- [x] W71.9 (Claude) Mac: (already 0.37.0+201, no install; mode watch; Quick Look ok; drag -> W71.14/15) install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
 - [x] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
-- [ ] W71.11 (Claude) W36.29 status doc v2: fill what is measurable now; W36.27 seconds + shelf count stay marked pending
+- [x] W71.11 (Claude) W36.29 status doc v2 (8 Dec re-check section: loans 0, 83 equipment + 51 places, timetable 8,013 lessons; human parts still pending, W36.29 stays open): fill what is measurable now; W36.27 seconds + shelf count stay marked pending
 - [ ] W71.12 (Claude) W65.6 Mac-copy check (done) + W65.7 metric review after the W65 rows
 - [x] W71.14 (luna) test first: desktop kanban cards drag without a long press (gpt-6-luna, 0 min, attempt 2)
 - [x] W71.15 (terra) entity_board: Draggable on desktop, LongPressDraggable on touch (gpt-6.1-terra, 1 min, attempt 1)

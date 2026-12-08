@@ -84,6 +84,10 @@ Measured office taps (plan W36.14, in the browser, from the screen where the job
 
 The physical count of R15 and the Vitrine, compared with the spreadsheet, has not been done. Labels are not on yet. There is no snapshot before or after. The last live snapshot is from 2026-11-17: 28 places, 0 counted, 83 tagged units, 210 movements. It was not re-run for this version.
 
+= Re-check, 8 Dec
+
+`tylog loans` on the real vault still returns only its header row (0.3 s), so the loan figures stay empty. The 134 lab notes in `notes/labs/inventory` are 83 equipment notes and 51 place notes; the earlier "134 equipment notes" counts both kinds. The office timetable import now stores 8,013 lessons for 7 Dec to 30 Jan instead of 2,561: since 7 Dec the source also lists other schools' groups, and the user chose to keep them all (plan OLT.8). The effort table and the shelf count are unchanged and still pending.
+
 = What is still open
 
 #scorecard((
