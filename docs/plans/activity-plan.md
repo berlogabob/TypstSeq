@@ -2872,10 +2872,12 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.4a-2 (luna) loadAllEnrichMentions (gpt-6-luna, 0 min, attempt 1)
 - [x] W65.5a-1 (luna) test first + stub: ProposedEntityCard / ProposedEntitySheet (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.5a-2 (terra) card + sheet widgets per frames (gpt-6.1-terra, 1 min, attempt 1)
+- [ ] W65.5b-0 (luna) ProposedEntityCard: optional onOpenInGraph, item hidden when null
 - [ ] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention [reopened 2026-12-08: the loop ticked an empty attempt; terra asked for lib/widgets/proposed_entities.dart, now allowed]
 - [x] W65.4b-1 (terra) graph ghost nodes: buildAtlasMap + AtlasState.allProposals + test (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet (gpt-6.1-terra, 1 min, attempt 1) [partial: dashed ghosts + no label overlap only; rest in W65.4b-3]
-- [ ] W65.4b-3 (terra) graph: pass the cached proposals, "All proposals (N)" switch, ghost tap opens ProposedEntitySheet with the Review handlers (after W65.5b)
+- [ ] W65.4b-3a (terra) graph_flow passes the cached proposals; atlas_bar "All proposals (N)" switch
+- [ ] W65.4b-3b (terra) graph.dart ghost tap opens ProposedEntitySheet with the Review handlers; Review passes onOpenInGraph
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
