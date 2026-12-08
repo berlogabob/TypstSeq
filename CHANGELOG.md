@@ -3,19 +3,16 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased
+## 0.37.0+201
 
 ### Added
 
 - Proposed entities core (Wave 65): unlinked names seen in 2+ notes or sources are grouped and ranked into a weekly top 10; a first name next to another alias of a page counts as that page. No UI yet.
-
-## 0.37.0+200
-
-### Added
-
 - Mac: press space on a `.typ` file in Finder to preview it (Quick Look). Notes inside a vault render with the vault's own files.
 - `tylog` command-line tool as a download (`tylog-cli-macos-arm64.tar.gz`): runs `tylog mcp <vault>` for Claude and other MCP clients without the source code. Install steps in docs/mcp.md.
 - MCP tool `upsert_record`: an agent or bot can create and update its own records (`notes/records/<kind>/<id>.typ`, any kind and properties); it can change only notes whose `owner` matches, never yours. See docs/mcp.md.
+
+(0.37.0+200 was tagged but not published: a test failed before release.)
 
 ## 0.36.0+199
 
