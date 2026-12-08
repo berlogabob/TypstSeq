@@ -165,7 +165,8 @@ extension _EditorPopup on _TyLogRichEditorState {
         at >= 0 &&
         at <= value.text.length &&
         (at == value.text.length ||
-            (!RegExp(r'\s').hasMatch(value.text[at]) &&
+            // A newline still needs the space: only a real space/tab already there.
+            (!' \t'.contains(value.text[at]) &&
                 !'.,;:!?)]'.contains(value.text[at])))) {
       // User 2026-12-07: next # or @ needs a space after the chip.
       widget.controller.value = value.copyWith(

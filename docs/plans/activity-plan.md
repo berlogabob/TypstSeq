@@ -3216,4 +3216,4 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W69.3 docs/mcp.md tool section + docs/vault-format.md: records written via MCP (owner property rule) (gpt-6-luna, 1 min, attempt 1)
 - [x] W69.4 check: database view lists kind news-item with its properties as columns (widget test on EntityTableSource with an MCP-written fixture) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W69.5 (found by the Amadora session) upsert_record notes lacked `#import "/_system/tylog.typ" as tylog` and did not compile; the W69.1 test prepended the import itself. Fixed + test compiles the file as written (fails pre-fix); docs/mcp.md: body escaping, ~800-record first sync (done 2026-12-07)
-
+- [x] W70.1 (user 12-08, A24 + Mac 0.37.0) picked @mention at a line end got no trailing space, so the next @ opened no list: newline counted as whitespace in the W68.3 check; now only a real space/tab skips it (test/w70/chip_space_line_end_test.dart)

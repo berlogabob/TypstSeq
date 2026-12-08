@@ -5,6 +5,10 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Fixed
+
+- A mention picked at the end of a line now gets a space after it, so the next @ opens the list.
+
 ## 0.37.0+201
 
 ### Added
