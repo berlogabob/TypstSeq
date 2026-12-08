@@ -166,9 +166,7 @@ Future<void> _openIncoming(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('creating a page links every mention', (
-    tester,
-  ) async {
+  testWidgets('creating a page links every mention', (tester) async {
     final (home, storage) = await _mount(tester);
     final card = find.byKey(const ValueKey('proposed-card-volte'));
     await _reveal(tester, card);
@@ -218,6 +216,30 @@ void main() {
       storage.pendingWrites = null;
       await _pump(tester);
     }
+  });
+
+  testWidgets('a note deleted since the proposal does not stop the others', (
+    tester,
+  ) async {
+    final (_, storage) = await _mount(tester);
+    await storage.delete('daily/2026/10/2026-10-23.typ');
+    final card = find.byKey(const ValueKey('proposed-card-volte'));
+    await _reveal(tester, card);
+    await tester.tap(find.byKey(const ValueKey('proposed-create-volte')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create').last);
+    for (var i = 0; i < 10; i++) {
+      await _pump(tester);
+    }
+    final third = await storage.readText('daily/2026/10/2026-10-24.typ');
+    expect('#tylog.ref-note('.allMatches(third).length, 1);
+    final ledger = storage.appended.entries
+        .where((e) => e.key.startsWith(enrichFeedbackDir))
+        .expand((e) => e.value)
+        .join();
+    expect(ledger, contains('"decision":"accept"'));
+    expect(ledger, contains('proposed:volte'));
+    expect(card, findsNothing);
   });
 }
 
@@ -282,7 +304,9 @@ class _MemoryStorage extends VaultStorage {
   }
 
   @override
-  Future<Uint8List> readBytes(String path) async => _files[path]!;
+  Future<Uint8List> readBytes(String path) async =>
+      _files[path] ??
+      (throw PathNotFoundException(path, const OSError('No such file', 2)));
 
   @override
   Future<VaultStorageEntry?> stat(String path) async {

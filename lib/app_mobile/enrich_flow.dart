@@ -681,8 +681,9 @@ extension _EnrichFlow on _HomeScreenState {
   }) async {
     final v = vault;
     if (v == null) return;
-    // The new or renamed page must be in the memory for the next pass.
-    _enrichMemoryCache = null;
+    // The new or renamed page must be in the memory for the next pass. A batch
+    // clears it once at the end: rebuilding it per mention cost ~1 s each.
+    if (refresh) _enrichMemoryCache = null;
     await _recordEnrichFeedback(mention, target.id, path: path, accepted: true);
     final mentions = await _readMentions(v, path);
     final source = path == note
@@ -1216,19 +1217,25 @@ extension _EnrichIncoming on _HomeScreenState {
             duration: const Duration(days: 1),
           );
     try {
-      for (var i = 0; i < paths.length; i++) {
-        final path = paths[i];
-        linking.value = i + 1;
-        for (final mention in proposalData.mentions[path]!.mentions) {
-          if (variants.contains(enrichKey(mention.surface))) {
-            await _acceptEnrich(path, mention, created, refresh: false);
+      await workspace.batchMutations(() async {
+        for (var i = 0; i < paths.length; i++) {
+          final path = paths[i];
+          linking.value = i + 1;
+          try {
+            for (final mention in proposalData.mentions[path]!.mentions) {
+              if (variants.contains(enrichKey(mention.surface))) {
+                await _acceptEnrich(path, mention, created, refresh: false);
+              }
+            }
+          } on FileSystemException {
+            // A note deleted since the proposal was built: skip it, link the rest.
           }
         }
-      }
+      });
+      _enrichMemoryCache = null;
       for (final path in paths) {
         await _refreshEnrichDay(path);
       }
-      await workspace.refreshIndex(always: true);
     } finally {
       progress?.close();
       linking.dispose();

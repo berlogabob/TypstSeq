@@ -543,6 +543,23 @@ class WorkspaceController extends ChangeNotifier {
   final Map<String, Future<bool>> _noteMutations = {};
   final Map<String, int> _noteMutationVersions = {};
   Future<void>? _mutationRefreshFuture;
+  int _mutationBatchDepth = 0;
+  bool _mutationBatchDirty = false;
+
+  /// Runs [body], whose note mutations then share one index refresh at the
+  /// end instead of a full scan each (Create page over 100 notes, W72.2).
+  Future<T> batchMutations<T>(Future<T> Function() body) async {
+    _mutationBatchDepth++;
+    try {
+      return await body();
+    } finally {
+      if (--_mutationBatchDepth == 0 && _mutationBatchDirty) {
+        _mutationBatchDirty = false;
+        unawaited(_queueMutationRefresh());
+      }
+    }
+  }
+
   DateTime? _lastForegroundNotice;
   String? _pollConfigKey;
   bool _pollBlocked = false;

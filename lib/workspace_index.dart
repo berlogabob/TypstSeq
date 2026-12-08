@@ -19,6 +19,11 @@ extension _WorkspaceIndex on WorkspaceController {
   }
 
   Future<void> _queueMutationRefresh() {
+    // Inside batchMutations: one refresh when the batch ends, not one per note.
+    if (_mutationBatchDepth > 0) {
+      _mutationBatchDirty = true;
+      return Future<void>.value();
+    }
     // Never join a running refresh: it began before this write. _scan queues
     // a repeat for a call that lands mid-scan (W66.G1: kanban second drag).
     final generation = _vaultGeneration;
