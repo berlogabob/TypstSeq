@@ -1,0 +1,113 @@
+part of '../nextcloud_sync.dart';
+
+bool isSyncInternalPath(String path) =>
+    !isSyncableVaultPath(path) ||
+    path.startsWith('.tylog/') ||
+    path.startsWith('_index/') ||
+    path.contains('.remote-conflict-') ||
+    path.endsWith('.tmp') ||
+    isSafBackupPath(path);
+
+/// Appends diagnostic events to `.tylog/sync_trace.jsonl`, trimming the file
+/// when it grows past half a megabyte.
+///
+/// Top-level rather than a method on [NextcloudSync] because indexing needs it
+/// too, and indexing happens whether or not a cloud is configured — the case
+/// where donor health matters most is a device that cannot sync at all.
+Future<void> appendVaultTrace(
+  Vault vault,
+  List<Map<String, Object?>> events,
+) async {
+  if (events.isEmpty) return;
+  const path = '.tylog/sync_trace.jsonl';
+  final storage = await deviceLocalStorage(vault.storage);
+  var bytes = await storage.exists(path)
+      ? await storage.readBytes(path)
+      : <int>[];
+  if (bytes.length > 512 * 1024) {
+    var start = bytes.length - 256 * 1024;
+    while (start < bytes.length && bytes[start] != 10) {
+      start++;
+    }
+    bytes = bytes.sublist(start < bytes.length ? start + 1 : bytes.length);
+  }
+  await storage.writeBytes(path, [
+    ...bytes,
+    for (final event in events) ...utf8.encode('${jsonEncode(event)}\n'),
+  ]);
+}
+
+bool isMachineRevisionPath(String path) =>
+    path.startsWith('_system/revisions/') && path.endsWith('.json');
+
+/// A path holding a regenerable cache rather than anything a user wrote.
+///
+/// Index donors are the only such thing inside the sync allowlist. They matter
+/// here because the two halves of the donor mechanism disagree by design:
+/// `pruneUnusable` deletes a donor this build cannot read, and the sync engine
+/// cannot tell that deletion from a user deleting a file. When a schema bump
+/// crosses with the publishing device republishing — exactly what happened on
+/// the P30 at 15:47 with `_system/index/cli-7e1afd3ac405.json` — the two race
+/// and produce a conflict over a cache file, which is nobody's idea of
+/// something to review.
+///
+/// Nothing is lost by taking the remote copy: a donor is derived data, and the
+/// worst case is that this device prunes it again on the next scan.
+bool isRegenerableCachePath(String path) =>
+    path.startsWith('_system/index/') && path.endsWith('.json');
+
+// The leftover predicates and the sweep itself now live in tylog_core, beside
+// the maintenance routine that runs them, so the CLI sweeps too. Notes kept
+// there: a `.tmp` that outlives its rename is dead weight nothing will ever
+// look at again (three were sitting in the live vault, the oldest three weeks
+// old, two of them whole articles that never landed), and the forked-lock
+// pattern is matched exactly rather than generalised to "anything with (n)" —
+// `Report (1).typ` is perfectly ordinary user content and a broader sweep would
+// delete notes.
+
+/// This device's own bookkeeping inside the syncable `_system/` tree: reading
+/// progress (rewritten on every note open) and the index donor (rewritten
+/// after every scan). Both are per-device by path, so uploading one tells us
+/// only that *we* wrote it — never that the vault's content moved.
+///
+/// Worker heartbeats (`_system/workers/<host>.json`) are the same kind: the
+/// Mac worker rewrites its file every minute, and counting that as content
+/// made every phone poll sync and rescan the whole vault.
+bool isDeviceScopedVaultPath(String path) =>
+    path.startsWith('_system/reading/') ||
+    path.startsWith('_system/workers/') ||
+    path.startsWith('${Vault.indexDonorsPath}/');
+
+bool isSyncableVaultPath(String path) => sync_paths.isSyncableVaultPath(path);
+
+bool isNextcloudManagedVault(
+  Directory vault, {
+  Map<String, String>? environment,
+  bool? desktop,
+}) {
+  if (!(desktop ?? (Platform.isMacOS || Platform.isLinux))) return false;
+  final home = (environment ?? Platform.environment)['HOME'];
+  if (home == null) return false;
+  final path = vault.absolute.path;
+  return path == '$home/Nextcloud' ||
+      path.startsWith('$home/Nextcloud${Platform.pathSeparator}') ||
+      (path.startsWith('$home/Library/CloudStorage${Platform.pathSeparator}') &&
+          path
+              .substring('$home/Library/CloudStorage/'.length)
+              .split(Platform.pathSeparator)
+              .first
+              .toLowerCase()
+              .contains('nextcloud'));
+}
+
+/// Whether a path holds text we may reason about line-wise.
+bool isTextSyncPath(String path) => const {
+  '.typ',
+  '.yml',
+  '.yaml',
+  '.json',
+  '.txt',
+  '.md',
+  '.csv',
+}.any(path.toLowerCase().endsWith);
+

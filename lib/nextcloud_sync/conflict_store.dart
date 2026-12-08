@@ -1,0 +1,432 @@
+part of '../nextcloud_sync.dart';
+
+class SyncConflict {
+  const SyncConflict({
+    required this.id,
+    required this.path,
+    required this.recordPath,
+    required this.createdAt,
+    required this.localExists,
+    required this.remoteExists,
+    this.localSnapshot,
+    this.remoteSnapshot,
+    this.localModified,
+    this.remoteModified,
+    this.remoteEtag,
+  });
+
+  final String id;
+  final String path;
+  final String recordPath;
+  final DateTime createdAt;
+  final bool localExists;
+  final bool remoteExists;
+  final String? localSnapshot;
+  final String? remoteSnapshot;
+  final DateTime? localModified;
+  final DateTime? remoteModified;
+  final String? remoteEtag;
+
+  bool get isText => isTextSyncPath(path);
+}
+
+/// Coalesced envelopes keep their first revision's filename. Compare the
+/// current revision and its immutable ancestry, never the filename or snapshots.
+SyncConflictResolution? revisionEnvelopeWinner({
+  required List<int> local,
+  required List<int> remote,
+}) {
+  try {
+    Map envelope(List<int> bytes) {
+      final value = jsonDecode(utf8.decode(bytes)) as Map;
+      final revision = value['revision'] as Map;
+      final id = revision['id'];
+      if (id is! String || id.isEmpty) throw const FormatException();
+      final parent = revision['parentRevisionId'];
+      if (parent != null && (parent is! String || parent.isEmpty)) {
+        throw const FormatException();
+      }
+      for (final row in (value['history'] as List? ?? const [])) {
+        final id = (row as Map)['id'];
+        if (id is! String || id.isEmpty) throw const FormatException();
+      }
+      return value;
+    }
+
+    final left = envelope(local);
+    final right = envelope(remote);
+    final leftId = left['revision']['id'];
+    final rightId = right['revision']['id'];
+    if (leftId == rightId) return SyncConflictResolution.keepRemote;
+    bool contains(Map value, String id) =>
+        value['revision']['parentRevisionId'] == id ||
+        (value['history'] as List? ?? const []).any((row) => row['id'] == id);
+    final localDescends = contains(left, rightId as String);
+    final remoteDescends = contains(right, leftId as String);
+    if (localDescends == remoteDescends) return null;
+    return localDescends
+        ? SyncConflictResolution.keepLocal
+        : SyncConflictResolution.keepRemote;
+  } catch (_) {
+    return null; // Diverged or invalid envelopes still require review.
+  }
+}
+
+/// Which side to keep when one copy is byte-for-byte the other plus more
+/// appended — an append-only edit, where keeping the longer side is lossless
+/// by definition. Null when neither extends the other.
+///
+/// This is most of what a vault with a live producer generates: the A24's
+/// `daily/2026-08-19.typ` was remote 184 bytes against local 294, identical up
+/// to an appended `== Reading` block, and it still stopped the user for a
+/// decision that had only one safe answer.
+///
+/// Text only. A truncated binary is a prefix of the whole file too, and
+/// keeping the longer side there is luck rather than a merge.
+SyncConflictResolution? fastForwardWinner({
+  required List<int> local,
+  required List<int> remote,
+  required String path,
+}) {
+  final template = emptyDailyTemplate(path);
+  if (template != null &&
+      (local.isEmpty || listEquals(local, utf8.encode(template)))) {
+    return SyncConflictResolution.keepRemote;
+  }
+  // Note IDs hash entity, parent and content; envelopes also carry local
+  // timestamps and node metadata, so identical revisions can differ in bytes.
+  if (RegExp(r'^_system/revisions/note-[a-f0-9]{64}\.json$').hasMatch(path)) {
+    try {
+      final id = path.split('/').last.replaceFirst('.json', '');
+      final left = jsonDecode(utf8.decode(local)) as Map;
+      final right = jsonDecode(utf8.decode(remote)) as Map;
+      if (left['revision']['id'] == id && right['revision']['id'] == id) {
+        return SyncConflictResolution.keepRemote;
+      }
+    } catch (_) {
+      // Invalid envelopes still require review.
+    }
+  }
+  if (!isTextSyncPath(path)) return null;
+  if (local.length == remote.length) return null;
+  final shorter = local.length < remote.length ? local : remote;
+  final longer = local.length < remote.length ? remote : local;
+  for (var i = 0; i < shorter.length; i++) {
+    if (shorter[i] != longer[i]) return null;
+  }
+  return identical(longer, local)
+      ? SyncConflictResolution.keepLocal
+      : SyncConflictResolution.keepRemote;
+}
+
+Future<List<SyncConflict>> loadSyncConflicts(Vault vault) async {
+  final conflicts = <SyncConflict>[];
+  for (final entry in await vault.storage.list(path: '.tylog/conflicts')) {
+    if (entry.isDirectory || !entry.path.endsWith('.json')) continue;
+    try {
+      final json = (jsonDecode(await vault.storage.readText(entry.path)) as Map)
+          .cast<String, Object?>();
+      final path = json['path'] as String?;
+      if (path != null && !isSyncableVaultPath(path)) {
+        await vault.storage.delete(entry.path);
+        continue;
+      }
+      final localSnapshot = json['localSnapshot'] as String?;
+      final remoteSnapshot = json['remoteSnapshot'] as String?;
+      // A record that says the remote is gone keeps its snapshot as evidence,
+      // not as a side to compare. Self-healing on snapshot equality there would
+      // delete a real delete-vs-edit conflict without anyone deciding it.
+      // Self-heal compares the **live file** against the remote snapshot, not
+      // the two frozen snapshots against each other.
+      //
+      // localSnapshot is frozen when the record is written; the file keeps
+      // moving. Comparing the frozen pair answered "were these two copies once
+      // equal", which is not the question — and it deleted live conflicts:
+      // record written (local A / remote B), user edits to C, a peer uploads A,
+      // the remote snapshot refreshes to A, frozen A == frozen A, record gone,
+      // while C never reached the server. The right question is whether the
+      // file on disk now equals the remote, in which case there is genuinely
+      // nothing left to review.
+      //
+      // A record whose remote is gone keeps its snapshot only as evidence, so
+      // it is never a candidate.
+      if (json['remoteExists'] != false &&
+          path != null &&
+          !isMachineRevisionPath(path) &&
+          remoteSnapshot != null &&
+          await vault.storage.exists(remoteSnapshot) &&
+          await vault.storage.exists(path) &&
+          sha256.convert(await vault.storage.readBytes(path)) ==
+              sha256.convert(await vault.storage.readBytes(remoteSnapshot))) {
+        if (localSnapshot != null &&
+            await vault.storage.exists(localSnapshot)) {
+          await vault.storage.delete(localSnapshot);
+        }
+        await vault.storage.delete(remoteSnapshot);
+        await vault.storage.delete(entry.path);
+        continue;
+      }
+      conflicts.add(conflictFromRecordJson(json, entry.path));
+    } catch (_) {
+      // A damaged record remains in diagnostics but cannot block every sync.
+    }
+  }
+  conflicts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  return conflicts;
+}
+
+/// Builds a [SyncConflict] from one record's JSON.
+///
+/// Shared by the directory scan and by the single-record read, so the two can
+/// never drift on which keys they honour — the field sets the three writers
+/// emit already differ, and a parser that disagreed with them would be silent.
+SyncConflict conflictFromRecordJson(
+  Map<String, Object?> json,
+  String recordPath,
+) => SyncConflict(
+  id: json['id']! as String,
+  path: json['path']! as String,
+  recordPath: recordPath,
+  createdAt: DateTime.parse(json['createdAt']! as String),
+  localExists: json['localExists']! as bool,
+  remoteExists: json['remoteExists']! as bool,
+  localSnapshot: json['localSnapshot'] as String?,
+  remoteSnapshot: json['remoteSnapshot'] as String?,
+  localModified: json['localModified'] == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(
+          (json['localModified'] as num).toInt(),
+        ),
+  remoteModified: json['remoteModified'] == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(
+          (json['remoteModified'] as num).toInt(),
+        ),
+  remoteEtag: json['remoteEtag'] as String?,
+);
+
+/// Deletes any existing unresolved conflict record (and its snapshots) for
+/// [path] so a fresh record replaces it instead of stacking. Conflicts are
+/// per-path: only the newest divergence is ever worth the user's review.
+Future<void> _discardConflictsForPath(Vault vault, String path) async {
+  for (final entry in await vault.storage.list(path: '.tylog/conflicts')) {
+    if (entry.isDirectory || !entry.path.endsWith('.json')) continue;
+    Map<String, Object?> json;
+    try {
+      json = (jsonDecode(await vault.storage.readText(entry.path)) as Map)
+          .cast<String, Object?>();
+    } catch (_) {
+      continue;
+    }
+    final recordPath = json['path'];
+    if (recordPath is! String || nfcPath(recordPath) != nfcPath(path)) {
+      continue;
+    }
+    for (final key in const ['localSnapshot', 'remoteSnapshot']) {
+      final snapshot = json[key] as String?;
+      if (snapshot != null && await vault.storage.exists(snapshot)) {
+        await vault.storage.delete(snapshot);
+      }
+    }
+    await vault.storage.delete(entry.path);
+  }
+}
+
+// ponytail: conflict records are rare, so one in-isolate queue is enough;
+// use per-vault locks only if concurrent conflict throughput matters.
+Future<void> _conflictWriteTail = Future.value();
+
+Future<T> _serializeConflictWrite<T>(Future<T> Function() write) async {
+  final previous = _conflictWriteTail;
+  final done = Completer<void>();
+  _conflictWriteTail = done.future;
+  await previous;
+  try {
+    return await write();
+  } finally {
+    done.complete();
+  }
+}
+
+Future<void> createSyncConflict(
+  Vault vault,
+  String path, {
+  required List<int> localBytes,
+  required List<int>? remoteBytes,
+}) => _serializeConflictWrite(
+  () => _createSyncConflictUnlocked(
+    vault,
+    path,
+    localBytes: localBytes,
+    remoteBytes: remoteBytes,
+  ),
+);
+
+Future<void> _createSyncConflictUnlocked(
+  Vault vault,
+  String path, {
+  required List<int> localBytes,
+  required List<int>? remoteBytes,
+}) async {
+  await _discardConflictsForPath(vault, path);
+  final id = sha256
+      .convert(utf8.encode('$path:${DateTime.now().microsecondsSinceEpoch}'))
+      .toString()
+      .substring(0, 20);
+  final base = '.tylog/conflicts/$id';
+  await vault.storage.writeBytes('$base.local', localBytes);
+  if (remoteBytes != null) {
+    await vault.storage.writeBytes('$base.remote', remoteBytes);
+  }
+  await vault.storage.writeText(
+    '$base.json',
+    jsonEncode({
+      'id': id,
+      'path': path,
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'localExists': true,
+      'remoteExists': remoteBytes != null,
+      'localSnapshot': '$base.local',
+      if (remoteBytes != null) 'remoteSnapshot': '$base.remote',
+    }),
+  );
+}
+
+enum SyncConflictResolution { keepLocal, keepRemote, merge }
+
+enum SyncAction {
+  upload,
+  download,
+  rename,
+  deleteLocal,
+  deleteRemote,
+  skip,
+  conflict,
+}
+
+class SyncResult {
+  const SyncResult({
+    required this.trigger,
+    required this.uploaded,
+    required this.downloaded,
+    required this.skipped,
+    required this.conflicts,
+    required this.remoteCount,
+    int? uploadedContent,
+    int? downloadedContent,
+    this.downloadedReadingState = false,
+    this.localContentChanged = false,
+    this.repaired = 0,
+    this.renamed = 0,
+    this.deletedLocal = 0,
+    this.deletedRemote = 0,
+    this.skippedPaths = const [],
+  }) : uploadedContent = uploadedContent ?? uploaded,
+       downloadedContent = downloadedContent ?? downloaded;
+
+  final String trigger;
+  final int uploaded;
+
+  /// The subset of [uploaded] that was real vault content — every upload that
+  /// was not one of this device's own bookkeeping files. See
+  /// [isDeviceScopedVaultPath].
+  final int uploadedContent;
+  final int downloaded;
+
+  /// The subset of [downloaded] that was real vault content. A peer's reading
+  /// file or index donor arriving says nothing about the vault's content.
+  final int downloadedContent;
+
+  /// A peer's `_system/reading/<device>.json` arrived, so cross-device reading
+  /// progress needs reloading — on its own, without a rescan.
+  final bool downloadedReadingState;
+  final int skipped;
+  final int conflicts;
+  final int remoteCount;
+  final int repaired;
+  final int renamed;
+  final int deletedLocal;
+  final int deletedRemote;
+  final List<String> skippedPaths;
+
+  /// Local content written, deleted or renamed by sync, including repairs.
+  final bool localContentChanged;
+
+  /// Uploads change no local bytes. Editor saves track their own index revision.
+  bool get requiresIndexRefresh =>
+      localContentChanged || downloadedContent > 0 || deletedLocal > 0;
+
+  @override
+  String toString() =>
+      'Sync($trigger): ↑$uploaded ↓$downloaded ↪$renamed =$skipped !$conflicts, remote $remoteCount';
+}
+
+class SyncCursor {
+  const SyncCursor({
+    this.remoteConfirmed = true,
+    this.localMillis,
+    this.recordedAt,
+    this.localSize,
+    this.remoteMillis,
+    this.localSha256,
+    this.uploadedSha256,
+    this.remoteEtag,
+  });
+
+  // A PUT receipt alone cannot prove deletion after an origin rollback.
+  final bool remoteConfirmed;
+  final int? localMillis;
+  final int? recordedAt;
+  final int? localSize;
+  final int? remoteMillis;
+  final String? localSha256;
+  final String? uploadedSha256;
+  final String? remoteEtag;
+
+  factory SyncCursor.fromJson(Map<String, Object?> json) => SyncCursor(
+    remoteConfirmed: json['remoteConfirmed'] as bool? ?? true,
+    recordedAt: (json['recordedAt'] as num?)?.toInt(),
+    localMillis: (json['localMillis'] as num?)?.toInt(),
+    localSize: (json['localSize'] as num?)?.toInt(),
+    remoteMillis: (json['remoteMillis'] as num?)?.toInt(),
+    localSha256: json['localSha256'] as String?,
+    uploadedSha256:
+        json['uploadedSha256'] as String? ?? json['localSha256'] as String?,
+    remoteEtag: json['remoteEtag'] as String?,
+  );
+
+  Map<String, Object?> toJson() => {
+    if (!remoteConfirmed) 'remoteConfirmed': false,
+    if (recordedAt != null) 'recordedAt': recordedAt,
+    'localMillis': localMillis,
+    if (localSize != null) 'localSize': localSize,
+    'remoteMillis': remoteMillis,
+    if (localSha256 != null) 'localSha256': localSha256,
+    if (uploadedSha256 != null) 'uploadedSha256': uploadedSha256,
+    if (remoteEtag != null) 'remoteEtag': remoteEtag,
+  };
+}
+
+class SyncDecision {
+  const SyncDecision({
+    required this.path,
+    required this.action,
+    required this.reason,
+    this.localMillis,
+    this.remoteMillis,
+  });
+
+  final String path;
+  final SyncAction action;
+  final String reason;
+  final int? localMillis;
+  final int? remoteMillis;
+
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'action': action.name,
+    'reason': reason,
+    'localMillis': localMillis,
+    'remoteMillis': remoteMillis,
+  };
+}

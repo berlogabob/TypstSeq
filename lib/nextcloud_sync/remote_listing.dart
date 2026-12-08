@@ -1,0 +1,301 @@
+part of '../nextcloud_sync.dart';
+
+bool _validSyncCursor(Map<String, Object?> json) =>
+    (json['remoteConfirmed'] == null || json['remoteConfirmed'] is bool) &&
+    (json['recordedAt'] == null || json['recordedAt'] is num) &&
+    (json['localMillis'] == null || json['localMillis'] is num) &&
+    (json['localSize'] == null || json['localSize'] is num) &&
+    (json['remoteMillis'] == null || json['remoteMillis'] is num) &&
+    (json['localSha256'] == null || json['localSha256'] is String) &&
+    (json['uploadedSha256'] == null || json['uploadedSha256'] is String) &&
+    (json['remoteEtag'] == null || json['remoteEtag'] is String);
+
+/// Whether a rebuilt cursor differs from the previous one in a way that
+/// actually matters for a future sync decision — i.e. worth a checkpoint
+/// write. Deliberately excludes `remoteMillis`: it's derived from the
+/// server's `getlastmodified` header, which round-trips through the
+/// second-precision HTTP-date format and so drifts by sub-second amounts on
+/// every real listing even when nothing changed. `remoteEtag` is the
+/// authoritative "did the remote change" signal whenever the server
+/// provides one (the common case); comparing raw millis here would mark
+/// nearly every steady-state file dirty on every run, defeating the point.
+bool _cursorNeedsPersist(SyncCursor? previous, SyncCursor next) =>
+    previous == null ||
+    previous.recordedAt != next.recordedAt ||
+    previous.localMillis != next.localMillis ||
+    previous.localSize != next.localSize ||
+    previous.localSha256 != next.localSha256 ||
+    previous.uploadedSha256 != next.uploadedSha256 ||
+    previous.remoteEtag != next.remoteEtag ||
+    previous.remoteConfirmed != next.remoteConfirmed;
+
+/// A benign abort: the user started editing the file mid-sync, so the sync
+/// backs off instead of replacing local content. Callers should re-queue,
+/// not surface an error.
+class SyncDeferred implements Exception {
+  const SyncDeferred();
+
+  @override
+  String toString() => 'Local edit started during sync; retry after autosave';
+}
+
+String _safeErrorMessage(Object error) => switch (error) {
+  SyncDeferred() => error.toString(),
+  HttpException() => error.message,
+  FileSystemException() => error.message,
+  FormatException() => error.message,
+  SocketException() => error.message,
+  StateError() => error.message.toString(),
+  _ => error.runtimeType.toString(),
+};
+
+bool _protectFromEmpty(String path) =>
+    path.endsWith('.typ') || path == '_system/bibliography.yml';
+
+Future<String> _sha256(File file) async =>
+    (await sha256.bind(file.openRead()).first).toString();
+
+/// Parses a PROPFIND body into remote-file entries. Top-level
+/// and dependent only on plain data so it can run inside compute().
+({
+  Map<String, _RemoteFile> files,
+  String? rootEtag,
+  Map<String, String?> folders,
+})
+_parsePropfindBody(
+  ({String body, String rootPath, bool includeNonSyncable}) args,
+) {
+  final files = <String, _RemoteFile>{};
+  final folders = <String, String?>{};
+  // The root collection's own entry (href ends with '/') is included in a
+  // Depth:infinity response alongside every file; its etag changes
+  // whenever anything beneath it changes, which is what makes the
+  // no-change shortcut in sync() safe to rely on.
+  String? rootEtag;
+  for (final match in RegExp(
+    r'<[^:>]*:?response[^>]*>(.*?)</[^:>]*:?response>',
+    dotAll: true,
+  ).allMatches(args.body)) {
+    final block = match.group(1)!;
+    try {
+      final hrefValue = _xmlValue(block, 'href');
+      if (hrefValue == null) {
+        throw const FormatException('missing href');
+      }
+      final href = Uri.decodeComponent(hrefValue);
+      if (href.endsWith('/') ||
+          RegExp(r'<[^:>]*:?collection\b').hasMatch(block)) {
+        final folder = _isRootHrefFor(href, args.rootPath)
+            ? ''
+            : _relativeRemotePathFor(href, args.rootPath);
+        if (folder != null) {
+          folders[folder.endsWith('/') || folder.isEmpty
+              ? folder
+              : '$folder/'] = NextcloudSync._normEtag(
+            _xmlValue(block, 'getetag'),
+          );
+        }
+        if (rootEtag == null && _isRootHrefFor(href, args.rootPath)) {
+          rootEtag = _xmlValue(block, 'getetag');
+        }
+        continue;
+      }
+      final modifiedValue = _xmlValue(block, 'getlastmodified');
+      if (modifiedValue == null) {
+        throw const FormatException('missing getlastmodified');
+      }
+      final path = _relativeRemotePathFor(href, args.rootPath);
+      if (path == null) {
+        throw const FormatException('path is outside configured folder');
+      }
+      final lengthValue = _xmlValue(block, 'getcontentlength');
+      final length = lengthValue == null ? null : int.tryParse(lengthValue);
+      if (lengthValue != null && length == null) {
+        throw const FormatException('invalid getcontentlength');
+      }
+      final syncInternal =
+          isSyncInternalPath(path) || !isSyncableVaultPath(path);
+      if (args.includeNonSyncable || !syncInternal) {
+        final checksum = _xmlSha256Info(block);
+        if (files.containsKey(path)) {
+          throw const FormatException('remote paths have the same NFC name');
+        }
+        files[path] = _RemoteFile(
+          modified: HttpDate.parse(modifiedValue),
+          etag: _xmlValue(block, 'getetag'),
+          length: length,
+          sha256: checksum?.hash,
+          sha256Lowercase: checksum?.lowercase ?? false,
+        );
+      }
+    } catch (error) {
+      if (error is! FormatException && error is! HttpException) rethrow;
+      final message = error is FormatException
+          ? error.message
+          : (error as HttpException).message;
+      throw HttpException('PROPFIND invalid file metadata: $message');
+    }
+  }
+  if (RegExp(r'<(?!/)[^:>]*:?response\b').allMatches(args.body).length !=
+      RegExp(r'</[^:>]*:?response\s*>').allMatches(args.body).length) {
+    throw const HttpException('PROPFIND incomplete response entries');
+  }
+  return (files: files, rootEtag: rootEtag, folders: folders);
+}
+
+bool _isRootHrefFor(String href, String root) {
+  final normalizedRoot = root.endsWith('/')
+      ? root.substring(0, root.length - 1)
+      : root;
+  final normalizedHref = href.endsWith('/')
+      ? href.substring(0, href.length - 1)
+      : href;
+  return normalizedHref.endsWith(normalizedRoot);
+}
+
+String? _relativeRemotePathFor(String href, String root) {
+  final start = href.indexOf(root);
+  if (start < 0) return null;
+  final path = href.substring(start + root.length);
+  return path.isEmpty ? null : nfcPath(path);
+}
+
+String? _xmlValue(String xml, String name) {
+  final match = RegExp(
+    '<[^:>]*:?$name[^>]*>(.*?)</[^:>]*:?$name>',
+    dotAll: true,
+  ).firstMatch(xml);
+  return match
+      ?.group(1)
+      ?.replaceAll('&quot;', '"')
+      .replaceAll('&amp;', '&')
+      .trim();
+}
+
+/// Parses the `oc:checksums` PROPFIND block, returning both the hash and
+/// whether its `sha256:` type prefix was stored in lowercase — Nextcloud
+/// Desktop only recognizes the uppercase `SHA256:` type and otherwise refuses
+/// to sync the file, which is what files this app PUT before the header case
+/// fix look like server-side.
+({String hash, bool lowercase})? _xmlSha256Info(String xml) {
+  for (final match in RegExp(
+    r'<[^:>]*:?checksum[^>]*>\s*([^<]+)\s*</[^:>]*:?checksum>',
+    caseSensitive: false,
+  ).allMatches(xml)) {
+    final value = match.group(1)!.trim();
+    if (value.toLowerCase().startsWith('sha256:')) {
+      final colon = value.indexOf(':');
+      return (
+        hash: value.substring(colon + 1).toLowerCase(),
+        lowercase: value.substring(0, colon) == 'sha256',
+      );
+    }
+  }
+  return null;
+}
+
+class _RemoteFile {
+  const _RemoteFile({
+    required this.modified,
+    this.etag,
+    this.length,
+    this.sha256,
+    this.sha256Lowercase = false,
+  });
+
+  final DateTime modified;
+  final String? etag;
+  final int? length;
+  final String? sha256;
+  final bool sha256Lowercase;
+}
+
+@visibleForTesting
+class RemoteArchiveSnapshot {
+  const RemoteArchiveSnapshot({
+    required this.source,
+    required this.input,
+    required this.files,
+  });
+
+  final File source;
+  final InputFileStream input;
+  final Map<String, ArchiveFile> files;
+
+  bool contains(String path) => files.containsKey(nfcPath(path));
+
+  Uint8List read(String path) {
+    final file = files[nfcPath(path)];
+    if (file == null) {
+      throw FormatException('Archive file is unreadable: $path');
+    }
+    // Stream-decompress into a transient buffer and free the entry's cache
+    // right away. readBytes() left every transferred file decompressed in
+    // the heap until close() at the end of the run — 1.6–2.3 GB resident on
+    // a large sync (docs/sync-memory-findings.md, suspect 1). Entries share
+    // one FileBuffer, so free only the content cache, never closeSync().
+    final out = OutputMemoryStream();
+    file.writeContent(out, freeMemory: true);
+    return out.getBytes();
+  }
+
+  Future<void> close() async {
+    for (final file in files.values) {
+      await file.close();
+    }
+    await input.close();
+    if (await source.exists()) await source.delete();
+  }
+}
+
+class _RenameDetection {
+  const _RenameDetection({
+    required this.decisions,
+    required this.protectedLocalDeletions,
+  });
+
+  final List<SyncDecision> decisions;
+  final Set<String> protectedLocalDeletions;
+}
+
+class _PathResult {
+  const _PathResult({
+    required this.decision,
+    required this.updateCursor,
+    required this.cursor,
+    this.uploaded = 0,
+    this.downloaded = 0,
+    this.skipped = 0,
+    this.conflicts = 0,
+    this.repaired = 0,
+    this.deletedRemote = 0,
+    this.deletedLocal = 0,
+  });
+
+  final SyncDecision decision;
+  final bool updateCursor;
+  final SyncCursor? cursor;
+  final int uploaded;
+  final int downloaded;
+  final int skipped;
+  final int conflicts;
+  final int repaired;
+  final int deletedRemote;
+  final int deletedLocal;
+}
+
+class _DownloadResult {
+  const _DownloadResult({required this.protected, this.etag, this.localSha256});
+
+  /// sha256 of the bytes just written, computed while they were already in
+  /// hand — saves re-reading the whole file back to build the sync cursor.
+  final String? localSha256;
+
+  final bool protected;
+  final String? etag;
+}
+
+class _RemoteChanged implements Exception {
+  const _RemoteChanged();
+}
+

@@ -11,3 +11,4 @@ W71.4-2	gpt-6-luna	19:12	1	tool/thesis_convert.py	0	fail	1
 W71.4-2	gpt-6-luna	19:14	1	tool/thesis_convert.py	0	fail	2
 W71.4-2	gpt-6.1-terra	19:15	1	tool/thesis_convert.py	0	fail	1
 W71.4-2	gpt-6.1-terra	19:16	0	tool/thesis_convert.py	0	fail	2
+W71.5	gpt-6.1-terra	19:19	2	lib/nextcloud_sync.dart,lib/nextcloud_sync/remote_listing.dart,lib/nextcloud_sync/vault_paths.dart,lib/nextcloud_sync/conflict_store.dart	0	pass	1

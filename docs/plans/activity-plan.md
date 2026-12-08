@@ -3236,7 +3236,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import) (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards) (gpt-6-luna, 1 min, attempt 1)
 - [x] W71.4-2 (luna) tool/thesis_convert.py (terra impl a2; Claude fixed 3 test bugs: stub-forever test, dirty edit tripped the idle guard, manifest lookup of a skipped file; 9 passed)
-- [ ] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move
+- [x] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move (gpt-6.1-terra, 2 min, attempt 1)
 - [ ] W71.6 (Claude) thesis apply: commit projects/thesis as-is, dry run on a copy, compile main.typ before/after (same pages + text), Hermes idle, apply, scanner missing-note-header 0
 - [x] W71.7 (luna, read-only, Claude checks) thesis .md review: 60 files, one line each + keep/delete/merge suggestion; report outside the repo (private), user decides later
 - [x] W71.8 (Claude) E-16: back up then re-fetch ~730 articles (~/.tylog/gold/w67-refetch-list.txt, refetch_lost_images.py --apply), sample diff check after
