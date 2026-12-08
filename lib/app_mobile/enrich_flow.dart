@@ -676,8 +676,9 @@ extension _EnrichFlow on _HomeScreenState {
   Future<void> _acceptEnrich(
     String path,
     EnrichMention mention,
-    NoteRef target,
-  ) async {
+    NoteRef target, {
+    bool refresh = true,
+  }) async {
     final v = vault;
     if (v == null) return;
     // The new or renamed page must be in the memory for the next pass.
@@ -754,8 +755,10 @@ extension _EnrichFlow on _HomeScreenState {
         );
       });
     }
-    await _refreshEnrichDay(path);
-    unawaited(workspace.refreshIndex(always: true));
+    if (refresh) {
+      await _refreshEnrichDay(path);
+      unawaited(workspace.refreshIndex(always: true));
+    }
   }
 
   Future<void> _rejectEnrich(
@@ -1189,13 +1192,45 @@ extension _EnrichIncoming on _HomeScreenState {
     );
     if (created == null || !identical(vault, v)) return false;
     final variants = entity.surfaces.map(enrichKey).toSet();
-    for (final path in entity.notes) {
-      for (final mention
-          in proposalData.mentions[path]?.mentions ?? <EnrichMention>[]) {
-        if (variants.contains(enrichKey(mention.surface))) {
-          await _acceptEnrich(path, mention, created);
+    final paths = entity.notes
+        .where(
+          (path) => (proposalData.mentions[path]?.mentions ?? <EnrichMention>[])
+              .any((mention) => variants.contains(enrichKey(mention.surface))),
+        )
+        .toSet()
+        .toList();
+    final messenger = mounted ? ScaffoldMessenger.maybeOf(context) : null;
+    // One SnackBar for the whole run; closing and reopening per note trips
+    // the Scaffold's snack bar queue assertion.
+    final linking = ValueNotifier<int>(0);
+    final progress = paths.isEmpty
+        ? null
+        : messenger?.showSnackBar(
+            SnackBar(
+              content: ValueListenableBuilder<int>(
+                valueListenable: linking,
+                builder: (_, n, _) => Text('Linking $n of ${paths.length}'),
+              ),
+              duration: const Duration(days: 1),
+            ),
+          );
+    try {
+      for (var i = 0; i < paths.length; i++) {
+        final path = paths[i];
+        linking.value = i + 1;
+        for (final mention in proposalData.mentions[path]!.mentions) {
+          if (variants.contains(enrichKey(mention.surface))) {
+            await _acceptEnrich(path, mention, created, refresh: false);
+          }
         }
       }
+      for (final path in paths) {
+        await _refreshEnrichDay(path);
+      }
+      await workspace.refreshIndex(always: true);
+    } finally {
+      progress?.close();
+      linking.dispose();
     }
     await _recordProposal(v, entity, accepted: true, type: type);
     _proposalCache[this] = null;
@@ -1211,15 +1246,17 @@ extension _EnrichIncoming on _HomeScreenState {
     Vault v,
     _ProposalData proposalData,
     ProposedEntity entity,
-    BuildContext context,
-  ) => showAppSheet<void>(
+    BuildContext context, [
+    Future<bool> Function(ProposedEntity, String)? createProposal,
+  ]) => showAppSheet<void>(
     context,
     isScrollControlled: true,
     builder: (sheetContext) => ProposedEntitySheet(
       entity: entity,
       mentions: proposalData.lines[entity.key] ?? const [],
       onCreate: (type) async {
-        if (await _createProposal(v, proposalData, entity, type) &&
+        if (await (createProposal?.call(entity, type) ??
+                _createProposal(v, proposalData, entity, type)) &&
             sheetContext.mounted) {
           Navigator.pop(sheetContext);
         }
@@ -1244,11 +1281,21 @@ extension _EnrichIncoming on _HomeScreenState {
       lines: <String, List<ProposedMention>>{},
     );
     final removedProposals = <String>{};
+    VoidCallback? updateProposals;
 
     Future<bool> createProposal(ProposedEntity entity, String type) async {
-      final created = await _createProposal(v, proposalData, entity, type);
-      if (created) removedProposals.add(entity.key);
-      return created;
+      removedProposals.add(entity.key);
+      updateProposals?.call();
+      var created = false;
+      try {
+        created = await _createProposal(v, proposalData, entity, type);
+        return created;
+      } finally {
+        if (!created) {
+          removedProposals.remove(entity.key);
+          updateProposals?.call();
+        }
+      }
     }
 
     Future<void> rejectProposal(ProposedEntity entity) async {
@@ -1260,7 +1307,7 @@ extension _EnrichIncoming on _HomeScreenState {
       ProposedEntity entity,
       BuildContext context,
     ) async {
-      await _showProposal(v, proposalData, entity, context);
+      await _showProposal(v, proposalData, entity, context, createProposal);
       if (_proposalCache[this] == null) removedProposals.add(entity.key);
     }
 
@@ -1453,6 +1500,9 @@ extension _EnrichIncoming on _HomeScreenState {
       bare: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheetState) {
+          updateProposals = () {
+            if (context.mounted) setSheetState(() {});
+          };
           void decide(
             Future<void> Function() action, {
             String? path,
