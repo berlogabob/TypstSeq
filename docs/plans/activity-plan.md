@@ -3234,7 +3234,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.1 (luna) make release: `test-once` skips the suite when it passed on HEAD (gate tool/w71/release_stamp_test.sh) (gpt-6-luna, 0 min, attempt 2)
 - [x] W71.2 (luna) release.yml: platform builds beside the tests, publish needs test (gate tool/w71/release_needs_check.py) (gpt-6-luna, 0 min, attempt 1)
 - [x] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import) (gpt-6.1-terra, 1 min, attempt 2)
-- [ ] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards)
+- [x] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards) (gpt-6-luna, 1 min, attempt 1)
 - [ ] W71.4-2 (luna) tool/thesis_convert.py
 - [ ] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move
 - [ ] W71.6 (Claude) thesis apply: commit projects/thesis as-is, dry run on a copy, compile main.typ before/after (same pages + text), Hermes idle, apply, scanner missing-note-header 0
