@@ -3252,7 +3252,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
 - [ ] W71.11 (Claude) W36.29 status doc v2: fill what is measurable now; W36.27 seconds + shelf count stay marked pending
 - [ ] W71.12 (Claude) W65.6 Mac-copy check (done) + W65.7 metric review after the W65 rows
-- [ ] W71.14 (luna) test first: desktop kanban cards drag without a long press
+- [x] W71.14 (luna) test first: desktop kanban cards drag without a long press (gpt-6-luna, 0 min, attempt 2)
 - [ ] W71.15 (terra) entity_board: Draggable on desktop, LongPressDraggable on touch
 Results 2026-12-08:
 - [x] W71.10 OLT.7 fixed: d7159f0 (luna), CI Test green on branch, Pages deploy job success 2026-12-08 18:38; live form not clicked through yet
