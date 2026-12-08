@@ -3233,7 +3233,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W68.15 / W68.16 answered yes -> W71.1 / W71.2
 - [x] W71.1 (luna) make release: `test-once` skips the suite when it passed on HEAD (gate tool/w71/release_stamp_test.sh) (gpt-6-luna, 0 min, attempt 2)
 - [x] W71.2 (luna) release.yml: platform builds beside the tests, publish needs test (gate tool/w71/release_needs_check.py) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import)
+- [x] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import) (gpt-6.1-terra, 1 min, attempt 2)
 - [ ] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards)
 - [ ] W71.4-2 (luna) tool/thesis_convert.py
 - [ ] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move

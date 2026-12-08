@@ -1565,7 +1565,16 @@ NoteRef _fallbackNote(
 }) {
   final stem = path.split('/').last.replaceFirst(_typExtension, '');
   final calls = locateTypstCalls(source);
-  final header = _noteHeader(source)?.source ?? '';
+  var header = _noteHeader(source)?.source;
+  if (header == null) {
+    for (final call in locateTypstCalls(source, names: {'metadata'})) {
+      if (RegExp(r'^\s*<tylog-note>').hasMatch(source.substring(call.end))) {
+        header = call.source;
+        break;
+      }
+    }
+  }
+  header ??= '';
   final dateCalls = calls.where((call) => call.name == 'tylog.date-ref');
   final attachmentCalls = calls.where(
     (call) => call.name == 'tylog.attachment',
