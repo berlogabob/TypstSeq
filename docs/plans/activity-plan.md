@@ -2868,9 +2868,9 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [x] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W65.3-review (terra) phone Review "New pages? · this week" cards (gpt-6.1-terra, 0 min, attempt 1)
 User 2026-12-08: frames approved with fixes (real example line + true sources on the card, spaces around the bold name, no overlapping graph labels, every proposal a ghost; top 10 by default, all via a switch). Renders design/render/w65/.
-- [ ] W65.4a-1 (flint) test first: loadAllEnrichMentions(storage)
-- [ ] W65.4a-2 (flint) loadAllEnrichMentions
-- [ ] W65.5a-1 (flint) test first + stub: ProposedEntityCard / ProposedEntitySheet
+- [ ] W65.4a-1 (luna) test first: loadAllEnrichMentions(storage)
+- [ ] W65.4a-2 (luna) loadAllEnrichMentions
+- [ ] W65.5a-1 (luna) test first + stub: ProposedEntityCard / ProposedEntitySheet
 - [ ] W65.5a-2 (terra) card + sheet widgets per frames
 - [ ] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention
 - [ ] W65.4b-1 (terra) graph ghost nodes: buildAtlasMap + AtlasState.allProposals + test
@@ -2878,7 +2878,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
-- [ ] W65.7 (Haiku + Claude) thesis metric script: accept rate and pages created per week from the ledger
+- [ ] W65.7 (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
 User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 min), flint with a write-and-stop prompt, codex luna/terra, save Claude tokens, loop with status. Runner: `tool/wave_loop.sh 66` (rows in docs/plans/w66/tasks.tsv, briefs in docs/plans/w66/briefs/, evidence in docs/plans/w66/evidence/, run log docs/plans/w66-runs.tsv). Status: docs/plans/w66/STATUS.md (updated each loop tick). Workers: flint = Dart tests with full code in the brief; luna = small impl + read-only investigations; terra = escalation; Sonnet = files over 1,000 lines (database_screen, entity_board, whiteboard); Claude = review, device, release.
@@ -3227,3 +3227,20 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W70.1 (user 12-08, A24 + Mac 0.37.0) picked @mention at a line end got no trailing space, so the next @ opened no list: newline counted as whitespace in the W68.3 check; now only a real space/tab skips it (test/w70/chip_space_line_end_test.dart)
 - [ ] PUB.7 (Typst reviewers) typst/packages#6619 ragged-paper and #6620 tylog: checks green, the bot warning (spec permalink) fixed; answer review comments when they come
 - [ ] W70.2 (Claude) release W70.1 with the next batch (fix is on w64-diagrams 4cc9e102, not in 0.37.0+201)
+
+## Wave 71 (2026-12-08): user answers Q1-Q8, release speed, thesis headers, sync split, carried checks
+User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude installs 0.37.0 on the Mac and checks, thesis chapters get the inline meta line, thesis .md files stay (review later: keep/delete), commit the thesis repo first + readable chapter ids, unpark OLT.7 + W36.29 + thesis .md review + next split (nextcloud_sync.dart). Routing: codex terra for UI, luna for logic and tests, no flint; Claude verifies. Runner: `bash tool/wave_loop.sh 65`, then `bash tool/wave_loop.sh 71` (rows docs/plans/w71/tasks.tsv, briefs docs/plans/w71/briefs/).
+- [x] W68.15 / W68.16 answered yes -> W71.1 / W71.2
+- [ ] W71.1 (luna) make release: `test-once` skips the suite when it passed on HEAD (gate tool/w71/release_stamp_test.sh)
+- [ ] W71.2 (luna) release.yml: platform builds beside the tests, publish needs test (gate tool/w71/release_needs_check.py)
+- [ ] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import)
+- [ ] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards)
+- [ ] W71.4-2 (luna) tool/thesis_convert.py
+- [ ] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move
+- [ ] W71.6 (Claude) thesis apply: commit projects/thesis as-is, dry run on a copy, compile main.typ before/after (same pages + text), Hermes idle, apply, scanner missing-note-header 0
+- [ ] W71.7 (luna, read-only, Claude checks) thesis .md review: 60 files, one line each + keep/delete/merge suggestion; report outside the repo (private), user decides later
+- [ ] W71.8 (Claude) E-16: back up then re-fetch ~730 articles (~/.tylog/gold/w67-refetch-list.txt, refetch_lost_images.py --apply), sample diff check after
+- [ ] W71.9 (Claude) Mac: install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
+- [ ] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
+- [ ] W71.11 (Claude) W36.29 status doc v2: fill what is measurable now; W36.27 seconds + shelf count stay marked pending
+- [ ] W71.12 (Claude) W65.6 Mac-copy check + W65.7 metric review after the W65 rows
