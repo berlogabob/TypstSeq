@@ -3267,7 +3267,7 @@ Results 2026-12-08:
 
 ## Wave 72 (2026-12-08): W65.7/8/9 + leftovers, then release 0.38.0
 Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3.md (user-approved). Runner: `bash tool/wave_loop.sh 72`. Stale parents ticked (W65.1/2/4/5, W67.E-13, W68.15/16).
-- [ ] W72.1 (luna) test first: Create page links in one batch, card hidden at once, progress
+- [x] W72.1 (luna) test first: Create page links in one batch, card hidden at once, progress (gpt-6.1-terra, 0 min, attempt 2)
 - [ ] W72.2 (terra) Create page: refresh once, optimistic card, "Linking n of N"
 - [ ] W72.3 (luna) test first: proposal lines plain text, whole-word bold
 - [ ] W72.4 (luna) proposalPlainLine + proposalBoldRange wired into the sheet and cards
