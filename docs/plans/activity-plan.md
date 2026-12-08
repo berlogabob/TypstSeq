@@ -2866,7 +2866,7 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [ ] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
 - [x] W65.3-graph (terra) desktop graph with ghost nodes + "proposed" Kind chip (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W65.3-review (terra) phone Review "New pages? · this week" cards
+- [x] W65.3-review (terra) phone Review "New pages? · this week" cards (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
