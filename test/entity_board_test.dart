@@ -177,10 +177,17 @@ void main() {
           )) ??
           '';
     }
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    // The board reloads after the row is written; slow CI needs more than 150 ms.
+    final todoCard = find.descendant(
+      of: find.byKey(const ValueKey('board-column-todo')),
+      matching: find.text('Remote issue'),
     );
-    await tester.pump();
+    for (var i = 0; i < 40 && todoCard.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
+      await tester.pump();
+    }
     expect(log, contains('interrupted move'));
     expect(log, contains('move-1'));
     expect(
