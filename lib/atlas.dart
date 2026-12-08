@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/graph.dart';
 import 'package:tylog_core/tylog_core.dart'
-    show KnowledgeStatus, NoteRef, VaultIndex, transliterationVariants;
+    show
+        KnowledgeStatus,
+        NoteRef,
+        ProposedEntity,
+        VaultIndex,
+        transliterationVariants,
+        weeklyProposals;
 
 import 'graph.dart' show boundGraphForLayout, colorForSlot, clusterLabelOf;
 
@@ -48,6 +54,7 @@ class AtlasState {
     this.hiddenKinds = const {},
     this.hiddenEdges = const {},
     this.showSuggestions = true,
+    this.allProposals = false,
     this.unlinkedOnly = false,
     this.query = '',
     this.windowDays = 45,
@@ -65,6 +72,7 @@ class AtlasState {
   /// move the nodes.
   final Set<GraphEdgeKind> hiddenEdges;
   final bool showSuggestions;
+  final bool allProposals;
   final bool unlinkedOnly;
   final String query;
   final int windowDays;
@@ -79,6 +87,7 @@ class AtlasState {
     Object.hashAllUnordered(hiddenOrigins),
     Object.hashAllUnordered(hiddenKinds),
     showSuggestions,
+    allProposals,
     unlinkedOnly,
     windowDays,
     depth,
@@ -91,6 +100,7 @@ class AtlasState {
     Set<String>? hiddenKinds,
     Set<GraphEdgeKind>? hiddenEdges,
     bool? showSuggestions,
+    bool? allProposals,
     bool? unlinkedOnly,
     String? query,
     int? windowDays,
@@ -102,6 +112,7 @@ class AtlasState {
     hiddenKinds: hiddenKinds ?? this.hiddenKinds,
     hiddenEdges: hiddenEdges ?? this.hiddenEdges,
     showSuggestions: showSuggestions ?? this.showSuggestions,
+    allProposals: allProposals ?? this.allProposals,
     unlinkedOnly: unlinkedOnly ?? this.unlinkedOnly,
     query: query ?? this.query,
     windowDays: windowDays ?? this.windowDays,
@@ -325,11 +336,12 @@ NoteGraph buildAtlasMap(
   String? focusPath,
   Map<String, String> readDays = const {},
   List<(String, String)> pending = const [],
+  List<ProposedEntity> proposed = const [],
 }) {
   // Overview = the 40 busiest topics; ~200 labelled hubs was unreadable.
   NoteGraph overview() =>
       boundGraphForLayout(buildConceptMap(index), maxNodes: 40, maxEdges: 120);
-  return switch (atlas.map) {
+  final graph = switch (atlas.map) {
     'conceptMap' => overview(),
     // The treemap renders straight from the index; no note graph needed.
     'voronoi' => const NoteGraph(nodes: [], edges: []),
@@ -349,4 +361,38 @@ NoteGraph buildAtlasMap(
       pending: pending,
     ),
   };
+  if (!atlas.showSuggestions ||
+      atlas.hiddenKinds.contains('proposed') ||
+      proposed.isEmpty) {
+    return graph;
+  }
+  final proposals = atlas.allProposals
+      ? proposed
+      : weeklyProposals(proposed, const [], DateTime.now());
+  final paths = graph.nodes
+      .where((node) => node.kind == GraphNodeKind.note)
+      .map((node) => node.path)
+      .toSet();
+  return NoteGraph(
+    nodes: [
+      ...graph.nodes,
+      for (final entity in proposals)
+        GraphNode(
+          path: 'proposed:${entity.key}',
+          title: '${entity.name}?',
+          noteKind: 'proposed',
+        ),
+    ],
+    edges: [
+      ...graph.edges,
+      for (final entity in proposals)
+        for (final path in entity.notes)
+          if (paths.contains(path))
+            GraphEdge(
+              from: 'proposed:${entity.key}',
+              to: path,
+              status: KnowledgeStatus.proposed,
+            ),
+    ],
+  );
 }

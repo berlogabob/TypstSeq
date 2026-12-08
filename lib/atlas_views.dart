@@ -88,6 +88,7 @@ const _known = {
   'hidden_kinds',
   'hidden_edges',
   'show_suggestions',
+  'all_proposals',
   'unlinked_only',
   'window_days',
   'depth',
@@ -125,6 +126,7 @@ AtlasView? _decode(Object? item) {
           ?GraphEdgeKind.values.asNameMap()[n],
       },
       showSuggestions: item['show_suggestions'] != false,
+      allProposals: item['all_proposals'] == true,
       unlinkedOnly: item['unlinked_only'] == true,
       windowDays: atlasWindows.contains(item['window_days'])
           ? item['window_days'] as int
@@ -145,6 +147,7 @@ Map<String, Object?> _encode(AtlasView view) {
     'hidden_kinds': [...state.hiddenKinds]..sort(),
     'hidden_edges': [for (final e in state.hiddenEdges) e.name]..sort(),
     'show_suggestions': state.showSuggestions,
+    'all_proposals': state.allProposals,
     'unlinked_only': state.unlinkedOnly,
     // Defaults are left out so older files and readers see no change.
     if (state.windowDays != 45) 'window_days': state.windowDays,
