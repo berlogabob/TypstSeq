@@ -65,10 +65,9 @@ def thesis(tmp_path):
     })
 
 
-def test_module_is_importable_and_stub_functions_are_not_implemented():
+def test_module_exposes_entry_points():
     for fn in (thesis_convert.convert_file, thesis_convert.convert_thesis, thesis_convert.main):
-        with pytest.raises(NotImplementedError):
-            fn()
+        assert callable(fn)
 
 
 def test_dry_run_shows_unified_diffs_without_writing(thesis):
@@ -108,7 +107,9 @@ def test_chapter_main_template_headers_and_skip_rules(thesis):
 
 
 def test_apply_refuses_dirty_repository_unless_allowed(thesis):
-    (thesis / "notes/no-heading.typ").write_text("dirty\n")
+    path = thesis / "notes/no-heading.typ"
+    path.write_text("dirty\n")
+    os.utime(path, (1_600_000_000, 1_600_000_000))  # dirty but not recently written (the idle guard is tested below)
     result = run_cli(thesis, "--apply")
     assert result.returncode == 2
     assert "notes/no-heading.typ" in result.stderr + result.stdout
@@ -132,6 +133,8 @@ def test_backup_manifest_and_rollback_restore_every_target(thesis, tmp_path):
     manifest = json.loads((backup / "manifest.json").read_text())
     assert set(manifest) == {"notes/2024-02-03-Hello_World.typ", "notes/no-heading.typ", "thesis/chapters/03-method-design.typ", "thesis/main.typ", "thesis/template.typ"}
     for relpath, original in before.items():
+        if relpath not in manifest:
+            continue  # skipped files (unrelated, already converted) are neither backed up nor touched
         assert manifest[relpath] == hashlib.sha256(original).hexdigest()
         assert (backup / relpath).read_bytes() == original
     rollback = run_cli(thesis, "--rollback", backup)

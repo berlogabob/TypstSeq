@@ -3235,12 +3235,21 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.2 (luna) release.yml: platform builds beside the tests, publish needs test (gate tool/w71/release_needs_check.py) (gpt-6-luna, 0 min, attempt 1)
 - [x] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import) (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards) (gpt-6-luna, 1 min, attempt 1)
-- [ ] W71.4-2 (luna) tool/thesis_convert.py
+- [x] W71.4-2 (luna) tool/thesis_convert.py (terra impl a2; Claude fixed 3 test bugs: stub-forever test, dirty edit tripped the idle guard, manifest lookup of a skipped file; 9 passed)
 - [ ] W71.5 (terra) split lib/nextcloud_sync.dart: top-level helpers into 3 part files, pure move
 - [ ] W71.6 (Claude) thesis apply: commit projects/thesis as-is, dry run on a copy, compile main.typ before/after (same pages + text), Hermes idle, apply, scanner missing-note-header 0
-- [ ] W71.7 (luna, read-only, Claude checks) thesis .md review: 60 files, one line each + keep/delete/merge suggestion; report outside the repo (private), user decides later
-- [ ] W71.8 (Claude) E-16: back up then re-fetch ~730 articles (~/.tylog/gold/w67-refetch-list.txt, refetch_lost_images.py --apply), sample diff check after
+- [x] W71.7 (luna, read-only, Claude checks) thesis .md review: 60 files, one line each + keep/delete/merge suggestion; report outside the repo (private), user decides later
+- [x] W71.8 (Claude) E-16: back up then re-fetch ~730 articles (~/.tylog/gold/w67-refetch-list.txt, refetch_lost_images.py --apply), sample diff check after
 - [ ] W71.9 (Claude) Mac: install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
-- [ ] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
+- [x] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
 - [ ] W71.11 (Claude) W36.29 status doc v2: fill what is measurable now; W36.27 seconds + shelf count stay marked pending
 - [ ] W71.12 (Claude) W65.6 Mac-copy check + W65.7 metric review after the W65 rows
+Results 2026-12-08:
+- [x] W71.10 OLT.7 fixed: d7159f0 (luna), CI Test green on branch, Pages deploy job success 2026-12-08 18:38; live form not clicked through yet
+- [ ] OLT.8 (user check) timetable scrape guard refuses every run since 2026-12-07: 8013 lessons scraped vs 2561 stored (>25%); 1926 pages, 0 failed. New semester or a scraper double-count? Deploys still go out (OLT.6)
+- [x] W71.7 thesis .md review (terra, read-only): ~/.tylog/w71/thesis-md-review.md, keep 31 / delete 26 (16 are pt-pt pages in the IADE guide submodule) / merge 3; user decides later
+- [ ] W71.13 Quick Look renders headings numbered ("1", "1.1"), app does not: match the app (no numbering) in TypstQuickLook
+- [x] E-13 tasks.articles.mode = watch on Mac 0.37.0+201; Quick Look registered 0.37.0 and renders in Finder (space bar, 2026-12-08)
+- [x] W71.8 E-16 re-fetch: 133/135 re-rendered 2026-12-08 (2 refused by source: kdnuggets 403, nature empty); backup ~/.tylog/backups/w67-refetch/2026-12-08 (135); sample of 4: images 0->1..8, user properties unchanged (adds llm_model/llm_provider), all compile
+- [x] Thesis .md decisions (user 2026-12-08): keep everything; old drafts stay in archive, IADE guide submodule untouched, placeholders/meeting .md/email report kept
+- [ ] OLT.8 investigation (user: investigate first, read-only, no DB writes)
