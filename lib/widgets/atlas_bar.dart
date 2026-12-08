@@ -25,6 +25,7 @@ class AtlasBar extends StatefulWidget {
     required this.origins,
     this.unlinked = 0,
     this.hasSuggestions = false,
+    this.proposalCount,
     this.views,
     this.onSaveView,
     this.onApplyView,
@@ -41,6 +42,7 @@ class AtlasBar extends StatefulWidget {
   /// Notes with no edges in the current map, before the unlinked filter.
   final int unlinked;
   final bool hasSuggestions;
+  final int? proposalCount;
   final List<AtlasView>? views;
   final ValueChanged<String>? onSaveView;
   final ValueChanged<AtlasView>? onApplyView;
@@ -353,6 +355,14 @@ class _AtlasBarState extends State<AtlasBar> {
                   value: state.showSuggestions,
                   onChanged: (value) =>
                       set(state.copyWith(showSuggestions: value)),
+                ),
+              if (widget.proposalCount case final count?)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('All proposals ($count)'),
+                  value: state.allProposals,
+                  onChanged: (value) =>
+                      set(state.copyWith(allProposals: value)),
                 ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
