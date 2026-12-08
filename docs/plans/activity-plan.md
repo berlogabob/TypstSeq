@@ -2868,7 +2868,7 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [x] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W65.3-review (terra) phone Review "New pages? · this week" cards (gpt-6.1-terra, 0 min, attempt 1)
 User 2026-12-08: frames approved with fixes (real example line + true sources on the card, spaces around the bold name, no overlapping graph labels, every proposal a ghost; top 10 by default, all via a switch). Renders design/render/w65/.
-- [ ] W65.4a-1 (luna) test first: loadAllEnrichMentions(storage)
+- [x] W65.4a-1 (luna) test first: loadAllEnrichMentions(storage) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W65.4a-2 (luna) loadAllEnrichMentions
 - [ ] W65.5a-1 (luna) test first + stub: ProposedEntityCard / ProposedEntitySheet
 - [ ] W65.5a-2 (terra) card + sheet widgets per frames

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:test/test.dart';
 import 'package:tylog_core/tylog_core.dart';
 
@@ -284,6 +287,76 @@ void main() {
 
       final entity = result.singleWhere((entity) => entity.key == 'andrey');
       expect(entity.notes, {'notes/c.typ', 'notes/d.typ'});
+    });
+  });
+
+  group('load all mention sidecars', () {
+    test(
+      'loads recursive sidecars, derives note keys, and skips broken JSON',
+      () async {
+      final root = await Directory.systemTemp.createTemp('mentions-');
+      try {
+        Future<void> writeSidecar(
+          String path,
+          String note,
+          String surface,
+        ) async {
+          final file = File('${root.path}/$path');
+          await file.parent.create(recursive: true);
+          await file.writeAsString(
+            jsonEncode({
+              'schema': 1,
+              'note': note,
+              'content_sha': 'sha',
+              'mentions': [
+                {'surface': surface, 'type': 'person', 'line': 1},
+              ],
+            }),
+          );
+        }
+
+        await writeSidecar(
+          '_system/enrich/mentions/daily/2026/12/2026-12-01.json',
+          'daily/2026/12/2026-12-01.typ',
+          'Ada Lovelace',
+        );
+        await writeSidecar(
+          '_system/enrich/mentions/notes/person.json',
+          'notes/person.typ',
+          'Grace Hopper',
+        );
+        final broken = File(
+          '${root.path}/_system/enrich/mentions/daily/broken.json',
+        );
+        await broken.parent.create(recursive: true);
+        await broken.writeAsString('{broken');
+
+        final result = await loadAllEnrichMentions(LocalVaultStorage(root));
+        expect(result.keys.toSet(), {
+          'daily/2026/12/2026-12-01.typ',
+          'notes/person.typ',
+        });
+        expect(
+          result['daily/2026/12/2026-12-01.typ']!.mentions.single.surface,
+          'Ada Lovelace',
+        );
+        expect(
+          result['notes/person.typ']!.mentions.single.surface,
+          'Grace Hopper',
+        );
+      } finally {
+        await root.delete(recursive: true);
+      }
+      },
+    );
+
+    test('returns an empty map when the mentions folder is absent', () async {
+      final root = await Directory.systemTemp.createTemp('mentions-empty-');
+      try {
+        expect(await loadAllEnrichMentions(LocalVaultStorage(root)), isEmpty);
+      } finally {
+        await root.delete(recursive: true);
+      }
     });
   });
 }

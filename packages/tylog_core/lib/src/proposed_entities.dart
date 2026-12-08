@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'enrich.dart';
 import 'models.dart';
 import 'search_index.dart';
+import 'storage.dart';
 
 class ProposedEntity {
   const ProposedEntity({
@@ -27,6 +28,11 @@ class ProposedEntity {
   final List<String> surfaces;
   final double score;
 }
+
+Future<Map<String, EnrichMentions>> loadAllEnrichMentions(
+  VaultStorage storage,
+) async =>
+    throw UnimplementedError();
 
 bool _firstWordResolved(
   Set<String> keys,
