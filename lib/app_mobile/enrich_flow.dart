@@ -1071,6 +1071,7 @@ extension _EnrichFlow on _HomeScreenState {
 
 typedef _ProposalData = ({
   List<ProposedEntity> proposals,
+  List<ProposedEntity> candidates,
   Map<String, EnrichMentions> mentions,
   Map<String, List<ProposedMention>> lines,
 });
@@ -1079,150 +1080,189 @@ final _proposalCache = Expando<(Vault, int, Future<_ProposalData>)>();
 final _proposalShown = Expando<Set<(Vault, String)>>();
 
 extension _EnrichIncoming on _HomeScreenState {
+  Future<_ProposalData> _loadProposals(Vault v, VaultIndex currentIndex) {
+    final revision = workspace.indexRevision;
+    final cached = _proposalCache[this];
+    if (cached != null && identical(cached.$1, v) && cached.$2 == revision) {
+      return cached.$3;
+    }
+    final future = () async {
+      final mentions = await loadAllEnrichMentions(v.storage);
+      final ledger = [
+        ...await loadEnrichFeedback(v.storage),
+        ...await loadEnrichShown(v.storage),
+      ];
+      final all = proposedEntities(mentions, currentIndex, ledger);
+      final proposals = weeklyProposals(all, ledger, DateTime.now());
+      final rejected = {
+        for (final row in ledger)
+          if (!row.shown && !row.accepted) row.entity,
+      };
+      final candidates = [
+        for (final entity in all)
+          if (!rejected.contains('proposed:${entity.key}')) entity,
+      ];
+      final lines = <String, List<ProposedMention>>{};
+      for (final entity in candidates) {
+        final variants = entity.surfaces.map(enrichKey).toSet();
+        final result = <ProposedMention>[];
+        for (final path in entity.notes) {
+          final matching =
+              mentions[path]?.mentions
+                  .where((m) => variants.contains(enrichKey(m.surface)))
+                  .toList() ??
+              [];
+          if (matching.isEmpty) continue;
+          try {
+            final source = path == note
+                ? workspace.source
+                : await v.storage.readText(path);
+            final sourceLines = source.split('\n');
+            for (final mention in matching) {
+              if (mention.line < 1 || mention.line > sourceLines.length) {
+                continue;
+              }
+              result.add((
+                path: path,
+                title: currentIndex.notesByPath[path]?.title ?? path,
+                subtitle: path.split('/').first,
+                line: sourceLines[mention.line - 1],
+              ));
+            }
+          } catch (_) {
+            // A missing note must not prevent other proposals from loading.
+          }
+        }
+        lines[entity.key] = result;
+      }
+      return (
+        proposals: proposals,
+        candidates: candidates,
+        mentions: mentions,
+        lines: lines,
+      );
+    }();
+    _proposalCache[this] = (v, revision, future);
+    return future;
+  }
+
+  Future<void> _recordProposal(
+    Vault v,
+    ProposedEntity entity, {
+    required bool accepted,
+    bool shown = false,
+    String? type,
+  }) async {
+    final device = vaultRegistry?.deviceId;
+    if (device == null) return;
+    await _appendEnrichLedger(
+      v,
+      shown ? enrichShownDir : enrichFeedbackDir,
+      device,
+      [
+        EnrichFeedback(
+          surface: entity.name,
+          entity: 'proposed:${entity.key}',
+          accepted: accepted,
+          shown: shown,
+          note: entity.notes.first,
+          at: DateTime.now().toUtc().toIso8601String(),
+          context: [
+            if (type != null) 'type:$type',
+            if (type != null)
+              for (final source in entity.sources) 'src:$source',
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<bool> _createProposal(
+    Vault v,
+    _ProposalData proposalData,
+    ProposedEntity entity,
+    String type,
+  ) async {
+    final created = await _createEntity(
+      initialName: entity.name,
+      initialKind: type,
+    );
+    if (created == null || !identical(vault, v)) return false;
+    final variants = entity.surfaces.map(enrichKey).toSet();
+    for (final path in entity.notes) {
+      for (final mention
+          in proposalData.mentions[path]?.mentions ?? <EnrichMention>[]) {
+        if (variants.contains(enrichKey(mention.surface))) {
+          await _acceptEnrich(path, mention, created);
+        }
+      }
+    }
+    await _recordProposal(v, entity, accepted: true, type: type);
+    _proposalCache[this] = null;
+    return true;
+  }
+
+  Future<void> _rejectProposal(Vault v, ProposedEntity entity) async {
+    await _recordProposal(v, entity, accepted: false);
+    _proposalCache[this] = null;
+  }
+
+  Future<void> _showProposal(
+    Vault v,
+    _ProposalData proposalData,
+    ProposedEntity entity,
+    BuildContext context,
+  ) => showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (sheetContext) => ProposedEntitySheet(
+      entity: entity,
+      mentions: proposalData.lines[entity.key] ?? const [],
+      onCreate: (type) async {
+        if (await _createProposal(v, proposalData, entity, type) &&
+            sheetContext.mounted) {
+          Navigator.pop(sheetContext);
+        }
+      },
+      onReject: () async {
+        await _rejectProposal(v, entity);
+        if (sheetContext.mounted) Navigator.pop(sheetContext);
+      },
+    ),
+  );
+
   Future<void> _showEnrichIncoming({String? day}) async {
     final v = vault;
     final currentIndex = index;
     if (v == null || currentIndex == null) return;
     await _loadEnrichSkipped(v);
     if (!mounted || !identical(vault, v)) return;
-    Future<_ProposalData> loadProposals() {
-      final revision = workspace.indexRevision;
-      final cached = _proposalCache[this];
-      if (cached != null && identical(cached.$1, v) && cached.$2 == revision) {
-        return cached.$3;
-      }
-      final future = () async {
-        final mentions = await loadAllEnrichMentions(v.storage);
-        final ledger = [
-          ...await loadEnrichFeedback(v.storage),
-          ...await loadEnrichShown(v.storage),
-        ];
-        final proposals = weeklyProposals(
-          proposedEntities(mentions, currentIndex, ledger),
-          ledger,
-          DateTime.now(),
-        );
-        final lines = <String, List<ProposedMention>>{};
-        for (final entity in proposals) {
-          final variants = entity.surfaces.map(enrichKey).toSet();
-          final result = <ProposedMention>[];
-          for (final path in entity.notes) {
-            final matching =
-                mentions[path]?.mentions
-                    .where((m) => variants.contains(enrichKey(m.surface)))
-                    .toList() ??
-                [];
-            if (matching.isEmpty) continue;
-            try {
-              final source = path == note
-                  ? workspace.source
-                  : await v.storage.readText(path);
-              final sourceLines = source.split('\n');
-              for (final mention in matching) {
-                if (mention.line < 1 || mention.line > sourceLines.length) {
-                  continue;
-                }
-                result.add((
-                  path: path,
-                  title: currentIndex.notesByPath[path]?.title ?? path,
-                  subtitle: path.split('/').first,
-                  line: sourceLines[mention.line - 1],
-                ));
-              }
-            } catch (_) {
-              // A missing note must not prevent other proposals from loading.
-            }
-          }
-          lines[entity.key] = result;
-        }
-        return (proposals: proposals, mentions: mentions, lines: lines);
-      }();
-      _proposalCache[this] = (v, revision, future);
-      return future;
-    }
-
     var proposalData = (
       proposals: <ProposedEntity>[],
+      candidates: <ProposedEntity>[],
       mentions: <String, EnrichMentions>{},
       lines: <String, List<ProposedMention>>{},
     );
     final removedProposals = <String>{};
 
-    Future<void> recordProposal(
-      ProposedEntity entity, {
-      required bool accepted,
-      bool shown = false,
-      String? type,
-    }) async {
-      final device = vaultRegistry?.deviceId;
-      if (device == null) return;
-      await _appendEnrichLedger(
-        v,
-        shown ? enrichShownDir : enrichFeedbackDir,
-        device,
-        [
-          EnrichFeedback(
-            surface: entity.name,
-            entity: 'proposed:${entity.key}',
-            accepted: accepted,
-            shown: shown,
-            note: entity.notes.first,
-            at: DateTime.now().toUtc().toIso8601String(),
-            context: [
-              if (type != null) 'type:$type',
-              if (type != null)
-                for (final source in entity.sources) 'src:$source',
-            ],
-          ),
-        ],
-      );
-    }
-
     Future<bool> createProposal(ProposedEntity entity, String type) async {
-      final created = await _createEntity(
-        initialName: entity.name,
-        initialKind: type,
-      );
-      if (created == null || !identical(vault, v)) return false;
-      final variants = entity.surfaces.map(enrichKey).toSet();
-      for (final path in entity.notes) {
-        for (final mention
-            in proposalData.mentions[path]?.mentions ?? <EnrichMention>[]) {
-          if (variants.contains(enrichKey(mention.surface))) {
-            await _acceptEnrich(path, mention, created);
-          }
-        }
-      }
-      await recordProposal(entity, accepted: true, type: type);
-      removedProposals.add(entity.key);
-      _proposalCache[this] = null;
-      return true;
+      final created = await _createProposal(v, proposalData, entity, type);
+      if (created) removedProposals.add(entity.key);
+      return created;
     }
 
     Future<void> rejectProposal(ProposedEntity entity) async {
-      await recordProposal(entity, accepted: false);
+      await _rejectProposal(v, entity);
       removedProposals.add(entity.key);
-      _proposalCache[this] = null;
     }
 
-    Future<void> showProposal(ProposedEntity entity, BuildContext context) =>
-        showAppSheet<void>(
-          context,
-          isScrollControlled: true,
-          builder: (sheetContext) => ProposedEntitySheet(
-            entity: entity,
-            mentions: proposalData.lines[entity.key] ?? const [],
-            onCreate: (type) async {
-              if (await createProposal(entity, type) && sheetContext.mounted) {
-                Navigator.pop(sheetContext);
-              }
-            },
-            onReject: () async {
-              await rejectProposal(entity);
-              if (sheetContext.mounted) Navigator.pop(sheetContext);
-            },
-          ),
-        );
+    Future<void> showProposal(
+      ProposedEntity entity,
+      BuildContext context,
+    ) async {
+      await _showProposal(v, proposalData, entity, context);
+      if (_proposalCache[this] == null) removedProposals.add(entity.key);
+    }
 
     List<String>? paths;
     var cursor = 0;
@@ -1311,7 +1351,7 @@ extension _EnrichIncoming on _HomeScreenState {
     >
     loadQueue({bool next = false, String? refreshPath}) async {
       try {
-        final proposalsFuture = loadProposals();
+        final proposalsFuture = _loadProposals(v, currentIndex);
         final mentionsFuture = load(next: next, refreshPath: refreshPath);
         final decisionsFuture = decisionSnapshot == null
             ? loadDecisions(v.storage, includeEnrichment: false)
@@ -1321,7 +1361,7 @@ extension _EnrichIncoming on _HomeScreenState {
         for (final entity in proposalData.proposals) {
           if (!removedProposals.contains(entity.key) &&
               shown.add((v, entity.key))) {
-            await recordProposal(entity, accepted: false, shown: true);
+            await _recordProposal(v, entity, accepted: false, shown: true);
           }
         }
         final mentions = await mentionsFuture;

@@ -2878,7 +2878,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet (gpt-6.1-terra, 1 min, attempt 1) [partial: dashed ghosts + no label overlap only; rest in W65.4b-3]
 - [x] W65.4b-3a (terra) graph_flow passes the cached proposals; atlas_bar "All proposals (N)" switch (gpt-6.1-terra, 1 min, attempt 2)
 - [x] W65.4b-3b (terra) graph.dart ghost tap opens ProposedEntitySheet with the Review handlers; Review passes onOpenInGraph (terra a2 code; Claude fixed the test: reject button was below the 800x600 surface)
-- [ ] W65.4b-4 (terra) main Graph screen: lift the Review proposal closures to extension methods; graph_flow passes proposals, proposalCount and onProposedTap (W65.4b-3a only added the switch)
+- [x] W65.4b-4 (terra) main Graph screen: lift the Review proposal closures to extension methods; graph_flow passes proposals, proposalCount and onProposedTap (W65.4b-3a only added the switch) (gpt-6.1-terra, 2 min, attempt 2)
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
 - [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present

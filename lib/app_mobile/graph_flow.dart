@@ -49,7 +49,11 @@ extension _GraphFlow on _HomeScreenState {
   /// Keyed on [WorkspaceController.indexRevision] rather than the index object:
   /// the controller retains the index in place, so its identity never changes
   /// and an `identical` check would cache the first graph forever.
-  _AtlasGraph _memoizedGraph(VaultIndex fullIndex, String? current) {
+  _AtlasGraph _memoizedGraph(
+    VaultIndex fullIndex,
+    String? current,
+    List<ProposedEntity> proposals,
+  ) {
     final graphFocus = _graphFocusPath ?? current;
     final enrichView = _enrichDecisions;
     final pending = enrichView != null && enrichView.$1 == graphFocus
@@ -62,7 +66,7 @@ extension _GraphFlow on _HomeScreenState {
         : const <(String, String)>[];
     final key = (
       revision: workspace.indexRevision,
-      pendingRevision: Object.hashAll(pending),
+      pendingRevision: Object.hash(Object.hashAll(pending), proposals),
       mode: _atlas.map,
       filter: _atlas.graphKey,
       focus: _graphFocusPath,
@@ -82,6 +86,7 @@ extension _GraphFlow on _HomeScreenState {
       idx,
       focusPath: graphFocus,
       pending: pending,
+      proposed: proposals,
       readDays: {for (final r in _mergedRecent()) r.path: isoDay(r.openedAt)},
     );
     final filtered = applyAtlasFilter(built, _atlas);
@@ -157,9 +162,36 @@ extension _GraphFlow on _HomeScreenState {
   );
 
   Widget _graphPane(VaultIndex? index, String? current) {
+    final v = vault;
+    if (v == null || index == null) {
+      return _graphPaneContents(index, current, null, null);
+    }
+    final future = _loadProposals(v, index);
+    return FutureBuilder<_ProposalData>(
+      key: ObjectKey(future),
+      future: future,
+      builder: (context, snapshot) =>
+          _graphPaneContents(index, current, v, snapshot.data),
+    );
+  }
+
+  Widget _graphPaneContents(
+    VaultIndex? index,
+    String? current,
+    Vault? v,
+    _ProposalData? data,
+  ) {
     _loadAtlasViews();
     final communities = workspace.communities;
-    final graph = index == null ? null : _memoizedGraph(index, current);
+    final graph = index == null
+        ? null
+        : _memoizedGraph(
+            index,
+            current,
+            data == null
+                ? const []
+                : (_atlas.allProposals ? data.candidates : data.proposals),
+          );
     final counts = index == null
         ? (kinds: const <String, int>{}, origins: const <NoteOrigin, int>{})
         : _atlasCountsOf(index);
@@ -167,6 +199,7 @@ extension _GraphFlow on _HomeScreenState {
       children: [
         AtlasBar(
           atlas: _atlas,
+          proposalCount: data?.candidates.length,
           onChanged: _setAtlas,
           kinds: counts.kinds,
           origins: counts.origins,
@@ -192,6 +225,15 @@ extension _GraphFlow on _HomeScreenState {
                   initialSelectedPath: _graphSelectedPath,
                   onSelectionChanged: (path) =>
                       _rebuild(() => _graphSelectedPath = path),
+                  onProposedTap: (path) async {
+                    if (v == null || data == null) return;
+                    final entity = data.candidates
+                        .where((p) => 'proposed:${p.key}' == path)
+                        .firstOrNull;
+                    if (entity == null) return;
+                    await _showProposal(v, data, entity, context);
+                    if (mounted && identical(vault, v)) _rebuild(() {});
+                  },
                   onAcceptSuggestion: (from, to) async {
                     if (_pendingEnrichDecision(from, to) case final decision?) {
                       await _enrichOnce(
