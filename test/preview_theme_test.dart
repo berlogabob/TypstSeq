@@ -8,26 +8,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/report.dart' show withPaper;
 import 'package:tylog/vault.dart';
 import 'package:tylog/vault_registry.dart';
-import 'package:tylog_core/src/vault.dart' show legacyManagedTheme;
+import 'package:tylog_core/src/vault.dart'
+    show legacyManagedTheme, legacyManagedThemeV2;
 import 'support/temp_dir.dart';
 
 void main() {
-  test('managed theme upgrades v1 but preserves edited v1 and v2', () async {
+  test('managed theme upgrades v1 and v2 but preserves edited themes', () async {
     final root = await Directory.systemTemp.createTemp('tylog-theme-');
     addTearDown(() => deleteTempDir(root));
     final vault = Vault(root);
     await vault.ensureCreated();
     final theme = File('${root.path}/_system/theme.typ');
     final current = await theme.readAsString();
-    expect(current, startsWith('// tylog-theme-version: 2'));
+    expect(current, startsWith('// tylog-theme-version: 3'));
     // Real vault copies carry one trailing newline less than the bundle.
-    for (final legacy in [legacyManagedTheme, legacyManagedTheme.trimRight()]) {
+    for (final legacy in [
+      legacyManagedTheme,
+      legacyManagedTheme.trimRight(),
+      legacyManagedThemeV2,
+      legacyManagedThemeV2.trimRight(),
+    ]) {
       await theme.writeAsString(legacy);
       await vault.ensureCreated();
       expect(await theme.readAsString(), current);
     }
     for (final edited in [
       '$legacyManagedTheme// custom\n',
+      '$legacyManagedThemeV2// custom\n',
       '$current// custom\n',
     ]) {
       await theme.writeAsString(edited);

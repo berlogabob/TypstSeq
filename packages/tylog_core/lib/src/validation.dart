@@ -40,7 +40,7 @@ Future<PkmsValidationReport> validatePkmsStorage(
   if (await storage.exists('_system/theme.typ') &&
       !(await storage.readText(
         '_system/theme.typ',
-      )).contains(RegExp(r'// tylog-theme-version: [12](?:\s|$)'))) {
+      )).contains(RegExp(r'// tylog-theme-version: [123](?:\s|$)'))) {
     problems.add(
       const PkmsProblem(
         code: 'custom-typst-theme',

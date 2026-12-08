@@ -113,6 +113,24 @@ const legacyManagedTheme = '''// tylog-theme-version: 1
 
 ''';
 
+const legacyManagedThemeV2 = '''// tylog-theme-version: 2
+#let document(body) = {
+  if "tylog-page-width" in sys.inputs {
+    set page(width: float(sys.inputs.at("tylog-page-width")) * 1pt, height: auto, margin: 12pt)
+    set text(font: "Libertinus Serif", size: 11pt)
+    show link: it => underline(text(fill: rgb("#1a56c4"), it))
+    body
+  } else {
+    set page(paper: sys.inputs.at("tylog-paper", default: "a4"), margin: 2cm)
+    set text(font: "Libertinus Serif", size: 11pt)
+    set heading(numbering: "1.1")
+    show link: it => underline(text(fill: rgb("#1a56c4"), it))
+    body
+  }
+}
+
+''';
+
 Future<void> initializeVaultStorage(
   VaultStorage storage, {
   required Map<String, List<int>> managedFiles,
@@ -168,10 +186,8 @@ Future<void> initializeVaultStorage(
   for (final path in [TylogVaultPaths.theme, TylogVaultPaths.export]) {
     if (!await storage.exists(path) ||
         (path == TylogVaultPaths.theme &&
-            // Vault copies differ from the bundled v1 only in trailing
-            // newlines (177 vs 178 bytes on real vaults).
-            (await storage.readText(path)).trimRight() ==
-                legacyManagedTheme.trimRight())) {
+            [legacyManagedTheme.trimRight(), legacyManagedThemeV2.trimRight()]
+                .contains((await storage.readText(path)).trimRight()))) {
       await storage.writeBytes(path, managedFiles[path]!);
     }
   }
