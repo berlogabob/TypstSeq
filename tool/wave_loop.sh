@@ -235,6 +235,10 @@ NOW
     local result
     if [ "$worker_secs" -ge "$((tmo - 5))" ]; then
       result="stuck"
+    elif [ -z "$changed" ]; then
+      # W71: a worker that edits nothing must not pass on a gate of already-green tests (W65.5b was ticked empty)
+      result="fail"
+      echo "FAIL: the worker changed none of the allowed files" >> "$gatefile"
     elif [ "$expect" = pass ]; then
       if [ "$gate_rc" -eq 0 ]; then result="pass"; else result="fail"; fi
     else
