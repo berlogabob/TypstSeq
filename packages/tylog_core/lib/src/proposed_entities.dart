@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'enrich.dart';
@@ -31,8 +32,30 @@ class ProposedEntity {
 
 Future<Map<String, EnrichMentions>> loadAllEnrichMentions(
   VaultStorage storage,
-) async =>
-    throw UnimplementedError();
+) async {
+  final mentionsByNote = <String, EnrichMentions>{};
+  try {
+    for (final file in await storage.list(
+      path: enrichMentionsDir,
+      recursive: true,
+    )) {
+      if (file.isDirectory || !file.path.endsWith('.json')) continue;
+      try {
+        final value = jsonDecode(await storage.readText(file.path));
+        final mentions = EnrichMentions.tryParse(value);
+        if (mentions == null) continue;
+        final relativePath = file.path.substring(enrichMentionsDir.length + 1);
+        final notePath = '${relativePath.substring(0, relativePath.length - 5)}.typ';
+        mentionsByNote[notePath] = mentions;
+      } catch (_) {
+        // A missing or malformed sidecar should not prevent loading others.
+      }
+    }
+  } catch (_) {
+    // Missing or unavailable mentions directory means there are no mentions.
+  }
+  return mentionsByNote;
+}
 
 bool _firstWordResolved(
   Set<String> keys,

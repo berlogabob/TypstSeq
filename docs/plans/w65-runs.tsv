@@ -13,3 +13,4 @@ W65.3-sheet	gpt-6.1-terra	00:31	0	design/figcraft/specs/alternatives/w65_sheet_l
 W65.3-review	gpt-6.1-terra	00:31	0	design/figcraft/specs/alternatives/w65_review_light.json,design/figcraft/specs/alternatives/w65_review_dark.json	0	pass	1
 W65.4a-1	gpt-6-luna	18:26	1	packages/tylog_core/test/proposed_entities_test.dart,packages/tylog_core/lib/src/proposed_entities.dart	0	fail	1
 W65.4a-1	gpt-6-luna	18:28	0	packages/tylog_core/test/proposed_entities_test.dart,packages/tylog_core/lib/src/proposed_entities.dart	0	pass	2
+W65.4a-2	gpt-6-luna	18:28	0	packages/tylog_core/lib/src/proposed_entities.dart	0	pass	1
