@@ -3269,7 +3269,7 @@ Results 2026-12-08:
 Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3.md (user-approved). Runner: `bash tool/wave_loop.sh 72`. Stale parents ticked (W65.1/2/4/5, W67.E-13, W68.15/16).
 - [x] W72.1 (luna) test first: Create page links in one batch, card hidden at once, progress (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W72.2 (terra) Create page: refresh once, optimistic card, "Linking n of N" (terra a2 code; Claude: one SnackBar + ValueNotifier (per-note close/reopen tripped the Scaffold queue assert); test fixture notes lacked the #import so the writer added it and moved lines; dropped the indexRevision proxy, it moves on every per-note update; speed to verify on the Mac copy)
-- [ ] W72.3 (luna) test first: proposal lines plain text, whole-word bold
+- [x] W72.3 (luna) test first: proposal lines plain text, whole-word bold (gpt-6-luna, 0 min, attempt 1)
 - [ ] W72.4 (luna) proposalPlainLine + proposalBoldRange wired into the sheet and cards
 - [ ] W72.5 (luna) test first: tool/proposal_metrics.py
 - [ ] W72.6 (luna) tool/proposal_metrics.py

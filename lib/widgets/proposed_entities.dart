@@ -4,6 +4,11 @@ import 'package:tylog_core/tylog_core.dart';
 import 'app_icons.dart';
 import 'constants.dart';
 
+String proposalPlainLine(String source) => throw UnimplementedError();
+
+TextRange? proposalBoldRange(String line, String name) =>
+    throw UnimplementedError();
+
 typedef ProposedMention = ({
   String path,
   String title,
