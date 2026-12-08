@@ -3216,7 +3216,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] PUB.3 tylog Typst package: luna runs tests, name check, README example compile; terra fixes; user opens the PR — all PASS after `exclude` added; name free; PR typst/packages#6620 opened by Claude
 - [x] PUB.4 TyLog MCP: terra builds the `tylog` binary in release.yml (Mac first) + install steps in docs/mcp.md; luna tests the binary answers `tylog mcp sample_vault`
 - [x] PUB.5 QuickLook: terra adds the Xcode target for the existing Swift + Rust code, embedded in the Mac app; Claude builds + `qlmanage -p`; user checks space bar in Finder — appex builds (befafbff); Mac release build 2026-12-07 OK; qlmanage -p on a vault note rendered the PDF (vault import resolved); Finder space bar after the next release
-- [ ] PUB.6 dataset stays private (real notes); synthetic public set only if the user asks
+- [x] PUB.6 dataset stays private (real notes); synthetic public set only if the user asks — decided 2026-12-07, no row unless asked
 
 ## Wave 69 (MCP upsert_record, request from the Amadora News bot session 2026-12-07, user-approved there)
 - [x] W69.1 test first (test/mcp_cli_test.dart): upsert_record creates a note (kind + properties, compiles); same owner updates (properties merged, unknown keys kept, body replaced); other owner / user note (no owner) refused; one decisions row per call in _system/decisions/mcp.jsonl; bad input refused (multi-line kind/id/owner, non-string values, control chars) (gpt-6.1-terra, 2 min, attempt 1)
@@ -3225,3 +3225,5 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W69.4 check: database view lists kind news-item with its properties as columns (widget test on EntityTableSource with an MCP-written fixture) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W69.5 (found by the Amadora session) upsert_record notes lacked `#import "/_system/tylog.typ" as tylog` and did not compile; the W69.1 test prepended the import itself. Fixed + test compiles the file as written (fails pre-fix); docs/mcp.md: body escaping, ~800-record first sync (done 2026-12-07)
 - [x] W70.1 (user 12-08, A24 + Mac 0.37.0) picked @mention at a line end got no trailing space, so the next @ opened no list: newline counted as whitespace in the W68.3 check; now only a real space/tab skips it (test/w70/chip_space_line_end_test.dart)
+- [ ] PUB.7 (Typst reviewers) typst/packages#6619 ragged-paper and #6620 tylog: checks green, the bot warning (spec permalink) fixed; answer review comments when they come
+- [ ] W70.2 (Claude) release W70.1 with the next batch (fix is on w64-diagrams 4cc9e102, not in 0.37.0+201)

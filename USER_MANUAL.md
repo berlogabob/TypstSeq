@@ -193,9 +193,13 @@ Settings has a search box: type a word (for example "ocr") to list the matching 
 
 Settings > AI > Servers lists servers on this network first and cloud services second. "Add server" offers Ollama, Unsloth Studio and LM Studio, then OpenAI, Claude (Anthropic), Gemini, Mistral and OpenRouter, or any OpenAI-compatible server. Test connection lists the server's models; Test model sends one short prompt. API keys are kept in the system's secure storage on this device, never in the vault or in `_system/settings/ai.json`. A task without a chosen server uses the first local one, never a cloud one; cloud servers are listed under "Cloud (sends your text off-device)".
 
+## Mac: preview with the space bar
+
+Select a `.typ` file in Finder and press space: Quick Look shows the compiled page. Notes inside a vault render with the vault's own files.
+
 ## Save agent chats
 
-TyLog's command-line tool has an MCP server: `tylog mcp <vault>`. Its `save_conversation` tool saves a chat as a note in `notes/`, as the whole dialog or as a summary, and adds a linked line to today's daily page. It never overwrites a note.
+TyLog's command-line tool has an MCP server: `tylog mcp <vault>`. Without the source code, download `tylog-cli-macos-arm64.tar.gz` from the latest release (install steps in docs/mcp.md). Its `save_conversation` tool saves a chat as a note in `notes/`, as the whole dialog or as a summary, and adds a linked line to today's daily page. It never overwrites a note.
 Hermes: add the server to `~/.hermes/config.yaml` under `mcp_servers`, then say "save this chat" or "save a summary".
 Unsloth Studio: in a chat, open MCP > Import and pick a JSON file with `{"mcpServers": {"tylog": {"command": "/Users/<you>/.local/bin/tylog", "args": ["mcp", "<vault path>"]}}}`.
 Small models need a large context window (32k or more) to call the tool.
