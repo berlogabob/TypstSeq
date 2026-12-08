@@ -4,10 +4,20 @@ import 'package:tylog_core/tylog_core.dart';
 import 'app_icons.dart';
 import 'constants.dart';
 
-String proposalPlainLine(String source) => throw UnimplementedError();
+String proposalPlainLine(String source) => enrichPlainLine(source).replaceAllMapped(
+  RegExp(r'\\(.)'),
+  (match) => match[1]!,
+);
 
-TextRange? proposalBoldRange(String line, String name) =>
-    throw UnimplementedError();
+TextRange? proposalBoldRange(String line, String name) {
+  if (name.isEmpty) return null;
+  final pattern = RegExp(
+    r'(?<![\w.@/])' + RegExp.escape(name) + r'(?!\w|[./]\w)',
+    caseSensitive: false,
+  );
+  final match = pattern.firstMatch(line);
+  return match == null ? null : TextRange(start: match.start, end: match.end);
+}
 
 typedef ProposedMention = ({
   String path,
@@ -200,9 +210,7 @@ class _ProposedEntitySheetState extends State<ProposedEntitySheet> {
 }
 
 Widget _mentionLine(String line, String name, TextStyle? style) {
-  final match = name.isEmpty
-      ? null
-      : RegExp(RegExp.escape(name), caseSensitive: false).firstMatch(line);
+  final match = proposalBoldRange(line, name);
   return Text.rich(
     TextSpan(
       style: style,

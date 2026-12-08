@@ -1129,7 +1129,8 @@ extension _EnrichIncoming on _HomeScreenState {
                 path: path,
                 title: currentIndex.notesByPath[path]?.title ?? path,
                 subtitle: path.split('/').first,
-                line: sourceLines[mention.line - 1],
+                line: enrichPlainLine(sourceLines[mention.line - 1])
+                    .replaceAllMapped(RegExp(r'\\(.)'), (match) => match[1]!),
               ));
             }
           } catch (_) {
