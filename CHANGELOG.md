@@ -3,6 +3,12 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Added
+
+- Proposed entities core (Wave 65): unlinked names seen in 2+ notes or sources are grouped and ranked into a weekly top 10; a first name next to another alias of a page counts as that page. No UI yet.
+
 ## 0.37.0+200
 
 ### Added
