@@ -2872,7 +2872,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.4a-2 (luna) loadAllEnrichMentions (gpt-6-luna, 0 min, attempt 1)
 - [x] W65.5a-1 (luna) test first + stub: ProposedEntityCard / ProposedEntitySheet (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.5a-2 (terra) card + sheet widgets per frames (gpt-6.1-terra, 1 min, attempt 1)
-- [ ] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention
+- [x] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention (gpt-6.1-terra, 3 min, attempt 1)
 - [ ] W65.4b-1 (terra) graph ghost nodes: buildAtlasMap + AtlasState.allProposals + test
 - [ ] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
