@@ -481,6 +481,8 @@ def m_text(e, n, parent, pdir):
         p.update(size_props({"w": w}, pdir))
     if "h" in n:
         p.update(textAutoResize="none", **size_props({"h": n["h"]}, pdir))
+    if n.get("abs"):
+        p.update(absolute=True, x=n["abs"][0], y=n["abs"][1])
     return e.create("text", parent, n.get("name"), p, text=str(n.get("v", "")))
 
 

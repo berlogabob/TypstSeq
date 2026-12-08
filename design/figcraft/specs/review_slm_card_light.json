@@ -1,0 +1,130 @@
+{
+  "name": "Review small model card · Light",
+  "page": "Main pages",
+  "mode": "light",
+  "size": "phone",
+  "source": "design/figcraft frame review_slm_card",
+  "slot": 32,
+  "top": [
+    {
+      "t": "appbar",
+      "v": "Review"
+    },
+    {
+      "t": "row",
+      "name": "Queue chips",
+      "gap": "s8",
+      "clip": true,
+      "w": "fill",
+      "pad": [
+        0,
+        "s16"
+      ],
+      "c": [
+        {
+          "t": "chip",
+          "v": "Enrich mentions"
+        },
+        {
+          "t": "chip",
+          "v": "Tasks and dates"
+        },
+        {
+          "t": "chip",
+          "v": "Fill info"
+        },
+        {
+          "t": "chip",
+          "v": "OCR rows"
+        },
+        {
+          "t": "chip",
+          "v": "OpenLabTwin bookings"
+        },
+        {
+          "t": "chip",
+          "v": "Vault health"
+        },
+        {
+          "t": "chip",
+          "v": "Small models",
+          "count": 1,
+          "sel": true
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "t": "col",
+      "name": "Review body",
+      "pad": "s16",
+      "gap": "s16",
+      "c": [
+        {
+          "t": "card",
+          "name": "Small model card",
+          "gap": "s8",
+          "c": [
+            {
+              "t": "text",
+              "v": "People can move to a small model",
+              "style": "titleMedium",
+              "color": "onSurface",
+              "w": "fill"
+            },
+            {
+              "t": "text",
+              "v": "Based on 104 decisions about 21 people; 3 were rejections.",
+              "style": "bodyMedium",
+              "color": "onSurfaceVariant",
+              "w": "fill"
+            },
+            {
+              "t": "text",
+              "v": "The general model keeps working until the small one matches it on held-out decisions.",
+              "style": "bodySmall",
+              "color": "onSurface",
+              "w": "fill"
+            },
+            {
+              "t": "row",
+              "name": "Actions",
+              "gap": "s8",
+              "c": [
+                {
+                  "t": "button",
+                  "kind": "filled",
+                  "v": "Try it"
+                },
+                {
+                  "t": "button",
+                  "kind": "text",
+                  "v": "Not now"
+                },
+                {
+                  "t": "button",
+                  "kind": "text",
+                  "v": "No"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "Other classes appear here when they have enough decisions.",
+          "style": "bodySmall",
+          "color": "onSurfaceVariant",
+          "w": "fill"
+        }
+      ]
+    }
+  ],
+  "bottom": [
+    {
+      "t": "bottomnav",
+      "sel": "More"
+    }
+  ]
+}
