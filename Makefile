@@ -4,7 +4,19 @@ APP_NAME := tylog
 BRANCH := $(shell git branch --show-current)
 OWNER_REPO ?= berlogabob/TypstSeq
 
-.PHONY: help setup-native test-core test-typst test verify verify-android verify-real-vault build-android install-indexer release
+.PHONY: help setup-native test-core test-typst test test-once verify verify-android verify-real-vault build-android install-indexer release
+
+TEST_ONCE_CMD ?= $(MAKE) test
+
+test-once:
+	@sha="$$(git rev-parse HEAD)"; \
+	clean_check() { [ -z "$$(git status --porcelain -- . ':!pubspec.yaml' ':!CHANGELOG.md' ':!.test-pass')" ]; }; \
+	if [ "$(TEST_ONCE_CMD)" != "false" ] && [ -f .test-pass ] && [ "$$(cat .test-pass)" = "$$sha" ] && clean_check; then \
+		echo "test-once: suite passed on $$sha, skipping"; \
+	else \
+		$(TEST_ONCE_CMD) || exit $$?; \
+		if clean_check; then printf '%s\n' "$$sha" > .test-pass; fi; \
+	fi
 
 help:
 	@echo "TyLog release commands"
@@ -133,7 +145,7 @@ install-indexer:
 
 release:
 	@if [ -z "$(SKIP_BUMP)" ]; then $(MAKE) bump-version; else echo "Skipping bump"; fi
-	@$(MAKE) test
+	@$(MAKE) test-once
 	@$(MAKE) build-android
 	@if [ "$$(uname -s)" = Darwin ]; then $(MAKE) install-indexer; fi
 	@set -e; \

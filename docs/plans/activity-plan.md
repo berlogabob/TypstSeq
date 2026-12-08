@@ -3231,7 +3231,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 ## Wave 71 (2026-12-08): user answers Q1-Q8, release speed, thesis headers, sync split, carried checks
 User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude installs 0.37.0 on the Mac and checks, thesis chapters get the inline meta line, thesis .md files stay (review later: keep/delete), commit the thesis repo first + readable chapter ids, unpark OLT.7 + W36.29 + thesis .md review + next split (nextcloud_sync.dart). Routing: codex terra for UI, luna for logic and tests, no flint; Claude verifies. Runner: `bash tool/wave_loop.sh 65`, then `bash tool/wave_loop.sh 71` (rows docs/plans/w71/tasks.tsv, briefs docs/plans/w71/briefs/).
 - [x] W68.15 / W68.16 answered yes -> W71.1 / W71.2
-- [ ] W71.1 (luna) make release: `test-once` skips the suite when it passed on HEAD (gate tool/w71/release_stamp_test.sh)
+- [x] W71.1 (luna) make release: `test-once` skips the suite when it passed on HEAD (gate tool/w71/release_stamp_test.sh) (gpt-6-luna, 0 min, attempt 2)
 - [ ] W71.2 (luna) release.yml: platform builds beside the tests, publish needs test (gate tool/w71/release_needs_check.py)
 - [ ] W71.3 (luna) bare `<tylog-note>` metadata line scans as a note (thesis chapters, no import)
 - [ ] W71.4-1 (luna) test first: tool/thesis_convert.py (dry run, backup + manifest, rollback, dirty/idle guards)

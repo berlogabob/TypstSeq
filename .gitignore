@@ -96,6 +96,7 @@ android/app/*.jks
 
 # Local test/debug secrets
 .secrets/
+.test-pass
 
 # Agent/session artifacts
 .claude/
