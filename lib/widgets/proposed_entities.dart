@@ -19,7 +19,7 @@ class ProposedEntityCard extends StatelessWidget {
     required this.onCreate,
     required this.onReject,
     required this.onChangeType,
-    required this.onOpenGraph,
+    this.onOpenInGraph,
   });
 
   final ProposedEntity entity;
@@ -27,7 +27,7 @@ class ProposedEntityCard extends StatelessWidget {
   final VoidCallback onCreate;
   final VoidCallback onReject;
   final VoidCallback onChangeType;
-  final VoidCallback onOpenGraph;
+  final VoidCallback? onOpenInGraph;
 
   @override
   Widget build(BuildContext context) {
@@ -73,11 +73,12 @@ class ProposedEntityCard extends StatelessWidget {
                       value: onChangeType,
                       child: const Text('Change type'),
                     ),
-                    PopupMenuItem(
-                      key: ValueKey('proposed-graph-${entity.key}'),
-                      value: onOpenGraph,
-                      child: const Text('Open in graph'),
-                    ),
+                    if (onOpenInGraph != null)
+                      PopupMenuItem(
+                        key: ValueKey('proposed-graph-${entity.key}'),
+                        value: onOpenInGraph!,
+                        child: const Text('Open in graph'),
+                      ),
                   ],
                 ),
               ],

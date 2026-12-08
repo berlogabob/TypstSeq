@@ -30,7 +30,7 @@ void main() {
             onCreate: () => created++,
             onReject: () => rejected++,
             onChangeType: () {},
-            onOpenGraph: () {},
+            onOpenInGraph: () {},
           ),
         ),
       ),
@@ -50,6 +50,50 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('proposed-reject-lisbon')));
     await tester.pumpAndSettle();
     expect(rejected, 1);
+  });
+
+  group('graph menu item', () {
+    final entity = ProposedEntity(
+      key: 'lisbon',
+      name: 'Lisbon',
+      type: 'place',
+      typeVotes: const {'place': 1},
+      notes: const {'note-1'},
+      sources: const {'daily'},
+      days: const {},
+      surfaces: const ['Lisbon'],
+      score: 1,
+    );
+
+    Widget card({VoidCallback? onOpenInGraph}) => MaterialApp(
+      home: Scaffold(
+        body: ProposedEntityCard(
+          entity: entity,
+          exampleLine: 'Lisbon is sunny.',
+          onCreate: () {},
+          onReject: () {},
+          onChangeType: () {},
+          onOpenInGraph: onOpenInGraph,
+        ),
+      ),
+    );
+
+    testWidgets('is absent without a callback', (tester) async {
+      await tester.pumpWidget(card());
+      await tester.tap(find.byKey(const ValueKey('proposed-more-lisbon')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('proposed-graph-lisbon')), findsNothing);
+    });
+
+    testWidgets('calls the callback when tapped', (tester) async {
+      var opened = 0;
+      await tester.pumpWidget(card(onOpenInGraph: () => opened++));
+      await tester.tap(find.byKey(const ValueKey('proposed-more-lisbon')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('proposed-graph-lisbon')));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+    });
   });
 
   const entity = ProposedEntity(
