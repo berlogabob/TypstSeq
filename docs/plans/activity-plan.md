@@ -2873,7 +2873,7 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.5a-1 (luna) test first + stub: ProposedEntityCard / ProposedEntitySheet (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.5a-2 (terra) card + sheet widgets per frames (gpt-6.1-terra, 1 min, attempt 1)
 - [x] W65.5b-0 (luna) ProposedEntityCard: optional onOpenInGraph, item hidden when null (gpt-6-luna, 1 min, attempt 2)
-- [ ] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention [reopened 2026-12-08: the loop ticked an empty attempt; terra asked for lib/widgets/proposed_entities.dart, now allowed]
+- [x] W65.5b (terra) Review "New pages? · this week": shown/accept/reject ledger, Create page links every mention [reopened 2026-12-08: the loop ticked an empty attempt; terra asked for lib/widgets/proposed_entities.dart, now allowed] (gpt-6.1-terra, 2 min, attempt 2)
 - [x] W65.4b-1 (terra) graph ghost nodes: buildAtlasMap + AtlasState.allProposals + test (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W65.4b-2 (terra) graph ghost nodes: dashed painter, "All proposals" switch, tap opens the sheet (gpt-6.1-terra, 1 min, attempt 1) [partial: dashed ghosts + no label overlap only; rest in W65.4b-3]
 - [ ] W65.4b-3a (terra) graph_flow passes the cached proposals; atlas_bar "All proposals (N)" switch

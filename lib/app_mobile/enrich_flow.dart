@@ -1069,6 +1069,15 @@ extension _EnrichFlow on _HomeScreenState {
   }
 }
 
+typedef _ProposalData = ({
+  List<ProposedEntity> proposals,
+  Map<String, EnrichMentions> mentions,
+  Map<String, List<ProposedMention>> lines,
+});
+
+final _proposalCache = Expando<(Vault, int, Future<_ProposalData>)>();
+final _proposalShown = Expando<Set<(Vault, String)>>();
+
 extension _EnrichIncoming on _HomeScreenState {
   Future<void> _showEnrichIncoming({String? day}) async {
     final v = vault;
@@ -1076,6 +1085,126 @@ extension _EnrichIncoming on _HomeScreenState {
     if (v == null || currentIndex == null) return;
     await _loadEnrichSkipped(v);
     if (!mounted || !identical(vault, v)) return;
+    Future<_ProposalData> loadProposals() {
+      final revision = workspace.indexRevision;
+      final cached = _proposalCache[this];
+      if (cached != null && identical(cached.$1, v) && cached.$2 == revision) {
+        return cached.$3;
+      }
+      final future = () async {
+        final mentions = await loadAllEnrichMentions(v.storage);
+        final ledger = [
+          ...await loadEnrichFeedback(v.storage),
+          ...await loadEnrichShown(v.storage),
+        ];
+        final proposals = weeklyProposals(
+          proposedEntities(mentions, currentIndex, ledger),
+          ledger,
+          DateTime.now(),
+        );
+        final lines = <String, List<ProposedMention>>{};
+        for (final entity in proposals) {
+          final variants = entity.surfaces.map(enrichKey).toSet();
+          final result = <ProposedMention>[];
+          for (final path in entity.notes) {
+            final matching =
+                mentions[path]?.mentions
+                    .where((m) => variants.contains(enrichKey(m.surface)))
+                    .toList() ??
+                [];
+            if (matching.isEmpty) continue;
+            try {
+              final source = path == note
+                  ? workspace.source
+                  : await v.storage.readText(path);
+              final sourceLines = source.split('\n');
+              for (final mention in matching) {
+                if (mention.line < 1 || mention.line > sourceLines.length) {
+                  continue;
+                }
+                result.add((
+                  path: path,
+                  title: currentIndex.notesByPath[path]?.title ?? path,
+                  subtitle: path.split('/').first,
+                  line: sourceLines[mention.line - 1],
+                ));
+              }
+            } catch (_) {
+              // A missing note must not prevent other proposals from loading.
+            }
+          }
+          lines[entity.key] = result;
+        }
+        return (proposals: proposals, mentions: mentions, lines: lines);
+      }();
+      _proposalCache[this] = (v, revision, future);
+      return future;
+    }
+
+    var proposalData = (
+      proposals: <ProposedEntity>[],
+      mentions: <String, EnrichMentions>{},
+      lines: <String, List<ProposedMention>>{},
+    );
+    final removedProposals = <String>{};
+
+    Future<void> recordProposal(
+      ProposedEntity entity, {
+      required bool accepted,
+      bool shown = false,
+      String? type,
+    }) async {
+      final device = vaultRegistry?.deviceId;
+      if (device == null) return;
+      await _appendEnrichLedger(
+        v,
+        shown ? enrichShownDir : enrichFeedbackDir,
+        device,
+        [
+          EnrichFeedback(
+            surface: entity.name,
+            entity: 'proposed:${entity.key}',
+            accepted: accepted,
+            shown: shown,
+            note: entity.notes.first,
+            at: DateTime.now().toUtc().toIso8601String(),
+            context: [
+              if (type != null) 'type:$type',
+              if (type != null)
+                for (final source in entity.sources) 'src:$source',
+            ],
+          ),
+        ],
+      );
+    }
+
+    Future<bool> createProposal(ProposedEntity entity, String type) async {
+      final created = await _createEntity(
+        initialName: entity.name,
+        initialKind: type,
+      );
+      if (created == null || !identical(vault, v)) return false;
+      final variants = entity.surfaces.map(enrichKey).toSet();
+      for (final path in entity.notes) {
+        for (final mention
+            in proposalData.mentions[path]?.mentions ?? <EnrichMention>[]) {
+          if (variants.contains(enrichKey(mention.surface))) {
+            await _acceptEnrich(path, mention, created);
+          }
+        }
+      }
+      await recordProposal(entity, accepted: true, type: type);
+      removedProposals.add(entity.key);
+      _proposalCache[this] = null;
+      return true;
+    }
+
+    Future<void> rejectProposal(ProposedEntity entity) async {
+      await recordProposal(entity, accepted: false);
+      removedProposals.add(entity.key);
+      _proposalCache[this] = null;
+    }
+
     List<String>? paths;
     var cursor = 0;
     var more = false;
@@ -1163,10 +1292,19 @@ extension _EnrichIncoming on _HomeScreenState {
     >
     loadQueue({bool next = false, String? refreshPath}) async {
       try {
+        final proposalsFuture = loadProposals();
         final mentionsFuture = load(next: next, refreshPath: refreshPath);
         final decisionsFuture = decisionSnapshot == null
             ? loadDecisions(v.storage, includeEnrichment: false)
             : Future.value(decisionSnapshot!);
+        proposalData = await proposalsFuture;
+        final shown = _proposalShown[this] ??= <(Vault, String)>{};
+        for (final entity in proposalData.proposals) {
+          if (!removedProposals.contains(entity.key) &&
+              shown.add((v, entity.key))) {
+            await recordProposal(entity, accepted: false, shown: true);
+          }
+        }
         final mentions = await mentionsFuture;
         final decisions = await decisionsFuture;
         decisionSnapshot ??= decisions;
@@ -1488,6 +1626,11 @@ extension _EnrichIncoming on _HomeScreenState {
                           else if (views == null)
                             const Center(child: LoadingIndicator())
                           else if (views.isEmpty &&
+                              proposalData.proposals
+                                  .where(
+                                    (p) => !removedProposals.contains(p.key),
+                                  )
+                                  .isEmpty &&
                               rows.isEmpty &&
                               audio.isEmpty &&
                               fills.isEmpty &&
@@ -1676,6 +1819,25 @@ extension _EnrichIncoming on _HomeScreenState {
                                   ],
                                 ),
                             ],
+                            if (type == ReviewQueueType.mentions &&
+                                proposalData.proposals.any(
+                                  (p) => !removedProposals.contains(p.key),
+                                ))
+                              EnrichReview(
+                                decisions: const [],
+                                proposals: proposalData.proposals
+                                    .where(
+                                      (p) => !removedProposals.contains(p.key),
+                                    )
+                                    .toList(),
+                                proposalMentions: proposalData.lines,
+                                onCreateProposal: createProposal,
+                                onRejectProposal: rejectProposal,
+                                onAccept: (_, _) {},
+                                onReject: (_, _) {},
+                                onCreate: (_) {},
+                                onIgnore: (_) {},
+                              ),
                             if (type == ReviewQueueType.mentions &&
                                 views != null &&
                                 views.isNotEmpty) ...[
