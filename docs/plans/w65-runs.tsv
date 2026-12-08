@@ -17,3 +17,4 @@ W65.4a-2	gpt-6-luna	18:28	0	packages/tylog_core/lib/src/proposed_entities.dart	0
 W65.5a-1	gpt-6-luna	18:29	20		0	STUCK	1
 W65.5a-1	gpt-6-luna	18:50	1	test/w65/proposed_widgets_test.dart,lib/widgets/proposed_entities.dart	0	fail	2
 W65.5a-1	gpt-6.1-terra	18:51	1	test/w65/proposed_widgets_test.dart,lib/widgets/proposed_entities.dart	0	pass	1
+W65.5a-2	gpt-6.1-terra	18:52	1	lib/widgets/proposed_entities.dart	0	pass	1
