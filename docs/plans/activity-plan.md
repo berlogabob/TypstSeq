@@ -2862,7 +2862,7 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds
 - [ ] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test
 - [x] W65.1b-1 (flint) test first: first name + another alias of the same page in one note = that page (user 2026-12-07: "Andrey" next to "@berlogabob" is me) (gpt-6-luna, 0 min, attempt 1)
-- [ ] W65.1b-2 (flint) proposedEntities: skip such first-name mentions
+- [x] W65.1b-2 (flint) proposedEntities: skip such first-name mentions (flint-v1.1, 9 min, attempt 2)
 - [ ] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)

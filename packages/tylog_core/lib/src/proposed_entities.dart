@@ -28,6 +28,18 @@ class ProposedEntity {
   final double score;
 }
 
+bool _firstWordResolved(
+  Set<String> keys,
+  Map<String, Set<String>> firstWordPages,
+  Set<String> fullyNamed,
+) {
+  for (final key in keys) {
+    final ids = firstWordPages[key];
+    if (ids != null && ids.any((id) => fullyNamed.contains(id))) return true;
+  }
+  return false;
+}
+
 List<ProposedEntity> proposedEntities(
   Map<String, EnrichMentions> mentionsByNote,
   VaultIndex index,
@@ -40,6 +52,25 @@ List<ProposedEntity> proposedEntities(
       for (final alias in note.aliases) enrichKey(alias),
     ],
   };
+  // firstWord -> page ids: every first word of a multi-word title or alias.
+  final firstWordPages = <String, Set<String>>{};
+  // fullKey -> page ids: every full title or alias.
+  final fullKeyPages = <String, Set<String>>{};
+  for (final note in index.notesByPath.values) {
+    for (final name in [note.title, ...note.aliases]) {
+      final key = enrichKey(name);
+      final fullIds = fullKeyPages.putIfAbsent(key, () => <String>{});
+      fullIds.add(note.id);
+      final words = name.trim().split(RegExp(r'\s+'));
+      if (words.length >= 2) {
+        final firstIds = firstWordPages.putIfAbsent(
+          enrichKey(words.first),
+          () => <String>{},
+        );
+        firstIds.add(note.id);
+      }
+    }
+  }
   final parents = <int>[];
   final keys = <String, int>{};
   final occurrences = <(int, String, EnrichMention)>[];
@@ -53,12 +84,24 @@ List<ProposedEntity> proposedEntities(
   }
 
   for (final entry in mentionsByNote.entries) {
+    // Page ids this note's mentions fully name: a mention whose surface is
+    // a full title or alias of a page.
+    final fullyNamed = <String>{};
+    for (final mention in entry.value.mentions) {
+      for (final variant in transliterationVariants(mention.surface)) {
+        final ids = fullKeyPages[enrichKey(variant)];
+        if (ids != null) fullyNamed.addAll(ids);
+      }
+    }
     for (final mention in entry.value.mentions) {
       final variants = {
         for (final variant in transliterationVariants(mention.surface))
           enrichKey(variant),
       };
       if (variants.any(existing.contains)) continue;
+      // A first-word mention is resolved when the same note fully names the
+      // page that the first word belongs to.
+      if (_firstWordResolved(variants, firstWordPages, fullyNamed)) continue;
       final id = parents.length;
       parents.add(id);
       for (final key in variants) {

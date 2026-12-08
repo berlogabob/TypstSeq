@@ -6,3 +6,5 @@ W65.2-2	gpt-6-luna	23:48	0	packages/tylog_core/lib/src/proposed_entities.dart	0	
 W65.1b-1	flint-v1.1	23:56	9		0	fail	1
 W65.1b-1	flint-v1.1	00:05	4		0	fail	2
 W65.1b-1	gpt-6-luna	00:10	0	packages/tylog_core/test/proposed_entities_test.dart	0	pass	1
+W65.1b-2	flint-v1.1	00:10	9		0	fail	1
+W65.1b-2	flint-v1.1	00:20	9	packages/tylog_core/lib/src/proposed_entities.dart	0	pass	2
