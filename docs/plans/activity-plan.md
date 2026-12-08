@@ -2881,8 +2881,10 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.4b-4 (terra) main Graph screen: lift the Review proposal closures to extension methods; graph_flow passes proposals, proposalCount and onProposedTap (W65.4b-3a only added the switch) (gpt-6.1-terra, 2 min, attempt 2)
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
-- [ ] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
+- [x] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
+  - 2026-12-08 second pass: Graph screen shows 10 dashed ghosts with ? labels, no overlap; rejected Amadora and created Vo LTE are gone; tapping the Lisbon ghost opens the sheet (type chips, Mentioned in). Small: sheet bolds 'lisbon' inside the handle paodelo.lisbon and shows a raw Typst escape 'close\-up' (W65.9)
   - 2026-12-08 Mac release build (8c6fb67c) on ~/.tylog/backups/w55-mac-check (enrich + notes refreshed from the real vault): Review shows "New pages? · this week" (Lisbon 109 notes, Amadora 41, Vo LTE 61); real example line with bold name + true sources; Not an entity on Amadora -> ledger reject proposed:amadora, card gone; Create page on Vo LTE -> notes/Vo LTE.typ + 61/61 mentioning notes linked surgically (#tylog.ref-note), ledger accept with type:equipment + src context. Graph screen ghosts NOT checked yet (window moved to another Space; did not steal focus)
+- [ ] W65.9 (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
 - [ ] W65.8 (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
 - [ ] W65.7 (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
@@ -2999,7 +3001,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W67.A2-10 N20 implement setTaskColumn + column-aware tasksByStatus bucketing, export (gpt-6.1-terra, 0 min, attempt 1)
 - [x] W67.A2-11 N20 test: drop into Review writes status todo + column review; headers show labels (flint-v1.1, 0 min, attempt 1)
 - [x] W67.A2-12 N20 _moveTask/_drop use setTaskColumn, header labels, Add column (board file only)
-- [ ] W67.A2-13 N21 MANUAL Mac retest of task drag on the released build; fix only if it still fails
+- [x] W67.A2-13 N21 MANUAL Mac retest of task drag on the released build; fix only if it still fails (2026-12-08, isolated copy: hold 1 s + drag works, quick mouse drag does not -> W71.14/15; evidence docs/plans/w67/evidence/A2-n21-mac.md)
 - [x] W67.A2-14 N22 test: running task card shows mm:ss and Stop; todo card with closed entries shows tracked time (gpt-6.1-terra, 0 min, attempt 2)
 - [x] W67.A2-15 N22 TaskClock showText flag (ticker without the task text) (gpt-6-luna, 0 min, attempt 1)
 - [x] W67.A2-16 N22 card trailing time + Stop via onStop wired to _setTaskStatus
@@ -3249,7 +3251,9 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [ ] W71.9 (Claude) Mac: install 0.37.0+201 into /Applications (Info.plist version), Quick Look space bar, task drag (W67.A2-13), tasks.articles.mode still watch (W67.E-13)
 - [x] W71.10 (luna in openlabtwin, Claude verifies) OLT.7 kit/schedule date inputs: book_page raw-value pattern
 - [ ] W71.11 (Claude) W36.29 status doc v2: fill what is measurable now; W36.27 seconds + shelf count stay marked pending
-- [ ] W71.12 (Claude) W65.6 Mac-copy check + W65.7 metric review after the W65 rows
+- [ ] W71.12 (Claude) W65.6 Mac-copy check (done) + W65.7 metric review after the W65 rows
+- [ ] W71.14 (luna) test first: desktop kanban cards drag without a long press
+- [ ] W71.15 (terra) entity_board: Draggable on desktop, LongPressDraggable on touch
 Results 2026-12-08:
 - [x] W71.10 OLT.7 fixed: d7159f0 (luna), CI Test green on branch, Pages deploy job success 2026-12-08 18:38; live form not clicked through yet
 - [ ] OLT.8 (user check) timetable scrape guard refuses every run since 2026-12-07: 8013 lessons scraped vs 2561 stored (>25%); 1926 pages, 0 failed. New semester or a scraper double-count? Deploys still go out (OLT.6)
