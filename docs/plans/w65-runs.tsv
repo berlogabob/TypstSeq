@@ -9,3 +9,4 @@ W65.1b-1	gpt-6-luna	00:10	0	packages/tylog_core/test/proposed_entities_test.dart
 W65.1b-2	flint-v1.1	00:10	9		0	fail	1
 W65.1b-2	flint-v1.1	00:20	9	packages/tylog_core/lib/src/proposed_entities.dart	0	pass	2
 W65.3-graph	gpt-6.1-terra	00:30	0	design/figcraft/specs/alternatives/w65_graph_light.json,design/figcraft/specs/alternatives/w65_graph_dark.json	0	pass	1
+W65.3-sheet	gpt-6.1-terra	00:31	0	design/figcraft/specs/alternatives/w65_sheet_light.json,design/figcraft/specs/alternatives/w65_sheet_dark.json	0	pass	1

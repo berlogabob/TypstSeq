@@ -2865,7 +2865,7 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [x] W65.1b-2 (flint) proposedEntities: skip such first-name mentions (done 2026-12-08: flint a2 pass, test by luna after 2 flint fails; real vault: berlogabob gone via alias on the user page, Andrey 27 -> 20 notes, 1339 candidates in 0.8 s) (flint-v1.1, 9 min, attempt 2)
 - [ ] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
 - [x] W65.3-graph (terra) desktop graph with ghost nodes + "proposed" Kind chip (gpt-6.1-terra, 0 min, attempt 1)
-- [ ] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity
+- [x] W65.3-sheet (terra) phone sheet: type chips, Mentioned in, Create page / Not an entity (gpt-6.1-terra, 0 min, attempt 1)
 - [ ] W65.3-review (terra) phone Review "New pages? · this week" cards
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes
 - [ ] W65.5 (Sonnet) sheet (accept writes ledger context `type:<type>` + `src:<source>` per source, entity `proposed:<key>`): Create page (people/ etc., add-only links in mentioning notes, diff-reviewed) / Not an entity (ledger)
