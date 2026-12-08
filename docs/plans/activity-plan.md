@@ -2861,7 +2861,7 @@ User 2026-12-07 decisions: Review shows top 10 per week, all types, ranked (note
 - [x] W65.2-2 (luna) ranking + weeklyProposals (done 2026-12-07; Claude fixed: pattern lift looked only at the same key and never fired, now any earlier accepted proposal with the same type: and src: lifts; returned score is the rank. Real vault: 1345 candidates in 0.4 s, Stravinsky in 4 notes; top 10 = Lisbon, Amadora, Vo LTE, Andrey, DIGI PT, reddit.com, berlogabob, Антон, Porto, Reels) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W65.1 (terra + luna test) core `proposedEntities(mentions, index, ledger)`: group unresolved mentions by normalised name + aliases + cross-script (transliterationVariants), type vote, notes/sources/days counts; threshold >= 2 notes or 2 input kinds
 - [ ] W65.2 (luna) ranking from the feedback ledger: rejected surfaces never return, accepted (type, source) patterns rank up; deterministic test
-- [ ] W65.1b-1 (flint) test first: first name + another alias of the same page in one note = that page (user 2026-12-07: "Andrey" next to "@berlogabob" is me)
+- [x] W65.1b-1 (flint) test first: first name + another alias of the same page in one note = that page (user 2026-12-07: "Andrey" next to "@berlogabob" is me) (gpt-6-luna, 0 min, attempt 1)
 - [ ] W65.1b-2 (flint) proposedEntities: skip such first-name mentions
 - [ ] W65.3 (FigCraft frames) ghost node + accept/reject sheet, phone + desktop, light/dark
 - [ ] W65.4 (Sonnet) graph: ghost nodes behind "Suggested links", Kind filter "proposed", edges to mentioning notes

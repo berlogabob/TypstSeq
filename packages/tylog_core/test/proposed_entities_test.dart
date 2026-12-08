@@ -228,4 +228,62 @@ void main() {
     expect(result.single.type, 'organization');
     expect(result.single.typeVotes, {'organization': 2, 'project': 1});
   });
+
+  group('first-name aliases in the same note', () {
+    const page = NoteRef(
+      id: 'dyakov',
+      path: 'people/dyakov.typ',
+      title: 'Дьяков Андрей Викторович',
+      aliases: ['berlogabob', 'Andrey Dyakov'],
+      outgoingLinks: [],
+    );
+
+    Map<String, EnrichMentions> pairedNotes() => {
+      'screenshots/a.typ': mentions('a', [
+        mention('Andrey'),
+        mention('berlogabob'),
+      ]),
+      'screenshots/b.typ': mentions('b', [
+        mention('Andrey'),
+        mention('berlogabob'),
+      ]),
+    };
+
+    Map<String, EnrichMentions> firstNameOnlyNotes() => {
+      'notes/c.typ': mentions('c', [mention('Andrey')]),
+      'notes/d.typ': mentions('d', [mention('Andrey')]),
+    };
+
+    test('resolves a first name paired with another alias on each note', () {
+      final result = proposedEntities(
+        pairedNotes(),
+        indexOf([page]),
+        const [],
+      );
+
+      expect(result.where((entity) => entity.key == 'andrey'), isEmpty);
+    });
+
+    test('proposes first name mentions without another page alias', () {
+      final result = proposedEntities(
+        firstNameOnlyNotes(),
+        indexOf([page]),
+        const [],
+      );
+
+      final entity = result.singleWhere((entity) => entity.key == 'andrey');
+      expect(entity.notes, {'notes/c.typ', 'notes/d.typ'});
+    });
+
+    test('paired notes do not contribute to the remaining proposal', () {
+      final result = proposedEntities(
+        {...pairedNotes(), ...firstNameOnlyNotes()},
+        indexOf([page]),
+        const [],
+      );
+
+      final entity = result.singleWhere((entity) => entity.key == 'andrey');
+      expect(entity.notes, {'notes/c.typ', 'notes/d.typ'});
+    });
+  });
 }
