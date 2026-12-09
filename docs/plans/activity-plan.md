@@ -3279,3 +3279,19 @@ Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3
 ## Open (2026-12-09)
 - [x] (2026-12-09: desktop rescans incrementally on window focus, at most once a minute — WorkspaceController.refreshOnFocus) Mac app does not pick up notes written to the vault folder by other tools while it runs (no file watcher; org.tylog.indexer exits with "refused: TyLog is running"). Only Rebuild index or a restart shows them. Fix: rescan changed files on window focus / Sync now, or let the app accept the indexer's pass.
 - [x] Preview of long text pages was a bitmap: flutter_svg rejects >1000 <use> expansions (Typst glyphs). Fixed: inlineTypstGlyphUses in typst_view.dart inlines single-path glyph symbols; raster fallback also renders at screen density (2400 px cap). Repro: projects/thesis/notes/2026-12-09-research-question.typ (2563 uses).
+
+## Tylog-Agent-Memo (2026-12-09): one reproducible atlas for notes, agents and repos
+Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step by step with the user). Research first; one release at the end.
+- [ ] AM.R1 research: memory scopes and privacy (Mem0, Letta, Zep/Graphiti, OpenViking, Hindsight) -> docs/research/, decision back into the memo
+- [ ] AM.R2 research: query API shape (fixed verbs vs verbs + query language; graphify, GitNexus, Zep, Mem0, OpenViking, MCP tools vs resources)
+- [ ] AM.R3 research: literature for every new feature -> thesis literature section 9
+- [ ] AM.R4 research: vocabulary alignment final list (schema.org, PROV-O, SEON/CodeOntology/CodeMeta, SKOS, DC, OWL-Time, Web Annotation, DCAT, Wikidata; clarify "Google open knowledge format")
+- [ ] AM.A contract: ADR derivation/runs/sources, provenance columns, kVaultIndexVersion bump, enrichment re-keyed; gate: same DB hash twice
+- [ ] AM.B core DB move: drift schema + hybrid search into tylog_core (sqlite3); gate: app search unchanged, MCP search hybrid
+- [ ] AM.C sources in core: mounts + manifests in tylog_core, agent source kind; gate: re-pin no-op, per-file re-derive
+- [ ] AM.D extractors: Rust tree-sitter + docs/PDF/media/data registered; gate: graphify parity on 3 pinned commits
+- [ ] AM.E ontology packs: optional relations block, code + memory packs, alignments; gate: HermiT, old packs unchanged
+- [ ] AM.F query service: CLI + stdio MCP per R2; gate: cross-source answer with why chains
+- [ ] AM.G memory mode: episodes, nightly consolidation, bitemporal facts, scopes per R1; gate: recall@k, LongMemEval/LoCoMo, reproducible
+- [ ] AM.H atlas views: origins + Source lens, repo atlas map, memory timeline, cross-links view; gate: macOS verify, no layout shift
+- [ ] AM.I eval ratchet: four gate families in run records + CI
