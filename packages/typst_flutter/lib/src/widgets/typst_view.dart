@@ -24,6 +24,36 @@ bool svgRasterHasContent(Uint8List rgba, {int threshold = 12}) {
   return false;
 }
 
+/// flutter_svg refuses an SVG with more than 1000 `<use>` expansions, and
+/// Typst draws every glyph as one, so a full text page fell back to a blurry
+/// bitmap. Above that limit, replace each `<use>` of a single-path glyph
+/// symbol with the path itself; anything else is left as is.
+String inlineTypstGlyphUses(String svg, {int limit = 1000}) {
+  if ('<use '.allMatches(svg).length <= limit) return svg;
+  final glyphs = {
+    for (final m in RegExp(
+      r'<symbol id="([^"]+)"[^>]*>\s*<path d="([^"]*)"\s*/>\s*</symbol>',
+    ).allMatches(svg))
+      m[1]!: m[2]!,
+  };
+  final coordinate = RegExp(r'\s(x|y)="([^"]*)"');
+  return svg.replaceAllMapped(RegExp(r'<use xlink:href="#([^"]+)"([^>]*?)/>'), (
+    m,
+  ) {
+    final d = glyphs[m[1]];
+    if (d == null) return m[0]!;
+    var x = '0', y = '0';
+    for (final c in coordinate.allMatches(m[2]!)) {
+      if (c[1] == 'x')
+        x = c[2]!;
+      else
+        y = c[2]!;
+    }
+    final rest = m[2]!.replaceAll(coordinate, '');
+    return '<path d="$d" transform="translate($x $y)"$rest/>';
+  });
+}
+
 /// A widget that renders a single page of an already-compiled Typst document.
 ///
 /// Compilation is the caller's job — use [TypstDocumentViewer] for a widget
@@ -114,7 +144,7 @@ class _TypstViewState extends State<TypstView> {
       String? svg;
       Object? fallbackReason;
       try {
-        svg = await doc.renderSvg(widget.pageIndex);
+        svg = inlineTypstGlyphUses(await doc.renderSvg(widget.pageIndex));
         if (!mounted) return;
         if (!await _svgRendersNonBlank(svg)) {
           fallbackReason = 'SVG was blank or could not be decoded';
@@ -135,9 +165,17 @@ class _TypstViewState extends State<TypstView> {
           'TypstView: SVG render failed; falling back to raster: '
           '$fallbackReason',
         );
+        // Long text pages land here (flutter_svg refuses Typst's many glyph <use>s), so
+        // render at screen density or the page is upscaled and blurry; cap the width at
+        // 2400 px so a fixed A4 page on a phone does not cost 70 MB per page.
+        final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+        final pixelsPerPt = math.min(
+          widget.pixelsPerPt * dpr,
+          math.max(widget.pixelsPerPt, 2400 / pageInfo.widthPt),
+        );
         final result = await doc.renderRaster(
           pageIndex: widget.pageIndex,
-          pixelsPerPt: widget.pixelsPerPt,
+          pixelsPerPt: pixelsPerPt,
         );
         final image = await result.toImage();
         if (!mounted) {

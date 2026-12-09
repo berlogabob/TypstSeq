@@ -157,3 +157,14 @@ def test_second_apply_is_idempotent(thesis):
     first = tree_hash(thesis)
     assert run_cli(thesis, "--apply").returncode == 0
     assert tree_hash(thesis) == first
+
+
+def test_title_prefers_document_title_then_unwraps_text_call(tmp_path):
+    notes = tmp_path / "notes"
+    notes.mkdir()
+    doc = notes / "brief.typ"
+    doc.write_text('#set document(title: "Brief \\"x\\"", author: "A")\n= 1. Section\n')
+    wrapped = notes / "wrapped.typ"
+    wrapped.write_text('= #text("Supervisor meeting brief")\n')
+    assert b'title: "Brief \\"x\\""' in thesis_convert.convert_file(doc, tmp_path)
+    assert b'title: "Supervisor meeting brief"' in thesis_convert.convert_file(wrapped, tmp_path)

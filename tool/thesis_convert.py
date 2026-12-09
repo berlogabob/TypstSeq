@@ -24,8 +24,16 @@ def convert_file(path, root):
     if "<tylog-note>" in text or "tylog.note" in text:
         return original
     relative = path.relative_to(root)
+    # The document title beats the first heading (often a numbered section or a #text() call).
+    doc = re.search(r'#set document\([^)]*title:\s*"((?:\\.|[^"\\])*)"', text)
     heading = re.search(r"^= (.*)$", text, re.MULTILINE)
-    title = heading.group(1).rstrip("\r") if heading else path.stem
+    if doc:
+        title = re.sub(r'\\([\\"])', r"\1", doc.group(1))
+    elif heading:
+        title = heading.group(1).rstrip("\r")
+        title = re.sub(r'^#text\("((?:\\.|[^"\\])*)"\)$', r"\1", title)
+    else:
+        title = path.stem
     if relative.parts[0] == "notes":
         modified = time.localtime(path.stat().st_mtime)
         date_match = re.match(r"^(\d{4}-\d{2}-\d{2})(?:[-_ ]+|$)", path.stem)

@@ -585,6 +585,13 @@ TypstCellText typstCellText(String body) {
           pos += spacer.end;
           continue;
         }
+        // `#text("...")` with a plain string: show the string (thesis notes use it everywhere).
+        final textCall = RegExp(r'^#text\("((?:\\.|[^"\\])*)"\)').firstMatch(rest);
+        if (textCall != null) {
+          result.write(textCall[1]!.replaceAll(r'\"', '"'));
+          pos += textCall.end;
+          continue;
+        }
         final match = RegExp(
           r'^#(?:strong|emph|underline)\[|^#link\("(?:\\.|[^"\\])*"\)\[',
         ).firstMatch(rest);

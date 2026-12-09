@@ -136,6 +136,18 @@ extension _ShareFlow on _HomeScreenState {
   }) async {
     final safeName = safeNoteFileName(name.replaceAll(RegExp(r'[\r\n]'), '-'));
     final filename = '$safeName.$extension';
+    // Desktop: a save dialog, since the share sheet there has no "save to file".
+    if (Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
+      final saved = await FilePicker.saveFile(
+        fileName: filename,
+        bytes: bytes,
+        mimeType: mimeType,
+        allowedExtensions: [extension],
+        type: FileType.custom,
+      );
+      if (saved != null && mounted) _magicFeedback('Saved $filename');
+      return;
+    }
     // iPad and macOS anchor the share popover to a rect; without one they throw
     // or place it arbitrarily.
     final box = context.findRenderObject() as RenderBox?;
