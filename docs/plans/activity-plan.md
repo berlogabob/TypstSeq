@@ -2884,8 +2884,8 @@ User 2026-12-08: frames approved with fixes (real example line + true sources on
 - [x] W65.6 (Claude, after W65.4/5 rows) real-vault copy run: candidate count, top 30 reviewed by eye, Stravinsky present
   - 2026-12-08 second pass: Graph screen shows 10 dashed ghosts with ? labels, no overlap; rejected Amadora and created Vo LTE are gone; tapping the Lisbon ghost opens the sheet (type chips, Mentioned in). Small: sheet bolds 'lisbon' inside the handle paodelo.lisbon and shows a raw Typst escape 'close\-up' (W65.9)
   - 2026-12-08 Mac release build (8c6fb67c) on ~/.tylog/backups/w55-mac-check (enrich + notes refreshed from the real vault): Review shows "New pages? · this week" (Lisbon 109 notes, Amadora 41, Vo LTE 61); real example line with bold name + true sources; Not an entity on Amadora -> ledger reject proposed:amadora, card gone; Create page on Vo LTE -> notes/Vo LTE.typ + 61/61 mentioning notes linked surgically (#tylog.ref-note), ledger accept with type:equipment + src context. Graph screen ghosts NOT checked yet (window moved to another Space; did not steal focus)
-- [ ] W65.9 (-> W72.3/4) (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
-- [ ] W65.8 (-> W72.1/2) (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
+- [x] W65.9 (-> W72.3/4) (found 2026-12-08) proposal sheet: no bold match inside a handle/URL (paodelo.lisbon), unescape Typst escapes in example lines (close\-up)
+- [x] W65.8 (-> W72.1/2) (found 2026-12-08) Create page links 61 notes in ~3 min with no progress and the card stays visible meanwhile: show progress / hide the card at once, batch the writes
 - [x] W65.7 (-> W72.5-7, `python3 tool/proposal_metrics.py <vault> [--json]`) (luna + Claude) thesis metric script: accept rate and pages created per week from the ledger
 
 ## Wave 66 (2026-12-06): 0.34.2 fix release + queued findings
@@ -3234,7 +3234,7 @@ Plan `~/.claude/plans/go-with-today-page-flickering-wall-of-f05cd887-5c4a-4e82-8
 - [x] W69.5 (found by the Amadora session) upsert_record notes lacked `#import "/_system/tylog.typ" as tylog` and did not compile; the W69.1 test prepended the import itself. Fixed + test compiles the file as written (fails pre-fix); docs/mcp.md: body escaping, ~800-record first sync (done 2026-12-07)
 - [x] W70.1 (user 12-08, A24 + Mac 0.37.0) picked @mention at a line end got no trailing space, so the next @ opened no list: newline counted as whitespace in the W68.3 check; now only a real space/tab skips it (test/w70/chip_space_line_end_test.dart)
 - [ ] PUB.7 (Typst reviewers) typst/packages#6619 ragged-paper and #6620 tylog: checks green, the bot warning (spec permalink) fixed; answer review comments when they come
-- [ ] W70.2 (Claude) release W70.1 with the next batch (fix is on w64-diagrams 4cc9e102, not in 0.37.0+201)
+- [x] W70.2 (Claude) shipped in 0.38.0+203; release W70.1 with the next batch (fix is on w64-diagrams 4cc9e102, not in 0.37.0+201)
 
 ## Wave 71 (2026-12-08): user answers Q1-Q8, release speed, thesis headers, sync split, carried checks
 User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude installs 0.37.0 on the Mac and checks, thesis chapters get the inline meta line, thesis .md files stay (review later: keep/delete), commit the thesis repo first + readable chapter ids, unpark OLT.7 + W36.29 + thesis .md review + next split (nextcloud_sync.dart). Routing: codex terra for UI, luna for logic and tests, no flint; Claude verifies. Runner: `bash tool/wave_loop.sh 65`, then `bash tool/wave_loop.sh 71` (rows docs/plans/w71/tasks.tsv, briefs docs/plans/w71/briefs/).
@@ -3274,4 +3274,4 @@ Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3
 - [x] W72.5 (luna) test first: tool/proposal_metrics.py (gpt-6-luna, 1 min, attempt 1)
 - [x] W72.6 (luna) tool/proposal_metrics.py (terra/luna blocked on a wrong test: weeks swapped, duplicate shown counted; Claude fixed the expectations, pages = distinct keys, load() also reads _system/enrich/shown/ where the app writes shown rows)
 - [x] W72.7 (Claude) proposal metrics: real vault has no proposed: rows yet (feature unreleased); Mac copy 2026-W50: shown 10, accepted 1, rejected 1, rate 50%, pages 1, src screenshots=1 = hand count; closes W71.12
-- [ ] W72.8 (Claude) CHANGELOG Unreleased, full `make test`, merge main, `make release KIND=minor` -> 0.38.0 (closes W70.2), install-indexer, memory
+- [x] W72.8 (Claude) CHANGELOG Unreleased, full `make test`, merge main, `make release KIND=minor` -> 0.38.0 (closes W70.2), install-indexer, memory DONE 2026-12-09: 0.38.0+203 published (run 48187223603, 10 assets, CLI sha256 OK). +202 tag has no release (CHANGELOG still said Unreleased; make release does not rename the heading). CI flake entity_board_test fixed by polling.
