@@ -1,6 +1,5 @@
 # Tylog-Agent-Memo
 
-
 ## Context
 TyLog grows from a personal second brain into one reproducible knowledge system with three sources of knowledge:
 - the person: notes, dailies, media;
@@ -9,63 +8,12 @@ TyLog grows from a personal second brain into one reproducible knowledge system 
 
 All three sit under one ontology and one provenance model, so any derived fact can be rebuilt from its inputs and comes out the same. The work extends the thesis model in `docs/thesis/conceptual-model.md` (Source → Item → Mention → Link → Entity + Decision, ADR 0002 states) and the graph atlas (`docs/plans/2026-11-28-graph-atlas/`). It does not replace them.
 
-## The primitive: Derivation
-derive(source snapshot, extractor@version, config) → facts + provenance.
-- The key is a full input hash: content, extractor version, model, prompt, and the context given (for example the entity candidates).
-- Outputs are cached in synced `_system/derived/<extractor>@<version>/<key>.json`.
-- Each pass writes a run record, `_system/runs/<run-id>.json`, with inputs, versions, output hash, counts and timings.
-- The enrichment worker already does most of this (`tool/enrich_worker.py:566-596`, keyed by content_sha + PROMPT_VERSION). Two gaps: the model and the entity candidates are not in its key.
-
-## Decisions taken (2026-12-09, step by step)
-1. **Store.** One shared core DB.
-   - The drift schema (`lib/database/tylog_database.dart`, schema 9: Nodes, Edges with validFrom/validTo, Sources, SourceVersions, Chunks with embeddingModel, Annotations, FTS5 `node_search_fts`) moves into `packages/tylog_core` on plain sqlite3.
-   - The app, CLI, MCP and the indexer LaunchAgent share it.
-   - It lives per device and is rebuilt from the synced vault plus `_system/derived`.
-2. **Reproducibility.** Synced `_system/derived/` with the full-input-hash key. Enrichment migrates into this layout.
-3. **Sources.**
-   - Mount pin, refresh and manifests move from `lib/github/mount_fetcher.dart` to `packages/tylog_core`. Already in place: commit pin, git blob sha1 per file, safe unzip, 20/500 MB caps, push outbox.
-   - Every common file type in a mount is derived: code, md/typ/txt/rst/html, PDF, images and media, json/yaml/toml/csv. Today only `.typ` under `ext/` is indexed.
-   - Agents work in two opt-in modes:
-     - **notes-assist** is today's MCP, improved;
-     - **memory mode**: the agent is a Source, writes append-only episodes to `_system/agents/<agent>/<date>.jsonl`, and facts are promoted through Decisions.
-4. **Extractors.**
-   - A native tree-sitter extractor goes into the Rust crate `packages/typst_flutter/rust`.
-   - graphify's graph.json is the reference schema and the parity gold set: nodes with community and source_file/location, links with relation and confidence + score, hyperedges, `built_at_commit`.
-   - Heavy runs (LLM, OCR, ASR, big AST) happen on the Studio, and the Mac only coordinates. Phones replay `_system/derived`.
-5. **Ontology.**
-   - Keep the current pack format (the thesis basis). Add an optional `relations` block (domain, range, inverse, transitive, cardinality) only where needed.
-   - Ship `code` and `memory` packs, auto-enabled by use.
-   - Align with schema.org, PROV-O and a code ontology (SEON / CodeOntology / CodeMeta). Candidates: SKOS, Dublin Core, OWL-Time, W3C Web Annotation, DCAT, Wikidata IDs. "Google open knowledge format" is to be clarified (Knowledge Graph JSON-LD or Data Commons).
-6. **Memory lifecycle.**
-   - Consolidation is a scheduled derivation, nightly on the Studio plus an on-demand MCP `consolidate`. Its outputs are proposed in Incoming; exact restatements are applied as auto.
-   - Facts are bitemporal: valid_from/valid_to + recorded_at. Supersede, never delete. A human Decision outranks an agent's. Recall can be asked as of a date.
-   - Seeds already exist: `save_conversation` (an episode), `upsert_record` (with owner), `propose_mention` (feeds Incoming).
-7. **Query transport.** Local stdio MCP first.
-8. **Views.** All of these are wanted:
-   - new origins `code`, `file`, `agent` plus a Source lens and filter (hidden by default);
-   - a repo atlas map;
-   - a memory timeline;
-   - a cross-links view.
-9. **Gates.** All of these are wanted:
-   - rebuild determinism (same DB hash twice, on the Mac and on the phone);
-   - extractor parity vs graphify on pinned commits;
-   - memory benchmarks (own recall@k plus LongMemEval/LoCoMo);
-   - scale and speed (index time per 1k nodes, DB size, recall latency on the Mac and the P30 `.profiletest`) with a ratchet.
-
-## Open: research before design (Phase R)
-- **R1. Memory scopes and privacy.** Mem0 (user/agent/run ids), Letta/MemGPT, Zep/Graphiti, OpenViking (viking:// scopes, ACLs, privacy refs), Hindsight. Also ACL models for personal data.
-- **R2. Query API shape.** Fixed verbs (recall, query, path, explain, neighbours, affected, why, as_of) vs verbs + a structured language (SPARQL over TTL, SQL views, Cypher-like). Look at graphify, GitNexus MCP tools, Zep, Mem0 and OpenViking search, the MCP spec (tools vs resources), and token-budgeted answers.
-- **R3. Literature for the thesis**, on every new feature: provenance (PROV-O), agent memory systems, code knowledge graphs (CodeOntology, SEON, code property graphs, GitNexus, graphify), ontology alignment, bitemporal KGs, and the memory benchmarks. Goes into literature section 9.
-- **R4. Vocabulary alignment.** Pick the final list from the candidates in decision 5.
-
-Each research task produces a file in `docs/research/` (research skill) and closes with a decision added back into this memo.
-
-## Research results (2026-12-09): proposals awaiting the user's decision
+## Research basis (2026-12-09)
 Reports:
-- `docs/research/2026-12-09-agent-memory-systems.md` (R1, R2)
-- `docs/research/2026-12-09-code-atlas-tools.md`
-- `docs/research/2026-12-09-second-brain-ux.md`
-- `docs/research/2026-12-09-literature-and-vocabularies.md` (R3, R4)
+- `docs/research/2026-12-09-agent-memory-systems.md`: Mem0, Hindsight, OpenViking, Letta, Zep/Graphiti, Cognee, LangMem, Supermemory, Honcho.
+- `docs/research/2026-12-09-code-atlas-tools.md`: graphify, GitNexus, GitDiagram, Understand Anything, Archify, DeepWiki/Code Wiki, SCIP, CodeQL/Joern, Aider, Serena, Codebase-Memory.
+- `docs/research/2026-12-09-second-brain-ux.md`: Obsidian, Tana, Capacities, Anytype, Heptabase, Notion, Mem, Reflect, Khoj; Reor archived 2026-03.
+- `docs/research/2026-12-09-literature-and-vocabularies.md`: about 50 sources, DOI/arXiv checked against Crossref and arXiv; some venues are flagged "not checked".
 
 Spot-checked against primary sources:
 - Graphiti `valid_at`/`invalid_at`/`expired_at`/`episodes`, in `graphiti_core/edges.py`;
@@ -74,83 +22,155 @@ Spot-checked against primary sources:
 
 All benchmark numbers in the field are vendor-reported. No neutral comparison exists.
 
-### Where TyLog stands in the field
-- **Agent memory** (Mem0, Hindsight, OpenViking, Letta, Zep/Graphiti, Cognee, LangMem, Supermemory, Honcho):
-  - None documents a propose-then-accept flow or a rule that a human decision outranks an agent write.
+### Where TyLog is different (the thesis claim)
+- **Agent memory:**
+  - No surveyed system has a propose-then-accept flow or a rule that a human decision outranks an agent write.
   - Only Letta (MemFS) and OpenViking keep memory as readable files, and neither has a rebuild-determinism gate.
-  - Graphiti is the only one that is bitemporal.
-  - TyLog's Decision ledger + files + provenance to pinned inputs is therefore a real gap in the field, and a thesis claim.
-- **Code atlas** (graphify, GitNexus, GitDiagram, Understand Anything, Archify, DeepWiki/Code Wiki, SCIP, CodeQL/Joern, Aider, Serena, Codebase-Memory):
-  - No tool links personal notes to code symbols, answers "as of" queries, or lets human corrections survive re-extraction.
+  - Only Graphiti is bitemporal.
+- **Code atlas:**
+  - No tool links personal notes to code symbols, answers "as of" queries, or keeps human corrections across re-extraction.
   - LLM-drawn diagrams (GitDiagram, DeepWiki) are not reproducible.
-  - Licences: GitNexus is PolyForm NC, Serena is GPL-3, the CodeQL engine is restricted, and OpenViking and Honcho are AGPL. Copy ideas only.
-- **Second-brain UX** (Obsidian, Tana, Capacities, Anytype, Heptabase, Notion, Mem, Reflect, Khoj; Reor archived 2026-03):
-  - Almost all now ship MCP. Only Capacities (mcp:read/write) and Heptabase (read-only vs write) offer real scopes.
+- **Second-brain UX:**
+  - Almost all products ship MCP. Only Capacities (mcp:read/write) and Heptabase (read-only vs write) offer real scopes.
   - Only Notion shows an editable memory store.
   - No product shows inline provenance or calibrated confidence.
+- **Literature:** no peer-reviewed study of a human-gated promotion step for agent memory. TyLog's contribution is the Decision ledger, plus human-readable files, plus provenance to pinned inputs.
+- **Licences:** GitNexus is PolyForm NC, Serena is GPL-3, the CodeQL engine is restricted, and OpenViking and Honcho are AGPL. Copy ideas only, never code.
 
-### Proposed resolutions
-- **R1 scopes.** Four explicit fields, never inferred: `agent`, `session`, `visibility` (private / vault / pinned), `tags` with any/all/exact match.
-  - No user or org field: the vault is the account.
-  - An MCP connection binds one agent id. An agent reads `vault` plus its own `private`, and writes only its own episodes.
-  - A fact inherits the narrowest visibility of its episodes. This one is our own design and has no precedent in the field.
-  - `forget` writes a tombstone and supersedes the fact. True erase (secrets, legal) is a separate, logged, human-only command.
-  - Secrets are redacted to placeholders on write, with detection on by default.
-  - Open: encrypt `private` at rest?
-- **R2 query API.** Fixed verbs, no query language.
-  - Read verbs: `recall(query, filter, as_of, budget)`, `get`, `why`, `neighbours`, `history`, `affected`.
-  - Write verbs: `episode`, `propose`, `consolidate`.
-  - One shared filter {agent, session, tags + match, kinds, valid/recorded ranges}.
-  - Tiered output within a token budget: L0 id + line, L1 fact + provenance ids, L2 source text.
-  - Under ~10 verbs in the first release. Facts are also MCP resources (`tylog://fact/<id>`), but tools remain the guaranteed path.
-  - Read-only SQL views on the CLI only, for gold-set building. No SPARQL or Cypher.
-- **R3 literature.** About 50 sources in six groups, DOI and arXiv ids checked against Crossref/arXiv; some venues are flagged "not checked". Missing: no peer-reviewed study of a human-gated promotion step for agent memory. That gap is itself the thesis contribution.
-- **R4 vocabularies** (revises decision 5).
-  - Adopt now: PROV-O (ADR mapping + export), schema.org (optional `schema` name per kind and slot), Dublin Core (~8 terms), SKOS (aliases, tag hierarchy), a Wikidata id slot (no lookups).
-  - Adopt later: Web Annotation (copy its exact/prefix/suffix selector into the Mention span now), DCAT 3 (Phase C manifests), CodeMeta (read `codemeta.json` when present).
-  - Skip: SEON and CodeOntology (cite as precedent; CodeOntology is Java-only and has been idle since 2021), OWL-Time (still a draft; store ISO 8601), FOAF.
-  - "Google open knowledge format" is most likely the Knowledge Graph Search API (schema.org JSON-LD, read-only, moving to Cloud Enterprise KG). Data Commons is second. Neither is a file format; schema.org JSON-LD export covers both. Ask the supervisor which was meant.
-- **Extractor (Phase D).**
-  - Node fields: id `<repo>@<commit>/<path>#<kind>:<qname>`, kind, label, file, start/end line, lang, origin, extractor/version/input_sha.
-  - Edge fields: relation (contains, defines, imports, calls, inherits, implements, references, exports, tests), confidence EXTRACTED/INFERRED/AMBIGUOUS + score, context, evidence location, valid_from/valid_to taken from commits.
-  - Communities are computed later, with the algorithm and seed pinned in the run record and names taken from content, not ids. Hyperedges come later.
-  - Languages: Dart, Rust, Python, TS/JS, then Kotlin, Swift, Shell, data files, doc headings.
-  - Parity: gold is `graphify extract --code-only` at the pinned commit. Precision and recall per language, kind and relation, on EXTRACTED edges only; top-50 misses and extras read by hand; determinism hash; speed ratchet against Codebase-Memory (Django 49k nodes in about 6 s).
-  - Targets (unmeasured guesses): node recall at least 0.95, and calls/references recall at least 0.80.
-  - Open: is graphify's own output byte-identical across runs? Test locally before using it as gold.
-- **UX (Phase H and Incoming).**
-  - Agent mode picker per agent: off / read-only / notes-assist / memory, shown as a status chip. Every agent write is reversible for 30 days.
-  - Origin badge on every row and node. Hidden origins show a "n hidden" counter.
-  - The repo atlas opens scoped to one repo or community, never the whole vault: edges labelled with relation and confidence, visible nodes capped behind "show more".
-  - Memory timeline: an editable list of facts with an as-of picker, supersede and forget, and the Decision that promoted each fact.
-  - Cross-links grouped by origin (human / extractor / agent), with extractor@version and score per row, one-tap accept or hide.
-  - Incoming batched by source and run. Accept-all only for exact restatements. Provenance inline. A rejection stops the same proposal from returning.
-  - Label scores as "extractor score", not probability, until calibration is measured.
+## The primitive: Derivation
+derive(source snapshot, extractor@version, config) → facts + provenance.
+- The key is a full input hash: content, extractor version, model, prompt, and the context given (for example the entity candidates).
+- Outputs are cached in synced `_system/derived/<extractor>@<version>/<key>.json`.
+- Each pass writes a run record, `_system/runs/<run-id>.json`, with inputs, versions, output hash, counts and timings, plus the algorithm and seed for any clustering.
+- The enrichment worker already does most of this (`tool/enrich_worker.py:566-596`, keyed by content_sha + PROMPT_VERSION). Two gaps: the model and the entity candidates are not in its key.
+- PROV-O mapping, documented in the ADR and exported, not stored as RDF:
+  - a source snapshot is a `prov:Entity`;
+  - a run is a `prov:Activity`;
+  - an extractor, a model or a human is a `prov:Agent`;
+  - a Decision is an activity that `prov:wasInformedBy` the proposal.
+
+## Decisions (2026-12-09, step by step, research merged)
+1. **Store.** One shared core DB.
+   - The drift schema (`lib/database/tylog_database.dart`, schema 9: Nodes, Edges with validFrom/validTo, Sources, SourceVersions, Chunks with embeddingModel, Annotations, FTS5 `node_search_fts`) moves into `packages/tylog_core` on plain sqlite3.
+   - The app, CLI, MCP and the indexer LaunchAgent share it.
+   - It lives per device and is rebuilt from the synced vault plus `_system/derived`.
+2. **Reproducibility.** Synced `_system/derived/` with the full-input-hash key. Enrichment migrates into this layout.
+3. **Sources.**
+   - Mount pin, refresh and manifests move from `lib/github/mount_fetcher.dart` to `packages/tylog_core`. Already in place: commit pin, git blob sha1 per file, safe unzip, 20/500 MB caps, push outbox.
+   - Every common file type in a mount is derived: code, md/typ/txt/rst/html, PDF, images and media, json/yaml/toml/csv. Today only `.typ` under `ext/` is indexed.
+   - Incremental by content hash (the Codebase-Memory model): a changed blob re-derives only that file, then communities are recomputed.
+   - A mount's `codemeta.json`, when present, supplies repo metadata. DCAT 3 is the later export shape for source manifests.
+   - Agents work in two opt-in modes, chosen per agent:
+     - **notes-assist** is today's MCP, improved;
+     - **memory mode**: the agent is a Source, writes append-only episodes to `_system/agents/<agent>/<date>.jsonl`, and facts are promoted through Decisions.
+4. **Extractors.**
+   - A native tree-sitter extractor goes into the Rust crate `packages/typst_flutter/rust`. Deterministic structure; an LLM only for summaries and community names (the Understand Anything split).
+   - Node fields: id `<repo>@<commit>/<path>#<kind>:<qname>`, kind (repo, dir, file, module, class, interface, enum, function, method, field, heading, doc, external), label + norm_label, file, start/end line, lang, origin (ast, llm, note, agent), extractor/version/input_sha.
+   - Edge fields:
+     - relation: contains, defines, imports, calls, inherits, implements, references, exports, tests;
+     - confidence: EXTRACTED / INFERRED / AMBIGUOUS + score (graphify's levels; a path is only as strong as its weakest hop);
+     - context, evidence file and line, extractor/version;
+     - valid_from/valid_to taken from commit pins.
+   - Communities are computed after extraction, with the algorithm and seed pinned in the run record and names taken from content, never from numeric ids. Hyperedges come later, from an LLM or a human only.
+   - Languages in this order: Dart, Rust, Python, TS/JS; then Kotlin, Swift, Shell, data files (yaml/toml/json), doc headings (md/typ/rst); after the first parity gate: Go, Java, C/C++, C#.
+   - The highest-value edge is note → symbol or note → file: a mention resolved to a code node. It carries a score and a human Decision that can supersede it.
+   - Heavy runs (LLM, OCR, ASR, big AST) happen on the Studio, and the Mac only coordinates. Phones replay `_system/derived`, so the schema stays small and flat.
+5. **Ontology.**
+   - Keep the current pack format (the thesis basis). Add an optional `relations` block (domain, range, inverse, transitive, cardinality) only where needed. Code relation names come from the extractor list above.
+   - Ship `code` and `memory` packs, auto-enabled by use.
+   - Vocabularies:
+     - **Now:** PROV-O (derivation mapping + export), schema.org (optional `schema` name per kind and slot), Dublin Core (~8 terms where schema.org has none: `source`, `hasVersion`, …), SKOS (aliases, tag hierarchy), a Wikidata id slot (identifier only; no lookups in the indexer).
+     - **Later:** W3C Web Annotation for mention export (copy its exact/prefix/suffix selector into the Mention span format now), DCAT 3, CodeMeta.
+     - **Skip:** SEON and CodeOntology (cite as precedent for core + packs; CodeOntology is Java-only and idle since 2021), OWL-Time (still a draft; store ISO 8601), FOAF.
+   - Export: schema.org JSON-LD for Entities. That also covers Google's Knowledge Graph format (schema.org JSON-LD), the most likely meaning of "Google open knowledge format".
+6. **Memory lifecycle.**
+   - Consolidation is a scheduled derivation, nightly on the Studio plus an on-demand MCP `consolidate`. Its outputs are proposed in Incoming; exact restatements skip the LLM and are applied as auto (Graphiti does the same).
+   - Facts are bitemporal, following Graphiti: valid_from, valid_to, recorded_at, superseded_at, and a `source_episodes` list.
+     - Supersede: search same-scope candidates, one judge call, close the old fact's validity, never remove it.
+     - A human Decision outranks an agent's. Recall can be asked as of a date.
+   - Scopes: four explicit fields on every episode and fact, never inferred.
+     - `agent`: the writer, and also its directory.
+     - `session`: one run or conversation.
+     - `visibility`: `private` (that agent only), `vault` (default: all agents and the human), or `pinned` (set by a human Decision).
+     - `tags`: free scopes such as `project:tylog`, with any/all/exact match.
+   - Scope rules:
+     - There is no user or org field: the vault is the account.
+     - An MCP connection binds one agent id. The agent reads `vault` plus its own `private`, and writes only its own episodes.
+     - A fact inherits the narrowest visibility of its episodes, so a private episode can't leak through a vault fact. This rule is TyLog's own; no surveyed system has it.
+   - Forgetting:
+     - `forget`/`retract` writes a tombstone episode and supersedes the fact. There is no hard-delete tool for agents.
+     - True erase (secrets, legal) is a separate human-only command. It rewrites the episode file, re-derives, and is logged in a run record.
+     - Deletes need an explicit target; an empty filter is an error (Mem0's rule).
+   - Secrets are redacted to placeholders on write, with detection on by default (OpenViking-style).
+   - Seeds already exist: `save_conversation` (an episode), `upsert_record` (with owner), `propose_mention` (feeds Incoming).
+7. **Query.** Local stdio MCP first.
+   - Fixed verbs, no query language; under ~10 verbs in the first release.
+     - Read: `recall(query, filter, as_of, budget)` (hybrid FTS + vector), `get`, `why` (provenance chain), `neighbours(id, relation)`, `history(entity)`, `affected`.
+     - Write: `episode`, `propose`, `consolidate`.
+   - One shared filter {agent, session, tags + match, kinds, origin, valid/recorded ranges}. `as_of` cuts both valid time and record time.
+   - Answers are tiered within a token budget: L0 is id + one line, L1 is the fact + provenance ids, L2 is the source text. Ranking follows the reference graph (Aider's repo-map) so answers fit a small budget. Exit codes signal an ambiguous name or no match (as graphify does).
+   - Facts are also MCP resources (`tylog://fact/<id>`), but tools stay the guaranteed path.
+   - Read-only SQL views on the CLI only, for debugging and gold-set building. No SPARQL or Cypher.
+8. **Views.**
+   - **Agent mode picker** per agent: off / read-only / notes-assist / memory, shown as a status chip. Every agent write is reversible for 30 days.
+   - **Source lens:** new origins `code`, `file`, `agent`, hidden by default. Every row and node carries an origin badge, and hidden origins show an "n hidden" counter, so nothing disappears silently.
+   - **Repo atlas map:** opens scoped to one repo or community, never the whole vault. Coloured by community, edges labelled with relation and confidence, visible nodes capped behind "show more". No whole-graph hairball (graphify itself aggregates above 5,000 nodes).
+   - **Memory timeline:** an editable list of episodes and facts with an as-of date picker, supersede and forget actions, and the Decision that promoted each fact.
+   - **Cross-links view:** grouped by origin (human / extractor / agent), with extractor@version and score on each row, one-tap accept or hide, and restorable hides.
+   - **Incoming:** batched by source and run. Accept-all only for exact restatements. Provenance shown inline (source file, extractor@version), and a count in the dock. A rejection stops the same proposal from returning.
+   - Scores are labelled "extractor score", not probability, until calibration is measured.
+9. **Gates.**
+   - **Rebuild determinism:** the same DB hash twice, on the Mac and on the phone.
+   - **Extractor parity vs graphify** on 3 pinned commits (one Dart, one Rust or Python, one mixed):
+     - Gold is `graphify extract --code-only` at the commit, with the same ignore rules.
+     - Normalise node keys as (file, norm_label, kind) and edge keys as (src, relation, dst). Drop LLM-derived nodes.
+     - Report precision and recall per language, kind and relation, on EXTRACTED edges only; INFERRED is reported separately.
+     - Read the top-50 misses and top-50 extras by hand.
+     - Starting targets (unmeasured guesses): node and defines/imports/contains recall at least 0.95; calls/references at least 0.80.
+   - **Memory benchmarks:** our own recall@k gold set, plus LongMemEval/LoCoMo run by us. Vendor numbers are never used as ranking evidence.
+   - **Scale and speed:** index time per 1k nodes, DB size, recall latency on the Mac and the P30 `.profiletest`, with a ratchet. Reference points: graphify on this repo is 27.5k nodes / 40k links; Codebase-Memory does Django (49k nodes) in about 6 s.
+
+## Still open
+- Encrypt `private` agent memory at rest? Not researched.
+- Is graphify's own output byte-identical across runs on one commit? Test locally before using it as gold.
+- "Google open knowledge format": confirm with the supervisor (Knowledge Graph Search API or Data Commons).
+- Unread sources to close before the related phase is designed:
+  - for Phase D: GitNexus ARCHITECTURE.md, the `scip.proto` field list, and Understand Anything's language list;
+  - for Phase G: Letta archival memory, Cognee permissions, Zep deletion and ACL, and OpenViking dedup.
+- R3: move the literature list into thesis section 9 (outside `projects/thesis`, which is the Hermes folder).
 
 ## Phases (each ships alone and passes its gate)
-- **R. Research** R1–R4 above.
 - **A. Contract.**
-  - ADR "Derivation, runs and sources": PROV-O mapping, key format, run record.
+  - ADR "Derivation, runs and sources": the PROV-O mapping, key format, run record.
   - Provenance columns (source, derivation, extractor, version, input_sha, status) in the schema; `kVaultIndexVersion` bump.
-  - Enrichment re-keyed.
+  - Enrichment re-keyed. The Mention span uses the Web Annotation selector shape.
   - Gate: rebuilding a copy of the real vault twice gives the same DB hash.
 - **B. Core DB move.**
   - The drift schema moves to `tylog_core` (sqlite3), and the app, CLI and MCP switch to it.
   - The FTS5 + vector hybrid (`lib/retrieval/hybrid_search.dart` `fuseSearchHits`, `semantic_search_controller`) moves with it.
   - Gate: the app's search results are unchanged on fixtures, and the MCP `search` becomes hybrid.
 - **C. Sources in core.**
-  - Mounts in `tylog_core`, a manifest per source, and Sources/SourceVersions fed by mounts.
-  - The `agent` source kind with episode files.
+  - Mounts in `tylog_core`, a manifest per source, and Sources/SourceVersions fed by mounts. `codemeta.json` is read when present.
+  - The `agent` source kind with episode files and the four scope fields.
   - Gate: re-pinning an unchanged repo is a no-op, and a changed file re-derives only that file.
 - **D. Extractors.**
-  - The Rust tree-sitter extractor: languages in the order of the vault's mounted repos (Dart, Rust, Python, TS first).
+  - The Rust tree-sitter extractor, with the schema and language order in decision 4.
   - Document, PDF, media and data extractors are registered with versions.
-  - Gate: parity with graphify on 3 pinned commits (precision and recall reported), and the run is reproducible.
-- **E. Ontology packs.** Optional `relations` block, `code` + `memory` packs, auto-enable, TTL with the chosen alignments. Gate: HermiT check passes (`tool/ontology_hermit_check.py`), and existing packs load unchanged.
-- **F. Query service.** Shaped by R2. One service is exposed through the CLI subcommands and stdio MCP tools. Gate: an MCP test answers a cross-source question with `why` chains back to pinned inputs.
-- **G. Memory mode.** Episodes, nightly consolidation, bitemporal facts, supersede and forget, scopes per R1. Gate: recall@k on our gold set, a LongMemEval/LoCoMo run, and the same episodes give the same facts on rerun.
-- **H. Atlas views.** New origins + Source lens, repo atlas map, memory timeline, cross-links view. Gate: a macOS verify-skill run, no layout shift, a single scroll.
-- **I. Eval ratchet.** All four gate families are wired into run records and CI (fixture vault + fixture repo).
+  - Gate: the parity protocol in decision 9, a determinism hash, and the speed ratchet.
+- **E. Ontology packs.**
+  - Optional `relations` block, `code` + `memory` packs, auto-enable.
+  - `schema` alignment names and the SKOS/DC/PROV-O export (TTL + schema.org JSON-LD); a Wikidata id slot.
+  - Gate: the HermiT check passes on TyLog's own TTL (`tool/ontology_hermit_check.py`), and existing packs load unchanged.
+- **F. Query service.**
+  - One service with the verbs in decision 7, through the CLI subcommands and stdio MCP tools + fact resources.
+  - Gate: an MCP test answers a cross-source question with `why` chains back to pinned inputs, within a token budget.
+- **G. Memory mode.**
+  - Episodes, nightly consolidation, bitemporal facts, supersede/retract/erase, scopes, secret redaction.
+  - Gate: recall@k on our gold set, our own LongMemEval/LoCoMo run, the same episodes give the same facts on rerun, and a scope-leak test (a private episode never surfaces to another agent).
+- **H. Atlas views and agent settings.**
+  - Mode picker, Source lens, repo atlas map, memory timeline, cross-links view, Incoming batching.
+  - Gate: a macOS verify-skill run, no layout shift, a single scroll.
+- **I. Eval ratchet.** All four gate families wired into run records and CI (fixture vault + fixture repo).
 
 ## Checks carried from earlier problems
 - Any index content change bumps `kVaultIndexVersion`.
@@ -167,7 +187,7 @@ Work goes in small traceable pairs: one implementation step plus its gate test.
 - codex luna/terra: Dart and Rust implementation.
 - A Sonnet agent driving Ornith 35b on the Studio: Python extractors and consolidation prompts.
 - Haiku: run-log checks.
-- Research R1–R4: background research agents.
+- Background research agents: close the open sources before Phase D and Phase G.
 - Flutter gates run locally.
 
 ## Critical files
