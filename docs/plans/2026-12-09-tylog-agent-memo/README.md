@@ -238,6 +238,26 @@ Checked against the four reports and against what the thesis literature already 
   - keys that miss the model or the entity candidates.
   - Fix: write-once files named `<key>.<outhash>.json`, and sync only non-reproducible outputs (LLM, OCR, ASR). This reverses "phones replay" for AST output: deterministic derivations are recomputed per device, or the phone gets them another way (open question).
 
+**Method and evaluation (6, 7, 9)**: `docs/research/2026-12-09-blind-method-evaluation.md`. About 75 sources, DOIs and arXiv ids checked. Two guessed DOIs resolved to the wrong papers and were dropped; two more did not resolve. Figures come from abstract-level reading, so check them before quoting.
+- **6, method.**
+  - Frame: design science research, with Peffers' six steps as chapter headings and FEDS evaluation episodes.
+  - Generalisation is argued analytically (Lee & Baskerville, Flyvbjerg), with public benchmarks as a bridge.
+  - Gate thresholds are committed to git before each run (pre-registration).
+  - The report lists a 10-section method chapter.
+- **7, benchmarks.** LongMemEval and LoCoMo don't measure provenance, decisions or as-of recall, so they stay only as a bridge to public work.
+  - Gold set: 120 items in 4 strata, scored by rules rather than an LLM judge where possible, with a sealed test split.
+  - Single annotator: re-label 25% blind after 14 days to get a kappa, plus a 20-item external spot check.
+- **9, determinism.** Changes the wording of decision 2, decision 9 and Phase G.
+  - The gate becomes **replay determinism**: the same hash over a recorded extractor cache. Extractor determinism is not claimed.
+  - Fresh-run agreement is measured separately.
+  - Every extraction records the model revision, prompt hash and seed.
+- **Still unknown:**
+  - how large the nondeterminism is on our local models;
+  - whether the Mac and the P30 give the same hash from the same cache;
+  - whether an LLM judge works on mixed ru/en/pt text;
+  - whether the committee accepts pre-registered gates.
+  - No peer-reviewed work on caching as an LLM reproducibility strategy was found.
+
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
 ## Phases (each ships alone and passes its gate)
