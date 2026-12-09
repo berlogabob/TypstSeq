@@ -392,3 +392,6 @@ Pass when:
 - every `why` chain resolves to pinned inputs;
 - a full rebuild on the Mac and the P30 gives the same DB hash;
 - the speed numbers stay within the ratchet.
+
+## Arena findings (2026-12-09)
+Verdict: `docs/research/arena/2026-12-09/verdict.md` (Astra r3 skipped to save quota). All four agents put Phase 0 first: unified against per-source lookup, with the ledger on and off, cut rules committed before the run. Verdicts: 1, 2, 3, 4, 7, 8, 9 change, and 5 and 6 keep their core. Each verdict waits for the user, one at a time.
