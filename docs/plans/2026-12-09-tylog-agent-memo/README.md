@@ -216,6 +216,28 @@ Checked against the four reports and against what the thesis literature already 
   - label creep and aggregation leaks;
   - whether spotlighting holds on local models against adaptive attacks. Nasr et al. 2025 suggests it doesn't, on its own.
 
+**Privacy, sync, retrieval, tools (5, 10, 11, 15)**: `docs/research/2026-12-09-blind-privacy-sync-retrieval.md`. DOIs and arXiv ids checked. Unverified: the GDPR text, CJEU cases and Nissenbaum (sites blocked); EDPB guidance by title only; many arXiv findings from memory; Nextcloud conflict behaviour not read.
+- **5, erasure.** The household exemption covers the owner, but a rewritten note survives in Nextcloud versions and trash, derived caches, embeddings and backups.
+  - Add a human-only `erase`:
+    - find everything derived from the target, using the run records;
+    - rewrite it without content hashes;
+    - write a synced `_system/erasures` tombstone that each device acknowledges;
+    - follow a checklist to purge server versions and trash.
+  - Add a `subjects` field for erasing everything about one person.
+  - Crypto-shredding (`seal`) is deferred.
+- **10, hybrid retrieval.** Fusion is unproven on small personal corpora, and there is no study for ru/en/pt.
+  - Keep RRF as the default. A convex combination beats it once a gold set exists (Bruch 2022).
+  - Add an ablation to Phase F: FTS only, dense only, RRF, convex.
+- **11, tool surface.** Fewer tools is supported (RAG-MCP: 13.6% vs 43.1% selection accuracy), and so is putting key content first or last (Lost in the Middle).
+  - "Under 10 verbs" has no threshold in the literature, and L0/L1/L2 tiers are unmeasured. Call both a design choice and measure them in Phase F.
+- **15, synced `_system/derived`.** Changes decision 2. Failure modes:
+  - the same key with different LLM output;
+  - torn files;
+  - dangling run records;
+  - deletes resurrecting files;
+  - keys that miss the model or the entity candidates.
+  - Fix: write-once files named `<key>.<outhash>.json`, and sync only non-reproducible outputs (LLM, OCR, ASR). This reverses "phones replay" for AST output: deterministic derivations are recomputed per device, or the phone gets them another way (open question).
+
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
 ## Phases (each ships alone and passes its gate)
