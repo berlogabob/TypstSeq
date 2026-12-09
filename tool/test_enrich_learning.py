@@ -40,7 +40,7 @@ def test_shown_is_excluded_from_learning_but_reported(tmp_path, capsys):
     learning.main(["--vault", str(tmp_path), "--window", "1"])
     report = capsys.readouterr().out
     assert "1 decisions: 0 accepted, 1 rejected" in report
-    assert "2 shown, 1 decided, 1 ignored (ignore rate: 50%)" in report
+    assert "2 shown, 1 decided, 1 pending, 0 ignored (ignore rate: 0%)" in report
     assert "- 1-1: 0%" in report
 
 
@@ -58,7 +58,16 @@ def test_exposures_match_note_surface_entity_and_later_decisions():
         offer(7, "shown", entity=""),  # proposal
         offer(8, "accept", entity="new-page"),
     ]
-    assert learning.exposure_counts(list(reversed(events))) == (2, 1, 1)
+    assert learning.exposure_counts(list(reversed(events))) == (2, 1, 1, 0)
     events += [offer(9, "reject"), offer(10, "accept")]
-    assert learning.exposure_counts(events) == (2, 2, 0)
-    assert "0 shown, 0 decided, 0 ignored (ignore rate: n/a)" in learning.report([])
+    assert learning.exposure_counts(events) == (2, 2, 0, 0)
+    assert "0 shown, 0 decided, 0 pending, 0 ignored (ignore rate: n/a)" in learning.report([])
+
+
+def test_undecided_offer_is_pending_until_days_old():
+    events = [ev(1, "shown", "A"), ev(9, "shown", "B"), ev(10, "accept", "C")]
+    # A was shown 9 days before the latest event: ignored. B only 1 day: pending.
+    assert learning.exposure_counts(events, days=7) == (2, 0, 1, 1)
+    assert learning.exposure_counts(events, now="2026-10-30", days=7) == (2, 0, 0, 2)
+    report = learning.report(events, days=7)
+    assert "2 shown, 0 decided, 1 pending, 1 ignored (ignore rate: 100%)" in report

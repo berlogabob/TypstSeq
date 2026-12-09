@@ -41,6 +41,8 @@ def test_metrics_weekly_counts_and_attribution():
             "shown": 1,
             "accepted": 1,
             "rejected": 1,
+            "decided": 2,
+            "pending": 0,
             "accept_rate": 0.5,
             "pages": 1,
             "by_source": {"manual": 2},
@@ -50,6 +52,8 @@ def test_metrics_weekly_counts_and_attribution():
             "shown": 1,
             "accepted": 1,
             "rejected": 1,
+            "decided": 2,
+            "pending": 0,
             "accept_rate": 0.5,
             "pages": 1,
             "by_source": {"import": 1, "manual": 1},
@@ -78,6 +82,8 @@ def test_load_skips_broken_lines_and_non_proposals(tmp_path):
             "shown": 1,
             "accepted": 0,
             "rejected": 1,
+            "decided": 1,
+            "pending": 1,
             "accept_rate": 0.0,
             "pages": 0,
             "by_source": {},
@@ -92,6 +98,8 @@ def test_accept_rate_is_none_without_decisions():
             "shown": 1,
             "accepted": 0,
             "rejected": 0,
+            "decided": 0,
+            "pending": 1,
             "accept_rate": None,
             "pages": 0,
             "by_source": {},
@@ -119,6 +127,8 @@ def test_cli_json_output(tmp_path):
             "shown": 0,
             "accepted": 1,
             "rejected": 0,
+            "decided": 1,
+            "pending": 0,
             "accept_rate": 1.0,
             "pages": 1,
             "by_source": {"voice": 1},
@@ -134,3 +144,12 @@ def test_load_reads_shown_folder(tmp_path):
         encoding="utf-8",
     )
     assert pm.metrics(pm.load(tmp_path))[0]["shown"] == 1
+
+
+def test_undecided_shown_proposals_are_pending_not_hidden():
+    rows = [_row(f"2026-01-05T09:{i:02d}:00Z", "shown", f"proposed:p{i}") for i in range(10)]
+    rows += [_row("2026-01-06T09:00:00Z", "accept", "proposed:p0"),
+             _row("2026-01-06T09:01:00Z", "reject", "proposed:p1")]
+    [week] = pm.metrics(rows)
+    assert (week["shown"], week["decided"], week["pending"]) == (10, 2, 8)
+    assert "50.0% of 2 decided" in pm.render([week])

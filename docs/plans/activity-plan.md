@@ -3299,7 +3299,7 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 
 ### Arena fixes to existing code (2026-12-09, no new features)
 - [x] AF.1 `tool/ontology_hermit_check.py:17-18` exits 0 on INCONSISTENT; exit 1.
-- [ ] AF.2 `tool/proposal_metrics.py:43-46` and `tool/enrich_learning.py:55-66`: undecided offers are not "ignored"; report shown/decided/accepted separately.
+- [x] AF.2 `tool/proposal_metrics.py:43-46` and `tool/enrich_learning.py:55-66`: undecided offers are not "ignored"; report shown/decided/accepted separately. Real vault: W50 15 shown, 4 decided, 11 pending; links 3860 shown, 55 decided, 38 pending, 3767 ignored after 7 d.
 - [ ] AF.3 `packages/tylog_core/lib/src/eval_links.dart:149-155`: add a date cutoff; exclude spans whose link came from an accepted mention (`enrich.dart:533-535`).
 - [ ] AF.4 `tool/enrich_worker.py:566-598`: key on model + rendered prompt incl. candidates; write-once output names instead of overwrite.
 - [ ] AF.5 `lib/retrieval/hybrid_search.dart:133-153`: fusion buries exact title matches; names first.

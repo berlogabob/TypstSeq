@@ -41,8 +41,11 @@ def metrics(rows):
     for week, data in sorted(weeks.items()):
         shown, accepted, rejected = (len(data[name]) for name in ("shown", "accepted", "rejected"))
         total = accepted + rejected
+        decided = data["accepted"] | data["rejected"]
         results.append({
             "week": week, "shown": shown, "accepted": accepted, "rejected": rejected,
+            # a shown proposal without a decision yet is pending, not part of the accept rate
+            "decided": len(decided), "pending": len(data["shown"] - decided),
             "accept_rate": accepted / total if total else None,
             "pages": len(data["pages"]), "by_source": dict(sorted(data["by_source"].items())),
         })
@@ -64,12 +67,13 @@ def load(vault):
 
 
 def render(results):
-    header = "week\tshown\taccepted\trejected\taccept_rate\tpages\tby_source"
+    header = "week\tshown\tdecided\tpending\taccepted\trejected\taccept_rate\tpages\tby_source"
     lines = [header]
     for row in results:
-        rate = f"{row['accept_rate']:.1%}" if row["accept_rate"] is not None else "n/a"
+        rate = (f"{row['accept_rate']:.1%} of {row['decided']} decided"
+                if row["accept_rate"] is not None else "n/a")
         sources = " ".join(f"{source}={count}" for source, count in row["by_source"].items())
-        lines.append(f"{row['week']}\t{row['shown']}\t{row['accepted']}\t{row['rejected']}\t{rate}\t{row['pages']}\t{sources}")
+        lines.append(f"{row['week']}\t{row['shown']}\t{row['decided']}\t{row['pending']}\t{row['accepted']}\t{row['rejected']}\t{rate}\t{row['pages']}\t{sources}")
     return "\n".join(lines) + "\n"
 
 
