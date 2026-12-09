@@ -2949,7 +2949,7 @@ User 2026-12-06: plan with trackable tasks and evidence, tiny subtasks (10-15 mi
 - [x] W66.N18 (user 14:05) table: pinned header + name column -> corner A1 empty; option for a plain table (no header row / no name column) or no-pin scrolling; 4 narrow columns unusable on phone (verified done 2026-12-07)
 - [x] W66.N19 (user 17:09) Boards tab: two stacked "New ..." rows + FAB; merge into the one New FAB/menu (no stacked controls) (verified done 2026-12-07)
 - [x] W66.N20 (user 17:11) Kanban user statuses: default regular set (GitHub Projects-like) + custom columns (verified done 2026-12-07)
-- [ ] W66.N21 (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
+- [x] W66.N21 (fixed W71.15, verified on Mac copy 2026-12-08; released 0.38.0) (user 17:11) Mac: new kanban task not draggable; Mac app is 0.33.0, retest on 0.34.2
 - [x] W66.N22 (user 17:11) Kanban cards: show/control the task clock like daily tasks (verified done 2026-12-07)
 - [x] W66.N23 (user 17:11, 17:18) Kanban: tap/double-click a card does nothing; must open/edit the task (verified done 2026-12-07)
 - [x] W66.N24 (user 17:11) Kanban "+" task goes to the end of the entity note; decide link to daily/journal (done 2026-12-07, user chose "line in today": task stays in the entity note, today gets "- Added task @Entity: text"; test/w69/board_task_today_test.dart)
@@ -3256,7 +3256,7 @@ User 2026-12-08 answers: W68.15 yes, W68.16 yes, E-16 re-fetch all ~730, Claude 
 - [x] W71.15 (terra) entity_board: Draggable on desktop, LongPressDraggable on touch (gpt-6.1-terra, 1 min, attempt 1)
 Results 2026-12-08:
 - [x] W71.10 OLT.7 fixed: d7159f0 (luna), CI Test green on branch, Pages deploy job success 2026-12-08 18:38; live form not clicked through yet
-- [ ] OLT.8 (user check) timetable scrape guard refuses every run since 2026-12-07: 8013 lessons scraped vs 2561 stored (>25%); 1926 pages, 0 failed. New semester or a scraper double-count? Deploys still go out (OLT.6)
+- [x] OLT.8 (2026-12-08: lessons backed up, timetable.py --force: 8013 upserted, 5 deleted) (user check) timetable scrape guard refuses every run since 2026-12-07: 8013 lessons scraped vs 2561 stored (>25%); 1926 pages, 0 failed. New semester or a scraper double-count? Deploys still go out (OLT.6)
 - [x] W71.7 thesis .md review (terra, read-only): ~/.tylog/w71/thesis-md-review.md, keep 31 / delete 26 (16 are pt-pt pages in the IADE guide submodule) / merge 3; user decides later
 - [x] W71.13 (luna) theme v3: daily notes without heading numbers (user 2026-12-08: daily only; Quick Look/PDF showed "1", "1.1"); unedited v2 upgrades (terra fd3f792c; Claude added the pre-W67.C-8 v2 text: W67.C-8 changed v2 without a bump and the real vault still has the old one, so it would never have upgraded) (gpt-6.1-terra, 1 min, attempt 1)
 - [x] E-13 tasks.articles.mode = watch on Mac 0.37.0+201; Quick Look registered 0.37.0 and renders in Finder (space bar, 2026-12-08)
