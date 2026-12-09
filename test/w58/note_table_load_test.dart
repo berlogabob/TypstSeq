@@ -157,7 +157,6 @@ void main() {
         '[apples], [#strong[3]], [pears], [5], table.footer([Total], [8]))';
     for (final (path, notice) in [
       ('articles/x.typ', 'Tables in articles/ are read-only.'),
-      ('projects/pt/x.typ', 'Tables in projects/ are read-only.'),
       ('screenshots/a.typ', 'Tables in screenshots/ are read-only.'),
     ]) {
       final d = await _load(source, path: path);
@@ -170,8 +169,10 @@ void main() {
       expect(d.notice, notice);
     }
 
-    final note = await _load(source, path: 'notes/x.typ');
-    expect(note.readOnly, isFalse);
-    expect(note.notice, isNull);
+    for (final path in ['notes/x.typ', 'projects/thesis/notes/x.typ']) {
+      final note = await _load(source, path: path);
+      expect(note.readOnly, isFalse, reason: path);
+      expect(note.notice, isNull, reason: path);
+    }
   });
 }

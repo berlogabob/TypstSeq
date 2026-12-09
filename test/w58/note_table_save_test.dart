@@ -301,7 +301,7 @@ void main() {
       SaveResult.changedOnDisk,
     );
 
-    for (final path in ['articles/x.typ', 'projects/pt/x.typ']) {
+    for (final path in ['articles/x.typ', 'screenshots/x.typ']) {
       final (controller, source, _) = await _load(s1, path: path);
       addTearDown(controller.dispose);
       expect(

@@ -145,7 +145,8 @@ abstract interface class TableSource {
 
 bool tableReadOnlyPath(String vaultPath) =>
     vaultPath.startsWith('articles/') ||
-    vaultPath.startsWith('projects/') ||
+    // projects/ holds tool-written data (CSV); its notes are the user's own text.
+    (vaultPath.startsWith('projects/') && !vaultPath.endsWith('.typ')) ||
     vaultPath.startsWith('screenshots/');
 
 List<String> defaultListColumns(List<TableColumn> columns) => [
