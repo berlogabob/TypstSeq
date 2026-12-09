@@ -258,6 +258,20 @@ Checked against the four reports and against what the thesis literature already 
   - whether the committee accepts pre-registered gates.
   - No peer-reviewed work on caching as an LLM reproducibility strategy was found.
 
+**Attention, HCI, visualisation, ontology cost (2, 13, 14)**: `docs/research/2026-12-09-blind-hci-attention.md`. 73 sources, nearly all checked against Crossref or arXiv.
+- UNVERIFIED: Pirolli & Card 2005, Groza 2007 (NEPOMUK), and Anthropic's 97% figure.
+- Many lines are marked "recall" (from memory), and the 2026 agent-oversight papers are mostly unreviewed arXiv.
+- **2, review fatigue.** Supported: batching, precision first, a per-day cap, and sample audits of auto-accepts.
+  - Not supported: treating human approval as safety.
+  - Argued against: learning auto-accept rules from accept history (Salerno 2026).
+  - Changes decision 6 and Incoming: a daily proposal cap, an audit trigger when the accept rate goes above 90%, and accept / ignore / seconds-per-decision as logged metrics. The last feeds the RQ's "attention measurable".
+- **13, graph usefulness.** No controlled study shows that a graph view helps personal re-finding.
+  - Readability work supports aggregation, edge filtering, expand on demand, and a list or matrix fallback above about 50 nodes.
+  - Changes decision 8: call the atlas a navigation aid, add the fallback, and add a usefulness gate to Phase H (task-based: re-finding time and success, graph vs list).
+- **14, ontology cost.** Sauermann & Heim 2008 (Gnowsis, n=8): a small relation set (has-part, is-related) was enough. Handa's 2015 semantic-desktop post-mortem blames a heavy central store, RDF complexity, and apps treating the layer as optional.
+  - Changes decision 5: about 6 visible relations at most, free tags as the entry path, and a minutes-per-pack-entry gate.
+  - Supports keeping RDF as an export only.
+
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
 ## Phases (each ships alone and passes its gate)
