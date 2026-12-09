@@ -36,7 +36,15 @@ import 'package:tylog_audio/tylog_audio.dart'
     show audioDurationMs, peaksFromWav;
 import 'package:tylog_core/enrich.dart';
 import 'package:tylog_core/table.dart'
-    show ColumnType, TableColumn, ViewLayout, columnsForKind;
+    show
+        ColumnType,
+        TableColumn,
+        ViewLayout,
+        columnsForKind,
+        loadTypstTable,
+        patchTypstCellText,
+        tableReadOnlyPath,
+        typstCellText;
 import 'table/typed_property.dart';
 import 'package:tylog_core/tylog_core.dart'
     show
@@ -1116,6 +1124,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
       },
     );
+    richController.onTableCellTap = (id, row, column) =>
+        unawaited(_editTableCell(id, row, column));
+    // Daily notes are for quick things: their tables start unlocked.
+    richController.tablesLockedByDefault = () => switch (note) {
+      null => null,
+      final path when tableReadOnlyPath(path) => null,
+      final path => !path.startsWith('daily/'),
+    };
     workspace = WorkspaceController(
       taskScheduler: taskScheduler,
       isComposing: () => richController.isComposing,

@@ -16,6 +16,64 @@ extension _NavigationFlow on _HomeScreenState {
     );
   }
 
+  /// Edits one cell of an unlocked note table in place. A cell with markup
+  /// (links, functions, line breaks) goes to the table screen instead, so its
+  /// markup is not flattened.
+  Future<void> _editTableCell(String id, int row, int column) async {
+    final model = loadTypstTable(richController.protectedSource(id)).model;
+    if (model == null) return _tapProtected(id);
+    final cell = model.grid.cells.firstWhere(
+      (k) =>
+          k.row <= row &&
+          row < k.row + k.rowSpan &&
+          k.column <= column &&
+          column < k.column + k.colSpan,
+    );
+    final body = cell.child?.body;
+    final current = body == null
+        ? null
+        : typstCellText(model.table.source.substring(body.start, body.end));
+    if (current != null && !current.plain) return _tapProtected(id);
+    var draft = current?.text ?? '';
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit cell'),
+        content: TextFormField(
+          key: const Key('table-cell-field'),
+          initialValue: draft,
+          autofocus: true,
+          onChanged: (value) => draft = value,
+          decoration: const InputDecoration(border: kFieldBorder),
+          onFieldSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, draft),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || text == null) return;
+    // The note may have changed while the dialog was open.
+    if (richController.protectedSource(id) != model.table.source) {
+      showSnack(context, 'The table changed; try again.');
+      return;
+    }
+    final patch = patchTypstCellText(model, row, column, text);
+    final next = patch.source;
+    if (next == null) {
+      showSnack(context, patch.reason ?? 'The cell could not be changed.');
+    } else if (next != model.table.source) {
+      richController.replaceProtected(id, next);
+    }
+  }
+
   Future<void> _editDivider(String id, DividerSpec spec) async {
     final next = await showAppSheet<DividerSpec>(
       context,

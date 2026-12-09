@@ -131,6 +131,19 @@ class TyLogEditingController extends TextEditingController {
 
   VoidCallback? onAutocompleteEnter;
 
+  /// Edits one table cell in place; null turns inline table editing off.
+  void Function(String id, int row, int column)? onTableCellTap;
+
+  /// Whether tables start locked: null means no inline editing (and no lock
+  /// icon), false starts them unlocked (daily notes). The icon flips one table.
+  bool? Function() tablesLockedByDefault = () => null;
+  final Set<String> _flippedTableLocks = {};
+
+  void toggleTableLock(String id) {
+    if (!_flippedTableLocks.remove(id)) _flippedTableLocks.add(id);
+    notifyListeners();
+  }
+
   TyLogDocument document;
   final ValueChanged<String> onSourceChanged;
   final ValueChanged<Object> onError;
@@ -1976,12 +1989,24 @@ class TyLogEditingController extends TextEditingController {
               padding: EdgeInsets.only(top: stripHeight),
               child: SizedBox(
                 width: imageContentWidth,
-                child: _TypstTableView(
-                  rows: rows,
-                  onTap: interactive || tappable
-                      ? () => onProtectedTap(block.id)
-                      : null,
-                ),
+                child: () {
+                  final lockedByDefault = interactive && onTableCellTap != null
+                      ? tablesLockedByDefault()
+                      : null;
+                  final locked = lockedByDefault == null
+                      ? null
+                      : lockedByDefault !=
+                            _flippedTableLocks.contains(block.id);
+                  return _TypstTableView(
+                    rows: rows,
+                    onTap: (interactive || tappable)
+                        ? () => onProtectedTap(block.id)
+                        : null,
+                    locked: locked,
+                    onToggleLock: () => toggleTableLock(block.id),
+                    onCellTap: (r, c) => onTableCellTap?.call(block.id, r, c),
+                  );
+                }(),
               ),
             ),
           ),

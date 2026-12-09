@@ -1,0 +1,61 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tylog/rich_editor.dart';
+
+const _source = '#table(columns: 2, [*Name*], [*Qty*], [apples], [3])';
+
+Future<void> _pump(WidgetTester tester, TyLogEditingController controller) =>
+    tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TyLogRichEditor(controller: controller, onInsert: () async {}),
+        ),
+      ),
+    );
+
+void main() {
+  testWidgets(
+    'unlocked table edits a cell; the lock sends taps to the screen',
+    (tester) async {
+      final opened = <String>[];
+      final cells = <(int, int)>[];
+      final controller =
+          TyLogEditingController(
+              source: _source,
+              onSourceChanged: (_) {},
+              onError: (_) {},
+              onProtectedTap: opened.add,
+            )
+            ..onTableCellTap = ((_, row, column) => cells.add((row, column)))
+            ..tablesLockedByDefault = () => false;
+      addTearDown(controller.dispose);
+      await _pump(tester, controller);
+
+      await tester.tap(find.byKey(const Key('table-cell-1-0')));
+      expect(cells, [(1, 0)]);
+      expect(opened, isEmpty);
+
+      await tester.tap(find.byKey(const Key('table-open')));
+      expect(opened, hasLength(1));
+
+      await tester.tap(find.byKey(const Key('table-lock')));
+      await tester.pump();
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      await tester.tap(find.byKey(const Key('table-cell-1-0')));
+      expect(cells, [(1, 0)]);
+      expect(opened, hasLength(2));
+    },
+  );
+
+  testWidgets('no lock icon when inline editing is off', (tester) async {
+    final controller = TyLogEditingController(
+      source: _source,
+      onSourceChanged: (_) {},
+      onError: (_) {},
+      onProtectedTap: (_) {},
+    )..onTableCellTap = ((_, _, _) {});
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    expect(find.byKey(const Key('table-lock')), findsNothing);
+  });
+}

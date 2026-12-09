@@ -446,10 +446,22 @@ class _InlineCell {
 }
 
 class _TypstTableView extends StatelessWidget {
-  const _TypstTableView({required this.rows, required this.onTap});
+  const _TypstTableView({
+    required this.rows,
+    required this.onTap,
+    this.locked,
+    this.onToggleLock,
+    this.onCellTap,
+  });
 
   final List<List<_InlineCell>> rows;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap; // opens the table screen
+
+  /// Null: no inline editing. False: a cell tap edits that cell, and the
+  /// expand icon opens the table screen. True: a tap opens the table screen.
+  final bool? locked;
+  final VoidCallback? onToggleLock;
+  final void Function(int row, int column)? onCellTap;
 
   @override
   Widget build(BuildContext context) {
@@ -462,64 +474,103 @@ class _TypstTableView extends StatelessWidget {
       label: 'Table, ${rows.length} rows',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: kSpace4),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(kRadiusSmall),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Table(
-              columnWidths: _columnWidths(
-                context,
-                constraints.maxWidth,
-                border,
-              ),
-              border: TableBorder(
-                top: border,
-                bottom: border,
-                left: border,
-                right: border,
-              ),
-              children: [
-                for (final (r, row) in rows.indexed)
-                  TableRow(
-                    children: [
-                      for (final (c, cell) in row.indexed)
-                        TableCell(
-                          // Cells draw the inside edges, so every edge of a
-                          // row spans the row's full height.
-                          verticalAlignment:
-                              TableCellVerticalAlignment.intrinsicHeight,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                right: cell.right && c < row.length - 1
-                                    ? border
-                                    : BorderSide.none,
-                                bottom: cell.bottom && r < rows.length - 1
-                                    ? border
-                                    : BorderSide.none,
-                              ),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: kSpace8,
-                                vertical: kSpace4,
-                              ),
-                              child: Text(
-                                cell.text,
-                                style: cell.bold
-                                    ? style?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      )
-                                    : style,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+        child: Stack(
+          children: [
+            InkWell(
+              onTap: locked == false ? null : onTap,
+              borderRadius: BorderRadius.circular(kRadiusSmall),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Table(
+                  columnWidths: _columnWidths(
+                    context,
+                    constraints.maxWidth,
+                    border,
                   ),
-              ],
+                  border: TableBorder(
+                    top: border,
+                    bottom: border,
+                    left: border,
+                    right: border,
+                  ),
+                  children: [
+                    for (final (r, row) in rows.indexed)
+                      TableRow(
+                        children: [
+                          for (final (c, cell) in row.indexed)
+                            TableCell(
+                              // Cells draw the inside edges, so every edge of a
+                              // row spans the row's full height.
+                              verticalAlignment:
+                                  TableCellVerticalAlignment.intrinsicHeight,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    right: cell.right && c < row.length - 1
+                                        ? border
+                                        : BorderSide.none,
+                                    bottom: cell.bottom && r < rows.length - 1
+                                        ? border
+                                        : BorderSide.none,
+                                  ),
+                                ),
+                                child: InkWell(
+                                  key: Key('table-cell-$r-$c'),
+                                  onTap: locked == false && onCellTap != null
+                                      ? () => onCellTap!(r, c)
+                                      : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: kSpace8,
+                                      vertical: kSpace4,
+                                    ),
+                                    child: Text(
+                                      cell.text,
+                                      style: cell.bold
+                                          ? style?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            )
+                                          : style,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
+            if (locked != null)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!locked! && onTap != null)
+                      IconButton(
+                        key: const Key('table-open'),
+                        tooltip: 'Open as table',
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 16,
+                        icon: const Icon(Icons.open_in_full),
+                        onPressed: onTap,
+                      ),
+                    IconButton(
+                      key: const Key('table-lock'),
+                      tooltip: locked! ? 'Unlock to edit cells' : 'Lock table',
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 16,
+                      icon: Icon(
+                        locked! ? Icons.lock_outline : Icons.lock_open,
+                      ),
+                      onPressed: onToggleLock,
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
       ),
     );
