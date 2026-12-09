@@ -58,4 +58,24 @@ void main() {
     await _pump(tester, controller);
     expect(find.byKey(const Key('table-lock')), findsNothing);
   });
+
+  test('the caret is reported on a table only when it touches it', () {
+    final controller = TyLogEditingController(
+      source: 'before\n\n$_source\n\nafter',
+      onSourceChanged: (_) {},
+      onError: (_) {},
+      onProtectedTap: (_) {},
+    );
+    addTearDown(controller.dispose);
+    final table = controller.document.blockRanges[1];
+    for (final (offset, expected) in [
+      (0, false),
+      (table.start, true),
+      (table.end, true),
+      (controller.text.length, false),
+    ]) {
+      controller.selection = TextSelection.collapsed(offset: offset);
+      expect(controller.caretOnInlineTable, expected, reason: '$offset');
+    }
+  });
 }

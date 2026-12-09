@@ -139,6 +139,21 @@ class TyLogEditingController extends TextEditingController {
   bool? Function() tablesLockedByDefault = () => null;
   final Set<String> _flippedTableLocks = {};
 
+  /// Whether the collapsed caret touches an inline table, which the editor
+  /// draws as one placeholder character (so the caret lands mid-table).
+  bool get caretOnInlineTable {
+    final caret = selection;
+    if (!caret.isValid || !caret.isCollapsed) return false;
+    final ranges = document.blockRanges;
+    for (var i = 0; i < ranges.length; i++) {
+      final block = document.blocks[i];
+      if (caret.baseOffset < ranges[i].start) return false;
+      if (caret.baseOffset > ranges[i].end || !block.isProtected) continue;
+      if (_inlineTableCells(block.originalSource) != null) return true;
+    }
+    return false;
+  }
+
   void toggleTableLock(String id) {
     if (!_flippedTableLocks.remove(id)) _flippedTableLocks.add(id);
     notifyListeners();
