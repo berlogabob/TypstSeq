@@ -66,7 +66,10 @@ class _LinkedReferencesState extends State<LinkedReferences> {
   final _excerpts = <String, Future<List<String>>>{};
   final _mentions = <String, Future<List<_Mention>>>{};
   Future<List<_PartGroup>>? _groups;
-  bool _expanded = true;
+  // The panel is rebuilt when the window crosses the rail breakpoint, so the
+  // choice lives outside the state (per panel title, for this app session).
+  static final _expandedByTitle = <String?, bool>{};
+  bool get _expanded => _expandedByTitle[widget.title] ?? true;
 
   Future<String> _source(String path) =>
       _sources.putIfAbsent(path, () => widget.readSource(path));
@@ -173,7 +176,8 @@ class _LinkedReferencesState extends State<LinkedReferences> {
             ),
           const Divider(height: 1),
           InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap: () =>
+                setState(() => _expandedByTitle[widget.title] = !_expanded),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: kSpace16,

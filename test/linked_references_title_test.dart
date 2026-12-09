@@ -130,4 +130,32 @@ void main() {
     expect(find.text('Cited in (1)'), findsOneWidget);
     expect(find.text(chapter), findsOneWidget);
   });
+
+  testWidgets('collapse survives the panel being rebuilt (window resize)', (
+    tester,
+  ) async {
+    Widget panel() => LinkedReferences(
+      title: 'Resize check',
+      backlinks: const ['notes/thought.typ'],
+      index: const VaultIndex(notesByPath: {}, backlinksByTarget: {}),
+      targets: const {'paper'},
+      readSource: (_) async => '',
+      onOpenPath: (_) {},
+    );
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: panel())));
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+    await tester.tap(find.text('Resize check (1)'));
+    await tester.pump();
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+
+    // A different parent, as when the layout switches to the side rail.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Row(children: [Expanded(child: panel())]),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+  });
 }
