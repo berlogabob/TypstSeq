@@ -60,6 +60,73 @@ derive(source snapshot, extractor@version, config) → facts + provenance.
 
 Each research task produces a file in `docs/research/` (research skill) and closes with a decision added back into this memo.
 
+## Research results (2026-12-09): proposals awaiting the user's decision
+Reports:
+- `docs/research/2026-12-09-agent-memory-systems.md` (R1, R2)
+- `docs/research/2026-12-09-code-atlas-tools.md`
+- `docs/research/2026-12-09-second-brain-ux.md`
+- `docs/research/2026-12-09-literature-and-vocabularies.md` (R3, R4)
+
+Spot-checked against primary sources:
+- Graphiti `valid_at`/`invalid_at`/`expired_at`/`episodes`, in `graphiti_core/edges.py`;
+- OWL-Time is still a Candidate Recommendation Draft (2022-11-15);
+- Hindsight `tags_match` any/all/exact (the repo now lives at github.com/hindsightai/hindsight).
+
+All benchmark numbers in the field are vendor-reported. No neutral comparison exists.
+
+### Where TyLog stands in the field
+- **Agent memory** (Mem0, Hindsight, OpenViking, Letta, Zep/Graphiti, Cognee, LangMem, Supermemory, Honcho):
+  - None documents a propose-then-accept flow or a rule that a human decision outranks an agent write.
+  - Only Letta (MemFS) and OpenViking keep memory as readable files, and neither has a rebuild-determinism gate.
+  - Graphiti is the only one that is bitemporal.
+  - TyLog's Decision ledger + files + provenance to pinned inputs is therefore a real gap in the field, and a thesis claim.
+- **Code atlas** (graphify, GitNexus, GitDiagram, Understand Anything, Archify, DeepWiki/Code Wiki, SCIP, CodeQL/Joern, Aider, Serena, Codebase-Memory):
+  - No tool links personal notes to code symbols, answers "as of" queries, or lets human corrections survive re-extraction.
+  - LLM-drawn diagrams (GitDiagram, DeepWiki) are not reproducible.
+  - Licences: GitNexus is PolyForm NC, Serena is GPL-3, the CodeQL engine is restricted, and OpenViking and Honcho are AGPL. Copy ideas only.
+- **Second-brain UX** (Obsidian, Tana, Capacities, Anytype, Heptabase, Notion, Mem, Reflect, Khoj; Reor archived 2026-03):
+  - Almost all now ship MCP. Only Capacities (mcp:read/write) and Heptabase (read-only vs write) offer real scopes.
+  - Only Notion shows an editable memory store.
+  - No product shows inline provenance or calibrated confidence.
+
+### Proposed resolutions
+- **R1 scopes.** Four explicit fields, never inferred: `agent`, `session`, `visibility` (private / vault / pinned), `tags` with any/all/exact match.
+  - No user or org field: the vault is the account.
+  - An MCP connection binds one agent id. An agent reads `vault` plus its own `private`, and writes only its own episodes.
+  - A fact inherits the narrowest visibility of its episodes. This one is our own design and has no precedent in the field.
+  - `forget` writes a tombstone and supersedes the fact. True erase (secrets, legal) is a separate, logged, human-only command.
+  - Secrets are redacted to placeholders on write, with detection on by default.
+  - Open: encrypt `private` at rest?
+- **R2 query API.** Fixed verbs, no query language.
+  - Read verbs: `recall(query, filter, as_of, budget)`, `get`, `why`, `neighbours`, `history`, `affected`.
+  - Write verbs: `episode`, `propose`, `consolidate`.
+  - One shared filter {agent, session, tags + match, kinds, valid/recorded ranges}.
+  - Tiered output within a token budget: L0 id + line, L1 fact + provenance ids, L2 source text.
+  - Under ~10 verbs in the first release. Facts are also MCP resources (`tylog://fact/<id>`), but tools remain the guaranteed path.
+  - Read-only SQL views on the CLI only, for gold-set building. No SPARQL or Cypher.
+- **R3 literature.** About 50 sources in six groups, DOI and arXiv ids checked against Crossref/arXiv; some venues are flagged "not checked". Missing: no peer-reviewed study of a human-gated promotion step for agent memory. That gap is itself the thesis contribution.
+- **R4 vocabularies** (revises decision 5).
+  - Adopt now: PROV-O (ADR mapping + export), schema.org (optional `schema` name per kind and slot), Dublin Core (~8 terms), SKOS (aliases, tag hierarchy), a Wikidata id slot (no lookups).
+  - Adopt later: Web Annotation (copy its exact/prefix/suffix selector into the Mention span now), DCAT 3 (Phase C manifests), CodeMeta (read `codemeta.json` when present).
+  - Skip: SEON and CodeOntology (cite as precedent; CodeOntology is Java-only and has been idle since 2021), OWL-Time (still a draft; store ISO 8601), FOAF.
+  - "Google open knowledge format" is most likely the Knowledge Graph Search API (schema.org JSON-LD, read-only, moving to Cloud Enterprise KG). Data Commons is second. Neither is a file format; schema.org JSON-LD export covers both. Ask the supervisor which was meant.
+- **Extractor (Phase D).**
+  - Node fields: id `<repo>@<commit>/<path>#<kind>:<qname>`, kind, label, file, start/end line, lang, origin, extractor/version/input_sha.
+  - Edge fields: relation (contains, defines, imports, calls, inherits, implements, references, exports, tests), confidence EXTRACTED/INFERRED/AMBIGUOUS + score, context, evidence location, valid_from/valid_to taken from commits.
+  - Communities are computed later, with the algorithm and seed pinned in the run record and names taken from content, not ids. Hyperedges come later.
+  - Languages: Dart, Rust, Python, TS/JS, then Kotlin, Swift, Shell, data files, doc headings.
+  - Parity: gold is `graphify extract --code-only` at the pinned commit. Precision and recall per language, kind and relation, on EXTRACTED edges only; top-50 misses and extras read by hand; determinism hash; speed ratchet against Codebase-Memory (Django 49k nodes in about 6 s).
+  - Targets (unmeasured guesses): node recall at least 0.95, and calls/references recall at least 0.80.
+  - Open: is graphify's own output byte-identical across runs? Test locally before using it as gold.
+- **UX (Phase H and Incoming).**
+  - Agent mode picker per agent: off / read-only / notes-assist / memory, shown as a status chip. Every agent write is reversible for 30 days.
+  - Origin badge on every row and node. Hidden origins show a "n hidden" counter.
+  - The repo atlas opens scoped to one repo or community, never the whole vault: edges labelled with relation and confidence, visible nodes capped behind "show more".
+  - Memory timeline: an editable list of facts with an as-of picker, supersede and forget, and the Decision that promoted each fact.
+  - Cross-links grouped by origin (human / extractor / agent), with extractor@version and score per row, one-tap accept or hide.
+  - Incoming batched by source and run. Accept-all only for exact restatements. Provenance inline. A rejection stops the same proposal from returning.
+  - Label scores as "extractor score", not probability, until calibration is measured.
+
 ## Phases (each ships alone and passes its gate)
 - **R. Research** R1–R4 above.
 - **A. Contract.**

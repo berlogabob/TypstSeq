@@ -3282,10 +3282,10 @@ Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3
 
 ## Tylog-Agent-Memo (2026-12-09): one reproducible atlas for notes, agents and repos
 Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step by step with the user). Research first; one release at the end.
-- [ ] AM.R1 research: memory scopes and privacy (Mem0, Letta, Zep/Graphiti, OpenViking, Hindsight) -> docs/research/, decision back into the memo
-- [ ] AM.R2 research: query API shape (fixed verbs vs verbs + query language; graphify, GitNexus, Zep, Mem0, OpenViking, MCP tools vs resources)
-- [ ] AM.R3 research: literature for every new feature -> thesis literature section 9
-- [ ] AM.R4 research: vocabulary alignment final list (schema.org, PROV-O, SEON/CodeOntology/CodeMeta, SKOS, DC, OWL-Time, Web Annotation, DCAT, Wikidata; clarify "Google open knowledge format")
+- [ ] AM.R1 (researched, awaiting decision) research: memory scopes and privacy (Mem0, Letta, Zep/Graphiti, OpenViking, Hindsight) -> docs/research/, decision back into the memo
+- [ ] AM.R2 (researched, awaiting decision) research: query API shape (fixed verbs vs verbs + query language; graphify, GitNexus, Zep, Mem0, OpenViking, MCP tools vs resources)
+- [ ] AM.R3 (researched; move sources into thesis section 9) research: literature for every new feature -> thesis literature section 9
+- [ ] AM.R4 (researched, awaiting decision) research: vocabulary alignment final list (schema.org, PROV-O, SEON/CodeOntology/CodeMeta, SKOS, DC, OWL-Time, Web Annotation, DCAT, Wikidata; clarify "Google open knowledge format")
 - [ ] AM.A contract: ADR derivation/runs/sources, provenance columns, kVaultIndexVersion bump, enrichment re-keyed; gate: same DB hash twice
 - [ ] AM.B core DB move: drift schema + hybrid search into tylog_core (sqlite3); gate: app search unchanged, MCP search hybrid
 - [ ] AM.C sources in core: mounts + manifests in tylog_core, agent source kind; gate: re-pin no-op, per-file re-derive
