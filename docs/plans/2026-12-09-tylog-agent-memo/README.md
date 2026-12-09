@@ -272,6 +272,52 @@ Checked against the four reports and against what the thesis literature already 
   - Changes decision 5: about 6 visible relations at most, free tags as the entry path, and a minutes-per-pack-entry gate.
   - Supports keeping RDF as an export only.
 
+**Code linking, call graphs, communities (3, 4, 12)**: `docs/research/2026-12-09-blind-code-linking.md`. 70 sources; 50+ DOIs and 20 arXiv ids checked (author, title, year).
+- No verified id for LiSSA.
+- Some figures come from search snippets: Sui median recall, Antal, FTLR 55.5%.
+- Antoniol 2002, Marcus 2003 and Moran 2020 carry no numbers (abstracts unreadable).
+- **3, note-to-code links.**
+  - Explicit code mentions with scope context reach about 96% precision and recall (RecoDoc, Dagenais & Robillard 2012, Java API docs).
+  - Prose-to-code links reach only F1 0.2–0.55 (LiSSA, ICSE 2025), and recall falls to 0.03–0.06 on the largest repos.
+  - Changes decision 4: split **explicit mentions** (auto-applied above a measured precision gate) from **prose mentions** (suggestions only), and scope candidates to one repo before ranking.
+  - Signal order: exact identifier, then scope context, then lexical IR. Embeddings or an LLM only re-rank.
+- **4, graphify is not a valid reference.** Agreement measures consistency, not correctness.
+  - Static call-graph recall is about 0.70 for Python (PyCG), 0.88 for Java (Sui), and above 0.90 for JS on a union-of-tools baseline (Antal).
+  - The 0.80 calls/references target is unmeasured and may be unreachable for Python. No published accuracy exists for tree-sitter name resolution.
+  - Changes decision 9: graphify parity stays as a consistency check. Correctness comes from a hand-labelled sample of about 139 edges per stratum (±0.05 at p = 0.9, 95%; our own arithmetic, normal approximation, rechecked) plus recall from an independent source (test-run traces).
+  - Agreement is reported as F-measure or positive specific agreement (Hripcsak & Rothschild 2005).
+- **12, communities.**
+  - Pin Leiden and never fall back to Louvain silently; Louvain left up to 25% of communities badly connected (Traag et al. 2019).
+  - Modularity misses small modules, and no resolution setting fixes that.
+  - Add a stability gate: VI or NMI across 20 seeds and across adjacent commits. The literature gives no threshold, so set one by pre-registration.
+  - LLM community names store the prompt, model and member list.
+  - Even the best software clustering matches hand-recovered architectures only modestly, so communities are a navigation aid, not "the architecture".
+
+### Review summary: decisions that would change
+- **Decision 2:** sync only non-reproducible outputs, as write-once `<key>.<outhash>.json` files; the gate wording becomes replay determinism.
+- **Decision 4:** split explicit and prose code mentions; scope to one repo; pin Leiden.
+- **Decision 5:** about 6 visible relations; tags as the entry path; RDF as export only.
+- **Decision 6:**
+  - reader-set labels (Myers–Liskov) covering everything in the prompt;
+  - `origin_trust` integrity label;
+  - a quarantined consolidator;
+  - private successors instead of closing vault facts;
+  - pinned = declassification;
+  - human-only `erase` with tombstones and device acks;
+  - a `subjects` field;
+  - a daily proposal cap and accept-rate audit.
+- **Decision 7:** filter by reader before ranking; a retrieval ablation; "under 10 verbs" is a design choice that gets measured.
+- **Decision 8:** the atlas is a navigation aid, with a list fallback above about 50 nodes.
+- **Decision 9 and gates:**
+  - graphify parity becomes a consistency check;
+  - correctness comes from a hand-labelled sample plus traces;
+  - community stability gate;
+  - a 120-item rule-scored gold set with a blind re-label kappa;
+  - injection and scope-leak tests;
+  - a graph-vs-list usefulness test;
+  - pre-registered thresholds.
+- **Thesis:** design science research method (Peffers, FEDS).
+
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
 ## Phases (each ships alone and passes its gate)

@@ -3295,4 +3295,4 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 - [ ] AM.G memory mode: episodes, nightly consolidation, bitemporal facts, scopes per R1; gate: recall@k, LongMemEval/LoCoMo, reproducible
 - [ ] AM.H atlas views: origins + Source lens, repo atlas map, memory timeline, cross-links view; gate: macOS verify, no layout shift
 - [ ] AM.I eval ratchet: four gate families in run records + CI
-- [ ] AM.BS blind-spot review (2026-12-09, 5 agents): security+scopes (1,8), HCI attention/vis/ontology cost (2,13,14), code linking/call graphs/communities (3,4,12), method/benchmarks/LLM determinism (6,7,9), erasure/retrieval/tools/sync (5,10,11,15) -> docs/research/2026-12-09-blind-*.md, findings logged into the memo
+- [x] AM.BS (5 reports in, logged in memo; decision changes await user) blind-spot review (2026-12-09, 5 agents): security+scopes (1,8), HCI attention/vis/ontology cost (2,13,14), code linking/call graphs/communities (3,4,12), method/benchmarks/LLM determinism (6,7,9), erasure/retrieval/tools/sync (5,10,11,15) -> docs/research/2026-12-09-blind-*.md, findings logged into the memo
