@@ -139,6 +139,65 @@ derive(source snapshot, extractor@version, config) → facts + provenance.
   - for Phase G: Letta archival memory, Cognee permissions, Zep deletion and ACL, and OpenViking dedup.
 - R3: move the literature list into thesis section 9 (outside `projects/thesis`, which is the Hermes folder).
 
+## Blind spots: claims without evidence, and the literature review they need (2026-12-09)
+Checked against the four reports and against what the thesis literature already cites (`docs/thesis/literature-2026-11.md` has Bergman and Whittaker and nothing else below).
+
+**Critical: these could change a decision.**
+1. **Memory poisoning and prompt injection through episodes.** Agents write episodes, and consolidation feeds them to an LLM. Nothing covers malicious or injected content becoming a "fact", or one agent poisoning another through `vault` visibility.
+   - Review: memory and RAG poisoning (AgentPoison, MINJA, PoisonedRAG), indirect prompt injection (Greshake et al. 2023), MCP security analyses.
+   - Affects decisions 6 and 7 and Phase G.
+2. **Review fatigue.** The whole design rests on a human promoting facts through Incoming, and no source measures the cost.
+   - The UX report warns of queue floods; the literature covers mixed-initiative design but not attention load at scale.
+   - Review: alert and notification fatigue, automation bias and complacency (Parasuraman & Manzey 2010), calibrated trust (Lee & See 2004), triage cost in PIM.
+   - Affects the RQ ("attention measurable") and the Incoming design.
+3. **Note-to-code linking is traceability link recovery**, a mature software-engineering field (IR and ML methods, precision/recall protocols) that the reports missed entirely.
+   - Review: Antoniol et al. 2002, Cleland-Huang et al. (traceability grand challenges), recent LLM-based trace recovery, plus entity linking (Wikification, BLINK-style) for mention → entity.
+   - Affects decision 4 (the highest-value edge) and its gate.
+4. **graphify as gold is unvalidated.** Parity measures agreement with another tool, not correctness. Static call graphs for dynamic languages (Python, JS) are known to be unsound.
+   - Review: call-graph soundness and precision (PyCG 2021, Reif et al. "Judge" 2019, Sui et al.), plus how to build a small hand-labelled ground truth.
+   - Affects the decision 9 parity gate.
+5. **Erasure vs append-only.** "Never delete", plus synced derived caches, collides with GDPR Art. 17 and the right to be forgotten for third parties named in notes. MemoryBank already argues for decay.
+   - Review: machine unlearning and erasure in append-only and log-structured stores, contextual integrity (Nissenbaum 2004), privacy in PKM and lifelogging.
+   - Affects decision 6 (forgetting) and the synced `_system/derived`.
+
+**Important: these weaken the evaluation.**
+6. **Method for n = 1.** Every gate runs on one person's vault. External validity is missing, and so is a stated research method.
+   - Review: design science research (Hevner et al. 2004, Peffers et al. 2007), single-case and autoethnographic HCI evaluation, longitudinal diary studies in PIM.
+   - Affects the whole thesis.
+7. **No benchmark measures what TyLog claims** (provenance, decisions, as-of recall). LongMemEval and LoCoMo are chat QA graded by an LLM judge.
+   - Review: test-collection construction (Voorhees; Sanderson 2010), LLM-as-judge reliability and bias (Zheng et al. 2023, later critiques), temporal QA benchmarks (TimeQA, TempLAMA).
+   - Affects the Phase G gate design.
+8. **Private-scope inheritance** ("narrowest visibility of its episodes") is our own rule with no precedent.
+   - Review: information-flow control and lattice models (Denning 1976), taint tracking, label propagation in provenance (provenance-based access control).
+   - Affects decision 6 and the scope-leak test.
+9. **Reproducibility of LLM extractors.** The literature report says no provenance work treats nondeterministic extractors; "same hash" holds only because outputs are cached. Temperature 0 is not deterministic across hardware or batching.
+   - Review: LLM nondeterminism studies (2024–2025), evaluation drift across model versions, caching as a reproducibility strategy.
+   - Affects decision 2 and the thesis wording.
+
+**Useful: these sharpen the design.**
+10. **Hybrid retrieval on personal data.** Fusion is assumed, not justified.
+    - Review: RRF (Cormack et al. 2009), personal and desktop search (Dumais et al., Stuff I've Seen 2003), re-finding (Teevan).
+    - Affects decision 7 `recall`.
+11. **Agent tool-surface size.** "Under 10 verbs" and tiered L0/L1/L2 output are unmeasured.
+    - Review: tool selection at scale (Gorilla, ToolLLM, RAG-MCP 2025), long-context degradation (Liu et al. 2023, "Lost in the Middle").
+    - Affects decision 7.
+12. **Community detection stability.** Pinning the algorithm and seed fixes determinism, not meaningfulness.
+    - Review: Leiden vs Louvain (Traag et al. 2019), the resolution limit (Fortunato & Barthélemy 2007), naming clusters with LLMs.
+    - Affects decision 4 and the Topics map.
+13. **Graph and atlas visualisation usefulness.** Evidence is product docs and forum opinion only.
+    - Review: sensemaking (Pirolli & Card 2005), graph readability and hairball reduction (aggregation, focus+context), knowledge-map evaluation.
+    - Affects decision 8.
+14. **End-user ontology cost.** Product evidence only.
+    - Review: end-user and lightweight ontology engineering, folksonomy vs taxonomy (Golder & Huberman 2006), semantic desktop lessons (NEPOMUK, Haystack, Gnowsis): why they failed.
+    - Affects decision 5. The semantic desktop is the closest historical precedent and is absent.
+15. **Local-first sync of the derived cache.** There is no evidence that a synced cache stays consistent across devices.
+    - Review: local-first software (Kleppmann et al. 2019), CRDTs for append-only logs.
+    - Affects decision 2.
+
+**Not evidence-backed, and measurement settles it rather than literature:** 14-min P30 index scale with derived nodes added, SQLite FTS5 + vector size on the phone, Rust tree-sitter Dart grammar quality, whether graphify's output is byte-identical across runs.
+
+**Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
+
 ## Phases (each ships alone and passes its gate)
 - **A. Contract.**
   - ADR "Derivation, runs and sources": the PROV-O mapping, key format, run record.
