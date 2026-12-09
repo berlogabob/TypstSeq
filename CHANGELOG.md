@@ -3,6 +3,26 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Added
+
+- Tables inside notes can be edited in place: tap a cell to change its text. A lock icon on each table turns this on or off. Tables in daily notes start unlocked; tables in other notes start locked.
+
+### Changed
+
+- Mac, Windows, Linux: when the window regains focus, the vault is rescanned for changed files (at most once a minute), so notes written by other tools appear without Rebuild index.
+- Export as PDF on desktop opens a Save dialog instead of the share sheet.
+- Tables in `projects/` notes are editable; only tool data (CSV files) there stays read-only.
+
+### Fixed
+
+- Long pages in preview are sharp: Typst pages with many glyphs fell back to a low-resolution bitmap.
+- Notes whose title or table cells use `#text("...")` show the text instead of raw source.
+- Converted notes take their title from `#set document(title:)` before the first heading.
+- Linked references stay collapsed when the window is resized past the sidebar breakpoint.
+- The caret is no longer drawn in the middle of an inline table.
+
 ## 0.38.0+203
 
 ### Added
