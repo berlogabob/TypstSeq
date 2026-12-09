@@ -3298,7 +3298,7 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 - [x] AM.BS (5 reports in, logged in memo; decision changes await user) blind-spot review (2026-12-09, 5 agents): security+scopes (1,8), HCI attention/vis/ontology cost (2,13,14), code linking/call graphs/communities (3,4,12), method/benchmarks/LLM determinism (6,7,9), erasure/retrieval/tools/sync (5,10,11,15) -> docs/research/2026-12-09-blind-*.md, findings logged into the memo
 
 ### Arena fixes to existing code (2026-12-09, no new features)
-- [ ] AF.1 `tool/ontology_hermit_check.py:17-18` exits 0 on INCONSISTENT; exit 1.
+- [x] AF.1 `tool/ontology_hermit_check.py:17-18` exits 0 on INCONSISTENT; exit 1.
 - [ ] AF.2 `tool/proposal_metrics.py:43-46` and `tool/enrich_learning.py:55-66`: undecided offers are not "ignored"; report shown/decided/accepted separately.
 - [ ] AF.3 `packages/tylog_core/lib/src/eval_links.dart:149-155`: add a date cutoff; exclude spans whose link came from an accepted mention (`enrich.dart:533-535`).
 - [ ] AF.4 `tool/enrich_worker.py:566-598`: key on model + rendered prompt incl. candidates; write-once output names instead of overwrite.
