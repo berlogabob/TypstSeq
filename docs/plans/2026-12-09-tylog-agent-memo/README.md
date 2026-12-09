@@ -196,6 +196,26 @@ Checked against the four reports and against what the thesis literature already 
 
 **Not evidence-backed, and measurement settles it rather than literature:** 14-min P30 index scale with derived nodes added, SQLite FTS5 + vector size on the phone, Rust tree-sitter Dart grammar quality, whether graphify's output is byte-identical across runs.
 
+### Review findings (2026-12-09): proposed changes, awaiting the user's decision
+**Security and scopes (1, 8)**: `docs/research/2026-12-09-blind-security-scopes.md`. 32 sources, all checked against Crossref or arXiv; abstracts only; background claims marked `[bg]`.
+- **8, the visibility rule has precedent.** "Narrowest visibility" is Denning's lattice join, and FIDES (Costa et al. 2025) is the closest precedent for labels on LLM-derived data.
+  - Change: an enum is too coarse. Following Myers–Liskov, a fact's readers are the intersection of its episodes' reader sets.
+  - Change: the label covers everything in the consolidator's prompt, not only `source_episodes`.
+- **8, two leaks in decision 6.**
+  1. A `private` episode closing a `vault` fact leaks through `valid_to`. Instead it produces a `private` successor.
+  2. `pinned` by a human is a declassification and is logged as one.
+- **1, an integrity label.** MINJA poisons memory through normal queries only, so "agents write only their own episodes" is no defence.
+  - Add `origin_trust` per episode. A fact inherits the lowest trust of its episodes.
+  - Below `human`, a fact is never auto-applied and never supersedes a human or pinned fact.
+  - Episodes with external content (web, files) default to `private`.
+- **1, a quarantined consolidator** (CaMeL, the Design Patterns paper): no tools, schema-bound output, spotlighted input.
+- **Decision 7:** `recall` and `why` filter by reader before ranking.
+- **Phase G gate:** add an AgentDojo-style injection set plus a scope-leak property test, run on a local model.
+- **Still unknown:**
+  - the injection success rate against a consolidation write path (no paper measures it);
+  - label creep and aggregation leaks;
+  - whether spotlighting holds on local models against adaptive attacks. Nasr et al. 2025 suggests it doesn't, on its own.
+
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
 ## Phases (each ships alone and passes its gate)
