@@ -1039,6 +1039,21 @@ class WorkspaceController extends ChangeNotifier {
     }
   }
 
+  DateTime? _lastFocusScan;
+
+  /// Picks up notes other tools wrote to the vault folder (agents, the
+  /// article pipeline, Finder) when the app comes back to the front: the
+  /// incremental scan, at most once a minute.
+  Future<void> refreshOnFocus({DateTime? now}) {
+    final at = now ?? DateTime.now();
+    final last = _lastFocusScan;
+    if (last != null && at.difference(last) < const Duration(minutes: 1)) {
+      return Future.value();
+    }
+    _lastFocusScan = at;
+    return refreshIndex(always: true, updateStatus: false);
+  }
+
   /// [force] discards the scan cache and re-compiles every note — the manual
   /// escape hatch for a suspected-bad index, not the routine path.
   Future<void> rebuildIndex({bool force = false}) async {

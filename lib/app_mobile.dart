@@ -2231,6 +2231,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.resumed) {
       workspace.pushPendingInBackground();
+      // Desktop: other tools write into the vault folder while the app runs.
+      if (Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
+        unawaited(workspace.refreshOnFocus());
+      }
       if (_semantic != null) unawaited(_semantic!.refreshNotes());
       // The UI owns the vault again; a still-pending catch-up run would only
       // contend for the lock.
