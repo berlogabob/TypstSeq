@@ -288,6 +288,20 @@ void main() {
         expect(typstCellWrapper('#strong[a] b'), isNull);
         expect(typstCellWrapper('#image("a.png")'), isNull);
       });
+
+      test('its source typed in the rich-cell editor is written as typed', () {
+        // The table screen edits such a cell as Typst source: keeping the
+        // wrapper around it wrote `#strong[\#strong\[4\]]`.
+        final model = loadTypstTable('#table(columns: 1, [#strong[3]])').model!;
+        expect(
+          patchTypstCellText(model, 0, 0, '#strong[4]', asSource: true).source,
+          '#table(columns: 1, [#strong[4]])',
+        );
+        expect(
+          patchTypstCellText(model, 0, 0, '#strong[4', asSource: true).source,
+          isNull,
+        );
+      });
     },
   );
 }

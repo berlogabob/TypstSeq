@@ -670,12 +670,17 @@ class TypstPatch {
 }
 
 /// Replaces the text of the cell that covers grid slot ([row], [column]).
+///
+/// [text] is the cell's shown text. With [asSource] it is the Typst source the
+/// user typed in the rich-cell editor: a cell with markup then takes it as
+/// typed (a link or emphasis is not kept around it) or refuses it.
 TypstPatch patchTypstCellText(
   TypstTableModel model,
   int row,
   int column,
-  String text,
-) {
+  String text, {
+  bool asSource = false,
+}) {
   final grid = model.grid;
   if (row < 0 || column < 0 || row >= grid.rows || column >= grid.columns) {
     return const TypstPatch.refused('There is no such cell.');
@@ -694,7 +699,9 @@ TypstPatch patchTypstCellText(
     final old = typstCellText(source.substring(body.start, body.end));
     // The cell's own text: nothing to write (the app never rewrites an unedited cell).
     if (text == old.text) return TypstPatch.ok(source);
-    final wrapper = typstCellWrapper(source.substring(body.start, body.end));
+    final wrapper = asSource
+        ? null
+        : typstCellWrapper(source.substring(body.start, body.end));
     if (old.plain) {
       if (old.bold && text.isNotEmpty) content = '*$content*';
     } else if (wrapper != null) {

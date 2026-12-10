@@ -184,7 +184,11 @@ class NoteTableSource implements TableSource, RefusingTableSource {
               c < k.column + k.colSpan,
         );
         if (!patched.add((cell.row, cell.column))) continue;
-        if (!apply(patchTypstCellText(model!, gridRow, c, value))) {
+        // A cell with markup is edited as its Typst source (rich-cell editor).
+        final asSource = data.richSources[row]?[c] != null;
+        if (!apply(
+          patchTypstCellText(model!, gridRow, c, value, asSource: asSource),
+        )) {
           return refuse(reason!);
         }
       }
