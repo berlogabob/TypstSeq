@@ -623,7 +623,15 @@ void main() {
     );
     await tester.tap(button);
     await tester.pumpAndSettle();
+    // AU.5: with no title, Create is off and the dialog stays open.
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Create'))
+          .onPressed,
+      isNull,
+    );
     await tester.enterText(_entityField('Title'), 'Created from Library');
+    await tester.pump();
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(home.workspace.note, 'notes/Created from Library.typ');

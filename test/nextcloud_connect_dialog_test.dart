@@ -97,4 +97,41 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets(
+    'a server address without https:// says why Check folder is off',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: NextcloudConnectDialog(
+              start: (server, {client}) => throw UnimplementedError(),
+              poll:
+                  (
+                    start, {
+                    client,
+                    interval = const Duration(seconds: 2),
+                    timeout = const Duration(minutes: 5),
+                  }) => throw UnimplementedError(),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Server URL'),
+        'cloud.example.com',
+      );
+      await tester.pump();
+      expect(
+        find.text('Start with https://, for example https://cloud.example.com'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Server URL'),
+        'https://cloud.example.com',
+      );
+      await tester.pump();
+      expect(find.textContaining('https://, for example'), findsNothing);
+    },
+  );
 }

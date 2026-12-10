@@ -20,9 +20,13 @@ class MaintenancePage extends StatelessWidget {
   final SettingsSheet settings;
   @override
   Widget build(BuildContext context) {
-    final problems = settings.workspace?.index?.problems
-        .where((p) => !p.code.startsWith('sync-'))
-        .length;
+    // Count the same list the Problems screen shows: the validation report
+    // when there is one (Maintenance said 4 while Problems listed 229, AU.5).
+    final workspace = settings.workspace;
+    final problems =
+        (workspace?.validation?.problems ?? workspace?.index?.problems)
+            ?.where((p) => !p.code.startsWith('sync-'))
+            .length;
     return SettingsPage(
       title: 'Maintenance',
       children: [
