@@ -115,12 +115,17 @@ List<PkmsSearchResult> mergeHybridSearchResults({
   final idByPath = <String, String>{
     for (final result in results) result.path: result.id,
   };
+  final vectors = [
+    for (final hit in vectorHits)
+      VectorHit(id: idByPath[hit.id] ?? hit.id, score: hit.score),
+  ];
+  // Fuse everything and cut after the name grouping below: cutting first
+  // dropped a page titled exactly like the query when fusion ranked it low.
+  if (limit <= 0) return const [];
   final fused = fuseSearchHits(
     keywordIds: results.map((result) => result.id),
-    vectorHits: vectorHits.map(
-      (hit) => VectorHit(id: idByPath[hit.id] ?? hit.id, score: hit.score),
-    ),
-    limit: limit,
+    vectorHits: vectors,
+    limit: results.length + vectors.length,
   );
   final seenPaths = <String>{};
   final merged = [
@@ -135,7 +140,7 @@ List<PkmsSearchResult> mergeHybridSearchResults({
   // "Lights") fifth under longer titles (1197). Stable, so fused order holds
   // within each group.
   final needle = query.trim().toLowerCase();
-  if (needle.isEmpty) return List.unmodifiable(merged);
+  if (needle.isEmpty) return List.unmodifiable(merged.take(limit));
   int group(PkmsSearchResult r) {
     final title = r.title.toLowerCase();
     if (title == needle ||
@@ -148,9 +153,11 @@ List<PkmsSearchResult> mergeHybridSearchResults({
     return 3;
   }
 
-  return List.unmodifiable([
-    for (var g = 0; g < 4; g++) ...merged.where((r) => group(r) == g),
-  ]);
+  return List.unmodifiable(
+    [
+      for (var g = 0; g < 4; g++) ...merged.where((r) => group(r) == g),
+    ].take(limit),
+  );
 }
 
 /// The SQLite projection can lag synced files; keep live-vault keyword hits.

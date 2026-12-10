@@ -30,6 +30,32 @@ void main() {
     );
   });
 
+  test(
+    'an exact title match survives the limit even when fusion ranks it low',
+    () {
+      PkmsSearchResult r(String id, String title) => PkmsSearchResult(
+        id: id,
+        path: 'notes/$id.typ',
+        title: title,
+        kind: 'note',
+        tags: const [],
+        score: 1,
+      );
+      // Keyword search found the page titled "Lighting" last; ten other pages
+      // match both ways, so rank fusion alone puts it eleventh.
+      final others = [
+        for (var i = 0; i < 10; i++) r('n$i', 'Note about lighting $i'),
+      ];
+      final merged = mergeHybridSearchResults(
+        keywordResults: [...others, r('lighting', 'Lighting')],
+        vectorHits: [for (final o in others) VectorHit(id: o.path, score: 0.9)],
+        query: 'Lighting',
+      );
+      expect(merged.length, 10);
+      expect(merged.first.id, 'lighting');
+    },
+  );
+
   test('reciprocal-rank fusion rewards agreement and is deterministic', () {
     final hits = fuseSearchHits(
       keywordIds: const ['b', 'a'],
