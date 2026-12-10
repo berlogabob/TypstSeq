@@ -3284,7 +3284,7 @@ Plan: ~/.claude/plans/vast-petting-candy-of-02d24ac7-a96e-47db-9206-bef1af42f9f3
 Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step by step with the user). Research first; one release at the end.
 - [x] AM.R1 (merged into memo 2026-12-09) research: memory scopes and privacy (Mem0, Letta, Zep/Graphiti, OpenViking, Hindsight) -> docs/research/, decision back into the memo
 - [x] AM.R2 (merged into memo 2026-12-09) research: query API shape (fixed verbs vs verbs + query language; graphify, GitNexus, Zep, Mem0, OpenViking, MCP tools vs resources)
-- [ ] AM.R3 (researched; move sources into thesis section 9) research: literature for every new feature -> thesis literature section 9
+- [x] AM.R3 (done 2026-12-10: section 10 of docs/thesis/literature-2026-11.md, since 9 holds the supervisor atlas links; gaps added) research: literature for every new feature -> thesis literature section 9
 - [x] AM.R4 (merged into memo 2026-12-09) research: vocabulary alignment final list (schema.org, PROV-O, SEON/CodeOntology/CodeMeta, SKOS, DC, OWL-Time, Web Annotation, DCAT, Wikidata; clarify "Google open knowledge format")
 - [ ] AM.A contract: ADR derivation/runs/sources, provenance columns, kVaultIndexVersion bump, enrichment re-keyed; gate: same DB hash twice
 - [ ] AM.B core DB move: drift schema + hybrid search into tylog_core (sqlite3); gate: app search unchanged, MCP search hybrid
@@ -3307,3 +3307,7 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 - [x] AF.6 `lib/github/mount_fetcher.dart:99-141`: refresh stamps local drafts with the new commit; keep drafts marked, keep the previous pin. Done: manifest gets `drafts` (local edits kept over the snapshot) and `pins` (replaced shas with fetchedAt, last 50). Base blob sha for drafts unchanged (push needs it).
 - [x] AF.7 Memo text: replay not "same DB hash", "merges alone", novelty wording, 6/50/90% as logged values, Wilson sizing.
 - [x] AF.8 Phase 0 run on existing flags (`eval_links.dart:113`, `:149`, origin filter) after AF.2-AF.3. Done 2026-12-10 (`eval-links --per-source`), 156 gold rows: unified 130 correct / 6 wrong / 15 review / 5 propose (acc 0.833); per-source 106 / 5 / 16 / 29 (acc 0.680). Ledger on = off in both arms. Unified wins by reach (screenshots find typed pages); ledger effect untestable on this set (26 movable rows) - needs a larger set of ambiguous rows.
+
+## Self-doable follow-ups (2026-12-10, /loop; no push, no install)
+- [ ] SD.1 ambiguous-mention candidates for the ledger gold set: rows where the top two entities score close; user labels them (gold rules apply)
+- [ ] SD.2 local app build (macOS) so the AF.4b pin can be written; no install on phones, no release

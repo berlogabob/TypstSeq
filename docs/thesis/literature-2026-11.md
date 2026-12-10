@@ -93,6 +93,59 @@ Sent by the supervisor on 2026-11-26. PDFs are in the thesis folder (`articles/`
 - Giacomini, Bardi, Buzzoni, Daquino, Del Gratta, Del Grosso, Fischer, Martignano, Rosselli Del Turco, Rubin, Tomasi (2025). ATLAS: Towards a Knowledge Graph of International Scholarly Research on the Italian Digital Cultural Heritage. IRCDL 2025, CEUR-WS Vol-3937. https://ceur-ws.org/Vol-3937/paper4.pdf — supports: one ontology plus a knowledge graph as a unified framework for aggregating heterogeneous outputs; the graph is filled semi-automatically from unstructured and semi-structured sources through a data-entry platform, with people curating. ATLAS is a project name here, not a defined term.
 - Background only, not for citing as evidence: Idehen (2020), Linked Data, Ontology, and Knowledge Graph Explainer, OpenLink community post; Winks (2026), Knowledge Graph vs Graph Database, Atlan vendor blog (a graph database is storage, a knowledge graph adds a semantic layer; agrees with D7).
 
+## 10. Agent memo: derivation, agent memory, time, code graphs (added 2026-12-10)
+
+Literature for the Tylog-Agent-Memo plan (`docs/plans/2026-12-09-tylog-agent-memo/`). Full entries, DOIs and per-feature notes are in `docs/research/2026-12-09-literature-and-vocabularies.md`. References resolved on 2026-12-09; read at abstract level only. Venues marked there as "not checked" are from memory, so check them before citing.
+
+### 10.1 Derivation, provenance, reproducibility
+- Moreau (2010), The Foundations for Provenance on the Web, doi:10.1561/1800000010. Supports reading a run record as entity, activity and agent.
+- Missier, Belhajjame, Cheney (2013), The W3C PROV family, EDBT, doi:10.1145/2452376.2452478. Supports using PROV-O as a mapping target, not a store.
+- Cheney, Chiticariu, Tan (2009), Provenance in Databases: Why, How, and Where, doi:10.1561/1900000006, and Herschel et al. (2017), A survey on provenance, VLDB Journal, doi:10.1007/s00778-017-0486-1. Give the names for the `why` verb: how-provenance at item level.
+- Green, Karvounarakis, Tannen (2007), Provenance semirings, PODS, doi:10.1145/1265530.1265535. Shows chained provenance is well defined, but only for deterministic steps.
+- Mokhov, Mitchell, Peyton Jones (2020), Build systems à la carte, JFP 30, doi:10.1017/S0956796820000088. Supports a cache keyed by input hashes with early cutoff. Challenge: it assumes pure tasks. An LLM step is not pure, so the cached output becomes the record of truth.
+- Sandve et al. (2013), Ten Simple Rules for Reproducible Computational Research, doi:10.1371/journal.pcbi.1003285. Freire et al. (2008), doi:10.1109/MCSE.2008.79. Wilkinson et al. (2016), FAIR, doi:10.1038/sdata.2016.18. Support recording every version and parameter.
+
+### 10.2 Agent and LLM long-term memory
+- Park et al. (2023), Generative Agents, arXiv:2304.03442. Supports a memory stream with reflection, the model for append-only episodes plus consolidation.
+- Packer et al. (2023), MemGPT, arXiv:2310.08560. Supports tiered memory. Challenge: the agent edits its own memory; here a human Decision promotes.
+- Rasmussen et al. (2025), Zep, arXiv:2501.13956 (vendor preprint). The closest published design to bitemporal facts.
+- Chhikara et al. (2025), Mem0, arXiv:2504.19413 (vendor preprint). Describes the extract, consolidate, retrieve pipeline.
+- Latimer et al. (2025), Hindsight, arXiv:2512.12818. Separates facts, experience and beliefs and names "blurring evidence and inference" as the defect, which matches the Source/Mention/Decision split.
+- Xu et al. (2025), A-MEM, arXiv:2502.12110. Zettelkasten-style notes and links with no human gate.
+- Zhong et al. (2023), MemoryBank, arXiv:2305.10250. Uses decay by forgetting curve, which challenges "supersede, never delete".
+- Gutierrez et al. (2024), HippoRAG, arXiv:2405.14831, and Shinn et al. (2023), Reflexion, arXiv:2303.11366. Background on graph recall and stored reflections.
+- Surveys: Hu et al. (2025), Memory in the Age of AI Agents, arXiv:2512.13564 (main taxonomy); Zhang et al. (2024), arXiv:2404.13501; Wu et al. (2025), arXiv:2504.15965 (links back to section 8).
+
+### 10.3 Bitemporal and temporal knowledge graphs
+- Snodgrass, Ahn (1985), A taxonomy of time in databases, SIGMOD, doi:10.1145/318898.318921. The origin of the valid time versus recorded time split.
+- Kulkarni, Michels (2012), Temporal features in SQL:2011, doi:10.1145/2380776.2380786. A path to as-of queries; SQLite has no temporal tables, so they are built by hand.
+- Gutierrez, Hurtado, Vaisman (2007), Introducing Time into RDF, TKDE, doi:10.1109/TKDE.2007.34. Precedent for intervals on edges.
+- Hoffart et al. (2013), YAGO2, doi:10.1016/j.artint.2012.06.001. Allen (1983), interval relations, doi:10.1145/182.358434.
+- Cai et al. (2022), Temporal KG completion survey, arXiv:2201.08236. Challenge: that field predicts links; it does not cover supersession by a human decision.
+
+### 10.4 Code knowledge graphs and ontologies
+- Atzeni, Atzori (2017), CodeOntology, ISWC, doi:10.1007/978-3-319-68204-4_2. An RDF model of code, Java only.
+- Wuersch et al. (2012), SEON, Computing 94, doi:10.1007/s00607-012-0204-1. A layered core-plus-domain ontology, the shape of our packs; no maintained release.
+- Yamaguchi et al. (2014), Code Property Graphs, IEEE S&P, doi:10.1109/SP.2014.44. Allamanis et al. (2017), arXiv:1711.00740. Typed code graphs; ours start at AST plus calls and imports.
+- Abdelaziz et al. (2021), GraphGen4Code, K-CAP, doi:10.1145/3460210.3493578. The nearest analogue: a code KG with source-file provenance.
+- Zhang et al. (2023), RepoCoder, arXiv:2303.12570; Liu et al. (2024), GraphCoder, arXiv:2406.07003; Ouyang et al. (2024), RepoGraph, arXiv:2410.14684. Evidence that repository context helps LLMs.
+- Liu et al. (2024), CodexGraph, arXiv:2408.03910. LLM-written graph queries, which challenge fixed query verbs.
+- graphify, GitNexus, GitDiagram, Understand Anything and Archify are tools, not papers: cite the repositories.
+
+### 10.5 Mixed-initiative curation
+- Amershi et al. (2019), Guidelines for Human-AI Interaction, CHI, doi:10.1145/3290605.3300233. A checklist for Incoming and `why` (explain, support correction, learn from behaviour).
+- Heer (2019), Agency plus automation, PNAS, doi:10.1073/pnas.1807184115. Automation proposes and the person decides.
+- Allen, Guinn, Horvitz (1999), doi:10.1109/5254.796083; Fails, Olsen (2003), doi:10.1145/604045.604056; Kulesza et al. (2015), doi:10.1145/2678025.2701399. Initiative per subtask, interactive ML, explain-then-correct.
+- Mosqueira-Rey et al. (2023), doi:10.1007/s10462-022-10246-w; Wu et al. (2021), arXiv:2108.00941. Human-in-the-loop ML surveys.
+- Ratner et al. (2017), Snorkel, arXiv:1711.10160. Combines noisy extractors. Challenge: it needs volume, and a personal vault is small.
+
+### 10.6 Memory benchmarks
+- Wu et al. (2024), LongMemEval, arXiv:2410.10813. Its knowledge-update, temporal and abstention abilities match supersede, as-of and "no fact, say so".
+- Maharana et al. (2024), LoCoMo, arXiv:2402.17753. Conversation only, and short by current standards.
+- Hu et al. (2025), MemoryAgentBench, arXiv:2507.05257. The only one that tests selective forgetting.
+- Du et al. (2024), PerLTQA, arXiv:2402.16288. The closest to a personal vault.
+- All of them measure answer accuracy with an LLM judge. None measures provenance, determinism or decision quality; that is the contribution to claim, not higher accuracy. Vendor comparisons on LoCoMo are disputed and not cited.
+
 ## Gaps
 
 - Graph visualisation and memory (sections 7 and 8): nothing read yet. "Atlas" is covered by section 9. "Anthology", "memory layer" and "conceptual data model" are the supervisor's terms; none of his five links uses them, so ask him which source he means. No source found on an "anthology" reading of a personal knowledge graph. The ScienceDirect topic page on conceptual data models returned 403 on 2026-11-28.
@@ -105,3 +158,4 @@ Sent by the supervisor on 2026-11-26. PDFs are in the thesis folder (`articles/`
 - Accept-rate-over-time as a metric for a personal assistant: PrefMiner is the closest; no paper found that reports it for linking.
 - Integrated versus siloed PIM with a measured effect size: Bergman et al. 2006 is qualitative; no controlled comparison found.
 - Not read in full: all entries were read at abstract or search-snippet level.
+- Agent memo (section 10): no source found for human-gated promotion of agent memory (agent writes, person promotes); none of the provenance work treats non-deterministic extractors. State both as gaps in the sources read, not as absence.
