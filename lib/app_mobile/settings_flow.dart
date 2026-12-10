@@ -271,8 +271,8 @@ extension _SettingsFlow on _HomeScreenState {
                     _closeSettings(context);
                     await _updateModule(module);
                   },
-                  // Sheets and dialogs open over Settings, so Back returns
-                  // there instead of dropping the whole Settings stack (AU.3).
+                  // Sheets open over Settings, so Back returns there instead
+                  // of dropping the whole Settings stack (AU.3).
                   onInstallModule: () async {
                     await _showModules(
                       onChosen: () {
@@ -295,7 +295,12 @@ extension _SettingsFlow on _HomeScreenState {
                     unawaited(_relinkVault());
                   },
                   onSemanticSearch: () => unawaited(_showSemanticSearch()),
-                  onTypstHelp: () => unawaited(_showTypstHelp()),
+                  // Typst help inserts snippets into the open note, so it
+                  // opens over the editor, not over Settings.
+                  onTypstHelp: () {
+                    _closeSettings(context);
+                    unawaited(_showTypstHelp());
+                  },
                   onCheckForUpdates:
                       Platform.isMacOS || updater.windowsSelfUpdatable()
                       ? () {

@@ -2650,6 +2650,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       Icons.picture_as_pdf_outlined,
                       'Build PDF',
                     ),
+                  // Pages had no delete on the phone, only articles and
+                  // screenshots did (AU.4). Daily pages are kept.
+                  if (_currentNoteRef() case final current?
+                      when canDeletePage(current.path))
+                    tile(
+                      _ShellAction.deletePage,
+                      AppIcons.delete,
+                      'Delete page…',
+                    ),
                 ],
               ),
             AppSection(
@@ -2780,6 +2789,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case _ShellAction.namespace:
         final current = _currentNoteRef();
         if (current != null) await _migrateNamespaces(noteId: current.id);
+      case _ShellAction.deletePage:
+        if (_currentNoteRef() case final current?) await _deletePage(current);
       case _ShellAction.sharePdf:
         await _sharePdf();
       case _ShellAction.buildProject:
@@ -3448,8 +3459,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
 }
 
+/// Whether More › Delete page… is offered for [path]: regular pages only.
+/// Daily pages, app files and the protected thesis folder are kept; articles
+/// and screenshots have their own delete in the Library.
+bool canDeletePage(String path) =>
+    path.endsWith('.typ') &&
+    !path.startsWith('daily/') &&
+    !path.startsWith('_system/') &&
+    !path.startsWith('projects/thesis/') &&
+    !path.startsWith('articles/') &&
+    !path.startsWith('screenshots/');
+
 enum _ShellAction {
   favorite,
+  deletePage,
   namespace,
   processing,
   vaults,

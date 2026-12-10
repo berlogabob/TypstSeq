@@ -780,6 +780,7 @@ void main() {
           'Add to favorites',
           'Context',
           'Share as PDF',
+          'Delete page…',
           'Graph',
           'Review',
           'Processing',
@@ -811,6 +812,41 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  test('Delete page… is offered for regular pages only (AU.4)', () {
+    expect(canDeletePage('notes/a.typ'), isTrue);
+    expect(canDeletePage('projects/tylog/plan.typ'), isTrue);
+    expect(canDeletePage('daily/2026/12/2026-12-10.typ'), isFalse);
+    expect(canDeletePage('projects/thesis/t.typ'), isFalse);
+    expect(canDeletePage('articles/a.typ'), isFalse);
+    expect(canDeletePage('screenshots/s.typ'), isFalse);
+    expect(canDeletePage('_system/theme.typ'), isFalse);
+    expect(canDeletePage('notes/data.csv'), isFalse);
+  });
+
+  testWidgets('More › Delete page… removes the open page after a confirm', (
+    tester,
+  ) async {
+    final (storage, home) = await _mountTaskTimers(tester);
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Delete page…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete page…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete page?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(() => storage.exists('notes/a.typ')), isFalse);
+    expect(await tester.runAsync(() => storage.exists('notes/b.typ')), isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('New entity writes the chosen kind icon to kinds.json', (
     tester,
