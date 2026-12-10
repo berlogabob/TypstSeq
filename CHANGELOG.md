@@ -5,6 +5,11 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Fixed
+
+- Windows: starting TyLog while it is already open brings the open window forward instead of running a second copy that syncs the same vault.
+- Windows: bundled system files (theme, tylog package) are written with the same line endings as on other devices, so updating no longer raises sync conflicts on them.
+
 ### Added
 
 - Tables inside notes can be edited in place: tap a cell to change its text. A lock icon on each table turns this on or off. Tables in daily notes start unlocked; tables in other notes start locked.
