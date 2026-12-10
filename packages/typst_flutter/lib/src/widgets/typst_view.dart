@@ -44,10 +44,11 @@ String inlineTypstGlyphUses(String svg, {int limit = 1000}) {
     if (d == null) return m[0]!;
     var x = '0', y = '0';
     for (final c in coordinate.allMatches(m[2]!)) {
-      if (c[1] == 'x')
+      if (c[1] == 'x') {
         x = c[2]!;
-      else
+      } else {
         y = c[2]!;
+      }
     }
     final rest = m[2]!.replaceAll(coordinate, '');
     return '<path d="$d" transform="translate($x $y)"$rest/>';

@@ -2,6 +2,12 @@
 import subprocess, sys
 from pathlib import Path
 
+import pytest
+
+# The checker imports both; the plain `pytest tool` run (CI) installs neither.
+pytest.importorskip("rdflib")
+pytest.importorskip("owlready2")
+
 SCRIPT = Path(__file__).with_name("ontology_hermit_check.py")
 HEAD = """@prefix : <http://ex.org/#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
