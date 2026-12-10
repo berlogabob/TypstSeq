@@ -24,7 +24,7 @@ All benchmark numbers in the field are vendor-reported. No neutral comparison ex
 
 ### Where TyLog is different (the thesis claim)
 - **Agent memory:**
-  - No surveyed system has a propose-then-accept flow or a rule that a human decision outranks an agent write.
+  - None documented in the sources read has a propose-then-accept flow or a rule that a human decision outranks an agent write.
   - Only Letta (MemFS) and OpenViking keep memory as readable files, and neither has a rebuild-determinism gate.
   - Only Graphiti is bitemporal.
 - **Code atlas:**
@@ -34,7 +34,7 @@ All benchmark numbers in the field are vendor-reported. No neutral comparison ex
   - Almost all products ship MCP. Only Capacities (mcp:read/write) and Heptabase (read-only vs write) offer real scopes.
   - Only Notion shows an editable memory store.
   - No product shows inline provenance or calibrated confidence.
-- **Literature:** no peer-reviewed study of a human-gated promotion step for agent memory. TyLog's contribution is the Decision ledger, plus human-readable files, plus provenance to pinned inputs.
+- **Literature:** no peer-reviewed study found in the sources read of a human-gated promotion step for agent memory. TyLog's contribution is the Decision ledger, plus human-readable files, plus provenance to pinned inputs.
 - **Licences:** GitNexus is PolyForm NC, Serena is GPL-3, the CodeQL engine is restricted, and OpenViking and Honcho are AGPL. Copy ideas only, never code.
 
 ## The primitive: Derivation
@@ -120,7 +120,7 @@ derive(source snapshot, extractor@version, config) → facts + provenance.
    - **Incoming:** batched by source and run. Accept-all only for exact restatements. Provenance shown inline (source file, extractor@version), and a count in the dock. A rejection stops the same proposal from returning.
    - Scores are labelled "extractor score", not probability, until calibration is measured.
 9. **Gates.**
-   - **Rebuild determinism:** the same DB hash twice, on the Mac and on the phone.
+   - **Replay determinism:** replaying the recorded outputs gives the same derived facts, on the Mac and on the phone. A byte-identical DB hash is not claimed (arena 2026-12-09).
    - **Extractor parity vs graphify** on 3 pinned commits (one Dart, one Rust or Python, one mixed):
      - Gold is `graphify extract --code-only` at the commit, with the same ignore rules.
      - Normalise node keys as (file, norm_label, kind) and edge keys as (src, relation, dst). Drop LLM-derived nodes.
@@ -246,6 +246,7 @@ Checked against the four reports and against what the thesis literature already 
   - The report lists a 10-section method chapter.
 - **7, benchmarks.** LongMemEval and LoCoMo don't measure provenance, decisions or as-of recall, so they stay only as a bridge to public work.
   - Gold set: 120 items in 4 strata, scored by rules rather than an LLM judge where possible, with a sealed test split.
+  - Sizing check (arena): 30 items per stratum gives a 95% Wilson interval of about 63-91% at 80% accuracy, not ±9 points. Size each set by the smallest paired difference worth finding; the replay stratum needs no human labels.
   - Single annotator: re-label 25% blind after 14 days to get a kappa, plus a 20-item external spot check.
 - **9, determinism.** Changes the wording of decision 2, decision 9 and Phase G.
   - The gate becomes **replay determinism**: the same hash over a recorded extractor cache. Extractor determinism is not claimed.
@@ -264,12 +265,12 @@ Checked against the four reports and against what the thesis literature already 
 - **2, review fatigue.** Supported: batching, precision first, a per-day cap, and sample audits of auto-accepts.
   - Not supported: treating human approval as safety.
   - Argued against: learning auto-accept rules from accept history (Salerno 2026).
-  - Changes decision 6 and Incoming: a daily proposal cap, an audit trigger when the accept rate goes above 90%, and accept / ignore / seconds-per-decision as logged metrics. The last feeds the RQ's "attention measurable".
+  - Changes decision 6 and Incoming: a daily proposal cap, an audit trigger when the accept rate goes above 90% (a logged starting value, not a rule), and accept / ignore / seconds-per-decision as logged metrics. The last feeds the RQ's "attention measurable".
 - **13, graph usefulness.** No controlled study shows that a graph view helps personal re-finding.
-  - Readability work supports aggregation, edge filtering, expand on demand, and a list or matrix fallback above about 50 nodes.
+  - Readability work supports aggregation, edge filtering, expand on demand, and a list or matrix fallback above about 50 nodes (a logged starting value, not a rule).
   - Changes decision 8: call the atlas a navigation aid, add the fallback, and add a usefulness gate to Phase H (task-based: re-finding time and success, graph vs list).
 - **14, ontology cost.** Sauermann & Heim 2008 (Gnowsis, n=8): a small relation set (has-part, is-related) was enough. Handa's 2015 semantic-desktop post-mortem blames a heavy central store, RDF complexity, and apps treating the layer as optional.
-  - Changes decision 5: about 6 visible relations at most, free tags as the entry path, and a minutes-per-pack-entry gate.
+  - Changes decision 5: about 6 visible relations at most (a logged starting value, not a rule), free tags as the entry path, and a minutes-per-pack-entry gate.
   - Supports keeping RDF as an export only.
 
 **Code linking, call graphs, communities (3, 4, 12)**: `docs/research/2026-12-09-blind-code-linking.md`. 70 sources; 50+ DOIs and 20 arXiv ids checked (author, title, year).
@@ -296,7 +297,7 @@ Checked against the four reports and against what the thesis literature already 
 ### Review summary: decisions that would change
 - **Decision 2:** sync only non-reproducible outputs, as write-once `<key>.<outhash>.json` files; the gate wording becomes replay determinism.
 - **Decision 4:** split explicit and prose code mentions; scope to one repo; pin Leiden.
-- **Decision 5:** about 6 visible relations; tags as the entry path; RDF as export only.
+- **Decision 5:** about 6 visible relations (logged value, not a rule); tags as the entry path; RDF as export only.
 - **Decision 6:**
   - reader-set labels (Myers–Liskov) covering everything in the prompt;
   - `origin_trust` integrity label;
@@ -307,7 +308,7 @@ Checked against the four reports and against what the thesis literature already 
   - a `subjects` field;
   - a daily proposal cap and accept-rate audit.
 - **Decision 7:** filter by reader before ranking; a retrieval ablation; "under 10 verbs" is a design choice that gets measured.
-- **Decision 8:** the atlas is a navigation aid, with a list fallback above about 50 nodes.
+- **Decision 8:** the atlas is a navigation aid, with a list fallback above about 50 nodes (logged value, not a rule).
 - **Decision 9 and gates:**
   - graphify parity becomes a consistency check;
   - correctness comes from a hand-labelled sample plus traces;
@@ -320,12 +321,12 @@ Checked against the four reports and against what the thesis literature already 
 
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
-## Phases (each ships alone and passes its gate)
+## Phases (each merges alone and passes its gate; one release at the end)
 - **A. Contract.**
   - ADR "Derivation, runs and sources": the PROV-O mapping, key format, run record.
   - Provenance columns (source, derivation, extractor, version, input_sha, status) in the schema; `kVaultIndexVersion` bump.
   - Enrichment re-keyed. The Mention span uses the Web Annotation selector shape.
-  - Gate: rebuilding a copy of the real vault twice gives the same DB hash.
+  - Gate: replaying a copy of the real vault twice gives the same derived facts (replay determinism).
 - **B. Core DB move.**
   - The drift schema moves to `tylog_core` (sqlite3), and the app, CLI and MCP switch to it.
   - The FTS5 + vector hybrid (`lib/retrieval/hybrid_search.dart` `fuseSearchHits`, `semantic_search_controller`) moves with it.
@@ -390,7 +391,7 @@ Steps:
 Pass when:
 - the answer matches gold;
 - every `why` chain resolves to pinned inputs;
-- a full rebuild on the Mac and the P30 gives the same DB hash;
+- replaying on the Mac and the P30 gives the same derived facts;
 - the speed numbers stay within the ratchet.
 
 ## Arena findings (2026-12-09)
