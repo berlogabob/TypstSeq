@@ -12,6 +12,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Added
 
+- More › Delete page… removes the open page after a confirm that says how many pages link to it. Daily pages and the thesis folder are not offered.
 - Tables inside notes can be edited in place: tap a cell to change its text. A lock icon on each table turns this on or off. Tables in daily notes start unlocked; tables in other notes start locked.
 - Table cells that hold a link (often the first column) show the link's title and can be edited in place; the link is kept.
 
@@ -28,6 +29,10 @@ their history is in the commit log and the GitHub release notes.
 - Converted notes take their title from `#set document(title:)` before the first heading.
 - Linked references stay collapsed when the window is resized past the sidebar breakpoint.
 - The caret is no longer drawn in the middle of an inline table.
+- Settings › Maintenance › Latest health report opens as a readable list grouped by kind, instead of freezing the app and opening raw JSON behind Settings.
+- Back from Semantic search, Modules or Vaults opened in Settings returns to Settings instead of closing it; All tasks closes the Agenda sheet before opening the task list.
+- New page keeps Create off until a title is typed; the Nextcloud form says when the server address needs `https://` and no longer overlaps its labels; Maintenance and Problems show the same count.
+- Windows: task reminders no longer log "Flutter Local Notifications must be initialized" on every index scan.
 - Sync no longer replaces another device's newer text with this device's older copy. When a note changed both here and on the server, the server version was taken for an earlier version of this device whenever its saved revision had already synced in, and this device's text was uploaded over it. That case is now a conflict to review on the Sync screen.
 - Windows: parallel sync transfers no longer share one temporary file, and a file that is briefly open elsewhere no longer fails the sync run.
 
