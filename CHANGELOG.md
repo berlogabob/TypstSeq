@@ -8,6 +8,7 @@ their history is in the commit log and the GitHub release notes.
 ### Added
 
 - Tables inside notes can be edited in place: tap a cell to change its text. A lock icon on each table turns this on or off. Tables in daily notes start unlocked; tables in other notes start locked.
+- Table cells that hold a link (often the first column) show the link's title and can be edited in place; the link is kept.
 
 ### Changed
 
