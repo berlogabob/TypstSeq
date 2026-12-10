@@ -235,10 +235,11 @@ extension _SettingsFlow on _HomeScreenState {
                           Future.value(),
                     );
                   },
-                  onManageVaults: () {
-                    _closeSettings(context);
-                    _showVaults();
-                  },
+                  onManageVaults: () => _showVaults(
+                    onAction: () {
+                      if (context.mounted) _closeSettings(context);
+                    },
+                  ),
                   onNextcloud: () {
                     _closeSettings(context);
                     unawaited(_showSyncDashboard());
@@ -270,9 +271,14 @@ extension _SettingsFlow on _HomeScreenState {
                     _closeSettings(context);
                     await _updateModule(module);
                   },
+                  // Sheets and dialogs open over Settings, so Back returns
+                  // there instead of dropping the whole Settings stack (AU.3).
                   onInstallModule: () async {
-                    _closeSettings(context);
-                    await _showModules();
+                    await _showModules(
+                      onChosen: () {
+                        if (context.mounted) _closeSettings(context);
+                      },
+                    );
                   },
                   onProblems: () {
                     _closeSettings(context);
@@ -288,14 +294,8 @@ extension _SettingsFlow on _HomeScreenState {
                     _closeSettings(context);
                     unawaited(_relinkVault());
                   },
-                  onSemanticSearch: () {
-                    _closeSettings(context);
-                    unawaited(_showSemanticSearch());
-                  },
-                  onTypstHelp: () {
-                    _closeSettings(context);
-                    unawaited(_showTypstHelp());
-                  },
+                  onSemanticSearch: () => unawaited(_showSemanticSearch()),
+                  onTypstHelp: () => unawaited(_showTypstHelp()),
                   onCheckForUpdates:
                       Platform.isMacOS || updater.windowsSelfUpdatable()
                       ? () {

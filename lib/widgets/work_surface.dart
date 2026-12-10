@@ -223,7 +223,12 @@ class TodayPage extends StatelessWidget {
                         if (onAllTasks != null)
                           ListTile(
                             title: const Text('All tasks →'),
-                            onTap: onAllTasks,
+                            // Close the sheet first: the task list opened
+                            // under it (AU.3).
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              onAllTasks!();
+                            },
                           ),
                       ],
                     );
@@ -910,9 +915,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                 )
               : _tree && _collection == null
               ? ListView(
-                  padding: const EdgeInsets.only(
-                    bottom: 88,
-                  ),
+                  padding: const EdgeInsets.only(bottom: 88),
                   children: [
                     EntityTree(
                       nodes: buildEntityTree(
@@ -925,9 +928,7 @@ class _UnifiedNotesViewState extends State<_UnifiedNotesView> {
                   ],
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.only(
-                    bottom: 88,
-                  ),
+                  padding: const EdgeInsets.only(bottom: 88),
                   itemCount: notes.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
@@ -1412,9 +1413,7 @@ class _ArticlesShelfState extends State<_ArticlesShelf> {
                   },
                 )
               : ListView(
-                  padding: const EdgeInsets.only(
-                    bottom: 88,
-                  ),
+                  padding: const EdgeInsets.only(bottom: 88),
                   children: [
                     if (!screenshots)
                       ListTile(

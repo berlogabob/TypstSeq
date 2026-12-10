@@ -27,9 +27,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('indexing', (
-    tester,
-  ) async {
+  testWidgets('indexing', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -142,9 +140,7 @@ void main() {
     expect(find.text('Task other'), findsNothing);
   });
 
-  testWidgets('Empty shown day links to the next event', (
-    tester,
-  ) async {
+  testWidgets('Empty shown day links to the next event', (tester) async {
     var day = DateTime(2001, 1, 2);
     await tester.pumpWidget(
       MaterialApp(
@@ -214,14 +210,15 @@ void main() {
     );
   });
 
-  testWidgets('Overdue starts collapsed', (
-    tester,
-  ) async {
+  testWidgets('Overdue starts collapsed', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: TodayPage(
-            tasks: [_task('due', due: '2000-01-01'), _task('undated')],
+            tasks: [
+              _task('due', due: '2000-01-01'),
+              _task('undated'),
+            ],
             recent: const [],
             editor: const SizedBox(),
             onOpenPath: (_) {},
@@ -318,6 +315,9 @@ void main() {
     await tester.ensureVisible(find.text('All tasks →'));
     await tester.tap(find.text('All tasks →'));
     expect(openedTasks, isTrue);
+    // AU.3: the sheet closes, so the task list is not opened under it.
+    await tester.pumpAndSettle();
+    expect(find.text('All tasks →'), findsNothing);
   });
 
   testWidgets('continue reading renders each entry as a card with progress', (
@@ -410,10 +410,16 @@ void main() {
     await tester.pumpAndSettle();
     final fullHeight = tester.getSize(find.byType(TodayPage)).height;
     expect(emptyHeight, fullHeight);
-    expect(tester.getSize(find.byKey(const Key('editor'))).height, fullHeight - 48);
+    expect(
+      tester.getSize(find.byKey(const Key('editor'))).height,
+      fullHeight - 48,
+    );
     await tester.pumpWidget(page(tasks: [_task('one', due: '2000-01-01')]));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byKey(const Key('editor'))).height, fullHeight - 48);
+    expect(
+      tester.getSize(find.byKey(const Key('editor'))).height,
+      fullHeight - 48,
+    );
   });
 
   testWidgets(

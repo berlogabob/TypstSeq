@@ -2270,21 +2270,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     unawaited(_openToday());
   }
 
-  void _showVaults() {
+  /// [onAction] runs before any vault action: Settings passes its close
+  /// there, so dismissing the sheet returns to Settings (AU.3).
+  void _showVaults({VoidCallback? onAction}) {
     final registry = vaultRegistry;
+    void act() => onAction?.call();
     showAppSheet<void>(
       context,
       builder: (context) => VaultsSheet(
         vaults: registry?.entries ?? const [],
         activeVaultId: registry?.activeId,
         onAddVault: () {
+          act();
           if (vaultRegistry != null) unawaited(_pickVault());
         },
-        onSwitchVault: (entry) => unawaited(_switchVault(entry)),
-        onForgetVault: (entry) => unawaited(_forgetVault(entry)),
-        onDeleteVault: (entry) => unawaited(_deleteVault(entry)),
+        onSwitchVault: (entry) {
+          act();
+          unawaited(_switchVault(entry));
+        },
+        onForgetVault: (entry) {
+          act();
+          unawaited(_forgetVault(entry));
+        },
+        onDeleteVault: (entry) {
+          act();
+          unawaited(_deleteVault(entry));
+        },
         onMoveToAppStorage: Platform.isAndroid
-            ? (entry) => unawaited(_moveVaultToAppStorage(entry))
+            ? (entry) {
+                act();
+                unawaited(_moveVaultToAppStorage(entry));
+              }
             : null,
       ),
     );
