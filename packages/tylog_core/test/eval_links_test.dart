@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -375,6 +376,21 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test(
+    'ambiguous samples keep close two-candidate rows, closest first',
+    () async {
+      final rows = await sampleLinks(storage, index, 10, ambiguous: true);
+      expect(rows, isNotEmpty);
+      for (final row in rows) {
+        expect((row['candidates'] as List).length, greaterThanOrEqualTo(2));
+        expect(row['gap'] as double, lessThan(log(4)));
+      }
+      expect(rows.map((r) => r['surface']), contains('André'));
+      final gaps = [for (final r in rows) r['gap'] as double];
+      expect(gaps, [...gaps]..sort());
+    },
+  );
 
   test(
     'samples are deterministic, unique, labelled null, and contain candidates',

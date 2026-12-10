@@ -744,9 +744,11 @@ Future<int> _clusterDiff(List<String> args) async {
 Future<int> _evalLinks(List<String> args) async {
   final withOntology = args.contains('--ontology');
   final perSource = args.contains('--per-source');
+  final ambiguous = args.contains('--ambiguous');
   args = [...args]
     ..remove('--ontology')
-    ..remove('--per-source');
+    ..remove('--per-source')
+    ..remove('--ambiguous');
   final options = <String, String>{};
   for (var i = 0; i < args.length; i += 2) {
     if (!const {
@@ -780,7 +782,7 @@ Future<int> _evalLinks(List<String> args) async {
     throw StateError('No readable vault index; run tylog index first');
   }
   if (count != null) {
-    final rows = await sampleLinks(storage, index, count);
+    final rows = await sampleLinks(storage, index, count, ambiguous: ambiguous);
     await File(
       options['--out']!,
     ).writeAsString('${rows.map(jsonEncode).join('\n')}\n');
@@ -1574,7 +1576,7 @@ Usage:
   tylog pack-validate <file.tylogpack>
   tylog cluster-diff --vault <dir> --from YYYY-MM-DD --to YYYY-MM-DD
   tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology] [--per-source] [--ledger-before YYYY-MM-DD]
-  tylog eval-links --vault <dir> --sample N --out <file.jsonl>
+  tylog eval-links --vault <dir> --sample N --out <file.jsonl> [--ambiguous]
   tylog export-domain --vault <dir> --id <domain|core> --out <dir> [--class <kind>]
   tylog slm-readiness --vault <dir>
   tylog loans <vault> [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--csv out] [--jsonl out]

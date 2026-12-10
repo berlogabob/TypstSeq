@@ -42,11 +42,15 @@ EnrichDecision? _resolve(
 
 /// Sorted input plus a fixed seed makes repeated labelling samples reproducible.
 /// Gold identifies mentions by note+surface, so repeated occurrences use the first.
+/// [ambiguous] keeps only rows whose top two candidates score within the
+/// resolver's margin (log 4), closest first, with the gap as `gap`: the rows a
+/// ledger can move. It returns up to [count] rows.
 Future<List<Map<String, Object?>>> sampleLinks(
   VaultStorage storage,
   VaultIndex index,
-  int count,
-) async {
+  int count, {
+  bool ambiguous = false,
+}) async {
   if (count <= 0) throw ArgumentError.value(count, 'count', 'must be positive');
   final files =
       (await storage.list(path: enrichMentionsDir, recursive: true))
@@ -77,6 +81,9 @@ Future<List<Map<String, Object?>>> sampleLinks(
           ? enrichPlainLine(lines[mention.line - 1]).trim()
           : '';
       if (context.length > 200) context = context.substring(0, 200);
+      final ranked = decision?.candidates ?? const <EnrichCandidate>[];
+      final gap = ranked.length < 2 ? null : ranked[0].score - ranked[1].score;
+      if (ambiguous && (gap == null || gap >= log(4))) continue;
       rows.add({
         'note': extracted.note,
         'surface': mention.surface,
@@ -88,8 +95,13 @@ Future<List<Map<String, Object?>>> sampleLinks(
             c.note.id,
         ],
         'entity': null,
+        if (ambiguous) 'gap': gap,
       });
     }
+  }
+  if (ambiguous) {
+    rows.sort((a, b) => (a['gap'] as double).compareTo(b['gap'] as double));
+    return rows.take(count).toList();
   }
   if (count > rows.length) {
     throw StateError(
