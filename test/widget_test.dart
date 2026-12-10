@@ -3177,6 +3177,7 @@ void main() {
     await tester.pump();
     expect(find.text('New page'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'Created');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pump();
     expect(controller.note, 'notes/Created.typ');
@@ -3210,6 +3211,7 @@ void main() {
     page.onCreateNote('note');
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, 'Should not create');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pump();
     expect(controller.note, 'notes/current.typ');
@@ -3248,6 +3250,7 @@ void main() {
       matching: find.byType(TextField),
     );
     await tester.enterText(dialogField, 'Stale page');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pump();
     expect(await oldStorage.exists('notes/Stale page.typ'), isFalse);
@@ -3274,6 +3277,7 @@ void main() {
     page.onCreateNote('note');
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, 'Retry me');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pump();
     expect(find.textContaining('Could not create page'), findsOneWidget);
@@ -3282,6 +3286,7 @@ void main() {
     page.onCreateNote('note');
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, 'Created after retry');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pump();
     expect(controller.note, 'notes/Created after retry.typ');
