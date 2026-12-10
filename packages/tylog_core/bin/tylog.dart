@@ -400,7 +400,10 @@ Future<String> generateHealthReport(Directory root) async {
         continue;
       }
       if (!RegExp(r'#show\s*:\s*tylog\.note\.with\s*\(').hasMatch(source) &&
-          !RegExp(r'^#metadata\(.*\)\s*<tylog-note>', multiLine: true).hasMatch(source)) {
+          !RegExp(
+            r'^#metadata\(.*\)\s*<tylog-note>',
+            multiLine: true,
+          ).hasMatch(source)) {
         issues.add({'path': path, 'code': 'missing-note-header'});
       }
       if (source.split('\n').any(_isAutoEntitiesMarkerLine)) {
@@ -743,7 +746,13 @@ Future<int> _evalLinks(List<String> args) async {
   args = [...args]..remove('--ontology');
   final options = <String, String>{};
   for (var i = 0; i < args.length; i += 2) {
-    if (!const {'--vault', '--gold', '--sample', '--out'}.contains(args[i]) ||
+    if (!const {
+          '--vault',
+          '--gold',
+          '--sample',
+          '--out',
+          '--ledger-before',
+        }.contains(args[i]) ||
         i + 1 >= args.length ||
         args[i + 1].startsWith('--') ||
         options.containsKey(args[i])) {
@@ -780,6 +789,7 @@ Future<int> _evalLinks(List<String> args) async {
         index,
         await File(options['--gold']!).readAsString(),
         ontology: withOntology ? (await loadOntology(storage)).ontology : null,
+        ledgerBefore: options['--ledger-before'],
       ),
     );
   }
@@ -1559,7 +1569,7 @@ Usage:
   tylog pack-build --vault <dir> --spec <file.json> --out <file.tylogpack> [--dry-run]
   tylog pack-validate <file.tylogpack>
   tylog cluster-diff --vault <dir> --from YYYY-MM-DD --to YYYY-MM-DD
-  tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology]
+  tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology] [--ledger-before YYYY-MM-DD]
   tylog eval-links --vault <dir> --sample N --out <file.jsonl>
   tylog export-domain --vault <dir> --id <domain|core> --out <dir> [--class <kind>]
   tylog slm-readiness --vault <dir>

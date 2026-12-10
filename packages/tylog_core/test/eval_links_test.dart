@@ -121,6 +121,96 @@ void main() {
     );
   });
 
+  test(
+    'links written by accepted mentions do not leak into the empty arm',
+    () async {
+      NoteRef ref(
+        String id,
+        String title,
+        String kind,
+        String path, [
+        List<String> links = const [],
+      ]) => NoteRef(
+        id: id,
+        title: title,
+        kind: kind,
+        path: path,
+        outgoingLinks: links,
+        tags: kind == 'daily' ? const ['lab', 'kpi', 'farm'] : const [],
+      );
+      // Two people named Anna; on earlier days with the same tags Anna->anna2
+      // was accepted and written back as a link: only the ledger favours anna2.
+      final days = [
+        for (final d in [2, 3, 4, 5, 6])
+          ref('d$d', 'D$d', 'daily', 'daily/2026/09/2026-09-0$d.typ', [
+            'anna2',
+          ]),
+      ];
+      final annaIndex = VaultIndex(
+        notesByPath: {
+          for (final n in [
+            ref('day', 'Day', 'daily', notePath),
+            ref('anna1', 'Anna', 'person', 'notes/anna1.typ'),
+            ref('anna2', 'Anna', 'person', 'notes/anna2.typ'),
+            ...days,
+          ])
+            n.path: n,
+        },
+        backlinksByTarget: const {},
+      );
+      await storage.writeText(
+        enrichMentionsPath(notePath),
+        jsonEncode({
+          'schema': 1,
+          'note': notePath,
+          'content_sha': 'fixture',
+          'mentions': [
+            {'surface': 'Anna', 'type': 'person', 'line': 1},
+          ],
+        }),
+      );
+      await storage.writeText(
+        '$enrichFeedbackDir/device.jsonl',
+        [
+          for (final n in days)
+            jsonEncode({
+              'note': n.path,
+              'surface': 'Anna',
+              'entity': 'anna2',
+              'decision': 'accept',
+              'at': '2026-09-0${n.id.substring(1)}',
+              'context': ['t:lab', 't:kpi', 't:farm'],
+            }),
+        ].join('\n'),
+      );
+      const annaGold =
+          '{"note":"daily/2026/10/2026-10-01.typ","surface":"Anna","entity":"anna2"}';
+      final report = await evaluateLinks(storage, annaIndex, annaGold);
+      expect(
+        report,
+        contains(
+          '| Empty ledger | 1 | 0 | 0 | 1 | 0 | n/a | 0.0000 | 0.0000 |',
+        ),
+      );
+      expect(report, contains('| Held-out ledger | 1 | 1 | 0 | 0 | 0 |'));
+    },
+  );
+
+  test('ledgerBefore drops feedback recorded on or after the cutoff', () async {
+    await ledger('daily/other.typ');
+    final report = await evaluateLinks(
+      storage,
+      index,
+      gold,
+      ledgerBefore: '2026-10-01',
+    );
+    expect(report, contains('| Held-out ledger | 1 | 0 | 0 | 1 | 0 |'));
+    expect(
+      await evaluateLinks(storage, index, gold, ledgerBefore: '2026-10-02'),
+      contains('| Held-out ledger | 1 | 1 | 0 | 0 | 0 |'),
+    );
+  });
+
   test('held-out top-1 counts contested rows using resolver ranking', () async {
     final anna1 = NoteRef(
       id: 'anna1',
@@ -153,11 +243,7 @@ void main() {
         'note': notePath,
         'content_sha': 'fixture',
         'mentions': [
-          {
-            'surface': 'Anna',
-            'type': 'person',
-            'line': 1,
-          },
+          {'surface': 'Anna', 'type': 'person', 'line': 1},
         ],
       }),
     );
@@ -286,7 +372,8 @@ void main() {
   );
 
   test('samples carry mention line and plain line context', () async {
-    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+    const noteText =
+        '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
     await storage.writeText(notePath, noteText);
     final lines = const LineSplitter().convert(noteText);
     final rows = await sampleLinks(storage, index, 3);
@@ -310,52 +397,66 @@ void main() {
     expect(rows.single['context'], hasLength(200));
   });
 
-  test('missing and out-of-range note lines have empty sample context', () async {
-    final missing = await sampleLinks(storage, index, 1);
-    expect(missing.single['context'], '');
+  test(
+    'missing and out-of-range note lines have empty sample context',
+    () async {
+      final missing = await sampleLinks(storage, index, 1);
+      expect(missing.single['context'], '');
 
-    await storage.writeText(notePath, '= Day\n');
-    await storage.writeText(
-      enrichMentionsPath(notePath),
-      jsonEncode({
-        'schema': 1,
-        'note': notePath,
-        'content_sha': 'fixture',
-        'mentions': [
-          {'surface': 'André', 'type': 'person', 'line': 2},
-        ],
-      }),
-    );
-    expect((await sampleLinks(storage, index, 1)).single['context'], '');
-  });
+      await storage.writeText(notePath, '= Day\n');
+      await storage.writeText(
+        enrichMentionsPath(notePath),
+        jsonEncode({
+          'schema': 1,
+          'note': notePath,
+          'content_sha': 'fixture',
+          'mentions': [
+            {'surface': 'André', 'type': 'person', 'line': 2},
+          ],
+        }),
+      );
+      expect((await sampleLinks(storage, index, 1)).single['context'], '');
+    },
+  );
 
-  test('sample rows retain old values, order, and evaluate as gold rows', () async {
-    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
-    await storage.writeText(notePath, noteText);
-    final first = await sampleLinks(storage, index, 3);
-    final second = await sampleLinks(storage, index, 3);
-    expect(second, first);
-    for (final row in first) {
-      expect(row, containsPair('note', notePath));
-      expect(row, contains('surface'));
-      expect(row, containsPair('type', 'person'));
-      expect(row['candidates'], isA<List<String>>());
-      expect(row, containsPair('entity', null));
-    }
+  test(
+    'sample rows retain old values, order, and evaluate as gold rows',
+    () async {
+      const noteText =
+          '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+      await storage.writeText(notePath, noteText);
+      final first = await sampleLinks(storage, index, 3);
+      final second = await sampleLinks(storage, index, 3);
+      expect(second, first);
+      for (final row in first) {
+        expect(row, containsPair('note', notePath));
+        expect(row, contains('surface'));
+        expect(row, containsPair('type', 'person'));
+        expect(row['candidates'], isA<List<String>>());
+        expect(row, containsPair('entity', null));
+      }
 
-    final sampledGold = [
-      (await sampleLinks(storage, index, 3)).singleWhere(
-        (row) => row['surface'] == 'André',
-      ),
-    ]..single['entity'] = 'silva';
-    expect(
-      await evaluateLinks(storage, index, sampledGold.map(jsonEncode).join('\n')),
-      await evaluateLinks(storage, index, gold),
-    );
-  });
+      final sampledGold = [
+        (await sampleLinks(
+          storage,
+          index,
+          3,
+        )).singleWhere((row) => row['surface'] == 'André'),
+      ]..single['entity'] = 'silva';
+      expect(
+        await evaluateLinks(
+          storage,
+          index,
+          sampledGold.map(jsonEncode).join('\n'),
+        ),
+        await evaluateLinks(storage, index, gold),
+      );
+    },
+  );
 
   test('duplicate note and surface uses first mention line', () async {
-    const noteText = '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
+    const noteText =
+        '= Day\n- Met André at lunch\n- Nobody came\n- André Silva called\n';
     await storage.writeText(notePath, noteText);
     final rows = await sampleLinks(storage, index, 3);
     expect(rows.where((r) => r['surface'] == 'André'), hasLength(1));

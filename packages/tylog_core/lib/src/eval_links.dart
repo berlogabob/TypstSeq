@@ -7,6 +7,7 @@ import 'dart:math';
 import 'enrich.dart';
 import 'models.dart';
 import 'ontology.dart';
+import 'scanner.dart';
 import 'storage.dart';
 
 Future<EnrichMentions> _readMentions(VaultStorage storage, String path) async {
@@ -98,7 +99,48 @@ Future<List<Map<String, Object?>>> sampleLinks(
   return rows.take(count).toList();
 }
 
+/// The index without the links that accepted mentions wrote back into notes.
+///
+/// Write-back turns an accept into an inline link, so both arms would learn the
+/// ledger from the index as context; the held-out arm gets it back from the
+/// ledger itself. A link the user also typed by hand is dropped too: the cost
+/// is a slightly poorer baseline, never a leak.
+VaultIndex _withoutLedgerLinks(
+  VaultIndex index,
+  Iterable<EnrichFeedback> ledger,
+) {
+  final accepted = <String, Set<String>>{};
+  for (final event in ledger) {
+    if (event.accepted && !event.shown) {
+      accepted.putIfAbsent(event.note, () => {}).add(event.entity);
+    }
+  }
+  if (accepted.isEmpty) return index;
+  final resolver = LinkResolver(index.notesByPath.values);
+  String? idOf(String target) => switch (resolver.resolve(target).path) {
+    final path? => index.notesByPath[path]?.id,
+    null => null,
+  };
+  return VaultIndex(
+    notesByPath: {
+      for (final MapEntry(key: path, value: note) in index.notesByPath.entries)
+        path: switch (accepted[path]) {
+          final ids? => note.copyWith(
+            outgoingLinks: [
+              for (final target in note.outgoingLinks)
+                if (!ids.contains(idOf(target))) target,
+            ],
+          ),
+          null => note,
+        },
+    },
+    backlinksByTarget: index.backlinksByTarget,
+  );
+}
+
 /// Each gold row is evaluated in isolation; its own feedback never trains it.
+/// Links written back by accepted mentions are removed from the index first,
+/// and [ledgerBefore] (an ISO date) keeps later feedback out of the held-out arm.
 ///
 /// With an [ontology] the resolver sees domain classes and prefers candidates
 /// of the mention's type; without one it is the unconstrained resolver. Two
@@ -108,8 +150,15 @@ Future<String> evaluateLinks(
   VaultIndex index,
   String goldJsonl, {
   Ontology? ontology,
+  String? ledgerBefore,
 }) async {
-  final feedback = await loadEnrichFeedback(storage);
+  final ledger = await loadEnrichFeedback(storage);
+  index = _withoutLedgerLinks(index, ledger);
+  // Only feedback recorded before the cutoff may teach the held-out arm.
+  final feedback = [
+    for (final event in ledger)
+      if (ledgerBefore == null || event.at.compareTo(ledgerBefore) < 0) event,
+  ];
   final baseline = EnrichMemory.build(index, const [], ontology)
     ..preferMentionType = ontology != null;
   final counts = [List<int>.filled(4, 0), List<int>.filled(4, 0)];
