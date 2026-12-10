@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tylog/nextcloud_sync.dart';
+import 'package:tylog/vault_storage.dart' show tempFileStamp;
 
 /// Interrupted atomic writes leave their temp file behind. Three were sitting
 /// in the live vault on the P30 — `_index/.index.json.tylog-451878162009693.tmp`
@@ -18,6 +19,14 @@ void main() {
     );
     // LocalVaultStorage's form: `${path}.${micros}.tmp`, no `tylog-` marker.
     expect(isOrphanedTempPath('notes/a.typ.1755772800000000.tmp'), isTrue);
+  });
+
+  test('temp names made in one burst never repeat and are still swept', () {
+    // The Windows clock repeats for thousands of calls: parallel sync workers
+    // were handed one temp file by a clock-only name.
+    final stamps = {for (var i = 0; i < 1000; i++) tempFileStamp()};
+    expect(stamps, hasLength(1000));
+    expect(isOrphanedTempPath('notes/.tylog-${stamps.first}.tmp'), isTrue);
   });
 
   test('leaves anything that is not a temp orphan alone', () {

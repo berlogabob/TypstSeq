@@ -121,9 +121,12 @@ void main() {
     expect(await loadSyncConflicts(vault), isEmpty);
   });
 
+  // Envelopes alone (no receipts) used to prove an earlier local revision too.
+  // They sync in from every device, so they no longer do: that case is a
+  // conflict the user reviews, never a silent upload.
   for (final legacy in [false, true]) {
     test(
-      'A24 earlier local revision is local-newer after cursor advances (legacy: $legacy)',
+      'A24 earlier local revision is local-newer after cursor advances (envelopes only: $legacy)',
       () async {
         const path = 'notes/history.typ';
         String source(String text) =>
@@ -159,17 +162,89 @@ void main() {
         }
         remote[path] = earlier;
         final result = await NextcloudSync(_config(server)).sync(Vault(root));
-        expect(result.conflicts, 0);
+        expect(result.conflicts, legacy ? 1 : 0);
         expect(
           ((await _traceEvents(vault)).last['decisions'] as List)
               .cast<Map>()
               .singleWhere((d) => d['path'] == path)['reason'],
-          'local-newer',
+          legacy ? 'both-changed' : 'local-newer',
         );
-        expect(utf8.decode(remote[path]!.bytes), contains('zzprobe'));
+        expect(
+          utf8.decode(remote[path]!.bytes),
+          legacy ? isNot(contains('zzprobe')) : contains('zzprobe'),
+        );
+        expect(await vault.storage.readText(path), contains('zzprobe'));
       },
     );
   }
+
+  test(
+    'a peer revision that synced in does not make the peer\'s newer text ours',
+    () async {
+      // AU.1 (2026-12-10): revision envelopes arrive from every device, so
+      // finding the server text among them proves nothing about this device.
+      const path = 'notes/shared.typ';
+      String source(String body) =>
+          '#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(id: "shared", title: "Shared")\n$body';
+      final peerText = source('- one\n- peer line\n- two');
+      final remote = <String, _MutableRemoteFile>{};
+      final server = await _mutableWebDavServer(remote);
+      final root = await Directory.systemTemp.createTemp('peer-revision-');
+      addTearDown(() => server.close(force: true));
+      addTearDown(() => deleteTempDir(root));
+      final vault = Vault(root);
+      await vault.ensureCreated();
+      await vault.saveNote(path, source('- one\n- two'));
+      await NextcloudSync(_config(server)).sync(vault);
+      await NextcloudSync(_config(server)).sync(vault);
+
+      final peer = TyLogDatabase(NativeDatabase.memory());
+      addTearDown(peer.close);
+      for (final (index, text) in [source('- one\n- two'), peerText].indexed) {
+        await persistNoteSource(
+          database: peer,
+          path: path,
+          source: text,
+          updatedAtMs: 1 + index * 60000,
+        );
+      }
+      await RevisionPublisher(peer).materialize(
+        write: (revisionPath, bytes) async {
+          remote[revisionPath] = _MutableRemoteFile(
+            bytes: bytes,
+            etag: '"peer-${revisionPath.hashCode}"',
+            modified: DateTime.now().toUtc(),
+          );
+        },
+      );
+      await NextcloudSync(_config(server)).sync(Vault(root));
+      expect(
+        (await vault.storage.list(
+          path: '_system/revisions',
+        )).where((e) => !e.isDirectory),
+        isNotEmpty,
+      );
+
+      remote[path] = _MutableRemoteFile(
+        bytes: utf8.encode(peerText),
+        etag: '"peer-note"',
+        modified: DateTime.now().toUtc(),
+      );
+      // This device still holds the old text and writes to it.
+      await vault.saveNote(path, source('- one\n- two\n- local line'));
+      final result = await NextcloudSync(_config(server)).sync(Vault(root));
+
+      expect(utf8.decode(remote[path]!.bytes), peerText);
+      expect(await vault.storage.readText(path), contains('- local line'));
+      expect(result.conflicts, 1);
+      expect(
+        ((await _traceEvents(vault)).last['decisions'] as List)
+            .cast<Map>()
+            .singleWhere((d) => d['path'] == path)['reason'],
+        'both-changed',
+      );
+    },
+  );
 
   test('A24 lost push checkpoint recognises the last PUT bytes', () async {
     const path = 'notes/receipt.typ';

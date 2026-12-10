@@ -177,7 +177,9 @@ void main() {
     final ignored = Memory();
     await declineHealRecord(card, ignored.append, status: 'ignored', device: 'devA', now: now);
     expect(ignored.ledger.single.status, 'ignored');
-    expect(HealLedger(ignored.ledger).blocks(card.id), isTrue);
+    // Later blocks for 7 days after the row's time: read the ledger at the
+    // test's clock, not today's (this failed from 2026-12-10 12:00 UTC on).
+    expect(HealLedger(ignored.ledger, now: now).blocks(card.id), isTrue);
   });
 
   test('protected thesis path throws before recording or writing', () async {

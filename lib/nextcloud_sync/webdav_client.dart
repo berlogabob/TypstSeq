@@ -518,10 +518,7 @@ extension _WebDavClient on NextcloudSync {
     bool protectNonEmpty = false,
   }) async {
     // Short sibling name; see writeFileAtomic (255-byte name limit).
-    final tmp = File(
-      '${file.parent.path}/.tylog-${DateTime.now().microsecondsSinceEpoch}'
-      '${math.Random().nextInt(1000).toString().padLeft(3, '0')}.tmp',
-    );
+    final tmp = File('${file.parent.path}/.tylog-${tempFileStamp()}.tmp');
     final request = await _open('GET', _remoteUri(path));
     request.headers.set('X-Hash', 'sha256');
     final response = await request.close().timeout(const Duration(seconds: 60));
@@ -606,7 +603,7 @@ extension _WebDavClient on NextcloudSync {
       );
     }
     final temporary = await File(
-      '${Directory.systemTemp.path}/tylog-${DateTime.now().microsecondsSinceEpoch}.tmp',
+      '${Directory.systemTemp.path}/tylog-${tempFileStamp()}.tmp',
     ).create();
     try {
       final result = await _download(path, temporary);
