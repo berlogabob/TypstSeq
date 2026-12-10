@@ -424,43 +424,19 @@ class Vault {
     }
   }
 
+  /// Whether this device itself held [hash] as the text of [path]: a receipt
+  /// written when a local save replaced it or when it was uploaded.
+  ///
+  /// Only receipts count. `_system/revisions` used to count too, for edits
+  /// older than receipts (0.12.1), but those envelopes sync in from every
+  /// device: a peer's newer text was found there, taken for this device's own
+  /// earlier text, and overwritten by a stale local write (AU.1, 2026-12-10).
   Future<bool> hasLocalRevision(String path, String hash) async {
     if (!path.endsWith('.typ')) return false;
     for (final entry in await storage.list(path: _historyPath(path))) {
       if (!entry.isDirectory &&
           entry.path.split('/').last.split('-').first == hash) {
         return true;
-      }
-    }
-    // Existing immutable revisions cover edits made before hash receipts existed.
-    for (final file in await storage.list(
-      path: '_system/revisions',
-      recursive: true,
-    )) {
-      if (file.isDirectory || !file.path.endsWith('.json')) continue;
-      final text = await storage.readText(file.path);
-      try {
-        final envelope = jsonDecode(text) as Map;
-        for (final row in [
-          envelope['revision'],
-          ...?envelope['history'] as List?,
-        ]) {
-          final payload =
-              jsonDecode((row as Map)['payloadJson'] as String) as Map;
-          final attributes =
-              jsonDecode(payload['attributesJson'] as String) as Map;
-          if (attributes['path'] == path &&
-              sha256
-                      .convert(utf8.encode(payload['content'] as String))
-                      .toString() ==
-                  hash) {
-            return true;
-          }
-        }
-      } on FormatException {
-        continue;
-      } on TypeError {
-        continue;
       }
     }
     return false;

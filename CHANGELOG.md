@@ -23,6 +23,8 @@ their history is in the commit log and the GitHub release notes.
 - Converted notes take their title from `#set document(title:)` before the first heading.
 - Linked references stay collapsed when the window is resized past the sidebar breakpoint.
 - The caret is no longer drawn in the middle of an inline table.
+- Sync no longer replaces another device's newer text with this device's older copy. When a note changed both here and on the server, the server version was taken for an earlier version of this device whenever its saved revision had already synced in, and this device's text was uploaded over it. That case is now a conflict to review on the Sync screen.
+- Windows: parallel sync transfers no longer share one temporary file, and a file that is briefly open elsewhere no longer fails the sync run.
 
 ## 0.38.0+203
 

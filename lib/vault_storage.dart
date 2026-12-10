@@ -14,6 +14,7 @@ export 'package:tylog_core/storage.dart'
         CompositeVaultStorage,
         VaultStorage,
         VaultStorageEntry,
+        tempFileStamp,
         validateVaultPath,
         writeFileAtomic;
 

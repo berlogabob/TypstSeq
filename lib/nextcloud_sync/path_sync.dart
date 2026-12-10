@@ -38,7 +38,7 @@ extension _PathSync on NextcloudSync {
   ) async {
     progress('download-archive', null);
     final temporary = await File(
-      '${Directory.systemTemp.path}/tylog-${DateTime.now().microsecondsSinceEpoch}.zip',
+      '${Directory.systemTemp.path}/tylog-${tempFileStamp()}.zip',
     ).create();
     InputFileStream? input;
     var keep = false;

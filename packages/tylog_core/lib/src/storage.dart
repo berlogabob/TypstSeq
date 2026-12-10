@@ -8,17 +8,34 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
 final _tempRandom = Random();
+var _tempSequence = 0;
+
+/// Digits for a temp-file name. The clock alone is not unique: on Windows
+/// `DateTime.now()` repeats for thousands of calls, so parallel writers were
+/// handed the same file. The counter separates callers in this isolate, the
+/// random tail other isolates. Digits only: `isOrphanedTempPath` relies on it.
+String tempFileStamp() =>
+    '${DateTime.now().microsecondsSinceEpoch}'
+    '${(_tempSequence++ % 1000).toString().padLeft(3, '0')}'
+    '${_tempRandom.nextInt(1000).toString().padLeft(3, '0')}';
 
 Future<void> writeFileAtomic(File file, List<int> bytes) async {
   await file.parent.create(recursive: true);
   // Short sibling name: `<name>.<micros>.tmp` overflowed the 255-byte name
   // limit for long Cyrillic article titles (errno 36).
-  final temporary = File(
-    '${file.parent.path}/.tylog-${DateTime.now().microsecondsSinceEpoch}'
-    '${_tempRandom.nextInt(1000).toString().padLeft(3, '0')}.tmp',
-  );
+  final temporary = File('${file.parent.path}/.tylog-${tempFileStamp()}.tmp');
   await temporary.writeAsBytes(bytes, flush: true);
-  await temporary.rename(file.path);
+  for (var attempt = 0; ; attempt++) {
+    try {
+      await temporary.rename(file.path);
+      return;
+    } on FileSystemException {
+      // Windows refuses to replace a file that another handle still has open
+      // (a reader mid-read, a scanner); that clears within milliseconds.
+      if (!Platform.isWindows || attempt == 8) rethrow;
+      await Future<void>.delayed(Duration(milliseconds: 4 << min(attempt, 5)));
+    }
+  }
 }
 
 /// Reject invalid UTF-8 and revision envelopes before they replace note text.

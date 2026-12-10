@@ -53,7 +53,7 @@ extension _SyncConflicts on NextcloudSync {
     _RemoteFile? remoteFile,
   }) async {
     final file = await File(
-      '${Directory.systemTemp.path}/tylog-conflict-${DateTime.now().microsecondsSinceEpoch}.tmp',
+      '${Directory.systemTemp.path}/tylog-conflict-${tempFileStamp()}.tmp',
     ).create();
     if (archive != null && archive.contains(path)) {
       final bytes = archive.read(path);
