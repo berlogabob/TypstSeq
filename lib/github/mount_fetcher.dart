@@ -96,6 +96,7 @@ class MountFetcher {
       final blobs = await Isolate.run(
         () => _extract(zip, tmp.path, mount.source.subdir),
       );
+      final drafts = <String>[];
       for (final entry
           in await outbox?.entriesFor(mount.id) ?? <GitHubOutboxEntry>[]) {
         final local = File('${target.path}/${entry.path}');
@@ -103,6 +104,7 @@ class MountFetcher {
           final preserved = File('${tmp.path}/${entry.path}');
           await preserved.parent.create(recursive: true);
           await local.copy(preserved.path);
+          drafts.add(entry.path);
         }
         final oldBlobs = meta?['blobs'];
         if (oldBlobs is Map && oldBlobs[entry.path] is String) {
@@ -122,11 +124,21 @@ class MountFetcher {
           await remote.copy(preserved.path);
         }
       }
+      // Keep the replaced pin: facts derived from it stay datable.
+      final pins = [
+        ...?(meta?['pins'] as List?),
+        if (meta?['sha'] case final String old)
+          {'sha': old, 'fetchedAt': ?meta?['fetchedAt']},
+      ];
       await File('${tmp.path}/.tylog-mount.json').writeAsString(
         jsonEncode({
           'sha': sha,
           'fetchedAt': DateTime.now().toUtc().toIso8601String(),
           'blobs': blobs,
+          // Local edits kept over the snapshot: their bytes are in no commit.
+          if (drafts.isNotEmpty) 'drafts': drafts..sort(),
+          if (pins.isNotEmpty)
+            'pins': pins.sublist(pins.length > 50 ? pins.length - 50 : 0),
         }),
       );
       if (await backup.exists()) await backup.delete(recursive: true);

@@ -3304,6 +3304,6 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 - [x] AF.4 `tool/enrich_worker.py:566-598`: key on model + rendered prompt incl. candidates; write-once output names instead of overwrite. Done: records carry `request_sha` (rendered lines+candidates+markers+prompt) and the answering model; hits stay content_sha+prompt, so no backfill. Write-once split to AF.4b.
 - [ ] AF.4b Write-once enrichment outputs: a feedback row pins the `request_sha`/output hash it reviewed, and an overwrite keeps the reviewed version. Needs the app side (`enrichMentionsPath` readers, feedback writer).
 - [x] AF.5 `lib/retrieval/hybrid_search.dart:133-153`: fusion buries exact title matches; names first. Names-first already existed (1197); the real bug was fusion cutting to `limit` before the name grouping, dropping an exact title match. Now fuse all, group, then cut.
-- [ ] AF.6 `lib/github/mount_fetcher.dart:99-141`: refresh stamps local drafts with the new commit; keep drafts marked, keep the previous pin.
+- [x] AF.6 `lib/github/mount_fetcher.dart:99-141`: refresh stamps local drafts with the new commit; keep drafts marked, keep the previous pin. Done: manifest gets `drafts` (local edits kept over the snapshot) and `pins` (replaced shas with fetchedAt, last 50). Base blob sha for drafts unchanged (push needs it).
 - [ ] AF.7 Memo text: replay not "same DB hash", "merges alone", novelty wording, 6/50/90% as logged values, Wilson sizing.
 - [ ] AF.8 Phase 0 run on existing flags (`eval_links.dart:113`, `:149`, origin filter) after AF.2-AF.3.

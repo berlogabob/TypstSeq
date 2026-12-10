@@ -155,7 +155,30 @@ void main() {
       ).readAsString(),
       'mine',
     );
-    expect((await fetcher.metadata(mount))!['blobs']['note.typ'], 'base');
+    final meta = (await fetcher.metadata(mount))!;
+    expect(meta['blobs']['note.typ'], 'base');
+    // The draft's bytes are in no commit: it is marked, not stamped with sha.
+    expect(meta['drafts'], ['note.typ']);
+    // The replaced pin is kept, so a commit range can be read back later.
+    expect((meta['pins'] as List).map((p) => p['sha']), ['old']);
+  });
+  test('pin history is capped and newest last', () async {
+    await File(
+      '${dir.path}/${mountCacheName(mount)}/.tylog-mount.json',
+    ).writeAsString(
+      jsonEncode({
+        'sha': 'old',
+        'fetchedAt': '2026-01-01T00:00:00Z',
+        'pins': [
+          for (var i = 0; i < 60; i++) {'sha': 'p$i', 'fetchedAt': 'x'},
+        ],
+      }),
+    );
+    client.zip = zip('root/typst/note.typ');
+    await fetcher.refresh(mount);
+    final pins = (await fetcher.metadata(mount))!['pins'] as List;
+    expect(pins.length, 50);
+    expect(pins.last, {'sha': 'old', 'fetchedAt': '2026-01-01T00:00:00Z'});
   });
   test('recovers interrupted swap before refresh', () async {
     await Directory(
