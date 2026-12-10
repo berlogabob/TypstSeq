@@ -80,7 +80,21 @@ int stableTaskNotificationId(String id) {
 class TaskScheduler {
   final plugin = FlutterLocalNotificationsPlugin();
 
+  /// True once the notifications plugin initialized on this platform.
+  ///
+  /// Windows has no initialization settings here, so the plugin stays
+  /// uninitialized there and every call on it would throw
+  /// "Flutter Local Notifications must be initialized before use" (AU.11).
+  /// Until this is true, [reconcile] and [requestPermission] do nothing.
+  bool get ready => _ready;
+  bool _ready = false;
+
+  /// Platforms that have initialization settings in [initialize].
+  static bool get platformSupported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isMacOS || Platform.isLinux);
+
   Future<void> initialize(void Function(String path) onOpen) async {
+    if (!platformSupported) return;
     tz_data.initializeTimeZones();
     try {
       final local = await FlutterTimezone.getLocalTimezone();
@@ -88,7 +102,7 @@ class TaskScheduler {
     } catch (_) {
       // UTC remains a safe fallback when the OS timezone is unavailable.
     }
-    await plugin.initialize(
+    _ready = (await plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         macOS: DarwinInitializationSettings(),
@@ -98,10 +112,12 @@ class TaskScheduler {
         final path = response.payload;
         if (path != null && path.isNotEmpty) onOpen(path);
       },
-    );
+    )) ??
+        false;
   }
 
   Future<void> requestPermission() async {
+    if (!_ready) return;
     if (Platform.isAndroid) {
       await plugin
           .resolvePlatformSpecificImplementation<
@@ -118,7 +134,7 @@ class TaskScheduler {
   }
 
   Future<void> reconcile(Iterable<TaskRef> tasks) async {
-    if (kIsWeb) return;
+    if (!_ready) return;
     await plugin.cancelAll();
     final now = DateTime.now();
     for (final task in tasks) {

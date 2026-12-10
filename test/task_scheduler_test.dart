@@ -113,4 +113,20 @@ void main() {
       expect(b, lessThanOrEqualTo(0x7fffffff));
     });
   });
+
+  test('an uninitialized scheduler skips reconcile instead of throwing (AU.11)', () async {
+    // Windows has no notification settings, so the plugin is never
+    // initialized there; every index scan used to log "Flutter Local
+    // Notifications must be initialized before use".
+    final scheduler = TaskScheduler();
+    expect(scheduler.ready, isFalse);
+    const task = TaskRef(
+      id: 'due',
+      notePath: 'notes/a.typ',
+      text: 'Due',
+      remind: '2999-01-01T09:00:00Z',
+    );
+    await scheduler.reconcile(const [task]);
+    await scheduler.requestPermission();
+  });
 }
