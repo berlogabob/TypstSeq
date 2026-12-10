@@ -34,6 +34,12 @@ SETTLE_SECONDS = 300
 PROMPT_VERSION = 8
 
 
+def request_sha(messages):
+    """Hash of the rendered request: note lines, candidates, markers and prompt."""
+    return hashlib.sha256(json.dumps(messages, ensure_ascii=False, sort_keys=True)
+                          .encode("utf-8")).hexdigest()
+
+
 def content_sha(text):
     """Hash the complete note, matching enrichContentSha (Dart)."""
     return hashlib.sha256((text.rstrip(" \t\r\n") + "\n").encode("utf-8")).hexdigest()
@@ -578,10 +584,13 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
             if lines:
                 candidates = select_candidates(lines, entities,
                                                recent_entity_ids(vault, index, note.stem))
-                reply, model, connection = chat(build_messages(lines, candidates, markers, domain_types))
+                messages = build_messages(lines, candidates, markers, domain_types)
+                request = request_sha(messages)
+                reply, model, connection = chat(messages)
                 mentions, keywords, marked, loans = parse_reply(reply, lines, markers, domain_types)
             else:
                 mentions, keywords, marked, loans, model, connection = [], [], [], [], None, None
+                request = None
         except Exception as error:
             failures[relative] = [sha, today]
             print(f"enrich: {relative}: {error}", file=sys.stderr)
@@ -590,7 +599,9 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
         failures.pop(relative, None)
         result = {"schema": 1, "prompt": PROMPT_VERSION, "note": relative, "content_sha": sha,
                   "extracted_at": now.astimezone(timezone.utc).isoformat(),
-                  "model": model, "connection": connection,
+                  # Cache hits stay keyed on content_sha + prompt (no backfill when an
+                  # entity appears); request_sha + model make the record replayable.
+                  "model": model, "connection": connection, "request_sha": request,
                   "mentions": mentions, "keywords": keywords, "markers": marked, "loans": loans}
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_suffix(".json.tmp")

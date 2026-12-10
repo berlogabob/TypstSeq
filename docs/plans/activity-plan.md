@@ -3301,7 +3301,8 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 - [x] AF.1 `tool/ontology_hermit_check.py:17-18` exits 0 on INCONSISTENT; exit 1.
 - [x] AF.2 `tool/proposal_metrics.py:43-46` and `tool/enrich_learning.py:55-66`: undecided offers are not "ignored"; report shown/decided/accepted separately. Real vault: W50 15 shown, 4 decided, 11 pending; links 3860 shown, 55 decided, 38 pending, 3767 ignored after 7 d.
 - [x] AF.3 `packages/tylog_core/lib/src/eval_links.dart:149-155`: add a date cutoff; exclude spans whose link came from an accepted mention (`enrich.dart:533-535`). Done: write-back links stripped from the index in both arms, `--ledger-before`. Real vault, 156 gold rows: still null (both arms 130 correct, 6 wrong, 15 review, 5 propose), so Dec 4 null was not caused by the leak; only 26 rows can move.
-- [ ] AF.4 `tool/enrich_worker.py:566-598`: key on model + rendered prompt incl. candidates; write-once output names instead of overwrite.
+- [x] AF.4 `tool/enrich_worker.py:566-598`: key on model + rendered prompt incl. candidates; write-once output names instead of overwrite. Done: records carry `request_sha` (rendered lines+candidates+markers+prompt) and the answering model; hits stay content_sha+prompt, so no backfill. Write-once split to AF.4b.
+- [ ] AF.4b Write-once enrichment outputs: a feedback row pins the `request_sha`/output hash it reviewed, and an overwrite keeps the reviewed version. Needs the app side (`enrichMentionsPath` readers, feedback writer).
 - [ ] AF.5 `lib/retrieval/hybrid_search.dart:133-153`: fusion buries exact title matches; names first.
 - [ ] AF.6 `lib/github/mount_fetcher.dart:99-141`: refresh stamps local drafts with the new commit; keep drafts marked, keep the previous pin.
 - [ ] AF.7 Memo text: replay not "same DB hash", "merges alone", novelty wording, 6/50/90% as logged values, Wilson sizing.

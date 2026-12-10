@@ -485,3 +485,18 @@ def test_domain_mention_run_once_writes_expected_type(tmp_path, with_ontology, e
 
 def test_domain_mention_prompt_version_stays_at_eight():
     assert enrich.PROMPT_VERSION == 8
+
+
+def test_record_keeps_the_full_request_key(tmp_path):
+    vault, note = vault_with(tmp_path)
+    sent = []
+
+    def chat(messages):
+        sent.append(messages)
+        return json.dumps({"mentions": [], "keywords": []}), "model-a", "c"
+
+    assert enrich.run_once(vault, chat=chat, state_path=tmp_path / "s.json") == 1
+    out = json.loads((vault / "_system/enrich/mentions/daily/2026/10/2026-10-22.json").read_text())
+    # The rendered request (lines, candidates, markers) plus the model that answered.
+    assert out["request_sha"] == enrich.request_sha(sent[0])
+    assert out["model"] == "model-a"
