@@ -189,16 +189,32 @@ void main() {
     const bodies = <String, List<String>>{
       'whitespace around the body': [' a '],
       'escape the display text keeps but the writer doubles': [
-        r'a\:b', r'a\.b', r'a\,b', r'a\;b', r'a\!b', r'a\?b', r'a\%b',
-        r'a\&b', r'a\|b', r'a\(b', r'a\)b', r'a\{b', r'a\}b', r'a\"b',
+        r'a\:b',
+        r'a\.b',
+        r'a\,b',
+        r'a\;b',
+        r'a\!b',
+        r'a\?b',
+        r'a\%b',
+        r'a\&b',
+        r'a\|b',
+        r'a\(b',
+        r'a\)b',
+        r'a\{b',
+        r'a\}b',
+        r'a\"b',
         r'\u{41}',
       ],
       'escape the reader drops and the writer does not restore': [
-        r'a\/b', r'a\=b', r'a\+b', r'a\~b', r'a\>b', r'a\-b', r'5 \- 3',
+        r'a\/b',
+        r'a\=b',
+        r'a\+b',
+        r'a\~b',
+        r'a\>b',
+        r'a\-b',
+        r'5 \- 3',
       ],
-      'bare character the writer escapes': [
-        'a<b', 'a@b', 'a`b', 'a*b', 'a_b',
-      ],
+      'bare character the writer escapes': ['a<b', 'a@b', 'a`b', 'a*b', 'a_b'],
     };
     for (final entry in bodies.entries) {
       for (final body in entry.value) {
@@ -233,4 +249,45 @@ void main() {
     expect(result.source, r'#table(columns: 1, [a\#c])');
     await expectCompiles(result.source!);
   });
+
+  group(
+    'a cell that is one link or emphasis call (first column of vault tables)',
+    () {
+      test('shows the link text, not the markup', () {
+        expect(
+          typstCellText('#tylog.ref-note("obs-1")[Access Modifier]').text,
+          'Access Modifier',
+        );
+        expect(
+          typstCellText(r'#tylog.date-ref("2023-09-19")[2023\-09\-19]').text,
+          '2023-09-19',
+        );
+      });
+
+      test('is inline-editable: the text changes, the link stays', () async {
+        const source =
+            '#table(columns: 2, [#tylog.ref-note("obs-1")[HLSL]], [x])';
+        expect(typstCellWrapper('#tylog.ref-note("obs-1")[HLSL]'), isNotNull);
+        final result = patch(source, 0, 0, 'HLSL #2');
+        expect(
+          result.source,
+          r'#table(columns: 2, [#tylog.ref-note("obs-1")[HLSL \#2]], [x])',
+        );
+        await typstCompiles(result.source!);
+      });
+
+      test('#strong keeps its wrapper', () async {
+        const source = r'#table(columns: 1, [#strong[Grelhada\/Churrasco:]])';
+        final result = patch(source, 0, 0, 'Grelhada:');
+        expect(result.source, '#table(columns: 1, [#strong[Grelhada:]])');
+        await expectCompiles(result.source!);
+      });
+
+      test('a wrapper around markup or with text after it is not one', () {
+        expect(typstCellWrapper('#strong[a #emph[b]]'), isNull);
+        expect(typstCellWrapper('#strong[a] b'), isNull);
+        expect(typstCellWrapper('#image("a.png")'), isNull);
+      });
+    },
+  );
 }

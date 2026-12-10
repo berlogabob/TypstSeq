@@ -3310,4 +3310,5 @@ Memo: docs/plans/2026-12-09-tylog-agent-memo/README.md (decisions 1-9 taken step
 
 ## Self-doable follow-ups (2026-12-10, /loop; no push, no install)
 - [ ] SD.1 ambiguous-mention candidates for the ledger gold set: rows where the top two entities score close; user labels them (gold rules apply)
+- [x] SD.3 (user 2026-12-10) fast inline edit could not edit the first table column: those cells are links (`#tylog.ref-note("id")[Title]`, 214 of 266 non-plain first-column cells in the vault), so the tap went to the table screen and the view showed raw markup. Fixed: link/emphasis cells show their text and edit in place, keeping the link (`typstCellWrapper`); core + widget tests.
 - [ ] SD.2 local app build (macOS) so the AF.4b pin can be written; no install on phones, no release

@@ -586,14 +586,16 @@ TypstCellText typstCellText(String body) {
           continue;
         }
         // `#text("...")` with a plain string: show the string (thesis notes use it everywhere).
-        final textCall = RegExp(r'^#text\("((?:\\.|[^"\\])*)"\)').firstMatch(rest);
+        final textCall = RegExp(
+          r'^#text\("((?:\\.|[^"\\])*)"\)',
+        ).firstMatch(rest);
         if (textCall != null) {
           result.write(textCall[1]!.replaceAll(r'\"', '"'));
           pos += textCall.end;
           continue;
         }
         final match = RegExp(
-          r'^#(?:strong|emph|underline)\[|^#link\("(?:\\.|[^"\\])*"\)\[',
+          r'^#(?:strong|emph|underline)\[|^#(?:link|tylog\.ref-note|tylog\.date-ref)\("(?:\\.|[^"\\])*"\)\[',
         ).firstMatch(rest);
         if (match == null) return null;
         final start = pos + match.end;
@@ -633,6 +635,23 @@ TypstCellText typstCellText(String body) {
     return TypstCellText(raw, bold: bold, plain: false); // `\ ` is a line break
   }
   return TypstCellText(_unescapeCell(flattened), bold: bold, plain: plain);
+}
+
+/// A cell that is one `#strong[...]`, `#link("...")[...]`, `#tylog.ref-note("...")[...]`
+/// (and the like) around plain text: [open] is everything up to the inner
+/// text, which ends at the cell's last `]`. Null for anything else.
+({String open, String inner})? typstCellWrapper(String body) {
+  final raw = body.trim();
+  final head = RegExp(
+    r'^#(?:strong|emph|underline)\[|^#(?:link|tylog\.ref-note|tylog\.date-ref)\("(?:\\.|[^"\\])*"\)\[',
+  ).firstMatch(raw);
+  if (head == null || !raw.endsWith(']')) return null;
+  final inner = raw.substring(head.end, raw.length - 1);
+  final text = typstCellText(inner);
+  if (!text.plain || text.bold || inner.contains(RegExp(r'(?<!\\)[\[\]]'))) {
+    return null;
+  }
+  return (open: raw.substring(0, head.end), inner: inner);
 }
 
 // Typst markup: `\X` is X, `\u{41}` is A (escapeMarkup writes the inverse).
@@ -675,8 +694,12 @@ TypstPatch patchTypstCellText(
     final old = typstCellText(source.substring(body.start, body.end));
     // The cell's own text: nothing to write (the app never rewrites an unedited cell).
     if (text == old.text) return TypstPatch.ok(source);
+    final wrapper = typstCellWrapper(source.substring(body.start, body.end));
     if (old.plain) {
       if (old.bold && text.isNotEmpty) content = '*$content*';
+    } else if (wrapper != null) {
+      // Keep the link or emphasis; only its text is edited.
+      if (text.isNotEmpty) content = '${wrapper.open}$content]';
     } else {
       final stack = <String>[];
       var quoted = false;

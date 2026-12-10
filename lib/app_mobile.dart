@@ -44,7 +44,8 @@ import 'package:tylog_core/table.dart'
         loadTypstTable,
         patchTypstCellText,
         tableReadOnlyPath,
-        typstCellText;
+        typstCellText,
+        typstCellWrapper;
 import 'table/typed_property.dart';
 import 'package:tylog_core/tylog_core.dart'
     show

@@ -30,10 +30,14 @@ extension _NavigationFlow on _HomeScreenState {
           column < k.column + k.colSpan,
     );
     final body = cell.child?.body;
-    final current = body == null
+    final raw = body == null
         ? null
-        : typstCellText(model.table.source.substring(body.start, body.end));
-    if (current != null && !current.plain) return _tapProtected(id);
+        : model.table.source.substring(body.start, body.end);
+    final current = raw == null ? null : typstCellText(raw);
+    // A link or emphasis around plain text is edited in place, keeping the link.
+    if (current != null && !current.plain && typstCellWrapper(raw!) == null) {
+      return _tapProtected(id);
+    }
     var draft = current?.text ?? '';
     final text = await showDialog<String>(
       context: context,

@@ -59,6 +59,24 @@ void main() {
     expect(find.byKey(const Key('table-lock')), findsNothing);
   });
 
+  testWidgets('a link cell shows its text, not the markup', (tester) async {
+    final controller = TyLogEditingController(
+      source: '#table(columns: 2, [#tylog.ref-note("obs-1")[HLSL]], [3])',
+      onSourceChanged: (_) {},
+      onError: (_) {},
+      onProtectedTap: (_) {},
+    )..onTableCellTap = ((_, _, _) {});
+    addTearDown(controller.dispose);
+    await _pump(tester, controller);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('table-cell-0-0')),
+        matching: find.text('HLSL'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('the caret is reported on a table only when it touches it', () {
     final controller = TyLogEditingController(
       source: 'before\n\n$_source\n\nafter',
