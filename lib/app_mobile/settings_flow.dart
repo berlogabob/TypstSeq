@@ -108,7 +108,11 @@ extension _SettingsFlow on _HomeScreenState {
                       );
                 return SettingsSheet(
                   workspace: workspace,
-                  onOpenPath: (path) => unawaited(_openPath(path)),
+                  onOpenPath: (path) {
+                    // Open the note in front, not behind the Settings pages.
+                    _closeSettings(context);
+                    unawaited(_openPath(path));
+                  },
                   onOpenProcessing: () => unawaited(_showProcessing()),
                   storage: vault?.storage,
                   calendarSettings: workspace.calendarSettings,

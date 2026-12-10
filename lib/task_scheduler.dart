@@ -102,17 +102,18 @@ class TaskScheduler {
     } catch (_) {
       // UTC remains a safe fallback when the OS timezone is unavailable.
     }
-    _ready = (await plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        macOS: DarwinInitializationSettings(),
-        linux: LinuxInitializationSettings(defaultActionName: 'Open'),
-      ),
-      onDidReceiveNotificationResponse: (response) {
-        final path = response.payload;
-        if (path != null && path.isNotEmpty) onOpen(path);
-      },
-    )) ??
+    _ready =
+        (await plugin.initialize(
+          settings: const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            macOS: DarwinInitializationSettings(),
+            linux: LinuxInitializationSettings(defaultActionName: 'Open'),
+          ),
+          onDidReceiveNotificationResponse: (response) {
+            final path = response.payload;
+            if (path != null && path.isNotEmpty) onOpen(path);
+          },
+        )) ??
         false;
   }
 

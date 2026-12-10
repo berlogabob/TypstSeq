@@ -110,14 +110,17 @@ void main() {
   });
 
   testWidgets(
-    'latest health report opens directly from Maintenance at 360 dp',
+    'latest health report opens as a readable page from Maintenance at 360 dp',
     (tester) async {
       final storage = _TestStorage();
       final opened = <String>[];
       await storage.writeText('_system/health/not-a-date.json', '{}');
       await storage.writeText(
         '_system/health/2026-11-04.json',
-        '{"issues":[]}',
+        '{"date":"2026-11-04","scanned":12,"issues":['
+            '{"path":"notes/a.typ","code":"typst-compile-error","line":3,"message":"unknown variable"},'
+            '{"path":"notes/b.typ","code":"missing-note-header"},'
+            '{"path":"notes/c.typ","code":"missing-note-header"}]}',
       );
       await storage.writeText(
         '_system/health/2026-11-03.json',
@@ -157,7 +160,17 @@ void main() {
       expect(find.text('Latest health report'), findsOneWidget);
       expect(find.text('2026-11-04'), findsOneWidget);
       await tester.tap(find.text('Latest health report'));
-      expect(opened, ['_system/health/2026-11-04.json']);
+      await tester.pumpAndSettle();
+      // AU.2: the raw JSON is not opened in the editor.
+      expect(opened, isEmpty);
+      expect(find.text('3 findings'), findsOneWidget);
+      expect(find.text('12 notes scanned'), findsOneWidget);
+      expect(find.text('missing-note-header'), findsOneWidget);
+      await tester.tap(find.text('typst-compile-error'));
+      await tester.pumpAndSettle();
+      expect(find.text('line 3: unknown variable'), findsOneWidget);
+      await tester.tap(find.text('notes/a.typ'));
+      expect(opened, ['notes/a.typ']);
       expect(tester.takeException(), isNull);
     },
   );
