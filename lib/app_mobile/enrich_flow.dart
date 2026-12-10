@@ -590,6 +590,7 @@ extension _EnrichFlow on _HomeScreenState {
       note: path,
       at: DateTime.now().toUtc().toIso8601String(),
       proposedBy: mentions?.model == null ? 'llm' : 'llm:${mentions!.model}',
+      reviewed: mentions?.requestSha,
       context: ref == null
           ? const []
           : enrichFeatures(ref, memory.entityIdByTarget).toList(),

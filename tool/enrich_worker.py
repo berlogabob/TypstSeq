@@ -40,6 +40,20 @@ def request_sha(messages):
                           .encode("utf-8")).hexdigest()
 
 
+def reviewed_shas(vault):
+    """request_sha of every record a user decision was made on."""
+    shas = set()
+    for path in (vault / "_system/enrich/feedback").glob("*.jsonl"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                sha = json.loads(line).get("reviewed")
+            except (ValueError, AttributeError):
+                continue
+            if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+                shas.add(sha)
+    return shas
+
+
 def content_sha(text):
     """Hash the complete note, matching enrichContentSha (Dart)."""
     return hashlib.sha256((text.rstrip(" \t\r\n") + "\n").encode("utf-8")).hexdigest()
@@ -548,6 +562,7 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
     domain_types = domain_mention_types(vault)
     markers = load_markers(vault, task, index)
     failures = state.setdefault("failures", {})
+    reviewed = reviewed_shas(vault)
     done = 0
     # Older days only on "process now": a full backfill is ~80 s per note on a
     # 35b model, about a day of compute for a few years of journal.
@@ -604,6 +619,13 @@ def run_once(vault, *, chat=None, now=None, state_path=None, limit=20, clock=tim
                   "model": model, "connection": connection, "request_sha": request,
                   "mentions": mentions, "keywords": keywords, "markers": marked, "loans": loans}
         target.parent.mkdir(parents=True, exist_ok=True)
+        # A record a decision was made on is kept, write-once, before it is replaced.
+        if previous.get("request_sha") in reviewed:
+            kept = vault / "_system/enrich/reviewed" / f"{previous['request_sha']}.json"
+            if not kept.exists():
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                kept.write_text(json.dumps(previous, ensure_ascii=False, indent=2) + "\n",
+                                encoding="utf-8")
         temporary = target.with_suffix(".json.tmp")
         temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(target)

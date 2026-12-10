@@ -500,3 +500,25 @@ def test_record_keeps_the_full_request_key(tmp_path):
     # The rendered request (lines, candidates, markers) plus the model that answered.
     assert out["request_sha"] == enrich.request_sha(sent[0])
     assert out["model"] == "model-a"
+
+
+def test_reviewed_record_is_kept_when_overwritten(tmp_path):
+    vault, note = vault_with(tmp_path)
+
+    def chat(messages):
+        return json.dumps({"mentions": [], "keywords": []}), "m", "c"
+
+    assert enrich.run_once(vault, chat=chat, state_path=tmp_path / "s.json") == 1
+    target = vault / "_system/enrich/mentions/daily/2026/10/2026-10-22.json"
+    first = json.loads(target.read_text())
+    ledger = vault / "_system/enrich/feedback"
+    ledger.mkdir(parents=True)
+    (ledger / "dev.jsonl").write_text(json.dumps(
+        {"decision": "accept", "surface": "Катя", "entity": "k", "note": first["note"],
+         "at": "2026-10-23", "reviewed": first["request_sha"]}) + "\n", encoding="utf-8")
+    note.write_text(note.read_text(encoding="utf-8") + "\nmore\n", encoding="utf-8")
+    os.utime(note, (0, 0))
+    assert enrich.run_once(vault, chat=chat, state_path=tmp_path / "s.json") == 1
+    kept = vault / "_system/enrich/reviewed" / f"{first['request_sha']}.json"
+    assert json.loads(kept.read_text()) == first
+    assert json.loads(target.read_text())["request_sha"] != first["request_sha"]

@@ -208,6 +208,7 @@ class EnrichMentions {
     required this.note,
     required this.contentSha,
     this.model,
+    this.requestSha,
     this.mentions = const [],
     this.keywords = const [],
     this.markers = const [],
@@ -217,6 +218,9 @@ class EnrichMentions {
   final String note;
   final String contentSha;
   final String? model;
+
+  /// Hash of the rendered request that produced this record (worker).
+  final String? requestSha;
   final List<EnrichMention> mentions;
   final List<String> keywords;
 
@@ -233,6 +237,7 @@ class EnrichMentions {
         note: json['note'] as String,
         contentSha: json['content_sha'] as String,
         model: json['model'] as String?,
+        requestSha: json['request_sha'] as String?,
         mentions: [
           for (final item in json['mentions'] as List? ?? const [])
             if (item is Map) EnrichMention.fromJson(item.cast()),
@@ -278,6 +283,7 @@ class EnrichFeedback {
     this.shown = false,
     this.proposedBy,
     this.confidence,
+    this.reviewed,
   });
 
   final String surface;
@@ -292,6 +298,10 @@ class EnrichFeedback {
   final String? proposedBy;
   final double? confidence;
 
+  /// The [EnrichMentions.requestSha] of the record this decision was made on,
+  /// so a later re-extraction cannot change what the user reviewed.
+  final String? reviewed;
+
   Map<String, Object?> toJson() => {
     'at': at,
     'decision': shown ? 'shown' : (accepted ? 'accept' : 'reject'),
@@ -301,6 +311,7 @@ class EnrichFeedback {
     'context': context,
     if (proposedBy != null) 'proposed_by': proposedBy,
     if (confidence != null) 'confidence': confidence,
+    if (reviewed != null) 'reviewed': reviewed,
   };
 
   /// Skips malformed lines: one bad line must not discard the ledger.
@@ -324,6 +335,7 @@ class EnrichFeedback {
         context: stringList(json['context']),
         proposedBy: json['proposed_by'] as String?,
         confidence: (json['confidence'] as num?)?.toDouble(),
+        reviewed: json['reviewed'] as String?,
       );
     } catch (_) {
       return null;
