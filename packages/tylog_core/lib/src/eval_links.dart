@@ -7,6 +7,7 @@ import 'dart:math';
 import 'enrich.dart';
 import 'models.dart';
 import 'ontology.dart';
+import 'origin.dart';
 import 'scanner.dart';
 import 'storage.dart';
 
@@ -151,6 +152,7 @@ Future<String> evaluateLinks(
   String goldJsonl, {
   Ontology? ontology,
   String? ledgerBefore,
+  bool perSource = false,
 }) async {
   final ledger = await loadEnrichFeedback(storage);
   index = _withoutLedgerLinks(index, ledger);
@@ -159,8 +161,32 @@ Future<String> evaluateLinks(
     for (final event in ledger)
       if (ledgerBefore == null || event.at.compareTo(ledgerBefore) < 0) event,
   ];
-  final baseline = EnrichMemory.build(index, const [], ontology)
-    ..preferMentionType = ontology != null;
+  final unified = index;
+  // Per-source (silo) arm: a row sees only notes and feedback of its own
+  // origin; entity pages stay as targets in every silo.
+  final silos = <NoteOrigin, VaultIndex>{};
+  VaultIndex siloOf(NoteOrigin origin) => silos.putIfAbsent(
+    origin,
+    () => VaultIndex(
+      notesByPath: {
+        for (final MapEntry(key: path, value: note)
+            in unified.notesByPath.entries)
+          if (originOf(note) == origin ||
+              const {'equipment', 'thing'}.contains(note.kind) ||
+              entityNoteKinds.contains(note.kind))
+            path: note,
+      },
+      backlinksByTarget: unified.backlinksByTarget,
+    ),
+  );
+  final baselines = <VaultIndex, EnrichMemory>{};
+  EnrichMemory baselineOf(VaultIndex index) => baselines.putIfAbsent(
+    index,
+    () =>
+        EnrichMemory.build(index, const [], ontology)
+          ..preferMentionType = ontology != null,
+  );
+  final baseline = baselineOf(unified);
   final counts = [List<int>.filled(4, 0), List<int>.filled(4, 0)];
   var n = 0;
   var top1Rows = 0;
@@ -195,16 +221,21 @@ Future<String> evaluateLinks(
     if (mention == null) {
       throw FormatException('Mention absent: $note / $surface');
     }
+    final goldNote = unified.notesByPath[note];
+    final index = perSource && goldNote != null
+        ? siloOf(originOf(goldNote))
+        : unified;
     final learned = EnrichMemory.build(
       index,
       feedback.where(
         (event) =>
+            (!perSource || index.notesByPath.containsKey(event.note)) &&
             !(event.note == note &&
                 enrichKey(event.surface) == enrichKey(surface)),
       ),
       ontology,
     )..preferMentionType = ontology != null;
-    for (final (i, memory) in [baseline, learned].indexed) {
+    for (final (i, memory) in [baselineOf(index), learned].indexed) {
       final decision = _resolve(extracted, mention, index, memory);
       if (i == 1 && decision != null && decision.candidates.length >= 2) {
         top1Rows++;
@@ -228,7 +259,7 @@ Future<String> evaluateLinks(
     '| Memory | n | linked-correct | linked-wrong | review (abstained) | propose | precision | coverage | accuracy |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     for (final (i, c) in counts.indexed)
-      '| ${i == 0 ? 'Empty ledger' : 'Held-out ledger'} | $n | ${c[0]} | ${c[1]} | ${c[2]} | ${c[3]} | ${ratio(c[0], c[0] + c[1])} | ${ratio(c[0] + c[1], n)} | ${ratio(c[0], n)} |',
+      '| ${perSource ? 'Per-source ${i == 0 ? 'empty' : 'held-out'}' : (i == 0 ? 'Empty' : 'Held-out')} ledger | $n | ${c[0]} | ${c[1]} | ${c[2]} | ${c[3]} | ${ratio(c[0], c[0] + c[1])} | ${ratio(c[0] + c[1], n)} | ${ratio(c[0], n)} |',
     '',
     'Top-1 on rows with 2+ candidates (held-out ledger): $top1Hits/$top1Rows',
     '',

@@ -743,7 +743,10 @@ Future<int> _clusterDiff(List<String> args) async {
 
 Future<int> _evalLinks(List<String> args) async {
   final withOntology = args.contains('--ontology');
-  args = [...args]..remove('--ontology');
+  final perSource = args.contains('--per-source');
+  args = [...args]
+    ..remove('--ontology')
+    ..remove('--per-source');
   final options = <String, String>{};
   for (var i = 0; i < args.length; i += 2) {
     if (!const {
@@ -790,6 +793,7 @@ Future<int> _evalLinks(List<String> args) async {
         await File(options['--gold']!).readAsString(),
         ontology: withOntology ? (await loadOntology(storage)).ontology : null,
         ledgerBefore: options['--ledger-before'],
+        perSource: perSource,
       ),
     );
   }
@@ -1569,7 +1573,7 @@ Usage:
   tylog pack-build --vault <dir> --spec <file.json> --out <file.tylogpack> [--dry-run]
   tylog pack-validate <file.tylogpack>
   tylog cluster-diff --vault <dir> --from YYYY-MM-DD --to YYYY-MM-DD
-  tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology] [--ledger-before YYYY-MM-DD]
+  tylog eval-links --vault <dir> --gold <file.jsonl> [--ontology] [--per-source] [--ledger-before YYYY-MM-DD]
   tylog eval-links --vault <dir> --sample N --out <file.jsonl>
   tylog export-domain --vault <dir> --id <domain|core> --out <dir> [--class <kind>]
   tylog slm-readiness --vault <dir>

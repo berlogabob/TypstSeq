@@ -196,6 +196,35 @@ void main() {
     },
   );
 
+  test(
+    'perSource keeps another source\'s ledger out of the silo arm',
+    () async {
+      // André->silva was accepted on a screenshot, not in the journal.
+      await ledger('screenshots/2026/shot-1.typ');
+      final withShot = VaultIndex(
+        notesByPath: {
+          for (final n in notes) n.path: n,
+          'screenshots/2026/shot-1.typ': NoteRef(
+            id: 'shot-1',
+            title: 'Shot',
+            kind: 'screenshot',
+            path: 'screenshots/2026/shot-1.typ',
+            outgoingLinks: const [],
+          ),
+        },
+        backlinksByTarget: const {},
+      );
+      expect(
+        await evaluateLinks(storage, withShot, gold),
+        contains('| Held-out ledger | 1 | 1 | 0 | 0 | 0 |'),
+      );
+      expect(
+        await evaluateLinks(storage, withShot, gold, perSource: true),
+        contains('| Per-source held-out ledger | 1 | 0 | 0 | 1 | 0 |'),
+      );
+    },
+  );
+
   test('ledgerBefore drops feedback recorded on or after the cutoff', () async {
     await ledger('daily/other.typ');
     final report = await evaluateLinks(
