@@ -1,0 +1,5 @@
+# Bundled assets (_system/*.typ, packages) are written into the vault as is;
+# a CRLF checkout on the Windows CI runner made them differ from the LF
+# copies other devices sync, which raised conflicts (2026-12-10).
+* text=auto eol=lf
+*.ps1 text eol=crlf
