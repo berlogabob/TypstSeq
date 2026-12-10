@@ -1,0 +1,24 @@
+# Journey: open an article from the Library and change the reading size.
+appId: org.tylog.tylog.profiletest
+name: 05_read_article
+tags: [audit]
+---
+- extendedWaitUntil:
+    visible: "(?s).*Tab [1-5] of 5"
+    timeout: 20000
+- tapOn: "(?s)Library.*Tab 3 of 5"
+- tapOn: "(?s)Articles.*Tab 2 of 7"
+- assertVisible: "All · .*"
+- tapOn: "(?s).*Continue reading.*"
+- extendedWaitUntil:
+    visible: "Reading settings"
+    timeout: 15000
+- tapOn: "Reading settings"
+- assertVisible: "Night mode"
+- tapOn: "Increase font size"
+- assertVisible: "110%"
+- tapOn: "Decrease font size"
+- assertVisible: "100%"
+- back
+- tapOn: "Back"
+- assertVisible: "(?s)Articles.*Tab 2 of 7"

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""adb crawl helper for the app audit. Guarded: acts only while the test app is in front.
+
+  crawl.py see                 list labelled / clickable nodes of the current screen
+  crawl.py cap <name> [note]   save screens/<name>.png + hierarchy/<name>.json, log to screens.tsv
+  crawl.py tap <regex> [n]     tap the n-th (default 0) node whose label matches (clickable first)
+  crawl.py xy <x> <y>          tap a point
+  crawl.py long <x> <y>        long-press a point
+  crawl.py back | home-app     system back | relaunch the test app
+  crawl.py swipe up|down|left|right
+  crawl.py text <ascii>        type text
+"""
+import json, os, re, shutil, subprocess, sys, time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+# adb from PATH (Windows/Linux) or the macOS SDK folder; phone from ANDROID_SERIAL, default the P30
+ADB = [shutil.which("adb") or os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"),
+       "-s", os.environ.get("ANDROID_SERIAL", "XPH0219904001750")]
+PKG = "org.tylog.tylog.profiletest"
+RUN = Path(os.environ["RUN_DIR"])
+W, H = 1080, 2340
+
+
+def adb(*a, binary=False):
+    r = subprocess.run(ADB + list(a), capture_output=True, timeout=60)
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def front():
+    m = re.search(r"mResumedActivity: ActivityRecord\{\S+ \S+ (\S+)/", adb("shell", "dumpsys", "activity", "activities"))
+    return m.group(1) if m else "?"
+
+
+def guard():
+    f = front()
+    if f != PKG and not os.environ.get("ALLOW_FRONT"):
+        sys.exit(f"REFUSED: front app is {f}, not {PKG}")
+
+
+def dump():
+    for _ in range(3):
+        out = adb("shell", "uiautomator", "dump", "/sdcard/audit_dump.xml")
+        if "dumped" in out:
+            xml = adb("exec-out", "cat", "/sdcard/audit_dump.xml", binary=True)
+            return ET.fromstring(xml)
+        time.sleep(1)
+    sys.exit(f"dump failed: {out.strip()[:200]}")
+
+
+def to_json(n):
+    a = n.attrib
+    return {"attributes": {"bounds": a.get("bounds", ""), "text": a.get("text", ""),
+                           "accessibilityText": a.get("content-desc", ""), "resource-id": a.get("resource-id", ""),
+                           "class": a.get("class", ""), "clickable": a.get("clickable", "false"),
+                           "enabled": a.get("enabled", "true"), "checked": a.get("checked", "false"),
+                           "selected": a.get("selected", "false"), "scrollable": a.get("scrollable", "false"),
+                           "focused": a.get("focused", "false")},
+            "children": [to_json(c) for c in n]}
+
+
+def nodes(root):
+    out = []
+    for n in root.iter("node"):
+        a = n.attrib
+        m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", a.get("bounds", ""))
+        if not m:
+            continue
+        x1, y1, x2, y2 = map(int, m.groups())
+        label = a.get("text") or a.get("content-desc") or ""
+        click = a.get("clickable") == "true"
+        if (label or click) and x2 > x1 and y2 > y1:
+            out.append({"label": label, "click": click, "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2,
+                        "w": x2 - x1, "h": y2 - y1, "cls": a.get("class", "").split(".")[-1],
+                        "sel": a.get("selected") == "true" or a.get("checked") == "true"})
+    return out
+
+
+def show(ns, limit=70):
+    for n in ns[:limit]:
+        lab = n["label"].replace("\n", " / ")[:56]
+        print(f"{'*' if n['click'] else ' '}{'✓' if n['sel'] else ' '} {lab or '<' + n['cls'] + '>':56} @{n['cx']},{n['cy']} {n['w']}x{n['h']}")
+    if len(ns) > limit:
+        print(f"... +{len(ns) - limit} more")
+
+
+def main():
+    cmd, args = sys.argv[1], sys.argv[2:]
+    if cmd == "home-app":
+        f = front()
+        if f != PKG and "launcher" not in f.lower() and "home" not in f.lower():
+            sys.exit(f"REFUSED: front app is {f}; press home first")
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(3)
+        print("front:", front())
+        return
+    guard()
+    if cmd == "see":
+        print("front:", front())
+        show(nodes(dump()))
+    elif cmd == "cap":
+        name = args[0]
+        root = dump()
+        prev = RUN / "hierarchy" / f"{os.environ.get('DEDUP', '')}.json"
+        if prev.is_file() and prev.read_text() == json.dumps(to_json(root), ensure_ascii=False):
+            print(f"skip {name}: same as {prev.stem}")
+            return
+        png = adb("exec-out", "screencap", "-p", binary=True)
+        (RUN / "screens" / f"{name}.png").write_bytes(png)
+        (RUN / "hierarchy" / f"{name}.json").write_text(json.dumps(to_json(root), ensure_ascii=False))
+        with open(RUN / "screens.tsv", "a") as f:
+            f.write(f"{name}\t{' '.join(args[1:])}\n")
+        ns = nodes(root)
+        print(f"saved {name}: png {len(png) // 1024} KB, {len(ns)} labelled/clickable nodes")
+        if os.environ.get("SEE"):
+            show(ns)
+    elif cmd == "tap":
+        rx = re.compile(args[0], re.I | re.S)
+        idx = int(args[1]) if len(args) > 1 else 0
+        hits = [n for n in nodes(dump()) if rx.search(n["label"])]
+        hits.sort(key=lambda n: not n["click"])
+        if len(hits) <= idx:
+            sys.exit(f"no match for {args[0]!r} (found {len(hits)})")
+        n = hits[idx]
+        adb("shell", "input", "tap", str(n["cx"]), str(n["cy"]))
+        print(f"tapped {n['label'][:50]!r} @{n['cx']},{n['cy']} ({len(hits)} matches)")
+        time.sleep(1.2)
+    elif cmd == "xy":
+        adb("shell", "input", "tap", args[0], args[1]); time.sleep(1.2)
+    elif cmd == "long":
+        adb("shell", "input", "swipe", args[0], args[1], args[0], args[1], "900"); time.sleep(1.2)
+    elif cmd == "back":
+        adb("shell", "input", "keyevent", "4"); time.sleep(1.0)
+        print("front:", front())
+    elif cmd == "swipe":
+        cx, cy = W // 2, H // 2
+        d = {"up": (cx, 1700, cx, 700), "down": (cx, 700, cx, 1700),
+             "left": (900, cy, 180, cy), "right": (180, cy, 900, cy)}[args[0]]
+        adb("shell", "input", "swipe", *map(str, d), "300"); time.sleep(1.0)
+    elif cmd == "text":
+        adb("shell", "input", "text", args[0].replace(" ", "%s")); time.sleep(0.8)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

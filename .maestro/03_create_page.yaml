@@ -1,0 +1,27 @@
+# Journey: create a page, write in it, find it in Library > Notes > Recent.
+# The phone UI has no delete for pages: remove notes/<TITLE>.typ from the test vault after the run.
+appId: org.tylog.tylog.profiletest
+name: 03_create_page
+tags: [audit]
+env:
+  TITLE: "zz audit flow page"
+---
+- extendedWaitUntil:
+    visible: "(?s).*Tab [1-5] of 5"
+    timeout: 20000
+- tapOn: "(?s)More.*Tab 5 of 5"
+- tapOn: "New page"
+- inputText: ${TITLE}
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: ${TITLE}
+    timeout: 10000
+- tapOn:
+    point: "50%,40%"
+- inputText: "flow body"
+- assertVisible: "(?s).*flow body.*"
+- hideKeyboard
+- tapOn: "(?s)Library.*Tab 3 of 5"
+- tapOn: "(?s)Notes.*Tab 1 of 7"
+- tapOn: "Recent.*"
+- assertVisible: ${TITLE}

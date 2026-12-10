@@ -1,0 +1,23 @@
+# Journey: search finds the page from 03_create_page; a nonsense query shows the empty state.
+appId: org.tylog.tylog.profiletest
+name: 04_search
+tags: [audit]
+---
+- extendedWaitUntil:
+    visible: "(?s).*Tab [1-5] of 5"
+    timeout: 20000
+- tapOn: "(?s)Search.*Tab 4 of 5"
+- assertVisible: "Knowledge sections"
+# the search field has no accessibility label, so it is tapped by position
+- tapOn:
+    point: "50%,18%"
+- inputText: "zz audit flow"
+- extendedWaitUntil:
+    visible: "(?s)zz audit flow page.*"
+    timeout: 10000
+- inputText: "qxqxqx"
+- extendedWaitUntil:
+    visible: "No matches"
+    timeout: 10000
+- tapOn: "Clear search"
+- hideKeyboard
