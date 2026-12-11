@@ -11,6 +11,7 @@ their history is in the commit log and the GitHub release notes.
 - Screen readers keep the name of a search field after you type in it, and read Add to note tiles once.
 - Note link, mention and parent pickers open at once; the list fills in when the database answers.
 - Back while the reader's Reading settings menu is open closes the menu instead of leaving the article.
+- A sync conflict where the two copies differ only in Windows and Unix line endings settles on its own on the Unix copy.
 
 ## 0.38.1+205
 

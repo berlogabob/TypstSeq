@@ -5199,6 +5199,45 @@ void main() {
         reason: 'same length, different content is not a fast-forward',
       );
     });
+
+    test('line endings alone settle on the LF copy (AU.10)', () {
+      const lf = '#let accent = blue\n#let ink = black\n';
+      const crlf = '#let accent = blue\r\n#let ink = black\r\n';
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(crlf),
+          remote: utf8.encode(lf),
+          path: '_system/theme.typ',
+        ),
+        SyncConflictResolution.keepRemote,
+      );
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(lf),
+          remote: utf8.encode(crlf),
+          path: '_system/theme.typ',
+        ),
+        SyncConflictResolution.keepLocal,
+      );
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(crlf.replaceFirst('blue', 'red')),
+          remote: utf8.encode(lf),
+          path: '_system/theme.typ',
+        ),
+        isNull,
+        reason: 'a real edit besides the line endings still needs review',
+      );
+      expect(
+        fastForwardWinner(
+          local: [1, 13, 10, 2],
+          remote: [1, 10, 2],
+          path: 'assets/photo.png',
+        ),
+        isNull,
+        reason: 'binary files are never normalised',
+      );
+    });
   });
 
   test(
