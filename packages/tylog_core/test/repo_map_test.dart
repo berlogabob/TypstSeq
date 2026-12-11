@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:archive/archive.dart';
 import 'package:test/test.dart';
 import 'package:tylog_core/tylog_core.dart';
 
@@ -263,5 +264,21 @@ void main() {
       'Player',
       '_ready',
     ]);
+  });
+
+  test('a GitHub zipball is read in memory without its top folder', () {
+    final archive = Archive()
+      ..add(ArchiveFile.bytes('me-repo-abc/README.md', utf8.encode('# R\n')))
+      ..add(
+        ArchiveFile.bytes(
+          'me-repo-abc/src/a.py',
+          utf8.encode('def f():\n    pass\n'),
+        ),
+      )
+      ..add(ArchiveFile.bytes('me-repo-abc/node_modules/x.js', utf8.encode('')))
+      ..add(ArchiveFile.bytes('me-repo-abc/../evil.txt', utf8.encode('')));
+    final (files, tooBig) = readRepoZip(ZipEncoder().encodeBytes(archive));
+    expect(files.keys.toList()..sort(), ['README.md', 'src/a.py']);
+    expect(tooBig, 0);
   });
 }

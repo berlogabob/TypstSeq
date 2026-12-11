@@ -5,6 +5,11 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Added
+
+- Repo map: a note about a GitHub repository (a clipped GitHub page, or a project with a GitHub repository) shows Repo map. It pins the latest commit, reads the repository's folders, declarations and imports, and shows its areas, what each uses, and the most imported files; files open on GitHub at that commit. The map is saved in the vault, so other devices read it without downloading.
+- Agents: MCP `repo_map` and `tylog repo-map <dir>` give a short overview of a mapped repository (or a local checkout) within a size budget.
+
 ### Fixed
 
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.

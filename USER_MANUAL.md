@@ -197,6 +197,15 @@ Settings > AI > Servers lists servers on this network first and cloud services s
 
 Select a `.typ` file in Finder and press space: Quick Look shows the compiled page. Notes inside a vault render with the vault's own files.
 
+## Repo map
+
+A note about a GitHub repository shows **Repo map · owner/name** above its text: a clipped GitHub page (its `url` is inside the repository) or a project whose GitHub repository is set. Repo map opens a page for that one repository.
+
+- **Map this repository** pins the latest commit of the default branch, downloads it once and reads its folders, declarations and imports. No AI is used. **Update to latest commit** downloads again only when the commit changed.
+- **Areas** are folders. Big container folders such as `lib`, `src` or `packages` split into their subfolders. The drawing sizes each area by its files and draws a line where one area imports another; tap an area to list its files. With more than 24 areas the page is a list only.
+- Files are sorted by how many other files import them (↑). A tap opens the file on GitHub at the pinned commit.
+- The map is saved in the vault (`_system/derived/repo-map@1/`), so your other devices and agents (MCP `repo_map`) read it without downloading. Calls between functions are not traced yet.
+
 ## Save agent chats
 
 TyLog's command-line tool has an MCP server: `tylog mcp <vault>`. Without the source code, download `tylog-cli-macos-arm64.tar.gz` from the latest release (install steps in docs/mcp.md). Its `save_conversation` tool saves a chat as a note in `notes/`, as the whole dialog or as a summary, and adds a linked line to today's daily page. It never overwrites a note.

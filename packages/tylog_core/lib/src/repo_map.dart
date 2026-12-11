@@ -6,6 +6,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 
 const repoMapExtractor = 'repo-map';
@@ -439,6 +440,27 @@ Future<(Map<String, List<int>>, int)> readRepoDirectory(Directory root) async {
       continue;
     }
     files[path] = await entry.readAsBytes();
+  }
+  return (files, tooBig);
+}
+
+/// Reads a GitHub zipball in memory for [buildRepoMap]: drops the archive's
+/// top folder (`owner-name-sha/`), generated folders, links and files over
+/// [repoMapMaxFileBytes]. Nothing is written to disk.
+(Map<String, List<int>>, int) readRepoZip(List<int> bytes) {
+  final files = <String, List<int>>{};
+  var tooBig = 0;
+  for (final entry in ZipDecoder().decodeBytes(bytes, verify: true)) {
+    if (!entry.isFile || entry.isSymbolicLink) continue;
+    final parts = entry.name.split('/');
+    if (parts.length < 2 || parts.any((p) => p == '..')) continue;
+    final path = parts.skip(1).join('/');
+    if (path.isEmpty || repoMapSkips(path)) continue;
+    if (entry.size > repoMapMaxFileBytes) {
+      tooBig++;
+      continue;
+    }
+    files[path] = entry.content;
   }
   return (files, tooBig);
 }

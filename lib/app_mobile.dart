@@ -114,6 +114,10 @@ import 'widgets/processing_screen.dart';
 import 'pdf/pdf_reader_screen.dart';
 import 'pdf/paper_link.dart';
 import 'report.dart';
+import 'repo_map_service.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show GitHubRepoRef, repoOfProperties;
+import 'widgets/repo_map_view.dart';
 import 'retrieval/graph_svg.dart';
 import 'retrieval/hybrid_search.dart';
 import 'retrieval/semantic_search_controller.dart';
@@ -232,6 +236,7 @@ part 'app_mobile/navigation_flow.dart';
 part 'app_mobile/reading_flow.dart';
 part 'app_mobile/graph_flow.dart';
 part 'app_mobile/home_panes.dart';
+part 'app_mobile/repo_map_flow.dart';
 
 String? _equipmentLoanSummary(VaultIndex index, String equipmentId) {
   final usage = equipmentUsage(index)[equipmentId];
@@ -3174,6 +3179,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         resolver: resolver,
         keyboardUp: keyboardUp,
       );
+    }
+    if (mode == 'normal' && currentNote != null) {
+      if (repoOfProperties(currentNote.properties) case final repo?) {
+        documentContent = Column(
+          children: [
+            _repoMapStrip(repo),
+            Expanded(child: documentContent),
+          ],
+        );
+      }
     }
     if (workspace.extensionName case final name?) {
       documentContent = Column(
