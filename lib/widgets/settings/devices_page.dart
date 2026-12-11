@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:typst_flutter/typst_flutter.dart' show PeerError;
 
 import '../../p2p/p2p_service.dart';
@@ -34,7 +37,21 @@ class DevicesPage extends StatefulWidget {
 class _DevicesPageState extends State<DevicesPage> {
   final _code = TextEditingController();
   String? _shownCode;
+  Timer? _codeExpiry;
   bool _busy = false;
+
+  /// How long a shown code stays valid (the node accepts it once, for 10
+  /// minutes); after that the page stops showing it.
+  static const codeLifetime = Duration(minutes: 10);
+
+  /// Phones and Macs have a camera API the scanner supports.
+  static bool get canScan =>
+      !kIsWeb &&
+      const {
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }.contains(defaultTargetPlatform);
 
   P2pService get service => widget.service;
 
@@ -47,6 +64,7 @@ class _DevicesPageState extends State<DevicesPage> {
   @override
   void dispose() {
     service.removeListener(_changed);
+    _codeExpiry?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -70,11 +88,26 @@ class _DevicesPageState extends State<DevicesPage> {
 
   Future<void> _showCode() => _run(() async {
     final code = await service.pairingCode();
+    _codeExpiry?.cancel();
+    _codeExpiry = Timer(codeLifetime, () {
+      if (!mounted) return;
+      setState(() => _shownCode = null);
+      showSnack(context, 'The pairing code expired. Show a new one.');
+    });
     setState(() => _shownCode = code);
   });
 
+  Future<void> _scan() async {
+    final code = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const _PairingScanner()));
+    if (code == null || !mounted) return;
+    _code.text = code;
+    await _pair();
+  }
+
   Future<void> _pair() => _run(() async {
-    final peer = await service.pair(_code.text);
+    final peer = await service.pair(_code.text.trim());
     _code.clear();
     if (mounted) showSnack(context, 'Paired with ${peer.name}');
     unawaited(service.syncAll());
@@ -177,12 +210,28 @@ class _DevicesPageState extends State<DevicesPage> {
                 Text('Pair a device', style: theme.textTheme.titleMedium),
                 const SizedBox(height: kSpace8),
                 Text(
-                  'On one device show a code; on the other enter it. '
-                  'The code works once, for 10 minutes.',
+                  canScan
+                      ? 'On one device show a code; on this one scan it or '
+                            'paste it. The code works once, for 10 minutes.'
+                      : 'On one device show a code; on the other scan it or '
+                            'paste it. The code works once, for 10 minutes.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: kSpace8),
                 if (_shownCode != null) ...[
+                  Center(
+                    child: Container(
+                      key: const ValueKey('pairing-qr'),
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(kSpace8),
+                      child: QrImageView(
+                        data: _shownCode!,
+                        size: 240,
+                        backgroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: kSpace8),
                   SelectableText(
                     _shownCode!,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -203,6 +252,14 @@ class _DevicesPageState extends State<DevicesPage> {
                     child: const Text('Show a code'),
                   ),
                 const SizedBox(height: kSpace16),
+                if (canScan) ...[
+                  FilledButton.tonalIcon(
+                    onPressed: _busy ? null : _scan,
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text('Scan a code'),
+                  ),
+                  const SizedBox(height: kSpace8),
+                ],
                 TextField(
                   controller: _code,
                   decoration: const InputDecoration(
@@ -223,4 +280,46 @@ class _DevicesPageState extends State<DevicesPage> {
       ],
     );
   }
+}
+
+/// Full-screen camera that returns the first pairing code it reads.
+class _PairingScanner extends StatefulWidget {
+  const _PairingScanner();
+
+  @override
+  State<_PairingScanner> createState() => _PairingScannerState();
+}
+
+class _PairingScannerState extends State<_PairingScanner> {
+  var _done = false;
+
+  void _detected(BarcodeCapture capture) {
+    if (_done) return;
+    for (final barcode in capture.barcodes) {
+      final value = barcode.rawValue?.trim();
+      if (value != null && value.startsWith('TYLOG')) {
+        _done = true;
+        Navigator.of(context).pop(value);
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Scan pairing code')),
+    body: MobileScanner(
+      onDetect: _detected,
+      errorBuilder: (context, error) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(kSpace16),
+          child: Text(
+            'The camera is not available (${error.errorCode.name}). '
+            'Paste the code instead.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    ),
+  );
 }
