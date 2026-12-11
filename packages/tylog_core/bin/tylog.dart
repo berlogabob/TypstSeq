@@ -49,8 +49,56 @@ Future<int> runTylog(List<String> arguments) async {
     'pack-build' => _packBuild(args),
     'pack-validate' => _packValidate(args),
     'mcp' => _mcp(args),
+    'repo-map' => _repoMap(args),
     _ => throw _UsageException('Unknown command: $command'),
   };
+}
+
+Future<int> _repoMap(List<String> args) async {
+  String? dir, repo, commit, out, area;
+  var budget = 6000;
+  for (var i = 0; i < args.length; i++) {
+    final arg = args[i];
+    if (arg.startsWith('--')) {
+      if (i + 1 >= args.length) throw _UsageException('Missing value: $arg');
+      final value = args[++i];
+      switch (arg) {
+        case '--repo':
+          repo = value;
+        case '--commit':
+          commit = value;
+        case '--out':
+          out = value;
+        case '--area':
+          area = value;
+        case '--budget':
+          budget =
+              int.tryParse(value) ??
+              (throw _UsageException('Invalid budget: $value'));
+        default:
+          throw _UsageException('Invalid repo-map option: $arg');
+      }
+    } else if (dir == null) {
+      dir = arg;
+    } else {
+      throw _UsageException('Unexpected argument: $arg');
+    }
+  }
+  final root = Directory(dir ?? '.');
+  if (!await root.exists()) {
+    throw _UsageException('No such folder: ${root.path}');
+  }
+  final (files, tooBig) = await readRepoDirectory(root);
+  final map = buildRepoMap(
+    files,
+    repo:
+        repo ?? root.absolute.uri.pathSegments.where((s) => s.isNotEmpty).last,
+    commit: commit,
+    skipped: tooBig,
+  );
+  if (out != null) await File(out).writeAsString(map.encode());
+  stdout.write(repoMapSummary(map, area: area, budget: budget));
+  return 0;
 }
 
 Future<int> _heal(List<String> args) async {
@@ -1562,6 +1610,7 @@ const _usage = '''TyLog repository CLI
 
 Usage:
   tylog mcp <vault>
+  tylog repo-map <dir> [--repo owner/name] [--commit SHA] [--out map.json] [--area A] [--budget CHARS]
   tylog init [vault=.]
   tylog import-contacts --vault <dir> --file <contacts.vcf|contacts.csv> [--write]
   tylog index [vault=.] [--force]
