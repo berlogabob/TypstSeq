@@ -3340,10 +3340,10 @@ The `p2p-sync` branch (2026-11-27, 6 commits) replayed onto main: the paired dev
 - [x] Port the commits; three clashes (vault registry, controller sync code now in `workspace_sync.dart`, app_mobile parts); analyze, sync and P2P tests, `cargo test p2p_node` green
 - [x] Device test 2026-12-11, Studio Windows debug build (isolated app data) <-> P30 `org.tylog.tylog.p2ptest` (debug-signed, own scratch vault; `.profiletest` untouched): pairing + first sync ~1 s; edit Windows -> phone 4 s, phone -> Windows 10 s; delete + rename 11 s; offline edits on both sides -> conflict, each side kept its text; peer write to the note open in the editor -> conflict, no overwrite. Evidence on the Studio in `MyHermes/p2p-scratch` (gitignored).
 - [x] Devices page said "Not synced yet" after syncs (no notifyListeners; serving side never recorded a time) and listed the phone as "localhost": fixed
-- [ ] Conflicts are recorded only on the syncing (leading) device; the Sync page header still says "Connect Nextcloud" while P2P syncs; no link from the Sync page to Devices
-- [ ] Pairing code is ~168 characters (needs a QR code or a short code); an expired code stays on screen
-- [ ] A peer sync stalled by a network drop takes ~49 s to fail
-- [ ] APK ships stray `libiroh*.so` / `libiroh_relay*.so` (~320 KB per ABI): `setup_typst_native.sh` copies them again
+- [x] Sync page reads "Syncing with paired devices" (Devices action) when only peers sync, and links to Devices; the serving device's Devices page says which device lists the pair's conflicts (they are still recorded only on the leading device)
+- [x] Pairing by QR code (shown everywhere, scanned on Android/iOS/macOS via mobile_scanner; paste still works); a shown code disappears after 10 minutes
+- [x] A 6 s reachability probe before each peer sync (a drop mid-transfer still waits for the 60 s request timeout)
+- [x] Stray `libiroh*.so`: setup script deletes non-engine .so after cargo-ndk; APK packaging excludes `**/libiroh*.so`
 - [ ] Battery and network cost with one paired peer idle (node runs while a peer is paired; 20 s sync timer)
 - [ ] Decide whether to use it on the real vault
 
