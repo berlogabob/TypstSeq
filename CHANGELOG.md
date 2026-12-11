@@ -3,12 +3,7 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased
-
-### Fixed
-
-- Windows: starting TyLog while it is already open brings the open window forward instead of running a second copy that syncs the same vault.
-- Windows: bundled system files (theme, tylog package) are written with the same line endings as on other devices, so updating no longer raises sync conflicts on them.
+## 0.38.1+204
 
 ### Added
 
@@ -29,6 +24,8 @@ their history is in the commit log and the GitHub release notes.
 - Converted notes take their title from `#set document(title:)` before the first heading.
 - Linked references stay collapsed when the window is resized past the sidebar breakpoint.
 - The caret is no longer drawn in the middle of an inline table.
+- Windows: starting TyLog while it is already open brings the open window forward instead of running a second copy that syncs the same vault.
+- Windows: bundled system files (theme, tylog package) are written with the same line endings as on other devices, so updating no longer raises sync conflicts on them.
 - Settings › Maintenance › Latest health report opens as a readable list grouped by kind, instead of freezing the app and opening raw JSON behind Settings.
 - Back from Semantic search, Modules or Vaults opened in Settings returns to Settings instead of closing it; All tasks closes the Agenda sheet before opening the task list.
 - New page keeps Create off until a title is typed; the Nextcloud form says when the server address needs `https://` and no longer overlaps its labels; Maintenance and Problems show the same count.
