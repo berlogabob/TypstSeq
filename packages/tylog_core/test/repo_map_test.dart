@@ -201,7 +201,12 @@ void main() {
           'Most imported files:\n- lib/models/note.dart (2): Note, Kind',
         ),
       );
-      expect(text, contains('Outside packages:'));
+      expect(
+        text,
+        contains(
+          'Outside packages: @scope/pkg (1), flutter (1), react (1), serde (1)',
+        ),
+      );
       expect(repoMapSummary(map, budget: 120).length, lessThanOrEqualTo(120));
       final area = repoMapSummary(map, area: 'lib');
       expect(
