@@ -149,4 +149,9 @@ androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.packaging.jniLibs.excludes.addAll("lib/x86_64/**", "lib/armeabi-v7a/**")
     }
+    // iroh's own cdylibs, left in an older .typst_flutter_prebuilt by cargo-ndk;
+    // the engine links iroh statically, so nothing loads them.
+    onVariants { variant ->
+        variant.packaging.jniLibs.excludes.addAll("**/libiroh*.so")
+    }
 }

@@ -234,14 +234,18 @@ void main() {
       await vault.saveNote(path, source('- one\n- two\n- local line'));
       final result = await NextcloudSync(_config(server)).sync(Vault(root));
 
-      expect(utf8.decode(remote[path]!.bytes), peerText);
-      expect(await vault.storage.readText(path), contains('- local line'));
-      expect(result.conflicts, 1);
+      // Both sides only added a line, so the two are merged (keeping the
+      // peer's line is the point of AU.1) rather than the peer's text being
+      // overwritten as if it were ours.
+      final merged = source('- one\n- peer line\n- two\n- local line');
+      expect(utf8.decode(remote[path]!.bytes), merged);
+      expect(await vault.storage.readText(path), merged);
+      expect(result.conflicts, 0);
       expect(
         ((await _traceEvents(vault)).last['decisions'] as List)
             .cast<Map>()
             .singleWhere((d) => d['path'] == path)['reason'],
-        'both-changed',
+        'auto-merged-lines',
       );
     },
   );

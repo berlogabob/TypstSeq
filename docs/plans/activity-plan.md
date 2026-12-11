@@ -3344,3 +3344,25 @@ Andre chose the first use (orient in a clipped repository, then a map for agents
 - [ ] RM.7 note-to-file links: a note naming a path inside a mapped repo links to that file (thesis notes are 14% file paths)
 - [ ] RM.8 change between pins: keep the previous map and show added/removed files and areas
 
+## P2P sync port (2026-12-11)
+
+The `p2p-sync` branch (2026-11-27, 6 commits) replayed onto main: the paired device serves its vault as WebDAV over an iroh tunnel and the other side runs the normal sync against it, so AU.1/AU.9/AU.10 apply unchanged. Off until a device is paired on the Devices page.
+
+- [x] Port the commits; three clashes (vault registry, controller sync code now in `workspace_sync.dart`, app_mobile parts); analyze, sync and P2P tests, `cargo test p2p_node` green
+- [x] Device test 2026-12-11, Studio Windows debug build (isolated app data) <-> P30 `org.tylog.tylog.p2ptest` (debug-signed, own scratch vault; `.profiletest` untouched): pairing + first sync ~1 s; edit Windows -> phone 4 s, phone -> Windows 10 s; delete + rename 11 s; offline edits on both sides -> conflict, each side kept its text; peer write to the note open in the editor -> conflict, no overwrite. Evidence on the Studio in `MyHermes/p2p-scratch` (gitignored).
+- [x] Devices page said "Not synced yet" after syncs (no notifyListeners; serving side never recorded a time) and listed the phone as "localhost": fixed
+- [x] Sync page reads "Syncing with paired devices" (Devices action) when only peers sync, and links to Devices; the serving device's Devices page says which device lists the pair's conflicts (they are still recorded only on the leading device)
+- [x] Pairing by QR code (shown everywhere, scanned on Android/iOS/macOS via mobile_scanner; paste still works); a shown code disappears after 10 minutes
+- [x] A 6 s reachability probe before each peer sync (a drop mid-transfer still waits for the 60 s request timeout)
+- [x] Stray `libiroh*.so`: setup script deletes non-engine .so after cargo-ndk; APK packaging excludes `**/libiroh*.so`
+- [ ] Battery and network cost with one paired peer idle (node runs while a peer is paired; 20 s sync timer)
+- [ ] Decide whether to use it on the real vault
+
+## Sync merge (2026-12-11)
+
+Trigger: the A24 (0.38.0+203, AU.1 bug) replaced the PC's 17:38 entry in daily 2026-12-11 with its own 17:45 entry; both restored by hand at Andre's go (backup on the Studio in `MyHermes/vault-backups`). A24 updated to 0.38.1.
+
+- [x] `mergeAddedLines` (`lib/nextcloud_sync/line_merge.dart`): two copies of a note (`.typ`/`.md`/`.txt`, not `_system/`) that differ only by added lines merge without a conflict; where both sides differ at one place, only timed entries (`- HH:MM`, with continuation lines) are interleaved by time; anything else stays a conflict. Wired into the both-changed branch of path sync after `fastForwardWinner`; upload guarded by the captured remote etag. Covers P2P too (same engine).
+- [ ] Known trade-off: with no common ancestor, a line one side deleted and the other still has comes back. Use the revision history as the base later (3-way) if that shows up.
+- [ ] Watch real dailies for a week: `auto-merged-lines` in `sync_trace.jsonl`.
+
