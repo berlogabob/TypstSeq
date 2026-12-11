@@ -48,27 +48,33 @@ class _AppSearchFieldState extends State<AppSearchField> {
   Widget build(BuildContext context) =>
       ValueListenableBuilder<TextEditingValue>(
         valueListenable: _controller,
-        builder: (context, value, _) => TextField(
-          key: widget.fieldKey,
-          controller: _controller,
-          autofocus: widget.autofocus,
-          onChanged: widget.onChanged,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: widget.hintText,
-            prefixIcon: const Icon(Icons.search, size: kIconSmall),
-            border: kFieldBorder,
-            suffixIcon: value.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(AppIcons.close, size: kIconSmall),
-                    onPressed: () {
-                      _controller.clear();
-                      widget.onChanged('');
-                    },
-                  ),
+        // The hint is the field's only name and disappears once there is
+        // text, leaving screen readers with an unnamed field (AU.5): keep it
+        // as the label then. While empty, the hint is read on its own.
+        builder: (context, value, _) => Semantics(
+          label: value.text.isEmpty ? null : widget.hintText,
+          child: TextField(
+            key: widget.fieldKey,
+            controller: _controller,
+            autofocus: widget.autofocus,
+            onChanged: widget.onChanged,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: widget.hintText,
+              prefixIcon: const Icon(Icons.search, size: kIconSmall),
+              border: kFieldBorder,
+              suffixIcon: value.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      icon: const Icon(AppIcons.close, size: kIconSmall),
+                      onPressed: () {
+                        _controller.clear();
+                        widget.onChanged('');
+                      },
+                    ),
+            ),
           ),
         ),
       );

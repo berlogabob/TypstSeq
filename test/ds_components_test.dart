@@ -563,25 +563,28 @@ void main() {
       expect(changes, hasLength(1));
     });
 
-    testWidgets('the select menu opens at the value, not over the names (T85)', (
-      tester,
-    ) async {
-      await _pumpPropertyField(
-        tester,
-        column: TableColumn(
-          'role',
-          ColumnType.select,
-          options: ['Engineer', 'Designer'],
-        ),
-        value: 'Engineer',
-        onChanged: (_) {},
-      );
-      final valueLeft = tester.getTopLeft(find.byType(PropertyPill)).dx;
-      await tester.tap(find.text('Engineer'));
-      await tester.pumpAndSettle();
-      final menuLeft = tester.getTopLeft(find.byType(PopupMenuItem<int>).first).dx;
-      expect(menuLeft, greaterThanOrEqualTo(valueLeft));
-    });
+    testWidgets(
+      'the select menu opens at the value, not over the names (T85)',
+      (tester) async {
+        await _pumpPropertyField(
+          tester,
+          column: TableColumn(
+            'role',
+            ColumnType.select,
+            options: ['Engineer', 'Designer'],
+          ),
+          value: 'Engineer',
+          onChanged: (_) {},
+        );
+        final valueLeft = tester.getTopLeft(find.byType(PropertyPill)).dx;
+        await tester.tap(find.text('Engineer'));
+        await tester.pumpAndSettle();
+        final menuLeft = tester
+            .getTopLeft(find.byType(PopupMenuItem<int>).first)
+            .dx;
+        expect(menuLeft, greaterThanOrEqualTo(valueLeft));
+      },
+    );
 
     testWidgets('select menus choose existing and new values', (tester) async {
       final changes = <String>[];
@@ -1759,12 +1762,7 @@ void main() {
       final expected = Theme.of(
         tester.element(find.text('Mara Voss')),
       ).colorScheme.onSurfaceVariant;
-      for (final label in [
-        'Mara Voss',
-        'Organization',
-        'Email',
-        'Role',
-      ]) {
+      for (final label in ['Mara Voss', 'Organization', 'Email', 'Role']) {
         final text = tester.widget<Text>(find.text(label));
         expect(text.style?.color, expected, reason: label);
       }
@@ -1821,11 +1819,7 @@ void main() {
 
   group('read-only fields and locks (T82, T86)', () {
     const title = TableColumn('Title', ColumnType.text, readOnly: true);
-    const tags = TableColumn(
-      'Tags',
-      ColumnType.multiSelect,
-      readOnly: true,
-    );
+    const tags = TableColumn('Tags', ColumnType.multiSelect, readOnly: true);
     const partOf = TableColumn(
       'part_of',
       ColumnType.entity,
@@ -1941,4 +1935,20 @@ void main() {
       );
     });
   });
+
+  testWidgets(
+    'search field keeps its name for screen readers once typed in (AU.5)',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(AppSearchField(hintText: 'Search notes', onChanged: (_) {})),
+      );
+      await tester.enterText(find.byType(TextField), 'tylog');
+      await tester.pump();
+      final node = tester.getSemantics(find.byType(TextField));
+      expect(node.label, startsWith('Search notes'));
+      expect(node.value, 'tylog');
+      semantics.dispose();
+    },
+  );
 }
