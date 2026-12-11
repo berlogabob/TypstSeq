@@ -143,6 +143,7 @@ extension _SyncFlow on _HomeScreenState {
           onResolve: _resolveSyncConflict,
           onResolveAll: _resolveAllSyncConflicts,
           onCopyDiagnostics: _copySyncDiagnostics,
+          onDevices: _showDevices,
         ),
       ),
     );
@@ -203,6 +204,7 @@ extension _SyncFlow on _HomeScreenState {
       storageHealthy: healthy,
       conflicts: syncConflicts,
       events: events.reversed.toList(),
+      pairedDevices: entry.peers.length,
     );
   }
 

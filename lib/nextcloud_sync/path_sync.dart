@@ -774,6 +774,56 @@ extension _PathSync on NextcloudSync {
             reason = 'auto-resolved-local-extends-remote';
           }
           repaired++;
+        } else if (mergeAddedLines(
+              local: localBytes ?? await vault.storage.readBytes(path),
+              remote: await captured.file.readAsBytes(),
+              path: path,
+            )
+            case final merged?) {
+          // Both copies gained lines (two devices adding entries to one
+          // daily): keep every line of both. The merged text replaces the
+          // local file and goes up guarded by the etag of the remote bytes
+          // it was built from, so a third writer turns it back into a
+          // conflict on the next pass instead of being overwritten.
+          final mergedFromEtag = captured.etag;
+          await captured.file.delete();
+          _requireLocalReplacementAllowed(path);
+          if (await vault.storage.hash(path) != localHash) {
+            throw const SyncDeferred();
+          }
+          await _snapshotBeforeReplacement(
+            vault.storage,
+            path,
+            previous: previous,
+          );
+          await vault.storage.writeBytes(path, merged);
+          _recordLocalContentChange(path);
+          localBytes = merged;
+          localHash = sha256.convert(merged).toString();
+          localStat = await vault.storage.stat(path) ?? localStat;
+          recordedAt = DateTime.now().millisecondsSinceEpoch;
+          try {
+            uploadedRemoteEtag = await _uploadStorage(
+              path,
+              vault.storage,
+              localHash: localHash!,
+              bytes: merged,
+              remote: _RemoteFile(
+                modified: remoteTime ?? DateTime.now().toUtc(),
+                etag: mergedFromEtag,
+              ),
+            );
+            action = SyncAction.upload;
+            uploadedRemoteTime = DateTime.now().toUtc();
+            uploaded++;
+            repaired++;
+            reason = 'auto-merged-lines';
+          } on _RemoteChanged {
+            // The server moved again while merging; the merged copy is local
+            // now and the next pass compares it with the newer remote.
+            skipped++;
+            reason = 'auto-merged-lines-remote-moved';
+          }
         } else {
           action = SyncAction.conflict;
           await _storeConflict(

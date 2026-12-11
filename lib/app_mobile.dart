@@ -106,6 +106,8 @@ import 'mobile_share_intake.dart';
 import 'models.dart';
 import 'month_calendar.dart';
 import 'nextcloud_sync.dart';
+import 'p2p/p2p_service.dart';
+import 'widgets/settings/devices_page.dart';
 import 'nextcloud_sync/conflict_choice.dart';
 import 'package:tylog_core/validation.dart';
 import 'platform_file_actions.dart';
@@ -114,6 +116,10 @@ import 'widgets/processing_screen.dart';
 import 'pdf/pdf_reader_screen.dart';
 import 'pdf/paper_link.dart';
 import 'report.dart';
+import 'repo_map_service.dart';
+import 'package:tylog_core/tylog_core.dart'
+    show GitHubRepoRef, repoOfProperties;
+import 'widgets/repo_map_view.dart';
 import 'retrieval/graph_svg.dart';
 import 'retrieval/hybrid_search.dart';
 import 'retrieval/semantic_search_controller.dart';
@@ -232,6 +238,8 @@ part 'app_mobile/navigation_flow.dart';
 part 'app_mobile/reading_flow.dart';
 part 'app_mobile/graph_flow.dart';
 part 'app_mobile/home_panes.dart';
+part 'app_mobile/repo_map_flow.dart';
+part 'app_mobile/p2p_flow.dart';
 
 String? _equipmentLoanSummary(VaultIndex index, String equipmentId) {
   final usage = equipmentUsage(index)[equipmentId];
@@ -470,6 +478,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _plainHistoryRevision = ValueNotifier<int>(0);
   late final TyLogEditingController richController;
   late final WorkspaceController workspace;
+  P2pService? _p2p;
+  Timer? _p2pTimer;
+  Timer? _p2pRescanTimer;
   // Launch lands in the journal editor with today's file open.
   String mode = 'normal';
   bool _editScreenshot = false;
@@ -1164,6 +1175,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    unawaited(_stopP2p());
     _screenshotsApplyTimer?.cancel();
     _openGeneration++;
     _databaseController?.dispose();
@@ -3174,6 +3186,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         resolver: resolver,
         keyboardUp: keyboardUp,
       );
+    }
+    if (mode == 'normal' && currentNote != null) {
+      if (repoOfProperties(currentNote.properties) case final repo?) {
+        documentContent = Column(
+          children: [
+            _repoMapStrip(repo),
+            Expanded(child: documentContent),
+          ],
+        );
+      }
     }
     if (workspace.extensionName case final name?) {
       documentContent = Column(

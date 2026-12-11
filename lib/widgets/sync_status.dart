@@ -5,6 +5,9 @@ enum SyncStatusKind {
   storageUnavailable,
   desktopManaged,
   notConfigured,
+
+  /// No Nextcloud, but the vault syncs with paired devices (P2P).
+  devicesOnly,
   syncing,
   paused,
   conflicts,
@@ -22,6 +25,7 @@ SyncStatusKind syncStatusKind({
   required String? error,
   required int conflicts,
   required SyncResult? result,
+  int pairedDevices = 0,
 }) {
   if (!vaultOpen) return SyncStatusKind.vaultClosed;
   if (!storageHealthy) return SyncStatusKind.storageUnavailable;
@@ -35,7 +39,12 @@ SyncStatusKind syncStatusKind({
   // Still above `notConfigured`: during first-run setup the config is a draft
   // while its sync is already running (see the test named for it).
   if (syncing) return SyncStatusKind.syncing;
-  if (!cloudConfigured) return SyncStatusKind.notConfigured;
+  if (!cloudConfigured) {
+    if (pairedDevices == 0) return SyncStatusKind.notConfigured;
+    return conflicts > 0
+        ? SyncStatusKind.conflicts
+        : SyncStatusKind.devicesOnly;
+  }
   if (conflicts > 0) return SyncStatusKind.conflicts;
   if (result == null) return SyncStatusKind.ready;
   final changed =
@@ -55,6 +64,7 @@ String syncStatusTitle(
   SyncStatusKind.storageUnavailable => 'Folder access unavailable',
   SyncStatusKind.desktopManaged => 'Nextcloud Desktop',
   SyncStatusKind.notConfigured => 'Sync not connected',
+  SyncStatusKind.devicesOnly => 'Syncing with paired devices',
   SyncStatusKind.syncing => 'Syncing…',
   SyncStatusKind.paused => 'Sync paused',
   SyncStatusKind.conflicts =>
@@ -66,6 +76,7 @@ String syncStatusTitle(
 
 String? syncStatusAction(SyncStatusKind kind) => switch (kind) {
   SyncStatusKind.notConfigured => 'Set up',
+  SyncStatusKind.devicesOnly => 'Devices',
   SyncStatusKind.paused => 'Retry',
   SyncStatusKind.conflicts => 'Review',
   SyncStatusKind.ready ||

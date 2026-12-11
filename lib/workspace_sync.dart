@@ -323,7 +323,11 @@ extension _WorkspaceSync on WorkspaceController {
       return false;
     }
     final local = localDirectory;
-    if (local != null && isNextcloudManagedVault(local)) {
+    // A paired peer syncs through the app even where Nextcloud Desktop moves
+    // the files for the server.
+    if (local != null &&
+        isNextcloudManagedVault(local) &&
+        !(config?.isPeer ?? false)) {
       return _syncDesktopRevisions(opened, generation);
     }
     if (config == null) throw const WorkspaceSyncNotConfigured();
@@ -570,12 +574,19 @@ extension _WorkspaceSync on WorkspaceController {
         }
       }
       if (!_owns(opened, generation)) return false;
-      lastSync = result;
-      _pollNextAt = null;
-      _pollFailures = 0;
-      lastSyncAt = _now();
-      _transientFailures = 0;
-      _firstTransientFailureAt = null;
+      if (config.isPeer) {
+        // A peer's outcome is its own: the server's status, backoff and
+        // last-sync time describe Nextcloud.
+        peerSyncErrors.remove(config.peerId);
+        peerLastSyncAt[config.peerId!] = _now();
+      } else {
+        lastSync = result;
+        _pollNextAt = null;
+        _pollFailures = 0;
+        lastSyncAt = _now();
+        _transientFailures = 0;
+        _firstTransientFailureAt = null;
+      }
       syncConflicts = conflicts;
       final changed =
           result.uploaded +
@@ -616,6 +627,19 @@ extension _WorkspaceSync on WorkspaceController {
       // stale record — which is where sync problems are most likely — every
       // sync failure was silently discarded.
       if (!_owns(opened, generation)) return false;
+      if (config.isPeer) {
+        // An offline peer is normal, not a sync failure: record it on the
+        // peer and leave Nextcloud's error, status and backoff alone.
+        peerSyncErrors[config.peerId!] = friendlySyncError(error);
+        notifyListeners();
+        final conflicts = await loadSyncConflicts(opened);
+        if (!_owns(opened, generation)) return false;
+        syncConflicts = conflicts;
+        if (localContentChanged) {
+          await _scan(opened, generation: generation, updateStatus: false);
+        }
+        return false;
+      }
       final transient = error is WebDavStatusException
           ? error.statusCode >= 500 && error.statusCode <= 599 ||
                 const {423, 429}.contains(error.statusCode)

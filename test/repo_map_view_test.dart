@@ -1,0 +1,171 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tylog/github/github_client.dart';
+import 'package:tylog/repo_map_service.dart';
+import 'package:tylog/widgets/repo_map_view.dart';
+import 'package:tylog_core/tylog_core.dart';
+
+const _repo = GitHubRepoRef('me', 'demo');
+
+RepoMap _map({int extraAreas = 0}) => buildRepoMap(
+  {
+    'README.md': utf8.encode('# Demo\n'),
+    'lib/app.dart': utf8.encode("import '../core/model.dart';\nclass App {}\n"),
+    'core/model.dart': utf8.encode('class Model {}\n'),
+    'tool/run.py': utf8.encode('def main():\n    pass\n'),
+    for (var i = 0; i < extraAreas; i++) 'area$i/f.py': utf8.encode('x = 1\n'),
+  },
+  repo: _repo.slug,
+  commit: 'abcdef0123456789',
+);
+
+class _GitHub extends GitHubClient {
+  _GitHub(this.sha, this.zip);
+  String sha;
+  final Uint8List zip;
+  int downloads = 0;
+  @override
+  Future<String> commitSha(String repo, String ref) async => sha;
+  @override
+  Future<Uint8List> downloadZipball(String repo, String ref) async {
+    downloads++;
+    return zip;
+  }
+}
+
+Uint8List _zip(Map<String, String> files) {
+  final archive = Archive();
+  for (final e in files.entries) {
+    archive.add(
+      ArchiveFile.bytes('me-demo-abc/${e.key}', utf8.encode(e.value)),
+    );
+  }
+  return Uint8List.fromList(ZipEncoder().encodeBytes(archive));
+}
+
+Future<List<String>> _pump(
+  WidgetTester tester, {
+  RepoMap? map,
+  Future<RepoMap> Function(void Function(String))? onUpdate,
+}) async {
+  final opened = <String>[];
+  await tester.binding.setSurfaceSize(const Size(500, 1400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: RepoMapView(
+          repo: _repo,
+          map: map,
+          onUpdate: onUpdate ?? (_) async => _map(),
+          onOpenUrl: opened.add,
+        ),
+      ),
+    ),
+  );
+  return opened;
+}
+
+void main() {
+  testWidgets('shows the summary, draws areas, opens files at the commit', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, map: _map());
+    expect(find.byKey(const Key('repo-map-summary')), findsOneWidget);
+    expect(find.textContaining('Commit abcdef0 · 4 files'), findsOneWidget);
+    expect(find.byKey(const Key('repo-area-graph')), findsOneWidget);
+    expect(find.text('Update to latest commit'), findsOneWidget);
+    // Tapping the first area on the circle (top centre) opens its file list.
+    final graph = tester.getTopLeft(find.byKey(const Key('repo-area-graph')));
+    final size = tester.getSize(find.byKey(const Key('repo-area-graph')));
+    final top = RepoAreaGraph.positions(_map().areas.length, size).first;
+    await tester.tapAt(graph + top);
+    await tester.pumpAndSettle();
+    final first = _map().areas.first;
+    final file = _map().files.firstWhere((f) => f.area == first.id).path;
+    expect(find.text(file), findsOneWidget);
+    await tester.tap(find.text(file));
+    expect(
+      opened.last,
+      'https://github.com/me/demo/blob/abcdef0123456789/$file',
+    );
+    await tester.tap(find.byKey(const Key('repo-map-github')));
+    expect(opened.last, 'https://github.com/me/demo/tree/abcdef0123456789');
+  });
+
+  testWidgets('many areas become a list without a drawing', (tester) async {
+    await _pump(tester, map: _map(extraAreas: repoMapMaxDrawnAreas));
+    expect(find.byKey(const Key('repo-area-graph')), findsNothing);
+    expect(find.textContaining('too many to draw'), findsOneWidget);
+  });
+
+  testWidgets('an unmapped repo maps on request and shows errors', (
+    tester,
+  ) async {
+    var fail = true;
+    await _pump(
+      tester,
+      onUpdate: (step) async {
+        step('Downloading');
+        if (fail) throw const SocketException('offline');
+        return _map();
+      },
+    );
+    expect(find.textContaining('Not mapped yet'), findsOneWidget);
+    await tester.tap(find.text('Map this repository'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not map me/demo'), findsOneWidget);
+    fail = false;
+    await tester.tap(find.text('Map this repository'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Commit abcdef0'), findsOneWidget);
+  });
+
+  test('updateRepoMap saves the map and skips an unchanged commit', () async {
+    final dir = await Directory.systemTemp.createTemp('repo_map_service_');
+    addTearDown(() => dir.delete(recursive: true));
+    final storage = LocalVaultStorage(dir);
+    final client = _GitHub(
+      'c1',
+      _zip({'a.py': 'import b\n', 'b.py': 'def f():\n    pass\n'}),
+    );
+    expect(await readSavedRepoMap(storage, _repo), isNull);
+    final (map, written) = await updateRepoMap(storage, client, _repo);
+    expect(written, '_system/derived/repo-map@1/me__demo.json');
+    expect(map.commit, 'c1');
+    expect(map.files.map((f) => f.path), ['a.py', 'b.py']);
+    expect((await readSavedRepoMap(storage, _repo))!.encode(), map.encode());
+    final (again, none) = await updateRepoMap(storage, client, _repo);
+    expect(none, isNull);
+    expect(again.commit, 'c1');
+    expect(client.downloads, 1);
+    client.sha = 'c2';
+    expect((await updateRepoMap(storage, client, _repo)).$1.commit, 'c2');
+    expect(client.downloads, 2);
+  });
+
+  test('notes about a repo come from github and url properties', () {
+    NoteRef note(String path, String title, Map<String, Object?> props) =>
+        NoteRef(
+          id: path,
+          path: path,
+          title: title,
+          outgoingLinks: const [],
+          properties: props,
+        );
+    final notes = [
+      note('a.typ', 'Zed clip', {'url': 'https://github.com/me/demo/pull/3'}),
+      note('b.typ', 'Demo project', {'github': 'me/demo'}),
+      note('c.typ', 'Other', {'url': 'https://github.com/me/other'}),
+    ];
+    expect(notesAboutRepo(notes, _repo).map((n) => n.title), [
+      'Demo project',
+      'Zed clip',
+    ]);
+  });
+}

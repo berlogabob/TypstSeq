@@ -63,3 +63,4 @@ export 'src/vault.dart';
 export 'src/voronoi.dart';
 
 export 'src/mounts.dart';
+export 'src/repo_map.dart';
