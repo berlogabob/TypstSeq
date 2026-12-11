@@ -119,6 +119,30 @@ const builtInShortCommands = [
     extensionName: 'OpenLabTwin',
   ),
   ShortCommand(
+    name: 'bug',
+    help: 'Issue for a project: name the project, then the bug',
+    writes: '@fixit ',
+    example: 'TyLog /bug crash when saving a table',
+    extension: 'github',
+    extensionName: 'GitHub issues',
+  ),
+  ShortCommand(
+    name: 'featurerequest',
+    help: 'Feature request for a project: name the project, then the idea',
+    writes: '@featurerequest ',
+    example: 'TyLog /featurerequest dark mode for boards',
+    extension: 'github',
+    extensionName: 'GitHub issues',
+  ),
+  ShortCommand(
+    name: 'feature',
+    help: 'Same as /featurerequest',
+    writes: '@featurerequest ',
+    example: 'TyLog /feature dark mode for boards',
+    extension: 'github',
+    extensionName: 'GitHub issues',
+  ),
+  ShortCommand(
     name: 'pt',
     help: 'Portuguese phrase note from the lines above',
     writes: '#pt',
@@ -150,6 +174,10 @@ const builtInShortCommands = [
     extensionName: 'Meu português',
   ),
 ];
+
+/// Issue markers the GitHub commands write, with their default GitHub label
+/// (a kinds.json `github_label` still wins).
+const githubIssueMarkers = {'fixit': 'bug', 'featurerequest': 'enhancement'};
 
 /// Built-in commands, then those of installed packs (their module record's
 /// `commands`). A pack command never replaces an earlier one of the same

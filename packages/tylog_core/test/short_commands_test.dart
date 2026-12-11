@@ -28,9 +28,12 @@ Map<String, Uint8List> pack(Object? commands) {
 }
 
 void main() {
-  test('built-in commands: OLT loan and the four PT tags', () {
+  test('built-in commands: OLT loan, GitHub issues, the four PT tags', () {
     expect(builtInShortCommands.map((c) => '${c.extension}:${c.name}'), [
       'olt:loan',
+      'github:bug',
+      'github:featurerequest',
+      'github:feature',
       'pt:pt',
       'pt:pt-audio',
       'pt:pt-ask',
@@ -118,6 +121,9 @@ void main() {
       final commands = await loadShortCommands(storage);
       expect(commands.map((c) => c.name), [
         'loan',
+        'bug',
+        'featurerequest',
+        'feature',
         'pt',
         'pt-audio',
         'pt-ask',

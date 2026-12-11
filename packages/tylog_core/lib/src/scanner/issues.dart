@@ -185,7 +185,17 @@ Future<List<IssueRef>> _scanIssues(
   final markers = configured == null
       ? discovered.take(12).map((e) => e.key).toList()
       : configured.map((name) => byName[name]?.id ?? name).toList();
-  if (markers.isEmpty) return [];
+  // ADR 0005: the GitHub short commands write these markers (/bug -> @fixit,
+  // /featurerequest -> @featurerequest), so they count before any use. An
+  // explicitly empty marker list still turns issues off.
+  for (final marker
+      in configured?.isEmpty == true
+          ? const <String>[]
+          : githubIssueMarkers.keys) {
+    if (!markers.contains(byName[marker]?.id ?? marker)) {
+      markers.add(byName[marker]?.id ?? marker);
+    }
+  }
   RegExp wordPattern(String word) => RegExp(
     '(?<![\\p{L}\\p{N}_])${RegExp.escape(word)}(?![\\p{L}\\p{N}_])',
     unicode: true,

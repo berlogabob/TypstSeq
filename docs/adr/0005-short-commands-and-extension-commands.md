@@ -18,7 +18,7 @@ Other tools use the same conventions (checked 2026-12-11). In Notion and Logseq,
 
 ## Decision
 
-1. **`/` is a typing shortcut and `@`/`#` words are what's saved.** Picking a command from the slash menu writes the readable form the app already understands. For example, `/bug` writes `@<Project> @fixit ...` and `/featurerequest` writes `@<Project> @feature ...`. Notes stay plain Typst and readable on every device. Existing `@TyLog @fixit` lines need no change.
+1. **`/` is a typing shortcut and `@`/`#` words are what's saved.** Picking a command from the slash menu writes the readable form the app already understands. For example, `/bug` writes `@<Project> @fixit ...` and `/featurerequest` writes `@<Project> @featurerequest ...` (a distinctive word, so ordinary lines with "feature" don't become issues). Notes stay plain Typst and readable on every device. Existing `@TyLog @fixit` lines need no change.
 2. **Typed `/loan` lines keep working** as a fallback (ADR 0003). The menu entry fills in the item and the person.
 3. **Extensions declare their commands as data**: name, one-line help, example, what the command writes, and which built-in action handles it (for example the OLT bridge or GitHub issues). Nothing in an extension executes; TyLog's built-in code does the work, behind the review card where it writes outside the vault. The same list feeds the slash menu, a Commands help page and the MCP server.
 

@@ -36,7 +36,7 @@ Future<void> sendIssueToGithub({
   final entry = registry[issue.marker];
   final label = entry is Map && entry['github_label'] is String
       ? entry['github_label'] as String
-      : issue.marker;
+      : githubIssueMarkers[issue.marker] ?? issue.marker;
   final date = DateTime.now().toIso8601String().substring(0, 10);
   final lineHash = sha256.convert(utf8.encode(issue.text)).toString();
   final lines = await vault.storage.exists(issue.notePath)
