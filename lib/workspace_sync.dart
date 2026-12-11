@@ -156,6 +156,38 @@ extension _WorkspaceSync on WorkspaceController {
       if (!_owns(opened, generation)) return null;
       final paths = files.map((file) => file.path).toSet();
       _seenRevisionFiles.removeWhere((path, _) => !paths.contains(path));
+      // An envelope whose parent is not here yet waits, and is tried again
+      // after the other files: read in file-name order, a child that came
+      // before its parent was recorded as a fork for good, and the stale
+      // head then became the parent of the next local save (AU.9).
+      final waiting = <({String path, RevisionEnvelope envelope})>[];
+      final readStamps = <String, (int, int)>{};
+      final unread = <String>{};
+      Future<RevisionReceiveResult> receive(RevisionEnvelope envelope) =>
+          revisionDatabase.transaction(() async {
+            var result = RevisionReceiveResult.duplicate;
+            final node = envelope.node;
+            if (node != null) {
+              result = await revisionDatabase.receiveRevision(
+                node: node,
+                revision: envelope.revision,
+              );
+              if (result == RevisionReceiveResult.conflict) {
+                revisionConflicts.add(envelope.revision.entityId);
+              }
+            }
+            final annotation = envelope.annotation;
+            if (annotation != null) {
+              if (await revisionDatabase.receiveAnnotationRevision(
+                    annotation: annotation,
+                    revision: envelope.revision,
+                  ) ==
+                  RevisionReceiveResult.conflict) {
+                revisionConflicts.add(envelope.revision.entityId);
+              }
+            }
+            return result;
+          });
       for (final file in files) {
         if (file.isDirectory || !file.path.endsWith('.json')) continue;
         try {
@@ -176,35 +208,40 @@ extension _WorkspaceSync on WorkspaceController {
           ).toList();
           if (!_owns(opened, generation)) return null;
           for (final envelope in envelopes) {
-            await revisionDatabase.transaction(() async {
-              final node = envelope.node;
-              if (node != null) {
-                if (await revisionDatabase.receiveRevision(
-                      node: node,
-                      revision: envelope.revision,
-                    ) ==
-                    RevisionReceiveResult.conflict) {
-                  revisionConflicts.add(envelope.revision.entityId);
-                }
-              }
-              final annotation = envelope.annotation;
-              if (annotation != null) {
-                if (await revisionDatabase.receiveAnnotationRevision(
-                      annotation: annotation,
-                      revision: envelope.revision,
-                    ) ==
-                    RevisionReceiveResult.conflict) {
-                  revisionConflicts.add(envelope.revision.entityId);
-                }
-              }
-            });
+            if (await receive(envelope) ==
+                RevisionReceiveResult.missingParent) {
+              waiting.add((path: file.path, envelope: envelope));
+            }
             if (!_owns(opened, generation)) return null;
           }
-          if (stamp != null) _seenRevisionFiles[file.path] = stamp;
+          if (stamp != null) readStamps[file.path] = stamp;
         } catch (_) {
           // A malformed or partial envelope is retried on the next sync.
+          unread.add(file.path);
         }
       }
+      for (var progress = true; waiting.isNotEmpty && progress;) {
+        progress = false;
+        for (final item in List.of(waiting)) {
+          try {
+            if (await receive(item.envelope) ==
+                RevisionReceiveResult.missingParent) {
+              continue;
+            }
+          } catch (_) {
+            unread.add(item.path);
+          }
+          waiting.remove(item);
+          progress = true;
+          if (!_owns(opened, generation)) return null;
+        }
+      }
+      // A file is done once none of its envelopes waits for a parent; the
+      // rest are read again on the next sync, when the parent may be here.
+      final open = {for (final item in waiting) item.path, ...unread};
+      readStamps.forEach((path, stamp) {
+        if (!open.contains(path)) _seenRevisionFiles[path] = stamp;
+      });
       if (!mapEquals(seenBefore, _seenRevisionFiles)) {
         await revisionDatabase.writeMetadata(
           WorkspaceController._seenRevisionsKey,

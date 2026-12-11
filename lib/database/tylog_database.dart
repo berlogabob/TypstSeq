@@ -281,7 +281,16 @@ typedef PendingRevisionUpload = ({
 
 /// [knownConflict]: a rejected (forked) revision seen before. It is reported
 /// once as [conflict]; later syncs re-read the same envelope and must stay quiet.
-enum RevisionReceiveResult { applied, duplicate, conflict, knownConflict }
+/// [missingParent]: the revision's parent is not in this database yet (its
+/// envelope comes in another file, or a later sync). Nothing is recorded; the
+/// caller retries once more envelopes are in (AU.9).
+enum RevisionReceiveResult {
+  applied,
+  duplicate,
+  conflict,
+  knownConflict,
+  missingParent,
+}
 
 @DriftDatabase(
   tables: [
@@ -1061,9 +1070,6 @@ class TyLogDatabase extends _$TyLogDatabase {
         revisions,
       )..where((table) => table.id.equals(revision.id))).getSingleOrNull();
       if (duplicate != null) return RevisionReceiveResult.duplicate;
-      if (await _isKnownFork(revision.id)) {
-        return RevisionReceiveResult.knownConflict;
-      }
       final head =
           await (select(revisions)
                 ..where(
@@ -1077,6 +1083,24 @@ class TyLogDatabase extends _$TyLogDatabase {
                 ])
                 ..limit(1))
               .getSingleOrNull();
+      final parentId = revision.parentRevisionId;
+      if (head?.id == parentId && await _isKnownFork(revision.id)) {
+        // Marked as a fork only because it arrived before its parent
+        // (envelopes were read in file-name order); it extends the head now.
+        await (delete(
+          databaseMetadata,
+        )..where((t) => t.key.equals('revision-fork:${revision.id}'))).go();
+      } else if (await _isKnownFork(revision.id)) {
+        return RevisionReceiveResult.knownConflict;
+      }
+      if (head?.id != parentId &&
+          parentId != null &&
+          await (select(
+                revisions,
+              )..where((t) => t.id.equals(parentId))).getSingleOrNull() ==
+              null) {
+        return RevisionReceiveResult.missingParent;
+      }
       if (head?.id != revision.parentRevisionId) {
         if (head != null) {
           await (delete(

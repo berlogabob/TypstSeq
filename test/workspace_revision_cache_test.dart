@@ -181,7 +181,9 @@ void main() {
                   id: 'remote-fork',
                   entityKind: 'node',
                   entityId: 'remote',
-                  parentRevisionId: 'missing-parent',
+                  // A sibling of remote-2: a real fork. A parent that is not
+                  // here yet waits instead (AU.9).
+                  parentRevisionId: 'remote-1',
                   payloadJson: '{}',
                   createdAtMs: 3,
                 ),
