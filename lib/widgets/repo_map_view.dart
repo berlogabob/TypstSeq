@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tylog_core/tylog_core.dart';
 
 import 'constants.dart';
+import 'loading.dart';
 
 /// The area map draws at most this many areas; more become a list only
 /// (node-link reads worse than a list past a few dozen nodes, Ghoniem 2005).
@@ -87,10 +88,7 @@ class _RepoMapViewState extends State<RepoMapView> {
             key: const Key('repo-map-update'),
             onPressed: busy ? null : _update,
             icon: busy
-                ? const SizedBox.square(
-                    dimension: kIconSmall,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const LoadingIndicator(size: kIconSmall, strokeWidth: 2)
                 : const Icon(Icons.refresh),
             label: Text(
               busy
