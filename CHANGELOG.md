@@ -5,6 +5,10 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Added
+
+- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict.
+
 ### Fixed
 
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
