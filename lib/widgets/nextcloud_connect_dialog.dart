@@ -121,6 +121,7 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
     TextInputType? keyboardType,
     String? hint,
     String? helper,
+    String? errorText,
     TextInputAction textInputAction = TextInputAction.next,
   }) => TextField(
     controller: controller,
@@ -137,8 +138,30 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
       labelText: label,
       hintText: hint,
       helperText: helper,
+      errorText: errorText,
     ),
   );
+
+  /// Why Check folder stays off for the typed server address, or null.
+  /// It used to stay disabled without a word for `cloud.example.com` (AU.5).
+  String? serverProblem() {
+    final text = url.text.trim();
+    if (text.isEmpty) return null;
+    final server = Uri.tryParse(text);
+    if (server == null || !server.hasScheme || server.host.isEmpty) {
+      return 'Start with https://, for example https://$text';
+    }
+    if (NextcloudConfig(
+      serverUrl: text,
+      username: 'login',
+      password: 'login',
+    ).isReady) {
+      return null;
+    }
+    return server.scheme == 'http'
+        ? 'Use https:// (http only works for this device)'
+        : 'Enter a valid https:// address';
+  }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -147,6 +170,9 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
       child: AutofillGroup(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          // Room between fields, so a floating label does not overlap the
+          // field above it (AU.5).
+          spacing: kSpace12,
           children: [
             field(
               url,
@@ -154,6 +180,7 @@ class _NextcloudConnectDialogState extends State<NextcloudConnectDialog> {
               keyboardType: TextInputType.url,
               hint: 'https://cloud.example.com',
               autofillHints: const [AutofillHints.url],
+              errorText: serverProblem(),
             ),
             DropdownButtonFormField<String>(
               initialValue: kind,

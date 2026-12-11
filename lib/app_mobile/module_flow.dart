@@ -1,7 +1,9 @@
 part of '../app_mobile.dart';
 
 extension _ModuleFlow on _HomeScreenState {
-  Future<void> _showModules() async {
+  /// [onChosen] runs once the sheet closes with a choice: Settings passes
+  /// its close there, so dismissing the sheet returns to Settings (AU.3).
+  Future<void> _showModules({VoidCallback? onChosen}) async {
     if (dirty && !await _save(syncAfter: false)) return;
     final v = vault;
     if (!mounted || v == null) return;
@@ -92,6 +94,7 @@ extension _ModuleFlow on _HomeScreenState {
         ),
       );
       if (choice == null || !mounted) return;
+      onChosen?.call();
       if (choice.action == 'install') {
         await _installModule();
         return;

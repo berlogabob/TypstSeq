@@ -108,7 +108,11 @@ extension _SettingsFlow on _HomeScreenState {
                       );
                 return SettingsSheet(
                   workspace: workspace,
-                  onOpenPath: (path) => unawaited(_openPath(path)),
+                  onOpenPath: (path) {
+                    // Open the note in front, not behind the Settings pages.
+                    _closeSettings(context);
+                    unawaited(_openPath(path));
+                  },
                   onOpenProcessing: () => unawaited(_showProcessing()),
                   storage: vault?.storage,
                   calendarSettings: workspace.calendarSettings,
@@ -231,10 +235,11 @@ extension _SettingsFlow on _HomeScreenState {
                           Future.value(),
                     );
                   },
-                  onManageVaults: () {
-                    _closeSettings(context);
-                    _showVaults();
-                  },
+                  onManageVaults: () => _showVaults(
+                    onAction: () {
+                      if (context.mounted) _closeSettings(context);
+                    },
+                  ),
                   onNextcloud: () {
                     _closeSettings(context);
                     unawaited(_showSyncDashboard());
@@ -266,9 +271,14 @@ extension _SettingsFlow on _HomeScreenState {
                     _closeSettings(context);
                     await _updateModule(module);
                   },
+                  // Sheets open over Settings, so Back returns there instead
+                  // of dropping the whole Settings stack (AU.3).
                   onInstallModule: () async {
-                    _closeSettings(context);
-                    await _showModules();
+                    await _showModules(
+                      onChosen: () {
+                        if (context.mounted) _closeSettings(context);
+                      },
+                    );
                   },
                   onProblems: () {
                     _closeSettings(context);
@@ -284,10 +294,9 @@ extension _SettingsFlow on _HomeScreenState {
                     _closeSettings(context);
                     unawaited(_relinkVault());
                   },
-                  onSemanticSearch: () {
-                    _closeSettings(context);
-                    unawaited(_showSemanticSearch());
-                  },
+                  onSemanticSearch: () => unawaited(_showSemanticSearch()),
+                  // Typst help inserts snippets into the open note, so it
+                  // opens over the editor, not over Settings.
                   onTypstHelp: () {
                     _closeSettings(context);
                     unawaited(_showTypstHelp());

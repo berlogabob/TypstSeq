@@ -217,6 +217,42 @@ extension _ReadingFlow on _HomeScreenState {
     );
   }
 
+  /// Deletes a regular page after a confirm that says how many pages link
+  /// to it (AU.4). Moves the editor to Today first, like [_deleteArticle].
+  Future<void> _deletePage(NoteRef ref) async {
+    if (vault == null || !canDeletePage(ref.path)) return;
+    final linking = {
+      ...?index?.backlinksByTarget[ref.path],
+    }.where((path) => path != ref.path).length;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Delete page?',
+      message: [
+        '"${ref.title}" will be removed from the vault.',
+        if (linking > 0)
+          '$linking ${linking == 1 ? 'page links' : 'pages link'} to it; '
+              'those links will no longer open anything.',
+      ].join(' '),
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    if (note == ref.path && !await _openToday()) {
+      if (mounted) showSnack(context, 'Could not save the open page.');
+      return;
+    }
+    try {
+      if (!await workspace.deleteNote(ref.path)) {
+        throw StateError('The page changed while it was being deleted');
+      }
+    } catch (error) {
+      if (mounted) showSnack(context, 'Could not delete ${ref.title}: $error');
+      return;
+    }
+    await workspace.refreshIndex(always: true);
+    if (mounted) showSnack(context, 'Deleted ${ref.title}');
+  }
+
   Future<void> _deleteArticle(NoteRef ref, {bool logDeleted = true}) async {
     final v = vault;
     if (v == null) return;

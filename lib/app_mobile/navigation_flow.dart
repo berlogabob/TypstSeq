@@ -901,16 +901,25 @@ extension _NavigationFlow on _HomeScreenState {
           title,
           label: 'Title',
           autofocus: true,
-          onSubmitted: (value) => Navigator.pop(context, value),
+          // An empty title closed the dialog without a page or a word
+          // (AU.5): Create waits for a title instead.
+          onSubmitted: (value) {
+            if (value.trim().isNotEmpty) Navigator.pop(context, value);
+          },
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, title.text),
-            child: const Text('Create'),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: title,
+            builder: (context, value, _) => FilledButton(
+              onPressed: value.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.pop(context, title.text),
+              child: const Text('Create'),
+            ),
           ),
         ],
       ),

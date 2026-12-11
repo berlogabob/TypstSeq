@@ -325,7 +325,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Share as PDF'), findsOneWidget);
     expect(find.text('Build PDF'), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
+    // The More sheet can reach the top of the screen; close it directly.
+    Navigator.of(tester.element(find.text('Share as PDF'))).pop();
     await tester.pumpAndSettle();
 
     await _open(
@@ -340,7 +341,8 @@ void main() {
       await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
       if (find.text('Build PDF').evaluate().isNotEmpty || i == 100) break;
-      await tester.tapAt(const Offset(10, 10));
+      // The More sheet can reach the top of the screen; close it directly.
+      Navigator.of(tester.element(find.text('Share as PDF'))).pop();
       await tester.pumpAndSettle();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
