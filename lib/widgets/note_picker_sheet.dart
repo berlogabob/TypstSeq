@@ -129,11 +129,19 @@ class NotePickerSheet extends StatelessWidget {
     this.createLabelFor,
     this.showDismissHint = true,
     this.subtitleFor = _idSubtitle,
+    this.pendingNotes,
   });
 
   static const createSentinel = 'create';
 
+  /// Shown at once; [pendingNotes], when given, replaces them once it
+  /// completes with a list (null keeps these).
   final List<NoteRef> notes;
+
+  /// A fuller list still loading, such as the paged database read. The sheet
+  /// opens straight away with [notes] and a progress bar instead of waiting
+  /// for it (AU.5: the Note link picker took ~2 s to appear).
+  final Future<List<NoteRef>?>? pendingNotes;
   final String? heading;
 
   /// Label for the create row; null hides it.
@@ -165,6 +173,7 @@ class NotePickerSheet extends StatelessWidget {
       createSubtitle: createSubtitle,
       showDismissHint: showDismissHint,
       subtitleFor: subtitleFor,
+      pendingNotes: pendingNotes,
     ),
   );
 }
@@ -182,9 +191,11 @@ class _PickerList extends StatefulWidget {
     this.createSubtitle,
     this.autofocus = false,
     this.inlineTitle = false,
+    this.pendingNotes,
   });
 
   final List<NoteRef> notes;
+  final Future<List<NoteRef>?>? pendingNotes;
   final String? heading;
   final String? createLabel;
   final String Function(String typed)? createLabelFor;
@@ -201,6 +212,25 @@ class _PickerList extends StatefulWidget {
 class _PickerListState extends State<_PickerList> {
   var _query = '';
   var _visibleLimit = 50;
+  late List<NoteRef> _notes = widget.notes;
+  late bool _loading = widget.pendingNotes != null;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.pendingNotes?.then(
+      (loaded) {
+        if (!mounted) return;
+        setState(() {
+          if (loaded != null) _notes = loaded;
+          _loading = false;
+        });
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _loading = false);
+      },
+    );
+  }
 
   /// 0 exact title or alias, 1 title prefix, 2 a title word starting with
   /// [q], 3 elsewhere in the title, 4 alias, 5 id; null when nothing matches.
@@ -230,7 +260,7 @@ class _PickerListState extends State<_PickerList> {
     final q = _query.trim().toLowerCase();
     // Best match first, vault order within a tier.
     final tiers = List.generate(6, (_) => <NoteRef>[]);
-    for (final note in widget.notes) {
+    for (final note in _notes) {
       final rank = q.isEmpty ? 0 : _rank(note, q);
       if (rank != null) tiers[rank].add(note);
     }
@@ -240,7 +270,7 @@ class _PickerListState extends State<_PickerList> {
     final create =
         widget.createLabelFor != null &&
             typed.isNotEmpty &&
-            !widget.notes.any(
+            !_notes.any(
               (n) =>
                   n.title.toLowerCase() == q ||
                   n.aliases.any((a) => a.toLowerCase() == q),
@@ -273,6 +303,11 @@ class _PickerListState extends State<_PickerList> {
           autofocus: widget.autofocus,
           onChanged: (value) => setState(() => _query = value),
         ),
+        if (_loading)
+          const LinearProgressIndicator(
+            key: ValueKey('note-picker-loading'),
+            minHeight: 2,
+          ),
         Flexible(
           child: ListView(
             shrinkWrap: true,
