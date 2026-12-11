@@ -148,6 +148,22 @@ const _tools = [
     },
   },
   {
+    'name': 'repo_map',
+    'description':
+        'Map of a GitHub repository mapped in TyLog: areas (folders) and '
+        'what each uses, the most imported files with their declarations, '
+        'outside packages. Give area for that area\'s files. Without repo, '
+        'lists the mapped repositories.',
+    'inputSchema': {
+      'type': 'object',
+      'properties': {
+        'repo': {'type': 'string', 'description': 'owner/name'},
+        'area': {'type': 'string'},
+        'budget': {'type': 'integer', 'minimum': 200, 'maximum': 40000},
+      },
+    },
+  },
+  {
     'name': 'get_note',
     'description': 'Read a note by its unique TyLog ID.',
     'inputSchema': {
@@ -239,6 +255,50 @@ Future<Object> _call(Directory root, Object? params) async {
   }
   final name = params['name'];
   final args = params['arguments'] as Map;
+  if (name == 'repo_map') {
+    final repo = args['repo'], area = args['area'], budget = args['budget'];
+    if ((repo != null && repo is! String) ||
+        (area != null && area is! String) ||
+        (budget != null &&
+            (budget is! int || budget < 200 || budget > 40000))) {
+      return reply('Invalid arguments', error: true);
+    }
+    final folder = Directory('${root.path}/$repoMapDir');
+    if (repo == null) {
+      final names = !await folder.exists()
+          ? <String>[]
+          : [
+              await for (final f in folder.list())
+                if (f is File && f.path.endsWith('.json'))
+                  f.uri.pathSegments.last
+                      .replaceFirst(RegExp(r'\.json$'), '')
+                      .replaceFirst('__', '/'),
+            ];
+      names.sort();
+      return reply(
+        names.isEmpty
+            ? 'No repositories are mapped yet. In TyLog, open a note about a '
+                  'GitHub repository and choose Repo map.'
+            : 'Mapped repositories:\n${names.map((n) => '- $n').join('\n')}',
+      );
+    }
+    final ref = parseGitHubRepo(repo as String);
+    final file = ref == null ? null : File('${root.path}/${repoMapPath(ref)}');
+    if (file == null || !await file.exists()) {
+      return reply(
+        'No map for $repo. Call repo_map without repo to list maps.',
+        error: true,
+      );
+    }
+    final map = RepoMap.decode(await file.readAsString());
+    return reply(
+      repoMapSummary(
+        map,
+        area: area as String?,
+        budget: budget as int? ?? 6000,
+      ),
+    );
+  }
   if (name == 'upsert_record') {
     final kind = args['kind'], id = args['id'], title = args['title'];
     final owner = args['owner'], properties = args['properties'];

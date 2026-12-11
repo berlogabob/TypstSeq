@@ -384,6 +384,42 @@ void main() {
     expect(home.workspace.dirty, isFalse);
     expect(await tester.runAsync(() => file.readAsString()), 'External text');
   });
+  testWidgets('a clipped GitHub page offers its repo map', (tester) async {
+    final root = await tester.runAsync(
+      () => Directory.systemTemp.createTemp('repo-map-strip'),
+    );
+    addTearDown(() => root!.delete(recursive: true));
+    await tester.pumpWidget(
+      const MaterialApp(home: HomeScreen(startup: _emptyStartup)),
+    );
+    await tester.pump();
+    final dynamic home = tester.state(find.byType(HomeScreen));
+    home.workspace.vault = Vault.withStorage(LocalVaultStorage(root!));
+    const source =
+        '#show: tylog.note.with(id: "clip", title: "Demo PR", kind: "article", '
+        'properties: ("url": "https://github.com/me/demo/pull/7",))\n\nText\n';
+    const path = 'articles/Demo PR.typ';
+    home.workspace.index = VaultIndex(
+      notesByPath: {path: scanNote(path, source)},
+      backlinksByTarget: const {},
+    );
+    home.workspace.replaceNote(path, source);
+    home.sourceController.text = source;
+    home.richController.loadSource(source);
+    home.mode = 'normal';
+    home.primaryDestination = 0;
+    home.workspace.notifyListeners();
+    await tester.pump();
+    expect(find.text('Repo map · me/demo'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('note-repo-map')));
+    // The saved map is read from disk before the page opens.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Map this repository'), findsOneWidget);
+    expect(find.text('Demo PR'), findsWidgets);
+  });
   for (final (kind, label) in [
     ('audio', 'Audio'),
     ('screenshot', 'Screenshot'),

@@ -321,6 +321,9 @@ Checked against the four reports and against what the thesis literature already 
 
 **Suggested order for the extra review:** 1, 2, 3, 6 first (they can change decisions or the thesis method), then 4, 5, 7, 8, 9, then 10–15. Each round becomes a file in `docs/research/` and is merged back here.
 
+## First slice built (2026-12-11)
+Repo map, before phase A: `docs/adr/0004-repo-map-first-slice.md`. A deterministic Dart extractor in `tylog_core` (declarations and imports by line rules, areas by folder), the map saved in `_system/derived/repo-map@1/`, a scoped map page in the app and MCP `repo_map`. It does not trace calls and has no gate yet; phases C, D and F replace or absorb it.
+
 ## Phases (each merges alone and passes its gate; one release at the end)
 - **A. Contract.**
   - ADR "Derivation, runs and sources": the PROV-O mapping, key format, run record.
