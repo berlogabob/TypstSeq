@@ -221,7 +221,12 @@ class P2pService extends ChangeNotifier {
   }
 
   Future<bool> syncWith(String peerId) async {
-    final ok = await syncPeer(await peerConfig(peerId));
+    final config = await peerConfig(peerId);
+    // A sync against a peer that dropped off the network used to sit for
+    // ~49 s on its first request (the loopback port accepts; the tunnel
+    // behind it waits). One short probe first keeps the poll loop quick.
+    if (!await _reachable(config)) return false;
+    final ok = await syncPeer(config);
     if (ok) await _markSynced(peerId);
     return ok;
   }
@@ -266,6 +271,29 @@ class P2pService extends ChangeNotifier {
     );
   }
 
+  /// Any HTTP answer from the peer's DAV root within [probeTimeout], even a
+  /// 401 or 405, means the tunnel reaches it.
+  Future<bool> _reachable(NextcloudConfig config) async {
+    final client = HttpClient()..connectionTimeout = probeTimeout;
+    try {
+      final request = await client
+          .openUrl('OPTIONS', Uri.parse(config.serverUrl))
+          .timeout(probeTimeout);
+      final response = await request.close().timeout(probeTimeout);
+      await response.drain<void>().timeout(probeTimeout);
+      return true;
+    } on IOException {
+      return false;
+    } on TimeoutException {
+      return false;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// How long a peer may take to answer before this pass skips it.
+  static const probeTimeout = Duration(seconds: 6);
+
   Future<bool> _notify(String peerId) async {
     final config = await peerConfig(peerId);
     final client = HttpClient()
@@ -291,6 +319,10 @@ class P2pService extends ChangeNotifier {
       client.close(force: true);
     }
   }
+
+  /// Whether this device runs the sync with [peerId] (and so records the
+  /// pair's conflicts); the other side only serves its vault.
+  bool leads(String peerId) => _leads(peerId);
 
   bool _leads(String peerId) => (_nodeId ?? '').compareTo(peerId) < 0;
 

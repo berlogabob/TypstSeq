@@ -117,9 +117,13 @@ class _DevicesPageState extends State<DevicesPage> {
     final error = widget.peerErrors[peer.nodeId];
     if (error != null) return 'Last try failed: $error';
     final last = peer.lastSyncAt;
-    if (last == null) return 'Not synced yet';
     final route = peer.lastRoute == 'relay' ? ' · via relay' : '';
-    return 'Synced ${_ago(last)}$route';
+    final state = last == null
+        ? 'Not synced yet'
+        : 'Synced ${_ago(last)}$route';
+    // The leading device keeps the pair's conflict list; say where it is.
+    if (!service.running || service.leads(peer.nodeId)) return state;
+    return '$state\nConflicts with this device are listed on ${peer.name}';
   }
 
   static String _ago(DateTime at) {
