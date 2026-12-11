@@ -3,7 +3,9 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## 0.38.1+204
+## 0.38.1+205
+
+(0.38.1+204 was tagged but not published: the Windows build machine lacked unzip.)
 
 ### Added
 
