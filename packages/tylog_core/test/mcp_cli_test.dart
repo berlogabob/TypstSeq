@@ -478,6 +478,25 @@ void main() {
       );
     });
 
+    test('short_commands lists the extension commands', () async {
+      final result = await request(2, 'tools/call', {
+        'name': 'short_commands',
+        'arguments': <String, Object>{},
+      });
+      final rows =
+          jsonDecode((result['content'] as List).single['text'] as String)
+              as List;
+      expect(rows.first, {
+        'name': 'loan',
+        'help': 'Lend equipment: who, then the items',
+        'writes': '/loan ',
+        'example':
+            '- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor',
+        'extension': 'olt',
+      });
+      expect(rows.map((r) => r['name']), contains('pt-audio'));
+    });
+
     test('saves dialog, avoids collisions, and saves summaries', () async {
       const code = '```bash\nssh user@example.com\n```';
       final args = <String, Object>{

@@ -142,6 +142,10 @@ Today, Tasks, Journal, Calendar, Search and saved queries use the same task row,
 
 Write a loan the way you'd say it, with `/loan` before the items: `- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor`. The person goes before `/loan` (or after the items as `to <person>`), add `due friday` for a return date, and separate several items with commas. Type `/lo` to pick `/loan` from the slash menu. The review card turns the line into a loan task; items that aren't in the inventory are listed as a warning. `/loan return <items>` closes the loan.
 
+### Short commands from extensions
+
+Outside a task, `/` also offers the commands of your extensions, each with a line of help: `/loan` (OpenLabTwin), and `/pt`, `/pt-audio`, `/pt-ask`, `/pt-ask-audio` (Meu português, they write the `#pt` tags). Picking one writes its text into the line. Settings > Extensions > Short commands lists every command with an example.
+
 ## Images
 
 An attached image splits the paragraph at the cursor and sits on its own line. Tap it for S (33%), M (60%) or Full (100%) width, left/centre/right alignment, move up/down and delete. Size and alignment are saved as Typst and appear in the PDF. Existing images keep their source until changed; images inside list items stay inline.

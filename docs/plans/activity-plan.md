@@ -3337,10 +3337,10 @@ Evidence: `audit/2026-12-10-0516/crawl-notes.md` (gitignored, on the Mac only: s
 Andre chose 2026-12-11: `/` is a menu shortcut, notes keep readable `@`/`#` words; extensions declare commands as data (menu, help page, MCP).
 - [x] SC.1 (done 2026-12-11: typedLoanOffers, `missingEquipment` on the offer + card warning "Not in inventory: …"; borrower name drops role words and numbers for person resolution; packages/tylog_core/test/typed_loan_line_test.dart) `/loan` reads lines as written: `/loan` anywhere in the line, borrower text before it (`student Petya 20262033`), several items split by commas; one review card per item
 - [x] SC.2 (done 2026-12-11: outside a task the menu offers /loan, which writes `/loan ` for the typed line; test/sc/loan_menu_test.dart) `/loan` in the slash menu
-- [ ] SC.3 command list format for extensions (name, help, example, writes, action) + loader; OLT, PT (`#pt`, `#pt-audio`, `#pt-ask`, `#pt-ask-audio`) and GitHub lists
-- [ ] SC.4 slash menu and a Commands help page read the list
+- [x] SC.3 (done 2026-12-11: tylog_core short_commands.dart — ShortCommand {name, help, writes, example}, parseShortCommands (reserved task names refused), builtInShortCommands (olt loan, pt x4), pack manifest `commands` validated in ModulePack.parse and kept in the module record, loadShortCommands; GitHub list comes with SC.5) command list format for extensions (name, help, example, writes, action) + loader; OLT, PT (`#pt`, `#pt-audio`, `#pt-ask`, `#pt-ask-audio`) and GitHub lists
+- [x] SC.4 (done 2026-12-11: shortCommandRegistry refreshed with the kind registry; slash menu outside a task lists the commands with their help and writes `writes`; Settings > Extensions > Short commands page; test/sc/loan_menu_test.dart) slash menu and a Commands help page read the list
 - [ ] SC.5 GitHub: `/bug` -> `@<Project> @fixit`, `/featurerequest` (alias `/feature`) -> `@<Project> @feature`, `/done` on an issue line closes it on GitHub too
-- [ ] SC.6 MCP server lists the same commands
+- [x] SC.6 (done 2026-12-11: MCP tool `short_commands`, docs/mcp.md, mcp_cli_test) MCP server lists the same commands
 - [ ] SC.7 OLT sync on (W36.25) so loans reach OpenLabTwin; ESP32 into the inventory
 
 ## Repo map (2026-12-11): first slice of the code atlas

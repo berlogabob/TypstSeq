@@ -503,7 +503,12 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
             [
               for (final command
                   in widget.controller.currentTaskBlockId == null
-                      ? const ['todo', 'task', 'loan']
+                      ? [
+                          'todo',
+                          'task',
+                          for (final command in shortCommandRegistry.value)
+                            command.name,
+                        ]
                       : taskCommands.where((c) => c != 'task'))
                 if (command.startsWith(trigger.query.toLowerCase())) command,
             ]..sort(

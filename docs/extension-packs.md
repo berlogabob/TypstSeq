@@ -42,6 +42,23 @@ scripts, app code, or arbitrary vault paths. Upgrade and uninstall only replace
 or remove files that still match the prior installed bytes; user edits and
 unowned pre-existing files are kept.
 
+### Short commands
+
+Optional `commands` declares the pack's slash commands (ADR 0005). Each entry
+has `name` (`[a-z][a-z0-9-]{0,31}`, not one of the editor's task commands such
+as `todo`, `done` or `due`), `help` (one line, up to 120 characters), `writes`
+(one line, the text written in place of `/name`), and optional `example`. A
+malformed entry rejects the pack. Commands only write text, which TyLog then
+reads like anything typed; nothing executes. A name already taken by a
+built-in command or an earlier pack is ignored. The slash menu, Settings >
+Extensions > Short commands and the MCP server list them.
+
+```text
+"commands": [
+  { "name": "element", "help": "Link a chemical element", "writes": "#element ", "example": "Today: #element Fe" }
+]
+```
+
 ## Install record
 
 The app stores one record at `_system/modules/<id>.json`. `files` maps each
@@ -58,6 +75,7 @@ The app may add update-check fields, and older records may omit newer fields.
   "unit": "lessons",
   "start": "2026-11-05",
   "source": { "github": "example/demo-lessons" },
+  "commands": null,
   "files": {
     "projects/demo-lesson/lesson-1.typ": "<sha256 of installed bytes>",
     "assets/modules/demo-lesson/audio/lesson-1.mp3": "<sha256 of installed bytes>"

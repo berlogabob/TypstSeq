@@ -9,6 +9,7 @@ their history is in the commit log and the GitHub release notes.
 
 - Typed loans read lines as you write them: `- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor`. `/loan` can be anywhere in the line, the person can be written before it, and several items are separated by commas. Items that aren't in the inventory are shown as a warning on the card. `/loan out … to …` and `/loan return …` still work.
 - `/loan` is in the slash menu.
+- Extensions list their short commands. The slash menu shows each with a line of help, and Settings > Extensions > Short commands lists them all. Built in: OpenLabTwin `/loan`, and Meu português `/pt`, `/pt-audio`, `/pt-ask`, `/pt-ask-audio` (they write the `#pt` tags). A pack can add its own in its manifest's `commands`; a command only writes text, it never runs anything.
 
 ## 0.38.2+206
 

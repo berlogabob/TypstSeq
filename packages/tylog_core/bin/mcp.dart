@@ -164,6 +164,15 @@ const _tools = [
     },
   },
   {
+    'name': 'short_commands',
+    'description':
+        'Short commands TyLog extensions offer in the slash menu: name, help, '
+        'the text each writes into a note, an example. To use one, write that '
+        'text into a line (for example with daily_append); TyLog reads it like '
+        'anything typed.',
+    'inputSchema': {'type': 'object', 'properties': {}},
+  },
+  {
     'name': 'get_note',
     'description': 'Read a note by its unique TyLog ID.',
     'inputSchema': {
@@ -255,6 +264,12 @@ Future<Object> _call(Directory root, Object? params) async {
   }
   final name = params['name'];
   final args = params['arguments'] as Map;
+  if (name == 'short_commands') {
+    final commands = await loadShortCommands(LocalVaultStorage(root));
+    return reply(
+      jsonEncode([for (final command in commands) command.toJson()]),
+    );
+  }
   if (name == 'repo_map') {
     final repo = args['repo'], area = args['area'], budget = args['budget'];
     if ((repo != null && repo is! String) ||
