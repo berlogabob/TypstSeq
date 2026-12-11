@@ -2356,6 +2356,12 @@ void main() {
       ),
     );
 
+    // The first Back closes the still-open Reading settings menu (AU.14),
+    // the second leaves the reader.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byKey(const Key('reading-fullscreen')), findsNothing);
+    expect(find.byKey(const Key('rich-journal-editor')), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(find.byKey(const Key('rich-journal-editor')), findsOneWidget);
