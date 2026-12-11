@@ -1,0 +1,163 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+/// Merges two versions of a note that both gained lines since they split,
+/// or returns null when they really disagree.
+///
+/// The common case is a daily note where two devices each added an entry
+/// ("- 17:38 …" on the PC, "- 17:45 …" on the phone, 2026-12-11). Without a
+/// merge the later upload replaced the other, or sync stopped for a choice
+/// with one obviously right answer: keep both.
+///
+/// There is no common ancestor here, only the two copies, so the rule is
+/// conservative: every line of both sides is kept, in order. Where the two
+/// sides differ at the same place, the merge only goes ahead when both
+/// sides' lines there are timed journal entries (`- HH:MM …`, with their
+/// indented continuation lines); those are interleaved by time, local first
+/// on a tie, and an entry present on both sides is kept once. Anything else
+/// there (a changed title, tag row or paragraph) stays a conflict.
+///
+/// Only notes (`.typ`, `.md`, `.txt`), only valid UTF-8, and only when both
+/// sides use the same line endings.
+Uint8List? mergeAddedLines({
+  required List<int> local,
+  required List<int> remote,
+  required String path,
+}) {
+  final lower = path.toLowerCase();
+  if (!(lower.endsWith('.typ') ||
+      lower.endsWith('.md') ||
+      lower.endsWith('.txt'))) {
+    return null;
+  }
+  if (lower.startsWith('_system/') || lower.startsWith('.tylog/')) return null;
+  final String localText;
+  final String remoteText;
+  try {
+    localText = utf8.decode(local);
+    remoteText = utf8.decode(remote);
+  } on FormatException {
+    return null;
+  }
+  if (localText == remoteText) return null;
+  final crlf = localText.contains('\r\n');
+  if (crlf != remoteText.contains('\r\n')) return null;
+  final newline = crlf ? '\r\n' : '\n';
+  final a = localText.split(newline);
+  final b = remoteText.split(newline);
+  // A file ending in a newline splits into a last empty element; keep the
+  // ending of whichever side had one.
+  final trailing =
+      (a.isNotEmpty && a.last.isEmpty) || (b.isNotEmpty && b.last.isEmpty);
+  if (a.isNotEmpty && a.last.isEmpty) a.removeLast();
+  if (b.isNotEmpty && b.last.isEmpty) b.removeLast();
+  if (a.length * b.length > _maxCells) return null;
+
+  final merged = <String>[];
+  var i = 0;
+  var j = 0;
+  final lcs = _lcsTable(a, b);
+  final localOnly = <String>[];
+  final remoteOnly = <String>[];
+  bool flush() {
+    if (localOnly.isEmpty || remoteOnly.isEmpty) {
+      merged
+        ..addAll(localOnly)
+        ..addAll(remoteOnly);
+    } else {
+      final entries = _interleave(localOnly, remoteOnly);
+      if (entries == null) return false;
+      merged.addAll(entries);
+    }
+    localOnly.clear();
+    remoteOnly.clear();
+    return true;
+  }
+
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] == b[j]) {
+      if (!flush()) return null;
+      merged.add(a[i]);
+      i++;
+      j++;
+    } else if (j >= b.length ||
+        (i < a.length &&
+            lcs[(i + 1) * (b.length + 1) + j] >=
+                lcs[i * (b.length + 1) + j + 1])) {
+      localOnly.add(a[i++]);
+    } else {
+      remoteOnly.add(b[j++]);
+    }
+  }
+  if (!flush()) return null;
+  final text = merged.join(newline) + (trailing ? newline : '');
+  return utf8.encode(text);
+}
+
+/// Line pairs compared at most; past this the files are not notes two
+/// people typed into, and a conflict is the honest answer.
+const _maxCells = 4000000;
+
+final _timedEntry = RegExp(r'^\s*[-+*] (\d{1,2}):(\d{2})\b');
+
+/// lcs[i][j] = length of the longest common subsequence of a[i..] and b[j..].
+Uint32List _lcsTable(List<String> a, List<String> b) {
+  final width = b.length + 1;
+  final table = Uint32List((a.length + 1) * width);
+  for (var i = a.length - 1; i >= 0; i--) {
+    for (var j = b.length - 1; j >= 0; j--) {
+      table[i * width + j] = a[i] == b[j]
+          ? table[(i + 1) * width + j + 1] + 1
+          : (table[(i + 1) * width + j] > table[i * width + j + 1]
+                ? table[(i + 1) * width + j]
+                : table[i * width + j + 1]);
+    }
+  }
+  return table;
+}
+
+/// Both sides' differing lines, as timed entries in time order; null when
+/// either side has a line that is not part of a timed entry.
+List<String>? _interleave(List<String> local, List<String> remote) {
+  final left = _entries(local);
+  final right = _entries(remote);
+  if (left == null || right == null) return null;
+  final all =
+      [
+        for (final (index, entry) in left.indexed) (entry, 0, index),
+        for (final (index, entry) in right.indexed) (entry, 1, index),
+      ]..sort((x, y) {
+        final byTime = x.$1.minutes.compareTo(y.$1.minutes);
+        if (byTime != 0) return byTime;
+        final bySide = x.$2.compareTo(y.$2);
+        return bySide != 0 ? bySide : x.$3.compareTo(y.$3);
+      });
+  final seen = <String>{};
+  return [
+    for (final (entry, _, _) in all)
+      if (seen.add(entry.lines.join('\n'))) ...entry.lines,
+  ];
+}
+
+typedef _Entry = ({int minutes, List<String> lines});
+
+List<_Entry>? _entries(List<String> lines) {
+  final entries = <_Entry>[];
+  for (final line in lines) {
+    final match = _timedEntry.firstMatch(line);
+    if (match != null) {
+      entries.add((
+        minutes: int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!),
+        lines: [line],
+      ));
+    } else if (entries.isNotEmpty &&
+        (line.trim().isEmpty ||
+            line.startsWith(' ') ||
+            line.startsWith('\t'))) {
+      entries.last.lines.add(line);
+    } else {
+      return null;
+    }
+  }
+  return entries;
+}
