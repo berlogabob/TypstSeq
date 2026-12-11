@@ -62,6 +62,7 @@ class P2pService extends ChangeNotifier {
   StreamSubscription<native.PairedPeer>? _pairedEvents;
   final _secrets = <String, String>{};
   final _openPorts = <String, int>{};
+  final _servedTimers = <String, Timer>{};
 
   /// Why P2P is off on this device (a build without the native feature), or
   /// null while it runs.
@@ -92,9 +93,14 @@ class P2pService extends ChangeNotifier {
         generation: vault.writeGeneration,
         authorize: (user, password) {
           final expected = _secrets[user];
-          return expected != null &&
+          final ok =
+              expected != null &&
               expected.isNotEmpty &&
               constantTimeEquals(password, expected);
+          // The serving side has no sync of its own to finish: a peer's
+          // requests are its sign of life, recorded once they settle.
+          if (ok) _servedSoon(user);
+          return ok;
         },
         onWritten: (path) {
           vault.restoreWriteMarkers(path, stale: true, pendingSync: true);
@@ -125,6 +131,10 @@ class P2pService extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    for (final timer in _servedTimers.values) {
+      timer.cancel();
+    }
+    _servedTimers.clear();
     await _pairedEvents?.cancel();
     _pairedEvents = null;
     for (final peer in _openPorts.keys.toList()) {
@@ -212,19 +222,37 @@ class P2pService extends ChangeNotifier {
 
   Future<bool> syncWith(String peerId) async {
     final ok = await syncPeer(await peerConfig(peerId));
-    if (ok) {
-      final route = await native.p2pPeerRoute(peerId);
-      await savePeers([
-        for (final peer in peers())
-          peer.nodeId == peerId
-              ? peer.copyWith(
-                  lastSyncAt: DateTime.now().toUtc(),
-                  lastRoute: route,
-                )
-              : peer,
-      ]);
-    }
+    if (ok) await _markSynced(peerId);
     return ok;
+  }
+
+  /// Records a finished exchange with [peerId] and refreshes an open Devices
+  /// page, which otherwise kept showing "Not synced yet".
+  Future<void> _markSynced(String peerId) async {
+    String? route;
+    try {
+      route = await native.p2pPeerRoute(peerId);
+    } catch (_) {
+      // The route is a detail; the time is what the page needs.
+    }
+    await savePeers([
+      for (final peer in peers())
+        peer.nodeId == peerId
+            ? peer.copyWith(
+                lastSyncAt: DateTime.now().toUtc(),
+                lastRoute: route,
+              )
+            : peer,
+    ]);
+    notifyListeners();
+  }
+
+  void _servedSoon(String peerId) {
+    _servedTimers[peerId]?.cancel();
+    _servedTimers[peerId] = Timer(const Duration(seconds: 3), () {
+      _servedTimers.remove(peerId);
+      if (running) unawaited(_markSynced(peerId));
+    });
   }
 
   Future<NextcloudConfig> peerConfig(String peerId) async {
@@ -272,11 +300,15 @@ class P2pService extends ChangeNotifier {
       sha256.convert(utf8.encode('tylog-dav:$code')).toString();
 
   static String _deviceName() {
+    String? host;
     try {
-      return Platform.localHostname;
-    } catch (_) {
-      return Platform.operatingSystem;
-    }
+      host = Platform.localHostname;
+    } catch (_) {}
+    // Android and iOS report "localhost", which names no device in a list.
+    if (host != null && host.isNotEmpty && host != 'localhost') return host;
+    if (Platform.isAndroid) return 'Android device';
+    if (Platform.isIOS) return 'iPhone or iPad';
+    return Platform.operatingSystem;
   }
 
   static Future<Uint8List> _nodeKey() async {
