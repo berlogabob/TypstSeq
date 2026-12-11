@@ -29,8 +29,11 @@ class SyncDashboardData {
     this.error,
     this.result,
     this.lastSyncAt,
+    this.pairedDevices = 0,
   });
 
+  /// Devices paired with this vault for P2P sync.
+  final int pairedDevices;
   final String storageName;
   final String storageLocation;
   final String? backupPath;
@@ -56,9 +59,13 @@ class SyncDashboardScreen extends StatefulWidget {
     required this.onResolve,
     required this.onResolveAll,
     required this.onCopyDiagnostics,
+    this.onDevices,
   });
 
   final Future<SyncDashboardData> Function() load;
+
+  /// Opens the Devices page (P2P pairing); null hides the link.
+  final Future<void> Function()? onDevices;
   final Future<void> Function() onSync;
   final Future<bool> Function() onConfigure;
   final Future<void> Function(SyncConflict) onResolve;
@@ -327,6 +334,10 @@ class _SyncDashboardScreenState extends State<SyncDashboardScreen> {
                     lastSyncAt: value.lastSyncAt,
                     error: value.error,
                     conflicts: value.conflicts.length,
+                    pairedDevices: value.pairedDevices,
+                    onDevices: widget.onDevices == null
+                        ? null
+                        : () => unawaited(widget.onDevices!()),
                     onSync:
                         running ||
                             value.syncing ||
@@ -347,6 +358,23 @@ class _SyncDashboardScreenState extends State<SyncDashboardScreen> {
                           ),
                   ),
                   const SizedBox(height: kSpace16),
+                  if (widget.onDevices != null) ...[
+                    Card(
+                      key: const Key('sync-devices-card'),
+                      child: ListTile(
+                        leading: const Icon(Icons.devices_outlined),
+                        title: const Text('Paired devices'),
+                        subtitle: Text(switch (value.pairedDevices) {
+                          0 => 'Sync directly with another device of yours',
+                          1 => '1 device syncs this vault directly',
+                          final n => '$n devices sync this vault directly',
+                        }),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => unawaited(widget.onDevices!()),
+                      ),
+                    ),
+                    const SizedBox(height: kSpace12),
+                  ],
                   Card(
                     child: ListTile(
                       leading: const Icon(AppIcons.folderOpen),
@@ -533,7 +561,10 @@ class SyncIconButton extends StatefulWidget {
     required this.conflicts,
     required this.result,
     required this.onPressed,
+    this.pairedDevices = 0,
   });
+
+  final int pairedDevices;
 
   final bool syncing;
   final bool vaultOpen;
@@ -593,6 +624,7 @@ class _SyncIconButtonState extends State<SyncIconButton> {
       error: w.error,
       conflicts: w.conflicts,
       result: w.result,
+      pairedDevices: w.pairedDevices,
     );
     final label = _unreachable
         ? 'Server unreachable'
@@ -602,6 +634,7 @@ class _SyncIconButtonState extends State<SyncIconButton> {
       SyncStatusKind.storageUnavailable => AppIcons.storageUnavailable,
       SyncStatusKind.desktopManaged => AppIcons.syncManaged,
       SyncStatusKind.notConfigured => AppIcons.syncOff,
+      SyncStatusKind.devicesOnly => Icons.devices_outlined,
       SyncStatusKind.syncing => AppIcons.syncBusy,
       SyncStatusKind.paused => AppIcons.syncPaused,
       SyncStatusKind.conflicts => AppIcons.warning,
@@ -719,7 +752,12 @@ class _SyncStatusCard extends StatelessWidget {
     required this.onSync,
     required this.onReview,
     required this.onSetup,
+    this.pairedDevices = 0,
+    this.onDevices,
   });
+
+  final int pairedDevices;
+  final VoidCallback? onDevices;
 
   final bool syncing;
   final bool vaultOpen;
@@ -746,12 +784,14 @@ class _SyncStatusCard extends StatelessWidget {
       error: error,
       conflicts: conflicts,
       result: result,
+      pairedDevices: pairedDevices,
     );
     final icon = switch (kind) {
       SyncStatusKind.vaultClosed => AppIcons.folder,
       SyncStatusKind.storageUnavailable => AppIcons.storageUnavailable,
       SyncStatusKind.desktopManaged => AppIcons.syncManaged,
       SyncStatusKind.notConfigured => AppIcons.syncOff,
+      SyncStatusKind.devicesOnly => Icons.devices_outlined,
       SyncStatusKind.syncing => AppIcons.syncBusy,
       SyncStatusKind.paused => AppIcons.syncPaused,
       SyncStatusKind.conflicts => AppIcons.warning,
@@ -766,6 +806,9 @@ class _SyncStatusCard extends StatelessWidget {
         error ?? 'Reselect the vault folder before syncing.',
       SyncStatusKind.desktopManaged => 'This folder syncs through the system.',
       SyncStatusKind.notConfigured => 'Connect Nextcloud to sync this vault.',
+      SyncStatusKind.devicesOnly =>
+        'Edits travel directly between your paired devices. '
+            'Nextcloud is not connected.',
       SyncStatusKind.syncing => 'Checking this device and Nextcloud.',
       // Not the error text: it has its own card above, and printing it twice
       // just makes the screen noisier without making it clearer.
@@ -782,6 +825,7 @@ class _SyncStatusCard extends StatelessWidget {
       SyncStatusKind.storageUnavailable => colors.errorContainer,
       SyncStatusKind.desktopManaged ||
       SyncStatusKind.notConfigured => colors.surfaceContainerHighest,
+      SyncStatusKind.devicesOnly => colors.primaryContainer,
       SyncStatusKind.syncing => colors.secondaryContainer,
       SyncStatusKind.paused => colors.errorContainer,
       SyncStatusKind.conflicts => colors.tertiaryContainer,
@@ -792,6 +836,7 @@ class _SyncStatusCard extends StatelessWidget {
     final action = syncStatusAction(kind);
     final onAction = switch (kind) {
       SyncStatusKind.notConfigured => onSetup,
+      SyncStatusKind.devicesOnly => onDevices,
       SyncStatusKind.paused => onSync,
       SyncStatusKind.conflicts => onReview,
       SyncStatusKind.ready ||

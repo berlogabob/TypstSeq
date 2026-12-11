@@ -4,6 +4,16 @@ part of '../app_mobile.dart';
 /// paired devices or the Devices page is pairing one: an idle iroh endpoint
 /// still costs network and battery.
 extension _P2pFlow on _HomeScreenState {
+  /// Devices paired with the open vault; 0 while no vault is registered.
+  int get _pairedDeviceCount {
+    final registry = vaultRegistry;
+    if (registry == null) return 0;
+    for (final entry in registry.entries) {
+      if (entry.id == registry.activeId) return entry.peers.length;
+    }
+    return 0;
+  }
+
   Future<void> _startP2p({bool force = false}) async {
     final registry = vaultRegistry;
     final opened = workspace.vault;

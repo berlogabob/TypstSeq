@@ -692,6 +692,7 @@ extension _HomePanes on _HomeScreenState {
                       error: syncError,
                       conflicts: syncConflicts.length,
                       result: lastSync,
+                      pairedDevices: _pairedDeviceCount,
                       onPressed: _showSyncDashboard,
                     ),
                   ),
