@@ -3333,6 +3333,20 @@ Evidence: `audit/2026-12-10-0516/crawl-notes.md` (gitignored, on the Mac only: s
 - [x] AU.13 (done 2026-12-11 on the Studio, 252/252: listing tests pass isWindows: false; isNextcloudManagedVault keeps POSIX paths; two path comparisons) Tests that fail on Windows before and after AU.12 (CI runs tests on Ubuntu only): 10 in `test/nextcloud_sync_test.dart` (the `no-change shortcut` and `seamless sync` listing/poll counts, `embedded sync yields to a desktop-managed Nextcloud folder`), `test/background_completion_test.dart` "headless unconfigured vault completes without initialization writes", `test/note_merge_test.dart` "links to the removed page repoints links and parents without creating a self-parent". Not looked into.
 - [x] AU.14 (done 2026-12-11 on the Studio: the reader's PopScope closes an open Reading settings menu first; `test/au/reading_settings_back_test.dart` fails on the old code; not checked on the phone yet, release key only on the Mac) System Back with the reader's Reading settings menu open leaves the reader instead of closing the menu: `MenuAnchor` (`lib/widgets/reading_mode.dart`, 'Reading settings') pushes no route, so Back reaches the reader's `PopScope` and calls `onExit` (back to Library › Articles). Seen as Maestro `05_read_article` failing (P30, 0.38.0, 2026-12-11): its `back` already left the reader, so its next `tapOn: Back` hit the Library back arrow, which goes to Today (empty back stack). Reader exit itself returns to Articles correctly. Fix: in the reader's `PopScope`, close an open settings menu first (keep the `MenuController`); then the flow passes unchanged.
 
+## P2P sync port (2026-12-11)
+
+The `p2p-sync` branch (2026-11-27, 6 commits) replayed onto main: the paired device serves its vault as WebDAV over an iroh tunnel and the other side runs the normal sync against it, so AU.1/AU.9/AU.10 apply unchanged. Off until a device is paired on the Devices page.
+
+- [x] Port the commits; three clashes (vault registry, controller sync code now in `workspace_sync.dart`, app_mobile parts); analyze, sync and P2P tests, `cargo test p2p_node` green
+- [x] Device test 2026-12-11, Studio Windows debug build (isolated app data) <-> P30 `org.tylog.tylog.p2ptest` (debug-signed, own scratch vault; `.profiletest` untouched): pairing + first sync ~1 s; edit Windows -> phone 4 s, phone -> Windows 10 s; delete + rename 11 s; offline edits on both sides -> conflict, each side kept its text; peer write to the note open in the editor -> conflict, no overwrite. Evidence on the Studio in `MyHermes/p2p-scratch` (gitignored).
+- [x] Devices page said "Not synced yet" after syncs (no notifyListeners; serving side never recorded a time) and listed the phone as "localhost": fixed
+- [x] Sync page reads "Syncing with paired devices" (Devices action) when only peers sync, and links to Devices; the serving device's Devices page says which device lists the pair's conflicts (they are still recorded only on the leading device)
+- [x] Pairing by QR code (shown everywhere, scanned on Android/iOS/macOS via mobile_scanner; paste still works); a shown code disappears after 10 minutes
+- [x] A 6 s reachability probe before each peer sync (a drop mid-transfer still waits for the 60 s request timeout)
+- [x] Stray `libiroh*.so`: setup script deletes non-engine .so after cargo-ndk; APK packaging excludes `**/libiroh*.so`
+- [ ] Battery and network cost with one paired peer idle (node runs while a peer is paired; 20 s sync timer)
+- [ ] Decide whether to use it on the real vault
+
 ## Sync merge (2026-12-11)
 
 Trigger: the A24 (0.38.0+203, AU.1 bug) replaced the PC's 17:38 entry in daily 2026-12-11 with its own 17:45 entry; both restored by hand at Andre's go (backup on the Studio in `MyHermes/vault-backups`). A24 updated to 0.38.1.

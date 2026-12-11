@@ -103,6 +103,7 @@ extension _SettingsFlow on _HomeScreenState {
                           error: syncError,
                           conflicts: syncConflicts.length,
                           result: lastSync,
+                          pairedDevices: _pairedDeviceCount,
                         ),
                         conflicts: syncConflicts.length,
                       );
@@ -243,6 +244,10 @@ extension _SettingsFlow on _HomeScreenState {
                   onNextcloud: () {
                     _closeSettings(context);
                     unawaited(_showSyncDashboard());
+                  },
+                  onDevices: () {
+                    _closeSettings(context);
+                    unawaited(_showDevices());
                   },
                   onEnableReminders: () async {
                     await taskScheduler.requestPermission();

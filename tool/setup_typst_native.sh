@@ -201,6 +201,9 @@ if [ -z "${TYLOG_SKIP_ANDROID:-}" ]; then
       -t arm64-v8a -t armeabi-v7a -t x86_64 -t x86 \
       -o "$prebuilt/android" \
       build --release
+  # cargo-ndk -o copies every cdylib in the target dir, and iroh and
+  # iroh-relay build one each (~320 KB per ABI) that nothing loads.
+  find "$prebuilt/android" -name '*.so' ! -name 'libtypst_flutter.so' -print -delete
   mark_source_built android
 fi
 
