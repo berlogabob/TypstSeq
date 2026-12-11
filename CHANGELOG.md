@@ -5,6 +5,10 @@ their history is in the commit log and the GitHub release notes.
 
 ## Unreleased
 
+### Added
+
+- Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
+
 ### Fixed
 
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
