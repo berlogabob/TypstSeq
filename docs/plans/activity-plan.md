@@ -3333,6 +3333,16 @@ Evidence: `audit/2026-12-10-0516/crawl-notes.md` (gitignored, on the Mac only: s
 - [x] AU.13 (done 2026-12-11 on the Studio, 252/252: listing tests pass isWindows: false; isNextcloudManagedVault keeps POSIX paths; two path comparisons) Tests that fail on Windows before and after AU.12 (CI runs tests on Ubuntu only): 10 in `test/nextcloud_sync_test.dart` (the `no-change shortcut` and `seamless sync` listing/poll counts, `embedded sync yields to a desktop-managed Nextcloud folder`), `test/background_completion_test.dart` "headless unconfigured vault completes without initialization writes", `test/note_merge_test.dart` "links to the removed page repoints links and parents without creating a self-parent". Not looked into.
 - [x] AU.14 (done 2026-12-11 on the Studio: the reader's PopScope closes an open Reading settings menu first; `test/au/reading_settings_back_test.dart` fails on the old code; not checked on the phone yet, release key only on the Mac) System Back with the reader's Reading settings menu open leaves the reader instead of closing the menu: `MenuAnchor` (`lib/widgets/reading_mode.dart`, 'Reading settings') pushes no route, so Back reaches the reader's `PopScope` and calls `onExit` (back to Library › Articles). Seen as Maestro `05_read_article` failing (P30, 0.38.0, 2026-12-11): its `back` already left the reader, so its next `tapOn: Back` hit the Library back arrow, which goes to Today (empty back stack). Reader exit itself returns to Articles correctly. Fix: in the reader's `PopScope`, close an open settings menu first (keep the `MenuController`); then the flow passes unchanged.
 
+## Short commands (SC) (2026-12-11; ADR 0005; nothing built yet, waiting for Andre's go)
+Andre chose 2026-12-11: `/` is a menu shortcut, notes keep readable `@`/`#` words; extensions declare commands as data (menu, help page, MCP).
+- [ ] SC.1 `/loan` reads lines as written: `/loan` anywhere in the line, borrower text before it (`student Petya 20262033`), several items split by commas; one review card per item
+- [ ] SC.2 `/loan` in the slash menu (fills `item -> person`)
+- [ ] SC.3 command list format for extensions (name, help, example, writes, action) + loader; OLT, PT (`#pt`, `#pt-audio`, `#pt-ask`, `#pt-ask-audio`) and GitHub lists
+- [ ] SC.4 slash menu and a Commands help page read the list
+- [ ] SC.5 GitHub: `/bug` -> `@<Project> @fixit`, `/featurerequest` (alias `/feature`) -> `@<Project> @feature`, `/done` on an issue line closes it on GitHub too
+- [ ] SC.6 MCP server lists the same commands
+- [ ] SC.7 OLT sync on (W36.25) so loans reach OpenLabTwin; ESP32 into the inventory
+
 ## Repo map (2026-12-11): first slice of the code atlas
 Andre chose the first use (orient in a clipped repository, then a map for agents) after a vault scan: own notes rarely name code (notes 3%, dailies 1%, thesis 14%), while 326 articles are clipped GitHub pages. Decision: `docs/adr/0004-repo-map-first-slice.md` (own deterministic Dart extractor, areas by folder, map saved in `_system/derived/repo-map@1/`, no mount). Handoff: `docs/plans/2026-12-11-repo-map-handoff.md`.
 - [x] RM.1 core: `buildRepoMap` (files, declarations with lines, resolved imports for 15 languages, areas, area edges, input sha), `readRepoZip`, `readRepoDirectory`, `repoMapSummary`; `packages/tylog_core/test/repo_map_test.dart`. This repo: 3,604 files in about 6 s.
