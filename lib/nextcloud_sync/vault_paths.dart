@@ -88,13 +88,15 @@ bool isNextcloudManagedVault(
   if (!(desktop ?? (Platform.isMacOS || Platform.isLinux))) return false;
   final home = (environment ?? Platform.environment)['HOME'];
   if (home == null) return false;
-  final path = vault.absolute.path;
+  // Only macOS and Linux reach here in the app, so paths are POSIX. A test on
+  // a Windows host would get the working directory prefixed by `absolute`.
+  final path = vault.path.startsWith('/') ? vault.path : vault.absolute.path;
   return path == '$home/Nextcloud' ||
-      path.startsWith('$home/Nextcloud${Platform.pathSeparator}') ||
-      (path.startsWith('$home/Library/CloudStorage${Platform.pathSeparator}') &&
+      path.startsWith('$home/Nextcloud/') ||
+      (path.startsWith('$home/Library/CloudStorage/') &&
           path
               .substring('$home/Library/CloudStorage/'.length)
-              .split(Platform.pathSeparator)
+              .split('/')
               .first
               .toLowerCase()
               .contains('nextcloud'));
@@ -110,4 +112,3 @@ bool isTextSyncPath(String path) => const {
   '.md',
   '.csv',
 }.any(path.toLowerCase().endsWith);
-

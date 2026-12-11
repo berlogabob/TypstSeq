@@ -1226,7 +1226,10 @@ class WorkspaceController extends ChangeNotifier {
   final Set<Future<bool>> _syncFlights = {};
 
   int _revisionFileGeneration = -1;
-  static const _seenRevisionsKey = 'seen-revision-files';
+  // v2: files read before AU.9 may hold envelopes that were applied out of
+  // order and wrongly marked as forks; reading them all once more repairs
+  // the head.
+  static const _seenRevisionsKey = 'seen-revision-files-v2';
   final Map<String, (int, int)> _seenRevisionFiles = {};
 
   Future<bool> syncNow({

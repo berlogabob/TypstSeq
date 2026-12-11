@@ -3,6 +3,16 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+- Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
+- Screen readers keep the name of a search field after you type in it, and read Add to note tiles once.
+- Note link, mention and parent pickers open at once; the list fills in when the database answers.
+- Back while the reader's Reading settings menu is open closes the menu instead of leaving the article.
+- A sync conflict where the two copies differ only in Windows and Unix line endings settles on its own on the Unix copy.
+
 ## 0.38.1+205
 
 (0.38.1+204 was tagged but not published: the Windows build machine lacked unzip.)

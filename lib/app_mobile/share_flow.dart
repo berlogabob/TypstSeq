@@ -457,9 +457,12 @@ extension _ShareFlow on _HomeScreenState {
                             final display = kMagicActionDisplay[action]!;
                             return InkWell(
                               onTap: () => Navigator.pop(context, action),
+                              // The tile's own text would be read a second
+                              // time after the label (AU.5).
                               child: Semantics(
                                 button: true,
                                 label: display.$2,
+                                excludeSemantics: true,
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [

@@ -58,16 +58,16 @@ extension _MagicFlow on _HomeScreenState {
     bool create = false,
     String? heading,
   }) async {
-    final notes =
-        await _pagedPickerNotes(kind: kind) ??
-        (index?.notes ?? const <NoteRef>[])
-            .where((note) => kind == null || note.kind == kind)
-            .toList();
-    if (!mounted) return null;
+    // The index list opens the sheet at once; the paged database read, which
+    // can take seconds on a large vault, replaces it when done (AU.5).
+    final notes = (index?.notes ?? const <NoteRef>[])
+        .where((note) => kind == null || note.kind == kind)
+        .toList();
     final chosen = await showAppSheet<Object>(
       context,
       builder: (context) => NotePickerSheet(
         notes: notes,
+        pendingNotes: _pagedPickerNotes(kind: kind),
         heading: heading,
         createLabel: create ? 'Create ${kind ?? 'note'}' : null,
       ),
@@ -100,17 +100,20 @@ extension _MagicFlow on _HomeScreenState {
         ..sort((a, b) => a.title.compareTo(b.title));
 
   Future<NoteRef?> _chooseEntity() async {
-    final paged = await _pagedPickerNotes();
-    if (!mounted) return null;
     final chosen = await showAppSheet<Object>(
       context,
       builder: (context) => NotePickerSheet(
-        notes: [
-          ...?paged?.where((item) => !structuralNoteKinds.contains(item.kind)),
-          if (paged == null) ..._entities,
-          if (paged != null)
-            ...workspace.externalEntities.map((e) => e.toNoteRef()),
-        ],
+        notes: _entities,
+        pendingNotes: _pagedPickerNotes().then(
+          (paged) => paged == null
+              ? null
+              : [
+                  ...paged.where(
+                    (item) => !structuralNoteKinds.contains(item.kind),
+                  ),
+                  ...workspace.externalEntities.map((e) => e.toNoteRef()),
+                ],
+        ),
         createLabel: 'New entity',
         subtitleFor: (note) =>
             note.path.startsWith('olt:') ? 'OpenLabTwin' : note.kind,

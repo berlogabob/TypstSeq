@@ -41,9 +41,18 @@ void main() {
       );
       expect(await database.select(database.outboxEntries).get(), hasLength(1));
 
+      final orphan = incoming.copyWith(
+        id: 'remote-orphan',
+        parentRevisionId: const Value('missing-parent'),
+      );
+      // A parent that is not here yet is not a fork (AU.9).
+      expect(
+        await database.receiveRevision(node: incomingNode, revision: orphan),
+        RevisionReceiveResult.missingParent,
+      );
       final divergent = incoming.copyWith(
         id: 'remote-3',
-        parentRevisionId: const Value('missing-parent'),
+        parentRevisionId: Value(first.revision.id),
       );
       expect(
         await database.receiveRevision(node: incomingNode, revision: divergent),
@@ -55,6 +64,103 @@ void main() {
         RevisionReceiveResult.knownConflict,
       );
       expect(await database.select(database.revisions).get(), hasLength(2));
+    },
+  );
+
+  test(
+    'a child read before its parent applies once the parent is in (AU.9)',
+    () async {
+      final database = TyLogDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final first = await persistNoteSource(
+        database: database,
+        path: 'notes/a.typ',
+        source: '#show: tylog.note.with(id: "a", title: "A")\nfirst',
+        updatedAtMs: 1,
+      );
+      NodeData node(String text, int at) => first.node.copyWith(
+        content: '#show: tylog.note.with(id: "a", title: "A")\n$text',
+        updatedAtMs: at,
+      );
+      RevisionData revision(String id, String parent, int at) => RevisionData(
+        id: id,
+        entityKind: 'node',
+        entityId: 'a',
+        parentRevisionId: parent,
+        payloadJson: jsonEncode({'content': node(id, at).content}),
+        createdAtMs: at,
+      );
+      final parent = revision('remote-2', first.revision.id, 2);
+      final child = revision('remote-3', 'remote-2', 3);
+      expect(
+        await database.receiveRevision(
+          node: node('remote-3', 3),
+          revision: child,
+        ),
+        RevisionReceiveResult.missingParent,
+      );
+      expect(
+        await database.receiveRevision(
+          node: node('remote-2', 2),
+          revision: parent,
+        ),
+        RevisionReceiveResult.applied,
+      );
+      expect(
+        await database.receiveRevision(
+          node: node('remote-3', 3),
+          revision: child,
+        ),
+        RevisionReceiveResult.applied,
+      );
+      // The next local save names the newest revision as its parent.
+      final saved = await persistNoteSource(
+        database: database,
+        path: 'notes/a.typ',
+        source: '#show: tylog.note.with(id: "a", title: "A")\nlocal',
+        updatedAtMs: 4,
+      );
+      expect(saved.revision.parentRevisionId, 'remote-3');
+    },
+  );
+
+  test(
+    'a fork mark from out-of-order reading heals when the parent is the head',
+    () async {
+      final database = TyLogDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final first = await persistNoteSource(
+        database: database,
+        path: 'notes/a.typ',
+        source: '#show: tylog.note.with(id: "a", title: "A")\nfirst',
+        updatedAtMs: 1,
+      );
+      final next = first.node.copyWith(
+        content: '#show: tylog.note.with(id: "a", title: "A")\nnext',
+        updatedAtMs: 2,
+      );
+      final incoming = RevisionData(
+        id: 'remote-2',
+        entityKind: 'node',
+        entityId: 'a',
+        parentRevisionId: first.revision.id,
+        payloadJson: jsonEncode({'content': next.content}),
+        createdAtMs: 2,
+      );
+      // What older versions wrote when they read this envelope too early.
+      await database
+          .into(database.databaseMetadata)
+          .insert(
+            DatabaseMetadataData(
+              key: 'revision-fork:remote-2',
+              value: '1',
+              updatedAtMs: 1,
+            ),
+          );
+      expect(
+        await database.receiveRevision(node: next, revision: incoming),
+        RevisionReceiveResult.applied,
+      );
     },
   );
 }

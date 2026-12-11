@@ -57,6 +57,10 @@ class ReadingMode extends StatefulWidget {
 
 class _ReadingModeState extends State<ReadingMode> {
   final scrollController = ScrollController();
+
+  /// The Reading settings menu. It pushes no route, so system Back would
+  /// reach the [PopScope] below and leave the reader (AU.14).
+  final _settingsMenu = MenuController();
   final progress = ValueNotifier<double>(0);
   late double fontScale = widget.fontScale.clamp(0.8, 2).toDouble();
   late bool nightMode = widget.nightMode;
@@ -327,7 +331,12 @@ class _ReadingModeState extends State<ReadingMode> {
           child: PopScope<void>(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) widget.onExit();
+              if (didPop) return;
+              if (_settingsMenu.isOpen) {
+                _settingsMenu.close();
+                return;
+              }
+              widget.onExit();
             },
             child: Scaffold(
               appBar: AppBar(
@@ -381,6 +390,7 @@ class _ReadingModeState extends State<ReadingMode> {
                       right: 8,
                       top: 4,
                       child: MenuAnchor(
+                        controller: _settingsMenu,
                         menuChildren: [
                           SizedBox(
                             width: 260,

@@ -108,6 +108,14 @@ SyncConflictResolution? fastForwardWinner({
     }
   }
   if (!isTextSyncPath(path)) return null;
+  // The same text with CRLF on one side and LF on the other (AU.10: a Windows
+  // device's `_system/theme.typ` against the server's). Keep the LF copy, so
+  // the vault converges on the line endings the app writes.
+  if (_sameTextModuloCrlf(local, remote)) {
+    if (!remote.contains(_cr)) return SyncConflictResolution.keepRemote;
+    if (!local.contains(_cr)) return SyncConflictResolution.keepLocal;
+    return null;
+  }
   if (local.length == remote.length) return null;
   final shorter = local.length < remote.length ? local : remote;
   final longer = local.length < remote.length ? remote : local;
@@ -117,6 +125,22 @@ SyncConflictResolution? fastForwardWinner({
   return identical(longer, local)
       ? SyncConflictResolution.keepLocal
       : SyncConflictResolution.keepRemote;
+}
+
+const _cr = 13;
+const _lf = 10;
+
+/// Whether [a] and [b] differ only in CRLF versus LF line endings (and are not
+/// byte-identical).
+bool _sameTextModuloCrlf(List<int> a, List<int> b) {
+  if (listEquals(a, b)) return false;
+  if (!a.contains(_cr) && !b.contains(_cr)) return false;
+  List<int> lf(List<int> bytes) => [
+    for (var i = 0; i < bytes.length; i++)
+      if (!(bytes[i] == _cr && i + 1 < bytes.length && bytes[i + 1] == _lf))
+        bytes[i],
+  ];
+  return listEquals(lf(a), lf(b));
 }
 
 Future<List<SyncConflict>> loadSyncConflicts(Vault vault) async {

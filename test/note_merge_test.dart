@@ -154,7 +154,7 @@ void main() {
         );
         for (final line in const LineSplitter().convert(content)) {
           if (!line.contains('gone-1')) continue;
-          if (entity.path.contains('/_system/decisions/')) {
+          if (entity.uri.path.contains('/_system/decisions/')) {
             final row = jsonDecode(line) as Map<String, dynamic>;
             expect(row['source'], redirectDecisionSource);
             expect(row['item'], 'gone-1');

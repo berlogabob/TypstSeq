@@ -83,7 +83,9 @@ void main() {
       expect(calls.map((c) => c.method), ['backgroundDone']);
       expect(calls.single.arguments, true);
       expect(await registry.readAsString(), original);
-      expect(root.listSync().map((f) => f.path), [registry.path]);
+      expect(root.listSync().map((f) => f.uri.pathSegments.last), [
+        'vaults.json',
+      ]);
     },
   );
 

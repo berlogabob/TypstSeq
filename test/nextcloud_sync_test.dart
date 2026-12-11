@@ -1921,14 +1921,17 @@ void main() {
         const path = 'notes/conflicted.typ';
         await s.vault.storage.writeText(path, 'local disagreement');
         s.remote[path] = _remoteText('remote disagreement');
-        await NextcloudSync(_config(s.server)).sync(s.vault);
+        await NextcloudSync(_config(s.server), isWindows: false).sync(s.vault);
         expect((await loadSyncConflicts(s.vault)).single.path, path);
         s.metrics.propfinds = 0;
         s.metrics.depthZeroPropfinds = 0;
         s.metrics.listedFolders.clear();
         final storage = s.vault.storage as _ListCountingStorage;
         storage.recursiveLists = 0;
-        await NextcloudSync(_config(s.server)).sync(s.vault, trigger: 'poll');
+        await NextcloudSync(
+          _config(s.server),
+          isWindows: false,
+        ).sync(s.vault, trigger: 'poll');
         expect(s.metrics.propfinds, 1);
         expect(s.metrics.depthZeroPropfinds, 1);
         expect(s.metrics.listedFolders, isEmpty);
@@ -1941,7 +1944,10 @@ void main() {
         );
         s.metrics.propfinds = 0;
         s.metrics.depthZeroPropfinds = 0;
-        await NextcloudSync(_config(s.server)).sync(s.vault, trigger: 'poll');
+        await NextcloudSync(
+          _config(s.server),
+          isWindows: false,
+        ).sync(s.vault, trigger: 'poll');
         expect(s.metrics.propfinds, 1);
         expect(s.metrics.depthZeroPropfinds, 1);
         expect(s.metrics.listedFolders, isEmpty);
@@ -1950,7 +1956,10 @@ void main() {
         // An unrelated edit must not re-list the unchanged conflicted folder
         // or mistake the old cursor for the conflict's current remote version.
         s.remote['daily/2026/10/day.typ'] = _remoteText('changed daily');
-        await NextcloudSync(_config(s.server)).sync(s.vault, trigger: 'poll');
+        await NextcloudSync(
+          _config(s.server),
+          isWindows: false,
+        ).sync(s.vault, trigger: 'poll');
         expect(s.metrics.listedFolders, [
           '',
           'daily/',
@@ -1965,7 +1974,10 @@ void main() {
 
         s.metrics.listedFolders.clear();
         s.remote[path] = _remoteText('remote changed again');
-        await NextcloudSync(_config(s.server)).sync(s.vault, trigger: 'poll');
+        await NextcloudSync(
+          _config(s.server),
+          isWindows: false,
+        ).sync(s.vault, trigger: 'poll');
         expect(s.metrics.listedFolders, ['', 'notes/']);
         conflict = (await loadSyncConflicts(s.vault)).single;
         expect(
@@ -2078,7 +2090,10 @@ void main() {
           const path = '_system/jobs/articles/job.json';
           await s.vault.storage.writeText(path, '{"status":"queued"}');
           s.remote[path] = _remoteText('{"status":"queued"}');
-          await NextcloudSync(_config(s.server)).sync(s.vault);
+          await NextcloudSync(
+            _config(s.server),
+            isWindows: false,
+          ).sync(s.vault);
           final stat = await s.vault.storage.stat(path);
           s.remote[path] = _MutableRemoteFile(
             bytes: utf8.encode('{"status":"done"}'),
@@ -2093,7 +2108,10 @@ void main() {
             localBytes: utf8.encode('{"status":"queued"}'),
             remoteBytes: utf8.encode('{"status":"done"}'),
           );
-          final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+          final result = await NextcloudSync(
+            _config(s.server),
+            isWindows: false,
+          ).sync(s.vault);
           expect(result.conflicts, 0);
           expect(await loadSyncConflicts(s.vault), isEmpty);
           expect(s.metrics.depthInfinityPropfinds, 0);
@@ -2109,7 +2127,10 @@ void main() {
     test('deep edit lists only its ancestors and downloads one file', () async {
       final s = await synced();
       s.remote['daily/2026/10/day.typ'] = _remoteText('changed daily');
-      final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+      final result = await NextcloudSync(
+        _config(s.server),
+        isWindows: false,
+      ).sync(s.vault);
       expect(s.metrics.listedFolders, [
         '',
         'daily/',
@@ -2297,7 +2318,10 @@ void main() {
       () async {
         final s = await synced(ignoreDepthOne: true);
         s.remote['daily/2026/10/day.typ'] = _remoteText('changed daily');
-        final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+        final result = await NextcloudSync(
+          _config(s.server),
+          isWindows: false,
+        ).sync(s.vault);
         expect(s.metrics.propfinds, 3);
         expect(s.metrics.depthInfinityPropfinds, 1);
         expect(s.metrics.individualGets, 1);
@@ -2432,11 +2456,13 @@ void main() {
         expect(
           await NextcloudSync(
             _config(s.server),
+            isWindows: false,
           ).pollIsUnchanged(s.vault, dirty: false),
           isFalse,
         );
         final result = await NextcloudSync(
           _config(s.server),
+          isWindows: false,
         ).sync(s.vault, trigger: 'poll', remoteChanged: true);
         expect(
           s.metrics.propfinds,
@@ -2561,13 +2587,19 @@ void main() {
       s.folderEtags['notes/'] = state['folders']['notes/'] as String;
       s.remote.remove('notes/other.typ');
       s.remote['daily/2026/10/day.typ'] = _remoteText('changed daily');
-      final result = await NextcloudSync(_config(s.server)).sync(s.vault);
+      final result = await NextcloudSync(
+        _config(s.server),
+        isWindows: false,
+      ).sync(s.vault);
       expect(s.metrics.listedFolders, isNot(contains('notes/')));
       expect(result.deletedLocal, 0);
       expect(await s.vault.readText('notes/other.typ'), 'base other');
       s.folderEtags.clear();
       s.remote['daily/2026/10/day.typ'] = _remoteText('changed again');
-      final next = await NextcloudSync(_config(s.server)).sync(s.vault);
+      final next = await NextcloudSync(
+        _config(s.server),
+        isWindows: false,
+      ).sync(s.vault);
       expect(next.deletedLocal, 1);
     });
   });
@@ -3162,7 +3194,7 @@ void main() {
         await dir.delete(recursive: true);
       });
       await vault.ensureCreated();
-      await NextcloudSync(_config(server)).sync(vault);
+      await NextcloudSync(_config(server), isWindows: false).sync(vault);
 
       // Simulates another client editing the file directly: the collection
       // etag (derived from current file state) changes along with it, so
@@ -3174,6 +3206,7 @@ void main() {
 
       final result = await NextcloudSync(
         _config(server),
+        isWindows: false,
       ).sync(vault, trigger: 'poll');
 
       expect(metrics.depthZeroPropfinds, 1);
@@ -3201,7 +3234,7 @@ void main() {
         await dir.delete(recursive: true);
       });
       await vault.ensureCreated();
-      await NextcloudSync(_config(server)).sync(vault);
+      await NextcloudSync(_config(server), isWindows: false).sync(vault);
 
       // The remote is untouched (the probe would match) but the local file
       // changed; the shortcut must still fall through to a full run rather
@@ -3213,6 +3246,7 @@ void main() {
 
       final result = await NextcloudSync(
         _config(server),
+        isWindows: false,
       ).sync(vault, trigger: 'resume');
 
       expect(metrics.depthZeroPropfinds, 1);
@@ -3393,48 +3427,51 @@ void main() {
     expect(await vault.storage.readText('notes/locked.typ'), 'locked note');
   });
 
-  test('on Windows a remote name Windows cannot store is skipped, never deleted remotely', () async {
-    const unstoreablePath = 'notes/a: b.typ';
-    final remote = <String, _MutableRemoteFile>{
-      '_system/tylog.typ': _remoteText('helper'),
-      unstoreablePath: _remoteText('unstoreable note'),
-      'notes/ok.typ': _remoteText('ok note'),
-    };
-    final deleteRequests = <String>[];
-    final server = await _mutableWebDavServer(
-      remote,
-      intercept: (request, path) {
-        if (request.method == 'DELETE') deleteRequests.add(path);
-        return false;
-      },
-    );
-    final dir = await Directory.systemTemp.createTemp('tylog_windows_name_');
-    final vault = Vault(dir);
-    addTearDown(() async {
-      await server.close(force: true);
-      await dir.delete(recursive: true);
-    });
-    await vault.ensureCreated();
+  test(
+    'on Windows a remote name Windows cannot store is skipped, never deleted remotely',
+    () async {
+      const unstoreablePath = 'notes/a: b.typ';
+      final remote = <String, _MutableRemoteFile>{
+        '_system/tylog.typ': _remoteText('helper'),
+        unstoreablePath: _remoteText('unstoreable note'),
+        'notes/ok.typ': _remoteText('ok note'),
+      };
+      final deleteRequests = <String>[];
+      final server = await _mutableWebDavServer(
+        remote,
+        intercept: (request, path) {
+          if (request.method == 'DELETE') deleteRequests.add(path);
+          return false;
+        },
+      );
+      final dir = await Directory.systemTemp.createTemp('tylog_windows_name_');
+      final vault = Vault(dir);
+      addTearDown(() async {
+        await server.close(force: true);
+        await dir.delete(recursive: true);
+      });
+      await vault.ensureCreated();
 
-    final firstResult = await NextcloudSync(
-      _config(server),
-      isWindows: true,
-    ).sync(vault, initialMode: InitialSyncMode.downloadRemote);
+      final firstResult = await NextcloudSync(
+        _config(server),
+        isWindows: true,
+      ).sync(vault, initialMode: InitialSyncMode.downloadRemote);
 
-    expect(await vault.storage.exists('notes/ok.typ'), isTrue);
-    expect(await vault.storage.exists(unstoreablePath), isFalse);
-    expect(firstResult.skippedPaths, [unstoreablePath]);
+      expect(await vault.storage.exists('notes/ok.typ'), isTrue);
+      expect(await vault.storage.exists(unstoreablePath), isFalse);
+      expect(firstResult.skippedPaths, [unstoreablePath]);
 
-    deleteRequests.clear();
-    final secondResult = await NextcloudSync(
-      _config(server),
-      isWindows: true,
-    ).sync(vault);
+      deleteRequests.clear();
+      final secondResult = await NextcloudSync(
+        _config(server),
+        isWindows: true,
+      ).sync(vault);
 
-    expect(deleteRequests, isNot(contains(unstoreablePath)));
-    expect(remote, contains(unstoreablePath));
-    expect(secondResult.skippedPaths, [unstoreablePath]);
-  });
+      expect(deleteRequests, isNot(contains(unstoreablePath)));
+      expect(remote, contains(unstoreablePath));
+      expect(secondResult.skippedPaths, [unstoreablePath]);
+    },
+  );
 
   test('a transient abort during folder preparation is retried', () async {
     final remote = <String, _MutableRemoteFile>{
@@ -5160,6 +5197,45 @@ void main() {
         ),
         isNull,
         reason: 'same length, different content is not a fast-forward',
+      );
+    });
+
+    test('line endings alone settle on the LF copy (AU.10)', () {
+      const lf = '#let accent = blue\n#let ink = black\n';
+      const crlf = '#let accent = blue\r\n#let ink = black\r\n';
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(crlf),
+          remote: utf8.encode(lf),
+          path: '_system/theme.typ',
+        ),
+        SyncConflictResolution.keepRemote,
+      );
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(lf),
+          remote: utf8.encode(crlf),
+          path: '_system/theme.typ',
+        ),
+        SyncConflictResolution.keepLocal,
+      );
+      expect(
+        fastForwardWinner(
+          local: utf8.encode(crlf.replaceFirst('blue', 'red')),
+          remote: utf8.encode(lf),
+          path: '_system/theme.typ',
+        ),
+        isNull,
+        reason: 'a real edit besides the line endings still needs review',
+      );
+      expect(
+        fastForwardWinner(
+          local: [1, 13, 10, 2],
+          remote: [1, 10, 2],
+          path: 'assets/photo.png',
+        ),
+        isNull,
+        reason: 'binary files are never normalised',
       );
     });
   });
