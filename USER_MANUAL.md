@@ -138,6 +138,10 @@ Priority, due and scheduled dates, repeat and tracked time appear beside the tas
 
 Today, Tasks, Journal, Calendar, Search and saved queries use the same task row, with checkbox, long-press status menu and chips. Tap its text to open the note. The All filter includes cancelled tasks and older completed tasks.
 
+### Lab loans
+
+Write a loan the way you'd say it, with `/loan` before the items: `- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor`. The person goes before `/loan` (or after the items as `to <person>`), add `due friday` for a return date, and separate several items with commas. Type `/lo` to pick `/loan` from the slash menu. The review card turns the line into a loan task; items that aren't in the inventory are listed as a warning. `/loan return <items>` closes the loan.
+
 ## Images
 
 An attached image splits the paragraph at the cursor and sits on its own line. Tap it for S (33%), M (60%) or Full (100%) width, left/centre/right alignment, move up/down and delete. Size and alignment are saved as Typst and appear in the PDF. Existing images keep their source until changed; images inside list items stay inline.

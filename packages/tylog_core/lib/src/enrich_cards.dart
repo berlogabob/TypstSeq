@@ -233,7 +233,11 @@ List<EnrichLineCard> enrichLineCards({
           rows: sorted,
           loan: loan,
           due: loan?.due,
-          warning: conflict == null ? null : loanOutSinceText(conflict),
+          warning: [
+            if (conflict != null) loanOutSinceText(conflict),
+            if (loan != null && loan.missingEquipment.isNotEmpty)
+              'Not in inventory: ${loan.missingEquipment.join(', ')}',
+          ].join('. ').ifNotEmpty,
           willLinkCount: count,
           primaryLabel: enrichPrimaryLabel(count, loan),
           key:
@@ -251,4 +255,8 @@ bool _startsUnclosedCall(String line) {
     line,
     anyName: true,
   ).any((call) => call.start == line.indexOf('#'));
+}
+
+extension on String {
+  String? get ifNotEmpty => isEmpty ? null : this;
 }

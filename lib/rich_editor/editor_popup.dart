@@ -210,6 +210,17 @@ extension _EditorPopup on _TyLogRichEditorState {
     final c = widget.controller;
     final caret = c.selection.extentOffset;
     final trigger = state.trigger.start;
+    if (command == 'loan') {
+      // ADR 0005: a typing shortcut; the line keeps `/loan` and is read by
+      // typedLoanOffers (`<borrower> /loan <item>, <item>`).
+      _cancelAutocomplete();
+      c.value = TextEditingValue(
+        text: c.text.replaceRange(trigger, caret, '/loan '),
+        selection: TextSelection.collapsed(offset: trigger + 6),
+      );
+      if (mounted) focusNode.requestFocus();
+      return;
+    }
     final start =
         caret > trigger &&
             trigger > 0 &&
@@ -568,9 +579,15 @@ extension _EditorPopup on _TyLogRichEditorState {
             minTileHeight: 48,
             dense: true,
             selected: state.highlighted == index,
-            leading: const Icon(Icons.task_alt),
+            leading: Icon(
+              command == 'loan' ? Icons.inventory_2_outlined : Icons.task_alt,
+            ),
             title: Text(command == 'task' ? 'Task' : '/$command'),
-            subtitle: command == 'task' ? const Text('/task') : null,
+            subtitle: command == 'task'
+                ? const Text('/task')
+                : command == 'loan'
+                ? const Text('Lend equipment: name /loan item, item')
+                : null,
             onTap: () => _selectTaskCommand(command),
           );
         }

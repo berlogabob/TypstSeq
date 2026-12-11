@@ -24,3 +24,5 @@ One shelf or console could therefore appear twice, and only the first path worke
 - The thesis can compare channels (office, TyLog sentence, typed line) inside one movement log.
 - A typed line is a baseline against the LLM path. It has the same validation and the same decision log, and no model involved.
 - The connector's live stock view is gone. Where something is comes from the latest export.
+
+_Update 2026-12-11 (ADR 0005, SC.1): `/loan` may appear anywhere in a line, the borrower may be written before it (`student Petya 20262033 /loan esp32, ultrasonic sensor`), and several comma-separated items make one loan._

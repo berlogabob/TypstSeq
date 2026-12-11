@@ -3,6 +3,13 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
+## Unreleased
+
+### Added
+
+- Typed loans read lines as you write them: `- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor`. `/loan` can be anywhere in the line, the person can be written before it, and several items are separated by commas. Items that aren't in the inventory are shown as a warning on the card. `/loan out … to …` and `/loan return …` still work.
+- `/loan` is in the slash menu.
+
 ## 0.38.2+206
 
 ### Added
