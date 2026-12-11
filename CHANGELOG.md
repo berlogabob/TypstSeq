@@ -9,6 +9,7 @@ their history is in the commit log and the GitHub release notes.
 
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
 - Screen readers keep the name of a search field after you type in it, and read Add to note tiles once.
+- Note link, mention and parent pickers open at once; the list fills in when the database answers.
 
 ## 0.38.1+205
 
