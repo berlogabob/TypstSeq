@@ -3347,3 +3347,11 @@ The `p2p-sync` branch (2026-11-27, 6 commits) replayed onto main: the paired dev
 - [ ] Battery and network cost with one paired peer idle (node runs while a peer is paired; 20 s sync timer)
 - [ ] Decide whether to use it on the real vault
 
+## Sync merge (2026-12-11)
+
+Trigger: the A24 (0.38.0+203, AU.1 bug) replaced the PC's 17:38 entry in daily 2026-12-11 with its own 17:45 entry; both restored by hand at Andre's go (backup on the Studio in `MyHermes/vault-backups`). A24 updated to 0.38.1.
+
+- [x] `mergeAddedLines` (`lib/nextcloud_sync/line_merge.dart`): two copies of a note (`.typ`/`.md`/`.txt`, not `_system/`) that differ only by added lines merge without a conflict; where both sides differ at one place, only timed entries (`- HH:MM`, with continuation lines) are interleaved by time; anything else stays a conflict. Wired into the both-changed branch of path sync after `fastForwardWinner`; upload guarded by the captured remote etag. Covers P2P too (same engine).
+- [ ] Known trade-off: with no common ancestor, a line one side deleted and the other still has comes back. Use the revision history as the base later (3-way) if that shows up.
+- [ ] Watch real dailies for a week: `auto-merged-lines` in `sync_trace.jsonl`.
+

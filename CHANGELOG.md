@@ -8,6 +8,7 @@ their history is in the commit log and the GitHub release notes.
 ### Added
 
 - Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
+- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict.
 
 ### Fixed
 
