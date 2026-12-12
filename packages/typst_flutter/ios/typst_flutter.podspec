@@ -21,6 +21,8 @@ Pod::Spec.new do |s|
   s.dependency 'Flutter'
   s.platform = :ios, '14.0'
   s.swift_version = '5.0'
+  # iroh (P2P sync) reads network state through these on iOS.
+  s.frameworks = 'SystemConfiguration', 'Network'
 
   # ── Pre-built binary detection ──────────────────────────────────────────────
   #
