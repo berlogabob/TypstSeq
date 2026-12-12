@@ -14,6 +14,8 @@ apply=0; for a in "$@"; do [ "$a" = --apply ] && apply=1; done
 tmp="$(mktemp -d)"; loans="$tmp/loans.jsonl"   # outside the vault, as `tylog loans --jsonl` requires
 trap 'rm -rf "$tmp"' EXIT
 echo "lab_sync $(date -u +%FT%TZ) apply=$apply"
+# The export reads SUPABASE_URL/SUPABASE_SERVICE_KEY from the environment: hand it the OLT .env.
+export UV_ENV_FILE="${UV_ENV_FILE:-$olt/.env}"
 if [ $apply = 1 ]; then (cd "$olt" && nice -n 10 "$uv" run python scripts/export_tylog.py --vault "$vault")
 else (cd "$olt" && nice -n 10 "$uv" run python scripts/export_tylog.py); fi
 nice -n 10 "$tylog" loans "$vault" --jsonl "$loans" >/dev/null
