@@ -118,6 +118,7 @@ class EnrichLoanOffer {
     this.equipmentSurface,
     this.equipmentCandidates = const [],
     this.missingEquipment = const [],
+    this.studentNumber,
   });
 
   final int line;
@@ -139,6 +140,10 @@ class EnrichLoanOffer {
   /// warning on the card; the line text keeps them).
   final List<String> missingEquipment;
 
+  /// A student number written with the borrower (`student Petya 20262033`);
+  /// the lab bridge matches OLT people by it, and adds the student if none.
+  final String? studentNumber;
+
   EnrichLoanOffer withEquipment(
     NoteRef note,
     Map<String, List<TaskRef>> openLoans,
@@ -157,6 +162,7 @@ class EnrichLoanOffer {
       isReturn: isReturn,
       equipmentSurface: equipmentSurface,
       missingEquipment: missingEquipment,
+      studentNumber: studentNumber,
     );
     return EnrichLoanOffer(
       line: line,
@@ -172,6 +178,7 @@ class EnrichLoanOffer {
       isReturn: isReturn,
       equipmentSurface: equipmentSurface,
       missingEquipment: missingEquipment,
+      studentNumber: studentNumber,
       openLoan: openLoanFor(selected, openLoans),
     );
   }
@@ -247,6 +254,7 @@ List<EnrichLoanOffer> typedLoanOffers(
     var rest = match[2]!;
     String? borrower;
     String? due;
+    String? studentNumber;
     if (!returning) {
       final parts = RegExp(
         r'^(.+?)(?:\s+to\s+(.+?))?(?:\s+due\s+(.+))?$',
@@ -257,6 +265,9 @@ List<EnrichLoanOffer> typedLoanOffers(
       final written = _typedBorrower(line.substring(0, match.start));
       final name = written == null ? '' : _borrowerName(written);
       borrower = parts[2]?.trim() ?? (name.isEmpty ? written : name);
+      studentNumber = RegExp(
+        r'(?<!\d)\d{5,10}(?!\d)',
+      ).firstMatch(parts[2] ?? written ?? '')?[0];
       if (borrower == null || borrower.isEmpty) continue;
       if (parts[3] != null) {
         final value = parts[3]!.trim();
@@ -335,6 +346,7 @@ List<EnrichLoanOffer> typedLoanOffers(
       equipmentSurface: equipmentText,
       equipmentCandidates: candidates,
       missingEquipment: items.length == 1 ? const [] : missing,
+      studentNumber: studentNumber,
     );
     offers.add(
       equipment.isEmpty
@@ -351,6 +363,7 @@ List<EnrichLoanOffer> typedLoanOffers(
               isReturn: returning,
               equipmentSurface: equipmentText,
               missingEquipment: offer.missingEquipment,
+              studentNumber: studentNumber,
               openLoan: openLoanFor(offer, openLoansByEquipment(index)),
             ),
     );
@@ -504,6 +517,8 @@ String trackAsLoan(
     if (offer.purpose != null) '"purpose": ${typstString(offer.purpose!)}',
     '"equipment": (${offer.equipment.map((e) => typstString(e.id)).join(', ')},)',
     if (offer.borrower != null) '"borrower": ${typstString(offer.borrower!)}',
+    if (offer.studentNumber != null)
+      '"student_number": ${typstString(offer.studentNumber!)}',
     if (offer.topic != null) '"topic": ${typstString(offer.topic!)}',
   ];
   lines[offer.line - 1] =
@@ -601,6 +616,9 @@ List<Map<String, Object?>> loanRows(VaultIndex index) {
         'equipment': loanEquipmentIds(task),
         'borrower': task.properties['borrower'] is String
             ? task.properties['borrower']
+            : null,
+        'student_number': task.properties['student_number'] is String
+            ? task.properties['student_number']
             : null,
         'assignees': task.assignees,
         'purpose': task.properties['purpose'] is String

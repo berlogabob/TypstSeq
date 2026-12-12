@@ -39,6 +39,7 @@ void main() {
     expect(offer.isReturn, isFalse);
     expect(offer.borrower, 'Petya');
     expect(offer.person?.id, 'petya');
+    expect(offer.studentNumber, '20262033');
     expect(offer.equipment.map((e) => e.id), ['TL-0100', 'TL-0101']);
     expect(offer.missingEquipment, isEmpty);
     expect(offer.channel, 'typed');
@@ -104,6 +105,29 @@ void main() {
     );
     expect(result, contains('"equipment": ("TL-0100", "TL-0101",)'));
     expect(result, contains('"borrower": "Petya"'));
+    expect(result, contains('"student_number": "20262033"'));
+    expect(
+      loanRows(
+        const VaultIndex(
+          notesByPath: {},
+          backlinksByTarget: {},
+          tasks: [
+            TaskRef(
+              id: 'loan-line',
+              notePath: 'day.typ',
+              text: 'x',
+              properties: {
+                'loan': true,
+                'equipment': ['TL-0100'],
+                'borrower': 'Petya',
+                'student_number': '20262033',
+              },
+            ),
+          ],
+        ),
+      ).single['student_number'],
+      '20262033',
+    );
     if (Process.runSync('which', ['typst']).exitCode != 0) {
       markTestSkipped('typst not on PATH');
       return;
