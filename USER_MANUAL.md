@@ -148,6 +148,8 @@ Outside a task, `/` also offers the commands of your extensions, each with a lin
 
 For GitHub issues, name the project and pick `/bug` or `/featurerequest` (`/feature` for short): `TyLog /bug crash when saving a table` becomes `TyLog @fixit crash when saving a table`, an issue card on TyLog's board that Send to GitHub files with the `bug` label (`enhancement` for feature requests).
 
+When it's fixed, type `/done` on that line: it writes `@done` and the card moves to done. For an issue already sent to GitHub, long-press the line and pick Close on GitHub.
+
 ## Images
 
 An attached image splits the paragraph at the cursor and sits on its own line. Tap it for S (33%), M (60%) or Full (100%) width, left/centre/right alignment, move up/down and delete. Size and alignment are saved as Typst and appear in the PDF. Existing images keep their source until changed; images inside list items stay inline.

@@ -26,5 +26,5 @@ Other tools use the same conventions (checked 2026-12-11). In Notion and Logseq,
 
 - One list of commands, with help, shared by the menu, the help page and AI agents.
 - PT's tags become visible in the menu without changing how they are written.
-- An issue closed with `/done` on an issue line is also closed on GitHub, through the existing issue sync.
+- `/done` on an issue line writes `@done`, which marks the issue done. Closing it on GitHub is an explicit step (Close on GitHub in the line menu), done only while GitHub shows the issue open; board moves to GitHub stay manual as before.
 - Work items: `docs/plans/activity-plan.md`, section "Short commands (SC)".

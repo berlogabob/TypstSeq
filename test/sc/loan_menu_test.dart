@@ -106,4 +106,43 @@ void main() {
     expect(find.text('/loan'), findsOneWidget);
     expect(find.text('/pt-ask-audio'), findsOneWidget);
   });
+
+  testWidgets('/done on an issue line writes @done, not a task', (
+    tester,
+  ) async {
+    final c = TyLogEditingController(
+      source: '',
+      onSourceChanged: (_) {},
+      onError: (e) => fail('$e'),
+      onProtectedTap: (_) {},
+      nextTaskId: (_) async => 'new',
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TyLogRichEditor(controller: c, onInsert: () async {}),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('rich-journal-editor')));
+    await tester.pump();
+    const typed = 'TyLog @fixit crash on save /do';
+    c.value = const TextEditingValue(
+      text: typed,
+      selection: TextSelection.collapsed(offset: typed.length),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('autocomplete-task-done')));
+    await tester.pump();
+    expect(c.text, 'TyLog @fixit crash on save @done');
+    expect(c.document.toSource(), isNot(contains('tylog.task')));
+    const plain = 'Call the bank /do';
+    c.value = const TextEditingValue(
+      text: plain,
+      selection: TextSelection.collapsed(offset: plain.length),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('autocomplete-task-done')), findsNothing);
+  });
 }

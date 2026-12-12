@@ -17,6 +17,7 @@ class TyLogRichEditor extends StatefulWidget {
     this.revealGeneration = 0,
     this.readOnly = false,
     this.issueAction,
+    this.closeIssueAction,
     this.processingJobs,
     this.notePath,
     this.boardStorage,
@@ -28,6 +29,9 @@ class TyLogRichEditor extends StatefulWidget {
   final ProcessingJobs? processingJobs;
   final String? notePath;
   final VoidCallback? Function(int line)? issueAction;
+
+  /// "Close on GitHub" for an issue line marked done (`@done`, SC.5b).
+  final VoidCallback? Function(int line)? closeIssueAction;
   final double? Function()? popupBottomY;
   final bool readOnly;
   final String? revealQuery;
@@ -506,6 +510,10 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                       ? [
                           'todo',
                           'task',
+                          if (isIssueLineText(
+                            lineAround(widget.controller.text, trigger.start),
+                          ))
+                            'done',
                           for (final command in shortCommandRegistry.value)
                             command.name,
                         ]
@@ -783,7 +791,9 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
               .where((r) => offset >= r.start && offset <= r.end)
               .firstOrNull;
           VoidCallback? action;
-          if (hit != null && widget.issueAction != null) {
+          VoidCallback? close;
+          if (hit != null &&
+              (widget.issueAction != null || widget.closeIssueAction != null)) {
             var line = '\n'.allMatches(doc.prefix).length + 1;
             for (var i = 0; i < hit.index; i++) {
               final block = doc.blocks[i];
@@ -806,7 +816,8 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                   ),
                 )
                 .length;
-            action = widget.issueAction!(line);
+            action = widget.issueAction?.call(line);
+            close = widget.closeIssueAction?.call(line);
           }
           return TextFieldTapRegion(
             child: AdaptiveTextSelectionToolbar.buttonItems(
@@ -818,6 +829,14 @@ class _TyLogRichEditorState extends State<TyLogRichEditor>
                     onPressed: () {
                       state.hideToolbar();
                       action!();
+                    },
+                  ),
+                if (close != null)
+                  ContextMenuButtonItem(
+                    label: 'Close on GitHub',
+                    onPressed: () {
+                      state.hideToolbar();
+                      close!();
                     },
                   ),
                 if (widget.controller.selectedPlainLines case final lines?)

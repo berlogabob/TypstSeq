@@ -42,4 +42,28 @@ void main() {
       '2 tylog featurerequest',
     ]);
   });
+
+  test('/done writes @done: the issue is done; board metadata wins', () async {
+    final dir = await Directory.systemTemp.createTemp('github-done');
+    addTearDown(() => dir.delete(recursive: true));
+    final storage = LocalVaultStorage(dir);
+    await storage.writeText(
+      'notes/tylog.typ',
+      '#show: tylog.note.with(id: "tylog", title: "TyLog", kind: "project")',
+    );
+    await storage.writeText(
+      'daily/2026/12/2026-12-11.typ',
+      '- TyLog \\@fixit crash \\@done\n'
+          '- TyLog \\@fixit slow start #metadata(("tylog-issue-gh": 12)) \\@done\n'
+          '- TyLog \\@fixit menu #metadata(("tylog-issue-status": "doing")) \\@done\n'
+          '- TyLog \\@fixit user\\@done.com typo\n',
+    );
+    final issues = (await scanVaultStorage(storage)).issues;
+    expect(issues.map((i) => '${i.line} ${i.status} ${i.githubNumber}'), [
+      '1 done null',
+      '2 done 12',
+      '3 doing null',
+      '4 todo null',
+    ]);
+  });
 }

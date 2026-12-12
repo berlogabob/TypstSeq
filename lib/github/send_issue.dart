@@ -110,3 +110,22 @@ Future<void> sendIssueToGithub({
     ),
   ]);
 }
+
+/// SC.5b (ADR 0005): closes the GitHub issue of a line marked done (`@done`),
+/// only while GitHub still shows it open; a reopened or already closed issue
+/// is left alone. Returns what happened, for the snack.
+Future<String> closeIssueOnGithub({
+  required IssueRef issue,
+  required String repo,
+  required Future<GitHubClient> Function() githubClient,
+}) async {
+  final number = issue.githubNumber;
+  if (number == null || issue.status != 'done') {
+    return 'This line has no GitHub issue to close';
+  }
+  final client = await githubClient();
+  final current = await client.issue(repo, number);
+  if (current['state'] == 'closed') return 'Issue #$number is already closed';
+  await client.closeIssue(repo, number);
+  return 'Closed #$number on GitHub';
+}

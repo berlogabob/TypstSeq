@@ -210,6 +210,17 @@ extension _EditorPopup on _TyLogRichEditorState {
     final c = widget.controller;
     final caret = c.selection.extentOffset;
     final trigger = state.trigger.start;
+    if (command == 'done' && c.currentTaskBlockId == null) {
+      // SC.5b: on an issue line /done writes `@done`; the issue scan reads it
+      // as done and the board's GitHub sync closes the issue.
+      _cancelAutocomplete();
+      c.value = TextEditingValue(
+        text: c.text.replaceRange(trigger, caret, '@done'),
+        selection: TextSelection.collapsed(offset: trigger + 5),
+      );
+      if (mounted) focusNode.requestFocus();
+      return;
+    }
     final short = c.currentTaskBlockId == null
         ? shortCommandNamed(command)
         : null;

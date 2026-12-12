@@ -3,6 +3,14 @@ part of '../scanner.dart';
 final _issueStatus = RegExp(
   r'#metadata\(\(\s*"tylog-issue-status"\s*:\s*"(todo|doing|done|cancelled)"\s*,?\s*\)\)',
 );
+
+/// `@done` written by `/done` on an issue line (ADR 0005, SC.5b); the
+/// status metadata, written by the board, wins when both are present.
+final _issueDoneWord = RegExp(
+  r'(?<![\p{L}\p{N}_\\])\\?@done(?![\p{L}\p{N}_])',
+  unicode: true,
+  caseSensitive: false,
+);
 final _issueGithub = RegExp(
   r'#metadata\(\(\s*"tylog-issue-gh"\s*:\s*(\d+)\s*,?\s*\)\)',
 );
@@ -288,7 +296,7 @@ Future<List<IssueRef>> _scanIssues(
                   _issueStatus.firstMatch(
                     text.substring(0, _issueCommentStart(text)),
                   )?[1] ??
-                  'todo',
+                  (_issueDoneWord.hasMatch(prose) ? 'done' : 'todo'),
             ),
           );
         }
