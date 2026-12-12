@@ -3,7 +3,9 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## 0.38.2+206
+## 0.38.2+207
+
+(0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs.)
 
 ### Added
 
