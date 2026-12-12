@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 
 import 'ontology.dart' show ontologyDir;
 import 'scanner.dart' show locateTypstCalls, taskField;
+import 'short_commands.dart' show parseShortCommands;
 import 'storage.dart';
 import 'validation.dart' show isSafeVaultPath;
 
@@ -18,7 +19,14 @@ import 'validation.dart' show isSafeVaultPath;
 /// `_system/settings/ontology/<id>.json`. Notes may use these tokens, replaced at install:
 /// `{{id}}` (the pack id) and `{{due:N}}` (start date + N days, ISO).
 class ModulePack {
-  ModulePack._(this.id, this.name, this.version, this.unit, this.files);
+  ModulePack._(
+    this.id,
+    this.name,
+    this.version,
+    this.unit,
+    this.files, {
+    this.commands,
+  });
 
   final String id;
   final String name;
@@ -27,6 +35,10 @@ class ModulePack {
 
   /// Pack-relative path -> bytes, already hash-verified.
   final Map<String, Uint8List> files;
+
+  /// The manifest's `commands` list (ADR 0005), validated; kept in the module
+  /// record so `loadShortCommands` lists them. Null when the pack has none.
+  final List<Object?>? commands;
 
   static final _idPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
@@ -78,12 +90,16 @@ class ModulePack {
     if (unlisted.isNotEmpty) {
       throw FormatException('Unlisted file in pack: ${unlisted.first}');
     }
+    final name = (manifest['name'] as String?) ?? id;
+    final commands = manifest['commands'];
+    parseShortCommands(commands, extension: id, extensionName: name);
     return ModulePack._(
       id,
-      (manifest['name'] as String?) ?? id,
+      name,
       (manifest['version'] as String?) ?? '0',
       unit,
       files,
+      commands: commands == null ? null : List<Object?>.from(commands as List),
     );
   }
 
@@ -256,6 +272,7 @@ Future<ModuleInstallResult> installModule(
       'unit': pack.unit,
       'start': _iso(start),
       'files': installed,
+      'commands': pack.commands,
     }),
   );
   return ModuleInstallResult(written: written, skipped: skipped);

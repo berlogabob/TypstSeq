@@ -221,7 +221,7 @@ void main() {
       expect(result.exitCode, 0, reason: result.stderr.toString());
       expect(
         await jsonl.readAsString(),
-        '{"id":"loan-1","path":"notes/day.typ","status":"doing","equipment":["CAM-1"],"borrower":"Ada","assignees":["Ada"],"purpose":"field","due":"2026-11-20","start":null,"end":null,"open":true,"channel":"llm"}\n',
+        '{"id":"loan-1","path":"notes/day.typ","status":"doing","equipment":["CAM-1"],"borrower":"Ada","student_number":null,"assignees":["Ada"],"purpose":"field","due":"2026-11-20","start":null,"end":null,"open":true,"channel":"llm"}\n',
       );
 
       final refused = await _cli([

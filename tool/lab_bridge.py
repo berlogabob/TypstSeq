@@ -37,17 +37,28 @@ class Database:
         return self.request('POST', 'movements', body=movement,
                             headers={'Prefer': 'return=representation'})[0]
 
+    def insert_person(self, person):
+        return self.request('POST', 'people', body=person,
+                            headers={'Prefer': 'return=representation'})[0]
+
 
 def fold(name):
     return ''.join(c for c in unicodedata.normalize('NFD', name.casefold())
                    if not unicodedata.combining(c))
 
 
-def resolve_person(people, names):
-    """First name with exactly one OLT person wins; an ambiguous name stops the search (never guess)."""
+def resolve_person(people, names, number=None):
+    """The student number wins when one OLT person has it; then the first name with exactly one OLT person
+    (a person whose own student number differs from the line's is not that student); an ambiguous name stops
+    the search (never guess)."""
+    if number:
+        matches = [p for p in people if (p.get('student_number') or '') == number]
+        if len(matches) == 1:
+            return matches[0], None
     reason = 'no such person: '
     for name in filter(None, names):
-        matches = [p for p in people if fold(p['name']) == fold(name)]
+        matches = [p for p in people if fold(p['name']) == fold(name)
+                   and not (number and p.get('student_number') and p['student_number'] != number)]
         if len(matches) == 1:
             return matches[0], None
         reason = ('ambiguous person: ' if matches else 'no such person: ') + name
@@ -65,7 +76,7 @@ def bridge(rows, db, staff_id=None, apply=False):
             task = row['id']
             out_note = f'tylog:{task}:{tag}:out'
             out = db.select('movements', select='id,item_id,asset_id,from_place,person_id', note='eq.' + out_note)
-            movement, reason, refused = None, None, False
+            movement, reason, refused, added = None, None, False, None
             if out:
                 reason = 'already recorded'
             else:
@@ -79,13 +90,28 @@ def bridge(rows, db, staff_id=None, apply=False):
                         reason, refused = 'not on a shelf', True
                     else:
                         if people is None:
-                            people = db.select('people', select='id,name', order='id')
-                        person, reason = resolve_person(people, [row.get('borrower'), *row.get('assignees', [])])
+                            people = db.select('people', select='id,name,student_number', order='id')
+                        number = row.get('student_number')
+                        person, reason = resolve_person(
+                            people, [row.get('borrower'), *row.get('assignees', [])], number)
+                        if person is None and number and row.get('borrower') and reason.startswith('no such'):
+                            # Andre 2026-12-12: an unknown student with a number is added to OLT people.
+                            new = {'name': row['borrower'], 'kind': 'student', 'student_number': number}
+                            try:
+                                person, reason = (db.insert_person(new) if apply else {'id': None, **new}), None
+                                people.append(person)
+                                added = new
+                            except HTTPError as error:
+                                if not 400 <= error.code < 500:
+                                    raise
+                                reason = 'could not add student: ' + row['borrower']
                         if person:
                             movement = {'item_id': asset['item_id'], 'asset_id': asset['id'], 'qty': 1,
                                         'from_place': places[0]['place_id'], 'person_id': person['id'],
                                         'kind': 'issue', 'at': row['start'], 'note': out_note, 'by_staff': staff_id}
             result = finish(db, task, tag, 'out', movement, reason, refused, apply)
+            if added:
+                result['new_student'] = added
             yield result
             if apply and result['status'] == 'recorded':
                 out = [movement]
@@ -155,7 +181,7 @@ def main(argv=None):
             raise ValueError('invalid Supabase URL or service key')
         rows = [json.loads(line) for line in args.jsonl.read_text(encoding='utf-8').splitlines() if line.strip()]
         for row in rows:
-            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not isinstance(row.get('equipment'), list) or not all(isinstance(t, str) for t in row['equipment']) or not isinstance(row.get('assignees', []), list) or not all(isinstance(n, str) for n in row.get('assignees', [])) or (row.get('borrower') is not None and not isinstance(row['borrower'], str)):
+            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not isinstance(row.get('equipment'), list) or not all(isinstance(t, str) for t in row['equipment']) or not isinstance(row.get('assignees', []), list) or not all(isinstance(n, str) for n in row.get('assignees', [])) or (row.get('borrower') is not None and not isinstance(row['borrower'], str)) or (row.get('student_number') is not None and not isinstance(row['student_number'], str)):
                 raise ValueError('invalid loan row')
     except (OSError, ValueError, KeyError) as error:
         parser.exit(2, f'input or environment error: {error}\n')

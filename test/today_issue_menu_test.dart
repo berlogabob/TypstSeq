@@ -87,6 +87,7 @@ void main() {
     editable.showToolbar();
     await tester.pump();
     expect(find.text('Send to GitHub'), findsOneWidget);
+    expect(find.text('Close on GitHub'), findsNothing);
     await tester.runAsync(() async {
       await tester.tap(find.text('Send to GitHub'));
       // Await the send itself: a polling budget fails under load and lets the

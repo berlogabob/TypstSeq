@@ -9,6 +9,7 @@ import 'package:unorm_dart/unorm_dart.dart' as unorm;
 import 'models.dart';
 import 'ontology.dart';
 import 'part_of.dart';
+import 'short_commands.dart' show githubIssueMarkers;
 import 'storage.dart';
 import 'typst_projects.dart';
 import 'values.dart';

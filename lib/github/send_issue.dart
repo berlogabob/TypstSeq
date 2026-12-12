@@ -36,7 +36,7 @@ Future<void> sendIssueToGithub({
   final entry = registry[issue.marker];
   final label = entry is Map && entry['github_label'] is String
       ? entry['github_label'] as String
-      : issue.marker;
+      : githubIssueMarkers[issue.marker] ?? issue.marker;
   final date = DateTime.now().toIso8601String().substring(0, 10);
   final lineHash = sha256.convert(utf8.encode(issue.text)).toString();
   final lines = await vault.storage.exists(issue.notePath)
@@ -109,4 +109,23 @@ Future<void> sendIssueToGithub({
       target: '$repo#$number',
     ),
   ]);
+}
+
+/// SC.5b (ADR 0005): closes the GitHub issue of a line marked done (`@done`),
+/// only while GitHub still shows it open; a reopened or already closed issue
+/// is left alone. Returns what happened, for the snack.
+Future<String> closeIssueOnGithub({
+  required IssueRef issue,
+  required String repo,
+  required Future<GitHubClient> Function() githubClient,
+}) async {
+  final number = issue.githubNumber;
+  if (number == null || issue.status != 'done') {
+    return 'This line has no GitHub issue to close';
+  }
+  final client = await githubClient();
+  final current = await client.issue(repo, number);
+  if (current['state'] == 'closed') return 'Issue #$number is already closed';
+  await client.closeIssue(repo, number);
+  return 'Closed #$number on GitHub';
 }

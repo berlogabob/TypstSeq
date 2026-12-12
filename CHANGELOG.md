@@ -9,6 +9,13 @@ their history is in the commit log and the GitHub release notes.
 
 ### Added
 
+- Typed loans read lines as you write them: `- 17:38 student Petya 20262033 /loan esp32, ultrasonic sensor`. `/loan` can be anywhere in the line, the person can be written before it, and several items are separated by commas. Items that aren't in the inventory are shown as a warning on the card. `/loan out … to …` and `/loan return …` still work.
+- `/loan` is in the slash menu.
+- Loans reach OpenLabTwin on their own: on the Mac, `tool/install_lab.sh --staff-id N` installs a job that every 30 minutes refreshes the lab catalogue in the vault and records accepted loan tasks as OLT movements.
+- A student number written with the borrower (`student Petya 20262033 /loan …`) is kept on the loan. OpenLabTwin finds the student by that number, and adds a student it doesn't know yet to its people list; students are not added to your TyLog people.
+- Extensions list their short commands. The slash menu shows each with a line of help, and Settings > Extensions > Short commands lists them all. Built in: OpenLabTwin `/loan`, and Meu português `/pt`, `/pt-audio`, `/pt-ask`, `/pt-ask-audio` (they write the `#pt` tags). A pack can add its own in its manifest's `commands`; a command only writes text, it never runs anything.
+- GitHub issues from a line: `TyLog /bug crash when saving` writes `@fixit`, `/featurerequest` (or `/feature`) writes `@featurerequest`. The line becomes an issue of the project it names at once, and Send to GitHub labels it `bug` or `enhancement` (a `github_label` in kinds still wins). Your `@TyLog @fixit` lines work as before.
+- `/done` on an issue line writes `@done` and marks the issue done. If it was sent to GitHub, long-press the line and pick Close on GitHub; TyLog closes it only while GitHub still shows it open.
 - Repo map: a note about a GitHub repository (a clipped GitHub page, or a project with a GitHub repository) shows Repo map. It pins the latest commit, reads the repository's folders, declarations and imports, and shows its areas, what each uses, and the most imported files; files open on GitHub at that commit. The map is saved in the vault, so other devices read it without downloading.
 - Agents: MCP `repo_map` and `tylog repo-map <dir>` give a short overview of a mapped repository (or a local checkout) within a size budget.
 - Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
@@ -16,6 +23,7 @@ their history is in the commit log and the GitHub release notes.
 
 ### Fixed
 
+- The Linux AppImage and tar.gz start on Debian 12 based distros such as MX Linux 23. 0.38.1 was built on a newer Ubuntu and needed glibc 2.43, so it would not start there. Release builds now check that every bundled library runs on glibc 2.35.
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
 - Screen readers keep the name of a search field after you type in it, and read Add to note tiles once.
 - Note link, mention and parent pickers open at once; the list fills in when the database answers.

@@ -12,6 +12,7 @@ import '../ds/app_tile.dart';
 import 'settings_page.dart';
 import 'github_sign_in.dart';
 import 'olt_page.dart';
+import 'commands_page.dart';
 import '../app_icons.dart';
 import '../constants.dart';
 import '../snack.dart';
@@ -425,6 +426,16 @@ class _ExtensionsPageState extends State<ExtensionsPage> {
                 ),
               ),
           ],
+          AppTile(
+            key: const ValueKey('extensions-short-commands'),
+            icon: Icons.keyboard_outlined,
+            title: 'Short commands',
+            subtitle: 'What / offers in a note, per extension',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const CommandsPage()),
+            ),
+          ),
           const ListTile(title: Text('Sources')),
           if (workspace?.mountWarning case final warning?)
             ListTile(
