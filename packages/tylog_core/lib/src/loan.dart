@@ -117,6 +117,8 @@ class EnrichLoanOffer {
     this.openLoan,
     this.equipmentSurface,
     this.equipmentCandidates = const [],
+    this.missingEquipment = const [],
+    this.studentNumber,
   });
 
   final int line;
@@ -133,6 +135,14 @@ class EnrichLoanOffer {
   final TaskRef? openLoan;
   final String? equipmentSurface;
   final List<NoteRef> equipmentCandidates;
+
+  /// Items a typed line names that match no single equipment note (shown as a
+  /// warning on the card; the line text keeps them).
+  final List<String> missingEquipment;
+
+  /// A student number written with the borrower (`student Petya 20262033`);
+  /// the lab bridge matches OLT people by it, and adds the student if none.
+  final String? studentNumber;
 
   EnrichLoanOffer withEquipment(
     NoteRef note,
@@ -151,6 +161,8 @@ class EnrichLoanOffer {
       channel: channel,
       isReturn: isReturn,
       equipmentSurface: equipmentSurface,
+      missingEquipment: missingEquipment,
+      studentNumber: studentNumber,
     );
     return EnrichLoanOffer(
       line: line,
@@ -165,10 +177,52 @@ class EnrichLoanOffer {
       channel: channel,
       isReturn: isReturn,
       equipmentSurface: equipmentSurface,
+      missingEquipment: missingEquipment,
+      studentNumber: studentNumber,
       openLoan: openLoanFor(selected, openLoans),
     );
   }
 }
+
+/// `/loan` anywhere in a line (after a space or at the start), with an
+/// optional verb; the rest is the items, then `to <person>` and `due <date>`.
+final _typedLoan = RegExp(
+  r'(?:^|\s)/loan(?:\s+(out|sai|выдать|return|devolve|вернуть))?\s+(.+?)\s*$',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// The borrower written before `/loan` (`- 17:38 student Petya 20262033
+/// /loan …`): the text without the list marker, the time and markup.
+String? _typedBorrower(String prefix) {
+  final text = _taskText(prefix)
+      .replaceFirst(RegExp(r'^\s*\d{1,2}[:.h]\d{2}\b\s*'), '')
+      .replaceFirst(RegExp(r'[\s,:;–—-]+$'), '')
+      .trim();
+  return text.isEmpty ? null : text;
+}
+
+/// The name inside a borrower phrase: role words and numbers dropped
+/// (`student Petya 20262033` -> `Petya`).
+String _borrowerName(String borrower) => borrower
+    .split(RegExp(r'\s+'))
+    .where(
+      (word) =>
+          !RegExp(r'^\d+$').hasMatch(word) &&
+          !const {
+            'student',
+            'aluno',
+            'aluna',
+            'estudante',
+            'студент',
+            'студентка',
+            'teacher',
+            'professor',
+            'professora',
+            'преподаватель',
+          }.contains(word.toLowerCase()),
+    )
+    .join(' ');
 
 List<EnrichLoanOffer> typedLoanOffers(
   String source,
@@ -192,29 +246,29 @@ List<EnrichLoanOffer> typedLoanOffers(
       continue;
     }
     if (raw || code.contains(i + 1)) continue;
-    final match = RegExp(
-      r'^\s*/loan\s+(out|sai|выдать|return|devolve|вернуть)\s+(.+?)\s*$',
-      caseSensitive: false,
-      unicode: true,
-    ).firstMatch(line);
+    if (line.contains('#tylog.task(')) continue;
+    final match = _typedLoan.firstMatch(line);
     if (match == null) continue;
-    final returning = [
-      'return',
-      'devolve',
-      'вернуть',
-    ].contains(match[1]!.toLowerCase());
-    var equipmentText = match[2]!;
+    final verb = match[1]?.toLowerCase();
+    final returning = const {'return', 'devolve', 'вернуть'}.contains(verb);
+    var rest = match[2]!;
     String? borrower;
     String? due;
+    String? studentNumber;
     if (!returning) {
       final parts = RegExp(
-        r'^(.+?)\s+to\s+(.+?)(?:\s+due\s+(.+))?$',
+        r'^(.+?)(?:\s+to\s+(.+?))?(?:\s+due\s+(.+))?$',
         caseSensitive: false,
         unicode: true,
-      ).firstMatch(equipmentText);
-      if (parts == null) continue;
-      equipmentText = parts[1]!.trim();
-      borrower = parts[2]!.trim();
+      ).firstMatch(rest)!;
+      rest = parts[1]!.trim();
+      final written = _typedBorrower(line.substring(0, match.start));
+      final name = written == null ? '' : _borrowerName(written);
+      borrower = parts[2]?.trim() ?? (name.isEmpty ? written : name);
+      studentNumber = RegExp(
+        r'(?<!\d)\d{5,10}(?!\d)',
+      ).firstMatch(parts[2] ?? written ?? '')?[0];
+      if (borrower == null || borrower.isEmpty) continue;
       if (parts[3] != null) {
         final value = parts[3]!.trim();
         final iso = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
@@ -228,29 +282,55 @@ List<EnrichLoanOffer> typedLoanOffers(
                   parseLoanDue('by $value', noteDate);
       }
     }
-    final ids = {for (final hit in alias.scan(equipmentText)) ...hit.ids};
-    final candidates = notes
-        .where((n) => n.kind == 'equipment' && ids.contains(n.id))
-        .toList();
-    final equipment = candidates.length == 1 ? candidates : <NoteRef>[];
+    final items = [
+      for (final item in rest.split(RegExp(r'[,;]')))
+        if (item.trim().replaceFirst(RegExp(r'[.!]+$'), '').isNotEmpty)
+          item.trim().replaceFirst(RegExp(r'[.!]+$'), ''),
+    ];
+    if (items.isEmpty) continue;
+    final equipmentText = items.join(', ');
+    final resolved = <NoteRef>[];
+    final missing = <String>[];
+    var candidates = <NoteRef>[];
+    for (final item in items) {
+      final ids = {for (final hit in alias.scan(item)) ...hit.ids};
+      final found = notes
+          .where((n) => n.kind == 'equipment' && ids.contains(n.id))
+          .toList();
+      if (found.length == 1) {
+        if (!resolved.any((n) => n.id == found.single.id)) {
+          resolved.add(found.single);
+        }
+      } else {
+        missing.add(item);
+        if (items.length == 1) candidates = found;
+      }
+    }
+    final equipment = items.length == 1 && missing.isNotEmpty
+        ? <NoteRef>[]
+        : resolved;
     NoteRef? person;
     if (borrower != null) {
-      final decisions = resolveMentions(
-        EnrichMentions(
-          note: noteId,
-          contentSha: '',
-          mentions: [
-            EnrichMention(surface: borrower, type: 'person', line: i + 1),
-          ],
-        ),
-        context,
-        memory,
-      );
-      if (decisions.length == 1 &&
-          !decisions.single.choose &&
-          decisions.single.status != EnrichStatus.propose &&
-          decisions.single.target?.kind == 'person') {
-        person = decisions.single.target;
+      for (final surface in {borrower, _borrowerName(borrower)}) {
+        if (surface.isEmpty) continue;
+        final decisions = resolveMentions(
+          EnrichMentions(
+            note: noteId,
+            contentSha: '',
+            mentions: [
+              EnrichMention(surface: surface, type: 'person', line: i + 1),
+            ],
+          ),
+          context,
+          memory,
+        );
+        if (decisions.length == 1 &&
+            !decisions.single.choose &&
+            decisions.single.status != EnrichStatus.propose &&
+            decisions.single.target?.kind == 'person') {
+          person = decisions.single.target;
+          break;
+        }
       }
     }
     final offer = EnrichLoanOffer(
@@ -265,11 +345,27 @@ List<EnrichLoanOffer> typedLoanOffers(
       isReturn: returning,
       equipmentSurface: equipmentText,
       equipmentCandidates: candidates,
+      missingEquipment: items.length == 1 ? const [] : missing,
+      studentNumber: studentNumber,
     );
     offers.add(
       equipment.isEmpty
           ? offer
-          : offer.withEquipment(equipment.single, openLoansByEquipment(index)),
+          : EnrichLoanOffer(
+              line: offer.line,
+              text: offer.text,
+              ledgerSurface: offer.ledgerSurface,
+              equipment: offer.equipment,
+              person: person,
+              borrower: borrower,
+              due: due,
+              channel: 'typed',
+              isReturn: returning,
+              equipmentSurface: equipmentText,
+              missingEquipment: offer.missingEquipment,
+              studentNumber: studentNumber,
+              openLoan: openLoanFor(offer, openLoansByEquipment(index)),
+            ),
     );
   }
   return offers;
@@ -421,6 +517,8 @@ String trackAsLoan(
     if (offer.purpose != null) '"purpose": ${typstString(offer.purpose!)}',
     '"equipment": (${offer.equipment.map((e) => typstString(e.id)).join(', ')},)',
     if (offer.borrower != null) '"borrower": ${typstString(offer.borrower!)}',
+    if (offer.studentNumber != null)
+      '"student_number": ${typstString(offer.studentNumber!)}',
     if (offer.topic != null) '"topic": ${typstString(offer.topic!)}',
   ];
   lines[offer.line - 1] =
@@ -518,6 +616,9 @@ List<Map<String, Object?>> loanRows(VaultIndex index) {
         'equipment': loanEquipmentIds(task),
         'borrower': task.properties['borrower'] is String
             ? task.properties['borrower']
+            : null,
+        'student_number': task.properties['student_number'] is String
+            ? task.properties['student_number']
             : null,
         'assignees': task.assignees,
         'purpose': task.properties['purpose'] is String

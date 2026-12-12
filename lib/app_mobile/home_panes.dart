@@ -190,6 +190,41 @@ extension _HomePanes on _HomeScreenState {
             };
           }
         : null,
+    closeIssueAction:
+        primaryDestination == 0 &&
+            currentDaily != null &&
+            v != null &&
+            index != null &&
+            !workspace.noteIsExtension
+        ? (line) {
+            final issue = index!.issues
+                .where(
+                  (i) =>
+                      i.notePath == current &&
+                      i.line == line &&
+                      i.githubNumber != null &&
+                      i.status == 'done',
+                )
+                .firstOrNull;
+            if (issue == null) return null;
+            final repo = issueGithubRepo(issue, index!);
+            if (repo == null) return null;
+            return () async {
+              try {
+                final result = await closeIssueOnGithub(
+                  issue: issue,
+                  repo: repo,
+                  githubClient: workspace.githubClient,
+                );
+                if (mounted) showSnack(context, result);
+              } catch (e) {
+                if (mounted) {
+                  showSnack(context, 'Could not close issue: $e');
+                }
+              }
+            };
+          }
+        : null,
     readOnly: workspace.noteIsExtension,
     popupBottomY: () {
       // Only pills docked at the bottom limit the popup. While the

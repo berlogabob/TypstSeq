@@ -210,6 +210,33 @@ extension _EditorPopup on _TyLogRichEditorState {
     final c = widget.controller;
     final caret = c.selection.extentOffset;
     final trigger = state.trigger.start;
+    if (command == 'done' && c.currentTaskBlockId == null) {
+      // SC.5b: on an issue line /done writes `@done`; the issue scan reads it
+      // as done and the board's GitHub sync closes the issue.
+      _cancelAutocomplete();
+      c.value = TextEditingValue(
+        text: c.text.replaceRange(trigger, caret, '@done'),
+        selection: TextSelection.collapsed(offset: trigger + 5),
+      );
+      if (mounted) focusNode.requestFocus();
+      return;
+    }
+    final short = c.currentTaskBlockId == null
+        ? shortCommandNamed(command)
+        : null;
+    if (short != null) {
+      // ADR 0005: an extension command is a typing shortcut that writes its
+      // text in place of `/name` (`/loan ` stays and typedLoanOffers reads it).
+      _cancelAutocomplete();
+      c.value = TextEditingValue(
+        text: c.text.replaceRange(trigger, caret, short.writes),
+        selection: TextSelection.collapsed(
+          offset: trigger + short.writes.length,
+        ),
+      );
+      if (mounted) focusNode.requestFocus();
+      return;
+    }
     final start =
         caret > trigger &&
             trigger > 0 &&
@@ -568,9 +595,18 @@ extension _EditorPopup on _TyLogRichEditorState {
             minTileHeight: 48,
             dense: true,
             selected: state.highlighted == index,
-            leading: const Icon(Icons.task_alt),
+            leading: Icon(
+              shortCommandNamed(command) == null
+                  ? Icons.task_alt
+                  : Icons.extension_outlined,
+            ),
             title: Text(command == 'task' ? 'Task' : '/$command'),
-            subtitle: command == 'task' ? const Text('/task') : null,
+            subtitle: command == 'task'
+                ? const Text('/task')
+                : switch (shortCommandNamed(command)) {
+                    final short? => Text(short.help),
+                    null => null,
+                  },
             onTap: () => _selectTaskCommand(command),
           );
         }

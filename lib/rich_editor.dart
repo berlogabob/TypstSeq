@@ -40,6 +40,7 @@ import 'widgets/task_checkbox.dart';
 import 'widgets/task_chip_strip.dart';
 import 'widgets/task_fields.dart';
 import 'widgets/snack.dart';
+import 'short_command_registry.dart';
 export 'widgets/task_fields.dart' show autocompletePopupRect;
 
 export 'editor_autocomplete.dart'

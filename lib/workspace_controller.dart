@@ -37,6 +37,7 @@ import 'package:tylog_core/tylog_core.dart'
         undoHealRecord,
         appendDecisions,
         loadOntology,
+        loadShortCommands,
         redirectDecisionSource;
 
 import 'bot_vault/decisions.dart' show checkBotManifest;
@@ -76,6 +77,7 @@ import 'vault_registry.dart';
 import 'vault_storage.dart';
 import 'vault_worker.dart';
 import 'thesis/project_bibliography.dart';
+import 'short_command_registry.dart';
 import 'package:tylog_core/values.dart';
 import 'widgets/heal_cards.dart' show HealCard;
 
@@ -691,9 +693,11 @@ class WorkspaceController extends ChangeNotifier {
         opened.storage,
         domains: domains,
       );
+      final commands = await loadShortCommands(opened.storage);
       if (_owns(opened, generation)) {
         ontologyDomains.value = domains;
         kindRegistry.value = registry;
+        shortCommandRegistry.value = commands;
       }
     } catch (error) {
       if (!_owns(opened, generation)) return;

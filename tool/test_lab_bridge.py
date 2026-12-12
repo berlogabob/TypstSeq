@@ -18,6 +18,11 @@ class FakeDB:
                 if all(str(row.get(key)) == value[3:] for key, value in params.items()
                        if value.startswith('eq.'))]
 
+    def insert_person(self, person):
+        row = {'id': 100 + len(self.tables['people']), **person}
+        self.tables['people'].append(row)
+        return row
+
     def insert(self, movement):
         if self.refusal:
             raise HTTPError('url', 400, 'Bad Request', {},
@@ -102,3 +107,25 @@ def test_apply_log_records_only_changes(tmp_path, monkeypatch):
     lab_bridge.main(args)
     log = [json.loads(line) for line in (vault / '_system/lab/results/test.jsonl').read_text(encoding='utf-8').splitlines()]
     assert [(r['task'], r['status']) for r in log] == [('task-1', 'skipped'), ('task-2', 'recorded')]
+
+
+def test_student_number_matches_then_adds_student():
+    db = FakeDB()
+    db.tables['people'].append({'id': 9, 'name': 'Petya', 'student_number': '20260001'})
+    # The number wins over the name.
+    result = list(lab_bridge.bridge([loan(borrower='Pyotr', student_number='20260001')], db))[0]
+    assert result['movement']['person_id'] == 9
+    # Same name, another student's number: not that person. Dry run says it would add the student.
+    result = list(lab_bridge.bridge([loan(borrower='Petya', student_number='20262033')], db))[0]
+    assert result['new_student'] == {'name': 'Petya', 'kind': 'student', 'student_number': '20262033'}
+    assert result['action'] == 'would record' and result['movement']['person_id'] is None
+    assert len(db.tables['people']) == 2
+    # Apply adds the student once, for both items of the loan.
+    rows = [loan(borrower='Petya', student_number='20262033', equipment=['TL-1', 'TL-2'])]
+    results = list(lab_bridge.bridge(rows, db, staff_id=4, apply=True))
+    assert [r['status'] for r in results] == ['recorded', 'recorded']
+    added = [p for p in db.tables['people'] if p.get('student_number') == '20262033']
+    assert len(added) == 1 and added[0]['kind'] == 'student'
+    assert {m['person_id'] for m in db.tables['movements']} == {added[0]['id']}
+    # Without a number an unknown name is still not created.
+    assert list(lab_bridge.bridge([loan(id='t2', borrower='Nobody')], db))[0]['reason'] == 'no such person: Nobody'

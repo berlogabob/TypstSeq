@@ -1635,7 +1635,8 @@ void main() {
       () => vault.storage.readText('_system/decisions/github.jsonl'),
     );
     expect(log, contains('owner/repo#123'));
-    expect(client.labels, ['fixit']);
+    // SC.5: fixit goes to GitHub as its default label, bug.
+    expect(client.labels, ['bug']);
     client.state = 'closed';
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('Sync with GitHub'));
