@@ -250,6 +250,43 @@ void main() {
     },
   );
 
+  test(
+    'a line the other device deleted stays deleted when both sides changed',
+    () async {
+      // 2026-12-12: the line merge used to keep every line of both copies,
+      // so a line one device deleted came back from the other. The text both
+      // sides last agreed on is kept with this device's receipts and is the
+      // base of a three-way merge.
+      const path = 'notes/shared.typ';
+      String source(String body) =>
+          '#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(id: "shared", title: "Shared")\n$body';
+      final remote = <String, _MutableRemoteFile>{};
+      final server = await _mutableWebDavServer(remote);
+      final root = await Directory.systemTemp.createTemp('merge-base-');
+      addTearDown(() => server.close(force: true));
+      addTearDown(() => deleteTempDir(root));
+      final vault = Vault(root);
+      await vault.ensureCreated();
+      await vault.saveNote(path, source('- one\n- gone\n- two'));
+      await NextcloudSync(_config(server)).sync(vault);
+      await NextcloudSync(_config(server)).sync(vault);
+
+      // The other device deleted "- gone" and added a line at the end.
+      remote[path] = _MutableRemoteFile(
+        bytes: utf8.encode(source('- one\n- two\n- peer line')),
+        etag: '"peer-note"',
+        modified: DateTime.now().toUtc(),
+      );
+      await vault.saveNote(path, source('- local line\n- one\n- gone\n- two'));
+      final result = await NextcloudSync(_config(server)).sync(Vault(root));
+
+      final merged = source('- local line\n- one\n- two\n- peer line');
+      expect(await vault.storage.readText(path), merged);
+      expect(utf8.decode(remote[path]!.bytes), merged);
+      expect(result.conflicts, 0);
+    },
+  );
+
   test('A24 lost push checkpoint recognises the last PUT bytes', () async {
     const path = 'notes/receipt.typ';
     final remote = <String, _MutableRemoteFile>{};

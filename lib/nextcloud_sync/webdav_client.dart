@@ -425,7 +425,15 @@ extension _WebDavClient on NextcloudSync {
     List<int>? bytes,
   }) async {
     if (path.endsWith('.typ')) {
-      await Vault.withStorage(storage).rememberLocalRevision(path, localHash);
+      // The uploaded text becomes the common base of the next merge.
+      final size = bytes?.length ?? (await storage.stat(path))?.size ?? 0;
+      await Vault.withStorage(storage).rememberLocalRevision(
+        path,
+        localHash,
+        bytes: size <= Vault.receiptTextLimit
+            ? bytes ?? await storage.readBytes(path)
+            : null,
+      );
     }
     final length = bytes?.length ?? (await storage.stat(path))?.size ?? 0;
     if (bytes == null && length > 10 * 1024 * 1024 && _supportsChunking) {

@@ -7,11 +7,13 @@ String? merge(
   String local,
   String remote, {
   String path = 'daily/2026/12/2026-12-11.typ',
+  String? base,
 }) {
   final bytes = mergeAddedLines(
     local: utf8.encode(local),
     remote: utf8.encode(remote),
     path: path,
+    base: base == null ? null : utf8.encode(base),
   );
   return bytes == null ? null : utf8.decode(bytes);
 }
@@ -107,5 +109,70 @@ void main() {
       ),
       '${head.replaceAll('\n', '\r\n')}- 10:00 a\r\n- 11:00 b\r\n',
     );
+  });
+
+  group('with the base both sides last agreed on', () {
+    const base = '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n';
+
+    test('a line one side deleted stays deleted', () {
+      // Local deleted 10:00 b; remote added 12:00 d.
+      const local = '$head- 09:00 a\n- 11:00 c\n';
+      const remote = '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n- 12:00 d\n';
+      expect(
+        merge(local, remote, base: base),
+        '$head- 09:00 a\n- 11:00 c\n- 12:00 d\n',
+      );
+      expect(
+        merge(remote, local, base: base),
+        '$head- 09:00 a\n- 11:00 c\n- 12:00 d\n',
+        reason: 'the same when the deleting side is remote',
+      );
+      expect(
+        merge(local, remote),
+        '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n- 12:00 d\n',
+        reason: 'without a base the deleted line comes back (old behaviour)',
+      );
+    });
+
+    test('a line one side rewrote keeps the rewrite only', () {
+      const local = '$head- 09:00 a\n- 10:00 b, fixed typo\n- 11:00 c\n';
+      const remote = '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n- 12:00 d\n';
+      expect(
+        merge(local, remote, base: base),
+        '$head- 09:00 a\n- 10:00 b, fixed typo\n- 11:00 c\n- 12:00 d\n',
+      );
+    });
+
+    test('a non-entry line rewritten on one side merges too', () {
+      const b2 = '$head= Title\n\n- 09:00 a\n';
+      expect(
+        merge(
+          '$head= New title\n\n- 09:00 a\n',
+          '$head= Title\n\n- 09:00 a\n- 10:00 r\n',
+          base: b2,
+        ),
+        '$head= New title\n\n- 09:00 a\n- 10:00 r\n',
+      );
+    });
+
+    test('both sides rewriting the same line is still a conflict', () {
+      expect(
+        merge(
+          '$head= Local title\n',
+          '$head= Remote title\n',
+          base: '$head= Title\n',
+        ),
+        isNull,
+      );
+    });
+
+    test('a base in other line endings is ignored', () {
+      const local = '$head- 09:00 a\n- 11:00 c\n';
+      const remote = '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n- 12:00 d\n';
+      expect(
+        merge(local, remote, base: base.replaceAll('\n', '\r\n')),
+        '$head- 09:00 a\n- 10:00 b\n- 11:00 c\n- 12:00 d\n',
+      );
+    });
   });
 }

@@ -9,8 +9,11 @@ import 'dart:typed_data';
 /// merge the later upload replaced the other, or sync stopped for a choice
 /// with one obviously right answer: keep both.
 ///
-/// There is no common ancestor here, only the two copies, so the rule is
-/// conservative: every line of both sides is kept, in order. Where the two
+/// With [base], the text both sides last agreed on, a line one side kept
+/// from the base and the other side removed or rewrote stays removed: the
+/// side that changed it wins, as in a three-way merge. Without a base there
+/// is no common ancestor, only the two copies, so the rule is conservative:
+/// every line of both sides is kept, in order. Where the two
 /// sides differ at the same place, the merge only goes ahead when both
 /// sides' lines there are timed journal entries (`- HH:MM …`, with their
 /// indented continuation lines); those are interleaved by time, local first
@@ -23,6 +26,7 @@ Uint8List? mergeAddedLines({
   required List<int> local,
   required List<int> remote,
   required String path,
+  List<int>? base,
 }) {
   final lower = path.toLowerCase();
   if (!(lower.endsWith('.typ') ||
@@ -52,6 +56,33 @@ Uint8List? mergeAddedLines({
   if (a.isNotEmpty && a.last.isEmpty) a.removeLast();
   if (b.isNotEmpty && b.last.isEmpty) b.removeLast();
   if (a.length * b.length > _maxCells) return null;
+  // Which lines each side still has from the base. A base in other line
+  // endings, or not text, is no base.
+  var fromBaseA = List.filled(a.length, false);
+  var fromBaseB = List.filled(b.length, false);
+  if (base != null) {
+    String? baseText;
+    try {
+      baseText = utf8.decode(base);
+    } on FormatException {
+      baseText = null;
+    }
+    // A base equal to one side means only the other side changed; sync has
+    // its own rules for that (an unconfirmed upload stays a conflict), so
+    // the base only decides where both sides really changed.
+    if (baseText != null &&
+        baseText != localText &&
+        baseText != remoteText &&
+        baseText.contains('\r\n') == crlf) {
+      final o = baseText.split(newline);
+      if (o.isNotEmpty && o.last.isEmpty) o.removeLast();
+      if (o.length * a.length <= _maxCells &&
+          o.length * b.length <= _maxCells) {
+        fromBaseA = _keptFrom(o, a);
+        fromBaseB = _keptFrom(o, b);
+      }
+    }
+  }
 
   final merged = <String>[];
   var i = 0;
@@ -60,6 +91,12 @@ Uint8List? mergeAddedLines({
   final localOnly = <String>[];
   final remoteOnly = <String>[];
   bool flush() {
+    // A base line only one side still has: the other side removed or
+    // rewrote it, so it goes. Lines the sides added stay.
+    if (localOnly.isNotEmpty || remoteOnly.isNotEmpty) {
+      localOnly.removeWhere((line) => identical(line, _dropped));
+      remoteOnly.removeWhere((line) => identical(line, _dropped));
+    }
     if (localOnly.isEmpty || remoteOnly.isEmpty) {
       merged
         ..addAll(localOnly)
@@ -84,14 +121,42 @@ Uint8List? mergeAddedLines({
         (i < a.length &&
             lcs[(i + 1) * (b.length + 1) + j] >=
                 lcs[i * (b.length + 1) + j + 1])) {
-      localOnly.add(a[i++]);
+      localOnly.add(fromBaseA[i] ? _dropped : a[i]);
+      i++;
     } else {
-      remoteOnly.add(b[j++]);
+      remoteOnly.add(fromBaseB[j] ? _dropped : b[j]);
+      j++;
     }
   }
   if (!flush()) return null;
   final text = merged.join(newline) + (trailing ? newline : '');
   return utf8.encode(text);
+}
+
+/// Stands in for a base line the other side removed; dropped on flush.
+/// Identity, not text, marks it, so a real line with this text is kept.
+final String _dropped = String.fromCharCodes([0]);
+
+/// For each line of [side], whether it is a line of [base] that [side]
+/// kept (on the longest common subsequence of the two).
+List<bool> _keptFrom(List<String> base, List<String> side) {
+  final kept = List.filled(side.length, false);
+  final lcs = _lcsTable(base, side);
+  final width = side.length + 1;
+  var i = 0;
+  var j = 0;
+  while (i < base.length && j < side.length) {
+    if (base[i] == side[j]) {
+      kept[j] = true;
+      i++;
+      j++;
+    } else if (lcs[(i + 1) * width + j] >= lcs[i * width + j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return kept;
 }
 
 /// Line pairs compared at most; past this the files are not notes two

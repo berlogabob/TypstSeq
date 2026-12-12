@@ -3,7 +3,9 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## Unreleased
+## 0.38.2+208
+
+(0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs. +207 was not tagged.)
 
 ### Added
 
@@ -14,29 +16,20 @@ their history is in the commit log and the GitHub release notes.
 - Extensions list their short commands. The slash menu shows each with a line of help, and Settings > Extensions > Short commands lists them all. Built in: OpenLabTwin `/loan`, and Meu português `/pt`, `/pt-audio`, `/pt-ask`, `/pt-ask-audio` (they write the `#pt` tags). A pack can add its own in its manifest's `commands`; a command only writes text, it never runs anything.
 - GitHub issues from a line: `TyLog /bug crash when saving` writes `@fixit`, `/featurerequest` (or `/feature`) writes `@featurerequest`. The line becomes an issue of the project it names at once, and Send to GitHub labels it `bug` or `enhancement` (a `github_label` in kinds still wins). Your `@TyLog @fixit` lines work as before.
 - `/done` on an issue line writes `@done` and marks the issue done. If it was sent to GitHub, long-press the line and pick Close on GitHub; TyLog closes it only while GitHub still shows it open.
+- Repo map: a note about a GitHub repository (a clipped GitHub page, or a project with a GitHub repository) shows Repo map. It pins the latest commit, reads the repository's folders, declarations and imports, and shows its areas, what each uses, and the most imported files; files open on GitHub at that commit. The map is saved in the vault, so other devices read it without downloading.
+- Agents: MCP `repo_map` and `tylog repo-map <dir>` give a short overview of a mapped repository (or a local checkout) within a size budget.
+- Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
+- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict. A line one device deleted or rewrote since the last sync stays deleted, when this device kept that last synced text (notes saved or uploaded by the app).
 
 ### Fixed
 
 - The Linux AppImage and tar.gz start on Debian 12 based distros such as MX Linux 23. 0.38.1 was built on a newer Ubuntu and needed glibc 2.43, so it would not start there. Release builds now check that every bundled library runs on glibc 2.35.
-
-## 0.38.2+207
-
-(0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs.)
-
-### Added
-
-- Repo map: a note about a GitHub repository (a clipped GitHub page, or a project with a GitHub repository) shows Repo map. It pins the latest commit, reads the repository's folders, declarations and imports, and shows its areas, what each uses, and the most imported files; files open on GitHub at that commit. The map is saved in the vault, so other devices read it without downloading.
-- Agents: MCP `repo_map` and `tylog repo-map <dir>` give a short overview of a mapped repository (or a local checkout) within a size budget.
-- Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
-- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict.
-
-### Fixed
-
 - Notes synced in from other devices are recorded in the right order. A version that arrived before the one it was based on was set aside as a separate branch, so the next save named an old version as its parent.
 - Screen readers keep the name of a search field after you type in it, and read Add to note tiles once.
 - Note link, mention and parent pickers open at once; the list fills in when the database answers.
 - Back while the reader's Reading settings menu is open closes the menu instead of leaving the article.
 - A sync conflict where the two copies differ only in Windows and Unix line endings settles on its own on the Unix copy.
+- A desktop catching up after days without sync no longer writes "Added: N articles" into today's daily for articles that were added on other days.
 
 ## 0.38.1+205
 
