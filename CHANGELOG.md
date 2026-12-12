@@ -3,16 +3,16 @@
 Notable changes per release. Builds before 0.2.0 were all tagged `0.1.0+N`;
 their history is in the commit log and the GitHub release notes.
 
-## 0.38.2+207
+## 0.38.2+208
 
-(0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs.)
+(0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs. +207 was not tagged.)
 
 ### Added
 
 - Repo map: a note about a GitHub repository (a clipped GitHub page, or a project with a GitHub repository) shows Repo map. It pins the latest commit, reads the repository's folders, declarations and imports, and shows its areas, what each uses, and the most imported files; files open on GitHub at that commit. The map is saved in the vault, so other devices read it without downloading.
 - Agents: MCP `repo_map` and `tylog repo-map <dir>` give a short overview of a mapped repository (or a local checkout) within a size budget.
 - Devices page (Settings): pair two devices with a code and sync a vault directly between them, without Nextcloud. Nothing runs until a device is paired.
-- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict.
+- When two devices add lines to the same note between syncs (two entries in one daily, say), sync keeps both instead of stopping for a choice or letting one copy replace the other. Timed entries (`- 17:38 …`) are put in time order. A line changed differently on both sides is still a conflict. A line one device deleted or rewrote since the last sync stays deleted, when this device kept that last synced text (notes saved or uploaded by the app).
 
 ### Fixed
 
@@ -21,6 +21,7 @@ their history is in the commit log and the GitHub release notes.
 - Note link, mention and parent pickers open at once; the list fills in when the database answers.
 - Back while the reader's Reading settings menu is open closes the menu instead of leaving the article.
 - A sync conflict where the two copies differ only in Windows and Unix line endings settles on its own on the Unix copy.
+- A desktop catching up after days without sync no longer writes "Added: N articles" into today's daily for articles that were added on other days.
 
 ## 0.38.1+205
 

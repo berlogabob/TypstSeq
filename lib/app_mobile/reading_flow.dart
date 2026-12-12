@@ -30,10 +30,12 @@ extension _ReadingFlow on _HomeScreenState {
         // Only desktops write "Added". A new article reaches every device, and
         // two devices writing the same daily between syncs make a conflict that
         // suspends auto-sync. Phones just remember what they have seen.
+        //
+        // More than kAddedBulkLimit new articles at once is a device catching
+        // up by sync (the Studio after 10 days wrote "- Added: 85 articles"
+        // into that day's daily, AU.8): they were not added today, so they
+        // are only remembered.
         if (!(Platform.isAndroid || Platform.isIOS)) {
-          if (result.bulk > 0) {
-            await _logReading('${result.bulk} articles', verb: 'Added');
-          }
           for (final title in result.titles) {
             await _logReading(title, verb: 'Added');
           }
