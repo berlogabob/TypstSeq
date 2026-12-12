@@ -15,6 +15,10 @@ their history is in the commit log and the GitHub release notes.
 - GitHub issues from a line: `TyLog /bug crash when saving` writes `@fixit`, `/featurerequest` (or `/feature`) writes `@featurerequest`. The line becomes an issue of the project it names at once, and Send to GitHub labels it `bug` or `enhancement` (a `github_label` in kinds still wins). Your `@TyLog @fixit` lines work as before.
 - `/done` on an issue line writes `@done` and marks the issue done. If it was sent to GitHub, long-press the line and pick Close on GitHub; TyLog closes it only while GitHub still shows it open.
 
+### Fixed
+
+- The Linux AppImage and tar.gz start on Debian 12 based distros such as MX Linux 23. 0.38.1 was built on a newer Ubuntu and needed glibc 2.43, so it would not start there. Release builds now check that every bundled library runs on glibc 2.35.
+
 ## 0.38.2+207
 
 (0.38.2+206 was tagged but not published: the iOS build did not link the network frameworks P2P needs.)

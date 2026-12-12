@@ -17,7 +17,7 @@ Download from [GitHub Releases](https://github.com/berlogabob/TypstSeq/releases)
 
 - **Android:** `tylog-android.apk`. Sideload it; if Play Protect warns, choose install anyway.
 - **macOS:** `TyLog-macos.zip` (checksum in `TyLog-macos.zip.sha256`). The app is ad-hoc signed: open it the first time with right-click → Open, or run `xattr -dr com.apple.quarantine /Applications/TyLog.app`.
-- **Linux:** `TyLog-x86_64.AppImage` or `TyLog-linux-x64.tar.gz`.
+- **Linux:** `TyLog-x86_64.AppImage` or `TyLog-linux-x64.tar.gz` (x86-64; needs glibc 2.35 or newer: Ubuntu 22.04, Debian 12, MX Linux 23 and later). Make the AppImage executable and run it. Linux and Android do not update themselves: install the new release over the old one.
 - **Windows:** `TyLog-windows.exe`.
 - **iOS:** `TyLog-ios-unsigned.zip` is an unsigned build for development, not an installable release.
 

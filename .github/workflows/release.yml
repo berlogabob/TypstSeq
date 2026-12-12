@@ -87,7 +87,11 @@ jobs:
           path: tylog-android.apk
 
   linux-appimage:
-    runs-on: ubuntu-latest
+    # The oldest supported Ubuntu, so the bundle runs on Debian 12 based
+    # distros such as MX Linux 23 (glibc 2.36). ubuntu-latest linked against
+    # glibc 2.43 and the app would not start there. GitHub retires this image
+    # on 2027-03-23; move the build into a Debian 12 container before then.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
@@ -103,20 +107,22 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: packages/typst_flutter/.typst_flutter_prebuilt
-          key: prebuilt-${{ runner.os }}-${{ hashFiles('packages/typst_flutter/pubspec.yaml', 'packages/typst_flutter/rust/**') }}
+          key: prebuilt-${{ runner.os }}-jammy-${{ hashFiles('packages/typst_flutter/pubspec.yaml', 'packages/typst_flutter/rust/**') }}
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             packages/typst_flutter/.native-build-1.92.0-rustup-linux
-          key: native-linux-${{ hashFiles('packages/typst_flutter/rust/Cargo.lock') }}
-          restore-keys: native-linux-
+          key: native-linux-jammy-${{ hashFiles('packages/typst_flutter/rust/Cargo.lock') }}
+          restore-keys: native-linux-jammy-
       # Android is not needed for a Linux bundle, and cargo-ndk plus four ABIs is
       # the slowest part of the script.
       - run: TYLOG_SKIP_ANDROID=1 ./tool/setup_typst_native.sh
       - run: ./tool/assert_source_built.sh linux
       - run: flutter build linux --release
+      - name: Check the bundle runs on glibc 2.35
+        run: ./tool/assert_glibc.sh build/linux/x64/release/bundle 2.35
       - run: tar czf TyLog-linux-x64.tar.gz -C build/linux/x64/release/bundle .
       - name: Build AppImage
         run: |
