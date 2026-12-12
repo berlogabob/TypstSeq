@@ -383,7 +383,18 @@ class Vault {
   String _historyPath(String path) =>
       '.tylog/local-history/${sha256.convert(utf8.encode(path))}';
 
-  Future<void> rememberLocalRevision(String path, String hash) async {
+  /// Notes up to this size keep their text in the receipt, so sync can use
+  /// it as the common base of a three-way merge.
+  static const receiptTextLimit = 256 * 1024;
+
+  /// Records [hash] as a text of [path] this device held. With [bytes] (the
+  /// text itself, up to [receiptTextLimit]) the receipt also keeps the text,
+  /// which [localRevisionBytes] gives back as a merge base.
+  Future<void> rememberLocalRevision(
+    String path,
+    String hash, {
+    List<int>? bytes,
+  }) async {
     // Equal to our last upload (cursor) or any of the newest 32 local hashes is never a conflict.
     final directory = _historyPath(path);
     var stamp = DateTime.now().microsecondsSinceEpoch;
@@ -391,8 +402,33 @@ class Vault {
       final previous = _receiptOrder(receipt);
       if (previous >= stamp) stamp = previous + 1;
     }
-    await storage.writeText('$directory/$hash-$stamp', '');
+    final keep =
+        bytes != null &&
+        bytes.isNotEmpty &&
+        bytes.length <= receiptTextLimit &&
+        sha256.convert(bytes).toString() == hash;
+    await storage.writeBytes(
+      '$directory/$hash-$stamp',
+      keep ? bytes : const <int>[],
+    );
     await _pruneReceiptDirectory(directory);
+  }
+
+  /// The text of [path] whose sha256 is [hash], when a receipt of this
+  /// device kept it; null otherwise.
+  Future<List<int>?> localRevisionBytes(String path, String hash) async {
+    if (!path.endsWith('.typ')) return null;
+    for (final entry in await storage.list(path: _historyPath(path))) {
+      if (entry.isDirectory ||
+          entry.path.split('/').last.split('-').first != hash) {
+        continue;
+      }
+      final bytes = await storage.readBytes(entry.path);
+      if (bytes.isNotEmpty && sha256.convert(bytes).toString() == hash) {
+        return bytes;
+      }
+    }
+    return null;
   }
 
   Future<void> _pruneReceiptDirectory(String directory) async {
@@ -494,7 +530,12 @@ class Vault {
       throw ArgumentError('A TyLog note cannot be empty');
     }
     if (path.endsWith('.typ') && await storage.exists(path)) {
-      await rememberLocalRevision(path, await storage.hash(path));
+      final previous = await storage.readBytes(path);
+      await rememberLocalRevision(
+        path,
+        sha256.convert(previous).toString(),
+        bytes: previous,
+      );
     }
     final template = emptyDailyTemplate(path);
     if (template != null) {

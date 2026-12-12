@@ -778,6 +778,14 @@ extension _PathSync on NextcloudSync {
               local: localBytes ?? await vault.storage.readBytes(path),
               remote: await captured.file.readAsBytes(),
               path: path,
+              // The text both sides last agreed on, when this device kept
+              // it: a line one side deleted since then stays deleted.
+              base: previous?.localSha256 == null
+                  ? null
+                  : await vault.localRevisionBytes(
+                      path,
+                      previous!.localSha256!,
+                    ),
             )
             case final merged?) {
           // Both copies gained lines (two devices adding entries to one
